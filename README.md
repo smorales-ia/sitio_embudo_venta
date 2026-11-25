@@ -54,7 +54,7 @@ Las variables `NEXT_PUBLIC_*` quedan fijadas al compilar: si las cambias, vuelve
 ## Despliegue en Railway
 
 1. Crea un proyecto en Railway desde este repositorio de GitHub.
-2. En **Variables** del servicio, agrega las variables de la tabla de arriba (al menos `HUBSPOT_TOKEN` y `NEXT_PUBLIC_CALENDLY_URL`).
+2. En **Variables** del servicio, agrega las variables de la tabla de arriba (basta con `HUBSPOT_TOKEN`: los valores públicos ya están en `src/config/publico.ts`).
 3. Railway detecta pnpm y Next.js: compila con `pnpm build` y arranca con `pnpm start` (`next start`, que usa la variable `PORT`).
 4. En **Settings → Networking**, genera el dominio público. Más adelante se apunta `go.iapro.cl` a este servicio.
 

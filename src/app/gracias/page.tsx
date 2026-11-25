@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Tarjeta } from "@/components/funnel/ui";
 import { gracias } from "@/content/landing";
+import { publico, valorPublico } from "@/config/publico";
 
 export const metadata: Metadata = {
   title: gracias.metaTitulo,
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 /** ID de YouTube (11 caracteres). Se lee en el build: NEXT_PUBLIC_* queda fijado al compilar. */
 function videoId(): string | undefined {
-  const id = process.env.NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID?.trim();
+  const id = valorPublico(process.env.NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID, publico.videoGraciasYoutubeId);
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : undefined;
 }
 

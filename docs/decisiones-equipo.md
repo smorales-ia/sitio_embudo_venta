@@ -118,7 +118,7 @@ Nota: los recordatorios automáticos de Calendly (fase 4 del roadmap) piden plan
 
 ## Propiedades de HubSpot
 
-Las creo yo por el conector, en un grupo llamado "Embudo iapro".
+Creadas por el conector el 25/11/2026 en el grupo "Información del contacto"; sus etiquetas empiezan por "Embudo iapro:" para encontrarlas juntas.
 
 | Nombre interno | Tipo | Valores |
 |---|---|---|
@@ -150,7 +150,7 @@ Ordenado para que lo hagas en una sola sentada de unos 30 minutos. Cada paso tie
 
 | # | Qué | Por qué solo tú | Tiempo |
 |---|---|---|---|
-| 1 | Autorizar que cree el Pixel en Meta y las propiedades en HubSpot por los conectores | Son cambios en tus cuentas | 1 clic |
+| 1 | ✅ Hecho: Pixel `iapro-embudo` (ID `1647056123539279`) y propiedades de HubSpot creados | Son cambios en tus cuentas | — |
 | 2 | Crear la cuenta de Railway, conectar el repo y pegar el token de HubSpot en sus variables | Es una cuenta con pago (US$5/mes) y un secreto | 15 min |
 | 3 | Ajustar el evento de Calendly (30 min + Google Meet) y pasarme su enlace | Es tu calendario | 5 min |
 | 4 | Darme razón social, RUT, domicilio y correo para solicitudes de datos | Lo exige la ley 21.719 en la política de privacidad | 2 min |

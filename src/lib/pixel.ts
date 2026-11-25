@@ -3,8 +3,9 @@
  * Sin consentimiento o sin ID, ninguna función envía nada.
  */
 import { getConsent } from "@/lib/consent";
+import { publico, valorPublico } from "@/config/publico";
 
-export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || undefined;
+export const PIXEL_ID = valorPublico(process.env.NEXT_PUBLIC_META_PIXEL_ID, publico.metaPixelId);
 
 export type PixelEvent = "PageView" | "Lead" | "Schedule";
 

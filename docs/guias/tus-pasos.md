@@ -6,12 +6,10 @@ Regla de seguridad: el token de HubSpot va **directo de HubSpot a Railway**. No 
 
 ---
 
-## Paso 1. Autorizar los conectores (1 clic)
+## Paso 1. Autorizar los conectores ✅ Hecho el 25/11/2026
 
-Responde "sí" en el chat para que el equipo cree:
-
-- En Meta: un Pixel llamado **iapro-embudo** en el negocio `iapro.cl`.
-- En HubSpot: el grupo de propiedades **Embudo iapro** con las 12 propiedades de [decisiones-equipo.md](../decisiones-equipo.md#propiedades-de-hubspot).
+- Meta: Pixel **iapro-embudo** (ID `1647056123539279`) creado en el negocio `iapro.cl` y ya cargado en la app.
+- HubSpot: las 12 propiedades creadas en el grupo "Información del contacto", con nombres que empiezan por "Embudo iapro:".
 
 ---
 

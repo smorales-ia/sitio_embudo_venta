@@ -10,6 +10,7 @@ import {
   esUrlCalendlyValida,
 } from "@/lib/calendly";
 import { BotonAtras, TituloPaso } from "@/components/funnel/ui";
+import { publico, valorPublico } from "@/config/publico";
 
 declare global {
   interface Window {
@@ -19,7 +20,7 @@ declare global {
   }
 }
 
-const CALENDLY_URL = process.env.NEXT_PUBLIC_CALENDLY_URL?.trim();
+const CALENDLY_URL = valorPublico(process.env.NEXT_PUBLIC_CALENDLY_URL, publico.calendlyUrl);
 
 let scriptPromesa: Promise<void> | null = null;
 
