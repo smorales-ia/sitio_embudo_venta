@@ -30,7 +30,7 @@ cp .env.example .env.local   # opcional: sin variables la app funciona igual
 pnpm dev                     # http://localhost:3000
 ```
 
-Comandos de calidad (los mismos que corre GitHub Actions en cada push y PR a `main`):
+Comandos de calidad (el gate de la fábrica, `.github/workflows/gate.yml`, los corre en cada PR a `dev` y `main` junto con `pnpm test:hooks`, `pnpm brain:check` y `pnpm spec:check`; ver `docs/brain/INDICE.md`):
 
 ```bash
 pnpm lint

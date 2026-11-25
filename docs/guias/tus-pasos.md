@@ -27,8 +27,8 @@ Regla de seguridad: el token de HubSpot va **directo de HubSpot a Railway**. No 
 
 1. Entra a [railway.com](https://railway.com) e inicia sesión con tu cuenta de GitHub.
 2. Activa el plan **Hobby** (US$5 al mes) en **Account → Billing**.
-3. **New Project → Deploy from GitHub repo**. Si no aparece el repo, haz clic en **Configure GitHub App** y da acceso a la organización `iapro-cl`, al repo `sitio_embudo_venta`.
-4. Elige `iapro-cl/sitio_embudo_venta`, rama `main`.
+3. **New Project → Deploy from GitHub repo**. Si no aparece el repo, haz clic en **Configure GitHub App** y da acceso a la cuenta `smorales-ia`, al repo `sitio_embudo_venta` (el repo se transfirió ahí el 25-nov-2026 para que lo trabaje la fábrica; los ambientes dev y producción están en [docs/brain/puesta-en-marcha.md](../brain/puesta-en-marcha.md)).
+4. Elige `smorales-ia/sitio_embudo_venta`, rama `main`.
 
 ### 2c. Pegar el token
 

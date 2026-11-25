@@ -1,0 +1,49 @@
+# gitleaks · Embudo iapro — reglas por defecto de gitleaks + las de las fichas de plataforma (instalar.mjs nuevo).
+# Lo usa el job «secretos» del gate. Una excepción nueva debe ser un marcador o un identificador público, nunca un valor real.
+
+title = "gitleaks · Embudo iapro"
+
+[extend]
+useDefault = true
+
+# Falsos positivos de dos reglas por defecto en los informes de la fábrica (.fabrica/tareas/ y la bitácora): toman por
+# clave un nombre camelCase de solo letras. Valen las tres condiciones juntas: esa regla, esas rutas y ese patrón.
+[[allowlists]]
+description = "Nombre de módulo citado en un informe de la fábrica (no es un secreto)"
+targetRules = ["dropbox-api-token"]
+condition = "AND"
+paths = [
+  '''^\.fabrica/tareas/[0-9]+/(?:[^/.][^/]*/){0,3}[^/]+\.(?:md|json)$''',
+  '''^docs/aprendizajes\.md$''',
+]
+regexTarget = "secret"
+regexes = [
+  '''^[a-z]+(?:[A-Z][a-z]+)+$''',
+]
+
+[[allowlists]]
+description = "Nombre de función citado en un informe de la fábrica (no es un secreto)"
+targetRules = ["airtable-api-key"]
+condition = "AND"
+paths = [
+  '''^\.fabrica/tareas/[0-9]+/(?:[^/.][^/]*/){0,3}[^/]+\.(?:md|json)$''',
+  '''^docs/aprendizajes\.md$''',
+]
+regexTarget = "secret"
+regexes = [
+  '''^[a-z]+(?:[A-Z][a-z]+)+$''',
+]
+
+# plataforma railway · inicio (la pone instalar.mjs desde su ficha; no la edites aquí)
+# Ficha railway · fragmento para el gitleaks.toml del proyecto.
+# sin regla propia: los tokens de Railway son UUID sin prefijo y no se distinguen de cualquier otro identificador; se cuidan por su nombre (RAILWAY_TOKEN), nunca escritos.
+# plataforma railway · fin
+
+# HubSpot (sin ficha de plataforma en la fábrica: regla propia del proyecto, 25-nov-2026).
+# Token de app privada: «pat-» + región y dígito («na1», «eu1»…) + un UUID. Algunos tokens viejos no traen la región.
+# El único que usa la app es HUBSPOT_TOKEN, que vive solo en las variables de Railway: nunca escrito en el repo.
+[[rules]]
+id = "hubspot-private-app-token"
+description = "Token de app privada de HubSpot"
+regex = '''\bpat-(?:[a-z]{2}[0-9]-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b'''
+keywords = ["pat-"]
