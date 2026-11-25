@@ -1,0 +1,35 @@
+/*
+ * Tokens de marca de iapro. Único lugar para cambiar colores, radios y tipografía.
+ * Contrastes verificados para WCAG AA sobre --brand-bg y --brand-surface.
+ */
+:root {
+  color-scheme: light;
+
+  /* Marca */
+  --brand-primary: #3b2f8f; /* índigo oscuro: botones, links, títulos */
+  --brand-primary-hover: #2d2370;
+  --brand-primary-soft: #ecebf8; /* fondos suaves, opción seleccionada */
+  --brand-on-primary: #ffffff;
+  --brand-accent: #f59e4c; /* acento cálido: detalles y etiquetas (no para texto) */
+  --brand-accent-soft: #fff1e3;
+  --brand-accent-strong: #9a3f0b; /* acento con contraste AA para texto */
+
+  /* Neutros */
+  --brand-bg: #f7f6fb;
+  --brand-surface: #ffffff;
+  --brand-text: #1c1a2e;
+  --brand-muted: #4f4c66;
+  --brand-border: #d9d6e8;
+  --brand-border-strong: #8b87a6;
+
+  /* Estados */
+  --brand-error: #b42318;
+  --brand-error-soft: #fef3f2;
+  --brand-focus: #c2410c; /* anillo de foco: 3:1 o más contra fondos claros */
+
+  /* Forma y tipografía */
+  --brand-radius: 0.75rem;
+  --brand-radius-lg: 1.25rem;
+  --brand-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+}

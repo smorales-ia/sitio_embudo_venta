@@ -147,3 +147,11 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# --- Next.js (agregado al crear la app) ---
+next-env.d.ts
+.pnpm-debug.log*
+.vercel
+*.pem
+.DS_Store
+/build
