@@ -7,7 +7,6 @@ Esta política explica cómo {{razonSocial}} ("iapro") trata los datos personale
 ## 1. Quién es el responsable
 
 - Responsable: {{razonSocial}}
-- RUT: {{rut}}
 - Domicilio: {{domicilio}}
 - Correo para ejercer tus derechos: {{emailPrivacidad}}
 

@@ -7,7 +7,7 @@ export const publico = {
   /** Pixel "iapro-embudo" del negocio iapro.cl en Meta. */
   metaPixelId: "1647056123539279",
   /** Enlace del evento "Diagnóstico Gratuito iapro". Vacío = agenda en configuración. */
-  calendlyUrl: "",
+  calendlyUrl: "https://calendly.com/sergio-morales-iapro/30min",
   /** ID de YouTube (11 caracteres) del video de /gracias. Vacío = sin video. */
   videoGraciasYoutubeId: "",
 } as const;
