@@ -155,3 +155,15 @@ next-env.d.ts
 *.pem
 .DS_Store
 /build
+
+# --- Fábrica (agregado al instalarla, 25-nov-2026; viene de .gitignore de smorales-ia/fabrica) ---
+# Ajustes locales de Claude de cada persona: nunca entran al repo.
+.claude/settings.local.json
+
+# Carpetas temporales de las pruebas de la fábrica (proyecto mínimo, probar-fuente).
+/.tmp/
+
+# Adjuntos de un pedido: lo convertido trae datos de clientes y se queda en la sesión; al repo entra solo el índice.
+# Si alguien lo agrega a la fuerza, riesgo.mjs lo marca riesgo alto.
+/.fabrica/tareas/*/adjuntos/*
+!/.fabrica/tareas/*/adjuntos/INDICE.md

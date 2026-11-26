@@ -1,0 +1,22 @@
+# Índice del brain de Embudo iapro
+
+Punto de entrada para los agentes de la fábrica. Lo propio del proyecto está en `factory.config.json` y en las 4 skills
+de proyecto; aquí, dónde está cada cosa.
+
+| Tema | Dónde |
+|---|---|
+| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_1_0.md` |
+| Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
+| Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
+| Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
+| Decisiones del equipo del Peldaño 1: cliente ideal, descarte, textos, propiedades de HubSpot, medición, recorte del stack | [../decisiones-equipo.md](../decisiones-equipo.md) |
+| Arquitectura del embudo por peldaños | [../arquitectura-peldanos.md](../arquitectura-peldanos.md) |
+| Roadmap 80/20 (fases y lo que no se hace ahora) | [../roadmap-80-20.md](../roadmap-80-20.md) |
+| Plan original del Peldaño 1 (reemplazado en parte por las decisiones del equipo) | [../plan-peldano-1.md](../plan-peldano-1.md) |
+| Guion del video de `/gracias` | [../guion-video-gracias.md](../guion-video-gracias.md) |
+| Pasos de Sergio para lanzar el Peldaño 1 (HubSpot, Railway, Calendly) | [../guias/tus-pasos.md](../guias/tus-pasos.md) |
+| Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
+| Producto, tono, descarte, ley 21.719 | skill `reglas-proyecto` |
+| HubSpot y sus 12 propiedades | skill `plataforma-datos` |
+| Automatización (ManyChat decidida, n8n después) | skill `plataforma-automatizacion` |
+| Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |

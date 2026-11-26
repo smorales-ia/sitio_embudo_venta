@@ -1,0 +1,94 @@
+---
+name: stack-app
+description: El stack de la app de este proyecto — Next.js 16 App Router (cacheComponents), React 19, TypeScript, Tailwind 4, zod 4, pnpm; código en src/; landing pública sin autenticación; qué es pantalla y qué es servidor; valores públicos en src/config/publico.ts; Calendly incrustado; Meta Pixel solo con consentimiento; hosting en Railway con variables y logs propios (sin gestor de secretos ni Sentry); tests con vitest y el gate. La cargan todos los agentes de la fábrica (skill de proyecto de nombre fijo); si choca con la spec de una tarea, gana esta skill.
+---
+
+# Stack de la app
+
+Skill de proyecto de nombre fijo. Si choca con la spec de la tarea, **gana esta skill** y lo reportas. Lectura de fondo:
+`README.md` (rutas, variables y despliegue), `AGENTS.md` (aviso de Next.js 16) y Spec §1 y §4.
+
+## Base
+Next.js **16.4.6** (App Router · Turbopack · `cacheComponents` y `partialPrefetching` en `next.config.ts`) · React
+19.3.0 · TypeScript 5 (estricto) · Tailwind CSS 4 (con `@tailwindcss/turbopack`; tokens en `src/styles/tokens.css`) ·
+zod 4 · react-markdown + remark-gfm (legales) · ESLint 9 con `eslint-config-next` · **pnpm** 9.15.9 · Node 22 (`.nvmrc`).
+Sin librería de componentes: piezas propias en `src/components/funnel/ui.tsx`. Dependencias nuevas solo si la spec lo
+dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su guía en `node_modules/next/dist/docs/`
+(`AGENTS.md`). Con `cacheComponents` no se exporta `runtime` en un Route Handler.
+
+## Dónde vive cada cosa
+| Qué | Dónde |
+|---|---|
+| Textos de la interfaz | `src/content/landing.ts` (literales, skill `reglas-proyecto`) |
+| Colores y tipografía | `src/styles/tokens.css` (nunca un color suelto en un componente) |
+| Valores públicos: Pixel, enlace de Calendly, video | `src/config/publico.ts` (una `NEXT_PUBLIC_*` con valor tiene prioridad; queda fija al compilar) |
+| Datos legales de la empresa | `src/config/empresa.ts` → tokens de `content/legal/*.md` |
+| Lógica pura (con su prueba al lado) | `src/lib/` |
+| Pasos del embudo | `src/components/funnel/` (orquesta `Funnel.tsx`) |
+
+## Pantalla y servidor
+- **Pantalla:** `src/app/**` salvo `src/app/api/**`, `src/components/**`, `src/content/**`, `src/styles/**` y `*.tsx`/`*.css`.
+- **Servidor:** `src/app/api/**/route.ts` (hoy solo `POST /api/lead`) y `src/lib/` sin `"use client"`.
+- **Sin autenticación:** la landing es pública y no hay sesión ni middleware. Por eso el Route Handler valida todo con
+  zod, ignora campos desconocidos, tiene campo trampa y nunca devuelve detalles internos.
+- Secretos solo en el servidor; nada sensible con `NEXT_PUBLIC_`. El único secreto es `HUBSPOT_TOKEN` (skill `plataforma-datos`).
+
+## Calendly
+- Widget oficial incrustado en el paso de agenda, con nombre, email y UTM precargados (`src/lib/calendly.ts`).
+- La reserva se detecta por `postMessage` y solo si el origen es `https://calendly.com` o un subdominio
+  (`esReservaCalendly`). Sin enlace válido, la agenda muestra el aviso «en configuración» (Spec RF-07).
+
+## Meta Pixel y consentimiento (ley 21.719)
+- La elección vive en la cookie propia `iapro_consent` (`src/lib/consent.ts`), expuesta a React con
+  `useSyncExternalStore` (`src/components/useConsent.ts`); el banner es `src/components/CookieBanner.tsx` y se reabre
+  desde el pie de página.
+- `src/components/PixelManager.tsx` carga el script de Meta **solo** con `accepted` y revoca si después se rechaza;
+  `trackPixel` no envía nada sin consentimiento, sin ID o sin script. Eventos: `PageView`, `Lead`, `Schedule`.
+- Ningún dato personal va al Pixel ni a la URL.
+
+## Hosting, variables y errores
+- Railway (sección de abajo): compila con `pnpm build` y arranca con `pnpm start` (`next start` usa `PORT`).
+- **Sin gestor de secretos ni Sentry en el MVP**: las variables viven en Railway (`HUBSPOT_TOKEN`; las públicas ya
+  están en `src/config/publico.ts`) y los errores, en sus logs. Una sesión nunca lee `.env*` ni imprime una variable.
+- Ambientes: **dev** desde la rama `dev` y **producción** desde `main`. El dominio `*.up.railway.app` es provisorio;
+  `go.iapro.cl` llega con el DNS (Spec TBD-03).
+
+## Tests y gate
+- vitest, tests **co-ubicados** como `src/lib/*.test.ts` (solo esa carpeta entra en `vitest.config.mts`); ambiente
+  node; el alias `@` apunta a `src/`. Lógica nueva va en `src/lib/` con su prueba. Sin dependencias de testing nuevas.
+- Servicios externos simulados siempre (`fetchImpl`, `sleep` inyectados), nunca red real.
+- El gate corre los pasos de `gate.completo` de `factory.config.json`: `pnpm typecheck` (incluye `next typegen`),
+  `pnpm lint`, `pnpm test`, `pnpm test:hooks`, `pnpm brain:check`, `pnpm spec:check` y `pnpm build`. El build no
+  necesita ninguna variable.
+
+## Qué mira cada agente aquí
+- **revisor-ui:** colores desde los tokens, textos desde `src/content/landing.ts`, móvil a 375 px con blancos de toque de
+  44 px, foco visible y al título de cada paso.
+- **revisor-seguridad:** §Pantalla y servidor; el Pixel o un script de terceros cargado sin consentimiento; un origen
+  de `postMessage` sin verificar; una variable secreta con `NEXT_PUBLIC_`.
+- **auditor:** `pnpm build` si el diff toca páginas, `next.config.ts` o dependencias.
+
+<!-- plataforma railway · inicio (la pone instalar.mjs desde su ficha; no la edites aquí) -->
+## Railway
+
+Sección para la skill `stack-app` de un proyecto que se hospeda en Railway. Lo propio del proyecto (servicios, sus
+dominios, qué rama despliega cada ambiente) va en la config y en la skill del proyecto.
+
+### Ambientes
+- Un ambiente de Railway por rama protegida: integración → dev, qa → qa, producción → prd (DF-004). Cada uno
+  despliega solo desde su rama, con la integración de GitHub; una sesión nunca despliega a mano.
+- Las variables de cada ambiente llegan desde el gestor de secretos (integración o token de servicio de su config),
+  no escritas a mano en el panel.
+- `RAILWAY_GIT_COMMIT_SHA` dice qué commit corre: sirve para el chequeo de salud y para la versión de los errores.
+- Los dominios `*.up.railway.app` son provisorios; producción usa un dominio propio verificado.
+
+### Build y arranque
+- La configuración del despliegue (`railway.json` o `railway.toml`, y `nixpacks.toml` si existe; en este repo no hay ninguno todavía) vive en el repo y es
+  riesgo alto: cambia lo que corre en producción.
+- Un chequeo de salud (`/api/health` o el que el proyecto defina) sin sesión, sin datos y con respuesta fija.
+- Las dependencias se instalan con el lockfile congelado; el build no lee secretos que no necesita.
+
+### Qué mira cada agente
+- **revisor-seguridad:** un secreto escrito en la configuración del despliegue; un servicio expuesto sin necesidad.
+- **revisor-riesgo:** cualquier archivo de configuración del despliegue es `alto`.
+<!-- plataforma railway · fin -->
