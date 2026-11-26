@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "sha": "a8928f68710d9fc767d6b32adec423b28af8d4da",
+  "pasos": [
+    { "nombre": "test:hooks", "ok": true, "resumen": "948 pruebas: 922 ok, 0 fallos, 26 omitidas (sin cambios de código; tarda unos 20 min)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "100 archivos · ERRORES (0) · AVISOS (42): tamaño de agentes y citas de ADR preexistentes; ningún error" },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día (sha a7dd60c618912432); 100 archivos revisados · 0 errores · 0 avisos" }
+  ],
+  "fecha": "2026-11-26T20:05:00Z"
+}
