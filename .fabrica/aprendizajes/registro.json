@@ -1,0 +1,21 @@
+{
+  "_descripcion": "Libro mayor del brain de Embudo iapro (DF-012). Solo lo escribe el agente bibliotecario en modo barrido. Sembrado vacío el 26-nov-2026: este proyecto parte sin lecciones propias; las de la fábrica llegan por sus versiones.",
+  "version": 1,
+  "actualizado": "2026-11-26",
+  "tareas_procesadas": [],
+  "sesiones_procesadas": [],
+  "barrido": {
+    "ultimo": null,
+    "ultimo_completo": null,
+    "version_fabrica": "1.1.0"
+  },
+  "firmas": {},
+  "lapidas": {},
+  "salud": {},
+  "vencimientos": {
+    "entorno-maquina": 30,
+    "cuentas-y-accesos": 90,
+    "otro": 90
+  },
+  "issues_pedidos": []
+}
