@@ -1,0 +1,22 @@
+{
+  "nivel": "bajo",
+  "motivos": [
+    "juicio: sin subida; queda en bajo, igual que el script",
+    "juicio: docs/decisiones-equipo.md — bajo — solo cambia el dueño del repo en la tabla de hechos (línea 24), lo pide el alcance; ninguna decisión de producto ni texto de la interfaz",
+    "juicio: docs/arquitectura-peldanos.md — bajo — un párrafo descriptivo (línea 253); sin producción, secretos, HubSpot, orquestador ni autenticación",
+    "juicio: docs/plan-peldano-1.md — bajo — dos menciones del dueño del repo (líneas 15 y 32); sin lógica ni configuración",
+    "juicio: gate — bajo — sha a8928f6 del gate es el commit de construcción; los commits posteriores solo tocan .fabrica/tareas/4/",
+    "juicio: aprobación — bajo — 0 hallazgos de los revisores y descartes vacíos; no hay lógica nueva que pida tests (carril sin código)"
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "bajo",
+    "auto_merge": true,
+    "motivos": [],
+    "lineas": 8,
+    "lineas_fabrica": 549,
+    "lineas_tests": 0,
+    "archivos": 20,
+    "confirmacion": null
+  }
+}
