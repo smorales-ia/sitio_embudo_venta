@@ -5,7 +5,7 @@ de proyecto; aquí, dónde está cada cosa.
 
 | Tema | Dónde |
 |---|---|
-| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_1_0.md` |
+| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_2_0.md` |
 | Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
