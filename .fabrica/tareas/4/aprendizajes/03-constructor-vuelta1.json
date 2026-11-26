@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "issue": 4,
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-26T20:00:00Z",
+  "paso": "construccion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/plantillas/03-construccion.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es el CLAUDE.md raíz que el prompt manda leer?",
+        "donde_busco": ["CLAUDE.md", "docs/CLAUDE.md"],
+        "respuesta_hallada_en": "contexto.md dice que no existe en el repo; las skills de proyecto lo reemplazan"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "alcance": "factory",
+      "resumen": "FA-125: se leyó cada línea objetivo antes de editar y solo se cambió lo que pedía la spec.",
+      "firma": "factory/leer-antes-de-editar",
+      "reglas_relacionadas": [],
+      "evidencia": [{ "comando": "grep -rn \"iapro-cl\" docs", "extracto": "4 líneas antes; sin coincidencias después (código 1)" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "alcance": "factory",
+      "resumen": "FA-135: archivos escritos solo con Write y Edit; la terminal solo para verificar.",
+      "firma": "comandos/escribir-con-write-edit",
+      "evidencia": [{ "ruta": ".fabrica/tareas/4/03-construccion.md" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

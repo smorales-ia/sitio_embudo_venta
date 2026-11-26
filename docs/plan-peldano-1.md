@@ -12,7 +12,7 @@ Construye el Peldaño 1 de [arquitectura-peldanos.md](arquitectura-peldanos.md):
 |---|---|---|---|---|---|
 | 1 | Decisiones de arranque | Alcance cerrado, sin dudas que frenen el código | Duración de la llamada (30 o 45 min), cliente ideal, regla de descarte, subdominio (`go.iapro.cl`) | Te paso un cuestionario corto con opciones recomendadas | Respondes el cuestionario |
 | 2 | Mensaje y textos | Titular, subtítulo, etiquetas de público, 4 preguntas, textos de descarte y de `/gracias` | Respuestas de la etapa 1, logo y colores de marca | Redacto dos variantes de cada texto | Eliges, corriges y apruebas |
-| 3 | Cuentas e infraestructura | Repo en `iapro-cl`, proyectos en Railway y Supabase (workspace `iapro`), Doppler y Sentry listos | Cuentas creadas y acceso por CLI (`gh`, `railway`, `supabase`, `doppler`) | Creo el repo, la tabla `leads` (migración), conecto Doppler con Railway y Sentry con la app | Creas las cuentas, inicias sesión en las CLI y cargas los secretos en Doppler |
+| 3 | Cuentas e infraestructura | Repo en `smorales-ia/sitio_embudo_venta`, proyectos en Railway y Supabase (workspace `iapro`), Doppler y Sentry listos | Cuentas creadas y acceso por CLI (`gh`, `railway`, `supabase`, `doppler`) | Creo el repo, la tabla `leads` (migración), conecto Doppler con Railway y Sentry con la app | Creas las cuentas, inicias sesión en las CLI y cargas los secretos en Doppler |
 | 4 | Esqueleto de la app | Next.js + TypeScript con rutas vacías, estilos de marca y CI en GitHub | Logo y colores (etapa 2) | Todo: proyecto, estructura, design tokens, lint, tests y CI | Revisas y apruebas el PR |
 | 5 | Formulario `/empezar` | Formulario por pasos con contacto y 4 preguntas, pantallas de descarte y campo trampa antispam | Textos aprobados (etapa 2) | Todo el desarrollo y las pruebas automáticas | Lo pruebas en la vista previa y das feedback |
 | 6 | Lead a Supabase y HubSpot | `POST /api/lead` guarda el lead y lo crea en HubSpot al terminar el primer paso | Token de app privada de HubSpot (permiso de escritura de contactos) en Doppler | Código, pruebas, lista exacta de propiedades de HubSpot y guía para crear la app privada | Creas la app privada en HubSpot, creas las propiedades y cargas el token en Doppler |
@@ -29,7 +29,7 @@ Construye el Peldaño 1 de [arquitectura-peldanos.md](arquitectura-peldanos.md):
 Estos insumos frenan el trabajo si llegan tarde:
 
 1. **Etapa 1:** respuestas al cuestionario.
-2. **Etapa 3:** cuentas de GitHub (org `iapro-cl`), Railway, Supabase, Doppler y Sentry, con sesión iniciada en las CLI.
+2. **Etapa 3:** cuentas de GitHub (`smorales-ia`), Railway, Supabase, Doppler y Sentry, con sesión iniciada en las CLI.
 3. **Etapa 2:** logo y colores.
 4. **Etapa 6:** token de HubSpot cargado en Doppler.
 5. **Etapa 7:** enlace del evento de Calendly.

@@ -2,7 +2,7 @@
   "id": "4",
   "titulo": "Actualiza el dueño del repo en los documentos (iapro-cl → smorales-ia)",
   "rama": "fabrica/4-actualiza-dueno-repo-documentos",
-  "etapa": "construccion",
+  "etapa": "gate",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -30,6 +30,12 @@
       "etapa": "pruebas",
       "resultado": "omitida",
       "fecha": "2026-11-26T19:27:43.429Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-11-26T19:28:48.749Z",
       "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
     }
   ],

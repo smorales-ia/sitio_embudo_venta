@@ -250,7 +250,7 @@ Una sola cuenta personal por servicio y, dentro de ella, organizaciones o worksp
 
 En Railway y Supabase la separación importa más que en GitHub, porque la factura y los datos de producción son por workspace.
 
-Este embudo es de iapro: repo en la organización `iapro-cl` de GitHub (el nombre `iapro` ya estaba ocupado), y proyecto en el workspace `iapro` de Railway y de Supabase.
+Este embudo es de iapro: repo `smorales-ia/sitio_embudo_venta` en GitHub y proyecto en la cuenta de Railway donde corren los proyectos de la fábrica.
 
 ---
 
