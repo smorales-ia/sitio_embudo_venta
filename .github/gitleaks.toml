@@ -55,3 +55,27 @@ id = "clerk-secret-key"
 description = "Clave secreta de Clerk"
 regex = '''\bsk_(?:test|live)_[A-Za-z0-9]{20,}'''
 keywords = ["sk_test_", "sk_live_"]
+
+# Referencias a secretos de GitHub Actions dentro de `${{ … }}` («secrets.N8N_API_KEY_PRUEBAS»): son el NOMBRE del
+# secreto, no su valor (ficha plataformas/n8n/adaptador.yml). Misma excepción que usa if-ejecutiva: el secreto capturado
+# debe ser exactamente «secrets.» y un nombre en mayúsculas; un valor real no calza.
+[[allowlists]]
+description = "Nombre de un secreto de GitHub Actions (no es su valor)"
+regexTarget = "secret"
+regexes = [
+  '''^secrets\.[A-Z][A-Z0-9_]{2,63}$''',
+]
+
+# ID de base de Airtable («app» + 14 caracteres) en las pruebas del hook guardia de la fábrica: es un identificador
+# público, no una clave. Tres condiciones juntas: esa regla, ese archivo y ese formato.
+[[allowlists]]
+description = "ID de base de Airtable en las pruebas del hook guardia (no es una clave)"
+targetRules = ["airtable-api-key"]
+condition = "AND"
+paths = [
+  '''^\.claude/hooks/guardia-comandos\.check\.mjs$''',
+]
+regexTarget = "secret"
+regexes = [
+  '''^app[A-Za-z0-9]{14}$''',
+]
