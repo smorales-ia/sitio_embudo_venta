@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 4,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-11-26T20:50:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril de la tarea · §Candado por agente · §Dónde se compila", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · §5 Criterios", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate.liviano", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "§Qué mira cada agente aquí (auditor)", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "línea 59: duración de test:hooks", "util": "si" },
+      { "ruta": "scripts/fabrica/entorno.check.mjs", "seccion": "pruebasSensibles · ENTORNOS", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuánto tarda test:hooks y cómo lo corre un agente cuya llamada de Bash tiene tope de 10 min?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", "factory.config.json"],
+        "respuesta_hallada_en": ".github/workflows/gate.yml:59 (comentario: ~21 min, timeout 45) y la propia medición (1 137 s)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "test:hooks tarda ~19 min: al auditor se le corta a los 10 min de Bash; va con nohup a un log y se sondea el resumen TAP.",
+      "sintoma": "Primera llamada cortada a los 5 min (exit 143) con el log en el test 470 y sin resumen; en la segunda maté por error mi propia corrida al limpiar procesos colgados (exit 1 sin «# tests»).",
+      "causa_raiz": "entorno.check.mjs relanza las pruebas sensibles al entorno en tres ambientes y, dentro, instalar-nuevo.check.mjs instala una copia y corre allí sus pruebas: la suite completa suma 1 137 s. Una llamada de Bash tiene tope de 10 min.",
+      "solucion": "nohup bash -c 'node --test \".claude/hooks/*.check.mjs\" \"scripts/fabrica/*.check.mjs\" > /tmp/log 2>&1; echo exit=$? >> /tmp/log' & y sondear grep -E '^# (tests|pass|fail|cancelled)|^exit=' cada ~5 min; no matar procesos check.mjs mientras corre.",
+      "prevencion": "Que referencia.md o el agente auditor-ciego digan que test:hooks se lanza en segundo plano con log y se lee su resumen, y cuánto tarda (ya lo anota gate.yml:59).",
+      "firma": "tests/test-hooks-duracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node --test \".claude/hooks/*.check.mjs\" \"scripts/fabrica/*.check.mjs\"", "extracto": "# tests 948 / # pass 922 / # fail 0 / # cancelled 0 / # skipped 26 / # duration_ms 1137865.75" },
+        { "ruta": ".github/workflows/gate.yml", "linea": 59, "extracto": "# 45 min: desde la tanda C (#925), test:hooks corre las pruebas de copias instaladas y tarda ~21 min." }
+      ],
+      "costo": { "minutos_aprox": 25 },
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Carril sin-codigo: bastó gate.liviano (test:hooks, brain:check, spec:check) medido por mí; no repetí typecheck, test ni build.",
+      "firma": "factory/carril-sin-codigo",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 4", "extracto": "CE1 OK · 22 archivos, todos en la spec o en .fabrica/tareas/4/ / CE2 OK / CE3 OK / Carril según el diff: sin-codigo (revisores: seguridad, codigo) / Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "alcance.mjs verificar <id> imprime «Carril según el diff: sin-codigo» y 08-auditoria.md lista solo los pasos de gate.liviano.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "regla_aplicada",
+      "resumen": "docs/decisiones-equipo.md es intocable para el auditor salvo que el alcance lo pida: aquí lo pedía (línea 24) y el diff cambió solo esa línea.",
+      "firma": "spec/alcance-cubre-intocable",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev...HEAD -- docs src content ':(exclude).fabrica'", "extracto": "1 1 docs/arquitectura-peldanos.md / 1 1 docs/decisiones-equipo.md / 2 2 docs/plan-peldano-1.md" },
+        { "ruta": "docs/decisiones-equipo.md", "linea": 24 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --numstat contra la rama de integración limitado a docs/decisiones-equipo.md da como máximo las líneas que nombra el alcance SÍ de la spec.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
