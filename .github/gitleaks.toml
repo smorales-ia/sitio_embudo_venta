@@ -47,3 +47,11 @@ id = "hubspot-private-app-token"
 description = "Token de app privada de HubSpot"
 regex = '''\bpat-(?:[a-z]{2}[0-9]-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b'''
 keywords = ["pat-"]
+
+# Clave secreta de Clerk (la «pk_» es pública; la «sk_» no). El embudo no usa Clerk, pero la prueba de la fábrica
+# (scripts/fabrica/gitleaks.check.mjs, caso F8) exige esta regla en todo proyecto. Bloquear un secreto más no estorba.
+[[rules]]
+id = "clerk-secret-key"
+description = "Clave secreta de Clerk"
+regex = '''\bsk_(?:test|live)_[A-Za-z0-9]{20,}'''
+keywords = ["sk_test_", "sk_live_"]
