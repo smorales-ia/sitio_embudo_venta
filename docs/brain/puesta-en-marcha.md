@@ -25,7 +25,8 @@ Quién:
 | 12 · Rutina «Reanudador · Embudo iapro» | ✅ Creada por API (`trig_01A4GMRnNf97KYHTWNw9pNvt`), cada hora al minuto 52 (UTC) |
 | 13 · Environment `fabrica` con secretos | ⏳ Pendiente (Sergio). Mientras no esté, `fabrica-disparo` no llama a la rutina, pero el Reanudador toma los issues con la etiqueta `fabrica` en menos de una hora |
 | 14 · Alta en la fábrica | ⏳ PR smorales-ia/fabrica#9 abierto; lo mergea Sergio. La fábrica ya permite usar sus acciones desde los repos de `smorales-ia` |
-| 15-16 · Railway y `HUBSPOT_TOKEN` | ⏳ Pendiente (Sergio): cuenta de Railway de la fábrica y token de HubSpot |
+| 15 · Railway | ✅ Proyecto «embudo-iapro» en la cuenta de la fábrica. production desde `main` → https://sitioembudoventa-production.up.railway.app · dev desde `dev` → https://sitioembudoventa-dev.up.railway.app |
+| 16 · `HUBSPOT_TOKEN` | ⏳ Pendiente (Sergio): crearlo en HubSpot y pegarlo solo en production |
 | 17 · Issue de prueba | ⏳ Lo crea Claude; la etiqueta la pone Sergio |
 | 18 · Deshabilitar `recolector` | Opcional |
 
