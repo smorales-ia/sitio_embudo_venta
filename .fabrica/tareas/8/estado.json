@@ -1,0 +1,18 @@
+{
+  "id": "8",
+  "titulo": "Celular después de calificar (RF-23, RF-24)",
+  "rama": "fabrica/8-celular-despues-de-calificar",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-11-26T21:10:40.660Z",
+      "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr"
+    }
+  ]
+}
