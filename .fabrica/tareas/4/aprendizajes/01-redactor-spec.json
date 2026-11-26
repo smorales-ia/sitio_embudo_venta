@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "issue": 4,
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-26T19:40:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/arquitectura-peldanos.md", "seccion": "Cuentas y organizaciones", "util": "si" },
+      { "ruta": "docs/plan-peldano-1.md", "seccion": "líneas 15 y 32", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es el CLAUDE.md raíz que el prompt manda leer?",
+        "donde_busco": ["CLAUDE.md"],
+        "respuesta_hallada_en": "contexto.md dice que no existe en el repo; las skills de proyecto lo reemplazan"
+      }
+    ]
+  },
+  "items": []
+}

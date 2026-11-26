@@ -1,0 +1,79 @@
+{
+  "id": "4",
+  "titulo": "Actualiza el dueño del repo en los documentos (iapro-cl → smorales-ia)",
+  "rama": "fabrica/4-actualiza-dueno-repo-documentos",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "bajo",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-11-26T19:24:54.909Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-11-26T19:25:44.991Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-11-26T19:27:33.400Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "omitida",
+      "fecha": "2026-11-26T19:27:43.429Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-11-26T19:28:48.749Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-11-26T20:03:11.696Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-11-26T20:04:48.969Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-11-26T20:05:37.873Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "bajo",
+      "fecha": "2026-11-26T20:06:33.106Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-11-26T20:46:53.124Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/12",
+      "fecha": "2026-11-26T20:48:04.701Z",
+      "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn"
+    }
+  ],
+  "issue_huella": "5488a2bcb2962c32"
+}

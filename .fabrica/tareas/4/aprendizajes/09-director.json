@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 4,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_012gisQN8tLL3Tx4kc7Qbisn",
+  "fecha": "2026-11-26T20:47:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 83,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": ["CLAUDE.md"] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "En el carril sin-codigo el gate liviano y la auditoría tardan ~35-40 min cada uno porque test:hooks dura ~20 min; casi todo el tiempo de una tarea de 4 líneas de docs se va en test:hooks repetido dos veces.",
+      "firma": "gate/test-hooks-lento-carril-sin-codigo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-023"],
+      "fuga": false,
+      "evidencia": [{ "comando": "probador-gate y auditor-ciego de la tarea 4", "extracto": "duración 2053 s y 2406 s" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "Los agentes leen un CLAUDE.md raíz que no existe en este repo (solo AGENTS.md); varios lo anotaron como puntero roto.",
+      "firma": "contexto/claude-md-raiz-ausente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [{ "comando": "informes de recepción, constructor, gate y riesgo de la tarea 4", "extracto": "No hay CLAUDE.md en la raíz del repo" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

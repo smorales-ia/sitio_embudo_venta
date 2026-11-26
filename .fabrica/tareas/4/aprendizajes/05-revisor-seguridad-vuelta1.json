@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "issue": 4,
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-11-26T20:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Carpeta de una tarea", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/00-recepcion.md", "seccion": "§Adjuntos", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/arquitectura-peldanos.md", "util": "si" },
+      { "ruta": "docs/decisiones-equipo.md", "util": "si" },
+      { "ruta": "docs/plan-peldano-1.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Existe CLAUDE.md en la raíz del repo para leerlo primero?",
+        "donde_busco": ["CLAUDE.md"],
+        "respuesta_hallada_en": "No existe (lo confirma contexto.md); las reglas del proyecto vienen de las 4 skills de proyecto."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "leccion",
+      "resumen": "En un carril sin-codigo, un grep de 'secreto|token|key' sobre el diff acierta por la prosa de la spec y del plan; hay que leer cada acierto antes de contarlo como hallazgo.",
+      "sintoma": "El grep de patrones de secreto sobre las líneas agregadas devolvió 3 líneas: todas eran la palabra «secreto(s)» en texto de la spec (CE2) y de una tabla de docs, sin ningún valor.",
+      "causa_raiz": "Los informes de la tarea viajan en el mismo diff que el cambio y citan la regla «sin secretos»; el patrón literal no distingue la mención del valor.",
+      "solucion": "Contrastar cada acierto con la línea completa (FA-02): solo cuenta si hay un valor (Bearer <x>, x-api-key: <x>, URL de webhook, clave con prefijo).",
+      "prevencion": "Excluir de la búsqueda las rutas .fabrica/tareas/<id>/0*-*.md cuando se busca un valor, y dejar el grep amplio solo para código, tests, fixtures y docs del producto.",
+      "firma": "secretos/grep-prosa-falso-positivo",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep -n '^+' | grep -niE 'bearer|x-api-key|api[_-]?key|token[=: ]|secret|password|webhook|ghp_|-----BEGIN'", "extracto": "3 líneas: '+secreto · CE3 brain:check sin errores…' (01-spec.md CE2), '+- **Riesgo:** … sin secretos ni datos personales…' (01-spec.md §6), '+| 3 | Cuentas e infraestructura | … cargas los secretos en Doppler |' (docs/plan-peldano-1.md:15). Ningún valor." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El nombre del dueño del repo (cuenta de GitHub) es un dato público del repo, no un secreto ni un dato personal: escribirlo en docs no viola DF-005 ni FA-147.",
+      "firma": "secretos/nombre-de-cuenta-publico",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "factory.config.json", "extracto": "repo.github = smorales-ia/sitio_embudo_venta; proyecto.mencion_github = smorales-ia (ya está en la config versionada)." },
+        { "ruta": "docs/decisiones-equipo.md", "linea": 24 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

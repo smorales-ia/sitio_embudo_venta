@@ -1,0 +1,44 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-11-26T19:30:00Z",
+  "paso": "recepcion",
+  "issue": 4,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "util": "no", "seccion": "no existe en la raíz del repo" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si", "seccion": "Carpeta de una tarea y Escala de severidad" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si", "seccion": "Producto y quién decide" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial", "seccion": "Hosting, variables y errores" },
+      { "ruta": "docs/brain/INDICE.md", "util": "si", "seccion": "Tabla de temas" },
+      { "ruta": "docs/arquitectura-peldanos.md", "util": "si", "seccion": "línea 253 (dueño del embudo)" },
+      { "ruta": "docs/decisiones-equipo.md", "util": "parcial", "seccion": "línea 24 (tabla de decisiones)" },
+      { "ruta": "docs/plan-peldano-1.md", "util": "parcial", "seccion": "líneas 15 y 32" },
+      { "ruta": "factory.config.json", "util": "si", "seccion": "repo.github, commits.tipos, interfaces" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si", "seccion": "schema de la captura" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo se llama la cuenta de Railway donde corren los proyectos de la fábrica?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/arquitectura-peldanos.md", ".claude/skills/stack-app/SKILL.md"],
+        "respuesta_hallada_en": "no hallada; queda en Dudas de 00-recepcion.md"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "puntero_roto",
+      "resumen": "El INDICE no dice dónde está el dueño del repo ni la cuenta de Railway de la fábrica",
+      "firma": "brain/indice",
+      "evidencia": [{ "ruta": "docs/brain/INDICE.md", "linea": 3, "extracto": "Tabla de temas sin fila de hosting de la fábrica ni de dueño del repo" }],
+      "destino_sugerido": "indice",
+      "destino_ruta": "docs/brain/INDICE.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

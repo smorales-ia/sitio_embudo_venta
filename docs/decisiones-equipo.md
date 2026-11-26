@@ -21,7 +21,7 @@ Fecha: 25 de noviembre de 2026. Reemplaza el cuestionario de la etapa 1 y los te
 | **iapro.cl está suspendido** en HostGator: el sitio muestra "Account Suspended" | Quien busca iapro desde Instagram ve una página caída. El DNS también está en HostGator, así que `go.iapro.cl` no se puede crear hoy |
 | HubSpot (portal `iapro`) conectado a esta sesión | Puedo crear yo las propiedades del CRM. Pendiente: tiene zona horaria US/Eastern y moneda USD |
 | Meta conectado: negocio `iapro.cl`, página `iapro.cl`, Instagram `@iapro.cl` enlazado a la página, cuenta publicitaria `qualitycl` | Puedo crear yo el Pixel del embudo. Ninguno de los 5 datasets actuales es de iapro |
-| Repo `iapro-cl/sitio_embudo_venta` (privado) y `gh` con sesión iniciada | El código vive aquí; no hace falta otro repo |
+| Repo `smorales-ia/sitio_embudo_venta` (privado) y `gh` con sesión iniciada | El código vive aquí; no hace falta otro repo |
 | Node 22 y pnpm instalados; no están las CLI de Railway, Supabase, Doppler ni Sentry | Recortamos esas piezas en el MVP (ver abajo) |
 
 ## Decisiones de la etapa 1
