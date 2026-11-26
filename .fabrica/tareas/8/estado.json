@@ -2,10 +2,14 @@
   "id": "8",
   "titulo": "Celular después de calificar (RF-23, RF-24)",
   "rama": "fabrica/8-celular-despues-de-calificar",
-  "etapa": "spec",
+  "etapa": "bloqueada",
   "vueltas": 0,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "spec",
+    "motivo": "spec: decisión de producto — RF-05, RF-15 y RF-24 no caben juntos: ¿4.ª llamada a HubSpot con el celular (A) o atrasar la llamada de RF-05 hasta el celular manteniendo 3 llamadas (B)?",
+    "fecha": "2026-11-26T21:16:00.784Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -18,6 +22,12 @@
       "etapa": "recepcion",
       "resultado": "ok",
       "fecha": "2026-11-26T21:12:19.996Z",
+      "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "BLOQUEADO: spec: decisión de producto — RF-05, RF-15 y RF-24 no caben juntos: ¿4.ª llamada a HubSpot con el celular (A) o atrasar la llamada de RF-05 hasta el celular manteniendo 3 llamadas (B)?",
+      "fecha": "2026-11-26T21:16:00.784Z",
       "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr"
     }
   ]

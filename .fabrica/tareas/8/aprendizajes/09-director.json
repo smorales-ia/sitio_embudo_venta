@@ -1,0 +1,63 @@
+{
+  "version": 3,
+  "issue": 8,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr",
+  "fecha": "2026-11-26T21:25:00Z",
+  "paso": "spec",
+  "operacion": {
+    "minutos": 15,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está el CLAUDE.md raíz del proyecto?",
+        "donde_busco": "ls CLAUDE.md en la raíz del repo"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Recepción y redactor-spec no tienen Bash y dejan como supuesto que la Spec vigente está en la rama de integración; el director lo confirmó con git ls-tree origin/dev (Spec v0.2.0 presente). Conviene que el director lo compruebe antes de lanzar la spec.",
+      "firma": "director/confirmar-spec-en-integracion",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "git ls-tree --name-only origin/dev docs/_md/",
+          "extracto": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "La recepción reportó que no existe CLAUDE.md en la raíz del repo; ls lo confirma. Los agentes que parten de CLAUDE.md (respondedor-ciego) no tienen punto de entrada.",
+      "firma": "brain/claude-md-ausente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "ls CLAUDE.md",
+          "extracto": "No such file or directory"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
