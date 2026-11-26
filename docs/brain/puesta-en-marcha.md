@@ -10,8 +10,25 @@ Quién:
 - **[Solo Sergio]** necesita tu identidad, un pago, un token o un ajuste de seguridad: una sesión nunca lo hace (mergear
   un PR, ajustes del repo, tokens, cuentas).
 
-Estado al 25-nov-2026: `dev` existe pero va atrasada (2 commits; `main` tiene la app). La instalación vive en la rama
-local `claude/instala-fabrica`, sin subir.
+## Estado al 26-nov-2026
+
+| Paso | Estado |
+|---|---|
+| 1-4 · Fábrica en `dev` y `main` | ✅ PR #1 (a `dev`) y PR #2 (a `main`), mergeados por Sergio |
+| 5 · Allow auto-merge | ✅ Activo |
+| 6 · Actions crea y aprueba PR | ✅ Ya estaba activo |
+| 7 · Ruleset «proteger dev-main» | ✅ `dev` y `main`: PR obligatorio (0 aprobaciones), checks `gate` y `secretos`, sin borrar ni forzar, sin excepciones |
+| 8 · Etiqueta `fabrica` | ✅ Creada |
+| 9 · GitHub App de Claude | ✅ Con acceso al repo |
+| 10 · Ambiente de nube propio | ⚠️ Desvío: las rutinas usan el ambiente por defecto de la cuenta (`env_011111111111111111111117`), que no carga secretos. La API de rutinas no permite crear ambientes. Si se crea «embudo-iapro», se cambia en cada rutina |
+| 11 · Rutina «Fábrica · Embudo iapro» | ✅ Creada por API (`trig_01DPQu5mzUVKtvpJM5b2cm88`), sin conectores. ⏳ Falta su token de disparo («Add API trigger → Generate token»), que genera y pega solo Sergio |
+| 12 · Rutina «Reanudador · Embudo iapro» | ✅ Creada por API (`trig_01A4GMRnNf97KYHTWNw9pNvt`), cada hora al minuto 52 (UTC) |
+| 13 · Environment `fabrica` con secretos | ⏳ Pendiente (Sergio). Mientras no esté, `fabrica-disparo` no llama a la rutina, pero el Reanudador toma los issues con la etiqueta `fabrica` en menos de una hora |
+| 14 · Alta en la fábrica | ⏳ PR smorales-ia/fabrica#9 abierto; lo mergea Sergio. La fábrica ya permite usar sus acciones desde los repos de `smorales-ia` |
+| 15 · Railway | ✅ Proyecto «embudo-iapro» en la cuenta de la fábrica. production desde `main` → https://sitioembudoventa-production.up.railway.app · dev desde `dev` → https://sitioembudoventa-dev.up.railway.app |
+| 16 · `HUBSPOT_TOKEN` | ⏳ Pendiente (Sergio): crearlo en HubSpot y pegarlo solo en production |
+| 17 · Issue de prueba | ⏳ Lo crea Claude; la etiqueta la pone Sergio |
+| 18 · Deshabilitar `recolector` | Opcional |
 
 ## A. Llevar la fábrica a `dev` y a `main`
 
