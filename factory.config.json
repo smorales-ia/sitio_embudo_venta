@@ -1,0 +1,321 @@
+{
+  "_leeme": "Config de Embudo iapro para la fábrica (creada por instalar.mjs nuevo y completada a mano el 25-nov-2026). Lo propio del proyecto vive aquí y en las 4 skills de proyecto (.claude/skills/{reglas-proyecto,plataforma-datos,plataforma-automatizacion,stack-app}). La revisa node scripts/fabrica/config.mjs validar. Riesgo alto: se cambia solo con el OK del responsable.",
+  "version": 1,
+  "proyecto": {
+    "nombre": "Embudo iapro",
+    "producto": "Embudo de captación del Diagnóstico de iapro: landing /empezar, lead a HubSpot, agenda Calendly",
+    "idioma": "es",
+    "responsable": "Sergio",
+    "mencion_github": "smorales-ia",
+    "es_fabrica": false
+  },
+  "repo_fabrica": "smorales-ia/fabrica",
+  "repo": {
+    "github": "smorales-ia/sitio_embudo_venta",
+    "rama_integracion": "dev",
+    "ramas_promocion": [
+      "main"
+    ],
+    "rama_produccion": "main",
+    "ramas_protegidas": [
+      "main",
+      "master",
+      "dev"
+    ],
+    "prefijos_tarea": [
+      "fabrica",
+      "claude"
+    ],
+    "ramas_bibliotecario": {
+      "registro": "fabrica/bitacora",
+      "reglas": "fabrica/aprendizajes"
+    }
+  },
+  "commits": {
+    "tipos": [
+      "feat",
+      "fix",
+      "refactor",
+      "docs",
+      "test",
+      "chore",
+      "perf",
+      "style"
+    ],
+    "scope_por_defecto": "embudo-iapro"
+  },
+  "interfaces": [
+    {
+      "id": "APP",
+      "nombre": "App",
+      "scope": "embudo-iapro",
+      "capitulo_spec": 1
+    }
+  ],
+  "plataformas": {
+    "_leeme": "HubSpot es el registro de leads (portal 52065410, sin portal de pruebas: base_pruebas es un marcador, los tests usan fetch simulado). ManyChat es la automatización decidida para comentario→DM (tanda 3, aún no conectada); n8n queda para después (skill plataforma-automatizacion). Sin autenticación: la landing es pública. Sin gestor de secretos ni Sentry en el MVP: variables y logs de Railway (docs/decisiones-equipo.md, «Recorte del stack»). errores.ambientes queda con el valor de la fábrica (qa, production): sin Sentry nadie lo usa, y cambiarlo rompe sus pruebas.",
+    "datos": {
+      "nombre": "HubSpot",
+      "hosts_api": [
+        "api.hubapi.com"
+      ],
+      "base_produccion": "52065410",
+      "base_pruebas": "sinPortalDePruebas"
+    },
+    "automatizacion": {
+      "nombre": "ManyChat",
+      "hosts_api": [
+        "api.manychat.com"
+      ]
+    },
+    "app": {
+      "nombre": "Next.js",
+      "hosting": "Railway",
+      "autenticacion": "Sin autenticación"
+    },
+    "secretos": {
+      "nombre": "Railway"
+    },
+    "errores": {
+      "nombre": "Railway",
+      "ambientes": [
+        "qa",
+        "production"
+      ]
+    }
+  },
+  "etiquetas": {
+    "disparo": "fabrica",
+    "pausa": "fabrica-pausa",
+    "revision": "revision-responsable",
+    "en_integracion": "en-dev",
+    "riesgo": [
+      "riesgo:bajo",
+      "riesgo:medio",
+      "riesgo:alto"
+    ],
+    "origen_sentry": "origen:sentry",
+    "origen_bibliotecario": "origen:bibliotecario",
+    "origen_pedido": "origen:pedido",
+    "parte_diario": "parte-diario",
+    "actualizar_rama": "actualizar-rama",
+    "conflicto": "conflicto-dev",
+    "cuenta_pro": "fabrica-cuenta-pro"
+  },
+  "frenos": {
+    "tope_pr": 5,
+    "tope_revision": 10,
+    "max_vueltas": 3,
+    "max_retomas": 2,
+    "limite_lineas_riesgo": 400
+  },
+  "motores": {
+    "etiqueta_respaldo": "fabrica-motor-respaldo",
+    "workflow_respaldo": "fabrica-motor.yml",
+    "vigia": {
+      "issue_sin_rama_h": 2,
+      "relevo_sin_commit_h": 2,
+      "tarea_quieta_h": 5,
+      "mediciones_para_cambiar": 2,
+      "minimo_en_respaldo_h": 6,
+      "espera_maxima_h": 168
+    },
+    "respaldo": {
+      "modelo": "claude-opus-5-5",
+      "minutos_por_corrida": 50,
+      "corridas_por_dia": 12,
+      "usd_por_corrida": 30,
+      "version_cli": "2.1.302"
+    },
+    "red_respaldo": [
+      "api.anthropic.com:443",
+      "github.com:443",
+      "api.github.com:443",
+      "codeload.github.com:443",
+      "uploads.github.com:443",
+      "*.githubusercontent.com:443",
+      "*.actions.githubusercontent.com:443",
+      "registry.npmjs.org:443",
+      "nodejs.org:443",
+      "*.up.railway.app:443"
+    ]
+  },
+  "riesgo": {
+    "_leeme": "Reglas propias del proyecto: riesgo.mjs las suma después de las suyas (solo alto o medio). Las de HubSpot (cliente y API) vienen de herramientas[].",
+    "reglas_proyecto": [
+      {
+        "nivel": "alto",
+        "patron": "content/legal/**",
+        "motivo": "política de privacidad y de cookies (ley 21.719): texto legal publicado; lo aprueba el responsable",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/config/empresa.ts",
+        "motivo": "datos legales de iapro SpA que se publican en los legales",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/config/publico.ts",
+        "motivo": "valores públicos de producción: Pixel de Meta, enlace de Calendly y video",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/lib/consent.ts",
+        "motivo": "consentimiento de cookies (ley 21.719): decide si se carga el Pixel",
+        "excepto_tests": true
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/lib/pixel.ts",
+        "motivo": "Meta Pixel: envía datos a Meta solo con consentimiento",
+        "excepto_tests": true
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/components/CookieBanner.tsx",
+        "motivo": "banner de consentimiento de cookies (ley 21.719)",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/components/PixelManager.tsx",
+        "motivo": "carga del Meta Pixel según el consentimiento",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/lib/lead.ts",
+        "motivo": "modelo del lead: sus valores son las opciones de las propiedades de HubSpot en producción",
+        "excepto_tests": true
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/lib/calificacion.ts",
+        "motivo": "reglas de descarte del embudo (decisión de producto)",
+        "excepto_tests": true
+      }
+    ]
+  },
+  "gate": {
+    "completo": [
+      "typecheck",
+      "lint",
+      "test",
+      "test:hooks",
+      "brain:check",
+      "spec:check",
+      "build"
+    ],
+    "liviano": [
+      "test:hooks",
+      "brain:check",
+      "spec:check"
+    ],
+    "entorno": [
+      {
+        "paso": "test",
+        "variable": "TZ",
+        "valor": "UTC"
+      }
+    ]
+  },
+  "rutas": {
+    "spec": "docs/_md/Embudo_iapro_Especificacion_v*.md",
+    "spec_mapa": "docs/brain/spec-mapa.md",
+    "indice": "docs/brain/INDICE.md",
+    "reglas_proyecto": "docs/brain/reglas/",
+    "decisiones": "docs/brain/decisiones/",
+    "plantillas_produccion": [
+      "plantillas/produccion/**"
+    ],
+    "pantallas": [
+      "app/**",
+      "!app/api/**",
+      "src/app/**",
+      "!src/app/api/**",
+      "components/**",
+      "src/components/**",
+      "src/content/**",
+      "src/styles/**",
+      "public/**",
+      "hooks/**",
+      "**/*.tsx",
+      "**/*.jsx",
+      "**/*.css",
+      "**/use-*.js",
+      "**/use-*.ts",
+      "**/use-*.mjs",
+      "**/use-*.mts",
+      "**/use-*.cjs",
+      "**/use-*.cts"
+    ],
+    "alias_fuentes": [
+      {
+        "patron": "\\bAnexo v(\\d+(?:\\.\\d+)+)",
+        "raiz": "Embudo_iapro_Anexo"
+      }
+    ],
+    "_leeme": "pantallas: los patrones de la fábrica (sus pruebas los esperan) más los de este repo, que tiene el código en src/ (src/app salvo src/app/api, componentes, textos y estilos)."
+  },
+  "herramientas": [
+    {
+      "clave": "hubspot",
+      "nombre": "HubSpot",
+      "hosts_api": [
+        "api.hubapi.com"
+      ],
+      "produccion": "52065410",
+      "secretos": [
+        "HUBSPOT_TOKEN"
+      ],
+      "riesgo": [
+        {
+          "nivel": "medio",
+          "patron": "src/lib/*hubspot*",
+          "motivo": "cliente de HubSpot: escribe contactos en el portal de producción",
+          "excepto_tests": true
+        },
+        {
+          "nivel": "medio",
+          "patron": "src/app/api/**",
+          "motivo": "Route Handlers: la única puerta del navegador a HubSpot",
+          "excepto_tests": true
+        }
+      ]
+    },
+    {
+      "clave": "railway",
+      "nombre": "Railway",
+      "hosts_api": [
+        "backboard.railway.com",
+        "backboard.railway.app"
+      ],
+      "secretos": [
+        "RAILWAY_TOKEN"
+      ],
+      "riesgo": [
+        {
+          "nivel": "alto",
+          "patron": "railway.json",
+          "motivo": "configuración del despliegue: build, arranque y chequeo de salud",
+          "excepto_tests": false
+        },
+        {
+          "nivel": "alto",
+          "patron": "railway.toml",
+          "motivo": "configuración del despliegue: build, arranque y chequeo de salud",
+          "excepto_tests": false
+        },
+        {
+          "nivel": "alto",
+          "patron": "nixpacks.toml",
+          "motivo": "cómo se construye la imagen que corre en producción",
+          "excepto_tests": false
+        }
+      ]
+    }
+  ]
+}
