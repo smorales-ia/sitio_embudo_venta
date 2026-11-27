@@ -3,82 +3,91 @@
   "issue": 8,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-11-26T22:00:00Z",
+  "fecha": "2026-11-27T01:40:00Z",
   "paso": "spec",
   "lecturas": {
     "archivos": [
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "seccion": "§1.2 RF-05, RF-23, RF-24 · §2.1 RF-15", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/issue.md", "seccion": "Decisión de producto (26-nov-2026)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "seccion": "§1.2 RF-05, RF-23, RF-24 · §1.3 · §2.1 RF-15, §2.1.1", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-02, RF-05, RF-13, RF-15, RF-17, RF-23, RF-24, RN-03 a RN-05", "util": "si" },
       { "ruta": "docs/decisiones-celular-recordatorios-email.md", "seccion": "§1", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-02, RF-05, RF-15, RF-23, RF-24", "util": "si" },
-      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
       { "ruta": "src/lib/lead.ts", "util": "si" },
       { "ruta": "src/lib/hubspot.ts", "util": "si" },
-      { "ruta": "src/lib/calificacion.test.ts", "seccion": "pasoTrasPreguntas", "util": "si" },
-      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "§Cómo se escribe", "util": "si" }
+      { "ruta": "src/lib/lead.test.ts", "util": "si" },
+      { "ruta": "src/lib/hubspot.test.ts", "util": "si" },
+      { "ruta": "src/lib/calificacion.ts", "util": "si" },
+      { "ruta": "src/lib/enviarLead.ts", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/components/funnel/ContactStep.tsx", "util": "si" },
+      { "ruta": "src/components/funnel/ui.tsx", "util": "si" },
+      { "ruta": "src/content/landing.ts", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "herramientas[hubspot] riesgo", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿En qué momento sale la llamada con paso = agenda ahora que hay una pantalla del celular entre la última pregunta y el calendario?",
-        "donde_busco": ["Spec RF-05", "Spec RF-15", "Spec RF-24", "docs/decisiones-celular-recordatorios-email.md §1", "skill plataforma-datos"]
+        "pregunta": "¿Quién pasa el «Estado» de una RF de pendiente a construido en la Spec cuando la tarea la termina?",
+        "donde_busco": [".claude/skills/reglas-proyecto/SKILL.md §La Spec", ".claude/skills/spec-factory/SKILL.md"]
       }
     ]
   },
   "items": [
     {
       "id": "redactor-spec-01",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "RF-24 pide el celular en la llamada paso=agenda, pero RF-05 la manda al terminar las preguntas y RF-15 fija 3 llamadas: no caben juntas.",
-      "sintoma": "Para cumplir RF-05 y RF-24 hace falta una 4.ª llamada (choca con RF-15 y la skill plataforma-datos); para mantener 3, la llamada de RF-05 se atrasa y los que abandonan en el celular quedan sin respuestas en HubSpot.",
-      "causa_raiz": "La Spec 0.2.0 agregó la pantalla del celular sin revisar RF-05 ni RF-15, escritas para el embudo sin esa pantalla.",
-      "solucion": "Sergio elige (A) 4 llamadas o (B) 3 llamadas con la de RF-05 atrasada; luego se ajustan RF-05 o RF-15 en la Spec y la skill plataforma-datos.",
-      "firma": "spec/llamada-paso-agenda-celular",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill plataforma-datos dice que se llama a HubSpot 3 veces por lead; la Spec RF-15, por decisión de Sergio del 26-nov-2026, ya dice hasta 4.",
+      "sintoma": "Un revisor que siga la skill marcaría la 4.ª llamada con el celular como desvío, aunque la Spec y el issue la piden.",
+      "causa_raiz": "PR #14 actualizó RF-15 y RF-24 en la Spec, pero la skill de proyecto no se tocó (vive en .claude/, fuera del alcance de las tareas).",
+      "solucion": "La spec de #8 sigue la Spec y la respuesta de Sergio y reporta el choque en §6; la skill se corrige por el carril de reglas.",
+      "firma": "spec/llamadas-hubspot-por-lead",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-05", "RF-15", "RF-24"],
+      "reglas_relacionadas": ["RF-15", "RF-24"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 37, "extracto": "RF-05 | Al responder la última pregunta se califica en el navegador (RN-01 a RN-03) y se actualiza el contacto con respuestas, calificación y paso" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 47, "extracto": "el número se envía a HubSpot (`phone`) en la llamada con `paso = agenda`" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 66, "extracto": "se llama 3 veces por lead (contacto, preguntas, agendado)" },
-        { "ruta": "src/components/funnel/Funnel.tsx", "linea": 99, "extracto": "paso: pasoTrasPreguntas(resultado)," }
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "linea": 18, "extracto": "se llama 3 veces por lead (contacto, preguntas, agendado)" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 66, "extracto": "se llama hasta 4 veces por lead (contacto, preguntas, agenda con el celular de RF-24, agendado)" },
+        { "ruta": "src/lib/lead.ts", "linea": 81, "extracto": "Cuerpo de POST /api/lead. Se llama 3 veces" }
       ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep \"3 veces\" .claude/skills/plataforma-datos/SKILL.md sin coincidencias tras el ajuste",
       "severidad": "media",
       "confianza": "medida"
     },
     {
       "id": "redactor-spec-02",
-      "tipo": "dato_brain_falso",
-      "resumen": "La recepción daba src/app/api/lead/route.ts y src/lib/hubspot.ts como archivos a cambiar; ya aceptan y mapean el teléfono opcional.",
-      "sintoma": "Tocar route.ts subiría el riesgo a medio por app/api/** sin necesidad.",
-      "causa_raiz": "Archivos probables sin medir la premisa contra leadSchema (telefono ya opcional) y toHubSpotProperties (phone si viene).",
-      "solucion": "Quedan fuera de §4; el riesgo medio sale solo del juicio de plataforma-datos.",
-      "prevencion": "FA-48: medir el código antes de listar archivos probables.",
-      "firma": "metodo/premisa-archivos-probables",
-      "alcance": "factory",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "No está escrito quién cambia el Estado de RF-23 y RF-24 a «construido» en la Spec al cerrar la tarea; la skill solo lo exige para los TBD.",
+      "sintoma": "Tras construir, la Spec seguiría diciendo «pendiente» para RF-23 y RF-24 si nadie la actualiza.",
+      "causa_raiz": "reglas-proyecto §La Spec cubre la fila de un TBD, no el estado de una RF; tocar docs/_md/ es riesgo alto.",
+      "solucion": "Queda como P1 (no bloquea) en la spec de #8; lo decide el director o Sergio en un PR de la Spec.",
+      "firma": "spec/estado-rf-al-construir",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-23", "RF-24"],
       "evidencia": [
-        { "ruta": "src/lib/lead.ts", "linea": 90, "extracto": "telefono: telefonoSchema.optional()," },
-        { "ruta": "src/lib/hubspot.ts", "linea": 20, "extracto": "set(\"phone\", lead.telefono);" }
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 46, "extracto": "RF-23 | Paso de contacto: ... | pendiente" },
+        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "extracto": "Un TBD no se construye sin su issue. Al terminar uno, la tarea actualiza su fila y regenera el mapa" }
       ],
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep \"telefono: telefonoSchema.optional\" src/lib/lead.ts",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida"
     },
     {
       "id": "redactor-spec-03",
-      "tipo": "regla_contradictoria",
-      "resumen": "La skill reglas-proyecto dice que los textos de interfaz salen de docs/decisiones-equipo.md, pero RF-24 los toma de docs/decisiones-celular-recordatorios-email.md.",
-      "firma": "spec/fuente-textos-interfaz",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-24"],
+      "tipo": "regla_aplicada",
+      "resumen": "Con la opción A la premisa se midió de nuevo: route.ts, hubspot.ts y pasoTrasPreguntas ya sirven; solo cambian contacto, la pantalla nueva y la 4.ª llamada.",
+      "firma": "metodo/premisa-archivos-probables",
+      "alcance": "factory",
       "evidencia": [
-        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "extracto": "Los textos de la interfaz son literales de `docs/decisiones-equipo.md`" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 47, "extracto": "con los textos literales de `docs/decisiones-celular-recordatorios-email.md` §1" }
+        { "ruta": "src/lib/lead.ts", "linea": 90, "extracto": "telefono: telefonoSchema.optional()," },
+        { "ruta": "src/lib/hubspot.ts", "linea": 20, "extracto": "set(\"phone\", lead.telefono);" },
+        { "ruta": "src/lib/calificacion.ts", "linea": 24, "extracto": "return resultado === \"califica\" ? \"agenda\" : \"preguntas\";" }
       ],
-      "destino_sugerido": "ampliar_regla",
-      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
-      "verificable_con_codigo": false,
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep \"telefono: telefonoSchema.optional\" src/lib/lead.ts",
       "severidad": "baja",
       "confianza": "medida"
     }

@@ -2,7 +2,7 @@
   "id": "8",
   "titulo": "Celular después de calificar (RF-23, RF-24)",
   "rama": "fabrica/8-celular-despues-de-calificar",
-  "etapa": "spec",
+  "etapa": "pruebas",
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
@@ -36,6 +36,12 @@
       "resultado": "reanudada",
       "fecha": "2026-11-27T01:26:29.533Z",
       "sesion": "cse_012gisQKx59w7353ebyfauFy"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-11-27T01:31:47.470Z",
+      "sesion": "cse_012gisQKx59w7353ebyfauFy"
     }
   ],
   "desbloqueos": [
@@ -48,5 +54,6 @@
         "fecha": "2026-11-26T21:16:00.784Z"
       }
     }
-  ]
+  ],
+  "issue_huella": "1ff0bb3836e761dd"
 }

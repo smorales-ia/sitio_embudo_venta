@@ -6,7 +6,7 @@
 
 - **Etiquetas:** fabrica
 - **Puso la etiqueta `fabrica`:** smorales-ia
-- **Recibido:** 2026-11-26T21:10:41Z
+- **Recibido:** 2026-11-27T01:26:43Z
 
 ## Cuerpo (literal, sin resumir ni corregir; solo sin RUT, correos ni teléfonos)
 
@@ -30,4 +30,14 @@ Construir **RF-23 y RF-24** de la Spec 0.2.0 (§1.2):
 Los criterios de RF-23 y RF-24 en la Spec, con las pruebas de `lead.test.ts` y `hubspot.test.ts` en verde.
 
 Depende de que el PR de la Spec 0.2.0 esté en `dev`.
+
+
+## Decisión de producto (26-nov-2026, bloqueo del PR #13)
+
+**Opción A.** Las respuestas y la calificación se envían a HubSpot al terminar la última pregunta, como hoy (RF-05). El celular va después, en una 4.ª llamada con `paso = agenda`. Quien abandona en la pantalla del celular queda «califica / agenda» sin teléfono, y eso es aceptable.
+
+Queda en la Spec con RF-15 y RF-24 (PR #14). Sobre los otros pendientes:
+- RF-23 y RF-24 van juntas en esta tarea, como propuso la spec, porque están acopladas.
+- El celular es obligatorio. La variante opcional no se construye ahora.
+- Los textos de `docs/decisiones-celular-recordatorios-email.md` §1 son los que valen.
 ```
