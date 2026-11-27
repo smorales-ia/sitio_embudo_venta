@@ -1,0 +1,48 @@
+# CLAUDE.md · Embudo iapro
+
+> Reglas que aplican **siempre**, en cada sesión y en cada subagente. Qué leer antes de tocar cada cosa está en
+> **`docs/brain/INDICE.md`**; lo propio del producto, en las 4 skills de proyecto (`reglas-proyecto`,
+> `plataforma-datos`, `plataforma-automatizacion` y `stack-app`).
+
+## Contexto
+
+Embudo de captación del Diagnóstico gratuito de iapro (consultora chilena de automatización con IA). La landing
+`/empezar` recibe tráfico orgánico de Instagram y Facebook, guarda el lead en HubSpot (portal 52065410) y agenda en
+Calendly. Producción en Railway (`main`), integración en `dev`, construida por la fábrica (`smorales-ia/fabrica` 1.1.0).
+
+- Next.js 16 (App Router, `cacheComponents`), React 19, TypeScript estricto, Tailwind 4, zod 4, vitest, pnpm 9 y Node 22.
+- Sin autenticación ni base de datos propia: HubSpot es el registro de leads. Los valores públicos viven en
+  `src/config/publico.ts`; los secretos, solo en las variables de Railway.
+
+**Idioma:** todo lo que se le dice a Sergio (dueño del producto, no técnico) va en español de Chile simple, con tuteo y
+sin excepción: también los avisos cortos, los resúmenes, las preguntas y los botones.
+**Horas:** toda hora que se le dé a Sergio va en hora de Chile (`America/Santiago`), nunca en UTC.
+
+## Cómo trabajar
+
+1. **Al empezar:** `docs/brain/INDICE.md` → la fila de lo que vas a tocar. Antes de proponer un comando de terminal,
+   lee `docs/brain/reglas/comandos.md`.
+2. **La Spec** (`docs/_md/Embudo_iapro_Especificacion_v*.md`, única y normativa) se lee por el mapa, nunca entera:
+   skill `leer-spec`. Un requisito «pendiente» no se construye sin su issue.
+3. **Una RF por tarea**, salvo requisitos acoplados que la spec de la tarea justifique.
+4. Rama propia y PR a `dev`; nunca un push directo ni forzado a `dev` o `main`. El merge lo hace Sergio o el
+   auto-merge con el gate en verde; una sesión solo mergea con la autorización explícita de Sergio en el chat.
+5. El gate (`.github/workflows/gate.yml`) corre en la nube. En el PC de Sergio (Windows), `test:hooks` es lento y
+   falla por el fin de línea CRLF: no lo uses como prueba.
+6. **En la nube nadie responde preguntas:** aplica lo que diga la Spec; si una decisión de producto no está cubierta,
+   la tarea queda BLOQUEADA con la pregunta y la causa.
+
+## Innegociables
+
+1. **Ley 21.719:** sin aceptar la política de privacidad no se guarda nada; el email marketing solo con la casilla de
+   marketing marcada; el celular nunca entra a campañas; un proveedor nuevo de datos se agrega a
+   `content/legal/privacidad.md` antes de usarlo.
+2. **Secretos** (`HUBSPOT_TOKEN`, `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET`) solo en el servidor
+   y en Railway: nunca en el repo, en el cliente, en los tests ni en los logs. Nunca con prefijo `NEXT_PUBLIC_`.
+3. **Las pruebas nunca llaman servicios reales** (HubSpot, Calendly, Meta, n8n): `fetch` simulado. No hay portal de
+   pruebas de HubSpot.
+4. **Los textos de la interfaz son literales** de los documentos de decisiones y viven en `src/content/`: un
+   componente nunca escribe un texto propio.
+5. **n8n nunca decide:** solo transporta. La app decide qué toca y guarda el estado en HubSpot (ficha n8n de la
+   fábrica).
+6. El Meta Pixel se carga solo con el consentimiento de cookies de medición.
