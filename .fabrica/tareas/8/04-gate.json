@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "5947a3ac967d8ffb821f50631bb05db9462269f2",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 15 avisos (deuda conocida, no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "8/8 archivos, 81/81 pruebas (TZ=UTC)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "948 pruebas: 922 pass, 0 fail, 26 skipped (exit 0)." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); solo avisos de tamaño y de núcleo de la llave, de la fábrica." },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 100 archivos, 0 errores, 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build compilado; rutas /empezar, /api/lead, /legal/* generadas (exit 0)." }
+  ],
+  "fecha": "2026-11-27T15:00:00Z"
+}
