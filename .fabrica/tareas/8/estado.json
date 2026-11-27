@@ -2,15 +2,15 @@
   "id": "8",
   "titulo": "Celular después de calificar (RF-23, RF-24)",
   "rama": "fabrica/8-celular-despues-de-calificar",
-  "etapa": "bloqueada",
+  "etapa": "spec",
   "vueltas": 0,
   "riesgo": null,
-  "bloqueo": {
-    "etapa": "spec",
-    "motivo": "spec: decisión de producto — RF-05, RF-15 y RF-24 no caben juntos: ¿4.ª llamada a HubSpot con el celular (A) o atrasar la llamada de RF-05 hasta el celular manteniendo 3 llamadas (B)?",
-    "fecha": "2026-11-26T21:16:00.784Z"
+  "bloqueo": null,
+  "espera": {
+    "motivo": "relevo de sesión · desbloqueada: Decisión de producto: opción A (4.ª llamada con el celular). RF-15 y RF-24 actualizados en la Spec (PR #14) y la decisión escrita en el texto del issue #8.",
+    "desde": "2026-11-27T01:24:55.002Z",
+    "ultima": "2026-11-27T01:24:55.002Z"
   },
-  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -29,6 +29,22 @@
       "resultado": "BLOQUEADO: spec: decisión de producto — RF-05, RF-15 y RF-24 no caben juntos: ¿4.ª llamada a HubSpot con el celular (A) o atrasar la llamada de RF-05 hasta el celular manteniendo 3 llamadas (B)?",
       "fecha": "2026-11-26T21:16:00.784Z",
       "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "desbloqueada: Decisión de producto: opción A (4.ª llamada con el celular). RF-15 y RF-24 actualizados en la Spec (PR #14) y la decisión escrita en el texto del issue #8.",
+      "fecha": "2026-11-27T01:24:55.002Z"
+    }
+  ],
+  "desbloqueos": [
+    {
+      "fecha": "2026-11-27T01:24:55.002Z",
+      "arreglo": "Decisión de producto: opción A (4.ª llamada con el celular). RF-15 y RF-24 actualizados en la Spec (PR #14) y la decisión escrita en el texto del issue #8.",
+      "bloqueo": {
+        "etapa": "spec",
+        "motivo": "spec: decisión de producto — RF-05, RF-15 y RF-24 no caben juntos: ¿4.ª llamada a HubSpot con el celular (A) o atrasar la llamada de RF-05 hasta el celular manteniendo 3 llamadas (B)?",
+        "fecha": "2026-11-26T21:16:00.784Z"
+      }
     }
   ]
 }
