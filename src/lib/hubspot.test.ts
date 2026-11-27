@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { HUBSPOT_UPSERT_URL, buildUpsertBody, processLead, upsertContact } from "@/lib/hubspot";
-import type { Lead } from "@/lib/lead";
+import { HUBSPOT_UPSERT_URL, buildUpsertBody, processLead, toHubSpotProperties, upsertContact } from "@/lib/hubspot";
+import { leadSchema, type Lead } from "@/lib/lead";
 
 const props = { email: "ana@empresa.cl", firstname: "Ana", iapro_paso_embudo: "contacto" };
 const lead: Lead = { email: "ana@empresa.cl", paso: "contacto", nombre: "Ana", aceptaPrivacidad: true };
@@ -84,6 +84,43 @@ describe("upsertContact", () => {
     const r = await upsertContact(props, { token: "t", fetchImpl, sleep: sinEspera });
     expect(fetchImpl).toHaveBeenCalledTimes(3);
     expect(r).toMatchObject({ ok: false, status: 500, attempts: 3 });
+  });
+});
+
+describe("llamada del celular (paso agenda)", () => {
+  const leadCelular = () =>
+    leadSchema.parse({ email: "ana@empresa.cl", paso: "agenda", telefono: "+56 9 1234 5678" });
+  const propsCelular = { email: "ana@empresa.cl", phone: "+56912345678", iapro_paso_embudo: "agenda" };
+
+  it("C9 · envía phone con paso agenda", () => {
+    const props = toHubSpotProperties(leadCelular());
+    expect(props).toEqual(propsCelular);
+    expect("lifecyclestage" in props).toBe(false);
+    expect("iapro_calificacion" in props).toBe(false);
+  });
+
+  it("C10 · la llamada del celular hace upsert con phone", async () => {
+    const fetchImpl = fetchSimulado(respuesta(200));
+    const r = await processLead(leadCelular(), { token: "t", fetchImpl, sleep: sinEspera, logger: loggerSimulado() });
+    expect(r).toEqual({ status: 200, guardadoEnHubSpot: true });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe(HUBSPOT_UPSERT_URL);
+    expect(init?.method).toBe("POST");
+    expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer t");
+    expect(JSON.parse(init?.body as string)).toEqual(buildUpsertBody(propsCelular));
+  });
+
+  it("C11 · sin token, el celular queda en los logs con 202", async () => {
+    const logger = loggerSimulado();
+    const fetchImpl = fetchSimulado();
+    const r = await processLead(leadCelular(), { token: undefined, fetchImpl, logger });
+    expect(r).toEqual({ status: 202, guardadoEnHubSpot: false });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(logger.log).toHaveBeenCalledTimes(1);
+    const log = JSON.parse(logger.log.mock.calls[0][0] as string);
+    expect(log.evento).toBe("lead_sin_hubspot");
+    expect(log.payload.inputs[0].properties.phone).toBe("+56912345678");
   });
 });
 
