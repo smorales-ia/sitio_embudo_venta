@@ -5,7 +5,7 @@
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
 - **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_2_0.md` · versión del cuerpo **0.2.0** · 169 líneas
-- **sha256:** `31c6a825992362ac`
+- **sha256:** `52fe50eee6ef3424`
 - **Portada + historial de versiones:** líneas 1–7; nota metodológica y cambios entre versiones: 8–14.
   Es historia (14 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
@@ -54,7 +54,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-02 | ~~Paso de contacto con WhatsApp~~ | retirada | 34 (§1.2 · retirada) |  |  | 1 |
 | RF-03 | Al enviar el contacto se crea el contacto en HubSpot con `pa |  | 35 (§1.2) |  |  |  |
 | RF-04 | Cuatro preguntas, una por pantalla (rol, tamaño, proceso pri |  | 36 (§1.2) |  |  |  |
-| RF-05 | Al responder la última pregunta se califica en el navegador  |  | 37 (§1.2) |  |  |  |
+| RF-05 | Al responder la última pregunta se califica en el navegador  |  | 37 (§1.2) |  | §1.2 · §2.1 |  |
 | RF-06 | Quien califica ve la agenda: widget de Calendly con nombre,  |  | 38 (§1.2) |  | §2.2 |  |
 | RF-07 | Sin enlace de Calendly válido, el paso de agenda muestra «La |  | 39 (§1.2) |  |  |  |
 | RF-08 | Al confirmar la reserva (mensaje `calendly.event_scheduled`  |  | 40 (§1.2) |  | §2.2 |  |
@@ -64,7 +64,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-12 | Campo trampa (honeypot): si viene lleno, el servidor respond |  | 44 (§1.2) |  |  |  |
 | RF-13 | Al cambiar de pantalla, la vista sube al inicio y el foco va |  | 45 (§1.2) |  |  |  |
 | RF-14 | El cuerpo se valida con zod: JSON ilegible o datos inválidos |  | 65 (§2.1) |  |  |  |
-| RF-15 | Upsert del contacto por email en el endpoint batch de contac |  | 66 (§2.1) |  |  |  |
+| RF-15 | Upsert del contacto por email en el endpoint batch de contac |  | 66 (§2.1) |  | §1.2 |  |
 | RF-16 | Reintenta en 429, 5xx y errores de red: 2 reintentos con esp |  | 67 (§2.1) |  |  |  |
 | RF-17 | Sin `HUBSPOT_TOKEN` o tras el fallo definitivo, el lead comp |  | 68 (§2.1) |  |  |  |
 | RF-18 | El Pixel «iapro-embudo» se carga solo si hay ID y la persona |  | 102 (§2.3) |  |  |  |
@@ -73,7 +73,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-21 | `/legal/privacidad` y `/legal/cookies` muestran `content/leg |  | 137 (§3) |  |  |  |
 | RF-22 | El consentimiento de marketing se guarda con su fecha y hora |  | 138 (§3) |  |  |  |
 | RF-23 | Paso de contacto: nombre, email de trabajo y empresa; casill |  | 46 (§1.2) |  | §1.2 | 1 |
-| RF-24 | Quien califica ve, antes de la agenda, una pantalla propia p |  | 47 (§1.2) |  | §1.2 | 1 |
+| RF-24 | Quien califica ve, antes de la agenda, una pantalla propia p |  | 47 (§1.2) |  | §1.2 · §2.1 | 1 |
 | RF-25 | `POST /api/calendly` recibe los webhooks `invitee.created` e |  | 113 (§2.4) |  | §5 |  |
 | RF-26 | `GET /api/recordatorios/pendientes`, firmado con HMAC-SHA256 |  | 114 (§2.4) |  | §2.4 · §2.4.1 |  |
 | RF-27 | `POST /api/recordatorios/enviado`, firmado igual, marca en H |  | 115 (§2.4) |  | §2.4 |  |
