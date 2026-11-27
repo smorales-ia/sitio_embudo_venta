@@ -53,7 +53,6 @@ export const pasoContacto = {
   campos: {
     nombre: { label: "Nombre", placeholder: "" },
     email: { label: "Email de trabajo", placeholder: "nombre@tuempresa.cl" },
-    telefono: { label: "WhatsApp", placeholder: "+56 9 1234 5678", prefijo: "+56 " },
     empresa: { label: "Empresa", placeholder: "" },
   },
   privacidad: {
@@ -68,11 +67,23 @@ export const pasoContacto = {
   errores: {
     nombre: "Escribe tu nombre.",
     email: "Escribe un email válido, por ejemplo nombre@tuempresa.cl.",
-    telefono: "Escribe un WhatsApp válido con código de país, por ejemplo +56 9 1234 5678.",
     empresa: "Escribe el nombre de tu empresa.",
     privacidad: "Para continuar debes aceptar la política de privacidad.",
     resumen: "Revisa los campos marcados para continuar.",
   },
+} as const;
+
+// Pantalla del celular, solo para quien califica (Spec RF-24).
+// Fuente: docs/decisiones-celular-recordatorios-email.md §1.
+export const pasoCelular = {
+  titulo: "Último paso antes de elegir tu hora",
+  etiqueta: "Tu celular (WhatsApp)",
+  ayuda:
+    "Solo lo usamos para avisarte si hay que mover la reunión o si no logras entrar a la videollamada. Nada de publicidad.",
+  boton: "Ver horarios disponibles",
+  error: "Escribe un WhatsApp válido con código de país, por ejemplo +56 9 1234 5678.",
+  prefijo: "+56 ",
+  placeholder: "+56 9 1234 5678",
 } as const;
 
 export const preguntas = {
