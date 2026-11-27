@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-27T19:20:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§6 Riesgos y supuestos, §7 P2 P3 P6", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "no" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Dónde está el CLAUDE.md raíz que el revisor de riesgo debe leer primero",
+        "donde_busco": ["CLAUDE.md"],
+        "respuesta_hallada_en": "no existe en el repo; ya anotado por recepción y el aprobador"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El script dio medio a un cambio que suma un webhook entrante firmado, un script que configura Calendly y dos secretos nuevos; el juicio lo subió a alto",
+      "sintoma": "riesgo.mjs marca medio solo por src/app/api/**, src/lib/*hubspot* y las 877 líneas; no ve scripts/calendly-suscribir.mjs ni src/lib/firma.ts",
+      "causa_raiz": "La tabla de riesgo no tiene reglas para autenticación de webhooks (firma HMAC) ni para scripts que configuran un servicio externo fuera de scripts/fabrica/**",
+      "solucion": "07-riesgo.json en alto, sin auto-merge; lo revisa Sergio",
+      "prevencion": "Sumar a riesgo.reglas_proyecto de factory.config.json reglas alto para scripts/*.mjs que llaman una API externa y para src/lib/firma.ts",
+      "firma": "factory/riesgo-webhook-y-script-externo",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "\"nivel\": \"medio\" · motivos: * (877 líneas), 3 route.ts, src/lib/hubspot.ts" },
+        { "ruta": "scripts/calendly-suscribir.mjs", "linea": 59, "extracto": "POST https://api.calendly.com/webhook_subscriptions con signing_key" },
+        { "ruta": "src/lib/firma.ts", "linea": 36, "extracto": "export function verificarFirma(...)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.reglas_proyecto: { \"patron\": \"scripts/*.mjs\", \"nivel\": \"alto\", \"motivo\": \"script que configura un servicio externo (Calendly, ManyChat, n8n)\" } y { \"patron\": \"src/lib/firma*\", \"nivel\": \"alto\", \"motivo\": \"autenticación de webhooks entrantes\" }; o en riesgo.mjs, alto si las líneas agregadas contienen createHmac/timingSafeEqual o un host de api.calendly.com",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Escribe siete propiedades nuevas de HubSpot en el portal de producción y la fábrica no puede verificar que existan",
+      "sintoma": "calendly-webhook.ts y recordatorios.ts envían iapro_cita_* e iapro_recordatorio_*; la spec (S8, P2) solo se apoya en que el issue dice que ya están creadas",
+      "causa_raiz": "Sin portal de pruebas ni conector de HubSpot en la fábrica, el gate solo prueba con fetch simulado; si falta una propiedad, cada upsert falla entero en producción",
+      "solucion": "Juicio alto; queda como paso de Sergio confirmar las propiedades antes de cargar los secretos en Railway",
+      "prevencion": "Una regla del script que suba a alto cuando las líneas agregadas en src/lib/ nombran una propiedad iapro_* que no está en la lista de las 12 de la skill plataforma-datos",
+      "firma": "api/hubspot-propiedad-nueva-sin-verificar",
+      "alcance": "plataforma:hubspot",
+      "reglas_relacionadas": ["RF-25", "RF-27"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 52, "extracto": "iapro_cita_inicio, iapro_cita_estado: \"agendada\", iapro_cita_reservada, iapro_recordatorio_24h: \"\", iapro_recordatorio_1h: \"\"" },
+        { "ruta": ".fabrica/tareas/9/01-spec.md", "linea": 148, "extracto": "S8 · Las propiedades ya existen en el portal (issue.md:21). La fábrica no lo puede comprobar" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff origin/dev...HEAD -U0 -- 'src/**/*.ts' ':(exclude)*.test.ts' | grep '^+' | grep -oE 'iapro_[a-z0-9_]+' | sort -u, comparado con una lista de propiedades conocidas en factory.config.json; si aparece una que no está → alto, motivo «propiedad de HubSpot nueva: confirmar que existe en el portal»",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "regla_contradictoria",
+      "resumen": "Las skills de proyecto (única puerta POST /api/lead, único secreto HUBSPOT_TOKEN) chocan con el diff; mientras no se actualicen, el riesgo se juzga alto",
+      "sintoma": "El aprobador descartó el choque como baja por ser descripción de estado; la referencia dice que la skill gana",
+      "causa_raiz": "Spec 0.2.0 §2.4 y RNF-02 se adelantaron a las skills plataforma-datos, stack-app y plataforma-automatizacion",
+      "solucion": "Juicio alto; la decisión queda en Sergio, que además aprueba actualizar las skills (FA-03)",
+      "prevencion": "Actualizar las tres skills con las tres rutas nuevas, los tres secretos y n8n como orquestador que pregunta, envía y confirma",
+      "firma": "spec/skill-atrasada-respecto-de-spec",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/9/06-aprobacion.json", "extracto": "descartes rev-codigo y rev-seguridad: baja; la regla no aplica como prohibición" },
+        { "ruta": ".fabrica/tareas/9/01-spec.md", "linea": 157, "extracto": "P3 · Las skills de proyecto quedaron atrás de la Spec 0.2.0" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "riesgo.mjs: alto si el diff agrega un archivo bajo src/app/api/** nuevo (no solo modificado) mientras la skill plataforma-datos diga «La única puerta es POST /api/lead»; o una regla de proyecto «src/app/api/*/route.ts nuevo → alto»",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
