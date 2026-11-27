@@ -54,6 +54,12 @@
       "resultado": "ok",
       "fecha": "2026-11-27T01:36:34.244Z",
       "sesion": "cse_012gisQKx59w7353ebyfauFy"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "retomada",
+      "fecha": "2026-11-27T14:53:39.064Z",
+      "sesion": "cse_019NUuk7DZpDL1uyPXgtffWj"
     }
   ],
   "desbloqueos": [
