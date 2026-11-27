@@ -43,6 +43,12 @@
       "resultado": "verde",
       "fecha": "2026-11-27T01:49:31.676Z",
       "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "retomada",
+      "fecha": "2026-11-27T18:53:22.756Z",
+      "sesion": "cse_019NUuk8RFZ8gxcG3S6AhJKn"
     }
   ],
   "issue_huella": "e60a052caccb7b6d"
