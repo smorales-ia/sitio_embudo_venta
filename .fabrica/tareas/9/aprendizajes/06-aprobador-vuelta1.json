@@ -1,0 +1,84 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-27T19:05:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§5 criterios, §7 P1 y P3", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/05-rev-ui.json", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "no" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Dónde está el CLAUDE.md raíz que el aprobador debe leer primero",
+        "donde_busco": ["CLAUDE.md"],
+        "respuesta_hallada_en": "no existe en el repo (solo AGENTS.md y .claude/hooks/CLAUDE.md); recepción ya lo anotó en Dudas 8"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "Las skills stack-app, plataforma-datos y plataforma-automatizacion describen el Peldaño 1 como regla y chocan con la Spec 0.2.0 §2.4 (tres secretos, rutas nuevas, n8n)",
+      "sintoma": "Recepción, redactor, revisor-codigo y revisor-seguridad gastaron párrafos en el mismo choque «gana la skill» frente a la Spec normativa; ninguno pudo resolverlo",
+      "causa_raiz": "Frases de estado («único secreto HUBSPOT_TOKEN», «hoy solo POST /api/lead», «no hay orquestador conectado») escritas como si fueran prohibiciones",
+      "solucion": "Descartado como baja con razón: las reglas de seguridad de las skills se cumplen; lo atrasado es la descripción",
+      "prevencion": "Sergio aprueba actualizar las tres skills con los secretos y rutas de §2.4 y con n8n como orquestador que pregunta, envía y confirma",
+      "firma": "spec/skill-atrasada-respecto-de-spec",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-25", "RF-26", "RF-27"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/9/01-spec.md", "linea": 157, "extracto": "P3 · Las skills de proyecto quedaron atrás de la Spec 0.2.0" },
+        { "ruta": ".fabrica/tareas/9/05-rev-seguridad.json", "extracto": "lo que choca es la descripción del estado, no una regla" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"único secreto\" .claude/skills/*/SKILL.md no imprime nada tras la actualización",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El issue pidió cuatro RF juntas sin modo tanda, contra «una RF por tarea» de reglas-proyecto; se aprobó igual y Sergio debe confirmar si eso cuenta como tanda",
+      "firma": "factory/varias-rf-sin-tanda",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/9/01-spec.md", "linea": 155, "extracto": "P1 · El issue trae cuatro RF (RF-25, RF-26, RF-27 y RF-29) en una sola tarea sin modo tanda" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111: los criterios de grep (C15, C23, C24, C26, C29, C30) y las 4 suites se volvieron a correr en disco antes de aprobar, y el código no cambió desde el sha del gate",
+      "firma": "metodo/contrastar-informes-con-disco",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat b59c9d9 HEAD -- ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/calendly-webhook.test.ts src/lib/recordatorios.test.ts src/lib/calendly-suscribir.test.ts src/lib/hubspot.test.ts", "extracto": "Test Files 4 passed (4) · Tests 35 passed (35)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 9", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
