@@ -3,11 +3,11 @@
   "issue": 8,
   "agente": "director",
   "modelo": "claude-opus-5-5",
-  "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr",
-  "fecha": "2026-11-26T21:25:00Z",
-  "paso": "spec",
+  "sesion": "cse_019NUuk7DZpDL1uyPXgtffWj",
+  "fecha": "2026-11-27T15:09:07Z",
+  "paso": "aprobacion",
   "operacion": {
-    "minutos": 15,
+    "minutos": 35,
     "relanzados": [],
     "bloqueos_guardia": []
   },
@@ -16,7 +16,9 @@
     "no_encontrado": [
       {
         "pregunta": "¿Dónde está el CLAUDE.md raíz del proyecto?",
-        "donde_busco": "ls CLAUDE.md en la raíz del repo"
+        "donde_busco": [
+          "ls CLAUDE.md en la raíz del repo"
+        ]
       }
     ]
   },
@@ -24,7 +26,7 @@
     {
       "id": "director-01",
       "tipo": "leccion",
-      "resumen": "Recepción y redactor-spec no tienen Bash y dejan como supuesto que la Spec vigente está en la rama de integración; el director lo confirmó con git ls-tree origin/dev (Spec v0.2.0 presente). Conviene que el director lo compruebe antes de lanzar la spec.",
+      "resumen": "Recepción y redactor-spec no tienen Bash: el director debe confirmar con git ls-tree origin/dev que la Spec vigente está en la rama de integración antes de lanzar la spec.",
       "firma": "director/confirmar-spec-en-integracion",
       "alcance": "factory",
       "reglas_relacionadas": [],
@@ -52,6 +54,27 @@
         {
           "comando": "ls CLAUDE.md",
           "extracto": "No such file or directory"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-03",
+      "tipo": "leccion",
+      "resumen": "Antes de reanudar una tarea desbloqueada, comprobar que el PR del que depende (aquí #14, Spec 0.2.0) ya está en dev: si no, su Spec entra al diff y CE1 falla en la aprobación.",
+      "firma": "director/desbloqueo-con-dependencia-sin-mezclar",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-108"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/alcance.mjs verificar 8",
+          "extracto": "CE1 FALLA: docs/_md/Embudo_iapro_Especificacion_v0_2_0.md, docs/brain/spec-mapa.md"
         }
       ],
       "destino_sugerido": "ninguno",

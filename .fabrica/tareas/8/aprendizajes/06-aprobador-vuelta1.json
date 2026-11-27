@@ -1,0 +1,53 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-27T15:20:00.000Z",
+  "issue": 8,
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/01-spec.md", "seccion": "§3 Alcance NO · §4 · §6 S5", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/03-construccion.md", "seccion": "Aviso para el director", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/issue.md", "seccion": "Depende de que el PR de la Spec esté en dev", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué hace el aprobador cuando el código cumple todos los Cn pero la rama trae un PR ajeno sin mezclar en la integración (CE1 falla y no lo arregla el constructor)?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/skills/fabrica/SKILL.md"],
+        "respuesta_hallada_en": "Ninguna regla lo dice: se decidió bloqueado por «riesgo que no es del constructor», porque la media no se puede descartar con las razones permitidas (no está fuera del alcance SÍ ni existía en dev)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "El director mezcló la rama de un PR abierto (PR #14, Spec) en la tarea para desbloquearla; eso deja CE1 en falla hasta que ese PR entre a dev, y nadie de la factory puede arreglarlo.",
+      "sintoma": "alcance.mjs verificar 8: CE1 FALLA por docs/_md/Embudo_iapro_Especificacion_v0_2_0.md y docs/brain/spec-mapa.md; gate verde y C1 a C16 cumplidos.",
+      "causa_raiz": "Desbloqueo con una dependencia todavía sin mezclar en la integración: la spec la dio por hecha (S5) y la etapa 5 no tiene regla para este caso.",
+      "solucion": "Bloqueado en la aprobación con el paso de Sergio: mezclar el PR #14 en dev; luego el director mezcla dev y relanza el gate y al aprobador.",
+      "prevencion": "Al desbloquear con un PR de dependencia, el director comprueba que ya esté en la integración (o deja la tarea en espera) antes de reanudar la spec, en vez de mezclar la rama del PR en la tarea.",
+      "firma": "factory/dependencia-sin-mezclar-en-integracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 8", "extracto": "CE1 FALLA · archivos fuera de la tabla «Archivos a tocar»: docs/_md/Embudo_iapro_Especificacion_v0_2_0.md, docs/brain/spec-mapa.md" },
+        { "comando": "gh api repos/<repo>/pulls/14 --jq '{state,merged}'", "extracto": "{\"merged\":false,\"state\":\"open\"}" },
+        { "comando": "git log --oneline --merges origin/dev..HEAD", "extracto": "5354cc8 Merge remote-tracking branch 'origin/claude/rf15-cuatro-llamadas' into fabrica/8-celular-despues-de-calificar" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Antes de reanudar una tarea desbloqueada, `git branch -r --contains <commit del PR>` incluye origin/dev; y alcance.mjs verificar CE1 antes de la etapa 5.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
