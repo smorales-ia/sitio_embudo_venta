@@ -2,8 +2,8 @@
   "id": "9",
   "titulo": "Recordatorios de la cita: webhook de Calendly y API para n8n (RF-25 a RF-27, RF-29)",
   "rama": "fabrica/9-recordatorios-cita-webhook-calendly",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -24,6 +24,12 @@
       "etapa": "spec",
       "resultado": "ok",
       "fecha": "2026-11-27T01:05:52.112Z",
+      "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-11-27T01:08:32.997Z",
       "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
     }
   ],
