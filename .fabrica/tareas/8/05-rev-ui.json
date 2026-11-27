@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/CelularStep.tsx",
+      "linea": 64,
+      "detalle": "El campo no declara estado de foco propio; depende del estilo global, igual que ContactStep. Sin diferencia con las pantallas vecinas.",
+      "sugerencia": "Opcional: revisar a 375 px con las capturas del PR que el foco del campo se vea claro."
+    }
+  ]
+}

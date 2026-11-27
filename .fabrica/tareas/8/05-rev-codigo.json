@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md",
+      "linea": 1,
+      "detalle": "El diff contra origin/dev trae la Spec (4 líneas) y docs/brain/spec-mapa.md (8 líneas), que no están en la tabla §4 de 01-spec.md (CE1 falla). Vienen del commit 1ba9a7c (docs: RF-15 pasa a 4 llamadas), que es el contenido del PR #14 y todavía no está en dev. No lo hizo el constructor, pero mientras siga en el diff el PR sube a riesgo alto y sale del alcance.",
+      "sugerencia": "No tocar el código. El director debe esperar a que PR #14 entre a dev y actualizar la rama (el diff desaparece), o sumar esas dos rutas a §4 con OK de Sergio. El resto del diff (src/) está dentro de §4."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/embudo.ts",
+      "linea": 32,
+      "detalle": "El tipo de retorno de leadDelCelular es `{ email; paso: \"agenda\"; telefono } & LeadInput`: la intersección con LeadInput es redundante y confusa (el literal ya define la forma).",
+      "sugerencia": "Dejar solo `: LeadInput` si el tipo acepta el objeto, o solo el literal; así se quita el import de LeadInput si no hace falta."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/landing.ts",
+      "linea": 47,
+      "detalle": "El comentario de `progreso` dice «Paso 2 de 6» y ahora el recorrido tiene 7 pasos (SECUENCIA); el comentario ya no dice la verdad.",
+      "sugerencia": "Cambiar el comentario a «Paso 2 de 7»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/Funnel.tsx",
+      "linea": 108,
+      "detalle": "Si `contacto` fuera null la persona pasa a la agenda sin enviar el celular y sin log. Hoy no ocurre (la agenda exige contacto), por lo que es solo defensivo.",
+      "sugerencia": "Opcional: dejar el guard como está; no requiere cambio."
+    }
+  ]
+}

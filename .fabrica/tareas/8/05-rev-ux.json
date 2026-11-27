@@ -1,0 +1,13 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/CelularStep.tsx",
+      "linea": 78,
+      "detalle": "El botón no se deshabilita tras enviar: un doble clic rápido podría disparar dos veces la 4.ª llamada (el upsert por email es idempotente y la pantalla cambia a la agenda en el mismo manejador, así que el riesgo es mínimo; la spec S3 lo acepta).",
+      "sugerencia": "Opcional: ignorar un segundo envío con una referencia, sin texto nuevo."
+    }
+  ]
+}
