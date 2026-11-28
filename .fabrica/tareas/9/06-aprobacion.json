@@ -1,0 +1,17 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/calendly-webhook.ts:1 — choque con las skills plataforma-datos («escritura solo por processLead», «única puerta POST /api/lead») y stack-app («único secreto HUBSPOT_TOKEN»)",
+      "razon": "baja; la regla no aplica como prohibición: esas frases describen el estado del Peldaño 1 («hoy solo POST /api/lead»), y la skill plataforma-automatizacion ya prevé el seguimiento con n8n (tanda 5, TBD-07) y fija sus reglas para webhooks entrantes, que el código cumple (firma HMAC sobre el cuerpo crudo con timingSafeEqual en src/lib/firma.ts:50-57, zod en src/lib/calendly-webhook.ts:30-44, secretos solo en los tres route.ts, el navegador nunca habla con HubSpot, n8n no decide). La escritura en HubSpot sigue saliendo solo de src/lib/hubspot.ts (upsertContact y las dos funciones nuevas) y POST /api/lead, processLead y lead.ts no cambian (C26). La Spec §2.4 y RNF-02 (26-nov-2026) lo deciden; actualizar las tres skills queda para Sergio (FA-03, spec §7 P3)"
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/app/api/calendly/route.ts:14 — mismo choque con las skills por los secretos CALENDLY_WEBHOOK_SECRET y N8N_HMAC_SECRET y las rutas nuevas",
+      "razon": "baja; misma razón que el descarte anterior: las reglas de seguridad de las skills se cumplen (C24 medido: los secretos en src/ solo aparecen en los tres route.ts, CALENDLY_TOKEN solo en scripts/calendly-suscribir.mjs, ningún NEXT_PUBLIC_ con SECRET o TOKEN, ningún \"use client\" en src/app/api); lo que queda atrás es la descripción del estado en las skills, que actualiza Sergio"
+    }
+  ]
+}

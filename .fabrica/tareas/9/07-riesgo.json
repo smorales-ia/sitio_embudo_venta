@@ -1,0 +1,36 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "juicio: sube de medio a alto — el cambio suma autenticación nueva (firma HMAC en tres rutas públicas), tres secretos nuevos y dos integraciones externas (suscripción de webhook en Calendly y contrato con n8n) que el gate no puede verificar; además escribe siete propiedades nuevas en el portal de producción de HubSpot (52065410, sin portal de pruebas) que la fábrica no puede comprobar que existen",
+    "script: * — medio — más de 400 líneas cambiadas (877)",
+    "script: src/app/api/calendly/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/recordatorios/enviado/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/recordatorios/pendientes/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/lib/hubspot.ts — medio — cliente de HubSpot: escribe contactos en el portal de producción (src/lib/*hubspot*)",
+    "juicio: scripts/calendly-suscribir.mjs — alto — crea una suscripción de webhook en la cuenta de Calendly con un token personal (CALENDLY_TOKEN): un cambio en Calendly que el gate no puede verificar (skill plataforma-automatizacion: «→ alto»; spec §6 ya lo anticipaba)",
+    "juicio: src/lib/firma.ts — alto — mecanismo de autenticación nuevo: HMAC-SHA256 con timingSafeEqual y tolerancia de 180 s es lo único que protege tres rutas públicas que leen y escriben en HubSpot de producción; los tests lo cubren, pero un error aquí abre el portal (autenticación = alto)",
+    "juicio: src/app/api/calendly/route.ts, src/app/api/recordatorios/pendientes/route.ts, src/app/api/recordatorios/enviado/route.ts — alto — tres secretos nuevos (CALENDLY_WEBHOOK_SECRET, N8N_HMAC_SECRET y, para el script, CALENDLY_TOKEN) que viven en Railway; la skill plataforma-datos y stack-app dicen todavía «un solo secreto: HUBSPOT_TOKEN»",
+    "juicio: src/lib/calendly-webhook.ts — alto — escribe en el portal de producción siete propiedades nuevas (iapro_cita_inicio, iapro_cita_estado con opciones agendada/cancelada, iapro_cita_reservada, iapro_cita_enlace, iapro_cita_reprogramar, iapro_recordatorio_24h, iapro_recordatorio_1h); la skill plataforma-datos exige que existan antes en HubSpot y la fábrica no puede comprobarlo (spec S8 y P2). Además el upsert por email crea un contacto nuevo si alguien reserva o cancela en Calendly con un email que no pasó por el embudo, y vaciar las marcas al reprogramar borra el registro anterior (irreversible, spec §6)",
+    "juicio: src/lib/recordatorios.ts — medio — la ruta GET /api/recordatorios/pendientes devuelve a n8n email, nombre y la cita de cada contacto agendado de HubSpot de producción; su contrato (encabezado X-Iapro-Firma, cuerpo { email, tipo }) lo tiene que cumplir RF-28, que aún no tiene issue (spec P6)",
+    "juicio: src/lib/hubspot.ts — medio — cambia qué se lee y escribe en HubSpot (búsqueda paginada y lectura por email nuevas); upsertContact y processLead se refactorizan sobre pedirConReintentos, aunque hubspot.test.ts sigue intacto y en verde (skill plataforma-datos: cambiar qué se escribe = al menos medio)",
+    "juicio: .claude/skills/plataforma-datos, stack-app, plataforma-automatizacion — alto — choque con las skills de proyecto, que mandan sobre la spec: dicen «la única puerta es POST /api/lead», «escritura solo por processLead», «único secreto HUBSPOT_TOKEN» y «no hay orquestador conectado». El aprobador lo descartó como baja (la Spec 0.2.0 §2.4 y RNF-02 lo deciden); la razón es plausible, pero la regla escrita no se cumple hasta que Sergio actualice las skills (FA-03), así que lo decide una persona",
+    "juicio: sin descartes de hallazgos alta (los dos descartes del aprobador eran baja); lógica nueva con test co-ubicado (calendly-webhook.test.ts, recordatorios.test.ts, calendly-suscribir.test.ts); el sha del gate (b59c9d9) es el último commit de código"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "medio",
+    "auto_merge": true,
+    "motivos": [
+      { "archivo": "*", "nivel": "medio", "regla": "más de 400 líneas cambiadas (877)" },
+      { "archivo": "src/app/api/calendly/route.ts", "nivel": "medio", "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)" },
+      { "archivo": "src/app/api/recordatorios/enviado/route.ts", "nivel": "medio", "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)" },
+      { "archivo": "src/app/api/recordatorios/pendientes/route.ts", "nivel": "medio", "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)" },
+      { "archivo": "src/lib/hubspot.ts", "nivel": "medio", "regla": "cliente de HubSpot: escribe contactos en el portal de producción (src/lib/*hubspot*)" }
+    ],
+    "lineas": 877,
+    "lineas_fabrica": 1267,
+    "lineas_tests": 704,
+    "archivos": 36,
+    "confirmacion": null
+  }
+}

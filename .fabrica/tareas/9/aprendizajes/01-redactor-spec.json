@@ -1,0 +1,152 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-27T12:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.4, RF-25 a RF-29, RN-06 a RN-08, TBD-07", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "seccion": "§2.1 a §2.4.1, §4, §5", "util": "si" },
+      { "ruta": "docs/decisiones-celular-recordatorios-email.md", "seccion": "§2", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "upsertContact, processLead", "util": "si" },
+      { "ruta": "src/lib/calendly.ts", "util": "parcial" },
+      { "ruta": "plataformas/n8n/skill.md", "seccion": "HMAC", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "riesgo, herramientas, gate.entorno TZ=UTC", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": "tsconfig.json", "seccion": "allowJs", "util": "si" },
+      { "ruta": "README.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-003-visador-tanda-unica.md", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué esquema de firma HMAC usa la app para las llamadas de n8n (encabezado, cadena firmada, tolerancia)?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_2_0.md §2.4", "docs/decisiones-celular-recordatorios-email.md §2", "plataformas/n8n/skill.md"],
+        "respuesta_hallada_en": "No está: la spec 01 de la tarea 9 lo fija (S2) para que RF-28 lo use igual"
+      },
+      {
+        "pregunta": "¿Qué RF de la Spec cubre el script de suscripción del webhook de Calendly que usa CALENDLY_TOKEN?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_2_0.md §2.4 y RNF-02", "docs/decisiones-celular-recordatorios-email.md §2"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "Las skills stack-app y plataforma-datos dicen que HUBSPOT_TOKEN es el único secreto y POST /api/lead la única puerta a HubSpot; la Spec 0.2.0 suma tres secretos y tres rutas",
+      "sintoma": "Recepción vio un choque skill contra Spec que, con «gana la skill», impediría construir RF-25 y RF-26.",
+      "causa_raiz": "La Spec subió a 0.2.0 el 26-nov-2026 (§2.4, RNF-02) y las skills de proyecto no se actualizaron.",
+      "solucion": "La spec sigue a la Spec y escribe en HubSpot solo con funciones de src/lib/hubspot.ts; pregunta P3 para que Sergio apruebe actualizar las skills.",
+      "firma": "spec/skills-atrasadas-secretos",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 145, "extracto": "RNF-02 … `HUBSPOT_TOKEN`, y desde §2.4 `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET`" },
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "Un solo secreto: HUBSPOT_TOKEN · La única puerta es POST /api/lead · revisor-codigo: escritura solo por processLead" },
+        { "ruta": "README.md", "linea": 46, "extracto": "HUBSPOT_TOKEN … Único secreto" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"Único secreto\\|único secreto\\|Un solo secreto\" .claude/skills README.md tras aprobar el cambio",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "plataforma-automatizacion dice «No hay orquestador conectado» y ubica los recordatorios en TBD-07, que la Spec 0.2.0 retiró a favor de §2.4 con n8n",
+      "firma": "spec/skill-automatizacion-tbd07",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 163, "extracto": "TBD-07 ~~Seguimiento con HubSpot o n8n~~ retirada (26-nov-2026) Los recordatorios pasan a §2.4" },
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "Seguimiento (tanda 5, TBD-07): recordatorios de la cita … con HubSpot o con n8n" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no tiene RF para el script de suscripción del webhook de Calendly, aunque RNF-02 nombra CALENDLY_TOKEN y sin suscripción RF-25 no recibe nada",
+      "solucion": "La spec 9 lo incluye con cita a issue.md:22, RNF-02 y decisiones §2; conviene una fila en la Spec §2.4.",
+      "firma": "spec/rf-suscripcion-calendly",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-25"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 145, "extracto": "RNF-02 … CALENDLY_TOKEN" },
+        { "ruta": ".fabrica/tareas/9/issue.md", "linea": 22, "extracto": "Un script de una sola vez para suscribir el webhook en Calendly, leyendo CALENDLY_TOKEN del entorno" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Spec §2.4.1 dice «saludo con el nombre» pero no qué hacer si el contacto no tiene firstname, ni fija el texto del saludo ni el formato de la fecha",
+      "firma": "spec/plantilla-recordatorio-sin-nombre",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-26"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 129, "extracto": "Cuerpo: saludo con el nombre; día y hora en hora de Chile" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-26 pide HMAC-SHA256 con N8N_HMAC_SECRET pero no fija encabezado, cadena firmada ni tolerancia; RF-28 (sin issue) tendrá que usar el contrato que fija la spec 9",
+      "firma": "spec/contrato-hmac-n8n",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-26", "RF-27", "RF-28"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 114, "extracto": "GET /api/recordatorios/pendientes, firmado con HMAC-SHA256 (N8N_HMAC_SECRET; 401 si no calza)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "leccion",
+      "resumen": "El redactor-spec corre sin shell: no puede correr los grep y comandos de «Verifica» antes de escribirlos como pide spec-factory",
+      "sintoma": "La skill spec-factory pide correr cada grep o comando antes de escribirlo (FA-16); esta etapa solo tiene Read, Grep, Glob y Write.",
+      "solucion": "La spec lo declara en sus supuestos y deja los comandos al probador y al auditor.",
+      "firma": "factory/redactor-sin-shell",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/skills/spec-factory/SKILL.md", "extracto": "Si es un grep o un comando, córrelo antes de escribirlo: un criterio es código y tiene bugs (FA-16)." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-07",
+      "tipo": "regla_aplicada",
+      "resumen": "Con cacheComponents y TZ=UTC en el gate, las horas de Chile se prueban con un caso de invierno (UTC−4) para que nadie fije −03:00 a mano",
+      "firma": "tests/hora-chile-tz-utc",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "factory.config.json", "linea": 220, "extracto": "\"variable\": \"TZ\", \"valor\": \"UTC\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/recordatorios.test.ts › «C18 · hora de Chile en invierno»",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

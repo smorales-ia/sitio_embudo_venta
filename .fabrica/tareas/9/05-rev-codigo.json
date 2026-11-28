@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/recordatorios.ts",
+      "linea": 183,
+      "detalle": "Los ayudantes `fallo`/`ok` y el tipo del logger se repiten en calendly-webhook.ts (líneas 47-48) y recordatorios.ts (183-185); `RespuestaRuta` ya vive en firma.ts, que es donde cabría el resto.",
+      "sugerencia": "Mover `ok`, `fallo` y el tipo `Logger` a src/lib/firma.ts (o a un archivo común) e importarlos en las dos libs."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/hubspot.ts",
+      "linea": 119,
+      "detalle": "`pedirConReintentos` copia hasta 1000 caracteres de la respuesta de HubSpot en `error`. En búsqueda y lectura, esa respuesta puede traer un email. Hoy no se filtra a ningún log (recordatorios.ts solo usa status e intentos), pero el campo queda a un paso de un log con datos personales.",
+      "sugerencia": "Dejar un comentario en `buscarContactos` y `leerContactoPorEmail` que diga que `error` no debe loguearse; no hay que cambiar el comportamiento."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-suscribir.test.ts",
+      "linea": 12,
+      "detalle": "`init` sin usar (aviso de lint, lo señala 03-construccion.md). Es un test del candado: el constructor no puede tocarlo.",
+      "sugerencia": "Quitarlo en una tarea aparte con un commit `test(embudo-iapro): …`; no bloquea."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/recordatorios.ts",
+      "linea": 297,
+      "detalle": "`manejarEnviado` lee la marca y después escribe: no es atómico. Dos confirmaciones simultáneas pisarían la hora del primer envío. El efecto es mínimo (la marca queda puesta igual) y la Spec no pide más.",
+      "sugerencia": "Sin cambio. Si n8n llegara a paralelizar, revisarlo en RF-28."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-webhook.ts",
+      "linea": 1,
+      "detalle": "Choque con las skills (spec §7 P3): `plataforma-datos` dice «escritura solo por processLead» y «única puerta POST /api/lead», y `stack-app` dice que el único secreto es HUBSPOT_TOKEN. La implementación sigue la Spec 0.2.0 (§2.4, RNF-02), que es normativa, y escribe en HubSpot solo con `upsertContact` y las dos funciones nuevas de src/lib/hubspot.ts, sin que el navegador toque HubSpot. La skill dice que gana ella, pero aquí está desactualizada. No es culpa del código.",
+      "sugerencia": "Que Sergio apruebe actualizar las skills `stack-app`, `plataforma-datos` y `plataforma-automatizacion` (FA-03); la fábrica no toca `.claude/`."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "README.md",
+      "linea": 67,
+      "detalle": "El paso 5 de «Despliegue en Railway» deja CALENDLY_TOKEN (token personal de Calendly, con acceso a toda la cuenta) como variable permanente del servicio en producción, aunque la app no lo lee en ningún route.ts (grep: solo aparece en scripts/calendly-suscribir.mjs) y el script se corre una sola vez. Es lo que pide docs/decisiones-celular-recordatorios-email.md línea 70, así que no es un defecto del diff; es superficie de secreto que sobra una vez suscrito el webhook.",
+      "sugerencia": "Agregar al paso 5 del README una frase final: tras ver «Webhook de Calendly suscrito», borrar CALENDLY_TOKEN de Variables (o revocar el token en Calendly). Es texto, no código; puede ir en esta vuelta o quedar como paso de Sergio."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/api/calendly/route.ts",
+      "linea": 14,
+      "detalle": "Choque con las skills de proyecto, que mandan sobre la spec: plataforma-datos («Un solo secreto: HUBSPOT_TOKEN»; «La única puerta es POST /api/lead») y stack-app («El único secreto es HUBSPOT_TOKEN»; «hoy solo POST /api/lead») quedaron atrás de la Spec 0.2.0 (RNF-02, §2.4). El diff suma CALENDLY_WEBHOOK_SECRET y N8N_HMAC_SECRET (líneas 14 de los tres route.ts) y tres puertas nuevas a HubSpot. Las reglas de seguridad de esas skills sí se cumplen (secretos solo en el servidor, firma verificada sobre el cuerpo crudo con timingSafeEqual antes de parsear, zod, nunca el navegador contra HubSpot, fetch simulado en tests), por eso es baja y no alta: lo que choca es la descripción del estado, no una regla. Ya está anotado en 01-spec.md §7 P3 y en 03-construccion.md «Notas para el director».",
+      "sugerencia": "Que Sergio apruebe actualizar las tres skills (FA-03; la fábrica no toca .claude/): tres secretos, cuatro rutas del servidor y n8n como orquestador que «pregunta, envía y confirma». Hasta entonces, el aprobador lo registra como descarte con razón (la Spec es normativa y lo decidió el 26-nov-2026)."
+    }
+  ]
+}
