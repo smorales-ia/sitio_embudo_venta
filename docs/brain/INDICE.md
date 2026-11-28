@@ -10,6 +10,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
 | Decisiones del equipo del Peldaño 1: cliente ideal, descarte, textos, propiedades de HubSpot, medición, recorte del stack | [../decisiones-equipo.md](../decisiones-equipo.md) |
+| Decisiones del 26-nov-2026: celular después de calificar, recordatorios con n8n y diseño del email marketing (tanda aparte) | [../decisiones-celular-recordatorios-email.md](../decisiones-celular-recordatorios-email.md) |
 | Arquitectura del embudo por peldaños | [../arquitectura-peldanos.md](../arquitectura-peldanos.md) |
 | Roadmap 80/20 (fases y lo que no se hace ahora) | [../roadmap-80-20.md](../roadmap-80-20.md) |
 | Plan original del Peldaño 1 (reemplazado en parte por las decisiones del equipo) | [../plan-peldano-1.md](../plan-peldano-1.md) |
@@ -18,5 +19,5 @@ de proyecto; aquí, dónde está cada cosa.
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
 | Producto, tono, descarte, ley 21.719 | skill `reglas-proyecto` |
 | HubSpot y sus 12 propiedades | skill `plataforma-datos` |
-| Automatización (ManyChat decidida, n8n después) | skill `plataforma-automatizacion` |
+| Automatización (ManyChat para comentario→DM; n8n para los recordatorios de la cita, §2.4 de la Spec) | skill `plataforma-automatizacion` |
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |
