@@ -1,7 +1,8 @@
 **Embudo iapro · Especificación**
 
-**v0.1.0** · Embudo de captación del Diagnóstico de automatización con IA de iapro (Peldaño 1). Única y normativa para la fábrica: si el código, un documento o un issue chocan con ella, manda la Spec (y se corrige el otro o se sube la versión de la Spec).
+**v0.2.0** · Embudo de captación del Diagnóstico de automatización con IA de iapro (Peldaño 1). Única y normativa para la fábrica: si el código, un documento o un issue chocan con ella, manda la Spec (y se corrige el otro o se sube la versión de la Spec).
 
+**Versión** 0.2.0 · 26-nov-2026 · El celular pasa a una pantalla propia después de calificar (RF-23, RF-24; se retira RF-02) y entran los recordatorios de la cita por email con n8n (§2.4). El email marketing queda como TBD-11, en una tanda independiente. Fuente: `docs/decisiones-celular-recordatorios-email.md`.
 **Versión** 0.1.0 · 25-nov-2026 · Primera versión. Describe el Peldaño 1 ya construido (landing `/empezar`, `POST /api/lead` a HubSpot, agenda con Calendly, Meta Pixel con consentimiento, legales de la ley 21.719) y marca lo pendiente en §5.
 
 # Nota metodológica
@@ -30,7 +31,7 @@ Interfaz única del proyecto (`APP` en `factory.config.json`). Pública, sin ses
 | ID | Requisito | Estado | Criterio verificable |
 |---|---|---|---|
 | RF-01 | La portada `/` lleva a `/empezar` sin perder los UTM | construido | `GET /?utm_source=x` responde una redirección temporal a `/empezar?utm_source=x` |
-| RF-02 | Paso de contacto: nombre, email de trabajo, WhatsApp (con +56 por defecto) y empresa; casilla de privacidad obligatoria y casilla de marketing opcional sin marcar | construido | `src/lib/lead.test.ts` («contactoSchema»): acepta un contacto válido, normaliza email y teléfono y da mensajes en español por campo |
+| RF-02 | ~~Paso de contacto con WhatsApp~~ | retirada (26-nov-2026) | Reemplazada por RF-23 y RF-24 |
 | RF-03 | Al enviar el contacto se crea el contacto en HubSpot con `paso = contacto` y `calificacion = pendiente` | construido | `src/lib/hubspot.test.ts` («mapea el paso 1 a propiedades estándar e iapro_*») |
 | RF-04 | Cuatro preguntas, una por pantalla (rol, tamaño, proceso principal, plazo), con botón para volver; las opciones son exactamente los valores internos de las propiedades de HubSpot (§2.1.1) | construido | `src/lib/lead.test.ts` («cada pregunta usa exactamente los valores de la tabla de propiedades») |
 | RF-05 | Al responder la última pregunta se califica en el navegador (RN-01 a RN-03) y se actualiza el contacto con respuestas, calificación y paso | construido | `src/lib/calificacion.test.ts` y `src/lib/hubspot.test.ts` («mapea las respuestas y la calificación sin reenviar datos de contacto») |
@@ -42,6 +43,8 @@ Interfaz única del proyecto (`APP` en `factory.config.json`). Pública, sin ses
 | RF-11 | Los UTM de la URL se guardan 30 días en el navegador; si la persona vuelve con UTM nuevos, reemplazan a los guardados (último contacto) | construido | `src/lib/utm.test.ts` |
 | RF-12 | Campo trampa (honeypot): si viene lleno, el servidor responde éxito sin guardar y el navegador no envía eventos al Pixel | construido | `src/lib/lead.test.ts` («honeypotLleno») |
 | RF-13 | Al cambiar de pantalla, la vista sube al inicio y el foco va al título del paso | construido | Navegando con teclado, el foco queda en el título de cada paso |
+| RF-23 | Paso de contacto: nombre, email de trabajo y empresa; casilla de privacidad obligatoria y casilla de marketing opcional sin marcar. No pide teléfono | pendiente | `src/lib/lead.test.ts` («contactoSchema»): acepta un contacto sin teléfono, normaliza el email y da mensajes en español por campo |
+| RF-24 | Quien califica ve, antes de la agenda, una pantalla propia para su celular (WhatsApp, +56 por defecto, misma validación de hoy) con los textos literales de `docs/decisiones-celular-recordatorios-email.md` §1. Es obligatorio para ver los horarios, y el número se envía a HubSpot (`phone`) en una llamada propia, la 4.ª de RF-15, con `paso = agenda`; la llamada de RF-05 no espera al celular. Quien es descartado nunca ve esta pantalla | pendiente | `src/lib/lead.test.ts` («telefonoSchema») y `src/lib/hubspot.test.ts` («envía phone con paso agenda»); respondiendo como calificado se ve la pantalla del celular antes del calendario; como descartado, no |
 
 ## 1.3 Reglas de negocio
 
@@ -60,7 +63,7 @@ Interfaz única del proyecto (`APP` en `factory.config.json`). Pública, sin ses
 | ID | Requisito | Estado | Criterio verificable |
 |---|---|---|---|
 | RF-14 | El cuerpo se valida con zod: JSON ilegible o datos inválidos → 400 con los errores por campo; los campos desconocidos se descartan | construido | `src/lib/lead.test.ts` («leadSchema») |
-| RF-15 | Upsert del contacto por email en el endpoint batch de contactos de HubSpot, con el token como Bearer; se llama 3 veces por lead (contacto, preguntas, agendado) y solo se envían las propiedades que vienen | construido | `src/lib/hubspot.test.ts` («buildUpsertBody», «solo envía las propiedades que vienen») |
+| RF-15 | Upsert del contacto por email en el endpoint batch de contactos de HubSpot, con el token como Bearer; se llama hasta 4 veces por lead (contacto, preguntas, agenda con el celular de RF-24, agendado) y solo se envían las propiedades que vienen. Decisión del 26-nov-2026 (opción A del bloqueo de la tarea #8): las respuestas y la calificación se envían al terminar la última pregunta, como en RF-05, y el celular va aparte; quien abandona en la pantalla del celular queda «califica / agenda» con sus respuestas y sin teléfono | construido | `src/lib/hubspot.test.ts` («buildUpsertBody», «solo envía las propiedades que vienen») |
 | RF-16 | Reintenta en 429, 5xx y errores de red: 2 reintentos con espera de 500 y 1000 ms, respetando `Retry-After` (máximo 10 s); no reintenta otros 4xx; el 207 multiestado cuenta como fallo | construido | `src/lib/hubspot.test.ts` («upsertContact») |
 | RF-17 | Sin `HUBSPOT_TOKEN` o tras el fallo definitivo, el lead completo queda en los logs (eventos `lead_sin_hubspot` o `lead_hubspot_fallido`) y se responde 202: el usuario nunca queda bloqueado | construido | `src/lib/hubspot.test.ts` («processLead») |
 
@@ -79,6 +82,12 @@ Creadas el 25-nov-2026 en el grupo «Información del contacto»; sus etiquetas 
 | `iapro_consentimiento_marketing` | Casilla | true / false |
 | `iapro_fecha_consentimiento` | Fecha y hora | ISO 8601 con zona |
 | `iapro_utm_source`, `iapro_utm_medium`, `iapro_utm_campaign`, `iapro_utm_content` | Texto | hasta 200 caracteres |
+| `iapro_cita_inicio` | Fecha y hora | ISO 8601 con zona; inicio de la cita vigente (§2.4) |
+| `iapro_cita_estado` | Selección | agendada · cancelada |
+| `iapro_cita_reservada` | Fecha y hora | cuándo se hizo la reserva vigente |
+| `iapro_cita_enlace` | Texto | enlace de la videollamada |
+| `iapro_cita_reprogramar` | Texto | enlace de Calendly para reprogramar o cancelar |
+| `iapro_recordatorio_24h`, `iapro_recordatorio_1h` | Fecha y hora | cuándo se envió cada recordatorio de la cita vigente; vacíos al reprogramar |
 
 Campos estándar: `firstname`, `email` (llave del upsert), `phone`, `company`, `lifecyclestage`.
 
@@ -95,6 +104,31 @@ Evento «Diagnóstico Gratuito iapro» (30 minutos, videollamada), incrustado co
 
 Métrica de la semana: diagnósticos agendados por cada 100 visitas a `/empezar`, separada por `utm_content`.
 
+## 2.4 Recordatorios de la cita (n8n)
+
+La app decide qué recordatorio toca y lo guarda en HubSpot; n8n solo pregunta, envía con Gmail de Google Workspace y confirma (regla de la ficha n8n: «n8n nunca decide»). Diseño y frecuencia: `docs/decisiones-celular-recordatorios-email.md` §2.
+
+| ID | Requisito | Estado | Criterio verificable |
+|---|---|---|---|
+| RF-25 | `POST /api/calendly` recibe los webhooks `invitee.created` e `invitee.canceled` de Calendly, verifica la firma `Calendly-Webhook-Signature` con `CALENDLY_WEBHOOK_SECRET` (401 si no calza) y hace upsert del contacto por email con `iapro_cita_*` (§2.1.1). Una reprogramación deja la cita nueva y vacía `iapro_recordatorio_24h` e `iapro_recordatorio_1h`; una cancelación deja `iapro_cita_estado = cancelada` | pendiente | `src/lib/calendly-webhook.test.ts`: firma válida, firma inválida (401), reserva, reprogramación y cancelación, con `fetch` simulado |
+| RF-26 | `GET /api/recordatorios/pendientes`, firmado con HMAC-SHA256 (`N8N_HMAC_SECRET`; 401 si no calza), devuelve los recordatorios que tocan según RN-06 y RN-07: email, nombre, tipo (`24h` o `1h`), inicio en hora de Chile, enlace de la videollamada y enlace para reprogramar | pendiente | `src/lib/recordatorios.test.ts` («ventanas de RN-06 y RN-07», «no repite lo ya enviado», «ignora canceladas»), con reloj y `fetch` simulados |
+| RF-27 | `POST /api/recordatorios/enviado`, firmado igual, marca en HubSpot `iapro_recordatorio_24h` o `iapro_recordatorio_1h` con la hora del envío; la marca es idempotente | pendiente | `src/lib/recordatorios.test.ts` («marca el envío una sola vez») |
+| RF-28 | Workflow de n8n `embudo-recordatorios`: cada 10 minutos llama a RF-26, envía cada recordatorio con el nodo Gmail (remitente «iapro», respuesta a contacto@iapro.cl, plantillas de §2.4.1) y confirma con RF-27. No tiene ningún `IF` de negocio | pendiente | JSON en `n8n/workflows/pruebas/` con su prueba de copia idéntica (ficha n8n); en la instancia de pruebas, una cita de prueba recibe los dos correos |
+| RF-29 | Sin `CALENDLY_WEBHOOK_SECRET` o `N8N_HMAC_SECRET`, los endpoints de §2.4 responden 503 y lo registran (`recordatorios_sin_config`), sin exponer el detalle | pendiente | `src/lib/recordatorios.test.ts` («sin secretos responde 503») |
+
+| ID | Regla | Estado | Criterio verificable |
+|---|---|---|---|
+| RN-06 | Recordatorio de 24 h: toca entre 24 h y 3 h antes del inicio, solo si la reserva se hizo 26 h o más antes del inicio y la cita está `agendada` y sin `iapro_recordatorio_24h` | pendiente | `src/lib/recordatorios.test.ts` |
+| RN-07 | Recordatorio de 1 h: toca dentro de los 60 minutos previos al inicio, si la cita está `agendada` y sin `iapro_recordatorio_1h`; pasado el inicio, ya no se envía | pendiente | `src/lib/recordatorios.test.ts` |
+| RN-08 | Los recordatorios son mensajes de servicio: no dependen del consentimiento de marketing ni agregan a nadie a una lista | pendiente | Revisión de `src/lib/recordatorios.ts`: no lee `iapro_consentimiento_marketing` |
+
+### 2.4.1 Plantillas de los recordatorios
+
+Asunto y cuerpo en español de Chile, tuteo y texto plano con enlaces. Viven en `src/content/recordatorios.ts` y n8n los recibe ya armados desde RF-26, para que n8n no decida nada.
+
+- **24 h** · Asunto: «Mañana es tu diagnóstico con iapro (<hora> hrs)». Cuerpo: saludo con el nombre; día y hora en hora de Chile; enlace de la videollamada; «Para aprovechar los 30 minutos, piensa en 1 o 2 tareas repetitivas que hoy te quitan tiempo»; «¿No puedes? Elige otra hora aquí» con el enlace para reprogramar.
+- **1 h** · Asunto: «En 1 hora: tu diagnóstico con iapro». Cuerpo: saludo con el nombre; «Te esperamos a las <hora> hrs»; enlace de la videollamada destacado; enlace para reprogramar.
+
 # 3. Privacidad y consentimiento (ley 21.719)
 
 | ID | Requisito | Estado | Criterio verificable |
@@ -108,7 +142,7 @@ Métrica de la semana: diagnósticos agendados por cada 100 visitas a `/empezar`
 | ID | Requisito | Estado | Criterio verificable |
 |---|---|---|---|
 | RNF-01 | Los valores públicos (Pixel, enlace de Calendly, video) viven en `src/config/publico.ts`; una variable `NEXT_PUBLIC_*` con valor tiene prioridad y queda fija al compilar | construido | `valorPublico` de `src/config/publico.ts` |
-| RNF-02 | Único secreto: `HUBSPOT_TOKEN`, solo en el servidor y en las variables de Railway; nunca en el repo ni con prefijo `NEXT_PUBLIC_` | construido | El job `secretos` del gate (regla `hubspot-private-app-token` de `.github/gitleaks.toml`) no encuentra tokens |
+| RNF-02 | Secretos solo en el servidor y en las variables de Railway (production), nunca en el repo ni con prefijo `NEXT_PUBLIC_`: `HUBSPOT_TOKEN`, y desde §2.4 `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` (este último también en la credencial de n8n) | construido para `HUBSPOT_TOKEN`; pendiente para los de §2.4 | El job `secretos` del gate (`.github/gitleaks.toml`) no encuentra tokens |
 | RNF-03 | Node 22 (`.nvmrc`), pnpm 9.15.9; Railway compila con `pnpm build` y arranca con `pnpm start` usando `PORT` | construido | El gate (`.github/workflows/gate.yml`) corre lint, tipos, pruebas y build en verde |
 | RNF-04 | Las pruebas nunca llaman a servicios reales: HubSpot, Calendly y Meta van simulados | construido | `src/lib/hubspot.test.ts` usa un `fetch` simulado |
 | RNF-05 | Español de Chile neutro, tuteo, sin jerga técnica en la interfaz | construido | Textos de `src/content/landing.ts` |
@@ -121,12 +155,14 @@ Lo que falta para que el embudo traiga y siga leads solo. Ninguno se construye s
 | ID | Pendiente | Estado | Criterio de cierre |
 |---|---|---|---|
 | TBD-01 | Prueba real de punta a punta en producción: reserva en Calendly desde un celular | pendiente | El contacto de prueba queda en HubSpot con las propiedades de §2.1.1, `paso = agendado`, y la invitación llega al correo |
-| TBD-02 | Servicio de producción en Railway con `HUBSPOT_TOKEN` y dominio público | pendiente | `POST /api/lead` responde 200 (no 202) y los logs no muestran `lead_sin_hubspot` |
+| TBD-02 | Servicio de producción en Railway con `HUBSPOT_TOKEN` y dominio público | cerrado (26-nov-2026) | `POST /api/lead` respondió 200 con `guardadoEnHubSpot: true` en https://sitioembudoventa-production.up.railway.app |
 | TBD-03 | Dominio `go.iapro.cl` (requiere sacar el DNS de HostGator) | pendiente | `https://go.iapro.cl/empezar` abre la app con certificado válido |
 | TBD-04 | Perfil de Instagram: bio con un solo enlace con UTM, 3 posts fijados y destacadas (tanda 3) | pendiente | La bio enlaza a `/empezar?utm_source=ig_bio` y los 3 posts están fijados |
 | TBD-05 | Comentario con palabra clave → DM automático con el enlace, con ManyChat (tanda 3) | pendiente | Comentar la palabra clave en un Reel trae el DM con el enlace y su `utm_content` |
 | TBD-06 | Motor de contenido sin cara: 30 guiones, plantillas y calendario de publicación (tanda 4) | pendiente | Hay 30 guiones revisados y publicaciones programadas por un mes |
-| TBD-07 | Seguimiento: recordatorios de la cita y secuencia para quien no agendó, con HubSpot o n8n (tanda 5) | pendiente | Un lead que no agenda recibe la secuencia; uno que agenda recibe los recordatorios |
+| TBD-07 | ~~Seguimiento con HubSpot o n8n~~ | retirada (26-nov-2026) | Los recordatorios pasan a §2.4 (RF-25 a RF-29) y la secuencia para quien no agendó, a TBD-11 |
 | TBD-08 | Video de 2 minutos para `/gracias` (guion en `docs/guion-video-gracias.md`) | pendiente | `videoGraciasYoutubeId` tiene valor y la sección se ve en `/gracias` |
 | TBD-09 | Logos de clientes con permiso para la prueba social de `/gracias` | pendiente | Los logos aparecen en `/gracias` |
-| TBD-10 | Zona horaria y moneda del portal de HubSpot (hoy US/Eastern y USD) | pendiente | Decisión del responsable aplicada en la configuración del portal |
+| TBD-10 | Zona horaria y moneda del portal de HubSpot | cerrado (26-nov-2026) | Zona horaria UTC -03:00 Santiago; la moneda queda en USD (cambiarla es difícil de revertir y el embudo no la usa) |
+| TBD-11 | Email marketing por segmento con Brevo (plan gratis) y n8n, personalizado por proceso; **tanda independiente** | pendiente | Diseño en `docs/decisiones-celular-recordatorios-email.md` §3; se especifica en RF propios cuando se pida esa tanda |
+| TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/privacidad.md` (va con TBD-11) | pendiente | La política lista Brevo con su finalidad y país |

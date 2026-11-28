@@ -1,0 +1,132 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-11-27T19:05:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§3, §5 C1–C10, C19–C24, §6 S1–S2, §7 P3", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/03-construccion.md", "seccion": "Archivos · Desvíos · Notas", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Token y ambientes · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Reglas para cuando llegue", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Railway", "util": "si" },
+      { "ruta": "docs/decisiones-celular-recordatorios-email.md", "seccion": "§2 pasos de Sergio (línea 70)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué formato tiene la firma de los webhooks de Calendly y cómo se firma el GET de n8n sin cuerpo?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": ".fabrica/tareas/9/01-spec.md §6 S1 y S2 (t=<unix>,v1=<hex>; HMAC-SHA256 de <t>.<cuerpo crudo>; el GET firma <t>.)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "leccion",
+      "resumen": "El candado bloquea al revisor un grep de solo lectura si nombra la carpeta «src» o «scripts» a secas; hay que nombrar archivos exactos o usar la herramienta Grep.",
+      "sintoma": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad: «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos.",
+      "causa_raiz": "El candado lee cada palabra del comando como posible ruta; una carpeta con archivos que el agente no escribe se bloquea aunque el comando sea grep -rl.",
+      "solucion": "Repetir las búsquedas con la herramienta Grep (glob con rutas exactas) y git diff nombrando archivo por archivo.",
+      "prevencion": "En el prompt del revisor de seguridad, decir que las búsquedas masivas van con la herramienta Grep y que un comando no nombra carpetas de código a secas.",
+      "firma": "factory/candado-grep-carpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "grep -rl --exclude='*.test.ts' -e CALENDLY_WEBHOOK_SECRET -e N8N_HMAC_SECRET src", "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "puntero_roto",
+      "resumen": "El prompt del revisor de seguridad manda leer CLAUDE.md en la raíz, pero este proyecto no lo tiene (tiene AGENTS.md).",
+      "sintoma": "Read de /home/user/sitio_embudo_venta/CLAUDE.md: File does not exist.",
+      "prevencion": "El prompt o la referencia podrían decir «CLAUDE.md si existe (o AGENTS.md)», o el proyecto crear un CLAUDE.md mínimo que apunte a AGENTS.md y a las skills.",
+      "firma": "factory/claude-md-ausente",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "ls CLAUDE.md AGENTS.md README.md", "extracto": "ls: cannot access 'CLAUDE.md': No such file or directory\nAGENTS.md\nREADME.md" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "test -f CLAUDE.md || test -f AGENTS.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_contradictoria",
+      "resumen": "Las skills plataforma-datos y stack-app dicen «único secreto HUBSPOT_TOKEN» y «única puerta POST /api/lead»; la Spec 0.2.0 ya suma tres secretos y tres rutas.",
+      "causa_raiz": "Las skills de proyecto se escribieron el 25-nov-2026 y la Spec 0.2.0 (§2.4, RNF-02) entró el 26-nov-2026 sin actualizarlas; la fábrica no toca .claude/ (FA-03).",
+      "solucion": "Hallazgo baja en 05-rev-seguridad.json: las reglas de seguridad de las skills se cumplen; choca solo la descripción del estado.",
+      "prevencion": "Cuando un PR cambia la Spec en algo que las skills describen (secretos, rutas, orquestador), la tarea deja como pendiente de Sergio la actualización de las skills.",
+      "firma": "spec/skills-atrasadas",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "Un solo secreto: `HUBSPOT_TOKEN` … La única puerta es `POST /api/lead`" },
+        { "ruta": "src/app/api/calendly/route.ts", "linea": 14, "extracto": "secreto: process.env.CALENDLY_WEBHOOK_SECRET" },
+        { "ruta": ".fabrica/tareas/9/01-spec.md", "linea": 157, "extracto": "P3 · Las skills de proyecto quedaron atrás de la Spec 0.2.0" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'Un solo secreto' .claude/skills/plataforma-datos/SKILL.md imprime 0 cuando se actualice",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un script de una sola vez que lee un token del entorno de Railway deja ese token vivo en producción para siempre si el README no dice que se borre después.",
+      "sintoma": "README.md línea 67 pide agregar CALENDLY_TOKEN en Variables y correr el script; ningún route.ts lo lee (grep en src/app/api y src/lib: 0 apariciones).",
+      "prevencion": "Toda instrucción de «script de una vez con token» termina con «borra la variable (o revoca el token) al terminar».",
+      "firma": "secretos/token-de-una-vez-permanente",
+      "alcance": "plataforma:railway",
+      "evidencia": [
+        { "ruta": "README.md", "linea": 67, "extracto": "5. Recordatorios de la cita (una sola vez): agrega `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` en **Variables** y, en la consola del servicio, corre `node scripts/calendly-suscribir.mjs …`" },
+        { "ruta": "docs/decisiones-celular-recordatorios-email.md", "linea": 70, "extracto": "Crear el token de Calendly (Integraciones → API y webhooks) y pegarlo en Railway como `CALENDLY_TOKEN`." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "regla_aplicada",
+      "resumen": "El webhook verifica la firma HMAC sobre el cuerpo crudo (request.text()) con timingSafeEqual y tolerancia de 180 s antes de JSON.parse y zod; sin firma no hay ninguna llamada a HubSpot.",
+      "prevencion": "Patrón reutilizable para cualquier webhook entrante (Calendly, n8n, ManyChat): texto crudo → firma → parse → zod → acción; el secreto ausente da 503 sin nombrarlo.",
+      "firma": "api/webhook-firma-cuerpo-crudo",
+      "alcance": "plataforma:calendly",
+      "reglas_relacionadas": ["RF-25", "RF-29"],
+      "evidencia": [
+        { "ruta": "src/lib/firma.ts", "linea": 56, "extracto": "return recibido.length === esperado.length && timingSafeEqual(recibido, esperado);" },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 122, "extracto": "if (!firmaValida) return fallo(401);" },
+        { "ruta": "src/app/api/calendly/route.ts", "linea": 10, "extracto": "const cuerpo = await request.text();" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/calendly-webhook.test.ts › C2, C3 y src/lib/recordatorios.test.ts › C10 (401 sin llamadas a fetch)",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-27T01:20:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§3, §4, C1-C30", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/02-pruebas.md", "seccion": "Contrato que fijan los tests", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "upsertContact", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "emailSchema", "util": "si" },
+      { "ruta": "node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md", "seccion": "Route Handlers (GET)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "seccion": "§2.4 y §2.4.1", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está el CLAUDE.md raíz que pide leer el prompt del constructor?",
+        "donde_busco": ["CLAUDE.md", "find -name CLAUDE.md"],
+        "respuesta_hallada_en": "No existe en la raíz; solo .claude/hooks/CLAUDE.md. Lo innegociable vino de las 4 skills de proyecto y AGENTS.md."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Con cacheComponents un GET que lee un encabezado de la petición queda dinámico: se confirmó en la guía de Next 16 y en la tabla del build",
+      "solucion": "El GET de pendientes lee x-iapro-firma de request.headers; el build lo lista como ƒ.",
+      "firma": "api/get-dinamico-cache-components",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md", "linea": 829 },
+        { "comando": "pnpm build", "extracto": "ƒ /api/recordatorios/pendientes" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm build y revisar que la ruta no salga con ○",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "C24 se rompe si un comentario de src/lib nombra la variable secreta: los nombres de variables quedan solo en los route.ts",
+      "sintoma": "Los comentarios JSDoc de las deps nombraban las dos variables secretas de §2.4 y el grep de C24 los habría listado.",
+      "solucion": "Comentarios reescritos sin el nombre; el grep imprime solo los tres route.ts.",
+      "firma": "secretos/nombre-variable-solo-en-route",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "grep -rl --exclude='*.test.ts' -e CALENDLY_WEBHOOK_SECRET -e N8N_HMAC_SECRET src", "extracto": "src/app/api/recordatorios/pendientes/route.ts · src/app/api/recordatorios/enviado/route.ts · src/app/api/calendly/route.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: se reutilizó emailSchema de lead.ts y el lazo de reintentos de upsertContact en vez de duplicarlos",
+      "solucion": "pedirConReintentos interno en hubspot.ts sirve a upsert, búsqueda y lectura; hubspot.test.ts sigue en verde sin cambios.",
+      "firma": "metodo/reutilizar-reintentos-hubspot",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/hubspot.test.ts src/lib/calendly-webhook.test.ts src/lib/recordatorios.test.ts src/lib/calendly-suscribir.test.ts", "extracto": "Test Files  4 passed (4) · Tests  35 passed (35)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "El prompt del constructor pide leer CLAUDE.md en la raíz, pero el repo no lo tiene",
+      "causa_raiz": "Lo innegociable del proyecto vive en las 4 skills de proyecto y en AGENTS.md.",
+      "firma": "factory/claude-md-raiz-ausente",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "find . -name CLAUDE.md -not -path ./node_modules/*", "extracto": "./.claude/hooks/CLAUDE.md" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

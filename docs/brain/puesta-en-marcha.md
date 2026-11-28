@@ -10,8 +10,25 @@ Quién:
 - **[Solo Sergio]** necesita tu identidad, un pago, un token o un ajuste de seguridad: una sesión nunca lo hace (mergear
   un PR, ajustes del repo, tokens, cuentas).
 
-Estado al 25-nov-2026: `dev` existe pero va atrasada (2 commits; `main` tiene la app). La instalación vive en la rama
-local `claude/instala-fabrica`, sin subir.
+## Estado al 26-nov-2026 (pasos 10-13 al 27-nov-2026)
+
+| Paso | Estado |
+|---|---|
+| 1-4 · Fábrica en `dev` y `main` | ✅ PR #1 (a `dev`) y PR #2 (a `main`), mergeados por Sergio |
+| 5 · Allow auto-merge | ✅ Activo |
+| 6 · Actions crea y aprueba PR | ✅ Ya estaba activo |
+| 7 · Ruleset «proteger dev-main» | ✅ `dev` y `main`: PR obligatorio (0 aprobaciones), checks `gate` y `secretos`, sin borrar ni forzar, sin excepciones |
+| 8 · Etiqueta `fabrica` | ✅ Creada |
+| 9 · GitHub App de Claude | ✅ Con acceso al repo |
+| 10 · Ambiente de nube propio | ⚠️ Desvío: las rutinas usan el ambiente por defecto de cada cuenta (principal: «Default» `env_01EAN97CmryoDi47qx6tzQjH` · gemela: `env_011111111111111111111117`), que no carga secretos. La API de rutinas no permite crear ambientes. Si se crea «embudo-iapro», se cambia en cada rutina |
+| 11 · Rutina «Fábrica · Embudo iapro» | ✅ (27-nov-2026) Cuenta **principal**: `trig_01XwscQq81186sn6VW1KnnJ4`, Opus 5.5 fijo, sin conectores, disparo por API con token activo. Cuenta **gemela** (Pro, DF-062): `trig_01DPQu5mzUVKtvpJM5b2cm88`, sin token |
+| 12 · Rutina «Reanudador · Embudo iapro» | ✅ (27-nov-2026) Cuenta **principal**: `trig_01XnQzppR3yEonntPKT1kCCa`, encendida, `52 * * * *` (UTC), Opus 5.5 fijo, sin conectores. Cuenta **gemela**: `trig_01A4GMRnNf97KYHTWNw9pNvt`, **pausada** (nunca dos Reanudadores encendidos a la vez) |
+| 13 · Environment `fabrica` con secretos | ✅ (27-nov-2026) `FABRICA_FIRE_URL` y `FABRICA_FIRE_TOKEN` de la cuenta principal (el repo no tiene la etiqueta `fabrica-cuenta-pro`). ⏳ Faltan `FABRICA_ADJUNTOS_PAT` y, solo si se quiere poder cambiar a la gemela, `FABRICA_FIRE_URL_PRO` y `FABRICA_FIRE_TOKEN_PRO` |
+| 14 · Alta en la fábrica | ⏳ PR smorales-ia/fabrica#9 abierto; lo mergea Sergio. La fábrica ya permite usar sus acciones desde los repos de `smorales-ia` |
+| 15 · Railway | ✅ Proyecto «embudo-iapro» en la cuenta de la fábrica. production desde `main` → https://sitioembudoventa-production.up.railway.app · dev desde `dev` → https://sitioembudoventa-dev.up.railway.app |
+| 16 · `HUBSPOT_TOKEN` | ⏳ Pendiente (Sergio): crearlo en HubSpot y pegarlo solo en production |
+| 17 · Issue de prueba | ⏳ Lo crea Claude; la etiqueta la pone Sergio |
+| 18 · Deshabilitar `recolector` | Opcional |
 
 ## A. Llevar la fábrica a `dev` y a `main`
 

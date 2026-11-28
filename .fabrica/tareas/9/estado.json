@@ -1,0 +1,85 @@
+{
+  "id": "9",
+  "titulo": "Recordatorios de la cita: webhook de Calendly y API para n8n (RF-25 a RF-27, RF-29)",
+  "rama": "fabrica/9-recordatorios-cita-webhook-calendly",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-11-27T00:53:42.562Z",
+      "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-11-27T00:55:25.155Z",
+      "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-11-27T01:05:52.112Z",
+      "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-11-27T01:08:32.997Z",
+      "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-11-27T01:15:18.331Z",
+      "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-11-27T01:49:31.676Z",
+      "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "retomada",
+      "fecha": "2026-11-27T18:53:22.756Z",
+      "sesion": "cse_019NUuk8RFZ8gxcG3S6AhJKn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-11-27T18:59:10.384Z",
+      "sesion": "cse_019NUuk8RFZ8gxcG3S6AhJKn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-11-27T19:01:22.395Z",
+      "sesion": "cse_019NUuk8RFZ8gxcG3S6AhJKn"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-11-27T19:03:14.523Z",
+      "sesion": "cse_019NUuk8RFZ8gxcG3S6AhJKn"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-11-27T19:17:35.406Z",
+      "sesion": "cse_019NUuk8RFZ8gxcG3S6AhJKn"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/18",
+      "fecha": "2026-11-27T19:19:29.809Z",
+      "sesion": "cse_019NUuk8RFZ8gxcG3S6AhJKn"
+    }
+  ],
+  "issue_huella": "e60a052caccb7b6d"
+}

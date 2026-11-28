@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "issue": 4,
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-26T20:15:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "alcance": "factory",
+      "resumen": "Carril sin-codigo: cada Cn con su grep literal de la spec se reejecuto contra el disco y el diff (FA-111); todos calzan, aprobado en vuelta 1.",
+      "firma": "factory/aprobador-verifica-cn-con-grep-de-la-spec",
+      "evidencia": [
+        { "comando": "grep -rn \"iapro-cl\" docs", "extracto": "sin salida, rc=1 (C1)" },
+        { "comando": "git diff --numstat origin/dev...HEAD -- docs src content ':(exclude).fabrica'", "extracto": "1 1 docs/arquitectura-peldanos.md · 1 1 docs/decisiones-equipo.md · 2 2 docs/plan-peldano-1.md (C5)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 4", "extracto": "CE1 OK · CE2 OK · CE3 OK · Criterios estándar: CUMPLE" },
+        { "comando": "git diff --name-only <sha del gate> HEAD", "extracto": "solo archivos de .fabrica/tareas/4/: el gate probó los docs tal como quedan" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "los comandos Verifica de 01-spec.md §5",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

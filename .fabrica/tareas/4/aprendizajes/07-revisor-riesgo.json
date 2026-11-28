@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "agente": "revisor-riesgo",
+  "issue": 4,
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-26T20:15:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "CLAUDE.md de la raíz, que el prompt del revisor-riesgo manda leer primero",
+        "donde_busco": ["CLAUDE.md"],
+        "respuesta_hallada_en": "No existe en este repo; está AGENTS.md y las 4 skills de proyecto cubren lo necesario"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "regla_aplicada",
+      "alcance": "factory",
+      "resumen": "Tarea solo de docs/*.md: el script dio bajo y el juicio no subió; se comprobó que tras el sha del gate solo cambió .fabrica/tareas/4/.",
+      "firma": "factory/riesgo-docs-sin-subida",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "nivel bajo, auto_merge true, motivos [], lineas 8, archivos 20" },
+        { "comando": "git log --oneline a8928f6..HEAD --name-only", "extracto": "3 commits chore de gate, revisión y aprobación; solo archivos de .fabrica/tareas/4/" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "riesgo.mjs ya mide archivos cambiados después del sha de 04-gate.json (#409); no hace falta regla nueva",
+      "severidad": "baja",
+      "confianza": "medida",
+      "reglas_relacionadas": []
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "puntero_roto",
+      "alcance": "proyecto",
+      "resumen": "El prompt del revisor-riesgo pide leer CLAUDE.md, pero este repo no tiene CLAUDE.md en la raíz (solo AGENTS.md).",
+      "firma": "brain/claude-md-ausente",
+      "evidencia": [
+        { "comando": "ls CLAUDE.md AGENTS.md", "extracto": "ls: cannot access 'CLAUDE.md': No such file or directory / AGENTS.md" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "test -f CLAUDE.md en brain:check, o que el prompt diga «CLAUDE.md si existe»",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-27T02:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§3, §4, C1-C30", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/02-pruebas.md", "seccion": "Candado", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "pedirConReintentos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "Las skills plataforma-datos y stack-app dicen «única puerta POST /api/lead» y «único secreto HUBSPOT_TOKEN», pero la Spec 0.2.0 ya suma tres rutas y tres secretos",
+      "sintoma": "El revisor de código debería exigir «escritura solo por processLead» y chocaría con la Spec normativa.",
+      "solucion": "Se siguió la Spec y se reportó el choque como hallazgo bajo; hace falta actualizar las skills con el OK de Sergio.",
+      "firma": "skills/desactualizadas-vs-spec-0-2-0",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 83 },
+        { "ruta": ".fabrica/tareas/9/01-spec.md", "linea": 157 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

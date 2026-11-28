@@ -1,0 +1,13 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/recordatorios.ts",
+      "linea": 25,
+      "detalle": "Sin nombre (Spec P4) el saludo queda como «Hola:», correcto en tono (tuteo, sin exclamaciones, sin detalle técnico). Es una decisión abierta de Sergio, no un defecto.",
+      "sugerencia": "Mantener «Hola:» hasta que Sergio decida; se cambia solo en src/content/recordatorios.ts."
+    }
+  ]
+}

@@ -9,12 +9,16 @@ App Next.js del embudo de captación del **Diagnóstico de automatización con I
 | `/` | Redirige a `/empezar` (conserva los UTM) |
 | `/empezar` | Contacto → 4 preguntas → agenda, o pantallas "no es para ti" / "todavía no es el momento" |
 | `POST /api/lead` | Upsert del contacto en HubSpot por email (3 llamadas: contacto, preguntas, agendado). Si HubSpot falla o no hay token, el lead queda en los logs y responde 202 |
+| `POST /api/calendly` | Webhook de Calendly (reserva, reprogramación y cancelación) firmado en `Calendly-Webhook-Signature`: guarda la cita vigente en HubSpot (`iapro_cita_*`) y, al reservar o reprogramar, vacía las marcas de recordatorio. Sin firma válida responde 401; si HubSpot falla o no hay token, la cita queda en los logs y responde 202 |
+| `GET /api/recordatorios/pendientes` | Para n8n, firmado en `X-Iapro-Firma`: devuelve los recordatorios de 24 h y de 1 h que tocan ahora, con asunto y cuerpo ya armados (`src/content/recordatorios.ts`) |
+| `POST /api/recordatorios/enviado` | Para n8n, firmado igual: con `{ "email", "tipo" }` marca en HubSpot que el recordatorio se envió, solo si no estaba marcado |
 | `/gracias` | Próximos pasos, video (si hay ID) y logos (si hay) |
 | `/legal/privacidad`, `/legal/cookies` | Renderizan `content/legal/*.md` con los datos de `src/config/empresa.ts` |
 
 Dónde se edita cada cosa:
 
 - Textos: `src/content/landing.ts`
+- Textos de los correos de recordatorio: `src/content/recordatorios.ts`
 - Colores y tipografía: `src/styles/tokens.css`
 - Datos legales de la empresa: `src/config/empresa.ts`
 - Reglas de descarte: `src/lib/calificacion.ts`
@@ -43,7 +47,10 @@ pnpm build
 
 | Variable | Para qué | Si falta |
 |---|---|---|
-| `HUBSPOT_TOKEN` | Token de app privada de HubSpot (contactos: lectura y escritura). Único secreto | El lead queda solo en los logs |
+| `HUBSPOT_TOKEN` | Token de app privada de HubSpot (contactos: lectura y escritura). Secreto | El lead y la cita quedan solo en los logs; las rutas de recordatorios responden 502 |
+| `CALENDLY_WEBHOOK_SECRET` | Clave de firma del webhook de Calendly (la misma que usa el script de suscripción). Secreto | `POST /api/calendly` responde 503 y registra `recordatorios_sin_config` |
+| `N8N_HMAC_SECRET` | Secreto compartido con n8n para firmar las rutas de recordatorios (también va en la credencial de n8n). Secreto | Las rutas de recordatorios responden 503 y registran `recordatorios_sin_config` |
+| `CALENDLY_TOKEN` | Token personal de Calendly. Solo lo usa el script de suscripción del webhook, no la app. Secreto | El script no corre |
 | `NEXT_PUBLIC_CALENDLY_URL` | Enlace del evento de Calendly | El paso de agenda muestra "La agenda está en configuración" |
 | `NEXT_PUBLIC_META_PIXEL_ID` | ID del Meta Pixel. Solo se carga si la persona acepta cookies | No se envía nada a Meta |
 | `NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID` | ID del video de YouTube para `/gracias` | No aparece la sección del video |
@@ -57,5 +64,6 @@ Las variables `NEXT_PUBLIC_*` quedan fijadas al compilar: si las cambias, vuelve
 2. En **Variables** del servicio, agrega las variables de la tabla de arriba (basta con `HUBSPOT_TOKEN`: los valores públicos ya están en `src/config/publico.ts`).
 3. Railway detecta pnpm y Next.js: compila con `pnpm build` y arranca con `pnpm start` (`next start`, que usa la variable `PORT`).
 4. En **Settings → Networking**, genera el dominio público. Más adelante se apunta `go.iapro.cl` a este servicio.
+5. Recordatorios de la cita (una sola vez): agrega `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` en **Variables** y, en la consola del servicio, corre `node scripts/calendly-suscribir.mjs https://<dominio>/api/calendly`. El script suscribe los eventos `invitee.created` e `invitee.canceled` y muestra la dirección de la suscripción creada; si Calendly lo rechaza, muestra su código de respuesta.
 
-Si HubSpot falla, busca en los logs de Railway los eventos `lead_sin_hubspot` o `lead_hubspot_fallido`: cada línea trae el payload completo en JSON para cargarlo a mano.
+Si HubSpot falla, busca en los logs de Railway los eventos `lead_sin_hubspot` o `lead_hubspot_fallido`: cada línea trae el payload completo en JSON para cargarlo a mano. Con las citas pasa lo mismo con `cita_sin_hubspot` y `cita_hubspot_fallida`. Si falta `CALENDLY_WEBHOOK_SECRET` o `N8N_HMAC_SECRET`, aparece `recordatorios_sin_config` con la ruta; si HubSpot no responde a las rutas de recordatorios, `recordatorios_hubspot_fallido` (sin datos personales: n8n reintenta en su próxima pasada).

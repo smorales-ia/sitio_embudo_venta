@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-11-27T01:00:00Z",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo, §Tanda, §Candado por agente", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "tabla de temas", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-25 a RF-29, RN-06 a RN-08, §2.4", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "seccion": "§2.4 y §2.4.1 (líneas 107-131), §2.1.1, RNF-02", "util": "si" },
+      { "ruta": "docs/decisiones-celular-recordatorios-email.md", "seccion": "§2", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "interfaces, commits.tipos, repo, riesgo", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Una RF por tarea; textos; qué mira recepción", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Token y propiedades", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Webhooks entrantes", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Secretos y servidor", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está el CLAUDE.md de la raíz del repo?",
+        "donde_busco": ["CLAUDE.md (Read en la raíz)", "Glob **/CLAUDE.md"],
+        "respuesta_hallada_en": ".claude/hooks/CLAUDE.md (solo ese existe)"
+      },
+      {
+        "pregunta": "¿Qué número tiene el issue de RF-28 (workflow de n8n)?",
+        "donde_busco": ["docs/brain/INDICE.md", "Grep RF-28 en .fabrica/tareas/*/issue.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "Skill dice que el único secreto es HUBSPOT_TOKEN; la Spec §2.4 suma tres secretos de Calendly y n8n.",
+      "firma": "secretos/skill-unico-secreto-vs-spec",
+      "evidencia": [{ "ruta": ".claude/skills/stack-app/SKILL.md", "extracto": "El único secreto es HUBSPOT_TOKEN" }, { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 145, "extracto": "desde §2.4 CALENDLY_TOKEN, CALENDLY_WEBHOOK_SECRET y N8N_HMAC_SECRET" }],
+      "alcance": "proyecto",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "recepcion-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "Spec pone las plantillas en src/content/recordatorios.ts; la skill pide textos en src/content/landing.ts.",
+      "firma": "spec/plantillas-ruta-conflicto",
+      "evidencia": [{ "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 127, "extracto": "Viven en src/content/recordatorios.ts" }, { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "extracto": "viven en src/content/landing.ts" }],
+      "alcance": "proyecto",
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "recepcion-03",
+      "tipo": "leccion",
+      "resumen": "Un issue con cuatro RF y sin marca de tanda pide partirse; la recepción lo dice en Dudas.",
+      "firma": "spec/varias-rf-sin-tanda",
+      "evidencia": [{ "ruta": ".fabrica/tareas/9/issue.md", "linea": 16, "extracto": "Construir en la app RF-25, RF-26, RF-27 y RF-29" }],
+      "alcance": "proyecto",
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

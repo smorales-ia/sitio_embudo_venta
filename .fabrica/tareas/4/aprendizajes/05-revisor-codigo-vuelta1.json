@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "issue": 4,
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-26T20:10:00Z",
+  "paso": "revision-codigo",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/4/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/4/04-gate.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "regla_aplicada",
+      "alcance": "factory",
+      "resumen": "Tarea docs sin codigo: se contrasto el diff de docs linea por linea con las lineas exactas de la spec y se corrio grep de iapro-cl; sin hallazgos.",
+      "firma": "factory/revision-docs-diff-contra-spec",
+      "reglas_relacionadas": []
+    }
+  ]
+}
