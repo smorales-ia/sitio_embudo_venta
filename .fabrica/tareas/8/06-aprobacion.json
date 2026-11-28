@@ -1,8 +1,6 @@
 {
-  "decision": "bloqueado",
+  "decision": "listo",
   "vuelta": 1,
-  "pendientes": [
-    "[rev-codigo] docs/_md/Embudo_iapro_Especificacion_v0_2_0.md:47 — dependencia que no es del constructor: la rama trae el commit 1ba9a7c del PR #14 (RF-15 a 4 llamadas, la Spec con la decisión de Sergio), mezclado por 5354cc8, y el PR #14 sigue abierto y sin mezclar en dev (riesgo alto: solo Sergio lo mezcla). Mientras tanto el diff trae la Spec y docs/brain/spec-mapa.md, que la spec pone en «Alcance NO» y fuera de §4. Paso de Sergio: mezclar el PR #14 en dev. Después, el director mezcla origin/dev en la rama, repite el gate y relanza al aprobador. El código de src/ ya cumple C1 a C16 y no tiene pendientes — verifica: `node scripts/fabrica/alcance.mjs verificar 8` da «CE1 OK» y `git diff --stat origin/dev...HEAD -- docs/` sale vacío"
-  ],
+  "pendientes": [],
   "descartes": []
 }
