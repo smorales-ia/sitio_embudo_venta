@@ -1,6 +1,6 @@
 ---
 name: plataforma-datos
-description: La plataforma de datos de este proyecto (HubSpot, portal 52065410) — es el registro de leads; upsert de contactos por email desde POST /api/lead con src/lib/hubspot.ts; las 12 propiedades iapro_* y sus valores; reintentos y respaldo en los logs; un solo token (HUBSPOT_TOKEN) en el servidor; sin portal de pruebas, así que nunca red real en tests; qué revisa seguridad y qué sube el riesgo. La cargan todos los agentes de la fábrica (skill de proyecto de nombre fijo); si choca con la spec de una tarea, gana esta skill.
+description: La plataforma de datos de este proyecto (HubSpot, portal 52065410) — es el registro de leads; upsert de contactos por email desde POST /api/lead y las rutas firmadas de la cita con src/lib/hubspot.ts; las propiedades iapro_* del lead y de la cita y sus valores; reintentos y respaldo en los logs; un solo token (HUBSPOT_TOKEN) en el servidor; sin portal de pruebas, así que nunca red real en tests; qué revisa seguridad y qué sube el riesgo. La cargan todos los agentes de la fábrica (skill de proyecto de nombre fijo); si choca con la spec de una tarea, gana esta skill.
 ---
 
 # Plataforma de datos · HubSpot
@@ -11,8 +11,11 @@ Spec §2.1 (requisitos y tabla de propiedades), `docs/decisiones-equipo.md` («P
 ## HubSpot es el registro de leads
 - No hay base propia en el MVP: cada lead es un **contacto** de HubSpot (portal `52065410`, cuenta de iapro). Si
   HubSpot falla, el lead queda completo en los logs de Railway y se carga a mano después.
-- La única puerta es `POST /api/lead` (`src/app/api/lead/route.ts`), que llama a `processLead` de `src/lib/hubspot.ts`.
-  El navegador nunca habla con HubSpot.
+- Las puertas a HubSpot son solo de servidor y todas pasan por `src/lib/hubspot.ts`. El navegador nunca habla con
+  HubSpot.
+  - `POST /api/lead` (`src/app/api/lead/route.ts`), que llama a `processLead`: el lead y sus respuestas (Spec §2.1).
+  - Desde la Spec 0.2.0 §2.4: `POST /api/calendly` escribe la cita (`iapro_cita_*`) y `POST /api/recordatorios/enviado`
+    marca `iapro_recordatorio_*`; `GET /api/recordatorios/pendientes` solo lee. Las tres exigen firma HMAC.
 
 ## Cómo se escribe
 - **Upsert por email** en el endpoint batch de contactos (`buildUpsertBody`): el email es la llave; se llama 3 veces
@@ -25,17 +28,21 @@ Spec §2.1 (requisitos y tabla de propiedades), `docs/decisiones-equipo.md` («P
   `PASOS`) y deben calzar **exactos** con las opciones de la propiedad en HubSpot: un valor que no existe allá hace
   fallar el upsert entero. Hay una prueba que lo vigila («cada pregunta usa exactamente los valores…»).
 
-## Las 12 propiedades (grupo «Información del contacto», etiquetas «Embudo iapro: …»)
-`iapro_rol` · `iapro_tamano_empresa` · `iapro_proceso_principal` · `iapro_plazo` · `iapro_calificacion` ·
-`iapro_paso_embudo` · `iapro_consentimiento_marketing` · `iapro_fecha_consentimiento` · `iapro_utm_source` ·
-`iapro_utm_medium` · `iapro_utm_campaign` · `iapro_utm_content`. Valores en la Spec §2.1.1. Campos estándar:
-`firstname`, `email`, `phone`, `company`, `lifecyclestage`.
+## Las propiedades (etiquetas «Embudo iapro: …»)
+- **Del lead (12, grupo «Información del contacto»):** `iapro_rol` · `iapro_tamano_empresa` · `iapro_proceso_principal` ·
+  `iapro_plazo` · `iapro_calificacion` · `iapro_paso_embudo` · `iapro_consentimiento_marketing` ·
+  `iapro_fecha_consentimiento` · `iapro_utm_source` · `iapro_utm_medium` · `iapro_utm_campaign` · `iapro_utm_content`.
+- **De la cita (7, Spec 0.2.0 §2.4; ya creadas en el portal):** `iapro_cita_inicio` · `iapro_cita_estado` (agendada ·
+  cancelada) · `iapro_cita_reservada` · `iapro_cita_enlace` · `iapro_cita_reprogramar` · `iapro_recordatorio_24h` ·
+  `iapro_recordatorio_1h`.
+- Valores y tipos en la Spec §2.1.1. Campos estándar: `firstname`, `email`, `phone`, `company`, `lifecyclestage`.
 - Una propiedad nueva o una opción nueva se crea **antes** en HubSpot (con el conector, con el OK de Sergio) y después
   en el código; nunca al revés. Una tarea de la fábrica no crea propiedades: lo deja como paso del responsable.
 
 ## Token y ambientes
-- Un solo secreto: `HUBSPOT_TOKEN` (app privada con `crm.objects.contacts.read` y `.write`), solo en las variables de
-  Railway y solo en el servidor. Nunca `NEXT_PUBLIC_HUBSPOT_*`, nunca en el repo, un test o un informe.
+- Un solo secreto para HubSpot: `HUBSPOT_TOKEN` (clave de servicio «Embudo iapro» del portal, con lectura y escritura de
+  contactos), solo en las variables de Railway y solo en el servidor. Los demás secretos de la Spec RNF-02 son de
+  Calendly y n8n (skill `plataforma-automatizacion`). Nunca `NEXT_PUBLIC_HUBSPOT_*`, nunca en el repo, un test o un informe.
 - **No hay portal de pruebas** (`base_pruebas` de la config es un marcador): dev y producción escriben en el mismo
   portal si tienen token. Por eso el ambiente dev de Railway va **sin** `HUBSPOT_TOKEN` (sus leads quedan en los logs)
   salvo que Sergio decida otra cosa.
@@ -46,7 +53,7 @@ Spec §2.1 (requisitos y tabla de propiedades), `docs/decisiones-equipo.md` («P
   trabajo de Sergio o de una sesión suya con el conector.
 
 ## Qué mira cada agente aquí
-- **revisor-codigo:** escritura solo por `processLead`; propiedades y valores iguales a la Spec §2.1.1; el usuario nunca
+- **revisor-codigo:** escritura solo por `src/lib/hubspot.ts` desde las rutas de arriba; propiedades y valores iguales a la Spec §2.1.1; el usuario nunca
   queda bloqueado por HubSpot.
 - **revisor-seguridad:** token fuera del servidor, en el código o en un log; un componente `"use client"` que importe
   `src/lib/hubspot.ts`; datos personales en una URL o en un log que no sea el respaldo del lead. Token expuesto = bloqueante.
