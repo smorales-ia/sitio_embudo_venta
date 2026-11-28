@@ -2,7 +2,7 @@
   "id": "8",
   "titulo": "Celular después de calificar (RF-23, RF-24)",
   "rama": "fabrica/8-celular-despues-de-calificar",
-  "etapa": "construccion",
+  "etapa": "gate",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -88,6 +88,12 @@
       "etapa": "construccion",
       "resultado": "reanudada",
       "fecha": "2026-11-28T15:53:37.629Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-11-28T15:56:15.456Z",
       "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
     }
   ],

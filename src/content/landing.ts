@@ -44,7 +44,7 @@ export const encabezado = {
 } as const;
 
 export const progreso = {
-  // "Paso 2 de 6"
+  // "Paso 2 de 7"
   texto: (actual: number, total: number) => `Paso ${actual} de ${total}`,
 } as const;
 
