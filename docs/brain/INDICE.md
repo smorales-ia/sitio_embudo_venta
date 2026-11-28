@@ -14,6 +14,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Arquitectura del embudo por peldaños | [../arquitectura-peldanos.md](../arquitectura-peldanos.md) |
 | Roadmap 80/20 (fases y lo que no se hace ahora) | [../roadmap-80-20.md](../roadmap-80-20.md) |
 | Plan original del Peldaño 1 (reemplazado en parte por las decisiones del equipo) | [../plan-peldano-1.md](../plan-peldano-1.md) |
+| Perfil de Instagram y Facebook (roadmap fase 2): bio, posts fijados, destacadas, comentario → DM con ManyChat, enlaces con UTM y pasos de Sergio | [../contenido/perfil-instagram.md](../contenido/perfil-instagram.md) |
 | Guion del video de `/gracias` | [../guion-video-gracias.md](../guion-video-gracias.md) |
 | Pasos de Sergio para lanzar el Peldaño 1 (HubSpot, Railway, Calendly) | [../guias/tus-pasos.md](../guias/tus-pasos.md) |
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
