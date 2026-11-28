@@ -5,7 +5,7 @@
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
 - **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_2_0.md` · versión del cuerpo **0.2.0** · 169 líneas
-- **sha256:** `52fe50eee6ef3424`
+- **sha256:** `12f2f150cf1b5c55`
 - **Portada + historial de versiones:** líneas 1–7; nota metodológica y cambios entre versiones: 8–14.
   Es historia (14 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
@@ -110,7 +110,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 |---|---|---|---|---|---|---:|
 | TBD-01 | Prueba real de punta a punta en producción: reserva en Calen |  | 157 (§5) |  | §1.2 |  |
 | TBD-02 | Servicio de producción en Railway con `HUBSPOT_TOKEN` y domi |  | 158 (§5) |  |  |  |
-| TBD-03 | Dominio `go.iapro.cl` (requiere sacar el DNS de HostGator) |  | 159 (§5) |  |  |  |
+| TBD-03 | Dominio `iapro.cl` (requiere sacar el DNS de HostGator; reem |  | 159 (§5) |  |  |  |
 | TBD-04 | Perfil de Instagram: bio con un solo enlace con UTM, 3 posts |  | 160 (§5) |  |  |  |
 | TBD-05 | Comentario con palabra clave → DM automático con el enlace,  |  | 161 (§5) |  |  |  |
 | TBD-06 | Motor de contenido sin cara: 30 guiones, plantillas y calend |  | 162 (§5) |  |  |  |

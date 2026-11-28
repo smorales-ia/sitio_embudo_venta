@@ -22,7 +22,7 @@ export const sitio = {
   nombre: "iapro",
   titulo: "Diagnóstico gratuito de automatización con IA",
   descripcion:
-    "En 30 minutos revisamos tus procesos contigo y te llevas los 3 que más horas te quitan, cómo automatizar cada uno y por dónde empezar.",
+    "Videollamada gratis de 30 minutos: encontramos las 3 tareas que más horas le quitan a tu equipo, cómo la IA puede hacer cada una y por cuál conviene partir.",
 } as const;
 
 export const encabezado = {
@@ -31,8 +31,13 @@ export const encabezado = {
   // Variante B para el A/B del Peldaño 3 (todavía no se usa).
   titularVarianteB:
     "Tu equipo pierde horas en tareas que una IA ya puede hacer. Te mostramos cuáles.",
-  subtitulo:
-    "En 30 minutos revisamos tus procesos contigo y te llevas los 3 que más horas te quitan, cómo automatizar cada uno y por dónde empezar.",
+  subtitulo: "Revisamos contigo cómo trabaja tu empresa y te vas con un plan concreto:",
+  // Lo que se lleva la persona, en 3 puntos (reemplaza el "te llevas los 3" que no se entendía).
+  teLlevas: [
+    "Las 3 tareas que más horas le quitan a tu equipo",
+    "Cómo la IA puede hacer cada una",
+    "Por cuál te conviene partir",
+  ],
   publico: [
     "Inmobiliarias",
     "Estudios jurídicos y notarías",

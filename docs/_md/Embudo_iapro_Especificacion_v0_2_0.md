@@ -156,7 +156,7 @@ Lo que falta para que el embudo traiga y siga leads solo. Ninguno se construye s
 |---|---|---|---|
 | TBD-01 | Prueba real de punta a punta en producción: reserva en Calendly desde un celular | pendiente | El contacto de prueba queda en HubSpot con las propiedades de §2.1.1, `paso = agendado`, y la invitación llega al correo |
 | TBD-02 | Servicio de producción en Railway con `HUBSPOT_TOKEN` y dominio público | cerrado (26-nov-2026) | `POST /api/lead` respondió 200 con `guardadoEnHubSpot: true` en https://sitioembudoventa-production.up.railway.app |
-| TBD-03 | Dominio `go.iapro.cl` (requiere sacar el DNS de HostGator) | pendiente | `https://go.iapro.cl/empezar` abre la app con certificado válido |
+| TBD-03 | Dominio `iapro.cl` (requiere sacar el DNS de HostGator; reemplaza a `go.iapro.cl` desde el 28-nov-2026) | pendiente | `https://iapro.cl/ig` abre `/empezar` con los UTM de la bio y certificado válido |
 | TBD-04 | Perfil de Instagram: bio con un solo enlace con UTM, 3 posts fijados y destacadas (tanda 3) | pendiente | La bio enlaza a `/empezar?utm_source=ig_bio` y los 3 posts están fijados |
 | TBD-05 | Comentario con palabra clave → DM automático con el enlace, con ManyChat (tanda 3) | pendiente | Comentar la palabra clave en un Reel trae el DM con el enlace y su `utm_content` |
 | TBD-06 | Motor de contenido sin cara: 30 guiones, plantillas y calendario de publicación (tanda 4) | pendiente | Hay 30 guiones revisados y publicaciones programadas por un mes |

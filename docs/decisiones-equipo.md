@@ -33,7 +33,7 @@ Fecha: 25 de noviembre de 2026. Reemplaza el cuestionario de la etapa 1 y los te
 | Regla de descarte "no es para ti" | Rol = "Estudiante o quiero aprender IA para mí" | No compra la Oferta 2 |
 | Regla de descarte "todavía no es el momento" | Tamaño = "Solo yo" **o** plazo = "Solo estoy explorando" | Sin equipo hay poco proceso que automatizar; sin plazo, la llamada no termina en venta |
 | Quien es descartado | Igual queda en HubSpot, marcado como descartado y con el motivo | Sirve para una secuencia de nutrición futura; no se pierde nadie |
-| Dominio | **Lanzar con el dominio que da Railway** y pasar a `go.iapro.cl` cuando el DNS esté fuera de HostGator | El lanzamiento no depende de HostGator. En la bio y en el DM el enlace casi no se lee, así que el dominio provisional no pesa |
+| Dominio | **Lanzar con el dominio que da Railway** y pasar a **`iapro.cl`** (sin `go.`) cuando el DNS esté fuera de HostGator. El enlace de la bio es **`iapro.cl/ig`**, que lleva a `/empezar` con `utm_source=ig_bio&utm_medium=social` | Actualizado el 28-nov-2026 tras la prueba de Sergio: el dominio de Railway se ve largo y ajeno en la bio y resta confianza. `iapro.cl/ig` es corto, muestra la marca y conserva la medición |
 | Sitio caído | **No revivir el sitio viejo.** Cuando el DNS pase a Cloudflare, `iapro.cl` apunta a esta misma app (portada simple que lleva a `/empezar`) | Un solo sitio que mantener y que además convierte |
 | Tono | Tuteo, español de Chile neutro, sin jerga técnica | Le hablas a dueños de pyme, no a ingenieros |
 
@@ -65,7 +65,10 @@ Nota: los recordatorios automáticos de Calendly (fase 4 del roadmap) piden plan
 
 - **Etiqueta superior:** Diagnóstico gratuito · 30 minutos · por videollamada
 - **Titular:** Descubre qué tareas de tu empresa puede hacer la IA por ti
-- **Subtítulo:** En 30 minutos revisamos tus procesos contigo y te llevas los 3 que más horas te quitan, cómo automatizar cada uno y por dónde empezar.
+- **Subtítulo:** Revisamos contigo cómo trabaja tu empresa y te vas con un plan concreto:
+- **Lista numerada bajo el subtítulo:** 1) Las 3 tareas que más horas le quitan a tu equipo · 2) Cómo la IA puede hacer cada una · 3) Por cuál te conviene partir
+- **Descripción para buscadores y vista previa del enlace:** Videollamada gratis de 30 minutos: encontramos las 3 tareas que más horas le quitan a tu equipo, cómo la IA puede hacer cada una y por cuál conviene partir.
+- *Cambio del 28-nov-2026:* el subtítulo anterior («…te llevas los 3 que más horas te quitan…») no se entendía: no quedaba claro qué eran «los 3».
 - **Etiquetas de público:** Inmobiliarias · Estudios jurídicos y notarías · Clínicas y consultas · Distribuidoras · Agencias y servicios
 - **Variante B del titular (para el A/B del Peldaño 3):** Tu equipo pierde horas en tareas que una IA ya puede hacer. Te mostramos cuáles.
 

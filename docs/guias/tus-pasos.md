@@ -65,13 +65,13 @@ Pega en el chat estos cuatro datos. Van en la política de privacidad, como exig
 
 ---
 
-## Puede esperar: sacar el dominio de HostGator
+## Para el enlace de la bio: sacar el dominio de HostGator
 
-No frena el lanzamiento. Hazlo cuando decidas qué pasa con la cuenta suspendida.
+Es lo que permite que la bio muestre **`iapro.cl/ig`** en vez del dominio largo de Railway. Hoy el DNS de `iapro.cl` está en HostGator y esa cuenta está suspendida, así que no se puede agregar ahí.
 
-**Antes de empezar:** si usas correos `@iapro.cl` alojados en HostGator, avísanos, porque al mover el DNS hay que reconfigurarlos.
+**Tu correo no se toca:** los correos `@iapro.cl` están en Google Workspace (registros MX de Google). Cloudflare copia esos registros solo; antes del paso 3 el equipo revisa que estén los MX y los TXT de Google.
 
 1. Crea una cuenta gratis en [cloudflare.com](https://dash.cloudflare.com) → **Add a domain** → `iapro.cl` → plan **Free**.
-2. Cloudflare te da dos servidores de nombres (por ejemplo `ana.ns.cloudflare.com`).
+2. Cloudflare te da dos servidores de nombres (por ejemplo `ana.ns.cloudflare.com`). Avísanos aquí para revisar los registros de correo antes de seguir.
 3. Entra a [nic.cl](https://www.nic.cl) con tu cuenta, abre el dominio `iapro.cl` → **Modificar servidores de nombre** y reemplaza `ns10.hostgator.cl` y `ns11.hostgator.cl` por los de Cloudflare.
-4. Avísanos. El equipo te da los dos registros exactos (`go` e `iapro.cl`) para apuntarlos a Railway.
+4. Avísanos. El equipo agrega `iapro.cl` como dominio propio en Railway (production) y te deja listos los registros en Cloudflare para que apunte a la app. Desde ese momento el enlace de la bio es `https://iapro.cl/ig`.

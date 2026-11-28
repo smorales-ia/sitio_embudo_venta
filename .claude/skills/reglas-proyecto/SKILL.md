@@ -49,7 +49,7 @@ del 25-nov-2026), `docs/arquitectura-peldanos.md` y `docs/roadmap-80-20.md`.
 ## Decisiones de producto que ninguna tarea cambia
 - MVP recortado: sin base propia, sin gestor de secretos, sin Sentry ni GA4 (HubSpot, variables y logs de Railway,
   Meta Pixel). Sumar una pieza así es decisión de Sergio.
-- Se lanza con el dominio de Railway; `go.iapro.cl` llega cuando el DNS salga de HostGator. El sitio viejo no se revive.
+- Se lanza con el dominio de Railway; `iapro.cl` (enlace de la bio `iapro.cl/ig`) llega cuando el DNS salga de HostGator. El sitio viejo no se revive.
 - La llamada la hace Sergio (opción A del roadmap); el diagnóstico automatizado es otra fase.
 
 ## Qué mira cada agente aquí

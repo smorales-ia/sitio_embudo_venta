@@ -51,7 +51,7 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 - **Sin gestor de secretos ni Sentry en el MVP**: las variables viven en Railway (`HUBSPOT_TOKEN`; las públicas ya
   están en `src/config/publico.ts`) y los errores, en sus logs. Una sesión nunca lee `.env*` ni imprime una variable.
 - Ambientes: **dev** desde la rama `dev` y **producción** desde `main`. El dominio `*.up.railway.app` es provisorio;
-  `go.iapro.cl` llega con el DNS (Spec TBD-03).
+  `iapro.cl` llega con el DNS (Spec TBD-03); `/ig` redirige a `/empezar` con los UTM de la bio.
 
 ## Tests y gate
 - vitest, tests **co-ubicados** como `src/lib/*.test.ts` (solo esa carpeta entra en `vitest.config.mts`); ambiente

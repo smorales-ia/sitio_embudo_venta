@@ -10,6 +10,19 @@ export function Encabezado() {
         {encabezado.titular}
       </h1>
       <p className="mt-3 text-lg leading-relaxed text-muted">{encabezado.subtitulo}</p>
+      <ol className="mt-3 space-y-2">
+        {encabezado.teLlevas.map((item, i) => (
+          <li key={item} className="flex items-start gap-3 text-base leading-snug text-ink">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent-strong"
+            >
+              {i + 1}
+            </span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ol>
       <h2 className="sr-only">{encabezado.publicoLabel}</h2>
       <ul className="mt-4 flex flex-wrap gap-2">
         {encabezado.publico.map((p) => (
