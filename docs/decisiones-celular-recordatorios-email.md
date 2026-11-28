@@ -62,11 +62,11 @@ Por qué dos y no más: el recordatorio del día anterior permite reprogramar si
 
 - **Costo cero:** Calendly cobra los recordatorios (plan Standard) y HubSpot cobra los workflows. Gmail de Workspace permite unos 2.000 envíos al día, de sobra para recordatorios.
 - **Robusto:** el estado vive en HubSpot. Si n8n se cae, la siguiente pasada recupera lo pendiente, y lo que ya pasó de ventana no se envía tarde.
-- **Instancia de n8n:** se reutilizan `n8n-pruebas` y `n8n-prd`, las que ya existen en la cuenta de Railway de la fábrica, sin costo extra. Los workflows llevan el prefijo `embudo-` y sus credenciales son propias. Es un **desvío** de la ficha n8n, que pide una instancia por proyecto, y queda anotado en el brain.
+- **Instancia de n8n:** n8n **propio de iapro** (decisión de Sergio, 26-nov-2026). Las instancias `n8n-pruebas` y `n8n-prd` que existen en Railway son de VProperty, un cliente con dominio propio, y no se mezclan. Va como un servicio «n8n» en el mismo proyecto «embudo-iapro» de Railway, uno por ambiente (dev = pruebas, production = prd), liviano: SQLite y un disco, sin base de datos aparte. Detalle: `infra/n8n/README.md`.
 
 ### Pasos que solo puede hacer Sergio (una vez)
 
-- Iniciar sesión con Google en la credencial Gmail de n8n (OAuth).
+- Crear la cuenta de dueño en cada n8n y una contraseña de aplicación de Google para el SMTP de Gmail (gratis, sin Google Cloud).
 - Crear el token de Calendly (Integraciones → API y webhooks) y pegarlo en Railway como `CALENDLY_TOKEN`.
 - Pegar los secretos que la fábrica genere (`CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET`) donde diga el issue. Claude nunca los ve.
 

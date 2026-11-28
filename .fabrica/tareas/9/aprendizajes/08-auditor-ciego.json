@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 9,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-11-27T00:00:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA que todo agente cumple · Carril · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§3 alcance · §4 archivos · §5 C1–C30 · §7 P3", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas §2.4, §2.4.1, §2.1.1, RF-25..RF-29, RN-06..RN-08, RNF-02", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "seccion": "§2.4 (107–131) · §2.1.1 (70–93) · RNF-02 (145)", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas HubSpot / Calendly", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Cómo se escribe · Token y ambientes · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Reglas para cuando llegue (webhook firmado + zod)", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Tests y gate · auditor", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Textos y tono · auditor", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate.completo · gate.entorno · rutas", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué dice la regla del auditor cuando la skill de proyecto («única puerta a HubSpot es POST /api/lead») choca con la Spec normativa que ya decidió lo contrario (RF-25, RF-27)?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/skills/plataforma-datos/SKILL.md", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "Juicio propio: la parte «auditor» de las skills se cumple y la skill remite a la Spec §2.1 como fondo; se reporta el choque como pendiente para el responsable (FA-03) y no como FAIL."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "Las skills plataforma-datos y stack-app siguen diciendo «única puerta POST /api/lead» y «único secreto HUBSPOT_TOKEN»; la Spec 0.2.0 (§2.4, RNF-02) ya suma tres rutas y tres secretos.",
+      "sintoma": "La spec de la tarea tuvo que anotar el choque en §7 P3 y el auditor tuvo que decidir si pesaba más la skill o la Spec normativa.",
+      "causa_raiz": "La Spec cambió el 26-nov-2026 y las skills de proyecto (en .claude/, riesgo alto, fuera de la fábrica) no se actualizaron en el mismo movimiento.",
+      "solucion": "Sergio aprueba actualizar las tres skills: plataforma-datos (puertas: /api/lead, /api/calendly, /api/recordatorios/enviado; lectura por búsqueda y GET por email), stack-app (secretos: HUBSPOT_TOKEN, CALENDLY_WEBHOOK_SECRET, N8N_HMAC_SECRET, CALENDLY_TOKEN; rutas de servidor), plataforma-automatizacion (n8n conectado por RF-26/27).",
+      "prevencion": "Cuando un bump de la Spec agrega secretos, rutas o escrituras en la plataforma de datos, el mismo PR (o uno hermano del responsable) toca las skills de proyecto que los enumeran.",
+      "firma": "spec/skills-atrasadas-tras-bump",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-25", "RF-27"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "La única puerta es `POST /api/lead` (`src/app/api/lead/route.ts`), que llama a `processLead`" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 113, "extracto": "RF-25 `POST /api/calendly` ... hace upsert del contacto por email con `iapro_cita_*`" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "linea": 145, "extracto": "RNF-02 ... `HUBSPOT_TOKEN`, y desde §2.4 `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET`" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'única puerta' .claude/skills/plataforma-datos/SKILL.md imprime 0 y grep -c 'Único secreto\\|único secreto' .claude/skills/stack-app/SKILL.md imprime 0",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "Un parámetro sin usar en un fetch simulado (`init`) deja un warning de lint en el test nuevo; el gate pasa, pero suma ruido a los 15 warnings preexistentes.",
+      "sintoma": "pnpm lint: src/lib/calendly-suscribir.test.ts 12:42 warning 'init' is defined but never used.",
+      "causa_raiz": "vi.fn<typeof fetch>(async (url, init) => ...) declara `init` sin leerlo.",
+      "solucion": "Declarar solo `(url)` o anteponer `_init`.",
+      "prevencion": "El constructor corre pnpm lint sobre los archivos nuevos y limpia sus propios warnings antes del gate, aunque no sean errores.",
+      "firma": "tests/parametro-sin-usar-fetch-simulado",
+      "alcance": "plataforma:vitest",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/calendly-suscribir.test.ts", "linea": 12, "comando": "pnpm lint", "extracto": "12:42  warning  'init' is defined but never used  @typescript-eslint/no-unused-vars · ✖ 16 problems (0 errors, 16 warnings)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm lint src/lib/calendly-suscribir.test.ts no imprime warnings",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "El hook de ceguera bloquea `test -d` sobre la carpeta aprendizajes/ de la tarea aunque el auditor solo quiera saber si existe; la referencia solo prevé `test -f <ruta>` de un archivo exacto.",
+      "sintoma": "PreToolUse:Bash: «.fabrica/tareas/9/aprendizajes es una carpeta con informes que el auditor ciego no lee: nombra el archivo exacto».",
+      "causa_raiz": "El auditor no necesita comprobar la carpeta: Write crea el archivo con sus padres. El `test -d` era un paso de más.",
+      "solucion": "Escribir la captura directo con Write en aprendizajes/08-auditor-ciego.json, sin listar ni comprobar la carpeta.",
+      "prevencion": "En el prompt del auditor o en referencia.md §FA-137: «no compruebes la carpeta de la tarea con test -d ni ls; Write crea la ruta».",
+      "firma": "factory/ceguera-test-d-carpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "test -d .fabrica/tareas/9/aprendizajes", "extracto": "Bloqueado por la ceguera del auditor (.claude/hooks/ceguera.mjs): «.fabrica/tareas/9/aprendizajes» es una carpeta con informes que el auditor ciego no lee" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Medir el gate yo mismo (FA-138, DF-022) en vez de leer 04-gate.json: typecheck, test (también con TZ=UTC), lint, test:hooks, brain:check, spec:check y build, todos en verde.",
+      "firma": "metodo/auditor-mide-gate",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "comando": "pnpm test", "extracto": "Test Files  10 passed (10) · Tests  91 passed (91)" },
+        { "comando": "pnpm build", "extracto": "├ ƒ /api/calendly · ├ ƒ /api/recordatorios/enviado · ├ ƒ /api/recordatorios/pendientes" },
+        { "comando": "pnpm test:hooks", "extracto": "# tests 948 · # pass 922 · # fail 0 · # skipped 26" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los comandos de gate.completo de factory.config.json terminan con código 0 en el commit c41ff04",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

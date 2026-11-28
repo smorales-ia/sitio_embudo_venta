@@ -29,7 +29,7 @@ del 25-nov-2026), `docs/arquitectura-peldanos.md` y `docs/roadmap-80-20.md`.
 - Un TBD no se construye sin su issue. Al terminar uno, la tarea actualiza su fila y regenera el mapa (`pnpm spec:mapa`).
 
 ## Textos y tono
-- Los textos de la interfaz son **literales** de `docs/decisiones-equipo.md` y viven en `src/content/landing.ts`: un
+- Los textos de la interfaz son **literales** de `docs/decisiones-equipo.md` (y, desde la Spec 0.2.0, de `docs/decisiones-celular-recordatorios-email.md`: pantalla del celular y recordatorios) y viven en `src/content/`: un
   componente nunca escribe un texto propio. Cambiar un texto es cambiar ese archivo (y, si es de producto, el documento).
 - Tuteo, español de Chile neutro, sin jerga técnica, sin exclamaciones, sin culpar a la persona. Nunca se muestra un
   error técnico, el nombre de una variable ni la respuesta de un servicio.

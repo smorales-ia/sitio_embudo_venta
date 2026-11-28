@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-27T13:00:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§4 y C1-C30", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "upsertContact", "util": "si" },
+      { "ruta": "src/lib/hubspot.test.ts", "seccion": "molde de fetch simulado", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "decision_tomada",
+      "resumen": "La spec dice «p. ej.» en las firmas de las libs; el probador fijó nombres y formas que el constructor debe respetar",
+      "sintoma": "Los tests importan manejarWebhookCalendly, calcularPendientes, manejarPendientes, manejarEnviado y suscribirWebhookCalendly con argumentos de objeto.",
+      "causa_raiz": "La spec deja las firmas como ejemplo y los tests no pueden quedar ambiguos.",
+      "solucion": "Quedaron documentadas en 02-pruebas.md (ahora es Date, logger {log,error}, secreto o token undefined = ausente).",
+      "firma": "tests/contrato-firmas-libres",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/calendly-webhook.test.ts src/lib/recordatorios.test.ts src/lib/calendly-suscribir.test.ts",
+          "extracto": "Test Files  3 failed (3) · Cannot find package '@/lib/calendly-webhook' · Cannot find module '../../scripts/calendly-suscribir.mjs'"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

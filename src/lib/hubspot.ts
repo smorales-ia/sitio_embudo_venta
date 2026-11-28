@@ -74,35 +74,41 @@ function esperaRetryAfter(res: Response): number | undefined {
   return Number.isFinite(segundos) && segundos >= 0 ? Math.min(segundos * 1000, 10_000) : undefined;
 }
 
-/** Upsert del contacto por email. Reintenta en 429, 5xx y errores de red. */
-export async function upsertContact(
-  properties: HubSpotProperties,
+type Fallo = Extract<UpsertResult, { ok: false }>;
+type RespuestaConReintentos = { ok: true; status: number; attempts: number; res: Response } | Fallo;
+
+/**
+ * Llama a HubSpot con la política de reintentos común: reintenta en 429, 5xx y errores de
+ * red (con espera creciente y `Retry-After`); cualquier otro estado no exitoso es definitivo.
+ */
+async function pedirConReintentos(
+  url: string,
+  peticion: { method: "GET" | "POST"; body?: string },
   options: UpsertOptions,
-): Promise<UpsertResult> {
+  esExito: (res: Response) => boolean = (res) => res.ok,
+): Promise<RespuestaConReintentos> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const sleep = options.sleep ?? defaultSleep;
   const maxRetries = options.maxRetries ?? 2;
   const baseDelayMs = options.baseDelayMs ?? 500;
-  const body = JSON.stringify(buildUpsertBody(properties));
 
-  let ultimo: UpsertResult = { ok: false, attempts: 0, error: "sin intentos" };
+  let ultimo: Fallo = { ok: false, attempts: 0, error: "sin intentos" };
 
   for (let intento = 0; intento <= maxRetries; intento++) {
     let espera = baseDelayMs * 2 ** intento;
     try {
-      const res = await fetchImpl(HUBSPOT_UPSERT_URL, {
-        method: "POST",
+      const res = await fetchImpl(url, {
+        method: peticion.method,
         headers: {
           Authorization: `Bearer ${options.token}`,
           "Content-Type": "application/json",
         },
-        body,
+        ...(peticion.body !== undefined ? { body: peticion.body } : {}),
         signal: AbortSignal.timeout(10_000),
       });
 
-      // 207 = respuesta multiestado del batch: algún input falló.
-      if (res.ok && res.status !== 207) {
-        return { ok: true, status: res.status, attempts: intento + 1 };
+      if (esExito(res)) {
+        return { ok: true, status: res.status, attempts: intento + 1, res };
       }
 
       const detalle = await res.text().catch(() => "");
@@ -126,6 +132,105 @@ export async function upsertContact(
   }
 
   return ultimo;
+}
+
+/** Upsert del contacto por email. Reintenta en 429, 5xx y errores de red. */
+export async function upsertContact(
+  properties: HubSpotProperties,
+  options: UpsertOptions,
+): Promise<UpsertResult> {
+  const r = await pedirConReintentos(
+    HUBSPOT_UPSERT_URL,
+    { method: "POST", body: JSON.stringify(buildUpsertBody(properties)) },
+    options,
+    // 207 = respuesta multiestado del batch: algún input falló.
+    (res) => res.ok && res.status !== 207,
+  );
+  if (!r.ok) return r;
+  return { ok: true, status: r.status, attempts: r.attempts };
+}
+
+export const HUBSPOT_SEARCH_URL = "https://api.hubapi.com/crm/v3/objects/contacts/search";
+export const HUBSPOT_CONTACTS_URL = "https://api.hubapi.com/crm/v3/objects/contacts";
+
+/** Propiedades de un contacto tal como las devuelve HubSpot (un valor vacío puede venir `null`). */
+export type PropiedadesContacto = Record<string, string | null | undefined>;
+
+export interface FiltroBusqueda {
+  propertyName: string;
+  operator: "EQ" | "BETWEEN";
+  value: string;
+  highValue?: string;
+}
+
+export type BusquedaResult = { ok: true; contactos: PropiedadesContacto[] } | Fallo;
+
+/** Tope de páginas por búsqueda (100 contactos cada una), para no quedar en un lazo. */
+const MAX_PAGINAS = 50;
+
+/**
+ * Busca contactos con el endpoint de búsqueda de HubSpot y recorre todas las páginas.
+ * Cada página usa la misma política de reintentos que el upsert.
+ */
+export async function buscarContactos(
+  consulta: { filtros: FiltroBusqueda[]; propiedades: string[] },
+  options: UpsertOptions,
+): Promise<BusquedaResult> {
+  const contactos: PropiedadesContacto[] = [];
+  let after: string | undefined;
+
+  for (let pagina = 0; pagina < MAX_PAGINAS; pagina++) {
+    const body = JSON.stringify({
+      filterGroups: [{ filters: consulta.filtros }],
+      properties: consulta.propiedades,
+      limit: 100,
+      ...(after !== undefined ? { after } : {}),
+    });
+    const r = await pedirConReintentos(HUBSPOT_SEARCH_URL, { method: "POST", body }, options);
+    if (!r.ok) return r;
+
+    let datos: {
+      results?: Array<{ properties?: PropiedadesContacto }>;
+      paging?: { next?: { after?: string } };
+    };
+    try {
+      datos = await r.res.json();
+    } catch {
+      return { ok: false, status: r.status, attempts: r.attempts, error: "HubSpot devolvió una búsqueda ilegible" };
+    }
+
+    for (const resultado of datos.results ?? []) {
+      if (resultado.properties) contactos.push(resultado.properties);
+    }
+    after = datos.paging?.next?.after;
+    if (!after) break;
+  }
+
+  return { ok: true, contactos };
+}
+
+export type LecturaResult =
+  | { ok: true; encontrado: true; contacto: PropiedadesContacto }
+  | { ok: true; encontrado: false }
+  | Fallo;
+
+/** Lee un contacto por email (`idProperty=email`). Un 404 es «no existe», no un fallo. */
+export async function leerContactoPorEmail(
+  email: string,
+  propiedades: string[],
+  options: UpsertOptions,
+): Promise<LecturaResult> {
+  const params = new URLSearchParams({ idProperty: "email", properties: propiedades.join(",") });
+  const url = `${HUBSPOT_CONTACTS_URL}/${encodeURIComponent(email)}?${params.toString()}`;
+  const r = await pedirConReintentos(url, { method: "GET" }, options);
+  if (!r.ok) return r.status === 404 ? { ok: true, encontrado: false } : r;
+
+  try {
+    const datos = (await r.res.json()) as { properties?: PropiedadesContacto };
+    return { ok: true, encontrado: true, contacto: datos.properties ?? {} };
+  } catch {
+    return { ok: false, status: r.status, attempts: r.attempts, error: "HubSpot devolvió un contacto ilegible" };
+  }
 }
 
 export interface ProcessLeadDeps extends Omit<UpsertOptions, "token"> {

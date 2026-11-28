@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_012gisQMmdf4NGiagDG4G5Fs",
+  "fecha": "2026-11-27T19:18:46Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 1105,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "La tarea quedó quieta unas 17 h en la etapa revision tras el gate verde; el reanudador la retomó, mezcla.mjs dijo AL DÍA y siguió desde los revisores sin repetir el gate.",
+      "firma": "reanudador/retoma-revision-al-dia",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-021", "DF-063"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/mezcla.mjs 9", "extracto": "AL DÍA · origin/dev ya está en HEAD: nada que mezclar" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "Tres skills de proyecto (stack-app, plataforma-datos, plataforma-automatizacion) quedaron atrás de la Spec 0.2.0: cinco agentes reportaron el mismo choque; conviene que Sergio las actualice antes de la próxima tarea de recordatorios (RF-28).",
+      "firma": "skills/atrasadas-spec-0-2-0",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["FA-03"],
+      "fuga": false,
+      "evidencia": [{ "archivo": ".fabrica/tareas/9/06-aprobacion.json", "extracto": "descartes: choque con las skills plataforma-datos y stack-app" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

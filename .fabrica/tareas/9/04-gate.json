@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "b59c9d9eb3517a7c60c1477b3d3c3536ed3cb176",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 16 avisos (deuda conocida, no cuentan); exit 0." },
+    { "nombre": "test", "ok": true, "resumen": "TZ=UTC · 10/10 archivos, 91/91 pruebas pasan (vitest run)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "948 pruebas: 922 pasan, 0 fallan, 26 omitidas (node --test); exit 0." },
+    { "nombre": "brain:check", "ok": true, "resumen": "verificar-brain sin errores (exit 0)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa --check y --refs sin errores (exit 0)." },
+    { "nombre": "build", "ok": true, "resumen": "next build exit 0; rutas ƒ /api/calendly, /api/lead, /api/recordatorios/enviado y /api/recordatorios/pendientes." }
+  ],
+  "fecha": "2026-11-27T01:49:15Z"
+}

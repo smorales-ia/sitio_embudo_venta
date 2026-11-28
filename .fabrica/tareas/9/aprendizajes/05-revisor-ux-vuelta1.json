@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 9,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-27T02:00:00Z",
+  "paso": "revision-ux",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/9/01-spec.md", "seccion": "§3, C16-C18", "util": "si" },
+      { "ruta": ".fabrica/tareas/9/03-construccion.md", "util": "si" },
+      { "ruta": "src/content/recordatorios.ts", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "seccion": "armarRecordatorio y manejarEnviado", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Tarea sin pantalla: el unico texto al usuario son los correos de recordatorio; cumplen tuteo, sin exclamaciones, y las rutas no exponen detalle tecnico",
+      "solucion": "Aprobado con un hallazgo bajo sobre el saludo sin nombre (decision abierta P4).",
+      "firma": "ux/correo-sin-ui-aprobado",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/content/recordatorios.ts", "linea": 25 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

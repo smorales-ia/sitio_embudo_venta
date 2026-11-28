@@ -1,6 +1,6 @@
 ---
 name: stack-app
-description: El stack de la app de este proyecto — Next.js 16 App Router (cacheComponents), React 19, TypeScript, Tailwind 4, zod 4, pnpm; código en src/; landing pública sin autenticación; qué es pantalla y qué es servidor; valores públicos en src/config/publico.ts; Calendly incrustado; Meta Pixel solo con consentimiento; hosting en Railway con variables y logs propios (sin gestor de secretos ni Sentry); tests con vitest y el gate. La cargan todos los agentes de la fábrica (skill de proyecto de nombre fijo); si choca con la spec de una tarea, gana esta skill.
+description: El stack de la app de este proyecto — Next.js 16 App Router (cacheComponents), React 19, TypeScript, Tailwind 4, zod 4, pnpm; código en src/; landing pública sin sesión y rutas firmadas para Calendly y n8n; qué es pantalla y qué es servidor; valores públicos en src/config/publico.ts; Calendly incrustado; Meta Pixel solo con consentimiento; hosting en Railway con variables y logs propios (sin gestor de secretos ni Sentry); tests con vitest y el gate. La cargan todos los agentes de la fábrica (skill de proyecto de nombre fijo); si choca con la spec de una tarea, gana esta skill.
 ---
 
 # Stack de la app
@@ -28,10 +28,15 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 
 ## Pantalla y servidor
 - **Pantalla:** `src/app/**` salvo `src/app/api/**`, `src/components/**`, `src/content/**`, `src/styles/**` y `*.tsx`/`*.css`.
-- **Servidor:** `src/app/api/**/route.ts` (hoy solo `POST /api/lead`) y `src/lib/` sin `"use client"`.
-- **Sin autenticación:** la landing es pública y no hay sesión ni middleware. Por eso el Route Handler valida todo con
-  zod, ignora campos desconocidos, tiene campo trampa y nunca devuelve detalles internos.
-- Secretos solo en el servidor; nada sensible con `NEXT_PUBLIC_`. El único secreto es `HUBSPOT_TOKEN` (skill `plataforma-datos`).
+- **Servidor:** `src/app/api/**/route.ts` y `src/lib/` sin `"use client"`. Rutas: `POST /api/lead` (Spec §2.1) y, desde
+  la Spec 0.2.0 §2.4, `POST /api/calendly` (webhook de Calendly), `GET /api/recordatorios/pendientes` y
+  `POST /api/recordatorios/enviado` (para n8n).
+- **Sin sesión de usuario:** la landing es pública y no hay sesión ni middleware. Por eso cada Route Handler valida todo
+  con zod, ignora campos desconocidos y nunca devuelve detalles internos. `POST /api/lead` tiene campo trampa. Las rutas
+  de §2.4 no son para el navegador: cada una exige su firma HMAC y, sin su secreto, responde 503.
+- Secretos solo en el servidor; nada sensible con `NEXT_PUBLIC_`. Son los de la Spec RNF-02: `HUBSPOT_TOKEN` (skill
+  `plataforma-datos`) y, para §2.4, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET` y `CALENDLY_TOKEN` (este último solo
+  sirve para suscribir el webhook una vez; skill `plataforma-automatizacion`).
 
 ## Calendly
 - Widget oficial incrustado en el paso de agenda, con nombre, email y UTM precargados (`src/lib/calendly.ts`).
@@ -48,8 +53,8 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 
 ## Hosting, variables y errores
 - Railway (sección de abajo): compila con `pnpm build` y arranca con `pnpm start` (`next start` usa `PORT`).
-- **Sin gestor de secretos ni Sentry en el MVP**: las variables viven en Railway (`HUBSPOT_TOKEN`; las públicas ya
-  están en `src/config/publico.ts`) y los errores, en sus logs. Una sesión nunca lee `.env*` ni imprime una variable.
+- **Sin gestor de secretos ni Sentry en el MVP**: las variables viven en Railway (los secretos de RNF-02; las
+  públicas ya están en `src/config/publico.ts`) y los errores, en sus logs. Una sesión nunca lee `.env*` ni imprime una variable.
 - Ambientes: **dev** desde la rama `dev` y **producción** desde `main`. El dominio `*.up.railway.app` es provisorio;
   `iapro.cl` llega con el DNS (Spec TBD-03); `/ig` redirige a `/empezar` con los UTM de la bio.
 

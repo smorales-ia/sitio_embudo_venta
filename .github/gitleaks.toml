@@ -79,3 +79,14 @@ regexTarget = "secret"
 regexes = [
   '''^app[A-Za-z0-9]{14}$''',
 ]
+
+# Secreto de n8n inventado («secreto-n8n-prueba») que quedó en el historial de la tarea #9 (PR #18), en
+# src/lib/recordatorios.test.ts, antes de pasar a un valor de baja entropía: no es una clave. Sin ruta (F8 solo admite
+# rutas para dropbox y airtable): exige esa regla y ese valor exacto, así que una clave real nunca calza.
+[[allowlists]]
+description = "Secreto de n8n inventado en las pruebas de recordatorios (no es una clave)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^secreto-n8n-prueba$''',
+]
