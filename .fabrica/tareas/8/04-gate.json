@@ -1,14 +1,15 @@
 {
   "ok": true,
-  "sha": "5947a3ac967d8ffb821f50631bb05db9462269f2",
+  "sha": "9f88d9b8a3909bda3a017776a457fec98dd5af86",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)." },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 15 avisos (deuda conocida, no cuentan)." },
-    { "nombre": "test", "ok": true, "resumen": "8/8 archivos, 81/81 pruebas (TZ=UTC)." },
-    { "nombre": "test:hooks", "ok": true, "resumen": "948 pruebas: 922 pass, 0 fail, 26 skipped (exit 0)." },
-    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); solo avisos de tamaño y de núcleo de la llave, de la fábrica." },
-    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 100 archivos, 0 errores, 0 avisos." },
-    { "nombre": "build", "ok": true, "resumen": "next build compilado; rutas /empezar, /api/lead, /legal/* generadas (exit 0)." }
+    { "nombre": "install", "ok": true, "resumen": "omitido: node_modules presente y package.json y lockfile sin cambios frente a origin/dev" },
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 15 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "81/81 pruebas en 8 archivos (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "922 pasan, 0 fallos, 26 omitidos de 948" },
+    { "nombre": "brain:check", "ok": true, "resumen": "100 archivos revisados · 0 errores · 11 avisos de tamaño (solo avisos)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; referencias de la Spec sin errores" },
+    { "nombre": "build", "ok": true, "resumen": "next build compiló sin errores (sin variables de entorno)" }
   ],
-  "fecha": "2026-11-27T15:00:00Z"
+  "fecha": "2026-11-28T15:57:00Z"
 }

@@ -2,18 +2,22 @@
   "version": 3,
   "agente": "probador-gate",
   "modelo": "claude-haiku-5-5",
-  "fecha": "2026-11-27T15:00:00.000Z",
+  "fecha": "2026-11-28T15:57:00.000Z",
   "issue": 8,
   "paso": "gate",
+  "vuelta": 1,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
       { "ruta": ".github/workflows/gate.yml", "util": "si" },
       { "ruta": "factory.config.json", "util": "si" },
       { "ruta": ".fabrica/tareas/8/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "util": "si", "seccion": "comandos" },
       { "ruta": "docs/brain/reglas/comandos.md", "util": "si" }
     ],
-    "no_encontrado": []
+    "no_encontrado": [
+      { "pregunta": "reglas del proyecto para el gate (CLAUDE.md)", "donde_busco": ["CLAUDE.md en la raíz del repo"] }
+    ]
   },
   "items": []
 }
