@@ -1,34 +1,35 @@
 # Bibliotecario · tarea #8 (borrador para el barrido, no decide)
 
-Copia (`proyecto.es_fabrica: false`), sin `rutas.fuente`; `.fabrica/aprendizajes/registro.json` no existe: toda firma es nueva. Tarea bloqueada en aprobación (PR #14 sin mezclar en dev); números de costo: `recolectar-senales.mjs tarea 8` en el barrido.
+Copia (`es_fabrica: false`); `.fabrica/aprendizajes/registro.json` no existe: toda firma es nueva. Costo: `recolectar-senales.mjs tarea 8` en el barrido. Lo de alcance `factory` va al buzón (firma `enviada`), sin propuesta local.
 
 | ítem | firma | ¿existe? (alias) | destino propuesto | evidencia |
 |---|---|---|---|---|
-| aprobador-01 | factory/dependencia-sin-mezclar-en-integracion | nueva; alias: constructor-03 `factory/ce1-commit-heredado`, revisor-01 `git/rama-arrastra-commit-ajeno`, revisor-seguridad-02 `git/diff-arrastra-pr-ajeno`, director-03 (inválida). Toca DF-108 | factory → buzón de salida (trae síntoma, causa y prevención), firma `enviada`; bitácora de la tarea. Sin propuesta local | 06-aprobador-vuelta1.json:29-43; 03-constructor-vuelta1.json:57-58; 05-revisor-seguridad-vuelta1.json:56-65 |
-| redactor-spec-01 | spec/llamadas-hubspot-por-lead | nueva; alias: revisor-seguridad-03 `spec/hubspot-llamadas-por-lead` | carril reglas `[.claude]`: skill plataforma-datos «se llama 3 veces» → «hasta 4 (contacto, preguntas, celular, agendado)», cuando el PR #14 (Spec) entre a dev. Grep verificable | 01-redactor-spec.json:46-49 → plataforma-datos/SKILL.md:18, Spec v0_2_0:66 |
-| redactor-spec-02 | spec/estado-rf-al-construir | nueva; reglas-proyecto §La Spec solo cubre TBD | Duda para Sergio / issue pedido `decision-de-producto`: «¿Quién pasa una RF a construido en la Spec al cerrar la tarea?» | 01-redactor-spec.json:68-70 |
-| recepcion-01 | spec/version-en-rama | nueva; cercano a director-01 (inválida) | índice (carril reglas `[índice]`): la cabecera de spec-mapa dice en qué rama está vigente la Spec | 00-recepcion.json:45 → issue.md:32 |
-| revisor-seguridad-04 | brain/puntero-claude-md-inexistente | nueva; alias: director-02 `brain/claude-md-ausente` (alcance proyecto) | factory: buzón no todavía (falta `causa_raiz`); proyecto: Duda para Sergio sobre crear `CLAUDE.md` raíz (carril reglas) | 05-revisor-seguridad-vuelta1.json:92-99; 09-director.json:52-54 |
-| redactor-spec-03 | metodo/premisa-archivos-probables | alias de FA-48 (.fabrica/brain/reglas.md:48) | cuenta como cita de FA-48; no viaja | 01-redactor-spec.json:83-86 |
-| constructor-02 | metodo/premisa-medida | alias de FA-48 | cita de FA-48 | 03-constructor-vuelta1.json:42-43 |
-| constructor-01 | metodo/reutilizar-antes-de-crear | alias de FA-125 (reglas.md:63) | cita de FA-125 | 03-constructor-vuelta1.json:27-29 |
-| revisor-ui-01 | ui/reutilizar-piezas-funnel | alias de FA-125 + stack-app §Dónde vive | cita | 05-revisor-ui-vuelta1.json:24-25 |
-| revisor-seguridad-01 | secretos/hubspot-solo-servidor | nueva; ya lo dice plataforma-datos §Token | cita de la skill; grep propuesto ⇒ candidato `aprendizaje-a-codigo` si se repite | 05-revisor-seguridad-vuelta1.json:41-48 |
-| probador-01 | tests/criterio-ya-cumplido | nueva | captura (baja, no se repite) | 02-probador-rojo.json:24-27 |
-| revisor-02 | metodo/comentario-desactualizado | nueva | captura (baja) | 05-revisor-codigo-vuelta1.json:40-41 → landing.ts:47 |
+| aprobador-01, director-03a, constructor-03 | factory/dependencia-sin-mezclar-en-integracion | nueva (alias: director-03 «desbloqueo-con-dependencia», constructor-03 `ce1-commit-heredado`, director-01 `confirmar-spec-en-integracion`) | buzón; costo alto (CE1 en falla) | 06-aprobador:aprobador-01; 09-director:director-01/03 |
+| redactor-spec-01, revisor-seguridad-04, aprobador-02, auditor-ciego-01 | spec/llamadas-hubspot-por-lead | nueva; 4 capturas ⇒ ≥2 ocurrencias | `[.claude]` plataforma-datos SKILL.md:18 «3 veces» → «hasta 4 (contacto, preguntas, celular, agendado)»; ya se corrigió `lead.ts:80` | 01-redactor-spec:46-49; Spec v0_2_0:66 |
+| redactor-spec-02 | spec/estado-rf-al-construir | nueva | issue pedido `decision-de-producto`: ¿quién pasa una RF a «construido»? | 01-redactor-spec:68-70 |
+| recepcion-01 | spec/version-en-rama | nueva | `[índice]` spec-mapa dice en qué rama está vigente | 00-recepcion:45 |
+| revisor-seguridad-05, director-02(a), revisor-riesgo nf | brain/claude-md-ausente | nueva; 5 capturas no hallan `CLAUDE.md` raíz | Duda para Sergio (crear `CLAUDE.md` raíz, carril reglas); lado fábrica al buzón | 05-rev-seg:92-99; 09-director |
+| revisor-ux-01 | factory/regla-d-sin-seccion | nueva | buzón (agentes citan «Regla D», la skill no la tiene; FA-143: va a skill de proyecto, decisión de Sergio) | 05-revisor-ux |
+| revisor-seguridad-02, constructor-04, revisor-seguridad-03 | comandos/candado-… | alias de FA-135 (reglas.md:25) | fuga de FA-135; buzón si no está cubierto | 05-rev-seg-02; 03-constructor-04 |
+| revisor-ui-02, director-02(b) | director/revisor-no-reescribe-informe-viejo | nueva (2 capturas) | buzón | 05-revisor-ui:02; 09-director |
+| director-03(b) | director/pr-borrador-tras-desbloqueo | nueva | buzón | 09-director |
+| auditor-ciego-02, -03 | metodo/criterio-visual-no-medible · comandos/test-hooks-lento | nuevas | buzón (-03: 331 s) | 08-auditor-ciego |
+| revisor-riesgo-01 | factory/riesgo-escritura-hubspot-desde-componente | nueva | captura (script y juicio coinciden) | 07-revisor-riesgo |
+| redactor-spec-03, constructor-02 | metodo/premisa-* | alias FA-48 (reglas.md:48) | cita de FA-48 | 01:83-86; 03:42 |
+| constructor-01, revisor-ui-01 | metodo/reutilizar-antes-de-crear | alias FA-125 (reglas.md:63) | cita de FA-125 | 03:27; 05-revisor-ui |
+| revisor-seguridad-01 | secretos/hubspot-solo-servidor | ya en plataforma-datos §Token | cita; grep candidato a `aprendizaje-a-codigo` si se repite | 05-rev-seg:41-48 |
+| probador-01, revisor-01 | tests/criterio-ya-cumplido · metodo/tipo-redundante | nuevas | captura (baja) | 02-probador-rojo; 05-revisor-codigo |
 
-## Capturas inválidas (se saltan; sus ítems solo de referencia)
-- `05-revisor-ux-vuelta1.json`: faltan `modelo`, `fecha`, `paso` y `lecturas` (sin ítems).
-- `09-director.json`: `no_encontrado[0].donde_busco` es texto (pide lista); `resumen` de director-01 (252) y director-03 (333) pasan de 200.
+## Capturas inválidas (se saltan)
+- `05-revisor-ux-vuelta1.json`: faltan `modelo` válido/`lecturas` mal formadas; sus datos solo de referencia.
+- `09-director.json`: ids repetidos (director-02 y -03 dos veces), `donde_busco` texto en vez de lista, `resumen` > 200.
+- `03-constructor-vuelta1.json`: `no_encontrado` es lista de textos, no de objetos.
 
 ## lecturas.no_encontrado
-- 00-recepcion · «En qué rama está la Spec 0.2.0 y si llegó a dev» (INDICE.md, puesta-en-marcha.md) → índice + pregunta de batería (`ambito: spec`).
-- 00-recepcion · «Dónde está el CLAUDE.md del proyecto» → no existe en la raíz; mismo tema que revisor-seguridad-04.
-- 01-redactor-spec · «Quién pasa el Estado de una RF a construido» → redactor-spec-02 + pregunta de batería (`ambito: spec`).
-- 05-revisor-seguridad · «Reglas de la capa de servidor en docs/brain/reglas/» → está en stack-app §Pantalla y servidor: índice (INDICE.md apunta ahí) + pregunta de batería (`ambito: stack-app`).
-- 06-aprobador · «Qué hace el aprobador si CE1 falla por un PR ajeno sin mezclar» → regla de la fábrica: va con aprobador-01 al buzón.
-- 09-director (inválida) · CLAUDE.md raíz: igual que arriba.
-
-## Notas para el barrido
-- `src/lib/lead.ts:81` también dice «Se llama 3 veces» (comentario de código): no lo toca el bibliotecario; la tarea o una siguiente.
-- Las propuestas de skill de plataforma-datos esperan a que el PR #14 entre a dev (si no, la skill contradiría la Spec de dev).
+- Spec 0.2.0 en qué rama (00-recepcion) → índice + pregunta de batería (`ambito: spec`).
+- CLAUDE.md raíz (recepción, constructor, probador-gate, seguridad, riesgo, director) → ver brain/claude-md-ausente.
+- Quién pasa el Estado de una RF (01-redactor-spec) → redactor-spec-02 + pregunta de batería.
+- Reglas de servidor en docs/brain/reglas/ (05-rev-seg) → está en stack-app §Pantalla y servidor: índice + pregunta (`ambito: stack-app`).
+- Regla D (revisor-ux) → revisor-ux-01.
+- Qué hace el aprobador al relanzar en la misma vuelta (06-aprobador) → buzón.
+- Llamadas por lead (auditor-ciego) → spec/llamadas-hubspot-por-lead.

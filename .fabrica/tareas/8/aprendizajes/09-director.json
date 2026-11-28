@@ -3,12 +3,17 @@
   "issue": 8,
   "agente": "director",
   "modelo": "claude-opus-5-5",
-  "sesion": "cse_019NUuk7DZpDL1uyPXgtffWj",
-  "fecha": "2026-11-27T15:09:07Z",
-  "paso": "aprobacion",
+  "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ",
+  "fecha": "2026-11-28T16:23:01Z",
+  "paso": "pr",
   "operacion": {
-    "minutos": 35,
-    "relanzados": [],
+    "minutos": 110,
+    "relanzados": [
+      {
+        "agente": "revisor-ui",
+        "motivo": "no reescribió 05-rev-ui.json porque coincidía con la pasada del 27-nov; avanzar lo rechazó por informe de una pasada anterior y se relanzó con «Reintento: <mensaje RECHAZADO>»"
+      }
+    ],
     "bloqueos_guardia": []
   },
   "lecturas": {
@@ -79,6 +84,48 @@
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-04",
+      "tipo": "leccion",
+      "resumen": "Al retomar una tarea desbloqueada tras la revisión, los revisores ven su informe previo y pueden no reescribirlo si coincide; avanzar lo rechaza. Conviene que el prompt de los revisores al retomar …",
+      "firma": "director/revisor-no-reescribe-informe-viejo",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-108"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs avanzar 8 revision ...",
+          "extracto": "05-rev-ui.json es de una pasada anterior: el agente no lo actualizó en esta etapa"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-05",
+      "tipo": "leccion",
+      "resumen": "Una tarea desbloqueada que ya tenía PR borrador [BLOQUEADO] no puede abrir otro PR con la misma rama; el guardia solo deja hacer PATCH del cuerpo, así que el título, el borrador y la etiqueta de re…",
+      "firma": "director/pr-borrador-tras-desbloqueo",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-108"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "gh api -X PATCH repos/smorales-ia/sitio_embudo_venta/pulls/13 -F body=@<archivo>",
+          "extracto": "https://github.com/smorales-ia/sitio_embudo_venta/pull/13"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
       "severidad": "media",
       "confianza": "medida"
     }
