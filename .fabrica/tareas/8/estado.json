@@ -6,11 +6,7 @@
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · desbloqueada: El PR #14 (RF-15 a 4 llamadas, opción A) ya entró a dev y se mezcló en esta rama: la Spec y el mapa dejan de entrar al diff",
-    "desde": "2026-11-28T15:17:59.757Z",
-    "ultima": "2026-11-28T15:17:59.757Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -87,6 +83,12 @@
       "etapa": "construccion",
       "resultado": "desbloqueada: El PR #14 (RF-15 a 4 llamadas, opción A) ya entró a dev y se mezcló en esta rama: la Spec y el mapa dejan de entrar al diff",
       "fecha": "2026-11-28T15:17:59.757Z"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-11-28T15:53:37.629Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
     }
   ],
   "desbloqueos": [
