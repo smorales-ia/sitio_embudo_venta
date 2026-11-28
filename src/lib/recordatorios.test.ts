@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { calcularPendientes, manejarEnviado, manejarPendientes } from "@/lib/recordatorios";
 
-const SECRETO = "secreto-n8n-prueba";
+const SECRETO = "prueba-prueba-prueba";
 const TOKEN = "pat-prueba";
 const AHORA = new Date("2026-12-01T16:00:00Z");
 const URL_UPSERT = "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert";
