@@ -47,6 +47,8 @@ pnpm build
 
 | Variable | Para qué | Si falta |
 |---|---|---|
+| `SUPABASE_URL` | URL del proyecto de Supabase (`https://<ref>.supabase.co`), la fuente principal de leads. Solo production | El lead se salta Supabase (evento `lead_sin_supabase` en los logs) y sigue a HubSpot |
+| `SUPABASE_SECRET_KEY` | Clave secreta de Supabase (`sb_secret_…`). Secreto, solo production | Igual que sin `SUPABASE_URL` |
 | `HUBSPOT_TOKEN` | Token de app privada de HubSpot (contactos: lectura y escritura). Secreto | El lead y la cita quedan solo en los logs; las rutas de recordatorios responden 502 |
 | `CALENDLY_WEBHOOK_SECRET` | Clave de firma del webhook de Calendly (la misma que usa el script de suscripción). Secreto | `POST /api/calendly` responde 503 y registra `recordatorios_sin_config` |
 | `N8N_HMAC_SECRET` | Secreto compartido con n8n para firmar las rutas de recordatorios (también va en la credencial de n8n). Secreto | Las rutas de recordatorios responden 503 y registran `recordatorios_sin_config` |

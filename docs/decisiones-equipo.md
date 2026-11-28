@@ -43,7 +43,7 @@ El objetivo es que tengas que crear la menor cantidad de cuentas posible. Cada p
 
 | Pieza | Decisión | Qué la reemplaza |
 |---|---|---|
-| Supabase | Fuera del MVP | HubSpot es el registro de leads. Si HubSpot falla, el lead queda en los logs de Railway y se reintenta |
+| Supabase | **Dentro desde el 28-nov-2026** (decisión de Sergio): fuente principal de leads | Ver «Supabase como fuente principal» abajo. Antes: HubSpot era el registro y los fallos quedaban solo en los logs |
 | Doppler | Fuera del MVP | Variables de entorno de Railway. Tú pegas el único secreto (token de HubSpot) directo ahí |
 | Sentry | Fuera del MVP | Logs de Railway |
 | GA4 | Fuera del MVP | Meta Pixel (el tráfico viene de Meta) + UTM guardados en cada contacto de HubSpot. GA4 se suma con Google Ads en el Peldaño 3 |
@@ -52,6 +52,21 @@ El objetivo es que tengas que crear la menor cantidad de cuentas posible. Cada p
 | Calendly | Dentro, con el widget incrustado (sirve el plan gratis) | — |
 
 Nota: los recordatorios automáticos de Calendly (fase 4 del roadmap) piden plan pago. Se resolverán con HubSpot o N8N en una tanda posterior.
+
+### Supabase como fuente principal (28-nov-2026)
+
+Sergio decidió que la copia propia y completa de cada lead viva en Supabase, antes que en HubSpot. Lo que decidió el equipo para hacerlo (Spec 0.3.0 §2.5):
+
+| Tema | Decisión | Por qué |
+|---|---|---|
+| Orden | En cada `POST /api/lead`: primero Supabase, después HubSpot, en la misma llamada | Sin piezas nuevas en medio (ni n8n ni triggers hacia HubSpot): si la app guarda, los dos quedan al día en el mismo segundo |
+| Si uno falla | El otro igual se intenta; la persona sigue avanzando y el lead queda en los logs. En Supabase queda `hubspot_sincronizado = false` para reenviarlo | Ninguna caída de un servicio pierde un lead ni frena el embudo |
+| Tablas | `leads` (un registro por email, mismas columnas que HubSpot) y `lead_eventos` (historial de cada cambio de paso o calificación) | Permite medir el embudo paso a paso sin depender de los reportes de HubSpot |
+| Acceso | Solo el servidor, con la clave secreta; RLS activo y sin políticas | Nadie desde el navegador puede leer ni escribir la tabla |
+| Plan y región | Gratis, región São Paulo, en una organización «iapro» de Supabase | Lo más cerca de Chile; el plan gratis alcanza de sobra para este volumen |
+| Pausa del plan gratis | Un workflow de GitHub llama cada día a `GET /api/salud` | El plan gratis se pausa tras 7 días sin uso |
+| Ambiente dev | Sin Supabase (como sin HubSpot): sus leads quedan en los logs | Un solo proyecto, el de producción, como HubSpot |
+| Reenvío automático a HubSpot de lo pendiente | Queda para después (TBD-14) | Con el volumen actual se revisa a mano en la tabla |
 
 ## Oferta y promesa
 

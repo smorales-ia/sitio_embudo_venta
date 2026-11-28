@@ -1,0 +1,153 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Lead } from "@/lib/lead";
+import {
+  cabecerasSupabase,
+  leerConfigSupabase,
+  supabaseResponde,
+  toLeadRow,
+  upsertLeadRow,
+  urlUpsertLeads,
+} from "@/lib/supabase";
+
+const config = { url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" };
+const ahora = new Date("2026-11-28T20:00:00.000Z");
+
+const respuesta = (status: number, body = "") => new Response(body || null, { status });
+
+function fetchSimulado(...respuestas: Array<Response | Error>) {
+  const fn = vi.fn<typeof fetch>();
+  for (const r of respuestas) {
+    if (r instanceof Error) fn.mockRejectedValueOnce(r);
+    else fn.mockResolvedValueOnce(r);
+  }
+  return fn;
+}
+
+const sinEspera = vi.fn(async () => {});
+
+describe("leerConfigSupabase", () => {
+  it("lee la URL sin barra final y la clave secreta", () => {
+    expect(
+      leerConfigSupabase({ SUPABASE_URL: " https://x.supabase.co/ ", SUPABASE_SECRET_KEY: " sb_secret_1 " }),
+    ).toEqual({ url: "https://x.supabase.co", key: "sb_secret_1" });
+  });
+
+  it("devuelve null si falta algo o la URL no es https", () => {
+    expect(leerConfigSupabase({})).toBeNull();
+    expect(leerConfigSupabase({ SUPABASE_URL: "https://x.supabase.co" })).toBeNull();
+    expect(leerConfigSupabase({ SUPABASE_SECRET_KEY: "sb_secret_1" })).toBeNull();
+    expect(leerConfigSupabase({ SUPABASE_URL: "http://x.supabase.co", SUPABASE_SECRET_KEY: "k" })).toBeNull();
+  });
+});
+
+describe("toLeadRow", () => {
+  it("mapea el paso de contacto con la hora de aceptación de la privacidad", () => {
+    const lead: Lead = {
+      email: "ana@empresa.cl",
+      paso: "contacto",
+      nombre: "Ana",
+      telefono: "+56912345678",
+      empresa: "Empresa",
+      aceptaPrivacidad: true,
+      consentimientoMarketing: false,
+      fechaConsentimiento: "2026-11-28T19:59:00.000Z",
+      calificacion: "pendiente",
+      utm: { source: "ig_bio", medium: "social" },
+    };
+    expect(toLeadRow(lead, ahora)).toEqual({
+      email: "ana@empresa.cl",
+      nombre: "Ana",
+      telefono: "+56912345678",
+      empresa: "Empresa",
+      paso_embudo: "contacto",
+      calificacion: "pendiente",
+      consentimiento_marketing: false,
+      fecha_consentimiento: "2026-11-28T19:59:00.000Z",
+      privacidad_aceptada_en: "2026-11-28T20:00:00.000Z",
+      utm_source: "ig_bio",
+      utm_medium: "social",
+    });
+  });
+
+  it("solo envía las columnas que vienen (paso de preguntas)", () => {
+    const lead: Lead = {
+      email: "ana@empresa.cl",
+      paso: "preguntas",
+      calificacion: "no_es_momento",
+      respuestas: { rol: "dueno", tamano: "1", proceso: "ventas", plazo: "explorando" },
+    };
+    expect(toLeadRow(lead, ahora)).toEqual({
+      email: "ana@empresa.cl",
+      paso_embudo: "preguntas",
+      calificacion: "no_es_momento",
+      rol: "dueno",
+      tamano_empresa: "1",
+      proceso_principal: "ventas",
+      plazo: "explorando",
+    });
+  });
+});
+
+describe("cabecerasSupabase", () => {
+  it("la clave nueva va solo en apikey", () => {
+    expect(cabecerasSupabase("sb_secret_1")).toEqual({ apikey: "sb_secret_1" });
+  });
+
+  it("la service_role antigua (JWT) va también como Bearer", () => {
+    expect(cabecerasSupabase("eyJabc")).toEqual({ apikey: "eyJabc", Authorization: "Bearer eyJabc" });
+  });
+});
+
+describe("upsertLeadRow", () => {
+  const fila = { email: "ana@empresa.cl", paso_embudo: "contacto" };
+
+  it("hace el upsert por email con merge-duplicates y la clave en apikey", async () => {
+    const fetchImpl = fetchSimulado(respuesta(201));
+    const r = await upsertLeadRow(fila, config, { fetchImpl, sleep: sinEspera });
+
+    expect(r).toEqual({ ok: true, status: 201, attempts: 1 });
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe(urlUpsertLeads(config));
+    expect(url).toBe("https://abcdefghijklmnopqrst.supabase.co/rest/v1/leads?on_conflict=email");
+    expect(init?.method).toBe("POST");
+    const cabeceras = init?.headers as Record<string, string>;
+    expect(cabeceras.apikey).toBe("sb_secret_x");
+    expect(cabeceras.Prefer).toBe("resolution=merge-duplicates,return=minimal");
+    expect(JSON.parse(init?.body as string)).toEqual(fila);
+  });
+
+  it("nunca pone el email en la URL", async () => {
+    const fetchImpl = fetchSimulado(respuesta(201));
+    await upsertLeadRow(fila, config, { fetchImpl, sleep: sinEspera });
+    expect(String(fetchImpl.mock.calls[0][0])).not.toContain("ana@empresa.cl");
+  });
+
+  it("reintenta una vez en 5xx y en error de red", async () => {
+    const fetchImpl = fetchSimulado(respuesta(503), respuesta(201));
+    expect(await upsertLeadRow(fila, config, { fetchImpl, sleep: sinEspera })).toEqual({
+      ok: true,
+      status: 201,
+      attempts: 2,
+    });
+
+    const conCaida = fetchSimulado(new Error("ECONNRESET"), new Error("ECONNRESET"));
+    const r = await upsertLeadRow(fila, config, { fetchImpl: conCaida, sleep: sinEspera });
+    expect(r.ok).toBe(false);
+    expect(r.attempts).toBe(2);
+  });
+
+  it("no reintenta otros 4xx", async () => {
+    const fetchImpl = fetchSimulado(respuesta(400, '{"message":"column no existe"}'));
+    const r = await upsertLeadRow(fila, config, { fetchImpl, sleep: sinEspera });
+    expect(r).toMatchObject({ ok: false, status: 400, attempts: 1 });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("supabaseResponde", () => {
+  it("true si el proyecto responde 200; false si falla o no hay red", async () => {
+    expect(await supabaseResponde(config, fetchSimulado(respuesta(200, "[]")))).toBe(true);
+    expect(await supabaseResponde(config, fetchSimulado(respuesta(503)))).toBe(false);
+    expect(await supabaseResponde(config, fetchSimulado(new Error("sin red")))).toBe(false);
+  });
+});
