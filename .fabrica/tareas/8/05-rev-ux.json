@@ -5,9 +5,9 @@
     {
       "severidad": "baja",
       "archivo": "src/components/funnel/CelularStep.tsx",
-      "linea": 78,
-      "detalle": "El botón no se deshabilita tras enviar: un doble clic rápido podría disparar dos veces la 4.ª llamada (el upsert por email es idempotente y la pantalla cambia a la agenda en el mismo manejador, así que el riesgo es mínimo; la spec S3 lo acepta).",
-      "sugerencia": "Opcional: ignorar un segundo envío con una referencia, sin texto nuevo."
+      "linea": 30,
+      "detalle": "El mensaje de error siempre sale de telefonoSchema, que ya usa pasoCelular.error (literal correcto). El respaldo `?? t.error` es redundante pero inocuo. Los textos (titulo, etiqueta, ayuda, boton, error) coinciden con la spec C3, sin exclamaciones y en tuteo. Etiqueta asociada con htmlFor, aria-invalid, aria-describedby, role=alert, foco de vuelta al campo y TituloPaso con foco al entrar: bien. Sin mutacion con espera que mostrar (envio en segundo plano, spec S3), asi que no hay doble envio posible: el manejador pasa a la agenda en el mismo evento y el formulario se desmonta.",
+      "sugerencia": "Sin cambios necesarios. Verificar a 375 px en el PR que el boton primario y el boton Atras tengan 44 px de alto."
     }
   ]
 }

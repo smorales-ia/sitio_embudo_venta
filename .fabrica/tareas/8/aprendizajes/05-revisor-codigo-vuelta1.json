@@ -2,7 +2,7 @@
   "version": 3,
   "agente": "revisor-codigo",
   "modelo": "claude-sonnet-5-5",
-  "fecha": "2026-11-27T16:00:00.000Z",
+  "fecha": "2026-11-28T16:10:00.000Z",
   "issue": 8,
   "paso": "revision",
   "vuelta": 1,
@@ -18,30 +18,12 @@
     {
       "id": "revisor-01",
       "tipo": "hallazgo_revisor",
-      "resumen": "La rama arrastra un commit de Spec y mapa (PR #14 no está en dev): el diff sale de la tabla §4 y sube el riesgo.",
-      "firma": "git/rama-arrastra-commit-ajeno",
-      "alcance": "factory",
-      "candidata_fabrica": true,
-      "evidencia": [
-        { "comando": "git diff origin/dev...HEAD --stat", "extracto": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md | 4 +-; docs/brain/spec-mapa.md | 8 +-" }
-      ],
-      "destino_sugerido": "check_ci",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "alcance.mjs verificar CE1 antes de la etapa 5",
-      "severidad": "media",
-      "confianza": "medida"
-    },
-    {
-      "id": "revisor-02",
-      "tipo": "hallazgo_revisor",
-      "resumen": "Comentario de progreso dice 6 pasos y el embudo ahora tiene 7.",
-      "firma": "metodo/comentario-desactualizado",
+      "resumen": "Tipo de retorno redundante (literal intersectado con LeadInput) en leadDelCelular.",
+      "firma": "metodo/tipo-redundante",
       "alcance": "proyecto",
       "evidencia": [
-        { "ruta": "src/content/landing.ts", "linea": 47 }
+        { "comando": "Read src/lib/embudo.ts", "extracto": "{ email: string; paso: \"agenda\"; telefono: string } & LeadInput" }
       ],
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida"
     }

@@ -2,7 +2,7 @@
   "version": 3,
   "agente": "revisor-ui",
   "modelo": "claude-sonnet-5-5",
-  "fecha": "2026-11-27T02:30:00.000Z",
+  "fecha": "2026-11-28T00:00:00.000Z",
   "issue": 8,
   "paso": "revision",
   "vuelta": 1,
@@ -10,7 +10,8 @@
     "archivos": [
       { "ruta": ".fabrica/tareas/8/01-spec.md", "util": "si" },
       { "ruta": "src/components/funnel/CelularStep.tsx", "util": "si" },
-      { "ruta": "src/components/funnel/ui.tsx", "util": "si" }
+      { "ruta": "src/components/funnel/ui.tsx", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" }
     ],
     "no_encontrado": []
   },
@@ -23,6 +24,20 @@
       "alcance": "proyecto",
       "evidencia": [
         { "ruta": "src/components/funnel/CelularStep.tsx" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-ui-02",
+      "tipo": "falla_de_proceso",
+      "resumen": "El estado rechazó el cierre porque 05-rev-ui.json era de una pasada anterior; hubo que reescribirlo aunque el veredicto no cambiara.",
+      "firma": "ui/informe-se-reescribe-cada-pasada",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/8/05-rev-ui.json" }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": false,
