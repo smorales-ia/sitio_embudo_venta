@@ -64,7 +64,7 @@ Sergio decidió que la copia propia y completa de cada lead viva en Supabase, an
 | Tablas | `leads` (un registro por email, mismas columnas que HubSpot) y `lead_eventos` (historial de cada cambio de paso o calificación) | Permite medir el embudo paso a paso sin depender de los reportes de HubSpot |
 | Acceso | Solo el servidor, con la clave secreta; RLS activo y sin políticas | Nadie desde el navegador puede leer ni escribir la tabla |
 | Plan y región | Gratis, región São Paulo, en una organización «iapro» de Supabase | Lo más cerca de Chile; el plan gratis alcanza de sobra para este volumen |
-| Pausa del plan gratis | Un workflow de GitHub llama cada día a `GET /api/salud` | El plan gratis se pausa tras 7 días sin uso |
+| Pausa del plan gratis | Un flujo de n8n (el que ya corre en Railway) llamará cada día a `GET /api/salud` (TBD-15) | El plan gratis se pausa tras 7 días sin uso. No va como workflow de GitHub: esa carpeta es de la fábrica |
 | Ambiente dev | Sin Supabase (como sin HubSpot): sus leads quedan en los logs | Un solo proyecto, el de producción, como HubSpot |
 | Reenvío automático a HubSpot de lo pendiente | Queda para después (TBD-14) | Con el volumen actual se revisa a mano en la tabla |
 

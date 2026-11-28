@@ -20,7 +20,8 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   `Prefer: resolution=merge-duplicates`; el email va en el cuerpo, nunca en la URL. 1 reintento en 429, 5xx y red.
 - Secretos: `SUPABASE_SECRET_KEY` (clave `sb_secret_…`, solo en el header `apikey`) y `SUPABASE_URL`, solo en Railway
   production. RLS activo y sin políticas: ninguna clave pública lee ni escribe. Nunca `NEXT_PUBLIC_SUPABASE_*`.
-- Plan gratis: se pausa tras 7 días sin uso; el workflow `supabase-despierto` llama a `GET /api/salud` cada día.
+- Plan gratis: se pausa tras 7 días sin uso; un flujo de n8n llamará a `GET /api/salud` cada día (TBD-15). No va en
+  `.github/workflows`: esa carpeta es de la fábrica (manifiesto y portabilidad) y no admite workflows del proyecto.
 - Tests: `fetch` simulado siempre (`src/lib/supabase.test.ts`, `src/lib/registroLead.test.ts`). La fábrica nunca habla
   con el proyecto de producción (`<ref>.supabase.co`).
 

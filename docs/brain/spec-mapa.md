@@ -4,8 +4,8 @@
 > ubica. Para leer, usa `Read` con `offset` = línea inicial y `limit` = nº de líneas. Si algo choca, manda la Spec.
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
-- **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` · versión del cuerpo **0.3.0** · 184 líneas
-- **sha256:** `29411ec62f5630ac`
+- **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` · versión del cuerpo **0.3.0** · 185 líneas
+- **sha256:** `7a5e258fc9580cf1`
 - **Portada + historial de versiones:** líneas 1–8; nota metodológica y cambios entre versiones: 9–15.
   Es historia (15 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
@@ -28,7 +28,7 @@
 | §2.4.1 |     Plantillas de los recordatorios |  | 138 | 144 | 7 |
 | §3 | Privacidad y consentimiento (ley 21.719) |  | 145 | 152 | 8 |
 | §4 | Requisitos no funcionales |  | 153 | 163 | 11 |
-| §5 | Pendientes |  | 164 | 184 | 21 |
+| §5 | Pendientes |  | 164 | 185 | 22 |
 
 ## Historial de versiones (portada)
 
@@ -125,6 +125,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | TBD-09 | Logos de clientes con permiso para la prueba social de `/gra |  | 178 (§5) |  |  |  |
 | TBD-10 | Zona horaria y moneda del portal de HubSpot |  | 179 (§5) |  |  |  |
 | TBD-11 | Email marketing por segmento con Brevo (plan gratis) y n8n,  |  | 180 (§5) |  | §5 ×2 | 1 |
-| TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/pr |  | 183 (§5) |  |  |  |
+| TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/pr |  | 184 (§5) |  |  |  |
 | TBD-13 | Proyecto de Supabase de producción con la migración aplicada |  | 181 (§5) |  |  |  |
 | TBD-14 | Reenvío automático a HubSpot de los leads con `hubspot_sincr |  | 182 (§5) |  |  |  |
+| TBD-15 | Flujo de n8n `supabase-despierto`: una llamada diaria a `GET |  | 183 (§5) |  | §2.5 |  |
