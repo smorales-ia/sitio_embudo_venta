@@ -5,7 +5,7 @@
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
 - **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` · versión del cuerpo **0.3.0** · 226 líneas
-- **sha256:** `67e9d45bfa7fb7f6`
+- **sha256:** `5b4a413b03cedf9c`
 - **Portada + historial de versiones:** líneas 1–9; nota metodológica y cambios entre versiones: 10–16.
   Es historia (16 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
@@ -142,4 +142,4 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/pr |  | 222 (§5) |  |  | 1 |
 | TBD-13 | Proyecto de Supabase de producción con la migración aplicada |  | 223 (§5) |  |  |  |
 | TBD-14 | Reenvío automático a HubSpot de los leads con `hubspot_sincr |  | 224 (§5) |  |  |  |
-| TBD-15 | Flujo de n8n `supabase-despierto`: una llamada diaria a `GET |  | 225 (§5) |  | §2.5 |  |
+| TBD-15 | Llamada diaria a `GET /api/salud` de producción para que Sup |  | 225 (§5) |  |  |  |

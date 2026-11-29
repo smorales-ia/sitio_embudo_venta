@@ -63,8 +63,8 @@ Sergio decidió que la copia propia y completa de cada lead viva en Supabase, an
 | Si uno falla | El otro igual se intenta; la persona sigue avanzando y el lead queda en los logs. En Supabase queda `hubspot_sincronizado = false` para reenviarlo | Ninguna caída de un servicio pierde un lead ni frena el embudo |
 | Tablas | `leads` (un registro por email, mismas columnas que HubSpot) y `lead_eventos` (historial de cada cambio de paso o calificación) | Permite medir el embudo paso a paso sin depender de los reportes de HubSpot |
 | Acceso | Solo el servidor, con la clave secreta; RLS activo y sin políticas | Nadie desde el navegador puede leer ni escribir la tabla |
-| Plan y región | Gratis, región São Paulo, en una organización «iapro» de Supabase | Lo más cerca de Chile; el plan gratis alcanza de sobra para este volumen |
-| Pausa del plan gratis | Un flujo de n8n (el que ya corre en Railway) llamará cada día a `GET /api/salud` (TBD-15) | El plan gratis se pausa tras 7 días sin uso. No va como workflow de GitHub: esa carpeta es de la fábrica |
+| Plan y región | Gratis, región São Paulo: proyecto `embudo-iapro` (ref `ymoppdobhtffxoojkskt`) en la organización `iapro-embudo` de la cuenta de Supabase con el correo @iapro.cl | Lo más cerca de Chile; el plan gratis alcanza de sobra. La cuenta de Gmail ya tenía sus 2 proyectos gratis ocupados con el trading |
+| Pausa del plan gratis | Un servicio cron `supabase-despierto` en Railway (production) llama cada día a `GET /api/salud` (00:00 UTC, 21:00 en Chile) | El plan gratis se pausa tras 7 días sin uso. No va como workflow de GitHub (esa carpeta es de la fábrica) ni en n8n (el de iapro aún no existe) |
 | Ambiente dev | Sin Supabase (como sin HubSpot): sus leads quedan en los logs | Un solo proyecto, el de producción, como HubSpot |
 | Reenvío automático a HubSpot de lo pendiente | Queda para después (TBD-14) | Con el volumen actual se revisa a mano en la tabla |
 
