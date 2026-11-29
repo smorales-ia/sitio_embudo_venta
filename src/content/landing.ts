@@ -22,7 +22,7 @@ export const sitio = {
   nombre: "iapro",
   titulo: "Diagnóstico gratuito de automatización con IA",
   descripcion:
-    "En 30 minutos revisamos tus procesos contigo y te llevas los 3 que más horas te quitan, cómo automatizar cada uno y por dónde empezar.",
+    "Videollamada gratis de 30 minutos: encontramos las 3 tareas que más horas le quitan a tu equipo, cómo la IA puede hacer cada una y por cuál conviene partir.",
 } as const;
 
 export const encabezado = {
@@ -31,8 +31,13 @@ export const encabezado = {
   // Variante B para el A/B del Peldaño 3 (todavía no se usa).
   titularVarianteB:
     "Tu equipo pierde horas en tareas que una IA ya puede hacer. Te mostramos cuáles.",
-  subtitulo:
-    "En 30 minutos revisamos tus procesos contigo y te llevas los 3 que más horas te quitan, cómo automatizar cada uno y por dónde empezar.",
+  subtitulo: "Revisamos contigo cómo trabaja tu empresa y te vas con un plan concreto:",
+  // Lo que se lleva la persona, en 3 puntos (reemplaza el "te llevas los 3" que no se entendía).
+  teLlevas: [
+    "Las 3 tareas que más horas le quitan a tu equipo",
+    "Cómo la IA puede hacer cada una",
+    "Por cuál te conviene partir",
+  ],
   publico: [
     "Inmobiliarias",
     "Estudios jurídicos y notarías",
@@ -144,6 +149,29 @@ export const pasoAgenda = {
   sinConfigurarTexto:
     "Estamos terminando de configurar el calendario. Ya recibimos tus datos y te escribiremos para coordinar la hora de tu diagnóstico.",
   iframeTitulo: "Calendario para agendar el diagnóstico",
+} as const;
+
+/** `/agendar`: el calendario al que lleva el botón de los correos de la secuencia S1 (Spec RF-38). */
+export const agendaCorreo = {
+  metaTitulo: "Elige la hora de tu diagnóstico",
+  noValidoTitulo: "Este enlace ya no sirve",
+  noValidoTexto:
+    "Puede que esté incompleto. Responde las preguntas del diagnóstico y eliges tu hora al final: toma 1 minuto.",
+  noValidoBoton: "Ir al diagnóstico",
+} as const;
+
+/** `/email/baja`: confirmar la baja del email marketing (Spec RF-37). */
+export const bajaCorreo = {
+  metaTitulo: "Dejar de recibir correos",
+  titulo: "¿Dejas de recibir nuestros correos?",
+  texto:
+    "Te escribimos ideas y casos de automatización porque lo pediste al dejar tus datos. Si ya no te sirven, confírmalo aquí.",
+  boton: "Sí, dejar de recibirlos",
+  listoTitulo: "Listo, ya no te escribiremos",
+  listoTexto:
+    "Te sacamos de la lista. Si tienes un diagnóstico agendado, igual te llegan los recordatorios de esa reunión.",
+  error: "No pudimos completar la baja. Inténtalo de nuevo en unos minutos o escríbenos a contacto@iapro.cl.",
+  enlaceInvalido: "Este enlace no sirve para darte de baja. Escríbenos a contacto@iapro.cl y lo hacemos por ti.",
 } as const;
 
 export const descarte = {

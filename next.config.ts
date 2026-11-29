@@ -14,7 +14,15 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // La portada todavía no existe: "/" lleva al embudo (conserva los UTM del query string).
-    return [{ source: "/", destination: "/empezar", permanent: false }];
+    return [
+      { source: "/", destination: "/empezar", permanent: false },
+      // Enlace corto de la bio de Instagram (iapro.cl/ig): llega al embudo ya marcado con sus UTM.
+      {
+        source: "/ig",
+        destination: "/empezar?utm_source=ig_bio&utm_medium=social",
+        permanent: false,
+      },
+    ];
   },
 };
 

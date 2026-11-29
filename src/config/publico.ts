@@ -10,7 +10,21 @@ export const publico = {
   calendlyUrl: "https://calendly.com/sergio-morales-iapro/30min",
   /** ID de YouTube (11 caracteres) del video de /gracias. Vacío = sin video. */
   videoGraciasYoutubeId: "",
+  /**
+   * Dirección pública del sitio para los enlaces de los correos (sin «/» final).
+   * Vacío = el dominio que Railway le da al ambiente (`RAILWAY_PUBLIC_DOMAIN`).
+   * Se llena cuando el dominio propio apunte a la app.
+   */
+  sitioUrl: "",
 } as const;
+
+/** Dirección pública del sitio, sin «/» final; undefined si no hay ninguna configurada. */
+export function urlSitio(env: Record<string, string | undefined> = process.env): string | undefined {
+  const propia = env.SITIO_URL?.trim() || publico.sitioUrl.trim();
+  if (propia) return propia.replace(/\/+$/, "");
+  const railway = env.RAILWAY_PUBLIC_DOMAIN?.trim();
+  return railway ? `https://${railway}` : undefined;
+}
 
 export function valorPublico(env: string | undefined, porDefecto: string): string | undefined {
   return env?.trim() || porDefecto.trim() || undefined;
