@@ -11,12 +11,15 @@ function firmar(crypto, cuerpo, secreto, ahoraMs) {
   return `t=${t},v1=${v1}`;
 }
 
-/** Cuerpo para la API transaccional de Brevo (POST /v3/smtp/email) con el correo ya armado por la app. */
-function mensajeBrevo(correo, remitente) {
+/**
+ * Cuerpo para la API transaccional de Brevo (POST /v3/smtp/email) con el correo ya armado por la app.
+ * Sale desde el subdominio de marketing (`remitente`) y las respuestas llegan a `responderA`.
+ */
+function mensajeBrevo(correo, remitente, responderA) {
   return {
     sender: { name: "iapro", email: remitente },
     to: [correo.nombre ? { email: correo.email, name: correo.nombre } : { email: correo.email }],
-    replyTo: { email: remitente },
+    replyTo: { email: responderA || remitente },
     subject: correo.asunto,
     htmlContent: correo.html,
     textContent: correo.texto,
