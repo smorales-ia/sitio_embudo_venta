@@ -8,7 +8,7 @@ Resumen:
 |---|---|---|
 | Celular | Sale del paso 1 y se pide en una pantalla propia, después de calificar y antes del calendario | Issue de la app (ahora) |
 | Recordatorios | 24 h antes y 1 h antes, por email. La app decide, n8n transporta, Gmail de Workspace envía | Dos issues: app y n8n (ahora) |
-| Email marketing | Brevo gratis + n8n. Cuatro secuencias por segmento, personalizadas por proceso | Tanda independiente (issue aparte) |
+| Email marketing | Brevo gratis + n8n. Cuatro secuencias por segmento, personalizadas por proceso. S1 son 7 correos ([email/secuencia-s1.md](email/secuencia-s1.md)) | Tanda independiente (issue aparte) |
 
 ---
 
@@ -85,6 +85,8 @@ Por qué dos y no más: el recordatorio del día anterior permite reprogramar si
 
 **Fábrica + Brevo:** la app decide quién entra y a qué segmento. n8n transporta el contacto y sus atributos a Brevo. Brevo envía las secuencias y gestiona las bajas.
 
+> **Ajuste del 28-nov-2026 (al construir S1, Spec §2.6):** la app arma cada correo y n8n lo envía con la API transaccional de Brevo, con el mismo patrón de los recordatorios. Brevo avisa los eventos directo a la app y la baja la gestiona la app (`/email/baja`). Así los textos viven en el repo con sus pruebas y no hay automatizaciones armadas a mano en Brevo. Detalle en [email/secuencia-s1.md](email/secuencia-s1.md) §4.
+
 **Requisito previo:** autenticar el dominio de envío (SPF y DKIM) en el DNS de iapro.cl. Conviene después de mover el DNS a Cloudflare (TBD-03).
 
 ### Quién entra
@@ -95,7 +97,7 @@ Solo quien marcó la casilla de marketing (`iapro_consentimiento_marketing = tru
 
 | Segmento | Condición (la decide la app) | Secuencia | Sale cuando |
 |---|---|---|---|
-| S1 · Calificó y no agendó | `califica` y sin cita 2 h después | 4 correos en 10 días: d0 «¿Te quedó pendiente elegir hora?», d2 un caso de su proceso, d5 un error común de su proceso, d9 último aviso | Agenda, o termina la secuencia y pasa a S3 |
+| S1 · Calificó y no agendó | `califica` y sin cita 2 h después | **7 correos en unas 3 semanas** (d0, d2, d4, d7, d10, d14, d21, en días hábiles). Textos, reglas y medición en [email/secuencia-s1.md](email/secuencia-s1.md) (28-nov-2026, reemplaza los 4 correos en 10 días) | Agenda, se da de baja o rebota; si termina, pasa a S3 |
 | S2 · Agendó | Tiene cita | Sin correos antes de la cita (eso es de los recordatorios). Después: si asistió, resumen y próximos pasos; si no asistió, 2 correos para reagendar | Responde, o termina la secuencia |
 | S3 · Todavía no es el momento | `no_es_momento`, o S1 terminado | Cada 15 días, un caso y una idea según su proceso. Cada 2 meses, invitación al diagnóstico | Agenda o se da de baja |
 | S4 · No es para ti | `no_es_para_ti` | Solo el boletín general, sin venta directa | Se da de baja |
@@ -106,6 +108,8 @@ Solo quien marcó la casilla de marketing (`iapro_consentimiento_marketing = tru
 - Tamaño de la empresa para elegir el caso más parecido.
 
 **Frecuencia máxima:** un correo cada 2 días. Cada enlace lleva `utm_source=email&utm_medium=<segmento>&utm_content=<correo>`.
+
+**Seguimiento:** se mide por el clic; la apertura se guarda solo como referencia. Los eventos de Brevo vuelven a HubSpot en 7 propiedades `iapro_email_*` más `iapro_interes`, con una vista de «Leads calientes». Detalle en [email/secuencia-s1.md](email/secuencia-s1.md) §4 y §5.
 
 **Asistencia:** para separar S2, Sergio marca en HubSpot si la persona asistió (`iapro_asistio`). Es un clic por reunión. Automatizarlo queda para después.
 

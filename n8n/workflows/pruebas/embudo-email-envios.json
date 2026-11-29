@@ -1,0 +1,56 @@
+{
+  "name": "embudo-email-envios",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "6f1c2a10-0b1e-4c7a-9a51-1e0f5b7a0001",
+      "name": "Cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pasada de email (Spec RF-39): pide a la app los correos que tocan, los envía con Brevo y\n// confirma cada envío. No decide nada: quién recibe qué y cuándo lo decide la app.\n// Variables del servicio n8n: APP_URL, N8N_HMAC_SECRET, BREVO_API_KEY y EMAIL_REMITENTE.\nconst crypto = require(\"crypto\");\n\n// <bloque-puro email-envios>\n/** Encabezado X-Iapro-Firma: `t=<unix>,v1=<hex>` sobre `<t>.<cuerpo>`, igual que src/lib/firma.ts. */\nfunction firmar(crypto, cuerpo, secreto, ahoraMs) {\n  const t = Math.floor(ahoraMs / 1000);\n  const v1 = crypto.createHmac(\"sha256\", secreto).update(`${t}.${cuerpo}`).digest(\"hex\");\n  return `t=${t},v1=${v1}`;\n}\n\n/** Cuerpo para la API transaccional de Brevo (POST /v3/smtp/email) con el correo ya armado por la app. */\nfunction mensajeBrevo(correo, remitente) {\n  return {\n    sender: { name: \"iapro\", email: remitente },\n    to: [correo.nombre ? { email: correo.email, name: correo.nombre } : { email: correo.email }],\n    replyTo: { email: remitente },\n    subject: correo.asunto,\n    htmlContent: correo.html,\n    textContent: correo.texto,\n    headers: correo.cabeceras,\n    tags: [correo.correo],\n  };\n}\n// </bloque-puro>\n\nconst app = String($env.APP_URL || \"\").replace(/[/]+$/, \"\");\nconst secreto = $env.N8N_HMAC_SECRET;\n\nconst pedir = async (ruta, cuerpo) => {\n  const res = await this.helpers.httpRequest({\n    method: \"POST\",\n    url: app + ruta,\n    headers: { \"Content-Type\": \"application/json\", \"X-Iapro-Firma\": firmar(crypto, cuerpo, secreto, Date.now()) },\n    body: cuerpo,\n  });\n  return typeof res === \"string\" ? JSON.parse(res || \"{}\") : res;\n};\n\nconst datos = await pedir(\"/api/email/pendientes\", \"\");\nconst resultados = [];\nfor (const correo of datos.correos || []) {\n  try {\n    await this.helpers.httpRequest({\n      method: \"POST\",\n      url: \"https://api.brevo.com/v3/smtp/email\",\n      headers: { \"api-key\": $env.BREVO_API_KEY, \"Content-Type\": \"application/json\", accept: \"application/json\" },\n      body: mensajeBrevo(correo, $env.EMAIL_REMITENTE),\n      json: true,\n    });\n  } catch (e) {\n    // Sin confirmar: la próxima pasada lo vuelve a pedir. Solo el estado, nunca el payload.\n    resultados.push({ json: { correo: correo.correo, enviado: false, status: (e && (e.httpCode || (e.response && e.response.status))) || null } });\n    continue;\n  }\n  try {\n    await pedir(\"/api/email/enviado\", JSON.stringify({ email: correo.email, correo: correo.correo }));\n    resultados.push({ json: { correo: correo.correo, enviado: true, confirmado: true } });\n  } catch (e) {\n    // Enviado pero sin confirmar: la próxima pasada puede repetirlo. Se registra y se sigue con los demás.\n    resultados.push({ json: { correo: correo.correo, enviado: true, confirmado: false } });\n  }\n}\nreturn resultados.length ? resultados : [{ json: { correos: 0 } }];\n"
+      },
+      "id": "6f1c2a10-0b1e-4c7a-9a51-1e0f5b7a0002",
+      "name": "Pasada de email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Pasada de email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "active": false
+}
