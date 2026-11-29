@@ -4,8 +4,8 @@ import { encabezado, sitio } from "@/content/landing";
 
 export const metadata: Metadata = {
   title: sitio.titulo,
-  description: encabezado.subtitulo,
-  openGraph: { title: encabezado.titular, description: encabezado.subtitulo },
+  description: sitio.descripcion,
+  openGraph: { title: encabezado.titular, description: sitio.descripcion },
 };
 
 export default function EmpezarPage() {
