@@ -1,7 +1,7 @@
 /**
  * GET /api/salud: dice si la app y Supabase responden, sin devolver datos.
- * Un flujo de n8n la llama una vez al día (Spec TBD-15) para que el proyecto gratis de Supabase
- * no se pause por inactividad (se pausa tras 7 días sin uso).
+ * El servicio cron `supabase-despierto` de Railway la llama una vez al día (Spec RF-33) para que el
+ * proyecto gratis de Supabase no se pause por inactividad (se pausa tras 7 días sin uso).
  */
 import { connection } from "next/server";
 import { leerConfigSupabase, supabaseResponde } from "@/lib/supabase";
