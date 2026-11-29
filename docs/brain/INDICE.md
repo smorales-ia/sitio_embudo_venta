@@ -5,7 +5,7 @@ de proyecto; aquí, dónde está cada cosa.
 
 | Tema | Dónde |
 |---|---|
-| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_2_0.md` |
+| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` |
 | Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
@@ -19,6 +19,6 @@ de proyecto; aquí, dónde está cada cosa.
 | Pasos de Sergio para lanzar el Peldaño 1 (HubSpot, Railway, Calendly) | [../guias/tus-pasos.md](../guias/tus-pasos.md) |
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
 | Producto, tono, descarte, ley 21.719 | skill `reglas-proyecto` |
-| HubSpot y sus 12 propiedades | skill `plataforma-datos` |
+| Supabase (fuente principal de leads, tabla `leads`) y HubSpot con sus 12 propiedades | skill `plataforma-datos` |
 | Automatización (ManyChat para comentario→DM; n8n para los recordatorios de la cita, §2.4 de la Spec) | skill `plataforma-automatizacion` |
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |
