@@ -5,7 +5,7 @@
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
 - **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` · versión del cuerpo **0.3.0** · 226 líneas
-- **sha256:** `67e9d45bfa7fb7f6`
+- **sha256:** `5c2b29fdaddb5643`
 - **Portada + historial de versiones:** líneas 1–9; nota metodológica y cambios entre versiones: 10–16.
   Es historia (16 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
@@ -92,7 +92,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-36 | `POST /api/email/brevo` recibe los webhooks de Brevo con `Au |  | 168 (§2.6) |  | §2.6 ×2 |  |
 | RF-37 | Baja: `/email/baja?t=<token>` muestra un botón que hace `POS |  | 169 (§2.6) |  | §1.1 · §2.6 |  |
 | RF-38 | `/agendar?t=<token>` muestra el calendario precargado con el |  | 170 (§2.6) |  | §1.1 · §2.6 |  |
-| RF-39 | Workflow de n8n `embudo-email-envios`: cada 10 minutos llama |  | 171 (§2.6) |  | §2.1.1 | 1 |
+| RF-39 | Workflow de n8n `embudo-email-envios`: cada 10 minutos llama |  | 171 (§2.6) |  |  | 1 |
 
 ### RN
 
@@ -138,7 +138,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | TBD-08 | Video de 2 minutos para `/gracias` (guion en `docs/guion-vid |  | 218 (§5) |  |  |  |
 | TBD-09 | Logos de clientes con permiso para la prueba social de `/gra |  | 219 (§5) |  |  |  |
 | TBD-10 | Zona horaria y moneda del portal de HubSpot |  | 220 (§5) |  |  |  |
-| TBD-11 | Email marketing por segmento con Brevo (plan gratis) y n8n,  |  | 221 (§5) |  | §2.6 · §5 ×2 | 2 |
+| TBD-11 | Email marketing por segmento con Brevo (plan gratis) y n8n,  |  | 221 (§5) |  | §2.1.1 · §2.6 · §5 ×2 | 2 |
 | TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/pr |  | 222 (§5) |  |  | 1 |
 | TBD-13 | Proyecto de Supabase de producción con la migración aplicada |  | 223 (§5) |  |  |  |
 | TBD-14 | Reenvío automático a HubSpot de los leads con `hubspot_sincr |  | 224 (§5) |  |  |  |
