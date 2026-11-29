@@ -4,7 +4,7 @@
  * (ver docs/decisiones-equipo.md, "Propiedades de HubSpot").
  */
 import { z } from "zod";
-import { pasoContacto } from "@/content/landing";
+import { pasoCelular, pasoContacto } from "@/content/landing";
 
 export const ROLES = ["dueno", "gerente", "empleado", "estudiante"] as const;
 export const TAMANOS = ["1", "2-10", "11-50", "51-200", "200+"] as const;
@@ -42,13 +42,12 @@ export const emailSchema = z.string().trim().toLowerCase().pipe(z.email(errores.
 export const telefonoSchema = z
   .string()
   .transform(normalizarTelefono)
-  .pipe(z.string().regex(/^\+\d{8,15}$/, errores.telefono));
+  .pipe(z.string().regex(/^\+\d{8,15}$/, pasoCelular.error));
 
-/** Validación del paso 1 en el navegador (mensajes en español por campo). */
+/** Validación del paso 1 en el navegador (mensajes en español por campo). Sin teléfono (Spec RF-23). */
 export const contactoSchema = z.object({
   nombre: texto(100, errores.nombre),
   email: emailSchema,
-  telefono: telefonoSchema,
   empresa: texto(150, errores.empresa),
   aceptaPrivacidad: z.literal(true, errores.privacidad),
   consentimientoMarketing: z.boolean(),
@@ -78,7 +77,8 @@ export const respuestasSchema = z.object({
 export type Respuestas = z.infer<typeof respuestasSchema>;
 
 /**
- * Cuerpo de POST /api/lead. Se llama 3 veces y siempre trae el email,
+ * Cuerpo de POST /api/lead. Se llama hasta 4 veces (contacto, preguntas,
+ * agenda con el celular y agendado; Spec RF-15) y siempre trae el email,
  * que es la llave del upsert en HubSpot. El resto de los campos son opcionales
  * y solo se envían a HubSpot los que vienen.
  */
@@ -127,7 +127,6 @@ export function honeypotLleno(cuerpo: unknown): boolean {
 export interface ContactoForm {
   nombre: string;
   email: string;
-  telefono: string;
   empresa: string;
   aceptaPrivacidad: boolean;
   consentimientoMarketing: boolean;

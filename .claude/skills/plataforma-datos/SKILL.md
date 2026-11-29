@@ -1,19 +1,37 @@
 ---
 name: plataforma-datos
-description: La plataforma de datos de este proyecto (HubSpot, portal 52065410) — es el registro de leads; upsert de contactos por email desde POST /api/lead y las rutas firmadas de la cita con src/lib/hubspot.ts; las propiedades iapro_* del lead y de la cita y sus valores; reintentos y respaldo en los logs; un solo token (HUBSPOT_TOKEN) en el servidor; sin portal de pruebas, así que nunca red real en tests; qué revisa seguridad y qué sube el riesgo. La cargan todos los agentes de la fábrica (skill de proyecto de nombre fijo); si choca con la spec de una tarea, gana esta skill.
+description: La plataforma de datos de este proyecto — Supabase es la fuente principal de leads (tabla leads, upsert por email con src/lib/supabase.ts, primero en cada POST /api/lead) y HubSpot (portal 52065410) la copia de trabajo del CRM; upsert de contactos por email desde POST /api/lead y las rutas firmadas de la cita con src/lib/hubspot.ts; las propiedades iapro_* del lead y de la cita y sus valores; reintentos y respaldo en los logs; un solo token (HUBSPOT_TOKEN) en el servidor; sin portal de pruebas, así que nunca red real en tests; qué revisa seguridad y qué sube el riesgo. La cargan todos los agentes de la fábrica (skill de proyecto de nombre fijo); si choca con la spec de una tarea, gana esta skill.
 ---
 
-# Plataforma de datos · HubSpot
+# Plataforma de datos · Supabase (fuente principal) y HubSpot (CRM)
 
 Skill de proyecto de nombre fijo. Si choca con la spec de la tarea, **gana esta skill** y lo reportas. Lectura de fondo:
-Spec §2.1 (requisitos y tabla de propiedades), `docs/decisiones-equipo.md` («Propiedades de HubSpot») y `src/lib/hubspot.ts`.
+Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «Supabase como fuente principal»),
+`src/lib/registroLead.ts`, `src/lib/supabase.ts` y `src/lib/hubspot.ts`.
 
-## HubSpot es el registro de leads
-- No hay base propia en el MVP: cada lead es un **contacto** de HubSpot (portal `52065410`, cuenta de iapro). Si
-  HubSpot falla, el lead queda completo en los logs de Railway y se carga a mano después.
+## Supabase es la fuente principal (decisión de Sergio, 28-nov-2026 · Spec §2.5)
+- Cada `POST /api/lead` pasa por `registrarLead` (`src/lib/registroLead.ts`): **primero** el upsert en la tabla `leads`
+  de Supabase, **después** `processLead` de HubSpot y, si Supabase guardó, la marca `hubspot_sincronizado` /
+  `hubspot_intento_en`. Si uno falla, el otro igual se intenta y el lead queda en los logs; nunca bloquea a la persona.
+- Tabla y triggers en `supabase/migrations/` (riesgo alto: se aplican en el proyecto de producción). Columnas en
+  snake_case, iguales a las propiedades de HubSpot sin el prefijo `iapro_`. `lead_eventos` guarda cada cambio de paso o
+  calificación (trigger). Una columna nueva va **primero** en una migración y después en `toLeadRow`.
+- Acceso por la API REST (PostgREST) con `fetch`, sin SDK: upsert con `on_conflict=email` y
+  `Prefer: resolution=merge-duplicates`; el email va en el cuerpo, nunca en la URL. 1 reintento en 429, 5xx y red.
+- Secretos: `SUPABASE_SECRET_KEY` (clave `sb_secret_…`, solo en el header `apikey`) y `SUPABASE_URL`, solo en Railway
+  production. RLS activo y sin políticas: ninguna clave pública lee ni escribe. Nunca `NEXT_PUBLIC_SUPABASE_*`.
+- Plan gratis: se pausa tras 7 días sin uso; un flujo de n8n llamará a `GET /api/salud` cada día (TBD-15). No va en
+  `.github/workflows`: esa carpeta es de la fábrica (manifiesto y portabilidad) y no admite workflows del proyecto.
+- Tests: `fetch` simulado siempre (`src/lib/supabase.test.ts`, `src/lib/registroLead.test.ts`). La fábrica nunca habla
+  con el proyecto de producción (`<ref>.supabase.co`).
+
+## HubSpot es la copia de trabajo del CRM
+- Cada lead es un **contacto** de HubSpot (portal `52065410`, cuenta de iapro), escrito después de Supabase. Si
+  HubSpot falla, el lead queda en Supabase con `hubspot_sincronizado = false` y completo en los logs de Railway.
 - Las puertas a HubSpot son solo de servidor y todas pasan por `src/lib/hubspot.ts`. El navegador nunca habla con
   HubSpot.
-  - `POST /api/lead` (`src/app/api/lead/route.ts`), que llama a `processLead`: el lead y sus respuestas (Spec §2.1).
+  - `POST /api/lead` (`src/app/api/lead/route.ts`), que llama a `registrarLead` y este a `processLead`: el lead y sus
+    respuestas (Spec §2.1).
   - Desde la Spec 0.2.0 §2.4: `POST /api/calendly` escribe la cita (`iapro_cita_*`) y `POST /api/recordatorios/enviado`
     marca `iapro_recordatorio_*`; `GET /api/recordatorios/pendientes` solo lee. Las tres exigen firma HMAC.
 
@@ -55,8 +73,9 @@ Spec §2.1 (requisitos y tabla de propiedades), `docs/decisiones-equipo.md` («P
 ## Qué mira cada agente aquí
 - **revisor-codigo:** escritura solo por `src/lib/hubspot.ts` desde las rutas de arriba; propiedades y valores iguales a la Spec §2.1.1; el usuario nunca
   queda bloqueado por HubSpot.
-- **revisor-seguridad:** token fuera del servidor, en el código o en un log; un componente `"use client"` que importe
-  `src/lib/hubspot.ts`; datos personales en una URL o en un log que no sea el respaldo del lead. Token expuesto = bloqueante.
+- **revisor-seguridad:** token o clave de Supabase fuera del servidor, en el código o en un log; un componente
+  `"use client"` que importe `src/lib/hubspot.ts`, `src/lib/supabase.ts` o `src/lib/registroLead.ts`; una política RLS
+  que abra `leads` a una clave pública; datos personales en una URL o en un log que no sea el respaldo del lead. Token expuesto = bloqueante.
 - **revisor-riesgo (juicio):** cambiar qué se escribe en HubSpot (otra propiedad, otro valor, otra llave) es al menos
   `medio` aunque el archivo sea «bajo»; `src/lib/*hubspot*` y `src/app/api/**` ya suben solos por `herramientas[]` de
   `factory.config.json`.

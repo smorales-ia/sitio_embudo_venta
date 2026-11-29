@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-28T12:00:00.000Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 8,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Textos y tono", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Donde esta la Regla D (feedback de progreso en mutaciones) que el agente revisor-ux manda leer en la skill reglas-proyecto",
+        "donde_busco": [".claude/skills/reglas-proyecto/SKILL.md", ".claude/skills"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "puntero_roto",
+      "resumen": "El agente revisor-ux cita reglas-proyecto §Regla D y la lista de mensajes literales, pero la skill no tiene esas secciones.",
+      "firma": "factory/regla-d-sin-seccion",
+      "alcance": "factory",
+      "evidencia": [{ "comando": "Grep 'Regla D' .claude/skills", "extracto": "solo spec-factory/SKILL.md la nombra; reglas-proyecto no la define" }],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'Regla D' .claude/skills/reglas-proyecto/SKILL.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

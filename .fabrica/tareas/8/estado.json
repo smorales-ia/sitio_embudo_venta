@@ -1,0 +1,157 @@
+{
+  "id": "8",
+  "titulo": "Celular después de calificar (RF-23, RF-24)",
+  "rama": "fabrica/8-celular-despues-de-calificar",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "medio",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-11-26T21:10:40.660Z",
+      "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-11-26T21:12:19.996Z",
+      "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "BLOQUEADO: spec: decisión de producto — RF-05, RF-15 y RF-24 no caben juntos: ¿4.ª llamada a HubSpot con el celular (A) o atrasar la llamada de RF-05 hasta el celular manteniendo 3 llamadas (B)?",
+      "fecha": "2026-11-26T21:16:00.784Z",
+      "sesion": "cse_012gisQN9VJ7MgiixpEw7gBr"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "desbloqueada: Decisión de producto: opción A (4.ª llamada con el celular). RF-15 y RF-24 actualizados en la Spec (PR #14) y la decisión escrita en el texto del issue #8.",
+      "fecha": "2026-11-27T01:24:55.002Z"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "reanudada",
+      "fecha": "2026-11-27T01:26:29.533Z",
+      "sesion": "cse_012gisQKx59w7353ebyfauFy"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-11-27T01:31:47.470Z",
+      "sesion": "cse_012gisQKx59w7353ebyfauFy"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-11-27T01:33:18.274Z",
+      "sesion": "cse_012gisQKx59w7353ebyfauFy"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-11-27T01:36:34.244Z",
+      "sesion": "cse_012gisQKx59w7353ebyfauFy"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "retomada",
+      "fecha": "2026-11-27T14:53:39.064Z",
+      "sesion": "cse_019NUuk7DZpDL1uyPXgtffWj"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-11-27T15:01:20.128Z",
+      "sesion": "cse_019NUuk7DZpDL1uyPXgtffWj"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-11-27T15:06:39.531Z",
+      "sesion": "cse_019NUuk7DZpDL1uyPXgtffWj"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "BLOQUEADO: aprobacion: depende del PR #14 (Spec 0.2.0) sin mezclar en dev; su Spec y spec-mapa entran al diff (CE1 falla, riesgo alto). El código cumple C1–C16",
+      "fecha": "2026-11-27T15:08:55.935Z",
+      "sesion": "cse_019NUuk7DZpDL1uyPXgtffWj"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "desbloqueada: El PR #14 (RF-15 a 4 llamadas, opción A) ya entró a dev y se mezcló en esta rama: la Spec y el mapa dejan de entrar al diff",
+      "fecha": "2026-11-28T15:17:59.757Z"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-11-28T15:53:37.629Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-11-28T15:56:15.456Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-11-28T16:03:28.057Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-11-28T16:08:11.820Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-11-28T16:09:36.394Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "medio",
+      "fecha": "2026-11-28T16:11:01.086Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-11-28T16:21:58.110Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/13",
+      "fecha": "2026-11-28T16:23:58.533Z",
+      "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ"
+    }
+  ],
+  "desbloqueos": [
+    {
+      "fecha": "2026-11-27T01:24:55.002Z",
+      "arreglo": "Decisión de producto: opción A (4.ª llamada con el celular). RF-15 y RF-24 actualizados en la Spec (PR #14) y la decisión escrita en el texto del issue #8.",
+      "bloqueo": {
+        "etapa": "spec",
+        "motivo": "spec: decisión de producto — RF-05, RF-15 y RF-24 no caben juntos: ¿4.ª llamada a HubSpot con el celular (A) o atrasar la llamada de RF-05 hasta el celular manteniendo 3 llamadas (B)?",
+        "fecha": "2026-11-26T21:16:00.784Z"
+      }
+    },
+    {
+      "fecha": "2026-11-28T15:17:59.757Z",
+      "arreglo": "El PR #14 (RF-15 a 4 llamadas, opción A) ya entró a dev y se mezcló en esta rama: la Spec y el mapa dejan de entrar al diff",
+      "bloqueo": {
+        "etapa": "aprobacion",
+        "motivo": "aprobacion: depende del PR #14 (Spec 0.2.0) sin mezclar en dev; su Spec y spec-mapa entran al diff (CE1 falla, riesgo alto). El código cumple C1–C16",
+        "fecha": "2026-11-27T15:08:55.935Z"
+      }
+    }
+  ],
+  "issue_huella": "1ff0bb3836e761dd"
+}

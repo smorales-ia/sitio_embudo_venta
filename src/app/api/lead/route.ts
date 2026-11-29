@@ -1,11 +1,13 @@
 /**
- * POST /api/lead: recibe el lead del formulario y lo deja en HubSpot (upsert por email).
+ * POST /api/lead: recibe el lead del formulario, lo guarda primero en Supabase (fuente principal)
+ * y después en HubSpot (upsert por email). Ver src/lib/registroLead.ts.
  *
  * Corre en Node.js: con `cacheComponents` activo Next.js 16 no admite el export
  * `runtime` y usa siempre el runtime de Node.js.
  */
 import { erroresPorCampo, honeypotLleno, leadSchema } from "@/lib/lead";
-import { processLead } from "@/lib/hubspot";
+import { registrarLead } from "@/lib/registroLead";
+import { leerConfigSupabase } from "@/lib/supabase";
 
 export async function POST(request: Request): Promise<Response> {
   let cuerpo: unknown;
@@ -28,9 +30,16 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const resultado = await processLead(parsed.data, { token: process.env.HUBSPOT_TOKEN });
+  const resultado = await registrarLead(parsed.data, {
+    supabase: leerConfigSupabase(process.env),
+    hubspot: { token: process.env.HUBSPOT_TOKEN },
+  });
   return Response.json(
-    { ok: true, guardadoEnHubSpot: resultado.guardadoEnHubSpot },
+    {
+      ok: true,
+      guardadoEnSupabase: resultado.guardadoEnSupabase,
+      guardadoEnHubSpot: resultado.guardadoEnHubSpot,
+    },
     { status: resultado.status },
   );
 }

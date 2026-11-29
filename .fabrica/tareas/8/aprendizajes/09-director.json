@@ -1,0 +1,133 @@
+{
+  "version": 3,
+  "issue": 8,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk8VzoGLZPcxAsybojQ",
+  "fecha": "2026-11-28T16:23:01Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 110,
+    "relanzados": [
+      {
+        "agente": "revisor-ui",
+        "motivo": "no reescribió 05-rev-ui.json porque coincidía con la pasada del 27-nov; avanzar lo rechazó por informe de una pasada anterior y se relanzó con «Reintento: <mensaje RECHAZADO>»"
+      }
+    ],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está el CLAUDE.md raíz del proyecto?",
+        "donde_busco": [
+          "ls CLAUDE.md en la raíz del repo"
+        ]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Recepción y redactor-spec no tienen Bash: el director debe confirmar con git ls-tree origin/dev que la Spec vigente está en la rama de integración antes de lanzar la spec.",
+      "firma": "director/confirmar-spec-en-integracion",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "git ls-tree --name-only origin/dev docs/_md/",
+          "extracto": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "La recepción reportó que no existe CLAUDE.md en la raíz del repo; ls lo confirma. Los agentes que parten de CLAUDE.md (respondedor-ciego) no tienen punto de entrada.",
+      "firma": "brain/claude-md-ausente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "ls CLAUDE.md",
+          "extracto": "No such file or directory"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-03",
+      "tipo": "leccion",
+      "resumen": "Antes de reanudar una tarea desbloqueada, comprobar que el PR del que depende (aquí #14, Spec 0.2.0) ya está en dev: si no, su Spec entra al diff y CE1 falla en la aprobación.",
+      "firma": "director/desbloqueo-con-dependencia-sin-mezclar",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-108"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/alcance.mjs verificar 8",
+          "extracto": "CE1 FALLA: docs/_md/Embudo_iapro_Especificacion_v0_2_0.md, docs/brain/spec-mapa.md"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-04",
+      "tipo": "leccion",
+      "resumen": "Al retomar una tarea desbloqueada tras la revisión, los revisores ven su informe previo y pueden no reescribirlo si coincide; avanzar lo rechaza. Conviene que el prompt de los revisores al retomar …",
+      "firma": "director/revisor-no-reescribe-informe-viejo",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-108"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs avanzar 8 revision ...",
+          "extracto": "05-rev-ui.json es de una pasada anterior: el agente no lo actualizó en esta etapa"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-05",
+      "tipo": "leccion",
+      "resumen": "Una tarea desbloqueada que ya tenía PR borrador [BLOQUEADO] no puede abrir otro PR con la misma rama; el guardia solo deja hacer PATCH del cuerpo, así que el título, el borrador y la etiqueta de re…",
+      "firma": "director/pr-borrador-tras-desbloqueo",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-108"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "gh api -X PATCH repos/smorales-ia/sitio_embudo_venta/pulls/13 -F body=@<archivo>",
+          "extracto": "https://github.com/smorales-ia/sitio_embudo_venta/pull/13"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

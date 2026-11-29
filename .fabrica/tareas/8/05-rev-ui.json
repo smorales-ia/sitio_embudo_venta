@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/CelularStep.tsx",
+      "linea": 64,
+      "detalle": "Revisado en esta vuelta 1. La pantalla reutiliza TituloPaso (foco al título), BotonAtras (min-h-11) y botonPrimario (min-h-12), con textos solo desde landing.ts y colores por tokens. El campo no declara estado de foco propio y depende del estilo global, igual que ContactStep: no hay diferencia con las pantallas vecinas. La barra de progreso usa SECUENCIA.length (7), así que el celular queda en «Paso 6 de 7».",
+      "sugerencia": "Opcional: confirmar en las capturas a 375 px que el foco del campo se vea claro."
+    }
+  ]
+}
