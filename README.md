@@ -12,6 +12,12 @@ App Next.js del embudo de captación del **Diagnóstico de automatización con I
 | `POST /api/calendly` | Webhook de Calendly (reserva, reprogramación y cancelación) firmado en `Calendly-Webhook-Signature`: guarda la cita vigente en HubSpot (`iapro_cita_*`) y, al reservar o reprogramar, vacía las marcas de recordatorio. Sin firma válida responde 401; si HubSpot falla o no hay token, la cita queda en los logs y responde 202 |
 | `GET /api/recordatorios/pendientes` | Para n8n, firmado en `X-Iapro-Firma`: devuelve los recordatorios de 24 h y de 1 h que tocan ahora, con asunto y cuerpo ya armados (`src/content/recordatorios.ts`) |
 | `POST /api/recordatorios/enviado` | Para n8n, firmado igual: con `{ "email", "tipo" }` marca en HubSpot que el recordatorio se envió, solo si no estaba marcado |
+| `POST /api/email/pendientes` | Para n8n, firmado en `X-Iapro-Firma`: guarda las salidas de la secuencia S1 y, de lunes a viernes de 9:00 a 18:00, devuelve los correos que tocan, ya armados (`src/content/email-s1.ts`) |
+| `POST /api/email/enviado` | Para n8n, firmado igual: con `{ "email", "correo" }` avanza el paso de la secuencia en HubSpot, una sola vez |
+| `POST /api/email/brevo` | Webhook de Brevo con `Authorization: Bearer <BREVO_WEBHOOK_TOKEN>`: aperturas, clics, rebotes, spam y bajas de los correos de la secuencia |
+| `POST /api/email/baja` | Baja del email marketing: el botón de `/email/baja` y la baja en un clic del lector de correo |
+| `/agendar?t=…` | Calendario para quien llega desde un correo de la secuencia, con su nombre y su email ya puestos |
+| `/email/baja?t=…` | Confirmar la baja del email marketing con un botón |
 | `/gracias` | Próximos pasos, video (si hay ID) y logos (si hay) |
 | `/legal/privacidad`, `/legal/cookies` | Renderizan `content/legal/*.md` con los datos de `src/config/empresa.ts` |
 
@@ -19,6 +25,7 @@ Dónde se edita cada cosa:
 
 - Textos: `src/content/landing.ts`
 - Textos de los correos de recordatorio: `src/content/recordatorios.ts`
+- Textos de los 7 correos de la secuencia S1: `src/content/email-s1.ts` (diseño en `docs/email/secuencia-s1.md`)
 - Colores y tipografía: `src/styles/tokens.css`
 - Datos legales de la empresa: `src/config/empresa.ts`
 - Reglas de descarte: `src/lib/calificacion.ts`
@@ -49,7 +56,9 @@ pnpm build
 |---|---|---|
 | `HUBSPOT_TOKEN` | Token de app privada de HubSpot (contactos: lectura y escritura). Secreto | El lead y la cita quedan solo en los logs; las rutas de recordatorios responden 502 |
 | `CALENDLY_WEBHOOK_SECRET` | Clave de firma del webhook de Calendly (la misma que usa el script de suscripción). Secreto | `POST /api/calendly` responde 503 y registra `recordatorios_sin_config` |
-| `N8N_HMAC_SECRET` | Secreto compartido con n8n para firmar las rutas de recordatorios (también va en la credencial de n8n). Secreto | Las rutas de recordatorios responden 503 y registran `recordatorios_sin_config` |
+| `N8N_HMAC_SECRET` | Secreto compartido con n8n para firmar las rutas de recordatorios y de email (también va en n8n); de él se deriva la clave de los enlaces de los correos. Secreto | Las rutas de recordatorios y de email responden 503 y registran `recordatorios_sin_config` o `email_sin_config` |
+| `BREVO_WEBHOOK_TOKEN` | Token que Brevo manda como Bearer en su webhook (se genera en Railway con `${{secret(48)}}` y se pega en Brevo). Secreto | `POST /api/email/brevo` responde 503 y registra `email_sin_config` |
+| `SITIO_URL` | Dirección pública para los enlaces de los correos. Opcional: sin ella se usa `sitioUrl` de `src/config/publico.ts` y, si está vacío, el dominio de Railway (`RAILWAY_PUBLIC_DOMAIN`) | `POST /api/email/pendientes` responde 503 |
 | `CALENDLY_TOKEN` | Token personal de Calendly. Solo lo usa el script de suscripción del webhook, no la app. Secreto | El script no corre |
 | `NEXT_PUBLIC_CALENDLY_URL` | Enlace del evento de Calendly | El paso de agenda muestra "La agenda está en configuración" |
 | `NEXT_PUBLIC_META_PIXEL_ID` | ID del Meta Pixel. Solo se carga si la persona acepta cookies | No se envía nada a Meta |
@@ -66,4 +75,6 @@ Las variables `NEXT_PUBLIC_*` quedan fijadas al compilar: si las cambias, vuelve
 4. En **Settings → Networking**, genera el dominio público. Más adelante se apunta `go.iapro.cl` a este servicio.
 5. Recordatorios de la cita (una sola vez): agrega `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` en **Variables** y, en la consola del servicio, corre `node scripts/calendly-suscribir.mjs https://<dominio>/api/calendly`. El script suscribe los eventos `invitee.created` e `invitee.canceled` y muestra la dirección de la suscripción creada; si Calendly lo rechaza, muestra su código de respuesta.
 
-Si HubSpot falla, busca en los logs de Railway los eventos `lead_sin_hubspot` o `lead_hubspot_fallido`: cada línea trae el payload completo en JSON para cargarlo a mano. Con las citas pasa lo mismo con `cita_sin_hubspot` y `cita_hubspot_fallida`. Si falta `CALENDLY_WEBHOOK_SECRET` o `N8N_HMAC_SECRET`, aparece `recordatorios_sin_config` con la ruta; si HubSpot no responde a las rutas de recordatorios, `recordatorios_hubspot_fallido` (sin datos personales: n8n reintenta en su próxima pasada).
+Si HubSpot falla, busca en los logs de Railway los eventos `lead_sin_hubspot` o `lead_hubspot_fallido`: cada línea trae el payload completo en JSON para cargarlo a mano. Con las citas pasa lo mismo con `cita_sin_hubspot` y `cita_hubspot_fallida`. Si falta `CALENDLY_WEBHOOK_SECRET` o `N8N_HMAC_SECRET`, aparece `recordatorios_sin_config` con la ruta; si HubSpot no responde a las rutas de recordatorios, `recordatorios_hubspot_fallido` (sin datos personales: n8n reintenta en su próxima pasada). Las rutas de email registran igual `email_sin_config` y `email_hubspot_fallido`, y cada baja, `email_baja` (sin datos personales).
+
+6. Email marketing (secuencia S1, Spec §2.5): agrega `BREVO_WEBHOOK_TOKEN` en **Variables**, crea en Brevo el webhook hacia `https://<dominio>/api/email/brevo` con ese token como Bearer, y sigue los pasos de `docs/email/secuencia-s1.md` §6. El workflow de n8n y sus variables están en `infra/n8n/README.md`.

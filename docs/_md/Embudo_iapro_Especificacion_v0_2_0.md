@@ -2,6 +2,7 @@
 
 **v0.2.0** · Embudo de captación del Diagnóstico de automatización con IA de iapro (Peldaño 1). Única y normativa para la fábrica: si el código, un documento o un issue chocan con ella, manda la Spec (y se corrige el otro o se sube la versión de la Spec).
 
+**Agregado a 0.2.0** · 28-nov-2026 · Entra la secuencia S1 de email marketing (§2.5: RF-30 a RF-35, RN-09 a RN-14), con Brevo y n8n, y Brevo pasa a la política de privacidad (cierra TBD-12). Los segmentos S2 a S4 siguen en TBD-11. Fuente: `docs/email/secuencia-s1.md`.
 **Versión** 0.2.0 · 26-nov-2026 · El celular pasa a una pantalla propia después de calificar (RF-23, RF-24; se retira RF-02) y entran los recordatorios de la cita por email con n8n (§2.4). El email marketing queda como TBD-11, en una tanda independiente. Fuente: `docs/decisiones-celular-recordatorios-email.md`.
 **Versión** 0.1.0 · 25-nov-2026 · Primera versión. Describe el Peldaño 1 ya construido (landing `/empezar`, `POST /api/lead` a HubSpot, agenda con Calendly, Meta Pixel con consentimiento, legales de la ley 21.719) y marca lo pendiente en §5.
 
@@ -25,6 +26,9 @@ Interfaz única del proyecto (`APP` en `factory.config.json`). Pública, sin ses
 | `POST /api/lead` | Recibe el lead y hace upsert del contacto en HubSpot (§2.1) | `src/app/api/lead/route.ts` |
 | `/gracias` | Próximos pasos, video y logos opcionales | `src/app/gracias/page.tsx` |
 | `/legal/privacidad`, `/legal/cookies` | Textos legales (§3) | `src/app/legal/` |
+| `/agendar?t=<token>` | Calendario para quien llega desde un correo de la secuencia S1 (RF-34) | `src/app/agendar/page.tsx` |
+| `/email/baja?t=<token>` | Confirmar la baja del email marketing con un botón (RF-33) | `src/app/email/baja/page.tsx` |
+| `POST /api/email/*` | Pendientes, enviado, eventos de Brevo y baja (§2.5) | `src/app/api/email/` |
 
 ## 1.2 Requisitos funcionales
 
@@ -88,6 +92,17 @@ Creadas el 25-nov-2026 en el grupo «Información del contacto»; sus etiquetas 
 | `iapro_cita_enlace` | Texto | enlace de la videollamada |
 | `iapro_cita_reprogramar` | Texto | enlace de Calendly para reprogramar o cancelar |
 | `iapro_recordatorio_24h`, `iapro_recordatorio_1h` | Fecha y hora | cuándo se envió cada recordatorio de la cita vigente; vacíos al reprogramar |
+| `iapro_email_secuencia` | Selección | s1 · s2 · s3 · s4 · ninguna; secuencia de email marketing (§2.5) |
+| `iapro_email_paso` | Número | 0 a 7; último correo enviado |
+| `iapro_email_estado` | Selección | activo · terminado · agendo · baja · rebote · queja · pausado |
+| `iapro_email_ultimo_envio` | Fecha y hora | cuándo se envió el último correo |
+| `iapro_email_ultima_apertura` | Fecha y hora | solo referencia (RN-12) |
+| `iapro_email_ultimo_clic` | Fecha y hora | último clic válido |
+| `iapro_email_clics` | Número | clics válidos acumulados |
+| `iapro_email_agendo_desde` | Texto | s1-e1 a s1-e7; el último correo que recibió antes de agendar |
+| `iapro_interes` | Selección | frio · tibio · caliente (RN-12) |
+
+Las 9 propiedades de §2.5 se crean en el portal antes de activar el workflow de RF-35, con el OK de Sergio. Mientras falten, las rutas de §2.5 responden 502 y no sale ningún correo; el registro de leads no las usa.
 
 Campos estándar: `firstname`, `email` (llave del upsert), `phone`, `company`, `lifecyclestage`.
 
@@ -129,6 +144,32 @@ Asunto y cuerpo en español de Chile, tuteo y texto plano con enlaces. Viven en 
 - **24 h** · Asunto: «Mañana es tu diagnóstico con iapro (<hora> hrs)». Cuerpo: saludo con el nombre; día y hora en hora de Chile; enlace de la videollamada; «Para aprovechar los 30 minutos, piensa en 1 o 2 tareas repetitivas que hoy te quitan tiempo»; «¿No puedes? Elige otra hora aquí» con el enlace para reprogramar.
 - **1 h** · Asunto: «En 1 hora: tu diagnóstico con iapro». Cuerpo: saludo con el nombre; «Te esperamos a las <hora> hrs»; enlace de la videollamada destacado; enlace para reprogramar.
 
+## 2.5 Email marketing · secuencia S1 (Brevo y n8n)
+
+Siete correos para quien calificó, aceptó recibir correos y no agendó. La app decide quién recibe qué y lo arma; n8n solo pregunta, envía con la API transaccional de Brevo y confirma; Brevo avisa los eventos directo a la app. Diseño, textos y medición: `docs/email/secuencia-s1.md`. Los segmentos S2 a S4 siguen en TBD-11.
+
+| ID | Requisito | Estado | Criterio verificable |
+|---|---|---|---|
+| RF-30 | `POST /api/email/pendientes`, firmado con HMAC-SHA256 (`N8N_HMAC_SECRET`, cuerpo vacío; 401 si no calza), guarda las transiciones de RN-14 y, en horario hábil (RN-11), devuelve hasta 50 correos que tocan según RN-09 y RN-10, ya armados (§2.5.1): email, nombre, código `s1-e<n>`, asunto, HTML, texto y las cabeceras `List-Unsubscribe` y `List-Unsubscribe-Post` | pendiente | `src/lib/email/rutas.test.ts` («RF-30»), con reloj y `fetch` simulados |
+| RF-31 | `POST /api/email/enviado`, firmado igual, con `{ email, correo }`: guarda en HubSpot el paso, la hora del envío y el estado (`activo`, o `terminado` tras el correo 7); el correo 1 deja `iapro_interes = frio` y 0 clics. Es idempotente y solo avanza a quien sigue `activo` (o recién entra con el correo 1): nunca revive a quien agendó, terminó, se dio de baja, rebotó o se quejó | pendiente | `src/lib/email/rutas.test.ts` («RF-31») y `src/lib/email/secuencia.test.ts` |
+| RF-32 | `POST /api/email/brevo` recibe los webhooks de Brevo con `Authorization: Bearer <BREVO_WEBHOOK_TOKEN>` (401 si no calza): apertura, clic, rebote duro, spam y baja. Solo cambia a contactos de la secuencia; lo demás se acusa con 200 sin escribir | pendiente | `src/lib/email/rutas.test.ts` («RF-32») |
+| RF-33 | Baja: `/email/baja?t=<token>` muestra un botón que hace `POST /api/email/baja`, y la misma ruta atiende la baja en un clic del lector (RFC 8058). Deja `iapro_email_estado = baja` e `iapro_consentimiento_marketing = false`. Nunca da de baja con un GET | pendiente | `src/lib/email/rutas.test.ts` («RF-33»); en la app, el enlace del pie muestra el botón y al apretarlo dice «Listo, ya no te escribiremos» |
+| RF-34 | `/agendar?t=<token>` muestra el calendario precargado con el nombre y el email del contacto del token y con las UTM del correo; al reservar pasa a `/gracias`. No escribe en HubSpot: la cita la guarda RF-25 y las `iapro_utm_*` del lead no cambian. Con un token inválido muestra «Este enlace ya no sirve» y un botón a `/empezar` | pendiente | `src/lib/email/rutas.test.ts` («RF-34») |
+| RF-35 | Workflow de n8n `embudo-email-envios`: cada 10 minutos llama a RF-30, envía cada correo con la API transaccional de Brevo (remitente «iapro» desde `EMAIL_REMITENTE`, etiqueta `s1-e<n>`) y confirma con RF-31. Si Brevo falla, no confirma: la pasada siguiente lo vuelve a pedir. No tiene ningún `IF` de negocio | pendiente | JSON en `n8n/workflows/pruebas/` con su prueba de copia idéntica (`src/lib/email/n8n.test.ts`); en la instancia, un contacto de prueba recibe el correo 1 |
+
+| ID | Regla | Estado | Criterio verificable |
+|---|---|---|---|
+| RN-09 | Entra a S1 quien tiene `iapro_calificacion = califica`, `iapro_consentimiento_marketing = true`, sin cita `agendada`, sin `iapro_email_estado` y fue creado entre 7 días y 2 horas antes. Nunca entra el celular | pendiente | `src/lib/email/secuencia.test.ts` («RN-09 y RN-10») |
+| RN-10 | Cada correo espera un mínimo de días corridos desde el anterior enviado: 2, 2, 3, 3, 4 y 7 para los correos 2 a 7. Nunca llegan dos con menos de 2 días entre ellos | pendiente | `src/lib/email/secuencia.test.ts` |
+| RN-11 | Los correos salen de lunes a viernes, de 9:00 a 18:00, hora de Chile | pendiente | `src/lib/email/secuencia.test.ts` («RN-11») |
+| RN-12 | Se mide por el clic. Un clic no cuenta si llega menos de 2 minutos después del envío (filtros de seguridad) o si es en el enlace de baja o de la política. Clic en `/agendar`, o 2 clics o más → `caliente`; otro clic → `tibio`; `caliente` baja a `tibio` a los 7 días sin clic, y `tibio` a `frio` a los 30. Las aperturas solo se guardan; las aperturas por proxy no se registran | pendiente | `src/lib/email/secuencia.test.ts` («RF-32 y RN-12») |
+| RN-13 | Los enlaces de los correos llevan un token `<id de HubSpot>.<firma>`, firmado con una clave derivada de `N8N_HMAC_SECRET` y distinto para agendar y para la baja. Ninguna URL lleva el email ni el nombre | pendiente | `src/lib/email/token.test.ts` |
+| RN-14 | Quien agenda sale de la secuencia (`agendo`, con el último correo en `iapro_email_agendo_desde`); quien retira el consentimiento queda `baja`; spam y baja ponen el consentimiento en `false` | pendiente | `src/lib/email/secuencia.test.ts` («RN-13 y RN-14») |
+
+### 2.5.1 Textos de la secuencia S1
+
+Viven en `src/content/email-s1.ts`, con los textos literales de `docs/email/secuencia-s1.md` §3: saludo con el primer nombre, una idea o un caso en cada correo y el botón de agenda al final, variantes por proceso (correos 2 y 3) y por tamaño (correo 4), y el pie legal con la baja, la política de privacidad y los datos de `src/config/empresa.ts`. Un caso del correo 2 solo se envía con `confirmado: true`; mientras tanto va el bloque genérico. Lo que viene del lead se escapa en el HTML.
+
 # 3. Privacidad y consentimiento (ley 21.719)
 
 | ID | Requisito | Estado | Criterio verificable |
@@ -142,7 +183,7 @@ Asunto y cuerpo en español de Chile, tuteo y texto plano con enlaces. Viven en 
 | ID | Requisito | Estado | Criterio verificable |
 |---|---|---|---|
 | RNF-01 | Los valores públicos (Pixel, enlace de Calendly, video) viven en `src/config/publico.ts`; una variable `NEXT_PUBLIC_*` con valor tiene prioridad y queda fija al compilar | construido | `valorPublico` de `src/config/publico.ts` |
-| RNF-02 | Secretos solo en el servidor y en las variables de Railway (production), nunca en el repo ni con prefijo `NEXT_PUBLIC_`: `HUBSPOT_TOKEN`, y desde §2.4 `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` (este último también en la credencial de n8n) | construido para `HUBSPOT_TOKEN`; pendiente para los de §2.4 | El job `secretos` del gate (`.github/gitleaks.toml`) no encuentra tokens |
+| RNF-02 | Secretos solo en el servidor y en las variables de Railway (production), nunca en el repo ni con prefijo `NEXT_PUBLIC_`: `HUBSPOT_TOKEN`, y desde §2.4 `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` (este último también en n8n), y desde §2.5 `BREVO_WEBHOOK_TOKEN` (en la app y en el webhook de Brevo) y `BREVO_API_KEY` (solo en n8n) | construido para `HUBSPOT_TOKEN`; pendiente para los de §2.4 | El job `secretos` del gate (`.github/gitleaks.toml`) no encuentra tokens |
 | RNF-03 | Node 22 (`.nvmrc`), pnpm 9.15.9; Railway compila con `pnpm build` y arranca con `pnpm start` usando `PORT` | construido | El gate (`.github/workflows/gate.yml`) corre lint, tipos, pruebas y build en verde |
 | RNF-04 | Las pruebas nunca llaman a servicios reales: HubSpot, Calendly y Meta van simulados | construido | `src/lib/hubspot.test.ts` usa un `fetch` simulado |
 | RNF-05 | Español de Chile neutro, tuteo, sin jerga técnica en la interfaz | construido | Textos de `src/content/landing.ts` |
@@ -164,5 +205,5 @@ Lo que falta para que el embudo traiga y siga leads solo. Ninguno se construye s
 | TBD-08 | Video de 2 minutos para `/gracias` (guion en `docs/guion-video-gracias.md`) | pendiente | `videoGraciasYoutubeId` tiene valor y la sección se ve en `/gracias` |
 | TBD-09 | Logos de clientes con permiso para la prueba social de `/gracias` | pendiente | Los logos aparecen en `/gracias` |
 | TBD-10 | Zona horaria y moneda del portal de HubSpot | cerrado (26-nov-2026) | Zona horaria UTC -03:00 Santiago; la moneda queda en USD (cambiarla es difícil de revertir y el embudo no la usa) |
-| TBD-11 | Email marketing por segmento con Brevo (plan gratis) y n8n, personalizado por proceso; **tanda independiente** | pendiente | Diseño en `docs/decisiones-celular-recordatorios-email.md` §3; se especifica en RF propios cuando se pida esa tanda |
-| TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/privacidad.md` (va con TBD-11) | pendiente | La política lista Brevo con su finalidad y país |
+| TBD-11 | Email marketing por segmento con Brevo (plan gratis) y n8n, personalizado por proceso; **tanda independiente** | en curso (28-nov-2026) | S1 quedó en §2.5. Faltan S2 (agendó: según asistencia, con `iapro_asistio`), S3 (cada 15 días, con la pausa a los 90 días sin clic) y S4 (boletín). Diseño en `docs/decisiones-celular-recordatorios-email.md` §3 |
+| TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/privacidad.md` (va con TBD-11) | cerrado (28-nov-2026) | La política lista Brevo con su finalidad y país, y el registro de aperturas y clics |

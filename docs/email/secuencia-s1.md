@@ -9,11 +9,12 @@ Resumen:
 | Tema | Decisión |
 |---|---|
 | Quién entra | Quien califica, marcó la casilla de marketing y lleva 2 h sin cita |
-| Cuántos y cuándo | 7 correos en unas 3 semanas (mínimo 21 días), siempre en días hábiles a las 9:00 |
+| Cuántos y cuándo | 7 correos en unas 3 semanas (mínimo 21 días), de lunes a viernes entre 9:00 y 18:00 |
 | Cuándo sale | Agenda, se da de baja, rebota, lo marca como spam o pide por respuesta que no le escriban |
-| Después | Si terminó los 7 sin agendar, pasa a S3: una idea o un caso cada 2 semanas |
+| Después | Si terminó los 7 sin agendar, pasa a S3: una idea o un caso cada 2 semanas (S3 se construye después, TBD-11) |
 | Cómo se sabe si lee | Por el **clic**. La apertura se guarda, pero ninguna regla depende de ella |
-| Dónde se ve | En HubSpot, con 8 propiedades nuevas y las vistas «Leads calientes» y «En secuencia» |
+| Dónde se ve | En HubSpot, con 9 propiedades nuevas y las vistas «Leads calientes» y «En secuencia» |
+| Dónde está construido | Spec §2.5 (RF-30 a RF-35, RN-09 a RN-14): `src/lib/email/`, `src/content/email-s1.ts`, `/agendar`, `/email/baja` y el workflow `n8n/workflows/pruebas/embudo-email-envios.json` |
 
 ---
 
@@ -25,17 +26,17 @@ La app decide quién entra, y solo entra quien cumple las tres condiciones:
 
 1. `iapro_calificacion = califica`.
 2. `iapro_consentimiento_marketing = true`.
-3. Sin cita 2 horas después de calificar: `iapro_cita_estado` no es `agendada`.
+3. Sin cita 2 horas después de dejar su contacto (`createdate` en HubSpot; las preguntas se responden minutos después): `iapro_cita_estado` no es `agendada`.
 
 Nunca entra el celular: a Brevo solo viajan el email, el nombre, la empresa, el proceso principal y el tamaño.
 
 ### Calendario de envío
 
-Los correos salen solo **de lunes a viernes a las 9:00, hora de Chile**. Cada espera es un mínimo de días corridos desde el correo anterior **enviado**: el correo sale a las 9:00 del primer día hábil en que ya se cumplió la espera.
+Los correos salen solo **de lunes a viernes, entre las 9:00 y las 18:00, hora de Chile**. Cada espera es un mínimo de días corridos desde el correo anterior **enviado**: el correo sale en la primera pasada de n8n (cada 10 minutos) dentro del horario en que ya se cumplió la espera.
 
 | Correo | Espera mínima | Día aproximado |
 |---|---|---|
-| 1 | 2 h después de calificar sin cita | d0 o d1 |
+| 1 | 2 h después de dejar su contacto, sin cita | d0 o d1 |
 | 2 | 2 días desde el correo 1 | d2 |
 | 3 | 2 días desde el correo 2 | d4 |
 | 4 | 3 días desde el correo 3 | d7 |
@@ -43,7 +44,9 @@ Los correos salen solo **de lunes a viernes a las 9:00, hora de Chile**. Cada es
 | 6 | 4 días desde el correo 5 | d14 |
 | 7 | 7 días desde el correo 6 | d21 |
 
-Ejemplo: alguien califica el martes a las 15:00. El correo 1 sale el miércoles a las 9:00 y el correo 2 el viernes a las 9:00. Si alguien califica un sábado, el correo 1 sale el lunes a las 9:00. Así nunca llegan dos correos con menos de 2 días entre ellos, que es el tope de la decisión de §3. Como los fines de semana corren las fechas, la serie dura 21 días o un poco más.
+Ejemplo: alguien califica el martes a las 15:00. El correo 1 sale el martes a las 17:00 y el correo 2, el jueves a las 17:00. Si alguien califica el martes a las 17:00, el correo 1 sale el miércoles a las 9:00. Si califica un sábado, sale el lunes a las 9:00. Así nunca llegan dos correos con menos de 2 días entre ellos, que es el tope de la decisión de §3. Como los fines de semana corren las fechas, la serie dura 21 días o un poco más.
+
+Solo entra quien se registró en los últimos 7 días: un lead antiguo no recibe de golpe «te falta elegir la hora».
 
 ### Salida
 
@@ -56,21 +59,21 @@ Antes de cada correo, la automatización revisa el estado del contacto. Sale de 
 | Rebote duro | Brevo | `rebote` |
 | Lo marca como spam | Brevo | `queja` |
 | Responde pidiendo que no le escriban | Sergio lo da de baja en Brevo con un clic | `baja` |
-| Recibió los 7 sin agendar | Fin de la automatización | `terminado` y pasa a S3 |
-| 90 días sin ningún clic (en S1 o en S3) | La app, una vez al día | `pausado`: deja de recibir correos |
+| Recibió los 7 sin agendar | La app, al confirmar el correo 7 | `terminado` y pasa a S3 |
+| 90 días sin ningún clic | La app (se construye con S3: S1 dura 3 semanas) | `pausado`: deja de recibir correos |
 
 **Respuestas:** ningún correo pide responder, porque todos llevan a un clic y la meta es no contestar a mano. Igual, si alguien responde, la respuesta llega a contacto@iapro.cl. Si pide que no le escriban más, hay que darlo de baja en Brevo ese mismo día: es su derecho de oposición. Detectar esas respuestas en forma automática queda para después.
 
 ### El enlace para agendar
 
-El lead ya llenó el formulario, así que el correo no lo devuelve a `/empezar` para partir de cero. **Recomendación del equipo:** un enlace propio de la app, `…/agendar?t=<token>`.
+El lead ya llenó el formulario, así que el correo no lo devuelve a `/empezar` para partir de cero. Lleva a un enlace propio de la app, `…/agendar?t=<token>` (Spec RF-34).
 
-- El token es firmado y no contiene datos personales.
-- La app reconoce al lead con el token y le muestra la pantalla del celular (RF-23, con la regla de hoy: obligatorio para ver los horarios). Después muestra el calendario.
-- Así se respeta la decisión del celular y el lead no escribe nada dos veces.
-- Las UTM del correo **no pisan** las `iapro_utm_*` del lead, que guardan de dónde llegó la primera vez (Instagram o Facebook). La cita que viene de un correo queda en `iapro_email_agendo_desde`, con el número del correo.
+- El token es firmado y no contiene datos personales: solo el ID del contacto en HubSpot (RN-13).
+- La app reconoce al lead con el token y le muestra el calendario con su nombre y su email ya puestos. Hoy el formulario todavía pide el celular en el paso 1; cuando la pantalla propia del celular (RF-24) esté construida, `/agendar` la muestra antes del calendario.
+- El lead no escribe nada dos veces.
+- Las UTM del correo **no pisan** las `iapro_utm_*` del lead, que guardan de dónde llegó la primera vez (Instagram o Facebook): `/agendar` no escribe en HubSpot y la cita la guarda el webhook de Calendly. El último correo que recibió antes de agendar queda en `iapro_email_agendo_desde`.
 
-Es un requisito nuevo, y se escribe en la Spec cuando se especifique la tanda. Mientras no exista, el plan B es el enlace directo de Calendly con sus UTM, que pierde el celular. En los correos aparece como `{enlace_agenda}`.
+En los textos aparece como `{enlace_agenda}`.
 
 ### UTM de cada enlace
 
@@ -87,7 +90,7 @@ Es un requisito nuevo, y se escribe en la Spec cuando se especifique la tanda. M
   >
   > iapro SpA · San Martín 70, oficina 4, Concepción, Chile
 
-- `{enlace_baja}` es el enlace de baja **de Brevo**, no uno propio: así Brevo registra la baja y agrega la baja en un clic en la cabecera del correo.
+- `{enlace_baja}` lleva a `/email/baja`, que pide apretar un botón para confirmar (RF-33). Cada correo trae además las cabeceras `List-Unsubscribe` y `List-Unsubscribe-Post`, así Gmail y otros lectores muestran su propio botón de baja en un clic.
 - `{enlace_privacidad}` es `/legal/privacidad` del dominio vigente al momento del envío.
 - La razón social, el domicilio y el correo de privacidad son los de `src/config/empresa.ts`.
 
@@ -303,12 +306,32 @@ Es un requisito nuevo, y se escribe en la Spec cuando se especifique la tanda. M
   >
   > **[Elegir mi hora]({enlace_agenda})**
   >
-  > Si hoy no es el momento, está bien. Desde ahora te escribimos cada 2 semanas, con una idea o un caso de automatización. Si prefieres no recibirlos, puedes darte de baja abajo con un clic.
+  > Si hoy no es el momento, está bien. Puedes volver a este correo cuando quieras: el botón de arriba sigue funcionando. Si prefieres no recibir más correos nuestros, puedes darte de baja abajo con un clic.
   >
   > Equipo iapro
 
-- Después de este correo, el contacto pasa a S3. El correo avisa la frecuencia de S3 y S3 cumple lo que promete la casilla: ideas y casos.
+- Después de este correo, el contacto queda `terminado`. El correo no promete una frecuencia porque S3 todavía no existe (TBD-11). Cuando se construya S3, este párrafo avisará cada cuánto llegan sus correos.
 - **utm_content:** `s1-e7`
+
+---
+
+### Pantallas de `/agendar` y `/email/baja` (literal)
+
+Viven en `src/content/landing.ts` (`agendaCorreo` y `bajaCorreo`).
+
+| Pantalla | Elemento | Texto |
+|---|---|---|
+| `/agendar` | Título y texto | Los del paso de agenda de hoy: «Elige la hora de tu diagnóstico» y «Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.» |
+| `/agendar`, enlace que no sirve | Título | Este enlace ya no sirve |
+| | Texto | Puede que esté incompleto. Responde las preguntas del diagnóstico y eliges tu hora al final: toma 1 minuto. |
+| | Botón | Ir al diagnóstico (lleva a `/empezar`) |
+| `/email/baja` | Título | ¿Dejas de recibir nuestros correos? |
+| | Texto | Te escribimos ideas y casos de automatización porque lo pediste al dejar tus datos. Si ya no te sirven, confírmalo aquí. |
+| | Botón | Sí, dejar de recibirlos |
+| | Si falla | No pudimos completar la baja. Inténtalo de nuevo en unos minutos o escríbenos a contacto@iapro.cl. |
+| | Enlace que no sirve | Este enlace no sirve para darte de baja. Escríbenos a contacto@iapro.cl y lo hacemos por ti. |
+| `/email/baja`, listo | Título | Listo, ya no te escribiremos |
+| | Texto | Te sacamos de la lista. Si tienes un diagnóstico agendado, igual te llegan los recordatorios de esa reunión. |
 
 ---
 
@@ -324,15 +347,17 @@ La apertura se mide con una imagen invisible, y esa medición ya no es confiable
 
 **El clic sí es una acción de la persona.** Por eso las aperturas se guardan como referencia, pero ninguna regla de esta secuencia depende de ellas.
 
-**Clics de robots:** en empresas, los filtros de seguridad del correo abren los enlaces antes que la persona, para revisarlos. La app descarta los clics que llegan menos de 2 minutos después de la entrega y los que tocan todos los enlaces de un correo en el mismo segundo. El umbral se ajusta con los datos del primer mes. Por la misma razón, ningún enlace de los correos cambia algo con solo abrirse.
+**Clics de robots:** en empresas, los filtros de seguridad del correo abren los enlaces antes que la persona, para revisarlos. La app descarta los clics que llegan menos de 2 minutos después del envío, y los del enlace de baja y de la política. El umbral se ajusta con los datos del primer mes. Por la misma razón, ningún enlace de los correos cambia algo con solo abrirse: la baja pide apretar un botón.
 
-### Cómo viaja cada evento (la app decide, n8n transporta)
+### Cómo viaja cada correo y cada evento (la app decide, n8n transporta)
 
-1. **Entrada.** El workflow `embudo-email-entrada` de n8n pregunta cada 10 minutos a la app quién entra o sale de un segmento. Es el mismo patrón de los recordatorios, firmado con HMAC. Después crea o actualiza el contacto en Brevo, en la lista de S1, con sus atributos. La lista dispara la automatización de los 7 correos.
-2. **Eventos.** En Brevo se activan, uno por uno, los webhooks de marketing de entrega, apertura, clic, baja, rebote duro y spam. El workflow `embudo-email-eventos` de n8n los reenvía firmados a la app.
-3. **La app decide** qué significa el evento, descarta los clics de robots, calcula el interés y lo escribe en HubSpot. Si el contacto agendó, se dio de baja o rebotó, avisa en la siguiente pasada para que n8n lo saque de la lista en Brevo.
+Es el mismo patrón de los recordatorios de la cita. No hay automatizaciones armadas a mano en Brevo: los textos viven en el repo, con sus pruebas.
 
-Los webhooks entran a la app verificados con firma y validados con zod, como pide la skill `plataforma-automatizacion`. Los nombres de los endpoints se fijan en la Spec.
+1. **Pasada.** El workflow `embudo-email-envios` de n8n llama cada 10 minutos a `POST /api/email/pendientes`, firmado con HMAC. La app guarda las salidas (quien agendó) y, en horario hábil, devuelve los correos que tocan, ya armados.
+2. **Envío.** n8n envía cada correo con la API transaccional de Brevo, con la etiqueta `s1-e<n>` y las cabeceras de baja en un clic, y confirma con `POST /api/email/enviado`. La app avanza el paso en HubSpot. Si Brevo falla, n8n no confirma y la pasada siguiente lo vuelve a pedir.
+3. **Eventos.** Brevo avisa cada apertura, clic, rebote duro, spam y baja **directo a la app**, en `POST /api/email/brevo`, con un token Bearer (`BREVO_WEBHOOK_TOKEN`). La app descarta los clics de robots, calcula el interés y lo escribe en HubSpot. Brevo marca aparte las aperturas por proxy, y esas no se registran.
+
+Los webhooks entran a la app verificados (firma HMAC o Bearer) y validados con zod, como pide la skill `plataforma-automatizacion`.
 
 ### Propiedades nuevas en HubSpot
 
@@ -343,23 +368,24 @@ Se crean **antes** que el código, con el OK de Sergio, en el mismo grupo y con 
 | `iapro_email_secuencia` | Selección | `s1`, `s2`, `s3`, `s4`, `ninguna` | En qué secuencia está |
 | `iapro_email_paso` | Número | 0 a 7 | Último correo enviado |
 | `iapro_email_estado` | Selección | `activo`, `terminado`, `agendo`, `baja`, `rebote`, `queja`, `pausado` | Por qué sigue o salió |
+| `iapro_email_ultimo_envio` | Fecha y hora | — | Cuándo salió el último correo: de aquí se cuentan las esperas |
 | `iapro_email_ultima_apertura` | Fecha y hora | — | Solo referencia (ver arriba) |
 | `iapro_email_ultimo_clic` | Fecha y hora | — | Última acción real |
 | `iapro_email_clics` | Número | — | Clics válidos acumulados |
-| `iapro_email_agendo_desde` | Texto | `s1-e1` a `s1-e7` | Qué correo trajo la cita |
+| `iapro_email_agendo_desde` | Texto | `s1-e1` a `s1-e7` | El último correo que recibió antes de agendar |
 | `iapro_interes` | Selección | `frio`, `tibio`, `caliente` | Lo calcula la app con la regla de abajo |
 
-Además hay que crear `iapro_asistio` (casilla), que ya está decidida en §3 para separar S2 pero todavía no existe en HubSpot. En total son 9 propiedades nuevas.
+Son 9 propiedades nuevas. `iapro_asistio` (casilla), decidida en §3 para separar S2, se crea cuando se construya S2.
 
 ### Regla de interés (la calcula la app, solo con clics válidos)
 
 | Interés | Regla |
 |---|---|
-| `caliente` | Hizo clic en `{enlace_agenda}` y no agendó, o hizo 2 o más clics en los últimos 7 días |
-| `tibio` | Hizo al menos 1 clic en los últimos 30 días |
-| `frio` | Ningún clic en los últimos 30 días |
+| `caliente` | Hizo clic en `{enlace_agenda}`, o ya suma 2 clics o más |
+| `tibio` | Hizo un primer clic en otro enlace, o era `caliente` y pasó 7 días sin clics |
+| `frio` | Recién entra, o pasó 30 días sin clics |
 
-Se recalcula con cada evento y una vez al día. La regla es de partida: se ajusta con la medición del primer mes.
+Se recalcula con cada clic y en cada pasada de n8n. La regla es de partida: se ajusta con la medición del primer mes.
 
 ### Lo que Sergio ve en HubSpot, sin revisar nada a mano
 
@@ -371,7 +397,7 @@ Las vistas se crean en HubSpot, en el plan gratis, con filtros sobre esas propie
 
 ### Limpieza de la lista
 
-Si alguien pasa 90 días sin un clic válido, pasa a `pausado` y deja de recibir correos. Así se protege la reputación del correo de iapro.cl: enviarle a quien nunca reacciona baja la llegada a la bandeja de entrada de todos. Se cuentan solo los clics, porque con las aperturas infladas la limpieza nunca pausaría a nadie.
+Cuando se construya S3: si alguien pasa 90 días sin un clic válido, pasa a `pausado` y deja de recibir correos. Así se protege la reputación del correo de iapro.cl: enviarle a quien nunca reacciona baja la llegada a la bandeja de entrada de todos. Se cuentan solo los clics, porque con las aperturas infladas la limpieza nunca pausaría a nadie.
 
 ---
 
@@ -394,16 +420,21 @@ Va en el tablero semanal del roadmap, separada por correo (`s1-e1` a `s1-e7`) y 
 
 ## 6. Antes del primer envío
 
+Hecho:
+
+- `HUBSPOT_TOKEN` en Railway production (Spec TBD-02, cerrado el 26-nov-2026).
+- RF y reglas en la Spec (§2.5), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12).
+
+Falta, en este orden:
+
 | # | Qué | Quién |
 |---|---|---|
-| 1 | `HUBSPOT_TOKEN` en Railway production. Sin él, los leads no llegan a HubSpot | 🔴 Sergio pega |
-| 2 | Pasar a producción el webhook de Calendly (PR #18, ya en `dev`): es lo que saca de la secuencia a quien agenda | 🔴 Sergio mergea el PR de `dev` a `main` |
-| 3 | DNS de iapro.cl en Cloudflare y, después, los registros de Brevo (verificación y DKIM) más DMARC | 🔴 Sergio pega los registros que entregue el equipo |
-| 4 | Cuenta gratis de Brevo con contacto@iapro.cl y su clave de API | 🔴 Sergio crea y pega |
-| 5 | n8n propio desplegado en Railway (PR #16 ya está en `dev`) | Equipo, con el OK de Sergio |
-| 6 | Brevo en la tabla de proveedores de la política de privacidad (TBD-12) | Equipo redacta, Sergio aprueba |
-| 7 | Completar los `[DATO REAL: …]` y las líneas **Confirmar**. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio |
-| 8 | RF de la tanda en la Spec, las 9 propiedades en HubSpot e issues para la fábrica | Equipo |
-| 9 | Al crear la cuenta de Brevo, revisar que su plan gratis permita una automatización de 7 correos con esperas. Si no alcanza, se ajusta el diseño antes de construir | Equipo |
+| 1 | Mergear el PR de esta tanda y pasar `dev` a `main`, que lleva también el webhook de Calendly (PR #18): es lo que saca de la secuencia a quien agenda | 🔴 Sergio mergea |
+| 2 | Crear las 9 propiedades de §4 en HubSpot | Equipo, con la sesión de HubSpot de Sergio abierta en el navegador |
+| 3 | Cuenta gratis de Brevo con contacto@iapro.cl, remitente verificado y su clave de API | 🔴 Sergio crea y pega la clave en n8n (`BREVO_API_KEY`) |
+| 4 | DNS de iapro.cl en Cloudflare y, después, los registros de Brevo (verificación y DKIM) más DMARC | 🔴 Sergio pega los registros que entregue el equipo |
+| 5 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
+| 6 | Servicio n8n en Railway con las variables de `infra/n8n/README.md` e importar `embudo-email-envios` | 🔴 Sergio crea el servicio; el equipo deja las variables escritas |
+| 7 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
 
-El plan gratis de Brevo agrega su logo al pie de cada correo y permite 300 envíos al día. Con 7 correos por lead alcanza de sobra para el volumen del Peldaño 1.
+El plan gratis de Brevo agrega su logo al pie de cada correo y permite 300 envíos al día. La app pide como máximo 50 por pasada, así que alcanza de sobra para el volumen del Peldaño 1.

@@ -40,6 +40,22 @@ día, SQLite basta y cuesta menos.
 | `N8N_DIAGNOSTICS_ENABLED` | `false` | Regla de la ficha |
 | `N8N_RUNNERS_ENABLED` | `true` | |
 
+### Variables del email marketing (workflow `embudo-email-envios`, Spec §2.5)
+
+El nodo Code de ese workflow lee estas variables con `$env`. Ninguna va en el JSON exportado.
+
+| Variable | Valor | Nota |
+|---|---|---|
+| `N8N_BLOCK_ENV_ACCESS_IN_NODE` | `false` | Sin esto, el nodo Code no puede leer `$env` |
+| `APP_URL` | `https://${{<servicio de la app>.RAILWAY_PUBLIC_DOMAIN}}` | La app del mismo ambiente |
+| `N8N_HMAC_SECRET` | `${{<servicio de la app>.N8N_HMAC_SECRET}}` | Referencia a la variable de la app: el mismo valor sin copiarlo |
+| `BREVO_API_KEY` | La clave de API de Brevo | La crea Sergio en Brevo («SMTP y API → Claves API») y la pega aquí, solo en production |
+| `EMAIL_REMITENTE` | `contacto@iapro.cl` | Debe ser un remitente verificado en Brevo |
+
+Para cargar el workflow: en n8n, **Workflows → Import from File** con `n8n/workflows/pruebas/embudo-email-envios.json`, y
+después **Active**. Antes tienen que existir las propiedades `iapro_email_*` en HubSpot (Spec §2.1.1): sin ellas, la
+app responde 502 y no sale ningún correo.
+
 ## Credenciales dentro de n8n (las crea Sergio, una vez por instancia)
 
 - **Clave de la API de n8n** (Settings → n8n API). La de pruebas va a GitHub como `N8N_API_KEY_PRUEBAS`; la de prd,

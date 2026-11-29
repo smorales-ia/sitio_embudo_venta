@@ -156,12 +156,10 @@ export const HUBSPOT_CONTACTS_URL = "https://api.hubapi.com/crm/v3/objects/conta
 /** Propiedades de un contacto tal como las devuelve HubSpot (un valor vacío puede venir `null`). */
 export type PropiedadesContacto = Record<string, string | null | undefined>;
 
-export interface FiltroBusqueda {
-  propertyName: string;
-  operator: "EQ" | "BETWEEN";
-  value: string;
-  highValue?: string;
-}
+export type FiltroBusqueda =
+  | { propertyName: string; operator: "EQ" | "GT" | "LT"; value: string }
+  | { propertyName: string; operator: "BETWEEN"; value: string; highValue: string }
+  | { propertyName: string; operator: "HAS_PROPERTY" | "NOT_HAS_PROPERTY" };
 
 export type BusquedaResult = { ok: true; contactos: PropiedadesContacto[] } | Fallo;
 
@@ -222,6 +220,26 @@ export async function leerContactoPorEmail(
 ): Promise<LecturaResult> {
   const params = new URLSearchParams({ idProperty: "email", properties: propiedades.join(",") });
   const url = `${HUBSPOT_CONTACTS_URL}/${encodeURIComponent(email)}?${params.toString()}`;
+  const r = await pedirConReintentos(url, { method: "GET" }, options);
+  if (!r.ok) return r.status === 404 ? { ok: true, encontrado: false } : r;
+
+  try {
+    const datos = (await r.res.json()) as { properties?: PropiedadesContacto };
+    return { ok: true, encontrado: true, contacto: datos.properties ?? {} };
+  } catch {
+    return { ok: false, status: r.status, attempts: r.attempts, error: "HubSpot devolvió un contacto ilegible" };
+  }
+}
+
+/** Lee un contacto por su ID de HubSpot (`hs_object_id`). Un 404 es «no existe», no un fallo. */
+export async function leerContactoPorId(
+  id: string,
+  propiedades: string[],
+  options: UpsertOptions,
+): Promise<LecturaResult> {
+  if (!/^\d+$/.test(id)) return { ok: true, encontrado: false };
+  const params = new URLSearchParams({ properties: propiedades.join(",") });
+  const url = `${HUBSPOT_CONTACTS_URL}/${id}?${params.toString()}`;
   const r = await pedirConReintentos(url, { method: "GET" }, options);
   if (!r.ok) return r.status === 404 ? { ok: true, encontrado: false } : r;
 
