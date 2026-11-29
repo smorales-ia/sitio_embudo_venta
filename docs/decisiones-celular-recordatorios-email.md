@@ -85,7 +85,7 @@ Por qué dos y no más: el recordatorio del día anterior permite reprogramar si
 
 **Fábrica + Brevo:** la app decide quién entra y a qué segmento. n8n transporta el contacto y sus atributos a Brevo. Brevo envía las secuencias y gestiona las bajas.
 
-> **Ajuste del 28-nov-2026 (al construir S1, Spec §2.5):** la app arma cada correo y n8n lo envía con la API transaccional de Brevo, con el mismo patrón de los recordatorios. Brevo avisa los eventos directo a la app y la baja la gestiona la app (`/email/baja`). Así los textos viven en el repo con sus pruebas y no hay automatizaciones armadas a mano en Brevo. Detalle en [email/secuencia-s1.md](email/secuencia-s1.md) §4.
+> **Ajuste del 28-nov-2026 (al construir S1, Spec §2.6):** la app arma cada correo y n8n lo envía con la API transaccional de Brevo, con el mismo patrón de los recordatorios. Brevo avisa los eventos directo a la app y la baja la gestiona la app (`/email/baja`). Así los textos viven en el repo con sus pruebas y no hay automatizaciones armadas a mano en Brevo. Detalle en [email/secuencia-s1.md](email/secuencia-s1.md) §4.
 
 **Requisito previo:** autenticar el dominio de envío (SPF y DKIM) en el DNS de iapro.cl. Conviene después de mover el DNS a Cloudflare (TBD-03).
 

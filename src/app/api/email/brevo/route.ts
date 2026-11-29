@@ -1,6 +1,6 @@
 /**
  * POST /api/email/brevo: webhook de Brevo con las aperturas, clics, rebotes, marcas de spam y
- * bajas de los correos de la secuencia S1 (Spec RF-32). Exige `Authorization: Bearer
+ * bajas de los correos de la secuencia S1 (Spec RF-36). Exige `Authorization: Bearer
  * <BREVO_WEBHOOK_TOKEN>`.
  *
  * Corre en Node.js: con `cacheComponents` activo Next.js 16 no admite el export `runtime`.

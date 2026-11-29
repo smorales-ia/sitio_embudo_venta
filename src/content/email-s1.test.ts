@@ -14,7 +14,7 @@ const DATOS: DatosCorreo = {
 
 const numeros = Array.from({ length: TOTAL_CORREOS_S1 }, (_, i) => i + 1);
 
-describe("§2.5.1 · los 7 correos de S1", () => {
+describe("§2.6.1 · los 7 correos de S1", () => {
   it("cada correo tiene asunto, saludo, botón de agenda, firma y el pie legal con la baja", () => {
     for (const n of numeros) {
       const c = armarCorreoS1(n, DATOS);

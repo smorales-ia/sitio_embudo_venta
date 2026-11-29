@@ -18,7 +18,7 @@ interface Props {
 }
 
 /**
- * Calendario de `/agendar` (Spec RF-34), para quien llega desde un correo de la secuencia S1.
+ * Calendario de `/agendar` (Spec RF-38), para quien llega desde un correo de la secuencia S1.
  * No escribe en HubSpot: la reserva la guarda el webhook de Calendly (RF-25), así las UTM del
  * correo no pisan las del lead.
  */

@@ -1,5 +1,5 @@
 /**
- * POST /api/email/pendientes: n8n pregunta qué correos de la secuencia S1 tocan ahora (Spec RF-30).
+ * POST /api/email/pendientes: n8n pregunta qué correos de la secuencia S1 tocan ahora (Spec RF-34).
  * Firmado con HMAC-SHA256 en `X-Iapro-Firma` sobre `<t>.<cuerpo>` (cuerpo vacío).
  *
  * Corre en Node.js: con `cacheComponents` activo Next.js 16 no admite el export `runtime`.

@@ -1,5 +1,5 @@
 /**
- * Reglas de la secuencia S1 de email marketing (Spec §2.5, RN-09 a RN-14). Funciones puras:
+ * Reglas de la secuencia S1 de email marketing (Spec §2.6, RN-09 a RN-14). Funciones puras:
  * reciben el contacto tal como lo devuelve HubSpot y la hora, y dicen qué toca. Ningún flujo
  * de n8n decide nada de esto.
  */
@@ -170,7 +170,7 @@ export function interesTrasClic(clicsTotales: number, enAgenda: boolean): Intere
   return enAgenda || clicsTotales >= 2 ? "caliente" : "tibio";
 }
 
-/** Propiedades del correo enviado (RF-31). null si el contacto ya no debe cambiar. */
+/** Propiedades del correo enviado (RF-35). null si el contacto ya no debe cambiar. */
 export function propiedadesEnvio(
   c: PropiedadesContacto,
   numero: number,
@@ -220,7 +220,7 @@ export function clicNoCuenta(c: PropiedadesContacto, fecha: Date, enlace: string
   return !Number.isNaN(envio) && fecha.getTime() - envio < CLIC_ROBOT_MS;
 }
 
-/** Propiedades que deja un evento de Brevo en el contacto (RF-32), o null si no cambia nada. */
+/** Propiedades que deja un evento de Brevo en el contacto (RF-36), o null si no cambia nada. */
 export function propiedadesEvento(
   c: PropiedadesContacto,
   tipo: TipoEvento,

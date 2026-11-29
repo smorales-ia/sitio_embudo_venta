@@ -1,5 +1,5 @@
 /**
- * Rutas del email marketing (Spec §2.5, RF-30 a RF-35). La app decide quién recibe qué correo y
+ * Rutas del email marketing (Spec §2.6, RF-34 a RF-39). La app decide quién recibe qué correo y
  * lo arma; n8n solo pregunta, envía con Brevo y confirma; Brevo avisa los eventos directo a la app.
  * Sin dependencias de Next.js para probarlas con fetch, reloj y logger simulados.
  */
@@ -74,7 +74,7 @@ function sinConfig(ruta: string, logger: Logger, falta: string): RespuestaRuta {
 }
 
 // ---------------------------------------------------------------------------------------------
-// RF-30 · POST /api/email/pendientes (n8n, firmado)
+// RF-34 · POST /api/email/pendientes (n8n, firmado)
 // ---------------------------------------------------------------------------------------------
 
 export interface CorreoPendiente {
@@ -218,7 +218,7 @@ export async function manejarPendientesEmail(deps: PendientesEmailDeps): Promise
 }
 
 // ---------------------------------------------------------------------------------------------
-// RF-31 · POST /api/email/enviado (n8n, firmado)
+// RF-35 · POST /api/email/enviado (n8n, firmado)
 // ---------------------------------------------------------------------------------------------
 
 const enviadoSchema = z.object({
@@ -266,7 +266,7 @@ export async function manejarEnviadoEmail(deps: EnviadoEmailDeps): Promise<Respu
 }
 
 // ---------------------------------------------------------------------------------------------
-// RF-32 · POST /api/email/brevo (webhook de Brevo, con Bearer)
+// RF-36 · POST /api/email/brevo (webhook de Brevo, con Bearer)
 // ---------------------------------------------------------------------------------------------
 
 const eventoBrevoSchema = z.object({
@@ -348,7 +348,7 @@ export async function manejarEventoBrevo(deps: EventoBrevoDeps): Promise<Respues
 }
 
 // ---------------------------------------------------------------------------------------------
-// RF-33 · POST /api/email/baja (enlace del correo y baja en un clic del lector)
+// RF-37 · POST /api/email/baja (enlace del correo y baja en un clic del lector)
 // ---------------------------------------------------------------------------------------------
 
 export interface BajaDeps extends RutaEmailDeps {
@@ -384,7 +384,7 @@ export async function manejarBaja(deps: BajaDeps): Promise<RespuestaRuta> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// RF-34 · /agendar: el lead del token, para precargar el calendario
+// RF-38 · /agendar: el lead del token, para precargar el calendario
 // ---------------------------------------------------------------------------------------------
 
 export type LeadAgenda = { ok: true; nombre: string; email: string } | { ok: false };

@@ -40,6 +40,7 @@ Usamos proveedores que tratan los datos por encargo nuestro:
 
 | Proveedor | Para qué | País |
 |---|---|---|
+| Supabase | Base de datos donde guardamos tus datos de contacto y respuestas | Brasil (servidores en São Paulo) |
 | HubSpot | Registro de contactos (CRM) | Estados Unidos |
 | Calendly | Agenda de reuniones | Estados Unidos |
 | Google (Calendar y Meet) | Invitación y videollamada | Estados Unidos |

@@ -1,5 +1,5 @@
 /**
- * Textos de la secuencia S1 de email marketing (Spec §2.5.1): 7 correos para quien calificó,
+ * Textos de la secuencia S1 de email marketing (Spec §2.6.1): 7 correos para quien calificó,
  * aceptó recibir correos y no agendó. Fuente literal: `docs/email/secuencia-s1.md` §3.
  *
  * n8n recibe cada correo ya armado desde POST /api/email/pendientes: no cambia ni decide nada

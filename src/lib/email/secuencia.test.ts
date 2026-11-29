@@ -116,7 +116,7 @@ describe("RN-13 y RN-14 · transiciones", () => {
   });
 });
 
-describe("RF-31 · propiedades del envío", () => {
+describe("RF-35 · propiedades del envío", () => {
   it("el correo 1 abre la secuencia con interés frío y sin clics", () => {
     expect(propiedadesEnvio(nuevo(), 1, AHORA)).toEqual({
       email: "ana@empresa-prueba.cl",
@@ -146,7 +146,7 @@ describe("RF-31 · propiedades del envío", () => {
   });
 });
 
-describe("RF-32 y RN-12 · eventos de Brevo", () => {
+describe("RF-36 y RN-12 · eventos de Brevo", () => {
   const enviado = (extra: Props = {}) => activo(2, 10 * 60_000, extra);
   const SITIO = "https://sitio-prueba.cl";
 

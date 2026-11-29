@@ -23,7 +23,7 @@ const workflow = JSON.parse(leer("n8n/workflows/pruebas/embudo-email-envios.json
 };
 const codigoNodo = workflow.nodes.find((n) => n.type === "n8n-nodes-base.code")?.parameters.jsCode ?? "";
 
-describe("RF-35 · workflow embudo-email-envios", () => {
+describe("RF-39 · workflow embudo-email-envios", () => {
   it("el nodo Code trae una copia idéntica del bloque puro", () => {
     expect(bloque(codigoNodo)).toBe(bloque(leer("n8n/codigo/email-envios.mjs")));
   });

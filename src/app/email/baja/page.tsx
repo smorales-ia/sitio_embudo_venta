@@ -56,7 +56,7 @@ async function Contenido({ searchParams }: { searchParams: Parametros }) {
   );
 }
 
-/** `/email/baja?t=<token>`: confirma la baja del email marketing con un botón (Spec RF-33). */
+/** `/email/baja?t=<token>`: confirma la baja del email marketing con un botón (Spec RF-37). */
 export default function BajaPage({ searchParams }: { searchParams: Parametros }) {
   return (
     <div className="mx-auto max-w-xl px-4 pt-4 pb-10">

@@ -1,4 +1,4 @@
-// Bloque puro del nodo Code «Pasada de email» del workflow embudo-email-envios (Spec RF-35).
+// Bloque puro del nodo Code «Pasada de email» del workflow embudo-email-envios (Spec RF-39).
 // El JSON de n8n/workflows/pruebas/embudo-email-envios.json lo copia entre las marcas, y
 // src/lib/email/n8n.test.ts verifica que ambas copias sean idénticas. Solo transporta: firma,
 // arma el mensaje para Brevo y nada más; quién recibe qué lo decide la app.

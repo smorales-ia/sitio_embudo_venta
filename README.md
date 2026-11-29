@@ -54,6 +54,8 @@ pnpm build
 
 | Variable | Para qué | Si falta |
 |---|---|---|
+| `SUPABASE_URL` | URL del proyecto de Supabase (`https://<ref>.supabase.co`), la fuente principal de leads. Solo production | El lead se salta Supabase (evento `lead_sin_supabase` en los logs) y sigue a HubSpot |
+| `SUPABASE_SECRET_KEY` | Clave secreta de Supabase (`sb_secret_…`). Secreto, solo production | Igual que sin `SUPABASE_URL` |
 | `HUBSPOT_TOKEN` | Token de app privada de HubSpot (contactos: lectura y escritura). Secreto | El lead y la cita quedan solo en los logs; las rutas de recordatorios responden 502 |
 | `CALENDLY_WEBHOOK_SECRET` | Clave de firma del webhook de Calendly (la misma que usa el script de suscripción). Secreto | `POST /api/calendly` responde 503 y registra `recordatorios_sin_config` |
 | `N8N_HMAC_SECRET` | Secreto compartido con n8n para firmar las rutas de recordatorios y de email (también va en n8n); de él se deriva la clave de los enlaces de los correos. Secreto | Las rutas de recordatorios y de email responden 503 y registran `recordatorios_sin_config` o `email_sin_config` |
@@ -77,4 +79,4 @@ Las variables `NEXT_PUBLIC_*` quedan fijadas al compilar: si las cambias, vuelve
 
 Si HubSpot falla, busca en los logs de Railway los eventos `lead_sin_hubspot` o `lead_hubspot_fallido`: cada línea trae el payload completo en JSON para cargarlo a mano. Con las citas pasa lo mismo con `cita_sin_hubspot` y `cita_hubspot_fallida`. Si falta `CALENDLY_WEBHOOK_SECRET` o `N8N_HMAC_SECRET`, aparece `recordatorios_sin_config` con la ruta; si HubSpot no responde a las rutas de recordatorios, `recordatorios_hubspot_fallido` (sin datos personales: n8n reintenta en su próxima pasada). Las rutas de email registran igual `email_sin_config` y `email_hubspot_fallido`, y cada baja, `email_baja` (sin datos personales).
 
-6. Email marketing (secuencia S1, Spec §2.5): agrega `BREVO_WEBHOOK_TOKEN` en **Variables**, crea en Brevo el webhook hacia `https://<dominio>/api/email/brevo` con ese token como Bearer, y sigue los pasos de `docs/email/secuencia-s1.md` §6. El workflow de n8n y sus variables están en `infra/n8n/README.md`.
+6. Email marketing (secuencia S1, Spec §2.6): agrega `BREVO_WEBHOOK_TOKEN` en **Variables**, crea en Brevo el webhook hacia `https://<dominio>/api/email/brevo` con ese token como Bearer, y sigue los pasos de `docs/email/secuencia-s1.md` §6. El workflow de n8n y sus variables están en `infra/n8n/README.md`.

@@ -14,7 +14,7 @@ Resumen:
 | Después | Si terminó los 7 sin agendar, pasa a S3: una idea o un caso cada 2 semanas (S3 se construye después, TBD-11) |
 | Cómo se sabe si lee | Por el **clic**. La apertura se guarda, pero ninguna regla depende de ella |
 | Dónde se ve | En HubSpot, con 9 propiedades nuevas y las vistas «Leads calientes» y «En secuencia» |
-| Dónde está construido | Spec §2.5 (RF-30 a RF-35, RN-09 a RN-14): `src/lib/email/`, `src/content/email-s1.ts`, `/agendar`, `/email/baja` y el workflow `n8n/workflows/pruebas/embudo-email-envios.json` |
+| Dónde está construido | Spec §2.6 (RF-34 a RF-39, RN-09 a RN-14): `src/lib/email/`, `src/content/email-s1.ts`, `/agendar`, `/email/baja` y el workflow `n8n/workflows/pruebas/embudo-email-envios.json` |
 
 ---
 
@@ -66,7 +66,7 @@ Antes de cada correo, la automatización revisa el estado del contacto. Sale de 
 
 ### El enlace para agendar
 
-El lead ya llenó el formulario, así que el correo no lo devuelve a `/empezar` para partir de cero. Lleva a un enlace propio de la app, `…/agendar?t=<token>` (Spec RF-34).
+El lead ya llenó el formulario, así que el correo no lo devuelve a `/empezar` para partir de cero. Lleva a un enlace propio de la app, `…/agendar?t=<token>` (Spec RF-38).
 
 - El token es firmado y no contiene datos personales: solo el ID del contacto en HubSpot (RN-13).
 - La app reconoce al lead con el token y le muestra el calendario con su nombre y su email ya puestos. Hoy el formulario todavía pide el celular en el paso 1; cuando la pantalla propia del celular (RF-24) esté construida, `/agendar` la muestra antes del calendario.
@@ -90,7 +90,7 @@ En los textos aparece como `{enlace_agenda}`.
   >
   > iapro SpA · San Martín 70, oficina 4, Concepción, Chile
 
-- `{enlace_baja}` lleva a `/email/baja`, que pide apretar un botón para confirmar (RF-33). Cada correo trae además las cabeceras `List-Unsubscribe` y `List-Unsubscribe-Post`, así Gmail y otros lectores muestran su propio botón de baja en un clic.
+- `{enlace_baja}` lleva a `/email/baja`, que pide apretar un botón para confirmar (RF-37). Cada correo trae además las cabeceras `List-Unsubscribe` y `List-Unsubscribe-Post`, así Gmail y otros lectores muestran su propio botón de baja en un clic.
 - `{enlace_privacidad}` es `/legal/privacidad` del dominio vigente al momento del envío.
 - La razón social, el domicilio y el correo de privacidad son los de `src/config/empresa.ts`.
 
@@ -423,7 +423,7 @@ Va en el tablero semanal del roadmap, separada por correo (`s1-e1` a `s1-e7`) y 
 Hecho:
 
 - `HUBSPOT_TOKEN` en Railway production (Spec TBD-02, cerrado el 26-nov-2026).
-- RF y reglas en la Spec (§2.5), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12).
+- RF y reglas en la Spec (§2.6), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12).
 
 Falta, en este orden:
 

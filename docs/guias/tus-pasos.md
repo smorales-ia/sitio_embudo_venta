@@ -1,8 +1,8 @@
 # Tus pasos para lanzar el Peldaño 1
 
-Son 4 pasos y se hacen en una sola sentada de unos 30 minutos. Todo lo demás lo hace el equipo.
+Son 5 pasos y se hacen en una sola sentada de unos 40 minutos. Todo lo demás lo hace el equipo.
 
-Regla de seguridad: el token de HubSpot va **directo de HubSpot a Railway**. No lo pegues en el chat ni en ningún archivo.
+Regla de seguridad: el token de HubSpot y la clave secreta de Supabase van **directo a Railway**. No los pegues en el chat ni en ningún archivo.
 
 ---
 
@@ -62,6 +62,35 @@ Pega en el chat estos cuatro datos. Van en la política de privacidad, como exig
 - RUT de la empresa
 - Domicilio
 - Correo para solicitudes de datos personales (recomendado: uno genérico, como `privacidad@`)
+
+---
+
+## Paso 5. Supabase, la fuente principal de los leads (10 min)
+
+Decidido el 28-nov-2026. El código ya está listo: guarda cada lead primero en Supabase y después en HubSpot. Mientras no hagas este paso, todo sigue funcionando igual que hoy: los leads llegan a HubSpot y Supabase se salta. 🔴 marca lo único que pegas tú.
+
+### 5a. Crear el proyecto (lo haces tú: es tu cuenta)
+
+1. Entra a [supabase.com/dashboard](https://supabase.com/dashboard) → **Continue with GitHub** (cuenta `smorales-ia`).
+2. Si te pide una organización: nombre `iapro`, tipo **Company**, plan **Free**.
+3. **New project:** nombre `embudo-iapro` · región **South America (São Paulo)** · en **Database Password**, clic en **Generate a password** (no la necesitas para el embudo; si quieres, guárdala en tu gestor de contraseñas) → **Create new project**. Tarda unos 2 minutos.
+4. Avísanos en el chat. El equipo crea las tablas desde el navegador de Claude (abre **SQL Editor**, pega `supabase/migrations/20261128200000_leads.sql` y lo corre). Si prefieres hacerlo tú: **SQL Editor → New query**, pega el archivo completo → **Run**.
+
+### 5b. Pegar las dos variables en Railway (production)
+
+En Railway → proyecto **embudo-iapro** → servicio del sitio → ambiente **production** → **Variables → New Variable**:
+
+| Nombre (lo escribe el equipo si estás en el navegador de Claude) | 🔴 Valor que pegas tú | Dónde lo copias en Supabase |
+|---|---|---|
+| `SUPABASE_URL` | 🔴 La **Project URL** (termina en `.supabase.co`) | **Project Settings → Data API → Project URL** |
+| `SUPABASE_SECRET_KEY` | 🔴 La clave secreta (empieza por `sb_secret_`) | **Project Settings → API Keys → Secret keys → default → copiar** |
+
+Después **Deploy** si Railway lo pide. Nunca pegues la clave secreta en el chat ni en un archivo, y **no** la cargues en el ambiente dev.
+
+### 5c. Comprobar (lo hace el equipo)
+
+- `https://sitioembudoventa-production.up.railway.app/api/salud` responde `{"ok":true,"supabase":"ok"}`.
+- Un lead de prueba responde `guardadoEnSupabase: true` y `guardadoEnHubSpot: true`, y aparece en la tabla `leads` (**Table Editor**).
 
 ---
 

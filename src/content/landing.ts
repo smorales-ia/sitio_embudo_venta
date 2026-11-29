@@ -135,7 +135,7 @@ export const pasoAgenda = {
   iframeTitulo: "Calendario para agendar el diagnóstico",
 } as const;
 
-/** `/agendar`: el calendario al que lleva el botón de los correos de la secuencia S1 (Spec RF-34). */
+/** `/agendar`: el calendario al que lleva el botón de los correos de la secuencia S1 (Spec RF-38). */
 export const agendaCorreo = {
   metaTitulo: "Elige la hora de tu diagnóstico",
   noValidoTitulo: "Este enlace ya no sirve",
@@ -144,7 +144,7 @@ export const agendaCorreo = {
   noValidoBoton: "Ir al diagnóstico",
 } as const;
 
-/** `/email/baja`: confirmar la baja del email marketing (Spec RF-33). */
+/** `/email/baja`: confirmar la baja del email marketing (Spec RF-37). */
 export const bajaCorreo = {
   metaTitulo: "Dejar de recibir correos",
   titulo: "¿Dejas de recibir nuestros correos?",

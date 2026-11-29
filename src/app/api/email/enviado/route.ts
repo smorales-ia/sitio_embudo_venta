@@ -1,6 +1,6 @@
 /**
  * POST /api/email/enviado: n8n confirma que Brevo aceptó un correo de la secuencia S1 y la app
- * avanza el paso en HubSpot una sola vez (Spec RF-31). Firmado con HMAC-SHA256 en `X-Iapro-Firma`.
+ * avanza el paso en HubSpot una sola vez (Spec RF-35). Firmado con HMAC-SHA256 en `X-Iapro-Firma`.
  *
  * Corre en Node.js: con `cacheComponents` activo Next.js 16 no admite el export `runtime`.
  */

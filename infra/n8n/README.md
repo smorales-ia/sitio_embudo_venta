@@ -40,7 +40,7 @@ día, SQLite basta y cuesta menos.
 | `N8N_DIAGNOSTICS_ENABLED` | `false` | Regla de la ficha |
 | `N8N_RUNNERS_ENABLED` | `true` | |
 
-### Variables del email marketing (workflow `embudo-email-envios`, Spec §2.5)
+### Variables del email marketing (workflow `embudo-email-envios`, Spec §2.6)
 
 El nodo Code de ese workflow lee estas variables con `$env`. Ninguna va en el JSON exportado.
 

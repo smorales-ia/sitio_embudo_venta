@@ -47,7 +47,7 @@ async function Agenda({ searchParams }: { searchParams: Parametros }) {
   return <AgendaCorreo nombre={lead.nombre} email={lead.email} utm={utmDe(p)} />;
 }
 
-/** `/agendar?t=<token>`: el botón de los correos de la secuencia S1 lleva aquí (Spec RF-34). */
+/** `/agendar?t=<token>`: el botón de los correos de la secuencia S1 lleva aquí (Spec RF-38). */
 export default function AgendarPage({ searchParams }: { searchParams: Parametros }) {
   return (
     <div className="mx-auto max-w-xl px-4 pt-4 pb-10">

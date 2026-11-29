@@ -1,5 +1,5 @@
 /**
- * POST /api/email/baja: da de baja del email marketing al contacto del token (Spec RF-33).
+ * POST /api/email/baja: da de baja del email marketing al contacto del token (Spec RF-37).
  * Sirve para dos casos:
  * - el botón de `/email/baja` (formulario con el campo `t`): vuelve a esa página con `?listo=1`
  *   o `?error=1`;

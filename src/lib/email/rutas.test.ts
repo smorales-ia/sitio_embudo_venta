@@ -82,7 +82,7 @@ const upserts = (f: ReturnType<typeof vi.fn<typeof fetch>>) =>
 
 const entorno = () => ({ logger: { log: vi.fn(), error: vi.fn() }, sleep: vi.fn(async () => {}) });
 
-describe("RF-30 · POST /api/email/pendientes", () => {
+describe("RF-34 · POST /api/email/pendientes", () => {
   const base = (fetchImpl: typeof fetch, extra: Record<string, unknown> = {}) => ({
     ...entorno(),
     cuerpo: "",
@@ -167,7 +167,7 @@ describe("RF-30 · POST /api/email/pendientes", () => {
   });
 });
 
-describe("RF-31 · POST /api/email/enviado", () => {
+describe("RF-35 · POST /api/email/enviado", () => {
   const cuerpo = JSON.stringify({ email: "ana@empresa-prueba.cl", correo: "s1-e1" });
   const base = (fetchImpl: typeof fetch, extra: Record<string, unknown> = {}) => ({
     ...entorno(),
@@ -216,7 +216,7 @@ describe("RF-31 · POST /api/email/enviado", () => {
   });
 });
 
-describe("RF-32 · POST /api/email/brevo", () => {
+describe("RF-36 · POST /api/email/brevo", () => {
   const enSecuencia: Props = {
     ...nuevo(),
     iapro_email_secuencia: "s1",
@@ -287,7 +287,7 @@ describe("RF-32 · POST /api/email/brevo", () => {
   });
 });
 
-describe("RF-33 · POST /api/email/baja", () => {
+describe("RF-37 · POST /api/email/baja", () => {
   const base = (fetchImpl: typeof fetch, tokenEnlace: string | null) => ({
     ...entorno(),
     tokenEnlace,
@@ -315,7 +315,7 @@ describe("RF-33 · POST /api/email/baja", () => {
   });
 });
 
-describe("RF-34 · lead de /agendar", () => {
+describe("RF-38 · lead de /agendar", () => {
   it("devuelve nombre y email del token de agenda", async () => {
     const f = hubspotLectura({ email: "ana@empresa-prueba.cl", firstname: "Ana" });
     const r = await leadDelToken(firmarToken("101", "agendar", SECRETO), {
