@@ -55,6 +55,12 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 - **De la cita (7, Spec 0.2.0 §2.4; ya creadas en el portal):** `iapro_cita_inicio` · `iapro_cita_estado` (agendada ·
   cancelada) · `iapro_cita_reservada` · `iapro_cita_enlace` · `iapro_cita_reprogramar` · `iapro_recordatorio_24h` ·
   `iapro_recordatorio_1h`.
+- **Del email marketing (9, Spec §2.6; creadas el 28-nov-2026):** `iapro_email_secuencia` · `iapro_email_paso` ·
+  `iapro_email_estado` · `iapro_email_ultimo_envio` · `iapro_email_ultima_apertura` · `iapro_email_ultimo_clic` ·
+  `iapro_email_clics` · `iapro_email_agendo_desde` · `iapro_interes`. Las escribe solo `src/lib/email/rutas.ts`.
+- **Cupo del plan gratis:** HubSpot permite 10 propiedades personalizadas y van 9. Queda 1, reservada para
+  `iapro_asistio` (S2, TBD-11). Una tarea que necesite otra propiedad queda BLOQUEADA: exige un plan pago (decisión de
+  Sergio) o reutilizar una existente.
 - Valores y tipos en la Spec §2.1.1. Campos estándar: `firstname`, `email`, `phone`, `company`, `lifecyclestage`.
 - Una propiedad nueva o una opción nueva se crea **antes** en HubSpot (con el conector, con el OK de Sergio) y después
   en el código; nunca al revés. Una tarea de la fábrica no crea propiedades: lo deja como paso del responsable.

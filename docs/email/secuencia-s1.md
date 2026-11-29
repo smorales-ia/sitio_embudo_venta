@@ -423,18 +423,18 @@ Va en el tablero semanal del roadmap, separada por correo (`s1-e1` a `s1-e7`) y 
 Hecho:
 
 - `HUBSPOT_TOKEN` en Railway production (Spec TBD-02, cerrado el 26-nov-2026).
-- RF y reglas en la Spec (§2.6), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12).
+- RF y reglas en la Spec (§2.6), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12). Mergeado en `dev` el 28-nov-2026 (PR #24).
+- Las 9 propiedades de §4 en HubSpot (28-nov-2026). Con ellas, el plan gratis va en 9 de 10 propiedades personalizadas: queda 1, para `iapro_asistio` cuando se construya S2.
 
 Falta, en este orden:
 
 | # | Qué | Quién |
 |---|---|---|
-| 1 | Mergear el PR de esta tanda y pasar `dev` a `main`, que lleva también el webhook de Calendly (PR #18): es lo que saca de la secuencia a quien agenda | 🔴 Sergio mergea |
-| 2 | Crear las 9 propiedades de §4 en HubSpot | Equipo, con la sesión de HubSpot de Sergio abierta en el navegador |
-| 3 | Cuenta gratis de Brevo con contacto@iapro.cl, remitente verificado y su clave de API | 🔴 Sergio crea y pega la clave en n8n (`BREVO_API_KEY`) |
-| 4 | DNS de iapro.cl en Cloudflare y, después, los registros de Brevo (verificación y DKIM) más DMARC | 🔴 Sergio pega los registros que entregue el equipo |
-| 5 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
-| 6 | Servicio n8n en Railway con las variables de `infra/n8n/README.md` e importar `embudo-email-envios` | 🔴 Sergio crea el servicio; el equipo deja las variables escritas |
-| 7 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
+| 1 | Pasar `dev` a `main`, que lleva también el webhook de Calendly (PR #18): es lo que saca de la secuencia a quien agenda | 🔴 Sergio mergea |
+| 2 | Cuenta gratis de Brevo con contacto@iapro.cl, remitente verificado y su clave de API | 🔴 Sergio crea y pega la clave en n8n (`BREVO_API_KEY`) |
+| 3 | DNS de iapro.cl en Cloudflare y, después, los registros de Brevo (verificación y DKIM) más DMARC | 🔴 Sergio pega los registros que entregue el equipo |
+| 4 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
+| 5 | Servicio n8n en Railway con las variables de `infra/n8n/README.md` e importar `embudo-email-envios` | 🔴 Sergio crea el servicio; el equipo deja las variables escritas |
+| 6 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
 
 El plan gratis de Brevo agrega su logo al pie de cada correo y permite 300 envíos al día. La app pide como máximo 50 por pasada, así que alcanza de sobra para el volumen del Peldaño 1.

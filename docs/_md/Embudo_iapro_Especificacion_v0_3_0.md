@@ -104,7 +104,7 @@ Creadas el 25-nov-2026 en el grupo «Información del contacto»; sus etiquetas 
 | `iapro_email_agendo_desde` | Texto | s1-e1 a s1-e7; el último correo que recibió antes de agendar |
 | `iapro_interes` | Selección | frio · tibio · caliente (RN-12) |
 
-Las 9 propiedades de §2.6 se crean en el portal antes de activar el workflow de RF-39, con el OK de Sergio. Mientras falten, las rutas de §2.6 responden 502 y no sale ningún correo; el registro de leads no las usa.
+Las 9 propiedades de §2.6 se crearon en el portal el 28-nov-2026, en el grupo «Información del contacto», con el OK de Sergio. El plan gratis de HubSpot permite 10 propiedades personalizadas y con estas van 9: queda 1, reservada para `iapro_asistio` (S2, TBD-11). Una propiedad más exige un plan pago.
 
 Campos estándar: `firstname`, `email` (llave del upsert), `phone`, `company`, `lifecyclestage`.
 
