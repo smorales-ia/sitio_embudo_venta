@@ -21,7 +21,7 @@ Referencia funcional: el embudo de `go.institutowebinar.com/empezar`. Se replica
 flowchart TD
     V["Navegador del visitante"]
 
-    subgraph APP["App Next.js en Railway (go.iapro.cl)"]
+    subgraph APP["App Next.js en Railway (iapro.cl)"]
         P1["/empezar<br/>formulario por pasos"]
         P2["Pantallas de descarte"]
         P3["Paso de hora<br/>widget de Calendly"]
