@@ -7,7 +7,7 @@ import { contactoSchema, erroresPorCampo, type Contacto, type ContactoForm } fro
 import { TituloPaso, botonPrimario } from "@/components/funnel/ui";
 
 type Campo = keyof ContactoForm;
-const ORDEN: Campo[] = ["nombre", "email", "telefono", "empresa", "aceptaPrivacidad"];
+const ORDEN: Campo[] = ["nombre", "email", "empresa", "aceptaPrivacidad"];
 
 interface Props {
   valores: ContactoForm;
@@ -47,7 +47,7 @@ export function ContactStep({ valores, onChange, trampa, onTrampa, onSubmit }: P
     "mt-1.5 block w-full rounded-brand border bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted/70 aria-[invalid=true]:border-error";
 
   const campoTexto = (
-    campo: "nombre" | "email" | "telefono" | "empresa",
+    campo: "nombre" | "email" | "empresa",
     extra: InputHTMLAttributes<HTMLInputElement>,
   ) => {
     const error = errores[campo];
@@ -98,7 +98,6 @@ export function ContactStep({ valores, onChange, trampa, onTrampa, onSubmit }: P
         maxLength: 254,
         required: true,
       })}
-      {campoTexto("telefono", { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 25, required: true })}
       {campoTexto("empresa", { type: "text", autoComplete: "organization", maxLength: 150, required: true })}
 
       {/* Campo trampa (honeypot): oculto para personas y lectores de pantalla. */}

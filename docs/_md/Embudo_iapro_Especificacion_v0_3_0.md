@@ -1,7 +1,8 @@
 **Embudo iapro · Especificación**
 
-**v0.2.0** · Embudo de captación del Diagnóstico de automatización con IA de iapro (Peldaño 1). Única y normativa para la fábrica: si el código, un documento o un issue chocan con ella, manda la Spec (y se corrige el otro o se sube la versión de la Spec).
+**v0.3.0** · Embudo de captación del Diagnóstico de automatización con IA de iapro (Peldaño 1). Única y normativa para la fábrica: si el código, un documento o un issue chocan con ella, manda la Spec (y se corrige el otro o se sube la versión de la Spec).
 
+**Versión** 0.3.0 · 28-nov-2026 · Supabase entra como fuente principal de leads (decisión de Sergio): `POST /api/lead` guarda primero en Supabase y después en HubSpot, que queda como copia de trabajo del CRM (§2.5, RF-30 a RF-33). Se suma `GET /api/salud` y la política de privacidad lista a Supabase.
 **Versión** 0.2.0 · 26-nov-2026 · El celular pasa a una pantalla propia después de calificar (RF-23, RF-24; se retira RF-02) y entran los recordatorios de la cita por email con n8n (§2.4). El email marketing queda como TBD-11, en una tanda independiente. Fuente: `docs/decisiones-celular-recordatorios-email.md`.
 **Versión** 0.1.0 · 25-nov-2026 · Primera versión. Describe el Peldaño 1 ya construido (landing `/empezar`, `POST /api/lead` a HubSpot, agenda con Calendly, Meta Pixel con consentimiento, legales de la ley 21.719) y marca lo pendiente en §5.
 
@@ -9,7 +10,7 @@
 
 - **Fuentes.** Las decisiones de producto y los textos salen de `docs/decisiones-equipo.md` (25-nov-2026); el diseño por peldaños, de `docs/arquitectura-peldanos.md`; el orden de lo que viene, de `docs/roadmap-80-20.md`. Los textos literales de la interfaz viven en `src/content/landing.ts`: la Spec no los copia, los nombra.
 - **Estado de cada requisito.** «construido» = está en `main` con su prueba o su criterio comprobable en el código; «pendiente» = aún no existe. Un pendiente no se construye sin su issue.
-- **Criterios verificables.** Cada requisito dice cómo se comprueba: una prueba de vitest (co-ubicada en `src/lib/*.test.ts`), un comando, o una observación concreta en la app desplegada. Las pruebas nunca llaman a HubSpot, Calendly ni Meta reales: usan un `fetch` simulado.
+- **Criterios verificables.** Cada requisito dice cómo se comprueba: una prueba de vitest (co-ubicada en `src/lib/*.test.ts`), un comando, o una observación concreta en la app desplegada. Las pruebas nunca llaman a Supabase, HubSpot, Calendly ni Meta reales: usan un `fetch` simulado.
 - **IDs.** RF = requisito funcional, RN = regla de negocio, RNF = requisito no funcional, TBD = pendiente. Un ID nunca se reutiliza: lo que se retira queda marcado «retirada».
 
 # 1. App · landing de captación
@@ -22,7 +23,8 @@ Interfaz única del proyecto (`APP` en `factory.config.json`). Pública, sin ses
 |---|---|---|
 | `/` | Redirige a `/empezar` conservando el query string (UTM) | `next.config.ts` |
 | `/empezar` | Encabezado, paso de contacto, 4 preguntas, agenda o pantalla de descarte | `src/app/empezar/page.tsx`, `src/components/funnel/` |
-| `POST /api/lead` | Recibe el lead y hace upsert del contacto en HubSpot (§2.1) | `src/app/api/lead/route.ts` |
+| `POST /api/lead` | Recibe el lead, lo guarda en Supabase (§2.5) y hace upsert del contacto en HubSpot (§2.1) | `src/app/api/lead/route.ts`, `src/lib/registroLead.ts` |
+| `GET /api/salud` | Dice si la app y Supabase responden, sin devolver datos (RF-33) | `src/app/api/salud/route.ts` |
 | `/gracias` | Próximos pasos, video y logos opcionales | `src/app/gracias/page.tsx` |
 | `/legal/privacidad`, `/legal/cookies` | Textos legales (§3) | `src/app/legal/` |
 
@@ -91,6 +93,17 @@ Creadas el 25-nov-2026 en el grupo «Información del contacto»; sus etiquetas 
 
 Campos estándar: `firstname`, `email` (llave del upsert), `phone`, `company`, `lifecyclestage`.
 
+## 2.5 Supabase (fuente principal de leads)
+
+Decisión de Sergio del 28-nov-2026: la copia completa y propia de cada lead vive en Supabase (proyecto de producción, región São Paulo, plan gratis); HubSpot sigue recibiendo todo como copia de trabajo del CRM. La tabla se crea con `supabase/migrations/20261128200000_leads.sql`. Solo el servidor escribe, con `SUPABASE_URL` y `SUPABASE_SECRET_KEY` (variables de Railway, solo production); RLS activo y sin políticas.
+
+| ID | Requisito | Estado | Criterio verificable |
+|---|---|---|---|
+| RF-30 | Orden de cada llamada a `POST /api/lead`: primero el upsert en Supabase, después HubSpot (RF-15 a RF-17 sin cambios) y, si Supabase guardó, se anota ahí `hubspot_sincronizado` y `hubspot_intento_en`. Responde 200 solo si quedó en los dos; si no, 202. La respuesta trae `guardadoEnSupabase` y `guardadoEnHubSpot` | construido | `src/lib/registroLead.test.ts` («guarda primero en Supabase, después en HubSpot…») |
+| RF-31 | Upsert en `leads` por email (`on_conflict=email`, `resolution=merge-duplicates`): solo se envían las columnas que vienen; en el paso de contacto se guarda `privacidad_aceptada_en` con la hora del servidor; el email nunca va en la URL. Cada cambio de paso o calificación deja una fila en `lead_eventos` (trigger) | construido | `src/lib/supabase.test.ts` («toLeadRow», «upsertLeadRow») y la migración |
+| RF-32 | Sin `SUPABASE_URL`/`SUPABASE_SECRET_KEY` (evento `lead_sin_supabase`) o tras el fallo (1 reintento en 429, 5xx y errores de red; evento `lead_supabase_fallido`), la fila completa queda en los logs y HubSpot igual se intenta: la persona nunca queda bloqueada | construido | `src/lib/registroLead.test.ts` («si Supabase falla…», «sin configuración…») |
+| RF-33 | `GET /api/salud` hace una consulta mínima a `leads` y responde `ok`/`error`/`sin_configurar` sin datos; sirve para que un flujo de n8n lo llame una vez al día y el plan gratis no se pause (TBD-15) | construido | `src/lib/supabase.test.ts` («supabaseResponde») |
+
 ## 2.2 Calendly
 
 Evento «Diagnóstico Gratuito iapro» (30 minutos, videollamada), incrustado con el script oficial de Calendly; sirve el plan gratis. El enlace está en `src/config/publico.ts`. Requisitos: RF-06 a RF-08.
@@ -142,9 +155,9 @@ Asunto y cuerpo en español de Chile, tuteo y texto plano con enlaces. Viven en 
 | ID | Requisito | Estado | Criterio verificable |
 |---|---|---|---|
 | RNF-01 | Los valores públicos (Pixel, enlace de Calendly, video) viven en `src/config/publico.ts`; una variable `NEXT_PUBLIC_*` con valor tiene prioridad y queda fija al compilar | construido | `valorPublico` de `src/config/publico.ts` |
-| RNF-02 | Secretos solo en el servidor y en las variables de Railway (production), nunca en el repo ni con prefijo `NEXT_PUBLIC_`: `HUBSPOT_TOKEN`, y desde §2.4 `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` (este último también en la credencial de n8n) | construido para `HUBSPOT_TOKEN`; pendiente para los de §2.4 | El job `secretos` del gate (`.github/gitleaks.toml`) no encuentra tokens |
+| RNF-02 | Secretos solo en el servidor y en las variables de Railway (production), nunca en el repo ni con prefijo `NEXT_PUBLIC_`: `HUBSPOT_TOKEN`, `SUPABASE_SECRET_KEY` (§2.5), y desde §2.4 `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y `N8N_HMAC_SECRET` (este último también en la credencial de n8n) | construido para `HUBSPOT_TOKEN` y `SUPABASE_SECRET_KEY`; pendiente para los de §2.4 | El job `secretos` del gate (`.github/gitleaks.toml`) no encuentra tokens |
 | RNF-03 | Node 22 (`.nvmrc`), pnpm 9.15.9; Railway compila con `pnpm build` y arranca con `pnpm start` usando `PORT` | construido | El gate (`.github/workflows/gate.yml`) corre lint, tipos, pruebas y build en verde |
-| RNF-04 | Las pruebas nunca llaman a servicios reales: HubSpot, Calendly y Meta van simulados | construido | `src/lib/hubspot.test.ts` usa un `fetch` simulado |
+| RNF-04 | Las pruebas nunca llaman a servicios reales: Supabase, HubSpot, Calendly y Meta van simulados | construido | `src/lib/hubspot.test.ts` y `src/lib/supabase.test.ts` usan un `fetch` simulado |
 | RNF-05 | Español de Chile neutro, tuteo, sin jerga técnica en la interfaz | construido | Textos de `src/content/landing.ts` |
 | RNF-06 | Pensada primero para el teléfono (375 px de ancho) | construido | `/empezar` y `/gracias` se usan completas a 375 px sin desplazamiento horizontal |
 
@@ -165,4 +178,7 @@ Lo que falta para que el embudo traiga y siga leads solo. Ninguno se construye s
 | TBD-09 | Logos de clientes con permiso para la prueba social de `/gracias` | pendiente | Los logos aparecen en `/gracias` |
 | TBD-10 | Zona horaria y moneda del portal de HubSpot | cerrado (26-nov-2026) | Zona horaria UTC -03:00 Santiago; la moneda queda en USD (cambiarla es difícil de revertir y el embudo no la usa) |
 | TBD-11 | Email marketing por segmento con Brevo (plan gratis) y n8n, personalizado por proceso; **tanda independiente** | pendiente | Diseño en `docs/decisiones-celular-recordatorios-email.md` §3; se especifica en RF propios cuando se pida esa tanda |
+| TBD-13 | Proyecto de Supabase de producción con la migración aplicada y `SUPABASE_URL`/`SUPABASE_SECRET_KEY` en Railway (production) | pendiente | `GET /api/salud` en producción responde `{"ok":true,"supabase":"ok"}` y un lead de prueba responde `guardadoEnSupabase: true` |
+| TBD-14 | Reenvío automático a HubSpot de los leads con `hubspot_sincronizado = false` (n8n o un endpoint firmado) | pendiente | Un lead que falló en HubSpot queda sincronizado sin intervención |
+| TBD-15 | Flujo de n8n `supabase-despierto`: una llamada diaria a `GET /api/salud` de producción (la carpeta `.github/workflows` es de la fábrica y no admite workflows del proyecto) | pendiente | La ejecución diaria del flujo responde 200 y el proyecto de Supabase no se pausa |
 | TBD-12 | Agregar Brevo a la tabla de proveedores de `content/legal/privacidad.md` (va con TBD-11) | pendiente | La política lista Brevo con su finalidad y país |

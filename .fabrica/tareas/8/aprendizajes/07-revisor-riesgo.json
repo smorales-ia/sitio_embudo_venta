@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-11-28T16:20:00.000Z",
+  "issue": 8,
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "toHubSpotProperties", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está el CLAUDE.md que el prompt del revisor de riesgo pide leer primero?",
+        "donde_busco": ["CLAUDE.md", ".claude/CLAUDE.md"],
+        "respuesta_hallada_en": "No existe en la raíz de este repo; solo AGENTS.md. Las reglas del proyecto vienen de las 4 skills de proyecto."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "leccion",
+      "resumen": "La spec esperaba que el script diera bajo, pero ya da medio por la regla de proyecto de src/lib/lead.ts; el juicio de plataforma-datos coincide y no hizo falta subir.",
+      "sintoma": "01-spec.md §6 dice «El script daría bajo»; riesgo.mjs origin/dev HEAD dio medio con el motivo de src/lib/lead.ts.",
+      "causa_raiz": "El redactor no contó las reglas_proyecto de factory.config.json, que suben src/lib/lead.ts a medio.",
+      "solucion": "Nivel medio por script y por juicio, sin subida; auto_merge true.",
+      "prevencion": "Si un cambio de qué se escribe en HubSpot se hace solo desde un componente (Funnel.tsx) sin tocar src/lib/lead.ts, el script lo dejaría bajo: el juicio de plataforma-datos tiene que subirlo a medio.",
+      "firma": "factory/riesgo-escritura-hubspot-desde-componente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-24", "RF-15"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "nivel medio · motivo src/lib/lead.ts — modelo del lead · lineas 186" },
+        { "ruta": "src/components/funnel/Funnel.tsx", "extracto": "void enviarLead(leadDelCelular(contacto.email, telefono), trampa);" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Sumar a riesgo.reglas_proyecto una regla medio, excepto_tests true, para src/lib/embudo.ts y para el archivo que arma los cuerpos de enviarLead (src/components/funnel/Funnel.tsx), o una regla de contenido: una línea agregada que contenga «enviarLead(» sube a medio.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

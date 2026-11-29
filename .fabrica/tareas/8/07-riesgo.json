@@ -1,0 +1,26 @@
+{
+  "nivel": "medio",
+  "motivos": [
+    "script: src/lib/lead.ts — medio — modelo del lead: sus valores son las opciones de las propiedades de HubSpot en producción (src/lib/lead.ts)",
+    "juicio: src/components/funnel/Funnel.tsx + src/lib/embudo.ts — medio (sin subir: coincide con el script) — cambia qué se escribe en HubSpot de producción (skill plataforma-datos): phone deja de ir en la llamada de contacto y va en una 4.ª llamada nueva { email, paso: agenda, telefono } por cada lead que califica; es un upsert por email de una propiedad estándar que ya existía, sin lifecyclestage (RN-04 intacta, hubspot.ts:24), sin propiedad ni opción nueva y corregible a mano, así que no es escritura irreversible; route.ts y hubspot.ts no cambian",
+    "juicio: src/components/funnel/CelularStep.tsx + src/components/funnel/Funnel.tsx — medio (sin subir) — lógica nueva de pantalla sin prueba vitest (validación al enviar, foco, paso a la agenda, disparo de la 4.ª llamada sin esperar): C13 a C16 se miden por Grep y typecheck; la lógica pura (SECUENCIA, pasoTrasPlazo, leadDelCelular, telefonoSchema) sí tiene prueba en src/lib/embudo.test.ts y src/lib/lead.test.ts",
+    "juicio: sin motivos de alto — el diff no toca producción directa, secretos, autenticación, permisos de la factory (.claude/, .github/, scripts/), package.json, lockfile, next.config.ts, configuración de Railway, docs/_md/ ni content/legal/; no hay orquestador (ManyChat, n8n, Calendly) que el gate no pueda verificar; 06-aprobacion.json no trae descartes; entre el sha del gate (9f88d9b) y HEAD no cambió ningún archivo fuera de .fabrica/"
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "medio",
+    "auto_merge": true,
+    "motivos": [
+      {
+        "archivo": "src/lib/lead.ts",
+        "nivel": "medio",
+        "regla": "modelo del lead: sus valores son las opciones de las propiedades de HubSpot en producción (src/lib/lead.ts)"
+      }
+    ],
+    "lineas": 186,
+    "lineas_fabrica": 1393,
+    "lineas_tests": 156,
+    "archivos": 34,
+    "confirmacion": null
+  }
+}

@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { descarte, pasoContacto, preguntas } from "@/content/landing";
+import { descarte, pasoCelular, preguntas } from "@/content/landing";
 import { calificar, pasoTrasPreguntas } from "@/lib/calificacion";
+import { PREGUNTAS, SECUENCIA, leadDelCelular, pasoTrasPlazo, type ClavePregunta, type Paso } from "@/lib/embudo";
 import { enviarLead } from "@/lib/enviarLead";
 import type { Contacto, ContactoForm, Respuestas, Utm } from "@/lib/lead";
 import { trackPixel } from "@/lib/pixel";
 import { browserStorage, captureUtm } from "@/lib/utm";
+import { CelularStep } from "@/components/funnel/CelularStep";
 import { ContactStep } from "@/components/funnel/ContactStep";
 import { DiscardScreen } from "@/components/funnel/DiscardScreen";
 import { Encabezado } from "@/components/funnel/Encabezado";
@@ -15,16 +17,11 @@ import { QuestionStep } from "@/components/funnel/QuestionStep";
 import { ScheduleStep } from "@/components/funnel/ScheduleStep";
 import { BarraProgreso, Tarjeta } from "@/components/funnel/ui";
 
-const PREGUNTAS = ["rol", "tamano", "proceso", "plazo"] as const;
-type ClavePregunta = (typeof PREGUNTAS)[number];
-type Paso = "contacto" | ClavePregunta | "agenda" | "no_es_para_ti" | "no_es_momento";
-
-const SECUENCIA: Paso[] = ["contacto", ...PREGUNTAS, "agenda"];
+const ORDEN: readonly Paso[] = SECUENCIA;
 
 const FORM_INICIAL: ContactoForm = {
   nombre: "",
   email: "",
-  telefono: pasoContacto.campos.telefono.prefijo,
   empresa: "",
   aceptaPrivacidad: false,
   consentimientoMarketing: false,
@@ -35,6 +32,7 @@ export function Funnel() {
   const [paso, setPaso] = useState<Paso>("contacto");
   const [form, setForm] = useState<ContactoForm>(FORM_INICIAL);
   const [trampa, setTrampa] = useState("");
+  const [celular, setCelular] = useState<string>(pasoCelular.prefijo);
   const [contacto, setContacto] = useState<Contacto | null>(null);
   const [respuestas, setRespuestas] = useState<Respuestas>({});
   const [utm, setUtm] = useState<Utm | null>(null);
@@ -68,7 +66,6 @@ export function Funnel() {
         email: datos.email,
         paso: "contacto",
         nombre: datos.nombre,
-        telefono: datos.telefono,
         empresa: datos.empresa,
         aceptaPrivacidad: true,
         consentimientoMarketing: datos.consentimientoMarketing,
@@ -103,7 +100,16 @@ export function Funnel() {
         trampa,
       );
     }
-    setPaso(resultado === "califica" ? "agenda" : resultado);
+    // Quien califica pasa por el celular; quien es descartado va directo a su pantalla.
+    setPaso(pasoTrasPlazo(resultado));
+  };
+
+  // 4.ª llamada (Spec RF-24): sale en segundo plano y la persona sigue a la agenda aunque falle.
+  const alEnviarCelular = (telefono: string) => {
+    if (contacto) {
+      void enviarLead(leadDelCelular(contacto.email, telefono), trampa);
+    }
+    setPaso("agenda");
   };
 
   const alReservar = useCallback(() => {
@@ -115,11 +121,11 @@ export function Funnel() {
   }, [contacto, trampa, router]);
 
   const atras = () => {
-    const i = SECUENCIA.indexOf(paso);
-    if (i > 0) setPaso(SECUENCIA[i - 1]);
+    const i = ORDEN.indexOf(paso);
+    if (i > 0) setPaso(ORDEN[i - 1]);
   };
 
-  const indiceProgreso = SECUENCIA.indexOf(paso);
+  const indiceProgreso = ORDEN.indexOf(paso);
 
   return (
     <div ref={raizRef} className="mx-auto max-w-xl px-4 pt-4 pb-10">
@@ -172,6 +178,10 @@ export function Funnel() {
             onSelect={(v) => alResponder("plazo", v)}
             onBack={atras}
           />
+        )}
+
+        {paso === "celular" && (
+          <CelularStep valor={celular} onChange={setCelular} onSubmit={alEnviarCelular} onBack={atras} />
         )}
 
         {paso === "agenda" && contacto && (

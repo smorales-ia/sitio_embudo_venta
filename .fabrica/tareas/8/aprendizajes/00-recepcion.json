@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-11-26T21:15:00Z",
+  "paso": "recepcion",
+  "issue": 8,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea · Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "no existe en la raíz del checkout", "util": "no" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Tabla de temas", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-23, RF-24, TBD-11", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_2_0.md", "seccion": "§1.2 líneas 31-47", "util": "si" },
+      { "ruta": "docs/decisiones-celular-recordatorios-email.md", "seccion": "§1 y §2", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "En qué rama está el PR de la Spec 0.2.0 y si ya llegó a dev",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/puesta-en-marcha.md"],
+        "respuesta_hallada_en": "no verificable: la recepción no tiene Bash en esta sesión"
+      },
+      {
+        "pregunta": "Dónde está CLAUDE.md del proyecto (el encargo lo nombra en la raíz)",
+        "donde_busco": ["CLAUDE.md en la raíz del checkout"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "El issue depende de que la Spec 0.2.0 esté en dev, pero el índice no dice en qué rama está la Spec.",
+      "sintoma": "La recepción no pudo confirmar la dependencia declarada en el issue.",
+      "causa_raiz": "El índice no registra el estado de la Spec por rama.",
+      "prevencion": "Anotar en el mapa de la Spec la rama donde está vigente.",
+      "firma": "spec/version-en-rama",
+      "alcance": "proyecto",
+      "destino_sugerido": "indice",
+      "destino_ruta": "docs/brain/INDICE.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "evidencia": [{ "ruta": ".fabrica/tareas/8/issue.md", "linea": 32, "extracto": "Depende de que el PR de la Spec 0.2.0 esté en dev." }]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-27T12:00:00.000Z",
+  "issue": 8,
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/8/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/lead.test.ts", "util": "si" },
+      { "ruta": "src/lib/hubspot.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-01",
+      "tipo": "leccion",
+      "resumen": "C9 a C11 pasan en rojo: hubspot.ts ya mapea phone, la spec lo decía; el rojo real está en lead, landing y embudo.",
+      "firma": "tests/criterio-ya-cumplido",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/lead.test.ts src/lib/hubspot.test.ts src/lib/embudo.test.ts",
+          "extracto": "Test Files 2 failed | 1 passed (3); Tests 5 failed | 39 passed (44)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
