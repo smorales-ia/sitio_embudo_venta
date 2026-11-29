@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { preguntas } from "@/content/landing";
+import { pasoCelular, pasoContacto, preguntas } from "@/content/landing";
 import {
   PLAZOS,
   PROCESOS,
@@ -10,6 +10,7 @@ import {
   honeypotLleno,
   leadSchema,
   normalizarTelefono,
+  telefonoSchema,
 } from "@/lib/lead";
 import { toHubSpotProperties } from "@/lib/hubspot";
 
@@ -17,7 +18,6 @@ const contactoValido = {
   email: "Ana@Empresa.cl ",
   paso: "contacto",
   nombre: "Ana",
-  telefono: "+56 9 1234 5678",
   empresa: "Inmobiliaria Sur",
   aceptaPrivacidad: true,
   consentimientoMarketing: false,
@@ -41,35 +41,73 @@ describe("normalizarTelefono", () => {
 });
 
 describe("contactoSchema (paso 1 en el navegador)", () => {
-  it("acepta un contacto válido y normaliza email y teléfono", () => {
-    const r = contactoSchema.safeParse({
-      nombre: " Ana ",
+  it("C1 · contactoSchema acepta un contacto sin teléfono", () => {
+    const base = {
+      nombre: " Ana Prueba ",
       email: "ANA@EMPRESA.CL",
-      telefono: "+56 9 1234 5678",
-      empresa: "Sur",
+      empresa: "Empresa Prueba",
       aceptaPrivacidad: true,
-      consentimientoMarketing: true,
-    });
-    expect(r.success).toBe(true);
-    expect(r.data).toMatchObject({ nombre: "Ana", email: "ana@empresa.cl", telefono: "+56912345678" });
+      consentimientoMarketing: false,
+    };
+    const conTelefono = contactoSchema.safeParse({ ...base, telefono: "+56 9 1234 5678" });
+    expect(conTelefono.success).toBe(true);
+    expect(conTelefono.data?.email).toBe("ana@empresa.cl");
+    expect(conTelefono.data?.nombre).toBe("Ana Prueba");
+    expect("telefono" in conTelefono.data!).toBe(false);
+
+    const sinTelefono = contactoSchema.safeParse(base);
+    expect(sinTelefono.success).toBe(true);
+    expect("telefono" in sinTelefono.data!).toBe(false);
   });
 
-  it("devuelve mensajes en español por campo", () => {
+  it("C2 · contactoSchema da mensajes por campo sin teléfono", () => {
     const r = contactoSchema.safeParse({
       nombre: "",
       email: "no-es-email",
-      telefono: "+56 ",
       empresa: "",
       aceptaPrivacidad: false,
       consentimientoMarketing: false,
     });
     expect(r.success).toBe(false);
     const errores = erroresPorCampo(r.error!);
+    expect(Object.keys(errores).sort()).toEqual(["aceptaPrivacidad", "email", "empresa", "nombre"]);
     expect(errores.nombre).toBe("Escribe tu nombre.");
-    expect(errores.email).toMatch(/email válido/);
-    expect(errores.telefono).toMatch(/WhatsApp válido/);
-    expect(errores.empresa).toMatch(/empresa/);
-    expect(errores.aceptaPrivacidad).toMatch(/política de privacidad/);
+    expect(errores.email).toBe("Escribe un email válido, por ejemplo nombre@tuempresa.cl.");
+    expect(errores.empresa).toBe("Escribe el nombre de tu empresa.");
+    expect(errores.aceptaPrivacidad).toBe("Para continuar debes aceptar la política de privacidad.");
+  });
+});
+
+describe("textos del paso de contacto y del celular", () => {
+  it("C3 · textos del paso de contacto y de la pantalla del celular", () => {
+    expect(Object.keys(pasoContacto.campos)).toEqual(["nombre", "email", "empresa"]);
+    expect("telefono" in pasoContacto.errores).toBe(false);
+    expect(pasoCelular.titulo).toBe("Último paso antes de elegir tu hora");
+    expect(pasoCelular.etiqueta).toBe("Tu celular (WhatsApp)");
+    expect(pasoCelular.ayuda).toBe(
+      "Solo lo usamos para avisarte si hay que mover la reunión o si no logras entrar a la videollamada. Nada de publicidad.",
+    );
+    expect(pasoCelular.boton).toBe("Ver horarios disponibles");
+    expect(pasoCelular.error).toBe("Escribe un WhatsApp válido con código de país, por ejemplo +56 9 1234 5678.");
+    expect(pasoCelular.prefijo).toBe("+56 ");
+    expect(pasoCelular.placeholder).toBe("+56 9 1234 5678");
+  });
+});
+
+describe("telefonoSchema", () => {
+  it.each(["9 1234 5678", "+56 9 1234 5678", "56912345678"])("C4 · normaliza con +56 por defecto (%s)", (entrada) => {
+    const r = telefonoSchema.safeParse(entrada);
+    expect(r.success).toBe(true);
+    expect(r.data).toBe("+56912345678");
+  });
+
+  it.each(["+56 ", "123"])("C5 · rechaza con el mensaje de hoy (%s)", (entrada) => {
+    const r = telefonoSchema.safeParse(entrada);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].message).toBe(pasoCelular.error);
+    expect(r.error?.issues[0].message).toBe(
+      "Escribe un WhatsApp válido con código de país, por ejemplo +56 9 1234 5678.",
+    );
   });
 });
 
@@ -133,12 +171,21 @@ describe("opciones del contenido vs. valores internos de HubSpot", () => {
 });
 
 describe("toHubSpotProperties", () => {
+  it("C12 · el paso de contacto no envía phone", () => {
+    const props = toHubSpotProperties(leadSchema.parse(contactoValido));
+    expect("phone" in props).toBe(false);
+    expect(props).toMatchObject({
+      lifecyclestage: "lead",
+      iapro_paso_embudo: "contacto",
+      iapro_calificacion: "pendiente",
+    });
+  });
+
   it("mapea el paso 1 a propiedades estándar e iapro_*", () => {
     const lead = leadSchema.parse(contactoValido);
     expect(toHubSpotProperties(lead)).toEqual({
       email: "ana@empresa.cl",
       firstname: "Ana",
-      phone: "+56912345678",
       company: "Inmobiliaria Sur",
       lifecyclestage: "lead",
       iapro_paso_embudo: "contacto",

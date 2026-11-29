@@ -1,0 +1,131 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 8,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-11-28T16:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Carpeta de una tarea · §Candado por agente (FA-135)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "§Token y ambientes · §Qué mira cada agente aquí (revisor-seguridad)", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Pantalla y servidor · §Meta Pixel y consentimiento", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "§Ley 21.719", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§Qué mira cada agente aquí", "util": "no" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "seccion": "Para la fábrica: el servidor revalida", "util": "si" },
+      { "ruta": ".claude/hooks/CLAUDE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/8/01-spec.md", "seccion": "§3 Alcance · §4 Archivos a tocar · §6 Riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/contexto.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "no" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Hay un archivo de reglas de la capa de servidor en docs/brain/reglas/ (el prompt del revisor lo nombra)?",
+        "donde_busco": ["docs/brain/reglas/", "docs/brain/README.md"],
+        "respuesta_hallada_en": "Solo existe docs/brain/reglas/comandos.md; la regla de servidor vive en la skill stack-app §Pantalla y servidor"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La skill plataforma-datos (hubspot.ts solo en el servidor; celular fuera de URL, Pixel y logs) guió la revisión y el diff la cumple en la vuelta retomada.",
+      "firma": "secretos/hubspot-solo-servidor",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "Grep '@/lib/hubspot|process\\.env|HUBSPOT' src/", "extracto": "src/app/api/lead/route.ts:8 y :31 · src/lib/hubspot.test.ts:2 · src/lib/lead.test.ts:15 · ningún archivo \"use client\"" },
+        { "ruta": "src/components/funnel/Funnel.tsx", "linea": 110, "extracto": "void enviarLead(leadDelCelular(contacto.email, telefono), trampa); — el celular solo viaja a /api/lead" },
+        { "ruta": "src/lib/pixel.ts", "linea": 66, "extracto": "export function trackPixel(evento: PixelEvent): void — no recibe datos" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep '\"use client\"' src/ → lista; en cada uno Grep '@/lib/hubspot' → sin resultados",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "El candado bloquea un grep de Bash que nombra la carpeta src/ aunque solo lea: el revisor usa la herramienta Grep o nombra archivos exactos (FA-135).",
+      "sintoma": "grep -rl '\"use client\"' src/ | xargs grep … → «Bloqueado por el candado de revisor-seguridad: src/ es una carpeta con archivos que revisor-seguridad no puede escribir».",
+      "causa_raiz": "El candado no distingue lectura de escritura en un comando de Bash: cualquier ruta que el agente no puede escribir lo bloquea. La referencia ya lo dice (FA-135: leer con Read y Grep).",
+      "solucion": "Repetí la misma búsqueda con la herramienta Grep (path src/, output content) y con grep de Bash solo sobre la salida de git diff.",
+      "prevencion": "En el prompt del revisor, una línea «Bash solo para git diff / git log; las búsquedas en src/ con Grep» evita el bloqueo y el reintento.",
+      "firma": "comandos/candado-grep-carpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": true,
+      "evidencia": [
+        { "comando": "grep -rl '\"use client\"' src/ | xargs grep -ln -E '@/lib/hubspot|process\\.env|HUBSPOT'", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src/» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "El guardia bloquea todo comando cuyo texto contenga el nombre del CLI del modelo, aunque sea dentro de un patrón de grep para rutas (.cl…de/): para buscar rutas de la fábrica se usa la salida de git diff --name-only y Read/Grep.",
+      "sintoma": "git diff … | grep -E '^\\.(<nombre-del-cli>|github)/|hooks|…' → «Bloqueado por el guardia de comandos: una sesión no lanza otra sesión (ADR-060)».",
+      "causa_raiz": "El guardia mira el comando escrito como texto (hooks/CLAUDE.md: «Solo mira el comando escrito»); la palabra del CLI dentro de una expresión regular cuenta igual.",
+      "solucion": "La lista de archivos del diff ya la tenía por git diff --name-status: la revisé a ojo; no había ninguno de .github/, hooks ni scripts de la fábrica.",
+      "prevencion": "Para comprobar que el diff no toca la carpeta de la fábrica, leer git diff --name-only completo en vez de filtrarlo con un grep que nombre esa carpeta.",
+      "firma": "comandos/guardia-nombre-cli-en-patron",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff --name-only origin/dev...HEAD | grep -E '^\\.(<cli>|github)/|hooks|guardia|\\.check\\.mjs|settings\\.json|…'", "extracto": "PreToolUse:Bash hook error: Bloqueado por el guardia de comandos (.claude/hooks/guardia-comandos.mjs): una sesión no lanza otra sesión de Claude: saldría de los hooks y permisos del proyecto con la credencial del entorno (ADR-060)." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_contradictoria",
+      "resumen": "La skill plataforma-datos dice «se llama 3 veces por lead»; la Spec RF-15 (decisión del 26-nov-2026) dice hasta 4, con la llamada del celular. Repetido desde la pasada del 27-nov.",
+      "firma": "spec/hubspot-llamadas-por-lead",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "§Cómo se escribe: «se llama 3 veces por lead (contacto, preguntas, agendado)»" },
+        { "ruta": "src/lib/lead.ts", "linea": 80, "extracto": "Se llama hasta 4 veces (contacto, preguntas, agenda con el celular y agendado; Spec RF-15)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "puntero_roto",
+      "resumen": "El prompt del revisor manda leer CLAUDE.md en la raíz y «el archivo de docs/brain/reglas/ de la capa de servidor»; en este proyecto no existe ninguno de los dos (segunda vez en la tarea #8).",
+      "sintoma": "Read CLAUDE.md → File does not exist; docs/brain/reglas/ solo tiene comandos.md. El único CLAUDE.md del repo es .claude/hooks/CLAUDE.md.",
+      "solucion": "Las reglas de servidor y de cliente de este proyecto viven en la skill stack-app §Pantalla y servidor; con eso basta.",
+      "prevencion": "Que la plantilla del revisor diga «si existe» para CLAUDE.md y para el archivo de reglas de servidor, o que el proyecto los cree.",
+      "firma": "brain/puntero-claude-md-inexistente",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "find . -name CLAUDE.md -not -path './node_modules/*'", "extracto": "./.claude/hooks/CLAUDE.md" },
+        { "comando": "ls docs/brain/reglas/", "extracto": "comandos.md" }
+      ],
+      "destino_sugerido": "indice",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "test -f CLAUDE.md || echo 'sin CLAUDE.md: usar skill stack-app'",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
