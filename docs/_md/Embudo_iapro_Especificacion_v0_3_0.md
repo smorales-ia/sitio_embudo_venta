@@ -3,6 +3,7 @@
 **v0.3.0** · Embudo de captación del Diagnóstico de automatización con IA de iapro (Peldaño 1). Única y normativa para la fábrica: si el código, un documento o un issue chocan con ella, manda la Spec (y se corrige el otro o se sube la versión de la Spec).
 
 **Agregado a 0.3.0** · 28-nov-2026 · Entra la secuencia S1 de email marketing (§2.6: RF-34 a RF-39, RN-09 a RN-14), con Brevo y n8n, y Brevo pasa a la política de privacidad (cierra TBD-12). Los segmentos S2 a S4 siguen en TBD-11. Fuente: `docs/email/secuencia-s1.md`.
+**Agregado a 0.3.0** · 3-dic-2026 · RF-01: `/` deja de redirigir y pasa a ser la portada de `iapro.cl` con el banner hacia `/empezar` (decisión «Sitio caído» de `docs/decisiones-equipo.md`; textos de `docs/contenido/perfil-instagram.md` §6).
 **Versión** 0.3.0 · 28-nov-2026 · Supabase entra como fuente principal de leads (decisión de Sergio): `POST /api/lead` guarda primero en Supabase y después en HubSpot, que queda como copia de trabajo del CRM (§2.5, RF-30 a RF-33). Se suma `GET /api/salud` y la política de privacidad lista a Supabase.
 **Versión** 0.2.0 · 26-nov-2026 · El celular pasa a una pantalla propia después de calificar (RF-23, RF-24; se retira RF-02) y entran los recordatorios de la cita por email con n8n (§2.4). El email marketing queda como TBD-11, en una tanda independiente. Fuente: `docs/decisiones-celular-recordatorios-email.md`.
 **Versión** 0.1.0 · 25-nov-2026 · Primera versión. Describe el Peldaño 1 ya construido (landing `/empezar`, `POST /api/lead` a HubSpot, agenda con Calendly, Meta Pixel con consentimiento, legales de la ley 21.719) y marca lo pendiente en §5.
@@ -22,7 +23,8 @@ Interfaz única del proyecto (`APP` en `factory.config.json`). Pública, sin ses
 
 | Ruta | Qué hace | Archivo |
 |---|---|---|
-| `/` | Redirige a `/empezar` conservando el query string (UTM) | `next.config.ts` |
+| `/` | Portada de `iapro.cl`: presenta el Diagnóstico y su botón lleva a `/empezar` con los UTM (RF-01) | `src/app/page.tsx` |
+| `/ig` | Redirige a `/empezar?utm_source=ig_bio&utm_medium=social` (enlace de la bio) | `next.config.ts` |
 | `/empezar` | Encabezado, paso de contacto, 4 preguntas, agenda o pantalla de descarte | `src/app/empezar/page.tsx`, `src/components/funnel/` |
 | `POST /api/lead` | Recibe el lead, lo guarda en Supabase (§2.5) y hace upsert del contacto en HubSpot (§2.1) | `src/app/api/lead/route.ts`, `src/lib/registroLead.ts` |
 | `GET /api/salud` | Dice si la app y Supabase responden, sin devolver datos (RF-33) | `src/app/api/salud/route.ts` |
@@ -36,7 +38,7 @@ Interfaz única del proyecto (`APP` en `factory.config.json`). Pública, sin ses
 
 | ID | Requisito | Estado | Criterio verificable |
 |---|---|---|---|
-| RF-01 | La portada `/` lleva a `/empezar` sin perder los UTM | construido | `GET /?utm_source=x` responde una redirección temporal a `/empezar?utm_source=x` |
+| RF-01 | La portada `/` lleva a `/empezar` sin perder los UTM: muestra el banner de `docs/contenido/perfil-instagram.md` §6 y su botón abre `/empezar` con los `utm_*` de la visita o, si no trae, con los del banner del sitio web | construido | `src/lib/portada.test.ts`; `GET /?utm_source=x` responde 200 con la portada (sin redirección) y su botón apunta a `/empezar?utm_source=x` |
 | RF-02 | ~~Paso de contacto con WhatsApp~~ | retirada (26-nov-2026) | Reemplazada por RF-23 y RF-24 |
 | RF-03 | Al enviar el contacto se crea el contacto en HubSpot con `paso = contacto` y `calificacion = pendiente` | construido | `src/lib/hubspot.test.ts` («mapea el paso 1 a propiedades estándar e iapro_*») |
 | RF-04 | Cuatro preguntas, una por pantalla (rol, tamaño, proceso principal, plazo), con botón para volver; las opciones son exactamente los valores internos de las propiedades de HubSpot (§2.1.1) | construido | `src/lib/lead.test.ts` («cada pregunta usa exactamente los valores de la tabla de propiedades») |

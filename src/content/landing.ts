@@ -48,6 +48,18 @@ export const encabezado = {
   publicoLabel: "Para quién es",
 } as const;
 
+/**
+ * Portada de iapro.cl (ruta /). Textos literales del «Banner en la portada» de
+ * docs/contenido/perfil-instagram.md §6; la portada la decide docs/decisiones-equipo.md («Sitio caído»).
+ */
+export const portada = {
+  titulo: "Descubre qué tareas de tu empresa puede hacer la IA por ti",
+  texto:
+    "En 30 minutos revisamos tus procesos contigo y te llevas los 3 que más horas te quitan, cómo automatizar cada uno y por dónde empezar.",
+  boton: "Agendar mi diagnóstico gratis",
+  lineaChica: "Gratis · 30 minutos · por videollamada. No es una demo de venta ni un curso.",
+} as const;
+
 export const progreso = {
   // "Paso 2 de 7"
   texto: (actual: number, total: number) => `Paso ${actual} de ${total}`,
