@@ -1,31 +1,34 @@
 /*
  * Tokens de marca de iapro. Único lugar para cambiar colores, radios y tipografía.
+ * Paleta del copy del sitio v3.0 (docs/contenido/sitio-iapro-v3.md §1.7), ajustada donde no daba contraste AA.
  * Contrastes verificados para WCAG AA sobre --brand-bg y --brand-surface.
  */
 :root {
   color-scheme: light;
 
   /* Marca */
-  --brand-primary: #3b2f8f; /* índigo oscuro: botones, links, títulos */
-  --brand-primary-hover: #2d2370;
-  --brand-primary-soft: #ecebf8; /* fondos suaves, opción seleccionada */
+  --brand-primary: #0b2447; /* azul marino iapro: títulos, hero, footer, botones del embudo */
+  --brand-primary-hover: #071a33;
+  --brand-primary-soft: #e6ebf3; /* fondos suaves, opción seleccionada */
   --brand-on-primary: #ffffff;
-  --brand-accent: #f59e4c; /* acento cálido: detalles y etiquetas (no para texto) */
-  --brand-accent-soft: #fff1e3;
+  --brand-accent: #e88c30; /* naranjo iapro: botones CTA del sitio (con texto azul marino, 6:1) */
+  --brand-accent-hover: #d97a1c;
+  --brand-accent-soft: #fdf0e2;
   --brand-accent-strong: #9a3f0b; /* acento con contraste AA para texto */
 
   /* Neutros */
-  --brand-bg: #f7f6fb;
+  --brand-bg: #f3f4f6; /* fondo claro */
   --brand-surface: #ffffff;
-  --brand-text: #1c1a2e;
-  --brand-muted: #4f4c66;
-  --brand-border: #d9d6e8;
-  --brand-border-strong: #8b87a6;
+  --brand-text: #1f2937;
+  --brand-muted: #4b5563; /* el copy pide #6B7280, que sobre #F3F4F6 da 4,4:1 (no llega a AA) */
+  --brand-border: #d1d5db;
+  --brand-border-strong: #9ca3af;
 
   /* Estados */
   --brand-error: #b42318;
   --brand-error-soft: #fef3f2;
   --brand-focus: #c2410c; /* anillo de foco: 3:1 o más contra fondos claros */
+  --brand-focus-dark: #e88c30; /* anillo de foco sobre el azul marino */
 
   /* Forma y tipografía */
   --brand-radius: 0.75rem;
