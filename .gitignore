@@ -167,3 +167,6 @@ next-env.d.ts
 # Si alguien lo agrega a la fuerza, riesgo.mjs lo marca riesgo alto.
 /.fabrica/tareas/*/adjuntos/*
 !/.fabrica/tareas/*/adjuntos/INDICE.md
+
+# Carpeta de trabajo de Sergio (documentos personales, entre ellos su cédula): nunca entra al repo.
+Plan iapro/
