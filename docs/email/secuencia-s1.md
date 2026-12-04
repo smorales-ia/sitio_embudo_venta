@@ -81,7 +81,8 @@ En los textos aparece como `{enlace_agenda}`.
 
 ### Remitente y pie
 
-- **Remitente:** «iapro», desde contacto@iapro.cl. La firma es «Equipo iapro», sin la cara de nadie.
+- **Remitente:** «iapro», desde hola@correo.iapro.cl, y las respuestas llegan a contacto@iapro.cl. La firma es «Equipo iapro», sin la cara de nadie.
+- **Por qué un subdominio (29-nov-2026):** Brevo pide que el dominio de envío no se use en otro servicio de correo, e iapro.cl ya lo usa Google Workspace. El marketing sale de `correo.iapro.cl`, autenticado en Brevo con sus propios registros (código de Brevo, 2 DKIM y DMARC). Si un envío masivo tuviera problemas, no afecta la llegada del correo diario de contacto@iapro.cl.
 - **Pie de cada correo (literal):**
 
   > Recibes este correo porque marcaste «Quiero recibir ideas y casos de automatización por email» en el sitio de iapro. Si ya no quieres recibirlos, [date de baja con un clic]({enlace_baja}).
@@ -425,16 +426,30 @@ Hecho:
 - `HUBSPOT_TOKEN` en Railway production (Spec TBD-02, cerrado el 26-nov-2026).
 - RF y reglas en la Spec (§2.6), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12). Mergeado en `dev` el 28-nov-2026 (PR #24).
 - Las 9 propiedades de §4 en HubSpot (28-nov-2026). Con ellas, el plan gratis va en 9 de 10 propiedades personalizadas: queda 1, para `iapro_asistio` cuando se construya S2.
+- En producción desde el 28-nov-2026 (PR #29, de `dev` a `main`), con el webhook de Calendly.
+- Cuenta de Brevo con correo @iapro.cl y teléfono verificado (29-nov-2026). El dominio `correo.iapro.cl` está agregado en Brevo y espera sus 4 registros DNS.
 
 Falta, en este orden:
 
 | # | Qué | Quién |
 |---|---|---|
-| 1 | Pasar `dev` a `main`, que lleva también el webhook de Calendly (PR #18): es lo que saca de la secuencia a quien agenda | 🔴 Sergio mergea |
-| 2 | Cuenta gratis de Brevo con contacto@iapro.cl, remitente verificado y su clave de API | 🔴 Sergio crea y pega la clave en n8n (`BREVO_API_KEY`) |
-| 3 | DNS de iapro.cl en Cloudflare y, después, los registros de Brevo (verificación y DKIM) más DMARC | 🔴 Sergio pega los registros que entregue el equipo |
-| 4 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
-| 5 | Servicio n8n en Railway con las variables de `infra/n8n/README.md` e importar `embudo-email-envios` | 🔴 Sergio crea el servicio; el equipo deja las variables escritas |
-| 6 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
+| 1 | Agregar en el DNS de iapro.cl (en Cloudflare desde el 3-dic-2026) los 4 registros de `correo.iapro.cl` de la tabla de abajo, y en Brevo **Verificar registros → Autenticar dominio** | 🔴 Sergio inicia sesión en Cloudflare; el equipo agrega los registros |
+| 2 | En Brevo, remitente «iapro» con hola@correo.iapro.cl. La clave API ya está en n8n iapro · PRODUCCIÓN (`BREVO_API_KEY`, 30-nov-2026) | 🔴 Sergio confirma el correo de verificación que manda Brevo |
+| 3 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
+| 4 | En n8n iapro · PRODUCCIÓN (ya existe, 30-nov-2026), agregar la variable `EMAIL_REMITENTE_MARKETING` de `infra/n8n/README.md` e importar `embudo-email-envios` | El equipo, con la sesión de Railway y de n8n de Sergio |
+| 5 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
+
+### Registros DNS de `correo.iapro.cl` (los entregó Brevo el 29-nov-2026)
+
+No son secretos: quedan publicados en el DNS. En Cloudflare el «Nombre» va sin `.iapro.cl` al final, igual que en la tabla, y los CNAME van con la nube gris (solo DNS), sin proxy.
+
+| Tipo | Nombre | Valor |
+|---|---|---|
+| TXT | `correo` | `brevo-code:9f96dcf0285adf135f45f13f670b8076` |
+| CNAME | `brevo1._domainkey.correo` | `b1.correo-iapro-cl.dkim.brevo.com` |
+| CNAME | `brevo2._domainkey.correo` | `b2.correo-iapro-cl.dkim.brevo.com` |
+| TXT | `_dmarc.correo` | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
+
+**Aparte, para el correo diario de iapro.cl:** el SPF de iapro.cl decía `v=spf1 include:spf.titan.email ~all`, aunque el correo está en Google Workspace. Al pasar el DNS a Cloudflare (3-dic-2026) quedó `v=spf1 include:_spf.google.com ~all`, que es lo correcto: no hay nada que hacer.
 
 El plan gratis de Brevo agrega su logo al pie de cada correo y permite 300 envíos al día. La app pide como máximo 50 por pasada, así que alcanza de sobra para el volumen del Peldaño 1.

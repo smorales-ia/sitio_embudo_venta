@@ -15,4 +15,8 @@ export function firmar(
   ahoraMs: number,
 ): string;
 
-export function mensajeBrevo(correo: CorreoApp, remitente: string): Record<string, unknown>;
+export function mensajeBrevo(
+  correo: CorreoApp,
+  remitente: string,
+  responderA?: string,
+): Record<string, unknown>;

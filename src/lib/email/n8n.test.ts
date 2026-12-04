@@ -51,8 +51,8 @@ describe("RF-39 · workflow embudo-email-envios", () => {
       texto: "Hola",
       cabeceras: { "List-Unsubscribe": "<https://sitio-prueba.cl/api/email/baja?t=1.x>" },
     };
-    expect(mensajeBrevo(correo, "contacto@iapro.cl")).toEqual({
-      sender: { name: "iapro", email: "contacto@iapro.cl" },
+    expect(mensajeBrevo(correo, "hola@correo.iapro.cl", "contacto@iapro.cl")).toEqual({
+      sender: { name: "iapro", email: "hola@correo.iapro.cl" },
       to: [{ email: "ana@empresa-prueba.cl", name: "Ana" }],
       replyTo: { email: "contacto@iapro.cl" },
       subject: "Asunto",
@@ -61,6 +61,12 @@ describe("RF-39 · workflow embudo-email-envios", () => {
       headers: correo.cabeceras,
       tags: ["s1-e3"],
     });
+    // Sin dirección de respuesta, se responde al remitente.
+    expect(mensajeBrevo(correo, "hola@correo.iapro.cl").replyTo).toEqual({ email: "hola@correo.iapro.cl" });
+  });
+
+  it("sale desde el subdominio de marketing y las respuestas van a EMAIL_REMITENTE", () => {
+    expect(codigoNodo).toContain("mensajeBrevo(correo, $env.EMAIL_REMITENTE_MARKETING, $env.EMAIL_REMITENTE)");
   });
 
   it("no trae secretos, hosts ni ningún IF de negocio", () => {

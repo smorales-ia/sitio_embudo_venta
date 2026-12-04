@@ -51,7 +51,8 @@ con la API transaccional de Brevo: una sola cuenta y una sola clave para todos l
 | `APP_URL` | `https://${{<servicio de la app>.RAILWAY_PUBLIC_DOMAIN}}` | La app del mismo ambiente |
 | `N8N_HMAC_SECRET` | `${{<servicio de la app>.N8N_HMAC_SECRET}}` | Referencia a la variable de la app: el mismo valor sin copiarlo |
 | `BREVO_API_KEY` | La clave de API de Brevo | La crea Sergio en Brevo («SMTP y API → Claves API») y la pega aquí, solo en production |
-| `EMAIL_REMITENTE` | `contacto@iapro.cl` | Debe ser un remitente verificado en Brevo |
+| `EMAIL_REMITENTE` | `contacto@iapro.cl` | Recibe las respuestas de la secuencia y los avisos de `supabase-despierto`. Debe ser un remitente verificado en Brevo |
+| `EMAIL_REMITENTE_MARKETING` | `hola@correo.iapro.cl` | Remitente de la secuencia S1. Sale del subdominio `correo.iapro.cl`, autenticado en Brevo, para no arriesgar la reputación del correo diario de iapro.cl |
 
 Para cargar el workflow: en n8n, **Workflows → Import from File** con `n8n/workflows/pruebas/embudo-email-envios.json`, y
 después **Active**. Antes tienen que existir las propiedades `iapro_email_*` en HubSpot (Spec §2.1.1): sin ellas, la
