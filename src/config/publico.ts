@@ -10,6 +10,8 @@ export const publico = {
   calendlyUrl: "https://calendly.com/sergio-morales-iapro/30min",
   /** ID de YouTube (11 caracteres) del video de /gracias. Vacío = sin video. */
   videoGraciasYoutubeId: "",
+  /** ID de YouTube (11 caracteres) del video demo de /documentos. Vacío = sin la sección del video. */
+  videoDocumentosYoutubeId: "",
   /**
    * Dirección pública del sitio para los enlaces de los correos (sin «/» final).
    * Vacío = el dominio que Railway le da al ambiente (`RAILWAY_PUBLIC_DOMAIN`).

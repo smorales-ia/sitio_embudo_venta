@@ -433,15 +433,15 @@ Falta, en este orden:
 
 | # | Qué | Quién |
 |---|---|---|
-| 1 | Agregar en el DNS de iapro.cl (hoy en HostGator) los 4 registros de `correo.iapro.cl` de la tabla de abajo, y en Brevo **Verificar registros → Autenticar dominio** | 🔴 Sergio inicia sesión en HostGator; el equipo agrega los registros |
-| 2 | En Brevo, remitente «iapro» con hola@correo.iapro.cl, y una clave API | 🔴 Sergio pega la clave en n8n (`BREVO_API_KEY`) |
+| 1 | Agregar en el DNS de iapro.cl (en Cloudflare desde el 3-dic-2026) los 4 registros de `correo.iapro.cl` de la tabla de abajo, y en Brevo **Verificar registros → Autenticar dominio** | 🔴 Sergio inicia sesión en Cloudflare; el equipo agrega los registros |
+| 2 | En Brevo, remitente «iapro» con hola@correo.iapro.cl. La clave API ya está en n8n iapro · PRODUCCIÓN (`BREVO_API_KEY`, 30-nov-2026) | 🔴 Sergio confirma el correo de verificación que manda Brevo |
 | 3 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
-| 4 | Servicio n8n en Railway con las variables de `infra/n8n/README.md` (incluida `EMAIL_REMITENTE_MARKETING`) e importar `embudo-email-envios` | 🔴 Sergio crea el servicio; el equipo deja las variables escritas |
+| 4 | En n8n iapro · PRODUCCIÓN (ya existe, 30-nov-2026), agregar la variable `EMAIL_REMITENTE_MARKETING` de `infra/n8n/README.md` e importar `embudo-email-envios` | El equipo, con la sesión de Railway y de n8n de Sergio |
 | 5 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
 
 ### Registros DNS de `correo.iapro.cl` (los entregó Brevo el 29-nov-2026)
 
-No son secretos: quedan publicados en el DNS. En HostGator el «Nombre» va sin `.iapro.cl` al final, igual que en la tabla. Si después el DNS pasa a Cloudflare, se copian iguales.
+No son secretos: quedan publicados en el DNS. En Cloudflare el «Nombre» va sin `.iapro.cl` al final, igual que en la tabla, y los CNAME van con la nube gris (solo DNS), sin proxy.
 
 | Tipo | Nombre | Valor |
 |---|---|---|
@@ -450,6 +450,6 @@ No son secretos: quedan publicados en el DNS. En HostGator el «Nombre» va sin 
 | CNAME | `brevo2._domainkey.correo` | `b2.correo-iapro-cl.dkim.brevo.com` |
 | TXT | `_dmarc.correo` | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
 
-**Aparte, para el correo diario de iapro.cl:** el SPF de iapro.cl hoy dice `v=spf1 include:spf.titan.email ~all`, pero el correo está en Google Workspace (los MX son de Google). Así, lo que sale de contacto@iapro.cl, incluidos los recordatorios de la cita, no pasa SPF. Se corrige editando ese TXT a `v=spf1 include:_spf.google.com include:spf.titan.email ~all`. Se deja Titan por si algo todavía envía por ahí; si no, se quita después.
+**Aparte, para el correo diario de iapro.cl:** el SPF de iapro.cl decía `v=spf1 include:spf.titan.email ~all`, aunque el correo está en Google Workspace. Al pasar el DNS a Cloudflare (3-dic-2026) quedó `v=spf1 include:_spf.google.com ~all`, que es lo correcto: no hay nada que hacer.
 
 El plan gratis de Brevo agrega su logo al pie de cada correo y permite 300 envíos al día. La app pide como máximo 50 por pasada, así que alcanza de sobra para el volumen del Peldaño 1.
