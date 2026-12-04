@@ -20,8 +20,10 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   `Prefer: resolution=merge-duplicates`; el email va en el cuerpo, nunca en la URL. 1 reintento en 429, 5xx y red.
 - Secretos: `SUPABASE_SECRET_KEY` (clave `sb_secret_…`, solo en el header `apikey`) y `SUPABASE_URL`, solo en Railway
   production. RLS activo y sin políticas: ninguna clave pública lee ni escribe. Nunca `NEXT_PUBLIC_SUPABASE_*`.
-- Plan gratis: se pausa tras 7 días sin uso; un flujo de n8n llamará a `GET /api/salud` cada día (TBD-15). No va en
-  `.github/workflows`: esa carpeta es de la fábrica (manifiesto y portabilidad) y no admite workflows del proyecto.
+- Plan gratis: se pausa tras 7 días sin uso; el servicio cron `supabase-despierto` de Railway (production) llama a
+  `GET /api/salud` cada día. No va en `.github/workflows`: esa carpeta es de la fábrica y no admite workflows del proyecto.
+- Proyecto de producción: `embudo-iapro`, ref `ymoppdobhtffxoojkskt` (São Paulo), organización `iapro-embudo` de la
+  cuenta @iapro.cl. Se creó sin dar acceso automático a las tablas nuevas: los `grant` a `service_role` van en la migración.
 - Tests: `fetch` simulado siempre (`src/lib/supabase.test.ts`, `src/lib/registroLead.test.ts`). La fábrica nunca habla
   con el proyecto de producción (`<ref>.supabase.co`).
 
@@ -53,6 +55,12 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 - **De la cita (7, Spec 0.2.0 §2.4; ya creadas en el portal):** `iapro_cita_inicio` · `iapro_cita_estado` (agendada ·
   cancelada) · `iapro_cita_reservada` · `iapro_cita_enlace` · `iapro_cita_reprogramar` · `iapro_recordatorio_24h` ·
   `iapro_recordatorio_1h`.
+- **Del email marketing (9, Spec §2.6; creadas el 28-nov-2026):** `iapro_email_secuencia` · `iapro_email_paso` ·
+  `iapro_email_estado` · `iapro_email_ultimo_envio` · `iapro_email_ultima_apertura` · `iapro_email_ultimo_clic` ·
+  `iapro_email_clics` · `iapro_email_agendo_desde` · `iapro_interes`. Las escribe solo `src/lib/email/rutas.ts`.
+- **Cupo del plan gratis:** HubSpot permite 10 propiedades personalizadas y van 9. Queda 1, reservada para
+  `iapro_asistio` (S2, TBD-11). Una tarea que necesite otra propiedad queda BLOQUEADA: exige un plan pago (decisión de
+  Sergio) o reutilizar una existente.
 - Valores y tipos en la Spec §2.1.1. Campos estándar: `firstname`, `email`, `phone`, `company`, `lifecyclestage`.
 - Una propiedad nueva o una opción nueva se crea **antes** en HubSpot (con el conector, con el OK de Sergio) y después
   en el código; nunca al revés. Una tarea de la fábrica no crea propiedades: lo deja como paso del responsable.

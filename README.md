@@ -6,7 +6,9 @@ App Next.js del embudo de captación del **Diagnóstico de automatización con I
 
 | Ruta | Función |
 |---|---|
-| `/` | Redirige a `/empezar` (conserva los UTM) |
+| `/` | Home de `iapro.cl` (copy en `docs/contenido/sitio-iapro-v3.md`): sus botones de agendar van a `/empezar` y conservan los UTM (RF-01) |
+| `/documentos` | Landing de iapro Documentos; agendar la demo va a `/empezar` (RF-40) |
+| `/ig`, `/about`, `/services`, `/contact`, `/blog`, `/abogados` | Redirecciones: `/ig` a `/empezar` con los UTM de la bio; las URL del WordPress viejo, a `/` o a `/documentos` (RF-41) |
 | `/empezar` | Contacto → 4 preguntas → agenda, o pantallas "no es para ti" / "todavía no es el momento" |
 | `POST /api/lead` | Upsert del contacto en HubSpot por email (3 llamadas: contacto, preguntas, agendado). Si HubSpot falla o no hay token, el lead queda en los logs y responde 202 |
 | `POST /api/calendly` | Webhook de Calendly (reserva, reprogramación y cancelación) firmado en `Calendly-Webhook-Signature`: guarda la cita vigente en HubSpot (`iapro_cita_*`) y, al reservar o reprogramar, vacía las marcas de recordatorio. Sin firma válida responde 401; si HubSpot falla o no hay token, la cita queda en los logs y responde 202 |

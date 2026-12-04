@@ -56,6 +56,40 @@ Para cargar el workflow: en n8n, **Workflows → Import from File** con `n8n/wor
 después **Active**. Antes tienen que existir las propiedades `iapro_email_*` en HubSpot (Spec §2.1.1): sin ellas, la
 app responde 502 y no sale ningún correo.
 
+### Workflow `supabase-despierto` (aviso diario para que Supabase no se pause, TBD-15)
+
+Los proyectos gratis de Supabase se pausan tras 7 días sin consultas a la base. Este workflow hace una consulta real
+a cada proyecto gratis **todos los días a las 8:00 de Chile** y manda un correo **solo si alguno no responde**, con el
+nombre del proyecto y el estado HTTP, nunca el cuerpo de la respuesta. No decide nada: llama, reintenta 3 veces y
+avisa.
+
+| Nodo | Qué llama | Variable del servicio n8n |
+|---|---|---|
+| `embudo-iapro (app)` | `GET <APP_URL>/api/salud` (RF-33: la app consulta `leads`) | `APP_URL` (ya existe) |
+| `iapro-dev` | `GET /rest/v1/activos?select=id&limit=1` del proyecto `iapro-dev` (asistente_trading) | `SUPABASE_IAPRO_DEV_KEY` |
+| `iapro-qa` | lo mismo en `iapro-qa` | `SUPABASE_IAPRO_QA_KEY` |
+| `Avisar por correo` | API de Brevo, de `EMAIL_REMITENTE` a `EMAIL_REMITENTE` | `BREVO_API_KEY` y `EMAIL_REMITENTE` (ya existen) |
+
+- Va **solo en la instancia de production**: ahí `APP_URL` apunta a la app de producción y está la clave de Brevo.
+- Las tablas de `iapro-dev` y `iapro-qa` no dejan leer a la clave pública, así que esos dos nodos usan la clave
+  secreta de cada proyecto, que en este n8n solo se usa para leer una fila.
+- El servicio cron `supabase-despierto` de Railway (21:00 de Chile, solo la app) sigue como segunda línea: si n8n
+  se cae, la app de producción igual recibe su llamada diaria.
+- Otro proyecto gratis (por ejemplo los SaaS documentales cuando usen Supabase) se suma con otro nodo HTTP igual a
+  `iapro-dev`, conectado por su salida de error a `Avisar por correo`, y su variable.
+
+Pasos del responsable, una vez:
+
+1. En Supabase, proyecto `iapro-dev`: **Project Settings → API Keys**, sección «Secret keys», crea una clave nueva con el nombre
+   `n8n-despierto` y copia el valor. En Railway, proyecto «embudo-iapro», ambiente production, servicio n8n →
+   **Variables → New Variable** `SUPABASE_IAPRO_DEV_KEY` y pega el valor. Repite con `iapro-qa` y
+   `SUPABASE_IAPRO_QA_KEY`. El servicio se redespliega solo.
+2. En n8n de production: **Workflows → Import from File** con `n8n/workflows/pruebas/supabase-despierto.json`.
+3. Abre el workflow, pulsa **Execute workflow** y revisa que los tres nodos de llamada queden en verde y que no salga
+   correo. Después activa el interruptor **Active**.
+4. Si un proyecto ya está pausado, el correo llega en la primera ejecución: en el panel de Supabase, abre el proyecto y usa
+   **Restore project**.
+
 ## Credenciales dentro de n8n (las crea Sergio, una vez por instancia)
 
 - **Clave de la API de n8n** (Settings → n8n API). La de pruebas va a GitHub como `N8N_API_KEY_PRUEBAS`; la de prd,
