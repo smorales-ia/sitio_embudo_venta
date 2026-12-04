@@ -40,9 +40,10 @@ día, SQLite basta y cuesta menos.
 | `N8N_DIAGNOSTICS_ENABLED` | `false` | Regla de la ficha |
 | `N8N_RUNNERS_ENABLED` | `true` | |
 
-### Variables del email marketing (workflow `embudo-email-envios`, Spec §2.6)
+### Variables de los correos (workflows `embudo-email-envios`, Spec §2.6, y `embudo-recordatorios`, Spec RF-28)
 
-El nodo Code de ese workflow lee estas variables con `$env`. Ninguna va en el JSON exportado.
+Los nodos Code de los dos workflows leen estas variables con `$env`. Ninguna va en el JSON exportado. Los dos envían
+con la API transaccional de Brevo: una sola cuenta y una sola clave para todos los correos de iapro.
 
 | Variable | Valor | Nota |
 |---|---|---|
@@ -56,6 +57,10 @@ El nodo Code de ese workflow lee estas variables con `$env`. Ninguna va en el JS
 Para cargar el workflow: en n8n, **Workflows → Import from File** con `n8n/workflows/pruebas/embudo-email-envios.json`, y
 después **Active**. Antes tienen que existir las propiedades `iapro_email_*` en HubSpot (Spec §2.1.1): sin ellas, la
 app responde 502 y no sale ningún correo.
+
+Los recordatorios de la cita se cargan igual, con `n8n/workflows/pruebas/embudo-recordatorios.json`. Necesitan el
+webhook de Calendly suscrito (README de la raíz, «Despliegue en Railway») y las mismas variables de arriba; las
+propiedades `iapro_cita_*` e `iapro_recordatorio_*` ya existen en HubSpot.
 
 ### Workflow `supabase-despierto` (aviso diario para que Supabase no se pause, TBD-15)
 
@@ -95,6 +100,6 @@ Pasos del responsable, una vez:
 
 - **Clave de la API de n8n** (Settings → n8n API). La de pruebas va a GitHub como `N8N_API_KEY_PRUEBAS`; la de prd,
   como `N8N_API_KEY_PRD`, solo en el environment de producción.
-- **Correo:** credencial SMTP de Gmail con una **contraseña de aplicación** de la cuenta de Google Workspace
-  (smtp.gmail.com, 465, SSL). Es gratis y evita crear un cliente OAuth en Google Cloud.
-- **`N8N_HMAC_SECRET`:** el mismo valor en la credencial de n8n y en la variable de Railway de la app, en el mismo ambiente.
+- **Correo:** no hay credencial en n8n. Los correos salen por la API de Brevo con `BREVO_API_KEY` (variable del
+  servicio, arriba). Desde el 29-nov-2026 los recordatorios también; antes se pensaba en SMTP de Gmail.
+- **`N8N_HMAC_SECRET`:** no se copia. Es una referencia a la variable de la app del mismo ambiente (tabla de arriba).
