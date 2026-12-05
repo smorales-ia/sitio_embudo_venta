@@ -435,15 +435,15 @@ Hecho:
   eventos de email» hacia `https://iapro.cl/api/email/brevo`, autenticado con ese token y con los eventos Primera apertura,
   Abierto, Abertura única, Clicado, Hard bounce, Queja y Suscripción cancelada (4-dic-2026). Sin el token, la ruta responde 401.
 - En n8n iapro · PRODUCCIÓN, la variable `EMAIL_REMITENTE_MARKETING` = `hola@correo.iapro.cl` y el workflow
-  `embudo-email-envios` importado **sin publicar** (4-dic-2026).
+  `embudo-email-envios`, publicado con el visto bueno de Sergio a los 7 correos (4-dic-2026, 23:04 hora de Chile). La
+  primera pasada (23:13) respondió `{ correos: 0 }`: la firma y la app funcionan, y aún no había nadie en la ventana.
 
 Falta, en este orden:
 
 | # | Qué | Quién |
 |---|---|---|
 | 1 | Confirmar los 6 casos del correo 2 (`CASOS_CORREO_2` en `src/content/email-s1.ts`): el que sea real pasa a `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
-| 2 | Visto bueno de Sergio a los 7 correos y publicar `embudo-email-envios` en n8n iapro · PRODUCCIÓN. Antes de eso no sale ningún correo | 🔴 Sergio aprueba; el equipo publica |
-| 3 | Con el primer correo real, revisar en los logs del sitio que `/api/email/brevo` responda 200 (si responde 401, el token pegado en Brevo no coincide) | El equipo |
+| 2 | Con el primer correo real, revisar en los logs del sitio que `/api/email/brevo` responda 200 (si responde 401, el token pegado en Brevo no coincide) | El equipo |
 
 ### Registros DNS de `correo.iapro.cl` (los entregó Brevo el 29-nov-2026)
 
