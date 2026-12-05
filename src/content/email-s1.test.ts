@@ -64,12 +64,19 @@ describe("§2.6.1 · los 7 correos de S1", () => {
     expect(c.html).toContain("&lt;b&gt;Hack&lt;/b&gt;");
   });
 
-  it("el correo 2 usa el bloque genérico mientras el caso no esté confirmado", () => {
+  it("el correo 2 cuenta el caso confirmado de cada proceso; sin proceso, el bloque genérico", () => {
+    const asuntos = new Set<string>();
     for (const proceso of PROCESOS) {
       const v = varianteCorreo2(proceso);
       expect(v.confirmado).toBe(true);
+      expect(v.asunto).not.toBe("Una tarea repetida, resuelta");
       expect(armarCorreoS1(2, { ...DATOS, proceso }).asunto).toBe(v.asunto);
+      asuntos.add(v.asunto);
     }
+    expect(asuntos.size).toBe(PROCESOS.length);
+    expect(armarCorreoS1(2, { ...DATOS, proceso: "atencion" }).asunto).toBe(
+      "Lo que pasa con los mensajes de las once de la noche",
+    );
     expect(varianteCorreo2(undefined).asunto).toBe("Una tarea repetida, resuelta");
   });
 
