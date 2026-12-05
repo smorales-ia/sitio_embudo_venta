@@ -81,7 +81,8 @@ En los textos aparece como `{enlace_agenda}`.
 
 ### Remitente y pie
 
-- **Remitente:** «iapro», desde contacto@iapro.cl. La firma es «Equipo iapro», sin la cara de nadie.
+- **Remitente:** «iapro», desde hola@correo.iapro.cl, y las respuestas llegan a contacto@iapro.cl. La firma es «Equipo iapro», sin la cara de nadie.
+- **Por qué un subdominio (29-nov-2026):** Brevo pide que el dominio de envío no se use en otro servicio de correo, e iapro.cl ya lo usa Google Workspace. El marketing sale de `correo.iapro.cl`, autenticado en Brevo con sus propios registros (código de Brevo, 2 DKIM y DMARC). Si un envío masivo tuviera problemas, no afecta la llegada del correo diario de contacto@iapro.cl.
 - **Pie de cada correo (literal):**
 
   > Recibes este correo porque marcaste «Quiero recibir ideas y casos de automatización por email» en el sitio de iapro. Si ya no quieres recibirlos, [date de baja con un clic]({enlace_baja}).
@@ -159,13 +160,13 @@ En los textos aparece como `{enlace_agenda}`.
 
   | Proceso | Asunto | Bloque | Fuente |
   |---|---|---|---|
-  | `atencion` | Lo que pasa con los mensajes de las once de la noche | Una empresa recibía las mismas preguntas por WhatsApp todo el día y también fuera de horario. Hoy un asistente responde lo frecuente con la información del negocio, ofrece horas y deja anotada la reserva. Lo que no sabe responder pasa a una persona, con el caso ordenado para la mañana. [DATO REAL: qué cambió, por ejemplo cuántos mensajes responde solo] | Guiones v13 y v17 · **Confirmar** |
-  | `documentos` | El borrador que antes tomaba una mañana | En una notaría, cada escritura partía copiando datos a mano desde varios documentos. Hoy el borrador se arma solo con los datos del cliente y una persona lo revisa antes de firmar. Nadie firma algo que no leyó. [DATO REAL: tiempo antes y después] | Guiones v12 y v16 · **Confirmar** |
-  | `datos` | Los antecedentes que nadie quería juntar | En tasaciones inmobiliarias, juntar los antecedentes de cada propiedad significaba ir de un sistema a otro y copiar en una planilla. Hoy se reúnen solos en una ficha y la persona revisa lo que falta. [DATO REAL: tiempo antes y después] | Guion v15 · **Confirmar** |
-  | `ventas` | El segundo mensaje que nunca salía | En prospección, el primer contacto salía y el seguimiento se perdía entre otras tareas. Hoy la lista se arma con criterio, el primer mensaje sale a tiempo y el segundo se envía solo si no hubo respuesta. La persona entra cuando el cliente contesta. [DATO REAL: qué cambió en las respuestas o en las reuniones] | Guiones v14 y v18 · **Confirmar** |
-  | `contenido` | Contenido sin partir de la hoja en blanco | Crear contenido para redes suele partir de cero cada semana. Una automatización puede ordenar las ideas en un calendario, preparar borradores con el tono de la marca y dejarlos listos para que una persona los revise y publique. La revisión humana no se salta. | Contado como posibilidad, no como caso · **Confirmar** que iapro lo ofrece |
-  | `otro` | Lo que tienen en común 4 automatizaciones | Una recepcionista por WhatsApp, borradores de escrituras, antecedentes de tasaciones y seguimiento de ventas. Los cuatro casos parten igual: una tarea que se repite todas las semanas, con pasos claros, que alguien hace copiando y pegando. Si en tu empresa hay una tarea así, es una buena candidata para automatizar. | Guion v19 · **Confirmar** |
-  | Genérico | Una tarea repetida, resuelta | Las tareas que mejor se automatizan se parecen: se repiten todas las semanas, siguen casi siempre los mismos pasos y alguien las hace copiando datos de un lugar a otro. Una automatización hace esa parte y deja a una persona revisando el resultado, no armándolo. | Para las variantes sin confirmar |
+  | `atencion` | Lo que pasa con los mensajes de las once de la noche | Una empresa recibía las mismas preguntas por WhatsApp todo el día y también fuera de horario. Hoy un asistente responde lo frecuente con la información del negocio, ofrece horas y deja anotada la reserva. Lo que no sabe responder pasa a una persona, con el caso ordenado para la mañana. | Guiones v13 y v17 · Confirmado por Sergio, 4-dic-2026 |
+  | `documentos` | El borrador que antes tomaba una mañana | En una notaría, cada escritura partía copiando datos a mano desde varios documentos. Hoy el borrador se arma solo con los datos del cliente y una persona lo revisa antes de firmar. Nadie firma algo que no leyó. | Guiones v12 y v16 · Confirmado por Sergio, 4-dic-2026 |
+  | `datos` | Los antecedentes que nadie quería juntar | En tasaciones inmobiliarias, juntar los antecedentes de cada propiedad significaba ir de un sistema a otro y copiar en una planilla. Hoy se reúnen solos en una ficha y la persona revisa lo que falta. | Guion v15 · Confirmado por Sergio, 4-dic-2026 |
+  | `ventas` | El segundo mensaje que nunca salía | En prospección, el primer contacto salía y el seguimiento se perdía entre otras tareas. Hoy la lista se arma con criterio, el primer mensaje sale a tiempo y el segundo se envía solo si no hubo respuesta. La persona entra cuando el cliente contesta. | Guiones v14 y v18 · Confirmado por Sergio, 4-dic-2026 |
+  | `contenido` | Contenido sin partir de la hoja en blanco | Crear contenido para redes suele partir de cero cada semana. Una automatización puede ordenar las ideas en un calendario, preparar borradores con el tono de la marca y dejarlos listos para que una persona los revise y publique. La revisión humana no se salta. | Contado como posibilidad, no como caso · Confirmado por Sergio, 4-dic-2026 |
+  | `otro` | Lo que tienen en común 4 automatizaciones | Una recepcionista por WhatsApp, borradores de escrituras, antecedentes de tasaciones y seguimiento de ventas. Los cuatro casos parten igual: una tarea que se repite todas las semanas, con pasos claros, que alguien hace copiando y pegando. Si en tu empresa hay una tarea así, es una buena candidata para automatizar. | Guion v19 · Confirmado por Sergio, 4-dic-2026 |
+  | Genérico | Una tarea repetida, resuelta | Las tareas que mejor se automatizan se parecen: se repiten todas las semanas, siguen casi siempre los mismos pasos y alguien las hace copiando datos de un lugar a otro. Una automatización hace esa parte y deja a una persona revisando el resultado, no armándolo. | Sin proceso, o para una variante que deje de estar confirmada |
 
 - **utm_content:** `s1-e2`
 
@@ -425,16 +426,36 @@ Hecho:
 - `HUBSPOT_TOKEN` en Railway production (Spec TBD-02, cerrado el 26-nov-2026).
 - RF y reglas en la Spec (§2.6), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12). Mergeado en `dev` el 28-nov-2026 (PR #24).
 - Las 9 propiedades de §4 en HubSpot (28-nov-2026). Con ellas, el plan gratis va en 9 de 10 propiedades personalizadas: queda 1, para `iapro_asistio` cuando se construya S2.
+- En producción desde el 28-nov-2026 (PR #29, de `dev` a `main`), con el webhook de Calendly.
+- Cuenta de Brevo con correo @iapro.cl y teléfono verificado (29-nov-2026).
+- Los 4 registros DNS de `correo.iapro.cl` (tabla de abajo) en Cloudflare; Brevo marca el dominio «Autentificado» y el
+  remitente «iapro» <hola@correo.iapro.cl> «Verificado», con DKIM y DMARC (4-dic-2026). La clave API está en n8n iapro ·
+  PRODUCCIÓN (`BREVO_API_KEY`, 30-nov-2026).
+- `BREVO_WEBHOOK_TOKEN` en la app (Railway lo generó con `${{secret(48)}}`) y el webhook saliente de Brevo «iapro embudo -
+  eventos de email» hacia `https://iapro.cl/api/email/brevo`, autenticado con ese token y con los eventos Primera apertura,
+  Abierto, Abertura única, Clicado, Hard bounce, Queja y Suscripción cancelada (4-dic-2026). Sin el token, la ruta responde 401.
+- Los 6 casos del correo 2, confirmados por Sergio como reales (4-dic-2026, PR #39).
+- En n8n iapro · PRODUCCIÓN, la variable `EMAIL_REMITENTE_MARKETING` = `hola@correo.iapro.cl` y el workflow
+  `embudo-email-envios`, publicado con el visto bueno de Sergio a los 7 correos (4-dic-2026, 23:04 hora de Chile). La
+  primera pasada (23:13) respondió `{ correos: 0 }`: la firma y la app funcionan, y aún no había nadie en la ventana.
 
-Falta, en este orden:
+Falta:
 
 | # | Qué | Quién |
 |---|---|---|
-| 1 | Pasar `dev` a `main`, que lleva también el webhook de Calendly (PR #18): es lo que saca de la secuencia a quien agenda | 🔴 Sergio mergea |
-| 2 | Cuenta gratis de Brevo con contacto@iapro.cl, remitente verificado y su clave de API | 🔴 Sergio crea y pega la clave en n8n (`BREVO_API_KEY`) |
-| 3 | DNS de iapro.cl en Cloudflare y, después, los registros de Brevo (verificación y DKIM) más DMARC | 🔴 Sergio pega los registros que entregue el equipo |
-| 4 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
-| 5 | Servicio n8n en Railway con las variables de `infra/n8n/README.md` e importar `embudo-email-envios` | 🔴 Sergio crea el servicio; el equipo deja las variables escritas |
-| 6 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
+| 1 | Con el primer correo real, revisar en los logs del sitio que `/api/email/brevo` responda 200 (si responde 401, el token pegado en Brevo no coincide) | El equipo |
+
+### Registros DNS de `correo.iapro.cl` (los entregó Brevo el 29-nov-2026)
+
+No son secretos: quedan publicados en el DNS. En Cloudflare el «Nombre» va sin `.iapro.cl` al final, igual que en la tabla, y los CNAME van con la nube gris (solo DNS), sin proxy.
+
+| Tipo | Nombre | Valor |
+|---|---|---|
+| TXT | `correo` | `brevo-code:9f96dcf0285adf135f45f13f670b8076` |
+| CNAME | `brevo1._domainkey.correo` | `b1.correo-iapro-cl.dkim.brevo.com` |
+| CNAME | `brevo2._domainkey.correo` | `b2.correo-iapro-cl.dkim.brevo.com` |
+| TXT | `_dmarc.correo` | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
+
+**Aparte, para el correo diario de iapro.cl:** el SPF de iapro.cl decía `v=spf1 include:spf.titan.email ~all`, aunque el correo está en Google Workspace. Al pasar el DNS a Cloudflare (3-dic-2026) quedó `v=spf1 include:_spf.google.com ~all`, que es lo correcto: no hay nada que hacer.
 
 El plan gratis de Brevo agrega su logo al pie de cada correo y permite 300 envíos al día. La app pide como máximo 50 por pasada, así que alcanza de sobra para el volumen del Peldaño 1.

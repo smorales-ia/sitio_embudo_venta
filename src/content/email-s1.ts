@@ -57,7 +57,8 @@ export function primerNombre(valor: string | null | undefined): string {
 
 // ---------------------------------------------------------------------------------------------
 // Variantes (docs/email/secuencia-s1.md §3). Para confirmar un caso: completar el
-// [DATO REAL] en el texto y poner `confirmado: true`.
+// [DATO REAL] en el texto y poner `confirmado: true`. Sergio confirmó los 6 casos el 4-dic-2026,
+// sin cifras: por eso van sin la frase del [DATO REAL].
 // ---------------------------------------------------------------------------------------------
 
 const CASOS_CORREO_2: Record<Proceso, Variante> = {
@@ -65,37 +66,37 @@ const CASOS_CORREO_2: Record<Proceso, Variante> = {
     asunto: "Lo que pasa con los mensajes de las once de la noche",
     bloque:
       "Una empresa recibía las mismas preguntas por WhatsApp todo el día y también fuera de horario. Hoy un asistente responde lo frecuente con la información del negocio, ofrece horas y deja anotada la reserva. Lo que no sabe responder pasa a una persona, con el caso ordenado para la mañana.",
-    confirmado: false,
+    confirmado: true,
   },
   documentos: {
     asunto: "El borrador que antes tomaba una mañana",
     bloque:
       "En una notaría, cada escritura partía copiando datos a mano desde varios documentos. Hoy el borrador se arma solo con los datos del cliente y una persona lo revisa antes de firmar. Nadie firma algo que no leyó.",
-    confirmado: false,
+    confirmado: true,
   },
   datos: {
     asunto: "Los antecedentes que nadie quería juntar",
     bloque:
       "En tasaciones inmobiliarias, juntar los antecedentes de cada propiedad significaba ir de un sistema a otro y copiar en una planilla. Hoy se reúnen solos en una ficha y la persona revisa lo que falta.",
-    confirmado: false,
+    confirmado: true,
   },
   ventas: {
     asunto: "El segundo mensaje que nunca salía",
     bloque:
       "En prospección, el primer contacto salía y el seguimiento se perdía entre otras tareas. Hoy la lista se arma con criterio, el primer mensaje sale a tiempo y el segundo se envía solo si no hubo respuesta. La persona entra cuando el cliente contesta.",
-    confirmado: false,
+    confirmado: true,
   },
   contenido: {
     asunto: "Contenido sin partir de la hoja en blanco",
     bloque:
       "Crear contenido para redes suele partir de cero cada semana. Una automatización puede ordenar las ideas en un calendario, preparar borradores con el tono de la marca y dejarlos listos para que una persona los revise y publique. La revisión humana no se salta.",
-    confirmado: false,
+    confirmado: true,
   },
   otro: {
     asunto: "Lo que tienen en común 4 automatizaciones",
     bloque:
       "Una recepcionista por WhatsApp, borradores de escrituras, antecedentes de tasaciones y seguimiento de ventas. Los cuatro casos parten igual: una tarea que se repite todas las semanas, con pasos claros, que alguien hace copiando y pegando. Si en tu empresa hay una tarea así, es una buena candidata para automatizar.",
-    confirmado: false,
+    confirmado: true,
   },
 };
 
