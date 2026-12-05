@@ -427,17 +427,23 @@ Hecho:
 - RF y reglas en la Spec (§2.6), el código de la app con sus pruebas, el workflow de n8n y Brevo en la política de privacidad (TBD-12). Mergeado en `dev` el 28-nov-2026 (PR #24).
 - Las 9 propiedades de §4 en HubSpot (28-nov-2026). Con ellas, el plan gratis va en 9 de 10 propiedades personalizadas: queda 1, para `iapro_asistio` cuando se construya S2.
 - En producción desde el 28-nov-2026 (PR #29, de `dev` a `main`), con el webhook de Calendly.
-- Cuenta de Brevo con correo @iapro.cl y teléfono verificado (29-nov-2026). El dominio `correo.iapro.cl` está agregado en Brevo y espera sus 4 registros DNS.
+- Cuenta de Brevo con correo @iapro.cl y teléfono verificado (29-nov-2026).
+- Los 4 registros DNS de `correo.iapro.cl` (tabla de abajo) en Cloudflare; Brevo marca el dominio «Autentificado» y el
+  remitente «iapro» <hola@correo.iapro.cl> «Verificado», con DKIM y DMARC (4-dic-2026). La clave API está en n8n iapro ·
+  PRODUCCIÓN (`BREVO_API_KEY`, 30-nov-2026).
+- `BREVO_WEBHOOK_TOKEN` en la app (Railway lo generó con `${{secret(48)}}`) y el webhook saliente de Brevo «iapro embudo -
+  eventos de email» hacia `https://iapro.cl/api/email/brevo`, autenticado con ese token y con los eventos Primera apertura,
+  Abierto, Abertura única, Clicado, Hard bounce, Queja y Suscripción cancelada (4-dic-2026). Sin el token, la ruta responde 401.
+- En n8n iapro · PRODUCCIÓN, la variable `EMAIL_REMITENTE_MARKETING` = `hola@correo.iapro.cl` y el workflow
+  `embudo-email-envios` importado **sin publicar** (4-dic-2026).
 
 Falta, en este orden:
 
 | # | Qué | Quién |
 |---|---|---|
-| 1 | Agregar en el DNS de iapro.cl (en Cloudflare desde el 3-dic-2026) los 4 registros de `correo.iapro.cl` de la tabla de abajo, y en Brevo **Verificar registros → Autenticar dominio** | 🔴 Sergio inicia sesión en Cloudflare; el equipo agrega los registros |
-| 2 | En Brevo, remitente «iapro» con hola@correo.iapro.cl. La clave API ya está en n8n iapro · PRODUCCIÓN (`BREVO_API_KEY`, 30-nov-2026) | 🔴 Sergio confirma el correo de verificación que manda Brevo |
-| 3 | `BREVO_WEBHOOK_TOKEN` en la app (Railway lo genera con `${{secret(48)}}`) y el webhook de Brevo hacia `/api/email/brevo` con ese token, con los eventos apertura, clic, rebote duro, spam y baja | 🔴 Sergio pega el token en Brevo |
-| 4 | En n8n iapro · PRODUCCIÓN (ya existe, 30-nov-2026), agregar la variable `EMAIL_REMITENTE_MARKETING` de `infra/n8n/README.md` e importar `embudo-email-envios` | El equipo, con la sesión de Railway y de n8n de Sergio |
-| 5 | Completar los `[DATO REAL: …]` y confirmar los casos: en `src/content/email-s1.ts`, `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
+| 1 | Confirmar los 6 casos del correo 2 (`CASOS_CORREO_2` en `src/content/email-s1.ts`): el que sea real pasa a `confirmado: true`. Lo que no se confirme sale con el bloque genérico | 🔴 Sergio confirma; el equipo edita |
+| 2 | Visto bueno de Sergio a los 7 correos y publicar `embudo-email-envios` en n8n iapro · PRODUCCIÓN. Antes de eso no sale ningún correo | 🔴 Sergio aprueba; el equipo publica |
+| 3 | Con el primer correo real, revisar en los logs del sitio que `/api/email/brevo` responda 200 (si responde 401, el token pegado en Brevo no coincide) | El equipo |
 
 ### Registros DNS de `correo.iapro.cl` (los entregó Brevo el 29-nov-2026)
 
