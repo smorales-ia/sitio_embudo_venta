@@ -5,7 +5,7 @@
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
 - **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` · versión del cuerpo **0.3.0** · 236 líneas
-- **sha256:** `4b8d3dc13862a4bc`
+- **sha256:** `70e1361207074d5b`
 - **Portada + historial de versiones:** líneas 1–12; nota metodológica y cambios entre versiones: 13–19.
   Es historia (19 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
