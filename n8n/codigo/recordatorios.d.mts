@@ -13,4 +13,8 @@ export function firmar(
   ahoraMs: number,
 ): string;
 
-export function mensajeRecordatorio(recordatorio: RecordatorioApp, remitente: string): Record<string, unknown>;
+export function mensajeRecordatorio(
+  recordatorio: RecordatorioApp,
+  remitente: string,
+  responderA?: string,
+): Record<string, unknown>;
