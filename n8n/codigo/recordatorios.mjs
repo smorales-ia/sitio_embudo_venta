@@ -11,12 +11,15 @@ function firmar(crypto, cuerpo, secreto, ahoraMs) {
   return `t=${t},v1=${v1}`;
 }
 
-/** Cuerpo para la API transaccional de Brevo (POST /v3/smtp/email) con el recordatorio ya armado por la app. */
-function mensajeRecordatorio(recordatorio, remitente) {
+/**
+ * Cuerpo para la API transaccional de Brevo (POST /v3/smtp/email) con el recordatorio ya armado por la app.
+ * Sale desde el subdominio autenticado (`remitente`) y las respuestas llegan a `responderA`.
+ */
+function mensajeRecordatorio(recordatorio, remitente, responderA) {
   return {
     sender: { name: "iapro", email: remitente },
     to: [recordatorio.nombre ? { email: recordatorio.email, name: recordatorio.nombre } : { email: recordatorio.email }],
-    replyTo: { email: remitente },
+    replyTo: { email: responderA || remitente },
     subject: recordatorio.asunto,
     textContent: recordatorio.cuerpo,
     tags: [`recordatorio-${recordatorio.tipo}`],

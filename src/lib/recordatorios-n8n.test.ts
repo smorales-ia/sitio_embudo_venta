@@ -62,17 +62,24 @@ describe("RF-28 · workflow embudo-recordatorios", () => {
       asunto: "En 1 hora: tu diagnóstico con iapro",
       cuerpo: "Hola Ana:\n\nTe esperamos a las 09:00 hrs.",
     };
-    expect(mensajeRecordatorio(recordatorio, "contacto@iapro.cl")).toEqual({
-      sender: { name: "iapro", email: "contacto@iapro.cl" },
+    expect(mensajeRecordatorio(recordatorio, "hola@correo.iapro.cl", "contacto@iapro.cl")).toEqual({
+      sender: { name: "iapro", email: "hola@correo.iapro.cl" },
       to: [{ email: "ana@empresa-prueba.cl", name: "Ana" }],
       replyTo: { email: "contacto@iapro.cl" },
       subject: "En 1 hora: tu diagnóstico con iapro",
       textContent: "Hola Ana:\n\nTe esperamos a las 09:00 hrs.",
       tags: ["recordatorio-1h"],
     });
-    expect(mensajeRecordatorio({ ...recordatorio, nombre: "" }, "contacto@iapro.cl").to).toEqual([
+    expect(mensajeRecordatorio({ ...recordatorio, nombre: "" }, "hola@correo.iapro.cl", "contacto@iapro.cl").to).toEqual([
       { email: "ana@empresa-prueba.cl" },
     ]);
+    expect(mensajeRecordatorio(recordatorio, "hola@correo.iapro.cl").replyTo).toEqual({ email: "hola@correo.iapro.cl" });
+  });
+
+  it("sale desde el subdominio autenticado y las respuestas van a EMAIL_REMITENTE", () => {
+    expect(codigoNodo).toContain(
+      "mensajeRecordatorio(recordatorio, $env.EMAIL_REMITENTE_MARKETING, $env.EMAIL_REMITENTE)",
+    );
   });
 
   it("no trae secretos, hosts ni ningún IF de negocio", () => {
