@@ -8,6 +8,8 @@ de proyecto; aquí, dónde está cada cosa.
 | Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` |
 | Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
+| Al cambiar la Spec: qué más se revisa en el mismo PR (RO-01) | [reglas/spec.md](reglas/spec.md) |
+| Bitácora de aprendizajes (historia, nunca fuente de un dato actual) | [../aprendizajes.md](../aprendizajes.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
 | Decisiones del equipo del Peldaño 1: cliente ideal, descarte, textos, propiedades de HubSpot, medición, recorte del stack | [../decisiones-equipo.md](../decisiones-equipo.md) |
 | Decisiones del 26-nov-2026: celular después de calificar, recordatorios con n8n y diseño del email marketing (tanda aparte) | [../decisiones-celular-recordatorios-email.md](../decisiones-celular-recordatorios-email.md) |
