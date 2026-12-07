@@ -31,6 +31,8 @@ sin excepción: también los avisos cortos, los resúmenes, las preguntas y los 
    falla por el fin de línea CRLF: no lo uses como prueba.
 6. **En la nube nadie responde preguntas:** aplica lo que diga la Spec; si una decisión de producto no está cubierta,
    la tarea queda BLOQUEADA con la pregunta y la causa.
+7. **Bitácora:** `docs/aprendizajes.md` es la historia de lo aprendido (nunca fuente de un dato actual); solo se
+   agrega al final y la escribe el bibliotecario.
 
 ## Innegociables
 
