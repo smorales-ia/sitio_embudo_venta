@@ -1,0 +1,15 @@
+{
+  "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
+  "version": 1,
+  "semilla": "2026-12-07",
+  "actualizado": "2026-12-07",
+  "tareas_procesadas": [],
+  "sesiones_procesadas": [],
+  "barrido": {},
+  "firmas": {
+  },
+  "lapidas": {},
+  "salud": {},
+  "vencimientos": { "cuentas-y-accesos": 90, "entorno-maquina": 30, "otro": 90 },
+  "issues_pedidos": []
+}
