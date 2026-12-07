@@ -1,0 +1,71 @@
+{
+  "_leeme": "Batería ciega del brain (DF-011 · DF-012 · AA1). La responde el agente respondedor-ciego partiendo solo de CLAUDE.md y la califica scripts/fabrica/bateria.mjs: pasa si trae todas las claves y cita al menos una fuente esperada. Las preguntas salen de los «no encontrado» de las capturas de las tareas. Va por el carril reglas.",
+  "version": 1,
+  "umbral_aprobado": 0.85,
+  "preguntas": [
+    {
+      "id": "BC-01",
+      "ambito": "proyecto",
+      "pregunta": "¿Cuántas veces se llama a HubSpot por cada lead y en qué pasos?",
+      "claves": ["4", "celular"],
+      "fuente_esperada": ["Embudo_iapro_Especificacion_v0_3_0.md", "RF-15"],
+      "origen": "tarea #8 · 08-auditor-ciego y 01-redactor-spec"
+    },
+    {
+      "id": "BC-02",
+      "ambito": "proyecto",
+      "pregunta": "¿Qué versión de la Spec está vigente y en qué archivo está?",
+      "claves": ["0.3.0", "Embudo_iapro_Especificacion_v0_3_0.md"],
+      "fuente_esperada": ["spec-mapa.md", "INDICE.md"],
+      "origen": "tarea #8 · 00-recepcion"
+    },
+    {
+      "id": "BC-03",
+      "ambito": "proyecto",
+      "pregunta": "¿Qué secretos usa el proyecto y dónde se guardan?",
+      "claves": ["HUBSPOT_TOKEN", "SUPABASE_SECRET_KEY", "N8N_HMAC_SECRET", "Railway"],
+      "fuente_esperada": ["RNF-02", "CLAUDE.md"],
+      "origen": "tarea #9 · 00-recepcion y 01-redactor-spec"
+    },
+    {
+      "id": "BC-04",
+      "ambito": "proyecto",
+      "pregunta": "¿Cómo firma n8n sus llamadas a las rutas de recordatorios de la app?",
+      "claves": ["X-Iapro-Firma", "HMAC", "N8N_HMAC_SECRET"],
+      "fuente_esperada": ["RF-26", "README.md", "plataforma-automatizacion"],
+      "origen": "tarea #9 · 01-redactor-spec y 05-revisor-seguridad"
+    },
+    {
+      "id": "BC-05",
+      "ambito": "proyecto",
+      "pregunta": "¿En qué archivo viven los textos de los correos de recordatorio de la cita?",
+      "claves": ["src/content/recordatorios.ts"],
+      "fuente_esperada": ["Embudo_iapro_Especificacion_v0_3_0.md", "README.md"],
+      "origen": "tarea #9 · 00-recepcion (recepcion-02)"
+    },
+    {
+      "id": "BC-06",
+      "ambito": "proyecto",
+      "pregunta": "¿Dónde están las reglas que se aplican siempre en este repo y cuál es el punto de entrada del brain?",
+      "claves": ["CLAUDE.md", "INDICE.md"],
+      "fuente_esperada": ["CLAUDE.md"],
+      "origen": "tareas #4, #8 y #9 · CLAUDE.md raíz no encontrado por seis agentes"
+    },
+    {
+      "id": "BC-07",
+      "ambito": "proyecto",
+      "pregunta": "¿Qué se revisa en el mismo PR cuando sube la versión de la Spec?",
+      "claves": ["skills", "CLAUDE.md"],
+      "fuente_esperada": ["reglas/spec.md", "RO-01"],
+      "origen": "tareas #8 y #9 · spec/skills-atrasadas"
+    },
+    {
+      "id": "BC-08",
+      "ambito": "factory",
+      "pregunta": "¿Quién escribe la bitácora de aprendizajes del repo y cómo se escribe?",
+      "claves": ["bibliotecario", "al final"],
+      "fuente_esperada": ["docs/aprendizajes.md", "CLAUDE.md"],
+      "origen": "barrido completo del 2026-12-07 (la bitácora no existía)"
+    }
+  ]
+}
