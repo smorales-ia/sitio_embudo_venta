@@ -6,7 +6,7 @@ description: La automatización de este proyecto — n8n envía los recordatorio
 # Plataforma de automatización · n8n (recordatorios) y ManyChat (comentario → DM)
 
 Skill de proyecto de nombre fijo. Si choca con la spec de la tarea, **gana esta skill** y lo reportas. Lectura de fondo:
-`docs/roadmap-80-20.md` (fases 2 y 4), `docs/decisiones-equipo.md` («Cómo seguimos: tandas») y Spec §5 (TBD-05, TBD-07).
+`docs/roadmap-80-20.md` (fases 2 y 4), `docs/decisiones-equipo.md` («Cómo seguimos: tandas») y Spec §5 (TBD-05, TBD-11; TBD-07 se retiró el 26-nov-2026).
 
 ## Estado de hoy
 - **El Peldaño 1 no usa orquestador:** la app escribe directo en HubSpot (skill `plataforma-datos`) y Calendly manda su
@@ -19,10 +19,12 @@ Skill de proyecto de nombre fijo. Si choca con la spec de la tarea, **gana esta 
   Calendly piden plan pago.
   - Secretos de §2.4, solo en Railway: `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET` (también en la credencial de n8n)
     y `CALENDLY_TOKEN`. Este último solo sirve para suscribir el webhook, una vez (README, «Despliegue en Railway»).
+  - Secretos de §2.6 (Spec RNF-02): `BREVO_WEBHOOK_TOKEN` (en la app y en el webhook de Brevo) y `BREVO_API_KEY` (solo
+    en n8n).
 - Lo que viene:
   - **Comentario → DM** en Instagram con **ManyChat** (tanda 3, TBD-05): la persona comenta la palabra clave y recibe el
     enlace a `/empezar` con su `utm_content`. Lo conecta Sergio a su Instagram; se configura en ManyChat, no en este repo.
-  - **Secuencia para quien no agendó** (TBD-07 y TBD-11): con n8n y el proveedor de email que se decida.
+  - **Secuencia para quien no agendó:** la S1 ya está en la Spec §2.6 (n8n y Brevo); las siguientes, según TBD-11.
 - `plataformas.automatizacion` de `factory.config.json` dice ManyChat y su host de API: la guardia bloquea que una
   sesión de la fábrica le escriba directo.
 
