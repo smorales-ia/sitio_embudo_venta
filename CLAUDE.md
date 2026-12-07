@@ -39,8 +39,9 @@ sin excepción: también los avisos cortos, los resúmenes, las preguntas y los 
 1. **Ley 21.719:** sin aceptar la política de privacidad no se guarda nada; el email marketing solo con la casilla de
    marketing marcada; el celular nunca entra a campañas; un proveedor nuevo de datos se agrega a
    `content/legal/privacidad.md` antes de usarlo.
-2. **Secretos** (`HUBSPOT_TOKEN`, `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET`) solo en el servidor
-   y en Railway: nunca en el repo, en el cliente, en los tests ni en los logs. Nunca con prefijo `NEXT_PUBLIC_`.
+2. **Secretos** (los de la Spec RNF-02: `HUBSPOT_TOKEN`, `SUPABASE_SECRET_KEY`, `CALENDLY_TOKEN`,
+   `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET`, `BREVO_WEBHOOK_TOKEN` y, solo en n8n, `BREVO_API_KEY`) solo en el
+   servidor y en Railway: nunca en el repo, en el cliente, en los tests ni en los logs. Nunca con prefijo `NEXT_PUBLIC_`.
 3. **Las pruebas nunca llaman servicios reales** (HubSpot, Calendly, Meta, n8n): `fetch` simulado. No hay portal de
    pruebas de HubSpot.
 4. **Los textos de la interfaz son literales** de los documentos de decisiones y viven en `src/content/`: un
