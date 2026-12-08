@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "pedidos": [
+    {
+      "firma": "secretos/grep-prosa-falso-positivo",
+      "alcance": "factory",
+      "resumen": "En un carril sin-codigo, un grep de 'secreto|token|key' sobre el diff acierta por la prosa de la spec y del plan; hay que leer cada acierto antes de contarlo como hallazgo.",
+      "sintoma": "El grep de patrones de secreto sobre las líneas agregadas devolvió 3 líneas: todas eran la palabra «secreto(s)» en texto de la spec (CE2) y de una tabla de docs, sin ningún valor.",
+      "causa_raiz": "Los informes de la tarea viajan en el mismo diff que el cambio y citan la regla «sin secretos»; el patrón literal no distingue la mención del valor.",
+      "prevencion": "Excluir de la búsqueda las rutas .fabrica/tareas/<id>/0*-*.md cuando se busca un valor, y dejar el grep amplio solo para código, tests, fixtures y docs del producto.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/4/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 34
+        }
+      ],
+      "tarea": 4,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "tests/test-hooks-duracion",
+      "alcance": "factory",
+      "resumen": "test:hooks tarda ~19 min: al auditor se le corta a los 10 min de Bash; va con nohup a un log y se sondea el resumen TAP.",
+      "sintoma": "Primera llamada cortada a los 5 min (exit 143) con el log en el test 470 y sin resumen; en la segunda maté por error mi propia corrida al limpiar procesos colgados (exit 1 sin «# tests»).",
+      "causa_raiz": "entorno.check.mjs relanza las pruebas sensibles al entorno en tres ambientes y, dentro, instalar-nuevo.check.mjs instala una copia y corre allí sus pruebas: la suite completa suma 1 137 s. Una llamada de Bash tiene tope de 10 min.",
+      "prevencion": "Que referencia.md o el agente auditor-ciego digan que test:hooks se lanza en segundo plano con log y se lee su resumen, y cuánto tarda (ya lo anota gate.yml:59).",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/4/aprendizajes/08-auditor-ciego.json",
+          "linea": 28
+        },
+        {
+          "ruta": ".fabrica/tareas/4/aprendizajes/09-director.json",
+          "linea": 17
+        },
+        {
+          "ruta": ".fabrica/tareas/8/aprendizajes/08-auditor-ciego.json",
+          "linea": 76
+        }
+      ],
+      "tarea": 4,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "factory/dependencia-sin-mezclar-en-integracion",
+      "alcance": "factory",
+      "resumen": "El director mezcló la rama de un PR abierto (PR #14, Spec) en la tarea para desbloquearla; eso dejó CE1 en falla hasta que ese PR entró a dev, y nadie de la factory podía arreglarlo.",
+      "sintoma": "Pasada del 27-nov-2026: alcance.mjs verificar 8 daba CE1 FALLA por la Spec y docs/brain/spec-mapa.md; gate verde y C1 a C16 cumplidos.",
+      "causa_raiz": "Desbloqueo con una dependencia todavía sin mezclar en la integración: la spec la dio por hecha (S5) y la etapa 5 no tiene regla para este caso.",
+      "prevencion": "Al desbloquear con un PR de dependencia, el director comprueba que ya esté en la integración (o deja la tarea en espera) antes de reanudar la spec, en vez de mezclar la rama del PR en la tarea.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/8/aprendizajes/03-constructor-vuelta1.json",
+          "linea": 54
+        },
+        {
+          "ruta": ".fabrica/tareas/8/aprendizajes/06-aprobador-vuelta1.json",
+          "linea": 31
+        },
+        {
+          "ruta": ".fabrica/tareas/8/aprendizajes/09-director.json",
+          "linea": 70
+        }
+      ],
+      "tarea": 8,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "comandos/candado-grep-carpeta",
+      "alcance": "factory",
+      "resumen": "El candado bloquea un grep de Bash que nombra la carpeta src/ aunque solo lea: el revisor usa la herramienta Grep o nombra archivos exactos (FA-135).",
+      "sintoma": "grep -rl '\"use client\"' src/ | xargs grep … → «Bloqueado por el candado de revisor-seguridad: src/ es una carpeta con archivos que revisor-seguridad no puede escribir».",
+      "causa_raiz": "El candado no distingue lectura de escritura en un comando de Bash: cualquier ruta que el agente no puede escribir lo bloquea. La referencia ya lo dice (FA-135: leer con Read y Grep).",
+      "prevencion": "En el prompt del revisor, una línea «Bash solo para git diff / git log; las búsquedas en src/ con Grep» evita el bloqueo y el reintento.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/8/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 55
+        },
+        {
+          "ruta": ".fabrica/tareas/9/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 35
+        }
+      ],
+      "tarea": 8,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "comandos/guardia-nombre-cli-en-patron",
+      "alcance": "factory",
+      "resumen": "El guardia bloquea todo comando cuyo texto contenga el nombre del CLI del modelo, aunque sea dentro de un patrón de grep para rutas (.cl…de/): para buscar rutas de la fábrica se usa la salida de git d",
+      "sintoma": "git diff … | grep -E '^\\.(<nombre-del-cli>|github)/|hooks|…' → «Bloqueado por el guardia de comandos: una sesión no lanza otra sesión (ADR-060)».",
+      "causa_raiz": "El guardia mira el comando escrito como texto (hooks/CLAUDE.md: «Solo mira el comando escrito»); la palabra del CLI dentro de una expresión regular cuenta igual.",
+      "prevencion": "Para comprobar que el diff no toca la carpeta de la fábrica, leer git diff --name-only completo en vez de filtrarlo con un grep que nombre esa carpeta.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/8/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 77
+        }
+      ],
+      "tarea": 8,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "metodo/criterio-visual-no-medible",
+      "alcance": "factory",
+      "resumen": "Un criterio «se mira en el PR a 375 px» no es medible por el auditor en la nube: queda como lectura estática de clases y la mirada visual va al PR.",
+      "sintoma": "C14 pide una comprobación visual que ningún comando del gate reproduce (vitest corre en ambiente node, sin DOM).",
+      "causa_raiz": "Los componentes no tienen prueba vitest (vitest.config.mts solo toma src/lib/*.test.ts) y no se admiten dependencias de testing nuevas.",
+      "prevencion": "Que el redactor separe en el criterio la parte verificable por comando de la parte visual, para que el auditor la marque sin ambigüedad.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/8/aprendizajes/08-auditor-ciego.json",
+          "linea": 54
+        }
+      ],
+      "tarea": 8,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "api/hubspot-propiedad-nueva-sin-verificar",
+      "alcance": "plataforma:hubspot",
+      "resumen": "Escribe siete propiedades nuevas de HubSpot en el portal de producción y la fábrica no puede verificar que existan",
+      "sintoma": "calendly-webhook.ts y recordatorios.ts envían iapro_cita_* e iapro_recordatorio_*; la spec (S8, P2) solo se apoya en que el issue dice que ya están creadas",
+      "causa_raiz": "Sin portal de pruebas ni conector de HubSpot en la fábrica, el gate solo prueba con fetch simulado; si falta una propiedad, cada upsert falla entero en producción",
+      "prevencion": "Una regla del script que suba a alto cuando las líneas agregadas en src/lib/ nombran una propiedad iapro_* que no está en la lista de las 12 de la skill plataforma-datos",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/9/aprendizajes/07-revisor-riesgo.json",
+          "linea": 53
+        }
+      ],
+      "tarea": 9,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "tests/parametro-sin-usar-fetch-simulado",
+      "alcance": "plataforma:vitest",
+      "resumen": "Un parámetro sin usar en un fetch simulado (`init`) deja un warning de lint en el test nuevo; el gate pasa, pero suma ruido a los 15 warnings preexistentes.",
+      "sintoma": "pnpm lint: src/lib/calendly-suscribir.test.ts 12:42 warning 'init' is defined but never used.",
+      "causa_raiz": "vi.fn<typeof fetch>(async (url, init) => ...) declara `init` sin leerlo.",
+      "prevencion": "El constructor corre pnpm lint sobre los archivos nuevos y limpia sus propios warnings antes del gate, aunque no sean errores.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/9/aprendizajes/08-auditor-ciego.json",
+          "linea": 57
+        }
+      ],
+      "tarea": 9,
+      "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "factory/ceguera-test-d-carpeta",
+      "alcance": "factory",
+      "resumen": "El hook de ceguera bloquea `test -d` sobre la carpeta aprendizajes/ de la tarea aunque el auditor solo quiera saber si existe; la referencia solo prevé `test -f <ruta>` de un archivo exacto.",
+      "sintoma": "PreToolUse:Bash: «.fabrica/tareas/9/aprendizajes es una carpeta con informes que el auditor ciego no lee: nombra el archivo exacto».",
+      "causa_raiz": "El auditor no necesita comprobar la carpeta: Write crea el archivo con sus padres. El `test -d` era un paso de más.",
+      "prevencion": "En el prompt del auditor o en referencia.md §FA-137: «no compruebes la carpeta de la tarea con test -d ni ls; Write crea la ruta».",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/9/aprendizajes/08-auditor-ciego.json",
+          "linea": 77
+        }
+      ],
+      "tarea": 9,
+      "version_fabrica": "1.1.3"
+    }
+  ]
+}
