@@ -2,7 +2,7 @@
   "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
   "version": 1,
   "semilla": "2026-12-07",
-  "actualizado": "2026-12-07",
+  "actualizado": "2026-12-08",
   "tareas_procesadas": [
     4,
     8,
@@ -10,11 +10,11 @@
   ],
   "sesiones_procesadas": [],
   "barrido": {
-    "version_fabrica": "1.1.3",
-    "ultimo": "2026-12-07",
-    "ultimo_completo": "2026-12-07",
+    "version_fabrica": "1.1.5",
+    "ultimo": "2026-12-08",
+    "ultimo_completo": "2026-12-08",
     "tipo": "completo",
-    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev"
+    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (sacada en 97729a8)"
   },
   "firmas": {
     "api/get-dinamico-cache-components": {
@@ -1352,7 +1352,7 @@
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-07",
+    "fecha": "2026-12-08",
     "ventana_tareas": 3,
     "vueltas_promedio_aprobador": 1,
     "vueltas_extra_promedio": 0,
@@ -1368,10 +1368,51 @@
       "respondidas": 0,
       "fugas_fa": 0
     },
-    "anterior": null,
-    "flechas": null,
+    "anterior": {
+      "fecha": "2026-12-07",
+      "ventana_tareas": 3,
+      "vueltas_promedio_aprobador": 1,
+      "vueltas_extra_promedio": 0,
+      "gates_rojos_por_tarea": 0,
+      "auditorias_falla": 0,
+      "fugas_30d": 1,
+      "no_encontrado_por_tarea": 9.33,
+      "firmas_sin_canonizar": 0,
+      "bateria_ciega": null,
+      "fugas": 1,
+      "fabrica": {
+        "enviadas": 9,
+        "respondidas": 0,
+        "fugas_fa": 0
+      }
+    },
+    "flechas": {
+      "vueltas_extra_promedio": "=",
+      "gates_rojos_por_tarea": "=",
+      "fugas_30d": "=",
+      "no_encontrado_por_tarea": "=",
+      "bateria_ciega": "·"
+    },
     "historial": [
-      {}
+      {},
+      {
+        "fecha": "2026-12-07",
+        "ventana_tareas": 3,
+        "vueltas_promedio_aprobador": 1,
+        "vueltas_extra_promedio": 0,
+        "gates_rojos_por_tarea": 0,
+        "auditorias_falla": 0,
+        "fugas_30d": 1,
+        "no_encontrado_por_tarea": 9.33,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 1,
+        "fabrica": {
+          "enviadas": 9,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
+      }
     ]
   },
   "vencimientos": {
