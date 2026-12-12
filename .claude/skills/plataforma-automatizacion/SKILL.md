@@ -9,8 +9,8 @@ Skill de proyecto de nombre fijo. Si choca con la spec de la tarea, **gana esta 
 `docs/roadmap-80-20.md` (fases 2 y 4), `docs/decisiones-equipo.md` («Cómo seguimos: tandas») y Spec §5 (TBD-05, TBD-11; TBD-07 se retiró el 26-nov-2026).
 
 ## Estado de hoy
-- **El Peldaño 1 no usa orquestador:** la app escribe directo en HubSpot (skill `plataforma-datos`) y Calendly manda su
-  propia invitación.
+- **El Peldaño 1 no usa orquestador:** la app guarda el lead directo, primero en Supabase y después en HubSpot (Spec
+  §2.5, skill `plataforma-datos`), y Calendly manda su propia invitación.
 - **Recordatorios de la cita (Spec 0.2.0 §2.4):** los decide la app y los envía **n8n**. Calendly avisa cada reserva
   con un webhook firmado a `POST /api/calendly`. El workflow `embudo-recordatorios` de n8n (RF-28) pregunta a
   `GET /api/recordatorios/pendientes` y confirma con `POST /api/recordatorios/enviado`, firmando con
