@@ -20,6 +20,7 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 | Qué | Dónde |
 |---|---|
 | Textos de la interfaz | `src/content/landing.ts` (literales, skill `reglas-proyecto`) |
+| Textos de los correos: recordatorios de la cita y secuencia S1 | `src/content/recordatorios.ts` (Spec §2.4.1) y `src/content/email-s1.ts` |
 | Colores y tipografía | `src/styles/tokens.css` (nunca un color suelto en un componente) |
 | Valores públicos: Pixel, enlace de Calendly, video | `src/config/publico.ts` (una `NEXT_PUBLIC_*` con valor tiene prioridad; queda fija al compilar) |
 | Datos legales de la empresa | `src/config/empresa.ts` → tokens de `content/legal/*.md` |
@@ -34,9 +35,10 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 - **Sin sesión de usuario:** la landing es pública y no hay sesión ni middleware. Por eso cada Route Handler valida todo
   con zod, ignora campos desconocidos y nunca devuelve detalles internos. `POST /api/lead` tiene campo trampa. Las rutas
   de §2.4 no son para el navegador: cada una exige su firma HMAC y, sin su secreto, responde 503.
-- Secretos solo en el servidor; nada sensible con `NEXT_PUBLIC_`. Son los de la Spec RNF-02: `HUBSPOT_TOKEN` (skill
-  `plataforma-datos`) y, para §2.4, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET` y `CALENDLY_TOKEN` (este último solo
-  sirve para suscribir el webhook una vez; skill `plataforma-automatizacion`).
+- Secretos solo en el servidor; nada sensible con `NEXT_PUBLIC_`. Son los de la Spec RNF-02: `HUBSPOT_TOKEN` y
+  `SUPABASE_SECRET_KEY` (skill `plataforma-datos`); para §2.4, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET` y
+  `CALENDLY_TOKEN` (este último solo sirve para suscribir el webhook una vez), y para §2.6, `BREVO_WEBHOOK_TOKEN` (en la
+  app) y `BREVO_API_KEY` (solo en n8n) (skill `plataforma-automatizacion`).
 
 ## Calendly
 - Widget oficial incrustado en el paso de agenda, con nombre, email y UTM precargados (`src/lib/calendly.ts`).

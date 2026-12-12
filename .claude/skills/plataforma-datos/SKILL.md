@@ -38,8 +38,9 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
     marca `iapro_recordatorio_*`; `GET /api/recordatorios/pendientes` solo lee. Las tres exigen firma HMAC.
 
 ## Cómo se escribe
-- **Upsert por email** en el endpoint batch de contactos (`buildUpsertBody`): el email es la llave; se llama 3 veces
-  por lead (contacto, preguntas, agendado) y solo se envían las propiedades que vienen.
+- **Upsert por email** en el endpoint batch de contactos (`buildUpsertBody`): el email es la llave; se llama hasta 4
+  veces por lead (contacto, preguntas, agenda con el celular de RF-24, agendado · Spec RF-15) y solo se envían las
+  propiedades que vienen.
 - `lifecyclestage = lead` solo en el paso de contacto (Spec RN-04): nunca pisar una etapa más avanzada.
 - Reintentos solo en 429, 5xx y errores de red (2, con espera creciente y `Retry-After`); el 207 es fallo; otro 4xx no
   se reintenta. Sin token o tras el fallo definitivo: log JSON `lead_sin_hubspot` o `lead_hubspot_fallido` con el
@@ -67,8 +68,8 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 
 ## Token y ambientes
 - Un solo secreto para HubSpot: `HUBSPOT_TOKEN` (clave de servicio «Embudo iapro» del portal, con lectura y escritura de
-  contactos), solo en las variables de Railway y solo en el servidor. Los demás secretos de la Spec RNF-02 son de
-  Calendly y n8n (skill `plataforma-automatizacion`). Nunca `NEXT_PUBLIC_HUBSPOT_*`, nunca en el repo, un test o un informe.
+  contactos), solo en las variables de Railway y solo en el servidor. Los demás secretos de la Spec RNF-02 son
+  `SUPABASE_SECRET_KEY` (arriba) y los de Calendly, n8n y Brevo (skill `plataforma-automatizacion`). Nunca `NEXT_PUBLIC_HUBSPOT_*`, nunca en el repo, un test o un informe.
 - **No hay portal de pruebas** (`base_pruebas` de la config es un marcador): dev y producción escriben en el mismo
   portal si tienen token. Por eso el ambiente dev de Railway va **sin** `HUBSPOT_TOKEN` (sus leads quedan en los logs)
   salvo que Sergio decida otra cosa.

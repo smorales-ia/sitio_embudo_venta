@@ -7,12 +7,14 @@
 ## Contexto
 
 Embudo de captación del Diagnóstico gratuito de iapro (consultora chilena de automatización con IA). La landing
-`/empezar` recibe tráfico orgánico de Instagram y Facebook, guarda el lead en HubSpot (portal 52065410) y agenda en
-Calendly. Producción en Railway (`main`), integración en `dev`, construida por la fábrica (`smorales-ia/fabrica` 1.1.0).
+`/empezar` recibe tráfico orgánico de Instagram y Facebook, guarda el lead primero en Supabase y después en HubSpot
+(portal 52065410) y agenda en Calendly. Producción en Railway (`main`), integración en `dev`, construida por la fábrica
+(`smorales-ia/fabrica`; la versión instalada está en `.fabrica/VERSION`).
 
 - Next.js 16 (App Router, `cacheComponents`), React 19, TypeScript estricto, Tailwind 4, zod 4, vitest, pnpm 9 y Node 22.
-- Sin autenticación ni base de datos propia: HubSpot es el registro de leads. Los valores públicos viven en
-  `src/config/publico.ts`; los secretos, solo en las variables de Railway.
+- Sin autenticación. Supabase es la fuente principal de leads y HubSpot su copia de trabajo del CRM (Spec §2.5,
+  skill `plataforma-datos`). Los valores públicos viven en `src/config/publico.ts`; los secretos, solo en las
+  variables de Railway.
 
 **Idioma:** todo lo que se le dice a Sergio (dueño del producto, no técnico) va en español de Chile simple, con tuteo y
 sin excepción: también los avisos cortos, los resúmenes, las preguntas y los botones.
@@ -31,16 +33,19 @@ sin excepción: también los avisos cortos, los resúmenes, las preguntas y los 
    falla por el fin de línea CRLF: no lo uses como prueba.
 6. **En la nube nadie responde preguntas:** aplica lo que diga la Spec; si una decisión de producto no está cubierta,
    la tarea queda BLOQUEADA con la pregunta y la causa.
+7. **Bitácora:** `docs/aprendizajes.md` es la historia de lo aprendido (nunca fuente de un dato actual); solo se
+   agrega al final y la escribe el bibliotecario.
 
 ## Innegociables
 
 1. **Ley 21.719:** sin aceptar la política de privacidad no se guarda nada; el email marketing solo con la casilla de
    marketing marcada; el celular nunca entra a campañas; un proveedor nuevo de datos se agrega a
    `content/legal/privacidad.md` antes de usarlo.
-2. **Secretos** (`HUBSPOT_TOKEN`, `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET`) solo en el servidor
-   y en Railway: nunca en el repo, en el cliente, en los tests ni en los logs. Nunca con prefijo `NEXT_PUBLIC_`.
-3. **Las pruebas nunca llaman servicios reales** (HubSpot, Calendly, Meta, n8n): `fetch` simulado. No hay portal de
-   pruebas de HubSpot.
+2. **Secretos** (los de la Spec RNF-02: `HUBSPOT_TOKEN`, `SUPABASE_SECRET_KEY`, `CALENDLY_TOKEN`,
+   `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET`, `BREVO_WEBHOOK_TOKEN` y, solo en n8n, `BREVO_API_KEY`) solo en el
+   servidor y en Railway: nunca en el repo, en el cliente, en los tests ni en los logs. Nunca con prefijo `NEXT_PUBLIC_`.
+3. **Las pruebas nunca llaman servicios reales** (Supabase, HubSpot, Calendly, Meta, n8n): `fetch` simulado. No hay
+   portal de pruebas de HubSpot.
 4. **Los textos de la interfaz son literales** de los documentos de decisiones y viven en `src/content/`: un
    componente nunca escribe un texto propio.
 5. **n8n nunca decide:** solo transporta. La app decide qué toca y guarda el estado en HubSpot (ficha n8n de la

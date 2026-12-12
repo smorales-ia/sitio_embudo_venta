@@ -979,6 +979,7 @@
       "guarda": null
     },
     "spec/skills-atrasadas": {
+      "ro": "RO-01",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",

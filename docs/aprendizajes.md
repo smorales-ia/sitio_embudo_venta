@@ -1,0 +1,46 @@
+# Bitácora de aprendizajes · Embudo iapro
+
+Historia de lo que aprendió la fábrica en este repo, una entrada por tarea o sesión. **Es historia, nunca fuente de
+un dato actual** (manda la Spec, después las skills de proyecto y `CLAUDE.md`). La escribe solo el bibliotecario en su
+barrido (DF-012), y **solo se agrega al final**: nadie edita ni borra una entrada.
+
+Formato de cada entrada: `### AAAA-MM-DD — <título>`, una línea **Contexto:**, los inconvenientes no triviales
+(síntoma → causa → qué se hizo) y las firmas del libro mayor (`.fabrica/aprendizajes/registro.json`).
+
+## Bitácora reciente
+
+### 2026-11-26 — Tarea #4 · dueño del repo en los documentos (iapro-cl → smorales-ia)
+**Contexto:** carril sin código (4 líneas de docs), riesgo bajo, 1 vuelta, PR #12.
+- **El gate y la auditoría tardaron ~35 y ~40 min** de 83 en total: `pnpm test:hooks` dura ~20 min y corre dos veces
+  (gate liviano y auditor). Al auditor se le corta a los 10 min de Bash: lo corrió en segundo plano y leyó el resumen.
+  Firma `tests/test-hooks-duracion` (enviada a la fábrica).
+- **No había `CLAUDE.md` en la raíz** y seis agentes lo buscaron porque su prompt lo manda leer. Se resolvió con el PR
+  #15 (28-nov-2026). Firma `brain/claude-md-ausente`.
+- Un grep de «secreto|token» sobre un diff de docs acierta por la prosa: cada acierto se lee antes de contarlo.
+  Firma `secretos/grep-prosa-falso-positivo` (enviada a la fábrica).
+
+### 2026-11-28 — Tarea #8 · celular después de calificar (RF-23, RF-24)
+**Contexto:** riesgo medio, 1 vuelta, bloqueada un día por una decisión de producto (¿4.ª llamada a HubSpot o atrasar
+la de RF-05?). Sergio eligió la opción A (PR #14); la tarea cerró con el PR #13.
+- **La skill `plataforma-datos` decía «3 llamadas a HubSpot por lead»** y la Spec RF-15 ya decía hasta 4: cuatro
+  agentes lo anotaron. La skill es descripción vieja, no regla: se aprobó con la Spec. Firma `spec/skills-atrasadas`.
+- **CE1 falló por un commit ajeno:** para desbloquear se mezcló la rama del PR #14 (Spec) antes de que entrara a
+  `dev`, y su Spec quedó en el diff de la tarea hasta que ese PR se mezcló. Firma
+  `factory/dependencia-sin-mezclar-en-integracion` (enviada a la fábrica).
+- El candado bloqueó un grep de solo lectura que nombraba la carpeta `src/` (una fuga de FA-135): se usa la
+  herramienta Grep o archivos exactos. Firma `comandos/candado-grep-carpeta` (enviada a la fábrica).
+- RF-23 y RF-24 siguen «pendiente» en la Spec aunque quedaron construidas: no está escrito quién cambia ese estado.
+  Firma `spec/estado-rf-al-construir` (issue pedido para Sergio).
+
+### 2026-11-27 — Tarea #9 · recordatorios de la cita: webhook de Calendly y API para n8n (RF-25 a RF-27, RF-29)
+**Contexto:** riesgo alto, 1 vuelta, cuatro RF en un issue; la tarea quedó quieta ~17 h en revisión y el reanudador
+la retomó sin repetir el gate. PR #18.
+- **Tres skills de proyecto estaban atrás de la Spec 0.2.0** («único secreto `HUBSPOT_TOKEN`», «única puerta
+  `POST /api/lead`», TBD-07 ya retirado): ocho capturas de cinco agentes. Se arregló en el PR #21, pero con la Spec
+  0.3.0 los secretos volvieron a quedar cortos. Firma `spec/skills-atrasadas` (propuesta RO-01).
+- **El script de riesgo dio «medio»** a un webhook firmado, un script que configura Calendly y dos secretos nuevos; el
+  revisor lo subió a «alto». Firma `factory/riesgo-webhook-y-script-externo` (issue pedido).
+- La fábrica no puede comprobar que existan las 7 propiedades nuevas en el portal de HubSpot: queda como paso de
+  Sergio. Firma `api/hubspot-propiedad-nueva-sin-verificar` (enviada a la fábrica).
+- El contrato HMAC con n8n y el uso único de `CALENDLY_TOKEN` no estaban en la Spec: los fijó la spec de la tarea y hoy
+  están en la skill `plataforma-automatizacion`.
