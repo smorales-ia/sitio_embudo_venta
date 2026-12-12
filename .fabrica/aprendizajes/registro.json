@@ -2,7 +2,7 @@
   "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
   "version": 1,
   "semilla": "2026-12-07",
-  "actualizado": "2026-12-08",
+  "actualizado": "2026-12-12",
   "tareas_procesadas": [
     4,
     8,
@@ -10,11 +10,11 @@
   ],
   "sesiones_procesadas": [],
   "barrido": {
-    "version_fabrica": "1.1.5",
-    "ultimo": "2026-12-08",
-    "ultimo_completo": "2026-12-08",
+    "version_fabrica": "1.1.8",
+    "ultimo": "2026-12-12",
+    "ultimo_completo": "2026-12-12",
     "tipo": "completo",
-    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (sacada en 97729a8)"
+    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (bateria.mjs preguntas sale con ENOENT); sin puntaje en esta corrida"
   },
   "firmas": {
     "api/get-dinamico-cache-components": {
@@ -982,8 +982,8 @@
       "ro": "RO-01",
       "alcance": "proyecto",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "propuesta RO-01 (docs/brain/reglas/spec.md) y skills al día en el PR «Aprendizajes · reglas» · issue pedido (AA7)",
+      "escalon": "regla",
+      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio",
       "origen": "barrido",
       "alias": [
         "spec/llamadas-hubspot-por-lead",
@@ -1353,7 +1353,7 @@
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-08",
+    "fecha": "2026-12-12",
     "ventana_tareas": 3,
     "vueltas_promedio_aprobador": 1,
     "vueltas_extra_promedio": 0,
@@ -1370,7 +1370,7 @@
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-07",
+      "fecha": "2026-12-08",
       "ventana_tareas": 3,
       "vueltas_promedio_aprobador": 1,
       "vueltas_extra_promedio": 0,
@@ -1398,6 +1398,24 @@
       {},
       {
         "fecha": "2026-12-07",
+        "ventana_tareas": 3,
+        "vueltas_promedio_aprobador": 1,
+        "vueltas_extra_promedio": 0,
+        "gates_rojos_por_tarea": 0,
+        "auditorias_falla": 0,
+        "fugas_30d": 1,
+        "no_encontrado_por_tarea": 9.33,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 1,
+        "fabrica": {
+          "enviadas": 9,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
+      },
+      {
+        "fecha": "2026-12-08",
         "ventana_tareas": 3,
         "vueltas_promedio_aprobador": 1,
         "vueltas_extra_promedio": 0,
