@@ -33,6 +33,11 @@ sin excepción: también los avisos cortos, los resúmenes, las preguntas y los 
    falla por el fin de línea CRLF: no lo uses como prueba.
 6. **En la nube nadie responde preguntas:** aplica lo que diga la Spec; si una decisión de producto no está cubierta,
    la tarea queda BLOQUEADA con la pregunta y la causa.
+7. **Sergio no está frente a ninguna pantalla** (ni PC ni celular): se le consulta solo lo estrictamente necesario (un
+   secreto que falta, dinero, lo destructivo fuera del repo, el merge a `main`, una decisión de producto) y nunca de a
+   una ni a mitad de camino: lo bloqueado queda BLOQUEADO con su PR borrador, lo demás se termina y las preguntas van
+   juntas en el informe final. Un requisito ambiguo se construye con el supuesto escrito en la spec; él corrige en la
+   revisión. Vale también en una sesión manual del PC (regla de la fábrica «interacción nula», desde la versión 1.1.11).
 7. **Bitácora:** `docs/aprendizajes.md` es la historia de lo aprendido (nunca fuente de un dato actual); solo se
    agrega al final y la escribe el bibliotecario.
 
