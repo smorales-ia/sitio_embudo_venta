@@ -2,7 +2,7 @@
   "id": "66",
   "titulo": "Tanda: escritura A · cerebro: Supabase, adaptadores y cola de salida",
   "rama": "fabrica/66-escritura-cerebro-supabase-adaptadores",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -247,10 +247,16 @@
       "resultado": "PASA",
       "fecha": "2026-12-15T21:13:21.982Z",
       "sesion": "cse_019NUukBdSMq1jYtuk3WKNjC"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/67",
+      "fecha": "2026-12-15T21:15:00.801Z",
+      "sesion": "cse_019NUukBdSMq1jYtuk3WKNjC"
     }
   ],
   "tanda": {
-    "fase": "integracion",
+    "fase": "cerrada",
     "rfs": [
       "RF-42",
       "RF-50",
