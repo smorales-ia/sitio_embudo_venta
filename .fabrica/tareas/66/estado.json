@@ -2,7 +2,7 @@
   "id": "66",
   "titulo": "Tanda: escritura A · cerebro: Supabase, adaptadores y cola de salida",
   "rama": "fabrica/66-escritura-cerebro-supabase-adaptadores",
-  "etapa": "construccion",
+  "etapa": "gate",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -193,6 +193,12 @@
       "resultado": "rojo",
       "fecha": "2026-12-15T20:11:45.052Z",
       "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-15T20:13:20.135Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
     }
   ],
   "tanda": {
@@ -293,7 +299,7 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "construccion",
+        "etapa": "gate",
         "resultado": null,
         "vueltas": 1,
         "causa": null,
