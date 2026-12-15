@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-15T19:50:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea, FA-135/FA-147", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-44 §3, C1 a C25, §6 Riesgo de seguridad y S4; RN-15 C8 a C10; RN-16 C1 a C5", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "seccion": "Archivos, Desvíos y Notas para el director", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "cabecera (sin adjuntos ni llave)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase · Token y ambientes · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Secretos · Reglas · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Tests y gate", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "util": "si" },
+      { "ruta": "src/app/api/salidas/hecha/route.ts", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.d.mts", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase, cabecerasSupabase", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "mensajes de Error y validación de ids", "util": "si" },
+      { "ruta": "src/lib/salidas.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas-rutas.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas-n8n.test.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.test.ts", "seccion": "diff del bloque (RN-16)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "create table salidas", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué formato tienen los ids de objetivo de la API Graph (comentario, usuario) para validarlos antes de armar la ruta? La spec (S4, S7) solo dice «id del comentario o del usuario».",
+        "donde_busco": [".fabrica/tareas/66/01-spec.md", "docs/embudo-escritura/01-diseno-construccion.md", ".claude/skills/plataforma-automatizacion/SKILL.md"],
+        "respuesta_hallada_en": "Conocimiento general de la API Graph (ids numéricos; los de comentarios de Facebook con `_`). Queda como sugerencia del hallazgo media, no como dato del brain."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un id que la app entrega a n8n para armar la ruta de una API externa se valida por formato en el esquema de la carga, no solo como texto no vacío: en salidas.ts el objetivo social pasaba sin formato y el nodo lo interpola en la ruta de Graph.",
+      "sintoma": "cargaSocialSchema.id = textoNoVacio → objetivo → `/${salida.objetivo}/${borde}` en el nodo Code sin encodeURIComponent.",
+      "causa_raiz": "La spec (S4) define la carga social como { red, id, texto } sin fijar el formato del id, y el constructor la validó solo como no vacía.",
+      "solucion": "Regex de dígitos y guion bajo en el esquema (como hubspot-crm.ts hace con /^\\d+$/ antes de usar un id en una ruta) y, de paso, encodeURIComponent en el nodo.",
+      "prevencion": "Regla candidata: todo valor que viaje a un orquestador o adaptador para formar parte de una URL (ruta o query) se valida por formato en el esquema de la app, no solo por presencia.",
+      "firma": "api/id-externo-en-ruta",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RF-44", "RN-15"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 169, "extracto": "id: textoNoVacio," },
+        { "ruta": "n8n/codigo/salidas.mjs", "linea": 49, "extracto": "return { ruta: `/${salida.objetivo}/${borde}`, cuerpo: { message: salida.texto } };" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 180, "extracto": "if (!/^\\d+$/.test(idExterno)) throw new Error(\"El id del negocio no es un id de HubSpot\");" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: armarSalida con carga social { red: 'instagram', id: 'me/feed?x', texto: 'x' } devuelve ok: false.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Las rutas firmadas nuevas repiten el patrón de §2.4: secreto → firma HMAC sobre el cuerpo crudo (tiempo constante, 180 s) → Supabase, antes de parsear; 503/401/400 con { ok: false } y sin detalle interno; el token del CRM no sale de la app.",
+      "firma": "api/webhook-firma-antes-de-leer",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 354, "extracto": "function verificarEntrada(deps, ruta, logger, ahora) { if (!deps.secreto) return sinConfig(…); if (!verificarFirma({ cuerpo: deps.cuerpo, … })) return fallo(401); if (!deps.supabase) return sinConfig(…, \"supabase\"); return null; }" },
+        { "ruta": "src/app/api/salidas/pendientes/route.ts", "linea": 19, "extracto": "crm: crearProveedorCrm(process.env)," },
+        { "comando": "git diff 46da5da...HEAD ':(exclude).fabrica' | grep '^+' | grep -iE 'sb_secret|pat-|xkeysib|Bearer [A-Za-z0-9]|EAA[A-Za-z0-9]|ymoppdobhtffxoojkskt'", "extracto": "solo valores de prueba (sb_secret_x, pat-123) y la lista de prohibidos del test C22" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/salidas-rutas.test.ts -t 'C1|C2|C3|C14'; pnpm exec vitest run src/lib/n8n-sin-negocio.test.ts -t 'C8|C10'",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Los logs de la cola llevan solo evento, ruta, id, intentos y estado HTTP; el email nunca va en una URL de Supabase ni en un log, y el error que vuelve de n8n es «herramienta + estado HTTP» sin cuerpo de respuesta: los tests C4 y C10 lo afirman.",
+      "firma": "secretos/logs-sin-datos-personales",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 108, "extracto": "logger.error(JSON.stringify({ evento: \"salidas_supabase_fallido\", ruta, status: r.status ?? null, intentos: r.attempts }));" },
+        { "ruta": "src/lib/salidas.test.ts", "linea": 256, "extracto": "expect(textoLogs(logger)).not.toContain(EMAIL);" },
+        { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "linea": 26, "extracto": "// Solo el estado HTTP, nunca el cuerpo de la respuesta ni la carga: la app suma un intento." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/salidas.test.ts -t 'C4|C10'",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "Una cola que n8n entrega tal cual (cabeceras de correo, cuerpos de API) hereda la confianza de quien encola: el esquema de la carga en la app es el único filtro y conviene que sea una lista cerrada (cabeceras de baja), no un record abierto.",
+      "firma": "api/carga-de-cola-lista-cerrada",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 163, "extracto": "cabeceras: z.record(z.string(), z.string()).optional()," },
+        { "ruta": "n8n/codigo/salidas.mjs", "linea": 27, "extracto": "headers: salida.cabeceras," }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: armarSalida con cabeceras { Bcc: 'x@y' } las descarta o rechaza.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

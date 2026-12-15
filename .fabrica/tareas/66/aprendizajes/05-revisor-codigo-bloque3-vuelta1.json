@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T19:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-44", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-b3-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Cambios de estado de salidas condicionados a estado=pendiente e intentos=eq.n: idempotentes y sin carreras; la app arma, n8n solo transporta.",
+      "firma": "api/cola-salida-idempotente",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 141, "extracto": "intentos=eq.${intentos}" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-b3-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "La skill plataforma-automatizacion dice que n8n ejecuta el destino crm con HubSpot; plataforma-datos y la respuesta RF-44 P1 dicen que lo manda la app.",
+      "firma": "factory/skill-crm-n8n-desalineada",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "ejecuta por destino (crm HubSpot, correo Brevo, social API Graph)" }
+      ],
+      "destino_sugerido": "skill-proyecto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
