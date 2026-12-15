@@ -2,8 +2,8 @@
   "id": "66",
   "titulo": "Tanda: escritura A · cerebro: Supabase, adaptadores y cola de salida",
   "rama": "fabrica/66-escritura-cerebro-supabase-adaptadores",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -67,6 +67,18 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-15T16:46:54.941Z",
       "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-15T16:48:18.887Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/4 «adaptadores, batería de contrato y HubSpot con negocios»: empieza",
+      "fecha": "2026-12-15T16:48:18.902Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
     }
   ],
   "tanda": {
@@ -80,7 +92,7 @@
       "RN-16",
       "INT-1"
     ],
-    "bloque_actual": 1,
+    "bloque_actual": 2,
     "bloques": [
       {
         "k": 1,
@@ -90,8 +102,8 @@
           "RF-50"
         ],
         "base": true,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -112,12 +124,23 @@
           "RF-43"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/proveedores/agenda.ts",
+          "src/lib/proveedores/contrato.test-kit.ts",
+          "src/lib/proveedores/correo.ts",
+          "src/lib/proveedores/crm.ts",
+          "src/lib/proveedores/elegir.test.ts",
+          "src/lib/proveedores/elegir.ts",
+          "src/lib/proveedores/hubspot-crm.test.ts",
+          "src/lib/proveedores/hubspot-crm.ts",
+          "src/lib/proveedores/interfaces.test.ts",
+          "src/lib/proveedores/social.ts"
+        ]
       },
       {
         "k": 3,
