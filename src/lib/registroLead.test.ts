@@ -107,4 +107,73 @@ describe("registrarLead", () => {
     });
     expect(r).toEqual({ status: 202, guardadoEnSupabase: false, guardadoEnHubSpot: false });
   });
+  const leadEscritura: Lead = {
+    email: "cliente.prueba@estudio-prueba.cl",
+    paso: "preguntas",
+    oferta: "escritura",
+    calificacion: "califica",
+    respuestasEscritura: { rol: "titular", operaciones: "6-15", mutuarias: "si", plazo: "este_mes" },
+  };
+
+  it("C7 · con oferta escritura las respuestas van a Supabase y no a HubSpot", async () => {
+    const fetchImpl = fetchPorHost({ supabase: [201, 201], hubspot: [200] });
+    const r = await registrarLead(leadEscritura, {
+      supabase,
+      supabaseOptions: { fetchImpl, sleep: sinEspera },
+      hubspot: { token: "pat-123", fetchImpl, sleep: sinEspera },
+      logger: loggerSimulado(),
+      ahora,
+    });
+
+    expect(r).toEqual({ status: 200, guardadoEnSupabase: true, guardadoEnHubSpot: true });
+    expect(destinos(fetchImpl)).toEqual(["supabase", "hubspot", "supabase"]);
+
+    const fila = JSON.parse(fetchImpl.mock.calls[0][1]?.body as string);
+    expect(fila).toMatchObject({
+      oferta: "escritura",
+      rol: "titular",
+      operaciones_mes: "6-15",
+      mutuarias: "si",
+      plazo: "este_mes",
+    });
+
+    const crudo = fetchImpl.mock.calls[1][1]?.body as string;
+    const propiedades = JSON.parse(crudo).inputs[0].properties as Record<string, string>;
+    expect(propiedades.iapro_paso_embudo).toBe("preguntas");
+    expect(propiedades.iapro_calificacion).toBe("califica");
+    for (const clave of ["iapro_rol", "iapro_plazo", "iapro_tamano_empresa", "iapro_proceso_principal", "iapro_oferta"]) {
+      expect(propiedades).not.toHaveProperty(clave);
+    }
+    for (const valor of ["titular", "6-15", "si"]) {
+      expect(Object.values(propiedades)).not.toContain(valor);
+    }
+  });
+
+  it("C15 · el mismo email con dos ofertas es una fila y la última oferta manda", async () => {
+    const fetchImpl = fetchPorHost({ supabase: [201, 201, 201, 201], hubspot: [200, 200] });
+    const opciones = {
+      supabase,
+      supabaseOptions: { fetchImpl, sleep: sinEspera },
+      hubspot: { token: "pat-123", fetchImpl, sleep: sinEspera },
+      logger: loggerSimulado(),
+      ahora,
+    };
+    await registrarLead(
+      { email: "cliente.prueba@estudio-prueba.cl", paso: "agendado", oferta: "diagnostico" },
+      opciones,
+    );
+    await registrarLead(leadEscritura, opciones);
+
+    const url = "https://abcdefghijklmnopqrst.supabase.co/rest/v1/leads?on_conflict=email";
+    const primera = fetchImpl.mock.calls[0];
+    const segunda = fetchImpl.mock.calls[3];
+    for (const [u, init] of [primera, segunda]) {
+      expect(String(u)).toBe(url);
+      expect((init?.headers as Record<string, string>).Prefer).toBe("resolution=merge-duplicates,return=minimal");
+    }
+    expect(JSON.parse(primera[1]?.body as string).oferta).toBe("diagnostico");
+    const ultima = JSON.parse(segunda[1]?.body as string);
+    expect(ultima.email).toBe("cliente.prueba@estudio-prueba.cl");
+    expect(ultima.oferta).toBe("escritura");
+  });
 });
