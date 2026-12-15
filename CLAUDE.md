@@ -56,3 +56,8 @@ sin excepción: también los avisos cortos, los resúmenes, las preguntas y los 
 5. **n8n nunca decide:** solo transporta. La app decide qué toca y guarda el estado en HubSpot (ficha n8n de la
    fábrica).
 6. El Meta Pixel se carga solo con el consentimiento de cookies de medición.
+
+<!-- fabrica · metodologia · inicio (la pone instalar.mjs; se cambia en .fabrica/metodologia.md por PR a la fábrica, no aquí) -->
+## Metodología de trabajo del responsable (fábrica · DF-111 · DF-112)
+@.fabrica/metodologia.md
+<!-- fabrica · metodologia · fin -->
