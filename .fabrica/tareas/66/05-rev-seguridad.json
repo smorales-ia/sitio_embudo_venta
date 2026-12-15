@@ -1,32 +1,30 @@
 {
   "revisor": "seguridad",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "bloque": "3/4",
-  "vuelta": 1,
+  "vuelta": 2,
   "hallazgos": [
-    {
-      "severidad": "media",
-      "archivo": "src/lib/salidas.ts",
-      "linea": 169,
-      "detalle": "`cargaSocialSchema.id` acepta cualquier texto no vacío (`textoNoVacio`) y ese valor sale como `objetivo` a n8n, donde `peticionMeta` lo interpola sin codificar en la ruta de la API Graph (`n8n/codigo/salidas.mjs` línea 49: `/${salida.objetivo}/${borde}`, y la copia idéntica en `embudo-salidas.json`). Un `id` con `/`, `?` o `#` cambiaría el borde al que se manda el POST con el token de página en la cabecera (p. ej. publicar en otro borde de la página). Hoy ninguna pieza produce salidas `social` (tanda E), así que no hay vector real en esta rama, pero `salidas.ts` es el único punto de validación de la carga y la spec (S4) lo define como quien «valida y filtra esas claves». El adaptador de HubSpot del bloque 2 sí valida sus ids con `/^\\d+$/` antes de ponerlos en una ruta (`hubspot-crm.ts` línea 180): conviene el mismo criterio aquí.",
-      "sugerencia": "En `cargaSocialSchema`, `id: z.string().regex(/^[0-9_]+$/)` (los ids de Meta son dígitos; los de un comentario de Facebook llevan `_`). Opcional, defensa extra en el nodo: `ruta: \\`/${encodeURIComponent(salida.objetivo)}/${borde}\\`` en `salidas.mjs` y en la copia del JSON. Los valores de C6 y C24 (`17900000000000001`) siguen pasando."
-    },
     {
       "severidad": "baja",
       "archivo": "src/lib/salidas.ts",
       "linea": 163,
-      "detalle": "`cabeceras: z.record(z.string(), z.string())` deja pasar cualquier cabecera de correo a n8n, que la entrega tal cual a Brevo (`n8n/codigo/salidas.mjs` línea 27 `headers: salida.cabeceras`). La Spec RF-44 y S4 hablan de «cabeceras de baja». No es un riesgo hoy (la carga la arma la app), pero una lista cerrada evita que una tanda futura cuele cabeceras de enrutamiento (`Cc`, `Reply-To`, `Return-Path`) por la cola.",
-      "sugerencia": "Filtrar a las cabeceras de baja conocidas (`List-Unsubscribe`, `List-Unsubscribe-Post`) o rechazar las que empiecen por `cc`, `bcc`, `to`, `from`, `reply-to`, `return-path` (sin distinguir mayúsculas). Mejora opcional; puede quedar para la tanda que encole correos."
+      "detalle": "Se mantiene de la vuelta 1 (no estaba en los pendientes del aprobador): `cabeceras: z.record(z.string(), z.string())` deja pasar cualquier cabecera de correo a n8n, que la entrega tal cual a Brevo (`n8n/codigo/salidas.mjs` línea 27 `headers: salida.cabeceras`). La Spec RF-44 y S4 hablan solo de «cabeceras de baja». Hoy ninguna pieza encola correos (tandas B, C y E), así que no hay vector en esta rama; una lista cerrada evitaría que una tanda futura cuele cabeceras de enrutamiento (`Cc`, `Bcc`, `Reply-To`, `Return-Path`) por la cola.",
+      "sugerencia": "Mejora opcional para la tanda que encole correos: aceptar solo `List-Unsubscribe` y `List-Unsubscribe-Post`, o rechazar las cabeceras que empiecen por `cc`, `bcc`, `to`, `from`, `reply-to` o `return-path` (sin distinguir mayúsculas)."
     }
   ],
+  "pendiente_de_la_vuelta_1": {
+    "hallazgo": "src/lib/salidas.ts · `cargaSocialSchema.id` aceptaba cualquier texto no vacío que n8n interpola en la ruta de la API Graph (media)",
+    "estado": "resuelto",
+    "evidencia": "src/lib/salidas.ts línea 170: `id: z.string().regex(/^[0-9_]+$/)`; commit a79d667 cambia solo esa línea (y un comentario) en el código; `git diff a79d667..HEAD ':(exclude).fabrica'` vacío, así que el gate (sha a79d667, verde) probó exactamente este código. Un `id` con `/`, `?` o `#` ahora falla el schema y la salida va por C7 (no se entrega, suma un intento). `salidas.mjs` y `embudo-salidas.json` no cambiaron (copia idéntica, C20)."
+  },
   "revisado_sin_hallazgo": [
-    "Secretos: ninguna clave, token ni URL de webhook en las líneas agregadas (grep sobre el diff del bloque: solo valores de prueba obvios `sb_secret_x`, `pat-123`, `prueba-prueba-prueba`); ningún `.env*` agregado; ningún `NEXT_PUBLIC_` nuevo.",
-    "Rutas firmadas (`src/app/api/salidas/{pendientes,hecha}/route.ts`): cuerpo crudo con `request.text()`, `verificarEntrada` comprueba secreto → firma HMAC (tiempo constante, tolerancia 180 s, `src/lib/firma.ts`) → Supabase, antes de leer el cuerpo; 503 sin secreto, 401 sin firma, 400 con zod; respuestas siempre `{ ok: false }` sin detalle interno; `Cache-Control: no-store`; sin export `runtime`.",
-    "Token de HubSpot: solo en la app vía `crearProveedorCrm(process.env)`; `salidas.ts` recibe el `ProveedorCrm` inyectado y no importa `hubspot.ts` ni un adaptador; `embudo-salidas.json` no contiene `HUBSPOT_TOKEN`, `hubapi` ni `credentials` (C22 y RN-15 C10, verdes). `BREVO_API_KEY` y `META_PAGE_TOKEN` solo como `$env` en el nodo, en cabeceras (`api-key`, `Authorization`), nunca en la URL.",
-    "Datos personales: la lectura `correo/social` y la `crm` llevan el filtro en la URL sin email (C4 afirma que ninguna URL contiene `@` ni `%40`); los logs `salida_fallida`, `salidas_supabase_fallido` y `salidas_sin_config` solo llevan evento, ruta, id, intentos y estado HTTP (C10 afirma que el email no aparece en los logs); `camposConError` guarda solo nombres de campo; el `error` que n8n confirma es «herramienta + estado HTTP», nunca el cuerpo de la respuesta ni la carga; `armarSalida` filtra claves (el `telefono` no sale, C5); ninguna salida `crm` se entrega a n8n (Innegociable 1: el celular no entra a campañas).",
-    "Escrituras: todo PATCH va condicionado a `estado=eq.pendiente` (e `intentos=eq.<n>` al sumar un intento): idempotente y sin pisar una salida resuelta; `encolarSalida` con `on_conflict=clave` y `resolution=ignore-duplicates`. Las pruebas usan `fetch`, `sleep`, reloj y CRM simulados; ninguna URL real de Supabase (`abcdefghijklmnopqrst.supabase.co`) ni de HubSpot. La migración solo agrega `id_externo text` (RLS y grants ya estaban en el bloque 1).",
+    "Secretos: ninguna clave, token ni URL de webhook en las líneas agregadas del bloque (grep sobre `git diff 46da5da...HEAD ':(exclude).fabrica'`: solo valores de prueba obvios `sb_secret_x`, `pat-123`, `prueba-prueba-prueba` y la lista de prohibidos del test C22); ningún `.env*` agregado; ningún `NEXT_PUBLIC_` nuevo; los mensajes de error del adaptador (`hubspot-crm.ts`) que llegan a `salidas.error` llevan solo herramienta y estado HTTP, nunca el token ni el email.",
+    "Rutas firmadas (`src/app/api/salidas/{pendientes,hecha}/route.ts`): `request.text()` crudo; `verificarEntrada` (salidas.ts 355-360) comprueba secreto → firma HMAC en tiempo constante con tolerancia 180 s (`firma.ts`) → Supabase, antes de parsear el cuerpo; 503 sin secreto, 401 sin firma, 400 con zod (`id` uuid, `idExterno` ≤ 500, `error` recortado a 1000); respuestas siempre `{ ok: false }` sin detalle interno; `Cache-Control: no-store`; sin export `runtime`.",
+    "Token de HubSpot: solo en la app vía `crearProveedorCrm(process.env)` (`proveedores/elegir.ts` 48); `salidas.ts` recibe el `ProveedorCrm` inyectado y no importa `hubspot.ts` ni un adaptador concreto (RN-15 C8 y C10, verdes en el gate); `embudo-salidas.json` no contiene `credentials`, `HUBSPOT_TOKEN`, `hubapi` ni `n8n-nodes-base.if|switch`; `active: false`. `BREVO_API_KEY` y `META_PAGE_TOKEN` solo como `$env` en cabeceras (`api-key`, `Authorization`), nunca en una URL.",
+    "Datos personales: las lecturas a Supabase llevan filtros sin email en la URL (C4 afirma que ninguna URL trae `@` ni `%40`); `filtroPendiente` codifica el id con `encodeURIComponent` y el id de `hecha` es uuid validado; los logs `salida_fallida`, `salidas_supabase_fallido` y `salidas_sin_config` solo llevan evento, ruta, id, intentos y estado HTTP (C10 afirma que el email no aparece); `camposConError` guarda solo nombres de campo; `armarSalida` filtra claves (el `telefono` no sale, C5); ninguna salida `crm` se entrega a n8n (Innegociable 1).",
+    "Escrituras: todo PATCH condicionado a `estado=eq.pendiente` (e `intentos=eq.<n>` al sumar un intento); `encolarSalida` con `on_conflict=clave` y `resolution=ignore-duplicates`; `AbortSignal.timeout(8_000)` y 1 reintento solo en 429, 5xx y red. Tests con `fetch`, `sleep`, reloj y CRM simulados; ninguna URL real de Supabase (`abcdefghijklmnopqrst.supabase.co`) ni de HubSpot; `registroLead.test.ts` solo agrega casos (RN-16 C6). La migración del bloque solo agrega `id_externo text` (RLS y grants ya estaban en el bloque 1). DF-004: ningún id de base fijo; la URL y la clave de Supabase salen de `leerConfigSupabase(process.env)`.",
     "Cliente: ningún componente `\"use client\"` importa `lib/proveedores`, `lib/hubspot`, `lib/supabase`, `lib/registroLead` ni `lib/salidas` (grep sin resultados).",
-    "Factory: el diff del bloque no toca `.claude/`, `.github/`, hooks ni el guardia (12 archivos, todos de §4 de la spec).",
-    "Adjuntos (FA-147): el issue no trae adjuntos (no existe `.fabrica/tareas/66/adjuntos/` ni `00-adjuntos.md`); los correos y teléfonos del diff son valores de prueba (`cliente.prueba@ejemplo.cl`, `prueba@estudio.cl`, `+56 9 1111 1111`)."
+    "Factory: el diff del bloque (12 archivos) no toca `.claude/`, `.github/`, hooks ni el guardia; `git diff a79d667..HEAD ':(exclude).fabrica'` vacío: el código revisado es el del sha del gate.",
+    "Adjuntos (FA-147): el issue no trae adjuntos (no existen `.fabrica/tareas/66/adjuntos/` ni `00-adjuntos.md`); los correos y teléfonos del diff son valores de prueba (`cliente.prueba@ejemplo.cl`, `prueba@estudio.cl`, `+56 9 1111 1111`)."
   ]
 }
