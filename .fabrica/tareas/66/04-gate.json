@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "40f540953b7063b3574ff00f92801d4c856ed394",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores; tipos de rutas generados" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 17 avisos (no-unused-vars en scripts/fabrica y calendly-suscribir.test.ts; deuda conocida, no cuenta)" },
+    { "nombre": "test", "ok": true, "resumen": "29/29 archivos y 293/293 tests pasan (TZ=UTC, gate.entorno)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 ok, 0 not ok; exit 0 (tarda ~38 min)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); avisos de tamano y excepcion-nucleo en .claude/ y .fabrica/, no cuentan" },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 111 archivos, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; incluye /api/salidas/pendientes y /api/salidas/hecha" }
+  ],
+  "fecha": "2026-12-15T19:18:04Z"
+}
