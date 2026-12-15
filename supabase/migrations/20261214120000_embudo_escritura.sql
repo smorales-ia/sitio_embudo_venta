@@ -46,6 +46,7 @@ create table if not exists public.salidas (
   estado text not null default 'pendiente' check (estado in ('pendiente', 'hecha', 'fallida')),
   intentos int not null default 0,
   error text,
+  id_externo text,
   creado_en timestamptz not null default now(),
   hecha_en timestamptz
 );
