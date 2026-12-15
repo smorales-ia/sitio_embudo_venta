@@ -1,0 +1,55 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: .fabrica/tareas/66/estado.json — alto — tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 4 bloques",
+    "script: * — medio — más de 400 líneas cambiadas (1528)",
+    "script: src/app/api/salidas/hecha/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/salidas/pendientes/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/lib/lead.ts — medio — modelo del lead: sus valores son las opciones de las propiedades de HubSpot en producción (src/lib/lead.ts)",
+    "juicio: no sube el nivel (el script ya da alto por la regla de tanda) y lo confirma por su cuenta: aunque no fuera una tanda, el cambio sería alto por la migración que se aplica en la base de producción y por el workflow de n8n que el gate no puede verificar (lo de abajo); el script no ve ninguno de los dos",
+    "juicio: supabase/migrations/20261214120000_embudo_escritura.sql — alto — se aplica en el proyecto de producción de Supabase (skill plataforma-datos: riesgo alto) y cambia lo que hoy pasa con cada lead del Diagnóstico: los triggers nuevos leads_crm_alta y leads_crm_cambio encolan una salida crm en cada alta o cambio de un lead, y se rehacen leads_registrar_evento() y el trigger leads_evento_cambio; suma 14 columnas, 6 tablas y la vista embudo_metrica. El gate solo la prueba por su texto (migracion-escritura.test.ts, integracion-cerebro.test.ts C3 y C9); el constructor la aplicó en un Postgres local desechable, no en Supabase. La aplica Sergio en la última tanda",
+    "juicio: n8n/workflows/pruebas/embudo-salidas.json y n8n/codigo/salidas.mjs — alto — workflow nuevo que, una vez activo, manda correos con la API de Brevo y mensajes o respuestas con la API Graph de Meta usando BREVO_API_KEY y META_PAGE_TOKEN: el gate no puede verificarlo en n8n (skill plataforma-automatizacion: → alto). Hoy queda con active: false y sin credenciales; lo activa Sergio",
+    "juicio: src/lib/proveedores/hubspot-crm.ts — medio — escritura nueva en el portal de producción de HubSpot (52065410, sin portal de pruebas): crea y mueve negocios (deals) del pipeline «Escritura en un clic», que aún no existe, y hace upsert de contactos desde la cola; la regla src/lib/*hubspot* no alcanza la subcarpeta proveedores/ (skill plataforma-datos: cambiar qué se escribe en HubSpot es al menos medio)",
+    "juicio: src/lib/salidas.ts — medio — escribe en la tabla salidas de Supabase (PATCH a hecha, fallida e intentos) y, en la pasada de /api/salidas/pendientes, manda hasta 50 contactos por vez a HubSpot con HUBSPOT_TOKEN; con CRM_PROVEEDOR vacío y sin token (ambiente dev) cada salida crm suma intentos hasta quedar fallida (rev-seguridad bloque 4, baja)",
+    "juicio: src/lib/supabase.ts — medio — cambia qué se escribe en leads (toLeadRow suma oferta, operaciones_mes y mutuarias, y reusa rol y plazo para la oferta escritura)",
+    "juicio: .claude/skills/plataforma-automatizacion — alto (lo decide una persona) — la skill dice que embudo-salidas ejecuta el destino crm con HubSpot; el código sigue la respuesta de Sergio (INT-1 · P1: el CRM lo manda la app con su token) y la skill plataforma-datos. No es un defecto del código, pero la skill queda desalineada hasta que Sergio la actualice (FA-03)",
+    "juicio: sin descartes en ningún bloque (06-aprobacion.json de los bloques 1 a 4 traen descartes vacíos); la lógica nueva tiene su test co-ubicado (salidas*.test.ts, proveedores/*.test.ts, migracion-escritura.test.ts, integracion-cerebro.test.ts); el sha del último gate (3cdd51a) es el último commit de código (git diff 3cdd51a..HEAD sin .fabrica: vacío)"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": ".fabrica/tareas/66/estado.json",
+        "nivel": "alto",
+        "regla": "tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 4 bloques"
+      },
+      {
+        "archivo": "*",
+        "nivel": "medio",
+        "regla": "más de 400 líneas cambiadas (1528)"
+      },
+      {
+        "archivo": "src/app/api/salidas/hecha/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/salidas/pendientes/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/lib/lead.ts",
+        "nivel": "medio",
+        "regla": "modelo del lead: sus valores son las opciones de las propiedades de HubSpot en producción (src/lib/lead.ts)"
+      }
+    ],
+    "lineas": 1528,
+    "lineas_fabrica": 7646,
+    "lineas_tests": 2695,
+    "archivos": 106,
+    "confirmacion": null
+  }
+}
