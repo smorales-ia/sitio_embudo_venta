@@ -2,13 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 1/4 «migración y campo oferta»
+- **Fase:** construccion · **Etapa:** revision · **Bloque en curso:** 1/4 «migración y campo oferta»
 - **Bloques:** 4 · listos 0 · parciales 0 · bloqueados 0 · por hacer 4
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | migración y campo oferta | RF-42, RF-50 | sí | gate | — | 1 | — |
+| 1 | migración y campo oferta | RF-42, RF-50 | sí | revision | — | 1 | — |
 | 2 | adaptadores, batería de contrato y HubSpot con negocios | RF-43 | no | spec | — | 0 | — |
 | 3 | cola de salida, rutas firmadas y workflow embudo-salidas | RF-44, RN-15, RN-16 | no | spec | — | 0 | — |
 | 4 | integración | INT-1 | no | spec | — | 0 | — |
