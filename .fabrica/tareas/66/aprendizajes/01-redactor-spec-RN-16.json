@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T12:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RN-16, RF-15, RF-17, RF-47, RF-48, RF-59, §6.4, §6.6", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.1, §2.5, §6.1 a §6.4", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§2 a §6, §13 a §15", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 Las cinco tandas", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.test.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "processLead", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cuándo nace «hecha» una salida crm: con el resultado de HubSpot del paso actual o con el valor previo de hubspot_sincronizado",
+        "donde_busco": ["Spec §6.3 RF-44", "docs/embudo-escritura/01-diseno-construccion.md §4.2 y §5"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "RN-16 en la tanda A se prueba en registrarLead; la salida pendiente se observa como upsert con oferta, marca false y nada marcado hecha (el trigger es de RF-42).",
+      "causa_raiz": "La salida crm la crea un trigger de la base (RF-42), invisible para una prueba con fetch simulado.",
+      "solucion": "Criterios C1 y C2 sobre los cuerpos enviados; el estado inicial de la salida queda en RF-42 y RF-44.",
+      "firma": "spec/regla-transversal-en-trigger",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-16", "RF-42", "RF-44", "RF-17", "RF-32"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 288, "extracto": "RN-16 · criterio: registroLead.test.ts «con oferta escritura y HubSpot caído responde 202 y la salida queda pendiente»" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 123, "extracto": "Triggers: leads → salidas(destino='crm') al cambiar algo que el CRM debe saber" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/registroLead.test.ts casos C1 y C2 de la spec RN-16",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "RF-44 «nace hecha si hubspot_sincronizado = true» no dice en qué momento se lee: con el trigger en el primer upsert podría leer el valor del paso anterior y perder un cambio.",
+      "sintoma": "El trigger de RF-42 encola antes de llamar a HubSpot; la marca hubspot_sincronizado se escribe después.",
+      "causa_raiz": "La Spec fija la regla sin el orden respecto de RF-30.",
+      "solucion": "Que la spec de RF-44 o la de INT-1 pruebe dos pasos: paso 1 sincronizado, paso 2 con HubSpot caído, la salida del paso 2 queda pendiente.",
+      "firma": "spec/salida-nace-hecha-orden",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-30", "RN-16"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "una salida crm de un lead con hubspot_sincronizado = true nace hecha, y la de uno en false se reintenta" },
+        { "ruta": "src/lib/registroLead.ts", "linea": 56, "extracto": "la marca hubspot_sincronizado se escribe después de processLead" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso de integración de dos pasos en src/lib/salidas.test.ts o en la prueba de INT-1",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

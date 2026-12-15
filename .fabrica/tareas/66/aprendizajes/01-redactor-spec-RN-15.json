@@ -1,0 +1,86 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T12:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 3 y 5", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas §6, RF-42 a RF-44, RN-15, RN-16", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6 a §6.3 (líneas 246-288) y RNF-08 (línea 216)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§2 a §6", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda A", "util": "parcial" },
+      { "ruta": "src/lib/recordatorios-n8n.test.ts", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-recordatorios.json", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "util": "parcial" },
+      { "ruta": "n8n/codigo/email-envios.mjs", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué forma exacta tiene el nodo IF de «hay filas o no» que RN-15 admite",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.3", "docs/embudo-escritura/01-diseno-construccion.md §6", "skill plataforma-automatizacion"],
+        "respuesta_hallada_en": "Ninguna fuente lo fija; la spec lo deja como supuesto S1 (IF v2, una condición array empty/notEmpty)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "RN-15 dice que cambiar una herramienta toca solo su adaptador y variable, pero RF-44 deja credenciales y llamadas de Brevo y Meta en el workflow de n8n.",
+      "firma": "spec/rn15-adaptador-vs-credenciales-n8n",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 287, "extracto": "cambiar uno toca solo su adaptador y su variable" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "con las credenciales solo en n8n (BREVO_API_KEY, META_PAGE_TOKEN)" }
+      ],
+      "solucion": "La spec de RN-15 lee la regla como «en la app» y manda RF-44 en n8n; queda como P1 no bloqueante.",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "reglas_relacionadas": ["RN-15", "RF-44"],
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El horario hábil para correos de marketing (diseño §6) no está en la Spec RF-44; si lo aplica n8n sería condición de negocio contra RN-15.",
+      "firma": "spec/horario-habil-salidas-quien-decide",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 162, "extracto": "horario hábil solo para correo de marketing: los avisos de cita y las respuestas sociales salen siempre" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "devuelve hasta 50 salidas pendiente con menos de 5 intentos" }
+      ],
+      "solucion": "Supuesto S3 de la spec RN-15: lo decide la app en POST /api/salidas/pendientes; aviso para la spec de RF-44.",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "reglas_relacionadas": ["RN-15", "RF-44"],
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "Una regla sin pantalla (RN-15) se vuelve verificable con una prueba guardiana que recorre los JSON de n8n y los imports de src, más casos inventados que la violan.",
+      "firma": "tests/guardia-regla-arquitectura",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-RN-15.md", "extracto": "C1 a C9: src/lib/n8n-sin-negocio.test.ts" }
+      ],
+      "prevencion": "Toda guardia lleva un caso negativo en memoria para que no pase en vacío.",
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm test src/lib/n8n-sin-negocio.test.ts",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

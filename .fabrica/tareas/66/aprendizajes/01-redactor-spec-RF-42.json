@@ -1,0 +1,144 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T12:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-15, RF-17, RF-42, RF-44, RF-50, RN-23", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5, §6.1-§6.9", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§0, §2-§6, §12.3, §13-§17", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda A y B", "util": "si" },
+      { "ruta": "docs/embudo-escritura/metrica.md", "util": "parcial" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "toHubSpotProperties, processLead", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.test.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.test.ts", "util": "si" },
+      { "ruta": "src/lib/supabase-despierto.test.ts", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué prueba lee hoy el texto de supabase/migrations/20261128200000_leads.sql (la Spec RF-42 y el issue la dan como modelo)",
+        "donde_busco": ["src/lib/*.test.ts", "Grep 20261128200000 y .sql en todo el repo"],
+        "respuesta_hallada_en": "ninguna: no existe; la spec de RF-42 crea src/lib/migracion-escritura.test.ts"
+      },
+      {
+        "pregunta": "Cómo viajan a HubSpot las respuestas de la oferta escritura si iapro_rol no tiene sus opciones y D3 prohíbe propiedades nuevas",
+        "donde_busco": ["Spec §6.1 y §6.3", "diseño §4.1, §5 y §13", "skill plataforma-datos"],
+        "respuesta_hallada_en": "no está dicho; la spec decide (técnico) que van solo a Supabase en respuestasEscritura"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec RF-42 y el issue citan una «prueba de texto como la de 20261128200000_leads.sql» que no existe en el repo.",
+      "sintoma": "El criterio verificable de RF-42 manda imitar una prueba que nadie escribió.",
+      "causa_raiz": "La migración de leads se aplicó a mano el 28-nov-2026 sin prueba de texto; el diseño la dio por hecha.",
+      "solucion": "La spec crea src/lib/migracion-escritura.test.ts con el patrón de lectura de supabase-despierto.test.ts.",
+      "prevencion": "Medir la premisa (FA-48) antes de citar una prueba como modelo.",
+      "firma": "spec/prueba-modelo-inexistente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "prueba de texto como la de `20261128200000_leads.sql`" },
+        { "comando": "Grep '20261128200000|\\.sql' en el repo (sin node_modules)", "extracto": "solo aparece en docs y en .fabrica/tareas/66; ningún *.test.ts" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep '20261128200000' en src/lib/*.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-23 guarda «el enlace» de cada interacción, pero la tabla interacciones del diseño §4.2 no trae esa columna.",
+      "sintoma": "RF-42 crea interacciones según el diseño §4.2; RN-23 (tanda E) pedirá un dato sin columna.",
+      "solucion": "Spec RF-42 sigue el diseño; la tanda E suma la columna con su migración si Sergio confirma RN-23.",
+      "firma": "spec/interacciones-enlace",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-23", "RF-42"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 360, "extracto": "se guardan solo el id de la plataforma, el nombre mostrado, el texto, el enlace y la respuesta dada" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 120, "extracto": "`interacciones` | `red`, `tipo`, `id_externo` unique, `publicacion_id` null, `usuario_externo`, `nombre_mostrado`, `texto`, `respuesta`, `respondida_en`, `creado_en`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Una persona con el mismo correo en las dos ofertas queda en una sola fila de leads: la última oferta pisa oferta, rol y plazo.",
+      "sintoma": "leads tiene email unique y el upsert es por email (RF-31); la Spec §6 no dice qué pasa con un lead en las dos ofertas.",
+      "solucion": "La spec de RF-42 construye una fila por email (como hoy) y lo deja como P1, sin bloquear.",
+      "firma": "spec/lead-en-dos-ofertas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-31", "RF-42"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 8, "extracto": "email text not null unique," },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 108, "extracto": "`rol` y `plazo` reutilizan sus columnas" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "Las respuestas de escritura viajan en respuestasEscritura para no llegar a iapro_rol (sin la opción titular): el upsert a HubSpot fallaría entero.",
+      "sintoma": "El diseño reutiliza rol y plazo en Supabase, pero toHubSpotProperties manda respuestas.rol a iapro_rol.",
+      "causa_raiz": "Ni la Spec ni el diseño dicen qué recibe la llamada directa de RF-15 con oferta escritura.",
+      "solucion": "Campo separado en leadSchema; hubspot.ts no cambia; C7 lo prueba.",
+      "firma": "api/respuestas-oferta-fuera-de-hubspot",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-15", "RF-42"],
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 31, "extracto": "set(\"iapro_rol\", lead.respuestas?.rol);" },
+        { "ruta": "src/lib/lead.ts", "linea": 9, "extracto": "export const ROLES = [\"dueno\", \"gerente\", \"empleado\", \"estudiante\"] as const;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/registroLead.test.ts › «C7 · con oferta escritura las respuestas van a Supabase y no a HubSpot»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "El validador rechaza un criterio que nombra «git diff» en prosa («el comando de arriba») aunque el comando completo ya traiga ':(exclude).fabrica'.",
+      "sintoma": "RECHAZADO 01-spec-RF-42.md · C14: «git diff» sin ':(exclude).fabrica' al final (FA-137).",
+      "causa_raiz": "El chequeo mira cada mención de «git diff» en el criterio; la referencia en la línea Verifica no llevaba la exclusión.",
+      "solucion": "C14 reescrito: el comando completo (--name-only y ':(exclude).fabrica' al final) va una sola vez, en la línea Verifica; el Entonces no nombra «git diff».",
+      "prevencion": "En un criterio, escribir «git diff» solo dentro del comando completo y nunca como referencia en prosa.",
+      "firma": "spec/git-diff-mencion-sin-exclusion",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "extracto": "C14 · Verifica: … `git diff --name-only origin/dev...HEAD -- supabase/migrations/20261128200000_leads.sql ':(exclude).fabrica'`" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs avanzar 66 spec acepta 01-spec-RF-42.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

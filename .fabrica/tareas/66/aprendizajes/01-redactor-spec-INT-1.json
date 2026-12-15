@@ -1,0 +1,108 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T14:00:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carpeta, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "C1, C5, C7, C10, C11, C13", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-50.md", "seccion": "C5", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-43.md", "seccion": "§3, C2, C3, C5, C6, S6", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "§3, §4, C1 a C23, S1, S2", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RN-15.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RN-16.md", "seccion": "§6 riesgo de lógica para RF-44 e INT-1", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6 a §6.3", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "toHubSpotProperties", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "grant y revoke", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué privilegios da la migración nueva a service_role sobre salidas (la cola lee, inserta y actualiza)",
+        "donde_busco": [".fabrica/tareas/66/01-spec-RF-42.md C11", ".fabrica/tareas/66/01-spec-RF-44.md", "Spec RF-42"],
+        "respuesta_hallada_en": "Ninguna spec lo fija: RF-42 C11 solo pide «un grant que la nombra to service_role». INT-1 C3 exige select, insert y update sobre salidas."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "Una prueba de texto de la migración que pide «un grant a service_role» sin decir qué privilegios deja pasar un grant select que rompería en producción la cola que inserta y actualiza, y ningún fetch simulado lo detecta.",
+      "sintoma": "RF-42 C11 acepta cualquier grant a service_role; RF-44 escribe en salidas con POST y PATCH probados solo contra fetch simulado.",
+      "causa_raiz": "Cada bloque se especificó por separado: la migración no sabía qué operaciones haría la cola.",
+      "solucion": "INT-1 C3: el grant a service_role sobre public.salidas incluye select, insert y update (o all).",
+      "prevencion": "Al especificar una tabla nueva, el criterio del grant nombra los privilegios que piden las rutas que la usan.",
+      "firma": "spec/grant-service-role-sin-privilegios",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-42", "RF-44"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "linea": 163, "extracto": "y un `grant` que la nombra `to service_role`" },
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 97, "extracto": "grant select, insert, update on public.leads to service_role;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-cerebro.test.ts › C3.",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "La lectura crm de la cola tiene que pedir en leads(…) las columnas que el adaptador manda a HubSpot; si solo pide email y hubspot_*, el reintento de TBD-14 sube un contacto vacío y las pruebas de cada bloque pasan igual.",
+      "sintoma": "RF-44 C8 solo exige un select que incluya «leads(»; RF-43 C6 prueba upsertContacto con una fila completa inventada.",
+      "solucion": "INT-1 C7 con un Supabase en memoria que respeta el select: el reintento debe mandar firstname, company, paso, calificación y plazo.",
+      "prevencion": "En una tanda, el bloque de integración pasa la salida real de un bloque como entrada del otro, no un valor inventado.",
+      "firma": "spec/cola-crm-select-lead-incompleto",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-44"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "linea": 164, "extracto": "incluye `leads(`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-cerebro.test.ts › C7.",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Sigue abierta la P1 de RF-44 (¿manda las salidas al CRM la app o n8n?); INT-1 C7 y C8 suponen la app y se reescriben si Sergio elige n8n.",
+      "firma": "spec/cola-salida-quien-manda-crm",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "con las credenciales solo en n8n (`BREVO_API_KEY`, `META_PAGE_TOKEN`)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Un Route Handler que no inyecta sleep espera de verdad los reintentos de hubspot.ts: en una prueba por la ruta, «HubSpot caído» se simula con 4xx (sin reintento) y el 5xx queda en la prueba de lib que inyecta sleep.",
+      "firma": "spec/ruta-sin-sleep-inyectado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-16", "RF-17"],
+      "evidencia": [
+        { "ruta": "src/app/api/lead/route.ts", "linea": 33, "extracto": "const resultado = await registrarLead(parsed.data, {" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-cerebro.test.ts › C6 (HubSpot 400, sin esperas reales).",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

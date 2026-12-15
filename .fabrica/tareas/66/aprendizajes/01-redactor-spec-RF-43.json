@@ -1,0 +1,149 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T13:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-43, RF-15, RF-16, RNF-04, RNF-07, RNF-08", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.1, §4 (RNF-02 a RNF-08), §6.1 a §6.5", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§2 a §6, §12.3, §13 a §17", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 Tanda A y C", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "LeadRow, toLeadRow", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "ROLES, leadSchema", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "ES_TEST", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "herramientas[hubspot].riesgo, reglas_proyecto", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RN-16.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué propiedades de HubSpot recibe un lead de la oferta escritura, si su rol no es opción de iapro_rol?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.1 y §6.3", "docs/embudo-escritura/01-diseno-construccion.md §5 y §12.3", "skill plataforma-datos"]
+      },
+      {
+        "pregunta": "¿Qué hace en la app un adaptador de correo o de redes si BREVO_API_KEY y META_PAGE_TOKEN viven solo en n8n?",
+        "donde_busco": ["Spec RF-43, RF-44, RNF-07, RNF-08", "docs/embudo-escritura/01-diseno-construccion.md §5, §6 y §15"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Los roles de escritura (titular, abogado, procurador, otro) no son opciones de iapro_rol: el upsert directo de RF-15 fallará entero para esa oferta.",
+      "sintoma": "La Spec mantiene la llamada directa a HubSpot de RF-15 (RF-44) y toHubSpotProperties manda iapro_rol tal cual; la skill dice que un valor que no existe en HubSpot hace fallar el upsert entero.",
+      "causa_raiz": "La Spec §6 fija 'sin propiedades nuevas' (D3) pero no dice qué pasa con las opciones nuevas de una propiedad existente.",
+      "solucion": "La spec de RF-43 omite del upsert del adaptador los valores fuera de src/lib/lead.ts (S3) y deja la pregunta P1 para Sergio; la tanda B o INT-1 deben cubrir la llamada directa.",
+      "firma": "spec/hubspot-opciones-rol-escritura",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-15", "RF-43", "RF-46"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 316, "extracto": "`rol` ... `titular` → «Abogado/a titular o socio/a» · `abogado` ... · `procurador` ... · `otro`" },
+        { "ruta": "src/lib/lead.ts", "linea": 9, "extracto": "export const ROLES = [\"dueno\", \"gerente\", \"empleado\", \"estudiante\"] as const;" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 31, "extracto": "set(\"iapro_rol\", lead.respuestas?.rol);" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test de processLead con un lead de oferta escritura y rol titular: el cuerpo del upsert no lleva iapro_rol (o la opción existe en HubSpot).",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El criterio de RNF-08 (grep api.hubapi.com devuelve solo hubspot.ts y hubspot-crm.ts) ya es falso hoy: lo nombran tres archivos de test.",
+      "sintoma": "grep -rl con --include=*.ts también lista calendly-webhook.test.ts, email/rutas.test.ts y recordatorios.test.ts.",
+      "causa_raiz": "El criterio de la Spec no excluye los tests.",
+      "solucion": "La spec de RF-43 usa el grep con grep -v '\\.test\\.ts$' (C17). La Spec debería decir lo mismo en RNF-08.",
+      "firma": "spec/rnf-08-grep-incluye-tests",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 216, "extracto": "`grep -r \"api.hubapi.com\" src --include=*.ts -l` devuelve solo `hubspot.ts` y `hubspot-crm.ts`" },
+        { "ruta": "src/lib/calendly-webhook.test.ts", "linea": 8, "extracto": "const URL_UPSERT = \"https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert\";" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rl \"api.hubapi.com\" src --include='*.ts' | grep -v '\\.test\\.ts$'",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-43 pide ProveedorCorreo.enviar y ProveedorSocial en la app, pero BREVO_API_KEY y META_PAGE_TOKEN viven solo en n8n: el adaptador de la app no puede enviar.",
+      "causa_raiz": "Dos modelos a la vez en la Spec: adaptadores que llaman a la herramienta (RF-43, RNF-08) y cola de salida que n8n ejecuta con credenciales propias (RF-44, RNF-07).",
+      "solucion": "La spec de RF-43 define solo las interfaces y deja los adaptadores de Brevo, Meta y Calendly fuera (P3); se decide antes de las tandas C y E.",
+      "firma": "spec/adaptadores-vs-credenciales-en-n8n",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-44"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 282, "extracto": "`ProveedorCorreo` (`enviar`), `ProveedorSocial` (`responderComentario`, `enviarMensaje`, `publicarVideo`)" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 215, "extracto": "`META_PAGE_TOKEN` (solo en la credencial de n8n: responder, enviar mensajes y publicar)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "etapa_venta tiene 7 valores y el pipeline 6 etapas: 'calificado' no tiene etapa, y la Spec no dice el nombre del negocio (dealname).",
+      "solucion": "La spec de RF-43 hace rechazar 'calificado' sin escribir (C13) y fija dealname como supuesto (S5); preguntas P2 y P4 para la tanda C.",
+      "firma": "spec/etapas-pipeline-vs-etapa-venta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42", "RF-51", "RN-18"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 255, "extracto": "(etapas Lead · Demo agendada · Demo hecha · Prueba · Cliente · Perdido)" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "`etapa_venta` (`lead` · `calificado` · `demo_agendada` · `demo_hecha` · `prueba` · `cliente` · `perdido`)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "Un archivo de apoyo de pruebas que la Spec nombra sin sufijo .test (contrato.test-kit.ts) no lo puede escribir el probador-rojo: lo escribe el constructor.",
+      "sintoma": "ES_TEST del candado exige .test. o .spec. antes de la extensión; vitest tampoco corre ese archivo solo.",
+      "solucion": "La spec lo deja al constructor y prueba la batería por los nombres de caso que imprime el test que la llama (C16).",
+      "prevencion": "La skill spec-factory podría decir quién escribe un test-kit y cómo se verifica que no quede vacío.",
+      "firma": "tests/test-kit-sin-sufijo-test",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 122, "extracto": "export const ES_TEST = /(\\.(test|spec)\\.[cm]?[jt]sx?|\\.check\\.mjs)$/i" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "leccion",
+      "resumen": "El patrón de riesgo src/lib/*hubspot* de factory.config.json probablemente no alcanza src/lib/proveedores/hubspot-crm.ts: el script daría bajo a un archivo que escribe en HubSpot.",
+      "solucion": "La spec anota que el juicio lo sube a medio; convendría un patrón src/lib/**/*hubspot* en la config (cambio de riesgo alto, con el OK de Sergio).",
+      "firma": "factory/patron-riesgo-subcarpeta",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "factory.config.json", "linea": 278, "extracto": "\"patron\": \"src/lib/*hubspot*\"" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/riesgo.mjs sobre un diff que solo agregue src/lib/proveedores/hubspot-crm.ts",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}
