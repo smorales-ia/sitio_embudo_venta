@@ -2,8 +2,8 @@
   "id": "66",
   "titulo": "Tanda: escritura A · cerebro: Supabase, adaptadores y cola de salida",
   "rama": "fabrica/66-escritura-cerebro-supabase-adaptadores",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -79,6 +79,12 @@
       "resultado": "bloque 2/4 «adaptadores, batería de contrato y HubSpot con negocios»: empieza",
       "fecha": "2026-12-15T16:48:18.902Z",
       "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-15T16:50:30.531Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
     }
   ],
   "tanda": {
@@ -106,7 +112,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "6d66d156ffeeb633c9fb87e05488092273b040ff",
         "archivos": [
           "src/lib/lead.test.ts",
           "src/lib/lead.ts",
@@ -124,9 +130,9 @@
           "RF-43"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
