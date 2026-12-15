@@ -2,8 +2,8 @@
   "id": "66",
   "titulo": "Tanda: escritura A · cerebro: Supabase, adaptadores y cola de salida",
   "rama": "fabrica/66-escritura-cerebro-supabase-adaptadores",
-  "etapa": "aprobacion",
-  "vueltas": 2,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -175,6 +175,18 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-15T20:06:39.157Z",
       "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-15T20:07:23.072Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/4 «integración»: empieza",
+      "fecha": "2026-12-15T20:07:23.091Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
     }
   ],
   "tanda": {
@@ -188,7 +200,7 @@
       "RN-16",
       "INT-1"
     ],
-    "bloque_actual": 3,
+    "bloque_actual": 4,
     "bloques": [
       {
         "k": 1,
@@ -247,8 +259,8 @@
           "RN-16"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 2,
         "causa": null,
         "commit": null,
@@ -275,12 +287,16 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/integracion-cerebro.test.ts",
+          "src/lib/salidas.ts",
+          "supabase/migrations/20261214120000_embudo_escritura.sql"
+        ]
       }
     ]
   },

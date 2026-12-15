@@ -1,8 +1,0 @@
-{
-  "decision": "otra_vuelta",
-  "vuelta": 1,
-  "pendientes": [
-    "[rev-seguridad] src/lib/salidas.ts:169 — en cargaSocialSchema cambiar `id: textoNoVacio` por `id: z.string().regex(/^[0-9_]+$/)` (los ids de Meta son dígitos y los de comentario de Facebook llevan `_`): así un objetivo con `/`, `?` o `#` cuenta como carga incompleta (camino de C7) y nunca llega a la ruta de la API Graph que arma peticionMeta (n8n/codigo/salidas.mjs:49). No tocar salidas.mjs ni embudo-salidas.json (C20 exige copia idéntica) ni ningún test — verifica: `grep -n \"regex(/^\\[0-9_\\]+\\$/)\" src/lib/salidas.ts` da la línea del schema social, y `pnpm exec vitest run src/lib/salidas.test.ts src/lib/salidas-rutas.test.ts src/lib/salidas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/registroLead.test.ts` sigue verde (C6 y C24 usan `17900000000000001`)"
-  ],
-  "descartes": []
-}
