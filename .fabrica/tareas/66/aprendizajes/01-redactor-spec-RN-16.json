@@ -3,71 +3,65 @@
   "issue": 66,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-15T12:30:00-03:00",
+  "fecha": "2026-12-15T13:40:00-03:00",
   "paso": "spec",
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril, §Contrato de riesgo", "util": "si" },
-      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "§Respuestas", "util": "si" },
       { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
       { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RN-16, RF-15, RF-17, RF-47, RF-48, RF-59, §6.4, §6.6", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.1, §2.5, §6.1 a §6.4", "util": "si" },
-      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§2 a §6, §13 a §15", "util": "si" },
-      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 Las cinco tandas", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "C5, C7, C13", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "S1, S2, C8 a C12", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "seccion": "§2, §3", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RN-16, RF-17, RF-32, RF-42, RF-44", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§2 principio 3, §5", "util": "si" },
       { "ruta": "src/lib/registroLead.ts", "util": "si" },
       { "ruta": "src/lib/registroLead.test.ts", "util": "si" },
-      { "ruta": "src/lib/supabase.ts", "util": "si" },
-      { "ruta": "src/lib/hubspot.ts", "seccion": "processLead", "util": "si" },
-      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
-      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" }
+      { "ruta": "src/lib/hubspot.ts", "seccion": "processLead, maxRetries", "util": "si" }
     ],
-    "no_encontrado": [
-      {
-        "pregunta": "Cuándo nace «hecha» una salida crm: con el resultado de HubSpot del paso actual o con el valor previo de hubspot_sincronizado",
-        "donde_busco": ["Spec §6.3 RF-44", "docs/embudo-escritura/01-diseno-construccion.md §4.2 y §5"]
-      }
-    ]
+    "no_encontrado": []
   },
   "items": [
     {
       "id": "redactor-spec-01",
       "tipo": "decision_tomada",
-      "resumen": "RN-16 en la tanda A se prueba en registrarLead; la salida pendiente se observa como upsert con oferta, marca false y nada marcado hecha (el trigger es de RF-42).",
-      "causa_raiz": "La salida crm la crea un trigger de la base (RF-42), invisible para una prueba con fetch simulado.",
-      "solucion": "Criterios C1 y C2 sobre los cuerpos enviados; el estado inicial de la salida queda en RF-42 y RF-44.",
-      "firma": "spec/regla-transversal-en-trigger",
+      "resumen": "Respuesta RF-43 P1 (rol de escritura solo en Supabase) vuelve la fila del log la única copia de las respuestas si Supabase cae: C4 y C5 exigen oferta y respuestas en la fila.",
+      "causa_raiz": "Las respuestas de la oferta no viajan a HubSpot; RN-16 «nunca se pierde un lead» depende entonces del log de RF-32.",
+      "solucion": "C4 y C5 afirman oferta, rol, operaciones_mes, mutuarias y plazo dentro de fila en lead_supabase_fallido y lead_sin_supabase.",
+      "firma": "spec/respuesta-cambia-camino-de-error",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-16", "RF-42", "RF-44", "RF-17", "RF-32"],
+      "reglas_relacionadas": ["RN-16", "RF-32", "RF-43"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 288, "extracto": "RN-16 · criterio: registroLead.test.ts «con oferta escritura y HubSpot caído responde 202 y la salida queda pendiente»" },
-        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 123, "extracto": "Triggers: leads → salidas(destino='crm') al cambiar algo que el CRM debe saber" }
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 21, "extracto": "RF-43 · P1: el rol de la oferta escritura queda solo en Supabase." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 288, "extracto": "RN-16 · nunca se bloquea a nadie ni se pierde un lead (extiende RF-17 y RF-32)" }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "src/lib/registroLead.test.ts casos C1 y C2 de la spec RN-16",
+      "propuesta_verificacion": "src/lib/registroLead.test.ts casos C4 y C5 de la spec RN-16",
       "severidad": "baja",
       "confianza": "inferida"
     },
     {
       "id": "redactor-spec-02",
-      "tipo": "dato_brain_falso",
-      "resumen": "RF-44 «nace hecha si hubspot_sincronizado = true» no dice en qué momento se lee: con el trigger en el primer upsert podría leer el valor del paso anterior y perder un cambio.",
-      "sintoma": "El trigger de RF-42 encola antes de llamar a HubSpot; la marca hubspot_sincronizado se escribe después.",
-      "causa_raiz": "La Spec fija la regla sin el orden respecto de RF-30.",
-      "solucion": "Que la spec de RF-44 o la de INT-1 pruebe dos pasos: paso 1 sincronizado, paso 2 con HubSpot caído, la salida del paso 2 queda pendiente.",
-      "firma": "spec/salida-nace-hecha-orden",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-44", "RF-30", "RN-16"],
+      "tipo": "leccion",
+      "resumen": "La P1 de RN-16 (formato «Ninguna bloquea. P1 · …» en una sola viñeta) no llegó a «Preguntas para Sergio» de tanda.md; quedó resuelta por las specs hermanas, pero el formato la ocultó.",
+      "sintoma": "tanda.md lista preguntas de RF-42, RF-43, RF-44, RN-15 e INT-1, ninguna de RN-16.",
+      "causa_raiz": "La pregunta iba en una viñeta que empezaba con «Ninguna bloquea.», no con «P1 ·».",
+      "solucion": "Cada pregunta de §7 en su propia viñeta que empieza con «P<n> ·»; «Ninguna» solo cuando no hay preguntas.",
+      "firma": "factory/pregunta-de-spec-no-recogida",
+      "alcance": "factory",
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "una salida crm de un lead con hubspot_sincronizado = true nace hecha, y la de uno en false se reintenta" },
-        { "ruta": "src/lib/registroLead.ts", "linea": 56, "extracto": "la marca hubspot_sincronizado se escribe después de processLead" }
+        { "ruta": ".fabrica/tareas/66/tanda.md", "linea": 30, "extracto": "## Preguntas para Sergio (sin filas de RN-16)" }
       ],
-      "destino_sugerido": "test",
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "Caso de integración de dos pasos en src/lib/salidas.test.ts o en la prueba de INT-1",
-      "severidad": "media",
-      "confianza": "inferida"
+      "propuesta_verificacion": "estado.mjs avanzar avisa si §7 trae «P<n> ·» fuera del inicio de una viñeta",
+      "severidad": "baja",
+      "confianza": "medida"
     }
   ]
 }

@@ -3,41 +3,32 @@
   "issue": 66,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-15T12:30:00-03:00",
+  "fecha": "2026-12-15T16:40:00-03:00",
   "paso": "spec",
   "lecturas": {
     "archivos": [
-      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "Respuestas", "util": "si" },
       { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
       { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/66/issue.md", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-15, RF-17, RF-42, RF-44, RF-50, RN-23", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5, §6.1-§6.9", "util": "si" },
-      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§0, §2-§6, §12.3, §13-§17", "util": "si" },
-      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda A y B", "util": "si" },
-      { "ruta": "docs/embudo-escritura/metrica.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "versión anterior (fase specs)", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "referencias a RF-42", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-50.md", "seccion": "referencias a lead_eventos", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "seccion": "criterios que citan RF-42", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-30, RF-31, RF-42, §2.5, §6.1, §6.3", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5, §6 intro a §6.3", "util": "si" },
       { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
       { "ruta": "src/lib/lead.ts", "util": "si" },
       { "ruta": "src/lib/supabase.ts", "util": "si" },
-      { "ruta": "src/lib/registroLead.ts", "util": "si" },
-      { "ruta": "src/lib/hubspot.ts", "seccion": "toHubSpotProperties, processLead", "util": "si" },
-      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
-      { "ruta": "src/lib/supabase.test.ts", "util": "si" },
-      { "ruta": "src/lib/registroLead.test.ts", "util": "si" },
-      { "ruta": "src/lib/supabase-despierto.test.ts", "util": "si" },
+      { "ruta": "src/lib/enviarLead.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.test.ts", "seccion": "fetchPorHost y primer caso", "util": "si" },
       { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "Qué prueba lee hoy el texto de supabase/migrations/20261128200000_leads.sql (la Spec RF-42 y el issue la dan como modelo)",
-        "donde_busco": ["src/lib/*.test.ts", "Grep 20261128200000 y .sql en todo el repo"],
-        "respuesta_hallada_en": "ninguna: no existe; la spec de RF-42 crea src/lib/migracion-escritura.test.ts"
-      },
-      {
-        "pregunta": "Cómo viajan a HubSpot las respuestas de la oferta escritura si iapro_rol no tiene sus opciones y D3 prohíbe propiedades nuevas",
-        "donde_busco": ["Spec §6.1 y §6.3", "diseño §4.1, §5 y §13", "skill plataforma-datos"],
-        "respuesta_hallada_en": "no está dicho; la spec decide (técnico) que van solo a Supabase en respuestasEscritura"
+        "pregunta": "Cómo se cumple «la oferta más reciente manda» si /empezar no manda oferta y la Spec dice que toLeadRow la escribe solo si viene",
+        "donde_busco": ["Spec §6.3 RF-42", "Spec §6 intro", "src/components/funnel/Funnel.tsx (llamadas a enviarLead)", "diseño §4.1"],
+        "respuesta_hallada_en": "no está dicho; la spec lo deja como P1 sin bloquear (gana la Spec en el bloque 1) para la tanda B"
       }
     ]
   },
@@ -54,8 +45,7 @@
       "alcance": "proyecto",
       "reglas_relacionadas": ["RF-42"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "prueba de texto como la de `20261128200000_leads.sql`" },
-        { "comando": "Grep '20261128200000|\\.sql' en el repo (sin node_modules)", "extracto": "solo aparece en docs y en .fabrica/tareas/66; ningún *.test.ts" }
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "prueba de texto como la de `20261128200000_leads.sql`" }
       ],
       "destino_sugerido": "dato_brain",
       "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
@@ -67,15 +57,16 @@
     {
       "id": "redactor-spec-02",
       "tipo": "decision_de_producto_pendiente",
-      "resumen": "RN-23 guarda «el enlace» de cada interacción, pero la tabla interacciones del diseño §4.2 no trae esa columna.",
-      "sintoma": "RF-42 crea interacciones según el diseño §4.2; RN-23 (tanda E) pedirá un dato sin columna.",
-      "solucion": "Spec RF-42 sigue el diseño; la tanda E suma la columna con su migración si Sergio confirma RN-23.",
-      "firma": "spec/interacciones-enlace",
+      "resumen": "«La oferta más reciente manda» (respuesta RF-42 · P1) choca con «toLeadRow la escribe solo si viene» cuando alguien vuelve de escritura a /empezar, que no manda oferta.",
+      "sintoma": "Una persona que pasó por /escritura/empezar y después por /empezar seguiría con oferta = escritura.",
+      "causa_raiz": "La Spec RF-42 hace la oferta opcional y el Diagnóstico no cambia; la respuesta generaliza a los dos sentidos.",
+      "solucion": "Spec del bloque 1 sigue la Spec (C15 cubre el caso con oferta en el cuerpo) y deja P1 sin bloquear para la tanda B (RF-46, Funnel.tsx).",
+      "firma": "spec/oferta-mas-reciente-sin-oferta-en-empezar",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-23", "RF-42"],
+      "reglas_relacionadas": ["RF-42", "RF-46", "RF-31"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 360, "extracto": "se guardan solo el id de la plataforma, el nombre mostrado, el texto, el enlace y la respuesta dada" },
-        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 120, "extracto": "`interacciones` | `red`, `tipo`, `id_externo` unique, `publicacion_id` null, `usuario_externo`, `nombre_mostrado`, `texto`, `respuesta`, `respondida_en`, `creado_en`" }
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "`toLeadRow` las escribe solo si vienen" },
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 19, "extracto": "RF-42 · P1: basta así. Una fila por email; la oferta más reciente manda y el historial queda en lead_eventos." }
       ],
       "destino_sugerido": "issue_producto",
       "verificable_con_codigo": false,
@@ -84,59 +75,37 @@
     },
     {
       "id": "redactor-spec-03",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "Una persona con el mismo correo en las dos ofertas queda en una sola fila de leads: la última oferta pisa oferta, rol y plazo.",
-      "sintoma": "leads tiene email unique y el upsert es por email (RF-31); la Spec §6 no dice qué pasa con un lead en las dos ofertas.",
-      "solucion": "La spec de RF-42 construye una fila por email (como hoy) y lo deja como P1, sin bloquear.",
-      "firma": "spec/lead-en-dos-ofertas",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-31", "RF-42"],
-      "evidencia": [
-        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 8, "extracto": "email text not null unique," },
-        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 108, "extracto": "`rol` y `plazo` reutilizan sus columnas" }
-      ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
-      "severidad": "media",
-      "confianza": "inferida"
-    },
-    {
-      "id": "redactor-spec-04",
       "tipo": "decision_tomada",
-      "resumen": "Las respuestas de escritura viajan en respuestasEscritura para no llegar a iapro_rol (sin la opción titular): el upsert a HubSpot fallaría entero.",
-      "sintoma": "El diseño reutiliza rol y plazo en Supabase, pero toHubSpotProperties manda respuestas.rol a iapro_rol.",
-      "causa_raiz": "Ni la Spec ni el diseño dicen qué recibe la llamada directa de RF-15 con oferta escritura.",
-      "solucion": "Campo separado en leadSchema; hubspot.ts no cambia; C7 lo prueba.",
-      "firma": "api/respuestas-oferta-fuera-de-hubspot",
+      "resumen": "«El historial queda en lead_eventos» (respuesta RF-42 · P1) se aplica sumando la columna oferta a lead_eventos y su cambio al when del trigger leads_evento_cambio.",
+      "sintoma": "La Spec RF-42 solo pide registrar etapa_venta; sin oferta en lead_eventos el historial de la oferta se perdería con el upsert por email.",
+      "solucion": "C12 exige oferta en lead_eventos (columna, insert, values y when); C15 y C16 fijan una fila por email.",
+      "firma": "spec/historial-oferta-en-lead-eventos",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-15", "RF-42"],
+      "reglas_relacionadas": ["RF-42", "RF-31"],
       "evidencia": [
-        { "ruta": "src/lib/hubspot.ts", "linea": 31, "extracto": "set(\"iapro_rol\", lead.respuestas?.rol);" },
-        { "ruta": "src/lib/lead.ts", "linea": 9, "extracto": "export const ROLES = [\"dueno\", \"gerente\", \"empleado\", \"estudiante\"] as const;" }
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 85, "extracto": "when (old.paso_embudo is distinct from new.paso_embudo or old.calificacion is distinct from new.calificacion)" }
       ],
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "src/lib/registroLead.test.ts › «C7 · con oferta escritura las respuestas van a Supabase y no a HubSpot»",
-      "severidad": "media",
+      "propuesta_verificacion": "src/lib/migracion-escritura.test.ts › «C12 · lead_eventos registra también etapa_venta y oferta»",
+      "severidad": "baja",
       "confianza": "medida"
     },
     {
-      "id": "redactor-spec-05",
+      "id": "redactor-spec-04",
       "tipo": "leccion",
-      "resumen": "El validador rechaza un criterio que nombra «git diff» en prosa («el comando de arriba») aunque el comando completo ya traiga ':(exclude).fabrica'.",
-      "sintoma": "RECHAZADO 01-spec-RF-42.md · C14: «git diff» sin ':(exclude).fabrica' al final (FA-137).",
-      "causa_raiz": "El chequeo mira cada mención de «git diff» en el criterio; la referencia en la línea Verifica no llevaba la exclusión.",
-      "solucion": "C14 reescrito: el comando completo (--name-only y ':(exclude).fabrica' al final) va una sola vez, en la línea Verifica; el Entonces no nombra «git diff».",
-      "prevencion": "En un criterio, escribir «git diff» solo dentro del comando completo y nunca como referencia en prosa.",
-      "firma": "spec/git-diff-mencion-sin-exclusion",
+      "resumen": "Al rehacer una spec con Respuestas en una tanda, conservar la numeración C1..Cn y agregar los criterios nuevos al final, porque INT-1 y las specs hermanas citan «RF-42 · Cn».",
+      "sintoma": "01-spec-INT-1.md cita RF-42 · C1, C5, C7, C8, C10, C11, C12 y C13; renumerar los rompería.",
+      "solucion": "C1–C14 conservan su número; las respuestas se aplican en C7, C10 y C12 y en los nuevos C15 y C16.",
+      "prevencion": "Antes de reescribir, Grep «RF-42 · C» en las demás specs de la tanda.",
+      "firma": "spec/tanda-respuestas-numeracion-estable",
       "alcance": "factory",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "extracto": "C14 · Verifica: … `git diff --name-only origin/dev...HEAD -- supabase/migrations/20261128200000_leads.sql ':(exclude).fabrica'`" }
+        { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "linea": 15, "extracto": "`01-spec-RF-42.md` (C1, C5, C7, C8, C10, C11, C13)" }
       ],
       "destino_sugerido": "ampliar_regla",
       "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "estado.mjs avanzar 66 spec acepta 01-spec-RF-42.md",
+      "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida"
     }

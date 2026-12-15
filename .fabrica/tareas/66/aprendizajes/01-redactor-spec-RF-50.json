@@ -3,7 +3,7 @@
   "issue": 66,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-15T12:30:00-03:00",
+  "fecha": "2026-12-15T13:40:00-03:00",
   "paso": "spec",
   "lecturas": {
     "archivos": [
@@ -11,38 +11,57 @@
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
       { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
       { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/66/issue.md", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-42, RF-50, §6.3, §6.4", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5, §6 a §6.7 (RF-42, RF-50, RF-55)", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "Respuestas (RF-42 · P1 toca la vista)", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "§3 NO, §4, C8-C14, S7", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-42, RF-50, RF-55, §6.4", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 y §6.4 (RF-42, RF-50)", "util": "si" },
       { "ruta": "docs/embudo-escritura/metrica.md", "util": "si" },
-      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§3 fila Métrica, §4", "util": "si" },
-      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 Tanda A", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4", "util": "si" },
       { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
-      { "ruta": "src/lib/recordatorios-n8n.test.ts", "seccion": "lectura de archivos del repo", "util": "si" },
-      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+      { "ruta": "src/lib/supabase-despierto.test.ts", "seccion": "lectura de archivos del repo", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "Dónde está la prueba de texto de 20261128200000_leads.sql que la Spec RF-42 y el issue ponen de modelo",
-        "donde_busco": ["src/**/*.test.ts (Grep '.sql' y 'migrations')", "docs/brain/INDICE.md"],
-        "respuesta_hallada_en": "No existe: ninguna prueba lee una migración. El patrón más cercano es src/lib/recordatorios-n8n.test.ts (readFileSync)."
+        "pregunta": "En qué mes cuenta la vista a una persona que pasó de diagnostico a escritura (una fila por email, manda la oferta más reciente)",
+        "donde_busco": ["docs/embudo-escritura/metrica.md", "Spec RF-50", "issue.md §Respuestas RF-42 · P1"],
+        "respuesta_hallada_en": "Nadie lo dice: metrica.md cuenta «leads creados en el mes» (leads.creado_en). La spec sigue esa letra (S7)."
       }
     ]
   },
   "items": [
     {
       "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Con una fila por email (Respuesta RF-42 · P1), quien pasa del Diagnóstico a escritura cuenta como lead de escritura en su mes de creación, no en el mes en que cambió de oferta.",
+      "sintoma": "metrica.md: `leads` = «leads creados en el mes»; leads.creado_en no cambia en el upsert por email.",
+      "causa_raiz": "La Spec RF-50 y metrica.md se escribieron pensando en una oferta por persona.",
+      "solucion": "Se construye con la letra de metrica.md (S7). Si Sergio quiere contar el cambio de oferta, RF-42 debería registrar la oferta en lead_eventos y la vista contar desde ahí (cambio de Spec).",
+      "firma": "spec/metrica-cambio-de-oferta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-50", "RF-42", "RF-31"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/metrica.md", "linea": 13 },
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 19 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
       "tipo": "dato_brain_falso",
       "resumen": "La Spec RF-42 y el issue citan una «prueba de texto como la de 20261128200000_leads.sql» que no existe en el repo.",
       "sintoma": "Grep de '.sql' y 'migrations' en src/ solo encuentra un comentario de supabase.ts.",
       "causa_raiz": "La migración de leads se probó con supabase.test.ts sobre toLeadRow, no leyendo el SQL.",
-      "solucion": "La spec de RF-50 fija el patrón readFileSync de recordatorios-n8n.test.ts y un archivo src/lib/migracion-escritura.test.ts.",
+      "solucion": "Las specs de RF-42 y RF-50 fijan el patrón readFileSync de supabase-despierto.test.ts y un archivo compartido src/lib/migracion-escritura.test.ts.",
       "firma": "spec/prueba-texto-migracion-inexistente",
       "alcance": "proyecto",
       "reglas_relacionadas": ["RF-42", "RF-50"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281 },
-        { "ruta": "src/lib/supabase.ts", "linea": 2, "extracto": "Grep 'migrations' en src/: única coincidencia" }
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281 }
       ],
       "destino_sugerido": "dato_brain",
       "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
@@ -52,17 +71,16 @@
       "confianza": "medida"
     },
     {
-      "id": "redactor-spec-02",
+      "id": "redactor-spec-03",
       "tipo": "dato_brain_falso",
       "resumen": "La skill plataforma-datos dice que supabase/migrations/** es riesgo alto, pero ni riesgo.reglas_proyecto ni riesgo.mjs lo marcan.",
-      "sintoma": "Los patrones de factory.config.json son content/legal, src/config, src/lib/consent, pixel, lead, calificacion, hubspot, src/app/api y railway; Grep 'migra' en riesgo.mjs sin resultados.",
-      "causa_raiz": "La regla vive solo como juicio del revisor de riesgo.",
+      "sintoma": "El nivel alto de una migración depende solo del juicio del revisor de riesgo.",
+      "causa_raiz": "La regla vive solo como juicio en la skill.",
       "solucion": "Sumar a riesgo.reglas_proyecto { nivel: alto, patron: supabase/migrations/** } (cambio de config, riesgo alto, lo aprueba el responsable).",
       "firma": "factory/riesgo-migraciones-sin-patron",
       "alcance": "proyecto",
       "evidencia": [
-        { "ruta": "factory.config.json", "linea": 146 },
-        { "comando": "Grep migra scripts/fabrica/riesgo.mjs", "extracto": "No matches found" }
+        { "ruta": "factory.config.json", "linea": 146 }
       ],
       "destino_sugerido": "check_ci",
       "destino_ruta": "factory.config.json",
@@ -72,22 +90,9 @@
       "confianza": "medida"
     },
     {
-      "id": "redactor-spec-03",
-      "tipo": "leccion",
-      "resumen": "La mitad documental de RF-50 ya estaba hecha: docs/embudo-escritura/metrica.md existe con la consulta fija; la spec solo pide la vista.",
-      "firma": "spec/premisa-medida-metrica",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-50"],
-      "evidencia": [ { "ruta": "docs/embudo-escritura/metrica.md", "linea": 22 } ],
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": false,
-      "severidad": "baja",
-      "confianza": "medida"
-    },
-    {
       "id": "redactor-spec-04",
       "tipo": "decision_tomada",
-      "resumen": "Una vista sin security_invoker se salta el RLS de leads: la spec exige security_invoker y revoke a anon y authenticated.",
+      "resumen": "Una vista sin security_invoker se salta el RLS de las tablas que lee: la spec exige security_invoker y revoke a anon y authenticated.",
       "firma": "spec/vista-security-invoker",
       "alcance": "plataforma:supabase",
       "reglas_relacionadas": ["RF-50"],
@@ -98,6 +103,19 @@
       "propuesta_verificacion": "Grep 'create (or replace )?view' en supabase/migrations sin 'security_invoker' en la misma sentencia",
       "severidad": "media",
       "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "En una tanda, la respuesta a la pregunta de otra RF (RF-42 · P1) cambió un supuesto de esta: al rehacer specs se leen todas las respuestas, no solo las propias.",
+      "firma": "spec/respuesta-cruzada-en-tanda",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-50", "RF-42"],
+      "evidencia": [ { "ruta": ".fabrica/tareas/66/issue.md", "linea": 19 } ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
     }
   ]
 }

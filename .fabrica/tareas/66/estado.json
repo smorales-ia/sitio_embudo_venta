@@ -25,10 +25,28 @@
       "resultado": "ok",
       "fecha": "2026-12-15T12:11:33.552Z",
       "sesion": "cse_019NUukBkCuusdDVbaJXuJH2"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2026-12-15T16:17:14.996Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (4 bloques)",
+      "fecha": "2026-12-15T16:27:13.877Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/4 «migración y campo oferta»: empieza",
+      "fecha": "2026-12-15T16:27:13.879Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
     }
   ],
   "tanda": {
-    "fase": "specs",
+    "fase": "construccion",
     "rfs": [
       "RF-42",
       "RF-50",
@@ -48,12 +66,20 @@
           "RF-50"
         ],
         "base": true,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/lead.test.ts",
+          "src/lib/lead.ts",
+          "src/lib/migracion-escritura.test.ts",
+          "src/lib/registroLead.test.ts",
+          "src/lib/supabase.test.ts",
+          "src/lib/supabase.ts",
+          "supabase/migrations/20261214120000_embudo_escritura.sql"
+        ]
       },
       {
         "k": 2,
@@ -101,5 +127,5 @@
       }
     ]
   },
-  "issue_huella": "1465e2749ac45fee"
+  "issue_huella": "90a1a07b7676143b"
 }
