@@ -1,6 +1,6 @@
 {
   "_leeme": "Archivos de la Software Factory y su huella (DF-039). Se regenera con: node scripts/fabrica/manifiesto.mjs generar. A mano solo se edita «deriva» (lo del proyecto que vive en una carpeta de la factory: ruta → motivo) y las claves de «parciales» (los JSON del proyecto donde solo esas claves son de la factory); generar los conserva.",
-  "version": "1.1.13",
+  "version": "1.1.14",
   "archivos": {
     ".claude/agents/aprobador.md": "sha256-M8di1WvWygE5+H0DUoly0wVKunnFtbNTi+31x6wcAPM=",
     ".claude/agents/auditor-ciego.md": "sha256-L2l2MrqnXyGiR38sfKb+iCywijjzr1m2qkwPuuF5DQA=",
@@ -122,8 +122,8 @@
     ".fabrica/brain/decisiones/DF-109-latido-lease-y-relanzador.md": "sha256-IGlO4NVt12/XnNkO1ZffNVQmb2y/JHViAqt3a2B+yh4=",
     ".fabrica/brain/decisiones/DF-110-vigia-30-min-y-cierre-tras-auto-merge.md": "sha256-DaWDSGS3hYRKs8Rw6mKHDnXuPW7SIQcuN9DjzmSS+B8=",
     ".fabrica/brain/decisiones/DF-111-interaccion-nula-del-responsable.md": "sha256-NTj4Iefia9CbTPRJ3G8zzvkyODVOsq9kDn01rwmRKxU=",
-    ".fabrica/brain/decisiones/DF-112-trabajo-en-la-nube-seguido-desde-el-celular.md": "sha256-Nc8SHHkPYkP+y809yMlxZVqgpjY9MNOPkDgSnIsEdrQ=",
-    ".fabrica/brain/reglas.md": "sha256-jijg1xrqKf8WTCY4lStL6emp1fn7PZhAnd0QEnAnplk=",
+    ".fabrica/brain/decisiones/DF-112-trabajo-en-la-nube-seguido-desde-el-celular.md": "sha256-XCYCQQi5No7QB6RbBHE8owjl6BXt3HqtBsrxuAavVfM=",
+    ".fabrica/brain/reglas.md": "sha256-BfXq0/x28qtsXDpca3qtc7wzn6X4qUsCVPzEIkfr7yk=",
     ".fabrica/brain/respuestas.json": "sha256-fajROTJh4ANxdpf2TK1D1tPRvunFxfIu0JAnc9n+8bI=",
     ".fabrica/brain/rutinas.md": "sha256-JAvLt/ePB3yb6saKe+mPu1V7HL0TLX4laRN5UenrafY=",
     ".fabrica/metodologia.md": "sha256-9MGkgZh2QWsST8De1uZRbzT/bowFIqeZl1GwZ8vLYxE=",
