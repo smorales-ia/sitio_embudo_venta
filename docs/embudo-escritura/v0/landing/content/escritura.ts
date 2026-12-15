@@ -1,0 +1,129 @@
+export const sitio = {
+  marca: "iapro",
+  marcaHref: "/",
+  menuEtiqueta: "Menú principal",
+  menu: [
+    { texto: "Inicio", href: "/" },
+    { texto: "Documentos", href: "/documentos" },
+    { texto: "Escritura en un clic", href: "/escritura" },
+  ],
+  pieEtiqueta: "Enlaces legales y contacto",
+  pie: [
+    { texto: "Política de privacidad", href: "/legal/privacidad" },
+    { texto: "Cookies", href: "/legal/cookies" },
+    { texto: "contacto@iapro.cl", href: "mailto:contacto@iapro.cl" },
+  ],
+} as const
+
+export const enlaces = {
+  demo: "/escritura/empezar",
+  prueba: "https://juridico.iapro.cl/crear-cuenta",
+  precios: "https://juridico.iapro.cl/precios",
+} as const
+
+export const landing = {
+  metaTitulo: "Escritura en un clic · el software del estudio escriturador",
+  metaDescripcion:
+    "De 15 a 20 minutos a menos de 5 por escritura, con tu propia matriz y tu firma. Demo de 30 minutos o prueba gratis 14 días sin tarjeta.",
+  titulo: "Tu escritura, con tu matriz, en menos de 5 minutos",
+  subtitulo:
+    "El sistema lee la ODE, la hoja resumen y la resolución; tú revisas campo a campo y apruebas. La escritura sale en Word con la plantilla de tu estudio. Nada sale sin tu firma.",
+  botonDemo: "Agendar una demo de 30 minutos",
+  botonPrueba: "Probar gratis 14 días",
+  notaPrueba: "Sin tarjeta. Sin instalar nada.",
+  entregablesTitulo: "Tres entregables, el mismo día",
+  entregables: [
+    {
+      titulo: "Escritura",
+      texto:
+        "Crea la operación, sube la ODE, la hoja resumen y la resolución del subsidio. El sistema lee los datos y tú los confirmas uno a uno con el documento al lado.",
+      tiempo: "Hoy: 15 a 20 minutos. Con el sistema: menos de 5.",
+    },
+    {
+      titulo: "Visto bueno de notaría",
+      texto:
+        "Coteja el borrador que manda la notaría contra los datos que aprobaste y marca cada diferencia.",
+      tiempo: "Hoy: 10 minutos. Con el sistema: menos de 5.",
+    },
+    {
+      titulo: "Informe final",
+      texto:
+        "Al aprobar la escritura queda armado el informe; con el certificado del Conservador se leen fojas, número y año, y tú los confirmas.",
+      tiempo:
+        "Hoy: 10 a 15 minutos. Con el sistema: el mismo día en que llega el certificado.",
+    },
+  ],
+  comoFuncionaTitulo: "Cómo funciona",
+  pasos: [
+    {
+      titulo: "Crea la operación y sube los documentos",
+      texto:
+        "Mutuaria, proyecto y los archivos que ya tienes en la carpeta del comprador.",
+    },
+    {
+      titulo: "Revisa campo a campo",
+      texto:
+        "Cada dato muestra de dónde salió. Lo que no está en los documentos queda en blanco, nunca inventado.",
+    },
+    {
+      titulo: "Descarga tu escritura en Word",
+      texto:
+        "Con tu matriz, tus párrafos y tu formato. Queda guardada por comprador.",
+    },
+  ],
+  paraQuienTitulo: "Para quién es",
+  paraQuien: [
+    "Estudios que escrituran mutuos hipotecarios para mutuarias y bancos",
+    "Abogados titulares que quieren recuperar horas sin soltar el control de una cláusula",
+    "Procuradores que hoy tipean lo que ya está en la ODE",
+  ],
+  paraQuienNoTitulo: "Para quién no es",
+  paraQuienNo: [
+    "Estudios que no hacen escrituras con mutuo hipotecario",
+    "Quien busca una IA que redacte por él: aquí la plantilla es tuya y la firma también",
+  ],
+  resguardosTitulo: "Tu matriz, tu firma, tus datos",
+  resguardos: [
+    "La plantilla es la de tu estudio: se sube en Word y se valida",
+    "Ningún documento sale sin tu aprobación; cada aprobación queda en la bitácora",
+    "Tus datos son tuyos: se exportan completos cuando quieras y nada se usa para entrenar modelos",
+    "Preparado para la Ley 21.719",
+  ],
+  preciosTitulo: "Planes desde $49.900 + IVA al mes",
+  preciosTexto:
+    "Se elige por operaciones al mes y se puede cambiar. Prueba gratis 14 días, sin tarjeta.",
+  preciosBoton: "Ver planes y precios",
+  faqTitulo: "Preguntas frecuentes",
+  faq: [
+    {
+      pregunta: "¿La IA se puede equivocar?",
+      respuesta:
+        "La IA no redacta: lee los documentos y propone cada dato con su cita. Tú confirmas uno a uno, y los campos de criterio (estado civil, deslindes, superficies, resolución del subsidio) siempre exigen tu confirmación. Lo que no está en los documentos queda en blanco.",
+    },
+    {
+      pregunta: "Mis escrituras cambian cada tres meses",
+      respuesta:
+        "Los párrafos, las mutuarias y los proyectos los edita tu propio estudio. Un cambio de ley o de criterio de un Conservador se aplica en minutos y rige para las operaciones siguientes.",
+    },
+    {
+      pregunta: "¿Qué pasa con los datos de mis clientes?",
+      respuesta:
+        "Son del estudio. Se exportan completos cuando quieras, con retención configurable, baja y bitácora. Nada se usa para entrenar modelos.",
+    },
+    {
+      pregunta: "Ya tengo mis formatos en Word",
+      respuesta:
+        "Exactamente. Tu matriz se sube en Word, el sistema la valida y la escritura sale en Word, en tu carpeta por comprador, como siempre.",
+    },
+    {
+      pregunta: "¿Cuánto cuesta por escritura?",
+      respuesta:
+        "Según el plan, entre $3.500 y $4.300 por operación: menos del 5 % del honorario mínimo y menos que media hora de abogado. La prueba es gratis y sin tarjeta.",
+    },
+  ],
+  cierreTitulo: "Mira tu propia operación en la demo",
+  cierreTexto:
+    "Trae una operación tuya y tu matriz: en 30 minutos ves la escritura salir con tu formato.",
+  // se muestra cuando exista el dato validado
+  pruebaSocial: null as null | { titulo: string; items: readonly { cita: string; autor: string }[] },
+} as const
