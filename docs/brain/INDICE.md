@@ -7,6 +7,7 @@ de proyecto; aquí, dónde está cada cosa.
 |---|---|
 | Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` |
 | Oferta `escritura` (Spec §6): diseño, orden del embudo, textos literales, plan de tandas con issues listos, prompts de v0, videos y sesiones de Sergio | [../embudo-escritura/README.md](../embudo-escritura/README.md) |
+| Infraestructura y cuentas: dominio y DNS, hosting, Supabase, los n8n y sus ambientes, IDs de Meta, y cómo se nombra cada plataforma | [infra-y-cuentas.md](infra-y-cuentas.md) |
 | Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
 | Al cambiar la Spec: qué más se revisa en el mismo PR (RO-01) | [reglas/spec.md](reglas/spec.md) |

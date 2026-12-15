@@ -1,0 +1,95 @@
+# Infraestructura y cuentas de Embudo iapro
+
+> Dónde vive cada pieza del embudo, con sus identificadores públicos. **Aquí no va ningún secreto**: solo nombres, IDs
+> y rutas. Los tokens viven en las variables del hosting y los pega Sergio.
+> Lo que está fechado se comprobó ese día: si pasó tiempo, verifícalo antes de confiar.
+
+## 1. Regla al nombrar una plataforma
+
+Cada vez que se nombre un n8n, un Supabase, un hosting o un GitHub (en un resumen, en un botón, en una pregunta o en
+una lista de pasos), se dicen siempre **de quién es** y **qué ambiente es**, con su dirección:
+«n8n **iapro** · **PRODUCCIÓN** (`n8n-production-8d8d4569…`)». Nunca «el n8n» a secas.
+
+Se identifica por la **dirección**, nunca por la palabra «production» del nombre ni por el ambiente del hosting. Si la
+dirección no está en la tabla de §4, no se sabe de quién es: no se toca.
+
+## 2. Dominio y DNS · `iapro.cl`
+
+| Qué | Dónde |
+|---|---|
+| Registrador | **GoDaddy** (vía Key-Systems, por eso NIC Chile no lo muestra). Renovación: 28-jul-2027 |
+| DNS | **Cloudflare**, solo DNS (nube gris), plan Free. NS `kami.ns.cloudflare.com` y `terry.ns.cloudflare.com`. Sin DNSSEC |
+| Cuenta de Cloudflare | `sergio.morales@iapro.cl` · account `708a1c8c52abf86ba2dfb9d55130a6f3` · zona `iapro.cl` `a4a1af936ac730d6f3659cf372113f4c` |
+| Correo | Google: 5 MX, SPF `include:_spf.google.com`, verificación y DKIM `google._domainkey`. **No se tocan**: de ahí depende el correo de iapro |
+| Apuntar al hosting | CNAME `@` → `wdf0bgbh.up.railway.app` (Cloudflare lo aplana) y CNAME `www` → `9tszbzvb.up.railway.app`, más los TXT `_railway-verify` |
+| Certificado | Emitido el 4-dic-2026 (`CN=iapro.cl`), válido hasta el 4-mar-2027 |
+
+Historia (4-dic-2026): el sitio vivía en un WordPress de HostGator que quedó suspendido por no pago, con archivos
+comprometidos y sin respaldo posible. Se rehízo en el hosting actual y el DNS pasó a Cloudflare; no quedó copia del
+WordPress. Si el certificado de un dominio nuevo falla, suele bastar «Try Again» en Settings → Networking del hosting
+(le pasó a `iapro.cl` por haberlo pedido mientras el DNS todavía estaba en HostGator).
+
+## 3. Hosting y Supabase
+
+| Qué | Dónde |
+|---|---|
+| Proyecto del hosting | `embudo-iapro` (`77f79c27-4108-4c66-867b-ad33d64bf168`), en la cuenta de la fábrica |
+| `production` | Desde `main` → https://sitioembudoventa-production.up.railway.app y `iapro.cl` (puerto 8080) |
+| `dev` | Desde `dev` → https://sitioembudoventa-dev.up.railway.app |
+| Supabase del embudo | Cuenta con el correo **@iapro.cl** (no la de Gmail: esa es del trading y está en el tope de 2 proyectos gratis) → organización `iapro-embudo` → proyecto `embudo-iapro`, región sa-east-1 (São Paulo) |
+| Tabla y migración | `leads`, en [supabase/migrations/20261128200000_leads.sql](../../supabase/migrations/20261128200000_leads.sql). RLS activo y sin políticas: solo el servidor escribe |
+| Que no se pause | El plan gratis se pausa a los 7 días sin uso; el servicio cron `supabase-despierto` (production) llama a `GET /api/salud` todos los días a las 00:00 UTC |
+
+**Estado al 15-dic-2026:** el proyecto de Supabase **no responde** (su dirección ya no resuelve en DNS: pausado o
+borrado) y `GET /api/salud` de production devuelve `{"ok":false,"supabase":"error"}`. La app y sus variables están
+bien; mientras tanto el lead igual se guarda en HubSpot y la fila completa queda en los registros del hosting
+(evento `lead_supabase_fallido`). Restaurarlo es un paso de Sergio en el panel de Supabase.
+
+## 4. n8n
+
+Visto el 30-nov-2026 en la cuenta `smorales-ia`.
+
+| n8n | Ambiente real | Dirección | Proyecto | ¿Se toca desde el embudo? |
+|---|---|---|---|---|
+| **iapro** | **PRODUCCIÓN** | `n8n-production-8d8d4569.up.railway.app` | `embudo-iapro` · `production` (servicio `n8n`, SQLite con disco) | Sí |
+| **iapro** | **PRUEBAS** | no existe todavía | `embudo-iapro` · `dev` (ahí solo está el sitio) | — |
+| **VProperty** (otro cliente) | **PRODUCCIÓN** | `n8n.valueproperty.cl` | `n8n-prd` | Nunca |
+| **VProperty** (otro cliente) | **PRUEBAS** | `n8n-production-6852f3.up.railway.app` ⚠️ | `n8n-pruebas` (su ambiente se llama `production`) | Nunca |
+
+- ⚠️ La trampa: las dos direcciones empiezan con `n8n-production-`. La de iapro termina en **8d8d4569**; la de
+  VProperty pruebas, en **6852f3**.
+- `wholesome-growth` no tiene n8n: es la app if-ejecutiva, de otro proyecto.
+- Cómo se arma el n8n de iapro: [infra/n8n/README.md](../../infra/n8n/README.md). Qué puede y qué no puede hacer n8n:
+  skill `plataforma-automatizacion`.
+
+## 5. Meta · comentario de Instagram → DM (RF-59)
+
+Spike del 5-dic-2026, hecho en el n8n **iapro** · **PRODUCCIÓN**: un comentario con la palabra clave recibió respuesta
+pública y el DM con el enlace a `/empezar`. El workflow quedó despublicado después de la prueba.
+
+| Qué | ID |
+|---|---|
+| App de Meta «iapro comentarios» | `3546548535516322` (publicada, login con Facebook legacy, sin portfolio) |
+| Página de Facebook | `797784636755918` |
+| Cuenta de Instagram business | `17841471757652361` |
+
+Trampas comprobadas: `me/accounts` vuelve vacío (hay que consultar la página directo); el primer DM con una URL nueva
+puede dar 500 hasta que esa URL pasa por el Sharing Debugger de Meta; no hizo falta Advanced Access para mandarle el DM
+a una cuenta sin rol en la app (le llega como solicitud de mensaje).
+
+Para llevarlo a producción faltan: token de larga duración con su renovación, verificar `X-Hub-Signature-256`,
+`og:image` en `/empezar` y pasar por el Sharing Debugger cada URL nueva que vaya en un DM.
+
+## 6. Segunda oferta · «Escritura en un clic»
+
+El embudo vende además el SaaS jurídico de `smorales-ia/SASS` como oferta `escritura`. Todo el diseño, los textos
+literales y el plan de 5 tandas están en el repo: [docs/embudo-escritura/01-diseno-construccion.md](../embudo-escritura/01-diseno-construccion.md)
+y [docs/embudo-escritura/02-plan-construccion-tandas.md](../embudo-escritura/02-plan-construccion-tandas.md); los
+requisitos, en la §6 de la Spec. Decisiones ya tomadas: el cerebro es Supabase, n8n solo transporta, ManyChat queda
+descartado (RF-59 usa la API de Meta), un solo pipeline de HubSpot sin propiedades nuevas, y el embudo nunca cobra ni
+crea cuentas.
+
+## 7. Lo que nunca entra al repo
+
+La carpeta `Plan iapro/` del PC de Sergio (textos del sitio viejo y logos) **no está en git y no se commitea**: trae su
+cédula de identidad.
