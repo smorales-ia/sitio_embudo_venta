@@ -2,7 +2,7 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** construccion · **Bloque en curso:** 3/4 «cola de salida, rutas firmadas y workflow embudo-salidas»
+- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 3/4 «cola de salida, rutas firmadas y workflow embudo-salidas»
 - **Bloques:** 4 · listos 2 · parciales 0 · bloqueados 0 · por hacer 2
 
 ## Bloques
@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | migración y campo oferta | RF-42, RF-50 | sí | cerrada | listo | 1 | — |
 | 2 | adaptadores, batería de contrato y HubSpot con negocios | RF-43 | no | cerrada | listo | 1 | — |
-| 3 | cola de salida, rutas firmadas y workflow embudo-salidas | RF-44, RN-15, RN-16 | no | construccion | — | 2 | — |
+| 3 | cola de salida, rutas firmadas y workflow embudo-salidas | RF-44, RN-15, RN-16 | no | gate | — | 2 | — |
 | 4 | integración | INT-1 | no | spec | — | 0 | — |
 
 ## Specs de la fase «solo specs»

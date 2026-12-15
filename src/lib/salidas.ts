@@ -166,7 +166,8 @@ const cargaCorreoSchema = z.object({
 
 const cargaSocialSchema = z.object({
   red: z.enum(["instagram", "facebook"]),
-  id: textoNoVacio,
+  // Va como `objetivo` a la ruta de la API Graph: solo dígitos (y `_` en un comentario de Facebook).
+  id: z.string().regex(/^[0-9_]+$/),
   texto: textoNoVacio,
 });
 
