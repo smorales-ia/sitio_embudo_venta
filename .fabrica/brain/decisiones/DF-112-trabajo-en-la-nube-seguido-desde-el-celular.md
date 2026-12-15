@@ -13,7 +13,7 @@ trabajo (DF-111) vivía solo en el `CLAUDE.md` de cada proyecto, escrita a mano:
 - **Una sesión del PC no construye: encamina.** Una lista de requerimientos se convierte en issues (uno por requisito,
   con la etiqueta de disparo; un pedido grande, en una tanda, DF-041) y la rutina «Fábrica» los lleva en la nube. La
   sesión del PC los crea, los dispara, mira su estado (FA-172) y se detiene. Lo que solo el PC puede hacer (una medición
-  previa, DF-063; un merge de n8n desde el PC, DF-070) lo hace y lo anota en el issue.
+  previa, DF-063; el merge del plan de automatizaciones desde el PC, DF-070) lo hace y lo anota en el issue.
 - **Seguimiento desde el celular:** el avance está donde el celular llega sin la sesión: el issue (comentarios de la
   fábrica, parte diario, etiquetas) y las sesiones en la nube, visibles en la app. Un informe que solo existe en la
   transcripción del PC no cuenta como entregado.
