@@ -2,8 +2,8 @@
   "id": "66",
   "titulo": "Tanda: escritura A · cerebro: Supabase, adaptadores y cola de salida",
   "rama": "fabrica/66-escritura-cerebro-supabase-adaptadores",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -115,6 +115,18 @@
       "resultado": "reanudada",
       "fecha": "2026-12-15T18:33:41.061Z",
       "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-15T18:34:54.777Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/4 «cola de salida, rutas firmadas y workflow embudo-salidas»: empieza",
+      "fecha": "2026-12-15T18:34:54.794Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
     }
   ],
   "tanda": {
@@ -128,7 +140,7 @@
       "RN-16",
       "INT-1"
     ],
-    "bloque_actual": 2,
+    "bloque_actual": 3,
     "bloques": [
       {
         "k": 1,
@@ -160,8 +172,8 @@
           "RF-43"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -187,12 +199,26 @@
           "RN-16"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "n8n/codigo/salidas.d.mts",
+          "n8n/codigo/salidas.mjs",
+          "n8n/workflows/pruebas/embudo-salidas.json",
+          "src/app/api/salidas/hecha/route.ts",
+          "src/app/api/salidas/pendientes/route.ts",
+          "src/lib/n8n-sin-negocio.test.ts",
+          "src/lib/registroLead.test.ts",
+          "src/lib/registroLead.ts",
+          "src/lib/salidas-n8n.test.ts",
+          "src/lib/salidas-rutas.test.ts",
+          "src/lib/salidas.test.ts",
+          "src/lib/salidas.ts",
+          "supabase/migrations/20261214120000_embudo_escritura.sql"
+        ]
       },
       {
         "k": 4,
