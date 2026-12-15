@@ -5,7 +5,8 @@ de proyecto; aquí, dónde está cada cosa.
 
 | Tema | Dónde |
 |---|---|
-| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` |
+| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` |
+| Oferta `escritura` (Spec §6): diseño, orden del embudo, textos literales, plan de tandas con issues listos, prompts de v0, videos y sesiones de Sergio | [../embudo-escritura/README.md](../embudo-escritura/README.md) |
 | Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
 | Al cambiar la Spec: qué más se revisa en el mismo PR (RO-01) | [reglas/spec.md](reglas/spec.md) |
@@ -16,7 +17,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Arquitectura del embudo por peldaños | [../arquitectura-peldanos.md](../arquitectura-peldanos.md) |
 | Roadmap 80/20 (fases y lo que no se hace ahora) | [../roadmap-80-20.md](../roadmap-80-20.md) |
 | Plan original del Peldaño 1 (reemplazado en parte por las decisiones del equipo) | [../plan-peldano-1.md](../plan-peldano-1.md) |
-| Perfil de Instagram y Facebook (roadmap fase 2): bio, posts fijados, destacadas, comentario → DM con ManyChat, enlaces con UTM y pasos de Sergio | [../contenido/perfil-instagram.md](../contenido/perfil-instagram.md) |
+| Perfil de Instagram y Facebook (roadmap fase 2): bio, posts fijados, destacadas, comentario → DM (hoy con n8n + Meta, RF-59; el documento aún dice ManyChat), enlaces con UTM y pasos de Sergio | [../contenido/perfil-instagram.md](../contenido/perfil-instagram.md) |
 | Sitio iapro.cl (Home y /documentos): copy v3.0 literal y las decisiones donde choca con el embudo | [../contenido/sitio-iapro-v3.md](../contenido/sitio-iapro-v3.md) |
 | Email marketing: secuencia S1 de 7 correos, textos, seguimiento en HubSpot y medición | [../email/secuencia-s1.md](../email/secuencia-s1.md) |
 | Guion del video de `/gracias` | [../guion-video-gracias.md](../guion-video-gracias.md) |
@@ -24,5 +25,5 @@ de proyecto; aquí, dónde está cada cosa.
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
 | Producto, tono, descarte, ley 21.719 | skill `reglas-proyecto` |
 | Supabase (fuente principal de leads, tabla `leads`) y HubSpot con sus 12 propiedades | skill `plataforma-datos` |
-| Automatización (ManyChat para comentario→DM; n8n para los recordatorios de la cita, §2.4 de la Spec) | skill `plataforma-automatizacion` |
+| Automatización (n8n transporta: recordatorios §2.4, correos §2.6, cola de salida §6; comentarios y mensajes con n8n + API de Meta, RF-59) | skill `plataforma-automatizacion` |
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |

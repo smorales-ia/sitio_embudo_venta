@@ -1,5 +1,7 @@
 # Perfil que convierte: Instagram, Facebook y ManyChat
 
+> **Nota (14-dic-2026):** el comentario → DM ya no se hace con ManyChat sino con n8n + API de Meta (Spec 0.4.0 RF-59, decisión D4 de `docs/embudo-escritura/01-diseno-construccion.md`). Lo demás de este documento sigue vigente.
+
 Roadmap 80/20, **Fase 2** (entregables 2.2 a 2.8). Spec: TBD-05 (comentario → DM con ManyChat). Tanda 3 de [decisiones-equipo.md](../decisiones-equipo.md).
 
 Todo lo de este documento está listo para copiar y pegar. Donde falta un dato real queda `[[FALTA: …]]`: no se publica nada con esa marca puesta. Al final están los [pasos en orden](#7-checklist-para-sergio) y las [preguntas abiertas](#preguntas-abiertas-para-sergio).
