@@ -19,8 +19,10 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 ## Dónde vive cada cosa
 | Qué | Dónde |
 |---|---|
-| Textos de la interfaz | `src/content/landing.ts` (literales, skill `reglas-proyecto`) |
-| Textos de los correos: recordatorios de la cita y secuencia S1 | `src/content/recordatorios.ts` (Spec §2.4.1) y `src/content/email-s1.ts` |
+| Textos de la interfaz | `src/content/landing.ts` (literales, skill `reglas-proyecto`); los de la oferta `escritura` (Spec §6) irán en `src/content/escritura.ts`, que aún no existe |
+| Textos de los correos: recordatorios de la cita, secuencia S1 y, desde §6, avisos de la demo y secuencia SE | `src/content/recordatorios.ts` (Spec §2.4.1), `src/content/email-s1.ts` y, cuando exista (aún no existe), `src/content/email-escritura.ts` |
+| Textos de las respuestas automáticas en redes (Spec RF-59) | `src/content/social.ts` (aún no existe: lo crea la tanda E) |
+| Adaptadores de las herramientas externas (Spec §6, RNF-08) | `src/lib/proveedores/` (aún no existe: lo crea la tanda A; interfaces, un archivo por herramienta y la batería de contrato) |
 | Colores y tipografía | `src/styles/tokens.css` (nunca un color suelto en un componente) |
 | Valores públicos: Pixel, enlace de Calendly, video | `src/config/publico.ts` (una `NEXT_PUBLIC_*` con valor tiene prioridad; queda fija al compilar) |
 | Datos legales de la empresa | `src/config/empresa.ts` → tokens de `content/legal/*.md` |
@@ -31,14 +33,20 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 - **Pantalla:** `src/app/**` salvo `src/app/api/**`, `src/components/**`, `src/content/**`, `src/styles/**` y `*.tsx`/`*.css`.
 - **Servidor:** `src/app/api/**/route.ts` y `src/lib/` sin `"use client"`. Rutas: `POST /api/lead` (Spec §2.1) y, desde
   la Spec 0.2.0 §2.4, `POST /api/calendly` (webhook de Calendly), `GET /api/recordatorios/pendientes` y
-  `POST /api/recordatorios/enviado` (para n8n).
+  `POST /api/recordatorios/enviado` (para n8n); §2.6, `POST /api/email/*`; y, desde la Spec 0.4.0 §6 (pendientes),
+  `POST /api/salidas/*`, `POST /api/crm/etapas`, `POST /api/publicaciones/*` (para n8n), `POST /api/conversion`
+  (para el SaaS) y `GET|POST /api/social/meta` (webhook de Meta). Las pantallas nuevas de §6 son `/escritura`,
+  `/escritura/empezar`, `/escritura/gracias` y `/escritura/videos`.
 - **Sin sesión de usuario:** la landing es pública y no hay sesión ni middleware. Por eso cada Route Handler valida todo
   con zod, ignora campos desconocidos y nunca devuelve detalles internos. `POST /api/lead` tiene campo trampa. Las rutas
   de §2.4 no son para el navegador: cada una exige su firma HMAC y, sin su secreto, responde 503.
 - Secretos solo en el servidor; nada sensible con `NEXT_PUBLIC_`. Son los de la Spec RNF-02: `HUBSPOT_TOKEN` y
   `SUPABASE_SECRET_KEY` (skill `plataforma-datos`); para §2.4, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET` y
   `CALENDLY_TOKEN` (este último solo sirve para suscribir el webhook una vez), y para §2.6, `BREVO_WEBHOOK_TOKEN` (en la
-  app) y `BREVO_API_KEY` (solo en n8n) (skill `plataforma-automatizacion`).
+  app) y `BREVO_API_KEY` (solo en n8n) (skill `plataforma-automatizacion`). Los de §6 están en RNF-07:
+  `CONVERSION_HMAC_SECRET`, `META_APP_SECRET`, `META_VERIFY_TOKEN` (app) y `META_PAGE_TOKEN` (solo n8n).
+- Valores públicos de §6 en `src/config/publico.ts`: `calendlyUrlEscritura`, `videoComoFuncionaYoutubeId`,
+  `videoComoHacerEscrituraYoutubeId` y `saasEscrituraUrl`; vacío = sección oculta o «en configuración».
 
 ## Calendly
 - Widget oficial incrustado en el paso de agenda, con nombre, email y UTM precargados (`src/lib/calendly.ts`).

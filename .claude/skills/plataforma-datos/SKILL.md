@@ -27,7 +27,23 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 - Tests: `fetch` simulado siempre (`src/lib/supabase.test.ts`, `src/lib/registroLead.test.ts`). La fábrica nunca habla
   con el proyecto de producción (`<ref>.supabase.co`).
 
+## Supabase es el cerebro del embudo (Spec 0.4.0 §6, pendiente de construir)
+- Decisión del 14-dic-2026 (RF8 de la orden de Sergio): toda decisión del embudo se calcula en la app leyendo
+  Supabase; HubSpot, Calendly, Brevo, Meta y n8n son reemplazables, detrás de un adaptador (aún no existe `src/lib/proveedores/`:
+  la crea la tanda A; RF-43, RNF-08) y una variable (`CRM_PROVEEDOR`…). Lo que sale hacia ellos pasa por la tabla `salidas` (cola de salida,
+  RF-44) que n8n transporta y confirma. La llamada directa a HubSpot de RF-15 sigue igual; la cola la complementa y
+  reintenta lo que quedó en `hubspot_sincronizado = false` (TBD-14 cerrado).
+- Columnas y tablas de la oferta `escritura` (RF-42): `leads.oferta` (default `diagnostico`), `etapa_venta`,
+  `operaciones_mes`, `mutuarias`, `correo_*`, `saas_*`; tablas `citas`, `salidas`, `correo_eventos`, `publicaciones`,
+  `interacciones`, `conversiones`; vista `embudo_metrica`. Todo en una migración, RLS activo y sin políticas.
+- El estado de la secuencia de la oferta (SE, RF-53) vive **solo** en Supabase; el de la S1 (§2.6) sigue en HubSpot
+  hasta TBD-20. Una tarea no mezcla los dos modelos.
+
 ## HubSpot es la copia de trabajo del CRM
+- **Sin propiedades nuevas** (decisión D3 del 14-dic-2026): la oferta `escritura` no crea `iapro_oferta`; se sabe por
+  Supabase y por el negocio en el único pipeline del plan gratis, renombrado «Escritura en un clic» (etapas Lead · Demo
+  agendada · Demo hecha · Prueba · Cliente · Perdido). El adaptador busca pipeline y etapas por etiqueta (RF-43,
+  RF-51); el pipeline lo crea el responsable en la última tanda.
 - Cada lead es un **contacto** de HubSpot (portal `52065410`, cuenta de iapro), escrito después de Supabase. Si
   HubSpot falla, el lead queda en Supabase con `hubspot_sincronizado = false` y completo en los logs de Railway.
 - Las puertas a HubSpot son solo de servidor y todas pasan por `src/lib/hubspot.ts`. El navegador nunca habla con

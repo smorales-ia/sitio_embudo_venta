@@ -8,8 +8,10 @@
 
 Embudo de captación del Diagnóstico gratuito de iapro (consultora chilena de automatización con IA). La landing
 `/empezar` recibe tráfico orgánico de Instagram y Facebook, guarda el lead primero en Supabase y después en HubSpot
-(portal 52065410) y agenda en Calendly. Producción en Railway (`main`), integración en `dev`, construida por la fábrica
-(`smorales-ia/fabrica`; la versión instalada está en `.fabrica/VERSION`).
+(portal 52065410) y agenda en Calendly. Desde la Spec 0.4.0 (§6, pendiente de construir) la misma app vende también
+el SaaS jurídico «Escritura en un clic» con la oferta `escritura` (landing `/escritura`): Supabase es el cerebro del
+embudo y las demás herramientas son reemplazables (`docs/embudo-escritura/`). Producción en Railway (`main`),
+integración en `dev`, construida por la fábrica (`smorales-ia/fabrica`; la versión instalada está en `.fabrica/VERSION`).
 
 - Next.js 16 (App Router, `cacheComponents`), React 19, TypeScript estricto, Tailwind 4, zod 4, vitest, pnpm 9 y Node 22.
 - Sin autenticación. Supabase es la fuente principal de leads y HubSpot su copia de trabajo del CRM (Spec §2.5,
@@ -53,8 +55,8 @@ sin excepción: también los avisos cortos, los resúmenes, las preguntas y los 
    portal de pruebas de HubSpot.
 4. **Los textos de la interfaz son literales** de los documentos de decisiones y viven en `src/content/`: un
    componente nunca escribe un texto propio.
-5. **n8n nunca decide:** solo transporta. La app decide qué toca y guarda el estado en HubSpot (ficha n8n de la
-   fábrica).
+5. **n8n nunca decide:** solo transporta. La app decide qué toca y guarda el estado en Supabase (y en HubSpot como
+   copia; ficha n8n de la fábrica). Los comentarios y mensajes se responden con n8n + API de Meta: ManyChat no se usa.
 6. El Meta Pixel se carga solo con el consentimiento de cookies de medición.
 
 <!-- fabrica · metodologia · inicio (la pone instalar.mjs; se cambia en .fabrica/metodologia.md por PR a la fábrica, no aquí) -->
