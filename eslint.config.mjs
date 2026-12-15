@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Código de v0 traído como fuente visual (docs/embudo-escritura/v0/): no es parte de la app.
+    "docs/**",
   ]),
 ]);
 
