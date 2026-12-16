@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 82,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukBrAbASonLd4gGbFhs",
+  "fecha": "2026-12-16T20:41:00Z",
+  "paso": "construccion",
+  "operacion": {
+    "minutos": 13,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "El redactor-spec asignó al constructor una edición de la Spec (docs/_md/**), que el candado le prohíbe; la tarea se bloqueó con el código en verde. La spec de tarea debería marcar esas filas como fuera del constructor, o la factory necesita una etapa que aplique cambios de Spec aprobados por el responsable.",
+      "firma": "spec/archivos-bajo-candado-en-paragrafo-4",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs avanzar 82 construccion ok", "extracto": "03-construccion.md declara BLOQUEADO: usa «bloquear» con su motivo" }],
+      "destino_sugerido": "regla",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

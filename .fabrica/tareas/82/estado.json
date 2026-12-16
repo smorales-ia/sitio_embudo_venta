@@ -2,10 +2,14 @@
   "id": "82",
   "titulo": "fix: /empezar declara oferta «diagnostico» (RF-46 · P1)",
   "rama": "fabrica/82-empezar-declara-oferta-diagnostico",
-  "etapa": "construccion",
+  "etapa": "bloqueada",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "construccion",
+    "motivo": "construccion: C7 pide editar la Spec (docs/_md/**) y su mapa, bajo candado del constructor (FIJAS de candado.mjs); C1–C6 en verde (408/408)",
+    "fecha": "2026-12-16T20:39:49.797Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -30,6 +34,12 @@
       "etapa": "pruebas",
       "resultado": "rojo",
       "fecha": "2026-12-16T20:37:45.832Z",
+      "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: C7 pide editar la Spec (docs/_md/**) y su mapa, bajo candado del constructor (FIJAS de candado.mjs); C1–C6 en verde (408/408)",
+      "fecha": "2026-12-16T20:39:49.797Z",
       "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
     }
   ],
