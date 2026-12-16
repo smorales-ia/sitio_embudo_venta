@@ -97,6 +97,7 @@ describe("RF-48 · avisos de la demo", () => {
       "Si necesitas mover la hora: {reprogramar}.",
       "Demo agendada · {estudio} · {fecha} {hora}",
       "Demo cancelada · {estudio}",
+      "La demo del {fecha} a las {hora} (hora de Chile) quedó cancelada.",
       "Ten a mano una operación tuya",
     ];
     for (const p of plantillas) expect(diseno, p).toContain(p);
@@ -207,6 +208,7 @@ describe("RF-48 · avisos de la demo", () => {
     expect(ps[0].fila.clave).toBe("aviso_cita:cancelada:inv-1");
     expect(ps[0].fila.carga.destinatario).toBe(DUENO);
     expect(ps[0].fila.carga.asunto).toBe("Demo cancelada · Estudio Prueba");
+    expect(ps[0].fila.carga.texto).toContain("La demo del miércoles 2 de diciembre a las 09:00 (hora de Chile) quedó cancelada.");
     for (const f of [
       "Nombre: Cliente Prueba",
       "Estudio: Estudio Prueba",

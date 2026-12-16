@@ -233,6 +233,9 @@ describe("RF-46 · flujo de la oferta escritura", () => {
     });
     expect(flujoEscritura.etiquetaEmpresa).toBe("Estudio o empresa");
     expect(flujoEscritura.agenda).toEqual({
+      sinConfigurarTitulo: "La agenda está en configuración",
+      sinConfigurarTexto:
+        "Estamos terminando de configurar el calendario. Ya recibimos tus datos y te escribiremos para coordinar la hora de tu demo.",
       titulo: "Elige la hora de tu demo",
       texto: "Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.",
     });

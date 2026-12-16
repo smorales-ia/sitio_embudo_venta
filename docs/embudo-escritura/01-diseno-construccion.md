@@ -329,15 +329,15 @@ Descarte (RN-17): `rol = otro` → «no es para ti» (gana); `mutuarias = no` �
 ### 12.5 Celular, agenda y gracias
 
 - **celular:** textos de `pasoCelular` de `landing.ts` (misma pantalla).
-- **agenda.titulo:** «Elige la hora de tu demo» · **agenda.texto:** «Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.» · **sinConfigurar:** los de `landing.ts`.
+- **agenda.titulo:** «Elige la hora de tu demo» · **agenda.texto:** «Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.» · **sinConfigurar.titulo:** «La agenda está en configuración» · **sinConfigurar.texto:** «Estamos terminando de configurar el calendario. Ya recibimos tus datos y te escribiremos para coordinar la hora de tu demo.» (propio de la oferta: no dice «diagnóstico»).
 - **gracias.titulo:** «Listo, tu demo está agendada» · pasos: «Revisa tu correo: ahí está la invitación con el enlace de la videollamada.» · «Ten a mano una operación tuya: la ODE, la hoja resumen y la resolución. Si quieres, también tu matriz en Word.» · «Mientras tanto, mira cómo funciona en 3 minutos.» (video `videoComoFuncionaYoutubeId`) · **gracias.boton:** «Probar gratis 14 días mientras esperas» → SaaS
 
 ### 12.6 Correos de la cita (transaccionales, sin casilla de marketing)
 
 - **Al prospecto, al reservar:** asunto «Tu demo de Escritura en un clic quedó agendada» · cuerpo: «Hola {nombre}. Nos vemos el {fecha} a las {hora} (hora de Chile). Para que la demo sea con tu caso, ten a mano una operación: la ODE, la hoja resumen y la resolución del subsidio. Si quieres ver tu propia matriz funcionando, tenla en Word. Enlace de la videollamada: {enlace}. Si necesitas mover la hora: {reprogramar}.»
 - **A Sergio, al reservar:** asunto «Demo agendada · {estudio} · {fecha} {hora}» · cuerpo con: nombre, estudio, email, celular, rol, operaciones al mes, mutuarias, plazo, origen (`utm_source / utm_content`), enlace de la videollamada, enlace al contacto en el CRM.
-- **A Sergio, al cancelar:** asunto «Demo cancelada · {estudio}».
-- **Recordatorios 24 h y 1 h:** los de `recordatorios.ts` con «demo» en vez de «diagnóstico» y la línea «Ten a mano una operación tuya».
+- **A Sergio, al cancelar:** asunto «Demo cancelada · {estudio}» · cuerpo: «La demo del {fecha} a las {hora} (hora de Chile) quedó cancelada.» y luego nombre, estudio, email y celular.
+- **Recordatorios 24 h y 1 h:** los de `recordatorios.ts` con «demo» en vez de «diagnóstico», «Escritura en un clic» en vez de «automatización con IA», y la línea «Ten a mano una operación tuya.» en reemplazo de «Para aprovechar los 30 minutos, piensa en 1 o 2 tareas repetitivas que hoy te quitan tiempo.» (si esa línea no está, como en el de 1 h, se suma antes del enlace para reprogramar).
 
 ### 12.7 Secuencia de correo SE (solo con la casilla de marketing; mínimo 2 días entre correos; lunes a viernes 9:00 a 18:00)
 
