@@ -1,278 +1,287 @@
-# Spec · bloque 3/7 · flujo y preguntas (tarea 74)
+# Spec · bloque 4/7 · agenda y citas (tarea 74)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-46 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-47 · C1». -->
 
-- **Bloque:** 3/7 · **RF:** RF-46 · **Base:** sí
+- **Bloque:** 4/7 · **RF:** RF-47 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-46.md -->
-# Spec · tarea 74 · RF-46 · flujo por pasos `/escritura/empezar` con `Funnel` por oferta
+<!-- 01-spec-RF-47.md -->
+# Spec · tarea 74 · RF-47 · agenda de la oferta y cita en Supabase
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 · **Bloque:** 3/7 (flujo y preguntas, base)
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 · **Bloque:** 4/7 (agenda y citas)
 
 ## 1. Objetivo
-Quien llega a «Agendar una demo» de la oferta «Escritura en un clic» recorre `/escritura/empezar`: el mismo embudo por
-pasos de `/empezar` (contacto, 4 preguntas, celular, agenda) pero con el encabezado, la etiqueta de la empresa, las 4
-preguntas del estudio escriturador, la calificación y los textos de la oferta, y cada envío del lead marcado con
-`oferta: "escritura"` para que Supabase sepa de qué oferta viene. `/empezar` (el Diagnóstico) no cambia en nada.
+Quien califica en `/escritura/empezar` agenda su demo en el evento de Calendly de la oferta (o ve «La agenda está en
+configuración» mientras ese enlace esté vacío). Cuando Calendly avisa la reserva, la app guarda la cita en Supabase con
+su oferta y, si es una demo de Escritura en un clic, deja al lead en `demo_agendada` y encola la creación del negocio en
+el CRM; la cancelación lo devuelve a `calificado`. Así el cerebro (Supabase) sabe de cada demo sin depender de HubSpot.
+El Diagnóstico no cambia: su agenda y lo que el webhook escribe en HubSpot siguen igual.
 
 ## 2. Contexto (fuentes)
-- **Spec RF-46** (§6.4): `/escritura/empezar` reutiliza `Funnel` con la oferta; mismo contacto (etiqueta «Estudio o
-  empresa»), casillas, campo trampa, UTM y celular (RF-24); 4 preguntas propias (`rol`, `operaciones`, `mutuarias`,
-  `plazo`, valores del diseño §12.3); cada `POST /api/lead` lleva `oferta: "escritura"`; `Funnel` recibe textos,
-  preguntas y calificación por oferta y, sin oferta, usa los de `landing.ts`: `/empezar` no cambia. Criterio de la Spec:
-  `src/lib/ofertas/escritura.test.ts` («cada pregunta usa exactamente los valores de la tabla»), `src/lib/embudo.test.ts`
-  sigue en verde, `src/lib/lead.test.ts` («el flujo de escritura manda oferta en las 4 llamadas»). Sin ⚠ en el mapa.
-- **Spec §6.2** (fila `/escritura/empezar`: contacto, 4 preguntas, celular, agenda; `src/app/escritura/empezar/page.tsx`,
-  `src/components/funnel/`) · **§6.1** fila «Posicionamiento fijo» (nunca «IA que redacta» ni proveedores de IA).
-- **Spec RN-17** (§6.4): quien es descartado queda en Supabase y en el CRM con `paso = preguntas` y el motivo; sus
-  pantallas ofrecen los videos y la prueba gratis, no Instagram. La regla y los textos son del bloque 2; este bloque
-  solo usa su resultado y muestra sus pantallas.
-- **Spec RF-42** (§6.3, construido en #66): `leadSchema` acepta `oferta` y `respuestasEscritura`; `toLeadRow` los
-  escribe solo si vienen (`src/lib/lead.ts`, `src/lib/supabase.ts`, medido). Las respuestas de la oferta viajan en
-  `respuestasEscritura`, nunca en `respuestas` (spec de #66 RF-42 · S2; issue #66 §Respuestas RF-43 · P1: el rol de la
-  oferta queda solo en Supabase).
-- **Spec RF-12** (campo trampa: sin Pixel si viene lleno), **RF-13** (foco al título de cada paso), **RF-15** (hasta 4
-  llamadas a `POST /api/lead`), **RF-17** y **RN-16** (la persona sigue avanzando aunque falle un servicio), **RF-23**
-  (paso de contacto) y **RF-24** (celular solo para quien califica, 4.ª llamada con `paso = agenda`).
-- Diseño `docs/embudo-escritura/01-diseno-construccion.md`: §3 filas «Flujo por pasos de la oferta» (`Funnel` con
-  `oferta="escritura"`; preguntas y calificación en `src/lib/ofertas/escritura.ts`; cambio compatible en `Funnel.tsx`) y
-  «Calificación» (`calificarEscritura`; `src/lib/calificacion.ts` sin cambios); §7 «Flujo por pasos» (casillas, campo
-  trampa, UTM, celular y Pixel son los mismos); §12.2 (encabezado y contacto), §12.3 (las 4 preguntas), §12.4 (descarte)
-  y §12.5 (celular y agenda: título y texto).
-- Fuente visual: `docs/embudo-escritura/v0/flujo/` (solo forma; su `README.md` dice que la fábrica cambia su estado por
-  el `Funnel` parametrizado).
-- Skills: `reglas-proyecto` (textos literales solo en `src/content/`; tuteo; el lead nunca bloquea), `plataforma-datos`
-  (Supabase primero, HubSpot después; valores de HubSpot exactos), `stack-app` (vitest en ambiente node, sin
-  dependencias de testing; Server Component → Client Component solo con props serializables).
-- Medido (FA-48), 16-dic-2026: no existen `src/app/escritura/`, `src/content/escritura.ts` ni `src/lib/ofertas/` (los
-  crean los bloques 1 y 2). `Funnel.tsx` importa `preguntas`, `descarte` y `calificar` fijos y arma los 4 cuerpos del
-  lead en línea; `Encabezado.tsx`, `ContactStep.tsx` y `ScheduleStep.tsx` leen sus textos fijos de `landing.ts`;
-  `DiscardScreen` ya acepta `href`; `QuestionStep` ya es genérico (`Pregunta<V>`). `lead.ts` ya trae `OFERTAS`,
-  `ROLES_ESCRITURA`, `OPERACIONES_ESCRITURA`, `MUTUARIAS_ESCRITURA` y `PLAZOS_ESCRITURA`.
+- **Spec RF-47** (§6.4): agenda con `calendlyUrlEscritura` de `src/config/publico.ts`, con prioridad de
+  `NEXT_PUBLIC_CALENDLY_URL_ESCRITURA`; vacío → «La agenda está en configuración» (RF-07). El webhook de Calendly
+  (RF-25, sin cambios para el Diagnóstico) además guarda la cita en `citas` con la oferta según el evento, pone
+  `etapa_venta = demo_agendada` y encola la salida `crm` de tipo `negocio`; la cancelación deja la cita `cancelada` y la
+  etapa en `calificado`. Criterio de la Spec: `src/lib/calendly-webhook.test.ts` («guarda la cita en Supabase con oferta
+  escritura y encola el negocio», «la cancelación vuelve a calificado»); con `calendlyUrlEscritura` vacío el paso de
+  agenda no carga el widget. Sin ⚠ en el mapa.
+- **Spec RF-25** (§2.4, construido): firma `Calendly-Webhook-Signature` con `CALENDLY_WEBHOOK_SECRET` (401), upsert del
+  contacto con `iapro_cita_*`; «una reprogramación deja la cita nueva». **RF-29**: 503 sin secreto. **RF-07** y **RF-06**
+  (§1.2): aviso «La agenda está en configuración» y widget con nombre, email y UTM precargados.
+- **Spec RF-42** (§6.3, tanda A, ya en `dev`): tabla `citas` (`lead_id` not null, `oferta` default `diagnostico`,
+  `proveedor`, `id_externo` unique, `inicio`, `estado` agendada · cancelada · hecha, `enlace`, `reprogramar`,
+  `reservada_en`); `leads.etapa_venta`; el trigger `leads_evento_cambio` registra cada cambio de `etapa_venta` en
+  `lead_eventos`. **RF-44**: `encolarSalida` idempotente por `clave`; las salidas `crm` de tipo `negocio` esperan
+  `pendiente` hasta la tanda C (spec RF-44 de #66, C25; spec INT-1 de #66, S8: «la carga la fija RF-51»).
+- **Spec RN-18** (§6.5): las etapas solo avanzan; «la única vuelta atrás automática es la cancelación de la demo (RF-47:
+  `demo_agendada` → `calificado`)». **RF-51** (§6.5): un negocio por lead en el pipeline «Escritura en un clic», creado
+  «una sola vez» por la salida `crm` de tipo `negocio`. **RN-16** (§6.3): si Supabase falla, la persona sigue y el dato
+  queda en los logs. **RN-05** (§1): sin aceptar la privacidad no se guarda ningún dato de contacto. **§6.1**: el
+  pipeline es solo de la oferta `escritura`; la oferta `diagnostico` no cambia de comportamiento.
+- Diseño (fuente que el issue manda usar): `docs/embudo-escritura/01-diseno-construccion.md` §0 D10 (el evento de
+  Calendly se llama «Demo Escritura en un clic», 30 min, y lo crea Sergio en la última tanda), §3 fila «Agenda»
+  (`publico.ts` y `calendly-webhook.ts`, «cambia (compatible)»), §4.2 fila `citas` («la cita vigente y su historia; hoy
+  solo estaba en HubSpot»), §7 último párrafo y §8 («La oferta de la cita se sabe por el evento»; «salida `crm` de tipo
+  `negocio` (crear el negocio en "Demo agendada")»), §12.5 (agenda: título «Elige la hora de tu demo», texto «Son 30
+  minutos por videollamada. Te llega la invitación a tu correo apenas reserves.», `sinConfigurar` = los de `landing.ts`),
+  §14 (`NEXT_PUBLIC_CALENDLY_URL_ESCRITURA` opcional, su valor vive en `publico.ts`).
+- Issue #74 §Notas (`issue.md:16`): «Con calendlyUrlEscritura vacío la agenda muestra «en configuración» (RF-07)»;
+  «Funnel recibe textos, preguntas y calificación por oferta y por defecto usa los de hoy».
+- Skills: `plataforma-datos` (Supabase primero y HubSpot después; PostgREST con `fetch`; **el email va en el cuerpo,
+  nunca en la URL**; 1 reintento en 429, 5xx y red; migraciones = riesgo alto con sus `grant` a `service_role`; `fetch`
+  simulado siempre), `stack-app` (valores públicos en `publico.ts`, una `NEXT_PUBLIC_*` con valor manda; Route Handler
+  sin export `runtime`; tests co-ubicados en `src/lib/`), `reglas-proyecto` (textos solo desde `src/content/`; la
+  persona nunca queda bloqueada).
+- Medido (FA-48), 16-dic-2026: `src/config/publico.ts` no tiene `calendlyUrlEscritura`; `ScheduleStep.tsx` lee solo
+  `NEXT_PUBLIC_CALENDLY_URL` / `publico.calendlyUrl` y los textos de `pasoAgenda` de `landing.ts`;
+  `src/lib/calendly-webhook.ts` solo escribe en HubSpot (no lee `uri` ni `scheduled_event.name` del aviso, ni conoce
+  Supabase); `src/app/api/calendly/route.ts` no pasa configuración de Supabase; no existe ninguna lectura de `leads` por
+  email ni función RPC en `supabase/migrations/`; `encolarSalida` existe en `src/lib/salidas.ts` y su helper
+  `pedirSupabase` (1 reintento) es privado. `src/content/escritura.ts` lo crea el bloque 1 (RF-45).
 
 ## 3. Alcance
 **SÍ**
-- Página `/escritura/empezar` que muestra el `Funnel` con `oferta="escritura"` y metadatos propios (S5).
-- `Funnel` recibe la oferta (prop opcional, cadena) y toma de su «flujo» los textos, las 4 preguntas, la calificación y
-  las pantallas de descarte; sin oferta usa el flujo del Diagnóstico, idéntico a hoy.
-- Flujo de la oferta: encabezado §12.2 (título y texto, sin la etiqueta, la lista ni el público del Diagnóstico),
-  etiqueta del campo empresa «Estudio o empresa», las 4 preguntas §12.3 en orden `rol`, `operaciones`, `mutuarias`,
-  `plazo`, título y texto de la agenda §12.5, y las pantallas de descarte que deja RN-17.
-- Recorrido de 7 pantallas con barra «Paso n de 7»: contacto → 4 preguntas → celular (solo si califica) → agenda; el
-  descartado va a su pantalla sin pasar por el celular.
-- Los 4 cuerpos de `POST /api/lead` se arman en `src/lib/embudo.ts` (lógica pura) y, con la oferta, cada uno lleva
-  `oferta: "escritura"`; las respuestas van en `respuestasEscritura` y nunca en `respuestas`.
-- Mismo contacto, casillas, campo trampa, UTM, celular, Pixel (`Lead`, `Schedule`) y envío en segundo plano que hoy.
-- Textos §12.2, §12.3 y §12.5 (agenda) en `src/content/escritura.ts`; si el bloque 1 ya los dejó ahí, se reutilizan
-  sin duplicarlos.
+- `publico.calendlyUrlEscritura` (vacío hasta que Sergio cree el evento) y la variable opcional
+  `NEXT_PUBLIC_CALENDLY_URL_ESCRITURA`, que manda si tiene valor.
+- Una función pura `agendaDeOferta` en `src/lib/calendly.ts` que, para la oferta, entrega el enlace de Calendly válido
+  (o `null`) y el título y el texto del paso de agenda: para `escritura` usa solo el enlace de la oferta (nunca cae al
+  del Diagnóstico) y los textos de `src/content/escritura.ts` (diseño §12.5); sin oferta o con `diagnostico`, lo de hoy.
+- El paso de agenda (`ScheduleStep`) usa `agendaDeOferta` con la oferta que le pasa `Funnel`: sin enlace válido muestra
+  `AgendaSinConfigurar` con los textos de `landing.ts` y no carga el widget; con enlace, el widget precargado como hoy.
+- El webhook de Calendly, con Supabase configurado, **antes** de escribir en HubSpot:
+  - al reservar: busca el lead por email sin ponerlo en la URL (función `public.lead_por_email`), guarda la cita en
+    `citas` (idempotente por `id_externo`) con la oferta del evento; si la oferta es `escritura`, avanza
+    `etapa_venta` a `demo_agendada` solo desde vacío, `lead` o `calificado`, y encola la salida `crm` tipo `negocio`
+    (clave `negocio:<lead_id>`) cuando la etapa queda en `demo_agendada`;
+  - al cancelar: marca la cita `cancelada` y, si es de la oferta `escritura`, vuelve la etapa a `calificado` solo si
+    estaba en `demo_agendada`; en una reprogramación solo marca `cancelada` la cita vieja.
+- Si el email no está en `leads`, el webhook no crea el lead: registra `cita_sin_lead` y sigue con HubSpot (RN-05).
+- Si Supabase falla, HubSpot igual se intenta, queda una línea `cita_supabase_fallida` en los logs y responde 202; sin
+  configuración de Supabase, HubSpot y el código de respuesta quedan como hoy y se registra `cita_sin_supabase`.
+- La migración nueva con la función `public.lead_por_email(p_email text)`, solo ejecutable por `service_role`.
+- El Route Handler `POST /api/calendly` pasa `leerConfigSupabase(process.env)` al manejador.
 
 **NO**
-- La regla de calificación `calificarEscritura`, los textos y destinos de las pantallas de descarte (→ #74 · RN-17 ·
-  Spec §6.4, bloque 2). Este bloque solo los conecta al `Funnel`.
-- La URL de la agenda (`calendlyUrlEscritura`, `NEXT_PUBLIC_CALENDLY_URL_ESCRITURA`), el aviso «La agenda está en
-  configuración» con la URL vacía y el webhook que guarda la cita (→ #74 · RF-47 · Spec §6.4, bloque 4).
-- Pasar a `/escritura/gracias` al confirmar la reserva (→ #74 · RF-49 · Spec §6.4, bloque 6): en este bloque la reserva
-  sigue yendo a `/gracias`.
-- La landing `/escritura`, su botón de demo con UTM, el menú del sitio y las claves nuevas de `src/config/publico.ts`
-  (→ #74 · RF-45 · Spec §6.4, bloque 1).
-- Cambiar el servidor: `src/app/api/lead/route.ts`, `src/lib/lead.ts`, `src/lib/supabase.ts`, `src/lib/registroLead.ts`,
-  `src/lib/hubspot.ts` (RF-42 ya está construido); crear o usar una propiedad u opción de HubSpot.
-- Cambiar `/empezar`, `src/content/landing.ts`, `src/lib/calificacion.ts` o `src/lib/embudo.test.ts`; que `/empezar`
-  mande `oferta` (P1).
-- Cambiar `QuestionStep.tsx`, `CelularStep.tsx`, `DiscardScreen.tsx`, `ui.tsx`, `CalendlyInline.tsx` o `enviarLead.ts`.
-- Copiar a `src/` código o textos de `docs/embudo-escritura/v0/flujo/` que el diseño §12 no fija (S4).
-- Dependencias nuevas, incluidas las de testing.
+- Los avisos por correo al reservar y al cancelar, y los recordatorios de RF-28 con los textos de la oferta
+  (→ #74 · RF-48, bloque 5 · Spec §6.4 RF-48).
+- Pasar a `/escritura/gracias` al confirmar la reserva (→ #74 · RF-49, bloque 6 · Spec §6.4 RF-49): `onScheduled` no
+  cambia aquí.
+- Parametrizar `Funnel` por oferta, mandar `oferta: "escritura"` en cada `POST /api/lead` y los textos de contacto,
+  preguntas y celular (→ #74 · RF-46, bloque 3 · Spec §6.4 RF-46; `issue.md:16`). Este bloque solo le pasa la oferta
+  a `ScheduleStep`.
+- Crear o mover el negocio en HubSpot, la columna `crm_negocio_id` y qué lleva la carga definitiva de la salida de
+  negocio (Spec §6.5 RF-51; tanda C, aún sin issue: `docs/embudo-escritura/02-plan-construccion-tandas.md` líneas
+  97 a 103). Aquí la salida solo se encola y queda `pendiente`.
+- Cambiar lo que el webhook escribe en HubSpot (propiedades `iapro_cita_*`, sus valores, la llave) o los códigos 401,
+  400 y 503 de RF-25 y RF-29.
+- Cambiar `leads.oferta` desde el webhook, escribir `lead_eventos` desde la app (lo hace el trigger de RF-42) o crear un
+  lead desde una reserva.
+- El adaptador `src/lib/proveedores/calendly-agenda.ts` (`urlReserva`, `leerEvento`; diseño §3): RF-47 no lo pide y
+  la interfaz de RF-43 queda como está; nada de `src/lib/proveedores/**` cambia.
+- `/agendar` (`AgendaCorreo.tsx`, enlaces de la secuencia S1) sigue con el enlace del Diagnóstico.
+- Modificar la migración `20261214120000_embudo_escritura.sql` de la tanda A.
+- Crear el evento «Demo Escritura en un clic» en Calendly, cargar su enlace en `publico.ts` o en Railway, suscribir el
+  webhook o aplicar las migraciones en producción: pasos de Sergio en la última tanda (diseño §0 D10 y §17).
+- Dependencias nuevas.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/app/escritura/empezar/page.tsx` | crear | Server Component: `metadata` propia (S5) y `<Funnel oferta="escritura" />` |
-| `src/components/funnel/Funnel.tsx` | modificar | prop `oferta?`; toma del flujo (`flujoDe`) textos, preguntas, calificación y descarte; los 4 cuerpos con los armadores de `embudo.ts` |
-| `src/components/funnel/Encabezado.tsx` | modificar | sin oferta, igual que hoy; con el flujo de la oferta, solo título (`h1`) y texto §12.2 |
-| `src/components/funnel/ContactStep.tsx` | modificar | etiqueta del campo empresa recibida por prop; por defecto la de `landing.ts` |
-| `src/components/funnel/ScheduleStep.tsx` | modificar | título y texto de la agenda recibidos por props; por defecto los de `landing.ts` (la URL sigue igual: es de RF-47) |
-| `src/lib/embudo.ts` | modificar | tipo `FlujoOferta`, `flujoDiagnostico`, `flujoDe`, `secuenciaDe`, `pasoTrasPlazo`, `leadDelContacto`, `leadDeLasPreguntas`, `leadDelCelular` (con `oferta` opcional) y `leadDelAgendado`; lo exportado hoy no cambia |
-| `src/lib/ofertas/escritura.ts` | modificar | `PREGUNTAS_ESCRITURA` y `flujoEscritura` (lo crea el bloque 2 con `calificarEscritura`) |
-| `src/content/escritura.ts` | modificar | textos §12.2, §12.3 y §12.5 (agenda) del flujo, si el bloque 1 no los dejó (lo crea el bloque 1) |
-| `src/lib/ofertas/escritura.test.ts` | modificar | RF-46 · C1 a C4 (lo crea el bloque 2) |
-| `src/lib/lead.test.ts` | modificar | RF-46 · C7 a C9 |
-| `src/lib/embudo-oferta.test.ts` | crear | RF-46 · C5, C6, C10 y C11 |
+| `src/config/publico.ts` | modificar | clave `calendlyUrlEscritura: ""` con su comentario (C1) |
+| `src/lib/calendly.ts` | modificar | `agendaDeOferta(oferta, { diagnostico, escritura })` (C2, C3) |
+| `src/lib/calendly.test.ts` | modificar | casos «RF-47 · C1» a «RF-47 · C3»; los casos de hoy no cambian |
+| `src/content/escritura.ts` | modificar | solo si el bloque 1 no dejó el título y el texto de la agenda de diseño §12.5; nada más |
+| `src/components/funnel/ScheduleStep.tsx` | modificar | prop `oferta` opcional; lee `NEXT_PUBLIC_CALENDLY_URL_ESCRITURA` y `publico.calendlyUrlEscritura`; usa `agendaDeOferta` (C4) |
+| `src/components/funnel/Funnel.tsx` | modificar | solo pasar la oferta a `<ScheduleStep>` (C4) |
+| `src/lib/calendly-webhook.ts` | modificar | dep `supabase?: SupabaseConfig \| null`; lee `uri` y `scheduled_event.name` (opcionales); constante `EVENTO_DEMO_ESCRITURA = "Demo Escritura en un clic"`; escrituras de C5 a C17 |
+| `src/lib/calendly-webhook.test.ts` | modificar | casos «RF-47 · C5» a «RF-47 · C17»; los casos C1 a C8 de RF-25 no se tocan |
+| `src/lib/salidas.ts` | modificar | solo exportar `pedirSupabase` (y su tipo de resultado) para reutilizarlo; sin cambiar su comportamiento |
+| `src/app/api/calendly/route.ts` | modificar | pasa `supabase: leerConfigSupabase(process.env)` (C18) |
+| `supabase/migrations/20261216120000_lead_por_email.sql` | crear | función `public.lead_por_email(p_email text)` y sus permisos (C19) |
+| `src/lib/migracion-lead-por-email.test.ts` | crear | prueba de texto de la migración (C19) |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 74`; no se repiten abajo):
 CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/74/` · CE2 ninguna línea agregada con un
 secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas).
 
-**Del cambio.** Valores inventados comunes: contacto `{ nombre: "Cliente Prueba", email: "cliente.prueba@estudio-prueba.cl",
-empresa: "Estudio Prueba", aceptaPrivacidad: true, consentimientoMarketing: false }`, fecha
-`"2026-12-16T12:00:00.000Z"`, UTM `{ source: "instagram", content: "video-01" }`, respuestas que califican
-`{ rol: "titular", operaciones: "6-15", mutuarias: "si", plazo: "este_mes" }`, celular `"+56911111111"`. Los nombres
-de los casos llevan el prefijo «RF-46 ·» porque comparten archivo con otros bloques de la tanda. No hay mensaje de
-error visible ni botón en vuelo: el lead sale en segundo plano y la persona sigue (Spec RF-17, RN-16; C10).
+**Del cambio.** Valores comunes de las pruebas del webhook (inventados): los de hoy en `calendly-webhook.test.ts`
+(secreto, `TOKEN`, `AHORA`, firma con `firmar`, email `ana@empresa-prueba.cl`); Supabase
+`{ url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" }`; lead `L1 =
+"00000000-0000-4000-8000-000000000001"`; invitado `INV1 = "https://api.calendly.com/scheduled_events/EV1/invitees/INV1"`;
+reserva = la de hoy (`reserva()`) más `uri: INV1` y `scheduled_event.name`; `fetch` simulado que responde por URL:
+`…/rest/v1/rpc/lead_por_email` → 200 con un arreglo JSON, `…/rest/v1/citas…` → 201 (o 200 con arreglo si el método es
+`PATCH`), `…/rest/v1/leads…` → 204, `…/rest/v1/salidas…` → 201, HubSpot → 200; `sleep` y `logger` simulados.
+«Llamadas a Supabase» = las que empiezan con `https://abcdefghijklmnopqrst.supabase.co/rest/v1/`.
 
-Preguntas y textos de la oferta (`src/lib/ofertas/escritura.ts`)
-- **C1** · Dado `flujoEscritura` · Cuando la prueba lee sus preguntas · Entonces `PREGUNTAS_ESCRITURA` es
-  `["rol", "operaciones", "mutuarias", "plazo"]`, `flujoEscritura.preguntas.map(p => p.id)` es igual, y los `value` de
-  sus opciones son, en orden, `[...ROLES_ESCRITURA]`, `[...OPERACIONES_ESCRITURA]`, `[...MUTUARIAS_ESCRITURA]` y
-  `[...PLAZOS_ESCRITURA]` de `src/lib/lead.ts`
-  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «RF-46 · C1 · cada pregunta usa exactamente los valores de la tabla»
-- **C2** · Dado `flujoEscritura.preguntas` · Cuando la prueba compara títulos y etiquetas · Entonces son exactamente:
-  `rol` «¿Cuál es tu rol en el estudio?» con «Abogado/a titular o socio/a», «Abogado/a del estudio», «Procurador/a o
-  asistente», «Estudiante u otro»; `operaciones` «¿Cuántas escrituras hacen al mes?» con «1 a 5», «6 a 15», «16 a 40»,
-  «Más de 40», «Ninguna todavía»; `mutuarias` «¿Trabajan con mutuarias o bancos?» con «Sí, escrituramos para mutuarias
-  o bancos», «A veces», «No hago escrituras con mutuo hipotecario»; `plazo` «¿Cuándo te gustaría empezar?» con «Este
-  mes», «En 1 a 3 meses», «Solo estoy mirando»
-  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «RF-46 · C2 · títulos y etiquetas de las 4 preguntas tal cual el diseño §12.3»
-- **C3** · Dado `flujoEscritura` · Cuando la prueba lee sus textos · Entonces `oferta` es `"escritura"`;
-  `encabezado` es `{ titulo: "Agenda tu demo de Escritura en un clic", texto: "Son 30 minutos por videollamada, con tu
-  propia matriz si quieres. Antes, tres datos y cuatro preguntas para preparar la demo a tu medida." }`;
-  `etiquetaEmpresa` es «Estudio o empresa»; `agenda` es `{ titulo: "Elige la hora de tu demo", texto: "Son 30 minutos
-  por videollamada. Te llega la invitación a tu correo apenas reserves." }`; `calificar` es (`toBe`) `calificarEscritura`
-  de RN-17; y ningún texto del flujo contiene «redacta» ni «Diagnóstico»
-  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «RF-46 · C3 · encabezado, empresa, agenda y calificación de la oferta»
-- **C4** · Dado `flujoEscritura.descarte` · Cuando la prueba lo lee · Entonces `noEsParaTi.titulo` es «Esto es para
-  estudios que escrituran mutuos hipotecarios», `noEsParaTi.boton` «Ver cómo funciona» y `noEsParaTi.href`
-  `"/escritura/videos"`; `noEsMomento.titulo` es «Cuando tengas la primera operación, aquí estamos» y `noEsMomento.boton`
-  «Probar gratis 14 días»; y ninguno de los dos `href` es `undefined` ni `INSTAGRAM_URL` (une RN-17 con este bloque)
-  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «RF-46 · C4 · el descarte de la oferta no manda a Instagram»
-
-Recorrido (`src/lib/embudo.ts`)
-- **C5** · Dado `flujoDe` · Cuando se llama con `undefined`, con `"diagnostico"` y con `"escritura"` · Entonces las dos
-  primeras devuelven `flujoDiagnostico` y la tercera `flujoEscritura` (`toBe`); `flujoDiagnostico.oferta` es
-  `undefined`; sus preguntas son (`toBe`) `preguntas.rol`, `preguntas.tamano`, `preguntas.proceso` y `preguntas.plazo`
-  de `landing.ts`, en ese orden; `calificar` es (`toBe`) `calificar` de `src/lib/calificacion.ts`; `descarte` es (`toBe`)
-  `descarte` de `landing.ts`; `etiquetaEmpresa` es «Empresa»; `agenda` es `{ titulo: pasoAgenda.titulo, texto:
-  pasoAgenda.texto }`
-  · **Verifica:** `src/lib/embudo-oferta.test.ts` › «RF-46 · C5 · sin oferta el flujo es el del Diagnóstico de hoy»
-- **C6** · Dado `flujoEscritura` · Cuando se llama `secuenciaDe(flujoEscritura)` y `pasoTrasPlazo` con el resultado de
-  `flujoEscritura.calificar` · Entonces la secuencia es `["contacto", "rol", "operaciones", "mutuarias", "plazo",
-  "celular", "agenda"]` (7 pantallas); `secuenciaDe(flujoDiagnostico)` es igual a `SECUENCIA`; las respuestas que
-  califican llevan a `"celular"`, con `rol: "otro"` a `"no_es_para_ti"` y con `plazo: "explorando"` a `"no_es_momento"`
-  (une RN-17 con RF-24: el descartado no ve el celular)
-  · **Verifica:** `src/lib/embudo-oferta.test.ts` › «RF-46 · C6 · 7 pantallas y solo quien califica ve el celular»
-
-Los 4 cuerpos de `POST /api/lead`
-- **C7** · Dado el contacto, la fecha, el UTM, las respuestas que califican y el celular comunes · Cuando se arman
-  `leadDelContacto(contacto, fecha, utm, "escritura")`, `leadDeLasPreguntas(email, respuestas, "califica",
-  "escritura")`, `leadDelCelular(email, "+56911111111", "escritura")` y `leadDelAgendado(email, "escritura")` ·
-  Entonces son `toEqual` a, en orden: `{ email, paso: "contacto", nombre: "Cliente Prueba", empresa: "Estudio Prueba",
-  aceptaPrivacidad: true, consentimientoMarketing: false, fechaConsentimiento: fecha, calificacion: "pendiente", utm,
-  oferta: "escritura" }`; `{ email, paso: "agenda", respuestasEscritura: respuestas, calificacion: "califica", oferta:
-  "escritura" }` (sin la clave `respuestas`); `{ email, paso: "agenda", telefono: "+56911111111", oferta: "escritura" }`;
-  `{ email, paso: "agendado", calificacion: "califica", oferta: "escritura" }`. Cada uno pasa `leadSchema.safeParse`
-  con `data.oferta === "escritura"`, y `toHubSpotProperties` del segundo ya parseado no trae `iapro_rol`, `iapro_plazo`,
-  `iapro_tamano_empresa` ni `iapro_proceso_principal`
-  · **Verifica:** `src/lib/lead.test.ts` › «RF-46 · C7 · el flujo de escritura manda oferta en las 4 llamadas»
-- **C8** · Dado respuestas `{ rol: "otro", operaciones: "6-15", mutuarias: "si", plazo: "este_mes" }` · Cuando se arma
-  `leadDeLasPreguntas(email, respuestas, "no_es_para_ti", "escritura")` · Entonces es `{ email, paso: "preguntas",
-  respuestasEscritura: respuestas, calificacion: "no_es_para_ti", oferta: "escritura" }` y pasa `leadSchema`; con
-  `"no_es_momento"` trae `paso: "preguntas"` y `calificacion: "no_es_momento"` (Spec RN-17: queda con el motivo)
-  · **Verifica:** `src/lib/lead.test.ts` › «RF-46 · C8 · el descartado de la oferta queda en preguntas con su motivo»
-- **C9** · Dado el contacto, la fecha y el UTM comunes y las respuestas del Diagnóstico `{ rol: "gerente", tamano:
-  "51-200", proceso: "documentos", plazo: "1-3_meses" }` · Cuando se arman los 4 cuerpos sin oferta · Entonces son los
-  de hoy: `{ email, paso: "contacto", nombre, empresa, aceptaPrivacidad: true, consentimientoMarketing: false,
-  fechaConsentimiento, calificacion: "pendiente", utm }`; `{ email, paso: "agenda", respuestas, calificacion:
-  "califica" }`; `{ email, paso: "agenda", telefono }`; `{ email, paso: "agendado", calificacion: "califica" }`; ninguno
-  tiene la clave `oferta` ni `respuestasEscritura` (`"oferta" in cuerpo` es `false`); y con `utm` en `null` el primero no
-  trae `utm` con valor
-  · **Verifica:** `src/lib/lead.test.ts` › «RF-46 · C9 · sin oferta los 4 cuerpos son los de hoy»
-
-Envío y estructura
-- **C10** · Dado `fetch` simulado con `vi.stubGlobal` · Cuando se llama `enviarLead(leadDelContacto(contacto, fecha,
-  utm, "escritura"), "")` · Entonces `fetch` recibe `"/api/lead"` con `method: "POST"` y un `body` cuyo JSON trae
-  `oferta: "escritura"` y no trae `website`; con trampa `"bot"` el JSON trae `website: "bot"`; y con `fetch` que rechaza
-  `Error("red caída")`, la promesa resuelve `undefined` sin lanzar (Spec RF-12, RF-17, RN-16)
-  · **Verifica:** `src/lib/embudo-oferta.test.ts` › «RF-46 · C10 · el lead de la oferta sale con oferta y nunca bloquea»
-- **C11** · Dado el texto de los archivos (lectura con `readFileSync`, como `src/lib/salidas-n8n.test.ts`) · Cuando la
-  prueba lo busca · Entonces `src/app/escritura/empezar/page.tsx` contiene `<Funnel oferta="escritura" />` y
-  `export const metadata`; `src/app/empezar/page.tsx` contiene `<Funnel />`; en `src/components/funnel/Funnel.tsx`
-  ninguna línea con `from "@/content/landing"` nombra `preguntas`, `descarte`, `encabezado` ni `pasoAgenda`, no aparece
-  `from "@/lib/calificacion"` ni el texto `paso: "`, y sí aparecen `leadDelContacto(`, `leadDeLasPreguntas(`,
-  `leadDelCelular(`, `leadDelAgendado(`, `trackPixel("Lead")` y `trackPixel("Schedule")`;
-  `src/components/funnel/ScheduleStep.tsx` no contiene `{pasoAgenda.titulo}` ni `{pasoAgenda.texto}`; y ningún archivo
-  de §4 bajo `src/components/` o `src/app/` importa `@/lib/supabase`, `@/lib/hubspot` ni `@/lib/registroLead`
-  · **Verifica:** `src/lib/embudo-oferta.test.ts` › «RF-46 · C11 · Funnel toma todo del flujo y /empezar sigue igual»
-- **C12** · Dado la rama de la tanda · Cuando se corre `git diff origin/dev...HEAD -- src/app/empezar/page.tsx
-  src/content/landing.ts src/lib/calificacion.ts src/lib/embudo.test.ts src/lib/calificacion.test.ts
-  src/components/funnel/QuestionStep.tsx src/components/funnel/CelularStep.tsx src/components/funnel/DiscardScreen.tsx
-  src/lib/enviarLead.ts ':(exclude).fabrica'` y después `pnpm vitest run src/lib/embudo.test.ts
-  src/lib/calificacion.test.ts` · Entonces el diff sale vacío y vitest termina con código 0 y todos sus casos en verde
-  (Spec RF-46: «`src/lib/embudo.test.ts` sigue en verde»; `/empezar` no cambia)
-  · **Verifica:** los dos comandos y su salida (no es un test: mide que nada del Diagnóstico se tocó)
-- **C13** · Dado `pnpm build` terminado · Cuando se corre `PORT=3100 pnpm start` en segundo plano, se espera 10 s y se
-  guardan `curl -s http://localhost:3100/escritura/empezar` y `curl -s http://localhost:3100/empezar` · Entonces el HTML
-  de `/escritura/empezar` contiene `<title>Agenda tu demo de Escritura en un clic`, «Son 30 minutos por videollamada, con
-  tu propia matriz si quieres.», «Estudio o empresa», «¿A quién le enviamos la invitación?», «Paso 1 de 7» y
-  `name="website"`, y no contiene «Descubre qué tareas de tu empresa puede hacer la IA por ti» ni «Diagnóstico gratuito
-  · 30 minutos»; el HTML de `/empezar` contiene «Descubre qué tareas de tu empresa puede hacer la IA por ti» y
-  `<title>Diagnóstico gratuito de automatización con IA`, y no contiene «Estudio o empresa» (`grep -c` de cada texto: ≥ 1
-  o 0 según corresponda a cada lista; al final, `pkill -f "next start"`)
-  · **Verifica:** los comandos de arriba; no va en vitest porque `Funnel` es un componente de cliente y el proyecto no
-  tiene dependencias para renderizarlo en el ambiente node (skill `stack-app` §Tests)
+- **C1** · Dado `src/config/publico.ts` · Cuando la prueba lee `publico.calendlyUrlEscritura` · Entonces existe y es
+  `""`, y `publico.calendlyUrl` sigue siendo `"https://calendly.com/sergio-morales-iapro/30min"`
+  · **Verifica:** `src/lib/calendly.test.ts` › «RF-47 · C1 · la clave calendlyUrlEscritura existe y viene vacía»
+- **C2** · Dado `{ diagnostico: "https://calendly.com/ejemplo/30min" }` con `escritura` ausente, `""` o
+  `"https://ejemplo.cl/agenda"` · Cuando se llama `agendaDeOferta("escritura", urls)` · Entonces `url` es `null` en los
+  tres casos (nunca la del Diagnóstico), `titulo` es «Elige la hora de tu demo» y `texto` es «Son 30 minutos por
+  videollamada. Te llega la invitación a tu correo apenas reserves.»
+  · **Verifica:** `src/lib/calendly.test.ts` › «RF-47 · C2 · escritura sin enlace válido no tiene agenda»
+- **C3** · Dado `{ diagnostico: "https://calendly.com/ejemplo/30min", escritura: "https://calendly.com/ejemplo/demo-escritura" }`
+  · Cuando se llama `agendaDeOferta` con `"escritura"`, con `"diagnostico"` y sin oferta · Entonces con `"escritura"`
+  `url` es `"https://calendly.com/ejemplo/demo-escritura"`; en los otros dos `url` es
+  `"https://calendly.com/ejemplo/30min"` y `titulo` y `texto` son `pasoAgenda.titulo` y `pasoAgenda.texto` de
+  `src/content/landing.ts` («Elige la hora de tu diagnóstico»)
+  · **Verifica:** `src/lib/calendly.test.ts` › «RF-47 · C3 · cada oferta usa su enlace y el Diagnóstico no cambia»
+- **C4** · Dado el código del paso de agenda · Cuando se corre `grep -c "process.env.NEXT_PUBLIC_CALENDLY_URL_ESCRITURA" src/components/funnel/ScheduleStep.tsx`,
+  `grep -c "agendaDeOferta" src/components/funnel/ScheduleStep.tsx`, `grep -c "AgendaSinConfigurar" src/components/funnel/ScheduleStep.tsx`
+  y `grep -A8 "<ScheduleStep" src/components/funnel/Funnel.tsx` · Entonces los tres conteos son ≥ 1 y el último muestra
+  una línea con `oferta=` (el widget solo se monta con la `url` que devuelve `agendaDeOferta`; con `null` se muestra
+  `AgendaSinConfigurar`, RF-07). Grep porque vitest corre en node y no monta componentes (skill `stack-app` §Tests)
+  · **Verifica:** los cuatro comandos y su salida
+- **C5** · Dado `lead_por_email` que responde `[{ "id": L1, "oferta": "escritura", "etapa_venta": "calificado" }]` y
+  una reserva con `uri: INV1` y `scheduled_event.name: "Demo Escritura en un clic"` · Cuando se llama
+  `manejarWebhookCalendly` con `supabase` configurado · Entonces, en este orden: (a) `POST …/rest/v1/rpc/lead_por_email`
+  con cuerpo `{ "p_email": "ana@empresa-prueba.cl" }`; (b) `POST` a una URL que empieza con
+  `…/rest/v1/citas?on_conflict=id_externo`, con `Prefer` que contiene `resolution=merge-duplicates` y cuerpo
+  `{ lead_id: L1, oferta: "escritura", proveedor: "calendly", id_externo: INV1, inicio: "2026-12-02T12:00:00.000Z",
+  estado: "agendada", enlace: "https://meet.google.com/aaa-bbbb-ccc", reprogramar: "https://calendly.com/reschedulings/AAAA",
+  reservada_en: "2026-11-30T15:00:00.000Z" }`; (c) `PATCH` a `…/rest/v1/leads?` con `id=eq.<L1>` en la URL y cuerpo
+  `{ "etapa_venta": "demo_agendada" }`; (d) `POST …/rest/v1/salidas?on_conflict=clave` con cuerpo
+  `{ destino: "crm", tipo: "negocio", clave: "negocio:<L1>", lead_id: L1, carga: { etapa: "demo_agendada" } }`; (e) el
+  upsert de HubSpot con las mismas propiedades que el caso C1 de RF-25; cada llamada a Supabase lleva el header
+  `apikey: "sb_secret_x"`; la respuesta es 200 `{ ok: true }`
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C5 · guarda la cita en Supabase con oferta escritura y encola el negocio»
+- **C6** · Dado los escenarios de C5, C10, C13 y C14 · Cuando se recorren todas las llamadas de `fetch` y las líneas de
+  `logger` · Entonces ninguna URL contiene `ana@empresa-prueba.cl` ni `ana%40empresa-prueba.cl`, y ninguna línea de log
+  con evento `cita_sin_lead`, `cita_supabase_fallida` o `cita_sin_supabase` contiene el email
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C6 · el email nunca va en una URL de Supabase ni en esos logs»
+- **C7** · Dado `lead_por_email` con `[{ "id": L1, "oferta": "diagnostico", "etapa_venta": null }]` y una reserva con
+  `uri: INV1` y `scheduled_event.name` igual a `"Diagnóstico Gratuito iapro"` (y, en un segundo caso, sin `name`) ·
+  Cuando se llama el manejador · Entonces el `POST` a `citas` lleva `oferta: "diagnostico"`, no hay ningún `PATCH` a
+  `leads` ni `POST` a `salidas`, el upsert de HubSpot es igual al de C1 de RF-25 y responde 200. Con `name` igual a
+  `"  Demo Escritura en un clic  "` (espacios alrededor) la cita lleva `oferta: "escritura"`
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C7 · una reserva del Diagnóstico solo guarda la cita»
+- **C8** · Dado una reserva de escritura (C5) y `lead_por_email` con `etapa_venta` igual a `demo_hecha`, `prueba`,
+  `cliente` o `perdido` (cuatro casos) y, en un quinto caso, `demo_agendada` · Cuando se llama el manejador · Entonces
+  en los cinco la cita se guarda (C5 b) y no hay ningún `PATCH` a `leads` (RN-18: no retrocede); en los cuatro primeros
+  no hay `POST` a `salidas`; con `demo_agendada` sí hay el `POST` a `salidas` de C5 (d), con la misma clave
+  `negocio:<L1>`. Con `etapa_venta` `null` o `lead`, el `PATCH` de C5 (c) y el `POST` de C5 (d) sí ocurren
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C8 · la etapa solo avanza hasta demo agendada»
+- **C9** · Dado el escenario de C5 · Cuando el mismo cuerpo firmado llega dos veces · Entonces las dos respuestas son
+  200, los dos `POST` a `citas` llevan `on_conflict=id_externo` y el mismo `id_externo: INV1`, y los dos `POST` a
+  `salidas` llevan la misma `clave: "negocio:<L1>"` (la base no crea una segunda fila)
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C9 · el mismo aviso dos veces no duplica la cita ni el negocio»
+- **C10** · Dado un aviso `invitee.canceled` con `{ email, uri: INV1, rescheduled: false }` y el `PATCH` a `citas` que
+  responde 200 `[{ "lead_id": L1, "oferta": "escritura" }]` · Cuando se llama el manejador · Entonces hay un `PATCH` a
+  `…/rest/v1/citas?` con `id_externo=eq.` seguido de `encodeURIComponent(INV1)` en la URL, `Prefer` con
+  `return=representation` y cuerpo `{ "estado": "cancelada" }`; después un `PATCH` a `…/rest/v1/leads?` con `id=eq.<L1>`
+  y `etapa_venta=eq.demo_agendada` en la URL y cuerpo `{ "etapa_venta": "calificado" }`; no hay `POST` a `salidas`; el
+  upsert de HubSpot es `{ email, iapro_cita_estado: "cancelada" }` como hoy; responde 200
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C10 · la cancelación vuelve a calificado»
+- **C11** · Dado el aviso de C10 y el `PATCH` a `citas` que responde `[{ "lead_id": L1, "oferta": "diagnostico" }]` (y,
+  en un segundo caso, `[]`: la cita no estaba en Supabase) · Cuando se llama el manejador · Entonces hay el `PATCH` a
+  `citas` de C10 y ningún `PATCH` a `leads`; HubSpot recibe la cancelación como hoy; responde 200
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C11 · cancelar una cita del Diagnóstico o desconocida no toca la etapa»
+- **C12** · Dado un aviso `invitee.canceled` con `{ email, uri: INV1, rescheduled: true }` y el `PATCH` a `citas` que
+  responde `[{ "lead_id": L1, "oferta": "escritura" }]` · Cuando se llama el manejador · Entonces hay el `PATCH` a
+  `citas` de C10 (la cita vieja queda `cancelada`), ningún `PATCH` a `leads`, ninguna llamada a HubSpot (como hoy en
+  una reprogramación) y responde 200
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C12 · la reprogramación cancela solo la cita vieja»
+- **C13** · Dado `lead_por_email` que responde `[]` y la reserva de C5 · Cuando se llama el manejador · Entonces no hay
+  `POST` a `citas`, `PATCH` a `leads`, `POST` a `salidas` ni ningún `POST` a `…/rest/v1/leads`; queda una línea de log
+  con `"evento":"cita_sin_lead"`; HubSpot recibe la reserva como hoy y responde 200
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C13 · sin lead en Supabase no se crea nada»
+- **C14** · Dado `lead_por_email` que responde 503 las dos veces · Cuando se llama el manejador con la reserva de C5 ·
+  Entonces hay exactamente 2 llamadas a `rpc/lead_por_email` (1 reintento) y ninguna otra a Supabase; el upsert de
+  HubSpot igual se hace; queda una línea de log con `"evento":"cita_supabase_fallida"` y `"status":503`; responde 202
+  `{ ok: true }`. Lo mismo si el `POST` a `citas` responde 500 dos veces: no siguen el `PATCH` a `leads` ni el `POST` a
+  `salidas`, hay HubSpot, la misma línea de log (con `"status":500`) y 202
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C14 · si Supabase falla HubSpot igual se intenta»
+- **C15** · Dado el manejador sin `supabase` (ausente o `null`) · Cuando llega la reserva de C5 · Entonces no hay
+  ninguna llamada a Supabase, el upsert de HubSpot es el de hoy, queda una línea con `"evento":"cita_sin_supabase"` y
+  responde 200; y los casos «C1 · reserva» a «C8 · sin secreto responde 503» de RF-25 que ya existen en el archivo
+  siguen en verde sin cambios
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C15 · sin Supabase el webhook es el de hoy» y
+  `pnpm vitest run src/lib/calendly-webhook.test.ts` sin fallos
+- **C16** · Dado `supabase` configurado · Cuando llega la reserva de C5 con firma inválida, sin secreto, o un cuerpo que
+  no es JSON · Entonces responde 401, 503 y 400 como hoy y no hay ninguna llamada a Supabase
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C16 · sin firma válida no se toca Supabase»
+- **C17** · Dado `supabase` configurado y una reserva sin `uri` · Cuando se llama el manejador · Entonces no hay
+  ninguna llamada a Supabase, queda una línea de log con `"evento":"cita_supabase_fallida"`, HubSpot recibe la reserva
+  como hoy y responde 202
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C17 · una reserva sin id no se guarda a medias»
+- **C18** · Dado el Route Handler · Cuando se corre `grep -c "leerConfigSupabase(process.env)" src/app/api/calendly/route.ts`
+  y `grep -c "export const runtime" src/app/api/calendly/route.ts` · Entonces el primero es 1 y el segundo 0
+  · **Verifica:** los dos comandos y su salida
+- **C19** · Dado `supabase/migrations/20261216120000_lead_por_email.sql` · Cuando la prueba lee su texto · Entonces
+  contiene `create or replace function public.lead_por_email(p_email text)`, `public.leads`, `lower(`,
+  `set search_path = ''`, `revoke execute on function public.lead_por_email(text) from public, anon, authenticated` y
+  `grant execute on function public.lead_por_email(text) to service_role`; y, sin distinguir mayúsculas, no contiene
+  `security definer`, `create policy`, `insert into`, `update public.`, `delete from`, `drop ` ni `alter table`
+  · **Verifica:** `src/lib/migracion-lead-por-email.test.ts` › «RF-47 · C19 · la función solo lee leads y solo la usa el servidor»
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** cada paso de `/escritura/empezar` en producción escribe en Supabase (`leads`: `oferta`, `rol`,
-  `operaciones_mes`, `mutuarias`, `plazo`, `calificacion`, `paso_embudo`, `telefono`; el trigger suma `lead_eventos` y la
-  salida `crm`) y en HubSpot (portal sin pruebas: contacto con `firstname`, `email`, `company`, `phone`,
-  `lifecyclestage`, `iapro_paso_embudo`, `iapro_calificacion`, consentimiento y UTM). Es irreversible una vez desplegado.
-  Ninguna propiedad ni valor nuevo llega a HubSpot: las respuestas de la oferta van solo en `respuestasEscritura` (C7).
-  Con el mismo email en las dos ofertas, la fila es una y `rol` y `plazo` quedan con el último flujo (#66 RF-42 · S8).
-  Las pruebas no tocan red (`fetch` simulado).
-- **Riesgo de seguridad:** `Funnel` es de cliente: no importa nada de servidor (C11); ningún dato personal va en la URL
-  (solo los `utm_*`); el campo trampa y el consentimiento siguen como hoy (C10, C13).
-- **Riesgo de tanda:** hasta que el bloque 4 (RF-47) parametrice la URL, la agenda de `/escritura/empezar` carga el
-  Calendly del Diagnóstico, y hasta el bloque 6 (RF-49) la reserva va a `/gracias`. Si alguno de esos bloques queda
-  parcial, el PR no debe entrar así: lo vigila el bloque de integración (INT-1).
-- **Nivel esperado:** este bloque es `bajo` por archivos (`src/components/**`, `src/lib/**`, una página; ninguno en
-  `src/app/api/**`). La tanda sale al menos `medio` por `src/app/api/calendly/route.ts` (bloque 4) y por pasar de 400
-  líneas. Lo subiría a `medio` por juicio tocar `src/lib/hubspot.ts`, `src/app/api/lead/route.ts` o mandar un valor
-  nuevo a una propiedad de HubSpot (skill `plataforma-datos`); a `alto`, tocar `package.json`, el lockfile o
-  `next.config.ts`.
-- **S1** · Nombres que fija esta spec para que las pruebas los lean: `flujoEscritura` y `PREGUNTAS_ESCRITURA` en
-  `src/lib/ofertas/escritura.ts`; `FlujoOferta`, `flujoDiagnostico`, `flujoDe`, `secuenciaDe`, `leadDelContacto`,
-  `leadDeLasPreguntas` y `leadDelAgendado` en `src/lib/embudo.ts` (`leadDelCelular` y `pasoTrasPlazo` ya existen y
-  conservan su firma: el 3.er argumento `oferta` es opcional). La página pasa la cadena `oferta="escritura"` (diseño
-  §3) y `Funnel` elige el flujo con `flujoDe`: un Server Component no puede pasar funciones como `calificar` a un
-  componente de cliente.
-- **S2** · `calificarEscritura` es el nombre del diseño §3 fila «Calificación» y lo crea el bloque 2 (RN-17). Si ese
-  bloque lo exporta con otro nombre, C3 compara con esa exportación.
-- **S3** · El bloque 1 (RF-45) crea `src/content/escritura.ts` con su prueba «cada texto … está tal cual en §12». Los
-  textos del flujo (§12.2, §12.3, §12.5 agenda) se agregan ahí con la forma `Pregunta<V>` de `landing.ts`
-  (`id`, `titulo`, `opciones: { value, label }[]`) para que `QuestionStep` los muestre sin cambios; si el bloque 1 ya
-  los dejó, se reutilizan. Las specs de los bloques 1, 2, 4 y 6 aún no estaban escritas al redactar esta (fase «solo
-  specs»): cada línea del NO cita la fila de la Spec que lo pone en ese bloque, y el bloque de integración lo comprueba.
-- **S4** · El v0 del flujo usa «Tu nombre», «Tu email de trabajo» y «Quiero recibir ideas y casos por correo»; manda el
-  diseño §12.2 («mismos campos y textos de `landing.ts`»): solo cambia la etiqueta de la empresa. El mensaje de error
-  del campo sigue siendo «Escribe el nombre de tu empresa.» y el celular usa `pasoCelular` sin cambios (§12.5).
-- **S5** · La Spec no fija los metadatos de `/escritura/empezar`; sin ellos la pestaña diría «Diagnóstico gratuito de
-  automatización con IA», contra el posicionamiento de §6.1. Se usan el título y el texto de §12.2 (`title` = título,
-  `description` = texto), como RF-45 pide «metadatos propios» para la landing.
-- **S6** · `/empezar` sigue sin mandar `oferta` (Spec RF-46 «`/empezar` no cambia» y C9; Spec RF-42 «solo si vienen»).
-  Ver P1.
-- **S7** · El redactor no tiene terminal en esta etapa: los comandos de C12 y C13 no se corrieron; rutas y nombres se
-  comprobaron con Glob, Grep y lectura (`ui.tsx` arma «Paso 1 de 7» en un solo nodo de texto; `layout.tsx` agrega
-  « · iapro» al título con su plantilla, por eso C13 busca solo el comienzo del `<title>`).
+- **Riesgo de datos:** en producción, cada reserva escribe en `citas`, `leads.etapa_venta` (y por trigger en
+  `lead_eventos` y una salida `crm` `upsert_contacto`) y `salidas`. Las escrituras son idempotentes (`id_externo` y
+  `clave`) y condicionadas (la etapa solo avanza; la vuelta a `calificado` exige `demo_agendada`). La fábrica nunca
+  habla con Supabase ni con HubSpot: todo `fetch` simulado.
+- **Riesgo de seguridad:** el email no va en ninguna URL (C6); la función RPC solo lee y solo la ejecuta `service_role`
+  (C19); el webhook sigue verificando la firma antes de leer el cuerpo (C16).
+- **Nivel esperado: alto** por la migración nueva (`supabase/migrations/`, skill `plataforma-datos`: «riesgo alto: se
+  aplican en el proyecto de producción»); sin ella sería **medio** por `src/app/api/calendly/route.ts`
+  (`src/app/api/**`) y `src/config/publico.ts` (`riesgo.reglas_proyecto`). La tanda entera sale alta: Sergio revisa el PR.
+- **Paso de Sergio (última tanda):** aplicar `20261216120000_lead_por_email.sql` junto con la de la tanda A; crear el
+  evento con el nombre exacto «Demo Escritura en un clic» (si se llama distinto, sus citas quedan como `diagnostico` y
+  no avanzan la etapa) y pegar su enlace en `publico.calendlyUrlEscritura`.
+- **S1** · La oferta de la cita sale del nombre del evento del aviso (`scheduled_event.name`, sin espacios alrededor,
+  igual a «Demo Escritura en un clic» → `escritura`; otro o ausente → `diagnostico`). Fuente: Spec RF-47 «según el
+  evento»; diseño §8 y §0 D10. La recepción proponía tomarla de la fila de `leads`; la Spec manda.
+- **S2** · La cita se guarda en `citas` para las dos ofertas; etapa y negocio solo para `escritura`. Fuente: RF-47 «con
+  la oferta según el evento»; migración RF-42 (`citas.oferta` default `diagnostico`); diseño §4.2; RF-51 y §6.1 (el
+  pipeline es solo de la oferta).
+- **S3** · El lead se busca con una función RPC porque PostgREST solo filtra por la URL y el email no puede ir ahí
+  (skill `plataforma-datos`), y un upsert por email crearía un lead sin privacidad aceptada (RN-05). Fuente: medición
+  FA-48 (no existe otra lectura de `leads` por email) y las dos reglas citadas.
+- **S4** · `id_externo` = `payload.uri` de Calendly (el URI del invitado; una reprogramación trae uno nuevo). Fuente:
+  RF-25 «una reprogramación deja la cita nueva»; `citas.id_externo` unique (RF-42).
+- **S5** · La salida de negocio va con clave `negocio:<lead_id>` y carga `{ etapa: "demo_agendada" }`: un negocio por
+  lead (RF-51 «una sola vez»); la carga definitiva la fija la tanda C (spec INT-1 de #66, S8).
+- **S6** · Supabase va antes que HubSpot y un fallo de uno no impide el otro (skill `plataforma-datos`, orden de
+  `registrarLead`); un fallo de Supabase responde 202 como `registrarLead` y no frena a nadie (RN-16; el aviso es de
+  Calendly, la persona ya reservó).
+- **S7** · El historial del cambio de etapa (`lead_eventos`) lo escribe el trigger de RF-42; la app no lo escribe.
+- **Choque reportado:** ninguno con las skills. La recepción sugería la oferta desde `leads` (su sección «Dudas»); se
+  siguió la Spec (S1).
 
 ## 7. Preguntas abiertas
-- P1 · Sergio respondió en #66 (RF-42 · P1) «la oferta más reciente manda», pero la Spec RF-46 dice que `/empezar` no
-  cambia y RF-42 que la oferta se escribe solo si viene: quien pasa por `/escritura/empezar` y después por `/empezar` con
-  el mismo correo queda con `oferta = escritura`. ¿Debe `/empezar` mandar `oferta: "diagnostico"`? · **Bloquea:** no
-  (gana la Spec en este bloque: C9 y C12) · **Se resuelve con:** respuesta de Sergio en el issue; si dice que sí, es un
-  cambio de una línea en `flujoDiagnostico` y en el caso C9, y la Spec RF-46 cambia su «no cambia».
-- P2 · Para la agenda de la oferta, el diseño §12.5 dice «sinConfigurar: los de `landing.ts`», cuyo texto termina «…
-  coordinar la hora de tu diagnóstico». ¿Se acepta la palabra «diagnóstico» en el aviso de la oferta o lleva un texto
-  propio? · **Bloquea:** no (es del bloque 4, RF-47) · **Se resuelve con:** respuesta de Sergio y diseño §12.5.
+- P1 · Si alguien reserva en Calendly sin haber dejado sus datos en el formulario (su email no está en Supabase), ¿su
+  cita queda solo en HubSpot, como hoy, o también se guarda en Supabase creando el lead? · **Bloquea:** no · **Se
+  resuelve con:** Spec RN-05 («sin aceptar la política de privacidad no se guarda ningún dato de contacto»); supuesto
+  de C13 (solo HubSpot y una línea en los logs).
 
 ## 8. Fuera de la Spec
-- El wordmark «iapro» del encabezado del embudo (`SiteHeader.tsx`) lleva a `/empezar` también desde
-  `/escritura/empezar`; la Spec no dice adónde debe llevar en la oferta. No entra.
-- «Móvil a 375 px sin desborde» (notas del issue): no es criterio de RF-46; lo mira el revisor de interfaz con la regla
-  de la skill `stack-app`.
-- El título del iframe del calendario («Calendario para agendar el diagnóstico») no tiene texto de la oferta en el
-  diseño §12; es de la agenda (RF-47).
+- Mover el negocio del CRM cuando se cancela la demo: RF-47 solo vuelve la etapa a `calificado` y RF-51 mueve el
+  negocio solo por `prueba`, `cliente` y `perdido`. No entra.
+- Avisar en pantalla o por otro medio cuando la cita no se pudo guardar en Supabase: la Spec solo pide la línea en los
+  logs (RN-16).
