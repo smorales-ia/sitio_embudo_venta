@@ -1078,7 +1078,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "regla",
-      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio",
+      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio · fuga 2026-12-16 (#66: plataforma-datos y stack-app atrás de RNF-08; su corrección espera una sesión con permiso sobre .claude/skills)",
       "origen": "barrido",
       "alias": [
         "spec/llamadas-hubspot-por-lead",
@@ -1503,7 +1503,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta 1 del PR «Aprendizajes · reglas» (skill plataforma-automatizacion: la salida crm la manda la app) · la letra de la Spec RF-44 va en el issue pedido de spec/respuestas-fuera-de-la-spec",
+      "destino_actual": "cambio de skill pendiente (plataforma-automatizacion: la salida crm la manda la app): el guardia de la nube negó editar .claude/skills el 2026-12-16; va como Duda en el PR «Aprendizajes · reglas» · la letra de la Spec RF-44 va en el issue pedido de spec/respuestas-fuera-de-la-spec",
       "origen": "barrido",
       "alias": [
         "spec/cola-salida-quien-manda-crm",
@@ -2684,7 +2684,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) · prueba en src/lib/proveedores/elegir.test.ts o salidas.test.ts; el dato de hoy va en la propuesta 2 (skill plataforma-datos)",
+      "destino_actual": "issue pedido (AA7) · prueba en src/lib/proveedores/elegir.test.ts o salidas.test.ts; el dato de hoy quedó en docs/brain/INDICE.md (PR de reglas)",
       "origen": "barrido",
       "alias": [
         "api/crm-sin-token-gasta-intentos",
