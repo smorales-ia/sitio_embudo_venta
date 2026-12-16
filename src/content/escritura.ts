@@ -105,3 +105,22 @@ export const landing = {
   cierreTitulo: "Mira tu propia operación en la demo",
   cierreTexto: "Trae una operación tuya y tu matriz: en 30 minutos ves la escritura salir con tu formato.",
 } as const;
+
+/**
+ * Pantallas de descarte de la oferta (Spec RN-17, diseño §12.4). Misma forma que `descarte` de landing.ts.
+ * Ofrecen los videos y la prueba gratis, nunca Instagram; el destino de cada botón lo arma `descarteEscritura`.
+ */
+export const descarte = {
+  noEsParaTi: {
+    titulo: "Esto es para estudios que escrituran mutuos hipotecarios",
+    texto:
+      "Escritura en un clic lee la ODE, la hoja resumen y la resolución de una operación con mutuo. Si tu trabajo es otro, igual puedes ver cómo funciona.",
+    boton: "Ver cómo funciona",
+  },
+  noEsMomento: {
+    titulo: "Cuando tengas la primera operación, aquí estamos",
+    texto:
+      "La demo rinde más con una operación tuya sobre la mesa. Mientras tanto puedes probar el sistema gratis 14 días con la operación de ejemplo.",
+    boton: "Probar gratis 14 días",
+  },
+} as const;
