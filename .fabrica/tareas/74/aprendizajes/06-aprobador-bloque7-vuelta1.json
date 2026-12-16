@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T16:20:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "INT-1 · §3, §4, C1..C16, §6, §7", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ui.json", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "nombres de los casos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 7 (INT-1) listo en la vuelta 1: gate verde en 8febc20 sin código posterior, el test del candado solo lo tocó el commit de la etapa 2 (35dbe1b), CE1 a CE3 CUMPLE, C16 medido (12 archivos, 170 pruebas en verde) y C3 con la salida de curl/grep en 03-construccion.md. El constructor usó solo las filas condicionales que C15 en rojo justificaba (enlaces-saas.ts exporta SAAS_ESCRITURA_URL; el descarte la toma sin leer process.env). Los 4 revisores aprobados; las dos bajas (comentario de cabecera de enlaces-saas.ts y validar https en urlSaasEscritura) quedan como deuda.",
+      "firma": "factory/bloque-listo-solo-bajas",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat 8febc20 HEAD -- . ':(exclude).fabrica'", "extracto": "(sin salida)" },
+        { "comando": "git log origin/dev..HEAD --format='%h %s' -- src/lib/integracion-escritura.test.ts", "extracto": "35dbe1b test(embudo-iapro): pruebas en rojo de #74 · bloque 7/7" },
+        { "comando": "TZ=UTC pnpm exec vitest run <los 12 archivos de C16>", "extracto": "Test Files 12 passed (12) · Tests 170 passed (170)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "En el bloque 7 la captura del revisor de código se llamó 05-revisor-codigo-vuelta1.json, sin -bloque7, mientras los otros tres revisores sí lo pusieron. En una tanda (referencia §Tanda «Capturas») el nombre lleva el bloque; sin él, la captura del bloque de integración puede confundirse con la de una tarea suelta o pisarse si el revisor corre en otra vuelta del mismo bloque. El estado la aceptó igual: conviene que estado.mjs exija -bloque<k> en modo tanda.",
+      "firma": "revisor/captura-sin-bloque-en-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-codigo-vuelta1.json" },
+        { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque7-vuelta1.json" },
+        { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · Capturas" }
+      ],
+      "destino_sugerido": "scripts/fabrica/estado.mjs",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
