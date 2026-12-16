@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T14:35:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "RN-17 · C1..C12", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.test.ts", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.3 y §12.4", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 2 (RN-17) listo en la vuelta 1: gate verde en 3e23763, sin código posterior, test del candado intacto, 4 revisores aprobados con solo 2 bajas (recorte de «/» duplicado con enlaces-saas.ts y saasUrl vacío), que quedan como deuda para RF-46/INT-1.",
+      "firma": "factory/aprobacion-bloque-sin-pendientes",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "git diff --stat 3e23763 HEAD -- ':(exclude).fabrica'", "extracto": "(sin salida: el código probado por el gate es el final)" },
+        { "comando": "git diff --stat be0227e 3e23763 -- src/lib/ofertas/escritura.test.ts", "extracto": "(sin salida: el constructor no tocó el test del candado)" },
+        { "comando": "grep -nE \"lib/(supabase|hubspot|registroLead|proveedores)|process\\.env|use client\" src/lib/ofertas/escritura.ts", "extracto": "exit=1 (C11)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Cuando una spec prohíbe leer variables en un módulo puro, la normalización de la URL se duplica con el helper que sí las lee (enlaces-saas.ts): el bloque que conecta (RF-46) debe pasar la base ya resuelta por urlSaasEscritura para que saasUrl nunca llegue vacío.",
+      "firma": "codigo/url-saas-resuelta-por-el-llamador",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 42 },
+        { "ruta": ".fabrica/tareas/74/05-rev-codigo.json" },
+        { "ruta": ".fabrica/tareas/74/05-rev-seguridad.json" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
