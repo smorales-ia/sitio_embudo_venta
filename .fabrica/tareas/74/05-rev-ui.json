@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/VideoYoutube.tsx",
+      "linea": 36,
+      "detalle": "La fachada usa fondo-oscuro bg-primary con botón bg-accent y texto text-primary: contraste correcto (tokens de marca) y min-h-12 cumple los 44 px. Solo se anota que sin miniatura el bloque 16:9 es un panel liso (diferido a RF-56 en la spec).",
+      "sugerencia": "Sin acción en este bloque."
+    }
+  ]
+}

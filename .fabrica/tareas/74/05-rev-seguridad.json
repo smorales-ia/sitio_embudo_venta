@@ -1,0 +1,24 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": "6/7",
+  "vuelta": 1,
+  "sha_revisado": "22b9f8b",
+  "resumen": "Bloque 6 (RF-49): sin secretos en el diff (ninguna clave, token, URL de webhook ni .env*; CE2 CUMPLE según 03-construccion.md); las dos variables nuevas que se leen son públicas por diseño (ID de YouTube y URL del SaaS, Spec RF-49 y RF-54). Ningún componente de cliente importa supabase.ts, hubspot.ts ni registroLead.ts: VideoYoutube (\"use client\") solo importa escritura-gracias.ts (lógica pura con textos). No se toca la capa de servidor, ninguna ruta api, ninguna migración ni la fábrica (.claude/, .github/, hooks). rutaGracias devuelve dos rutas fijas: sin redirect abierto. La fachada cumple RN-22: antes del clic ningún recurso de YouTube (C8 lo prueba con renderToStaticMarkup); al abrir, youtube-nocookie.com con referrerPolicy strict-origin-when-cross-origin y una URL sin datos personales. El botón de prueba lleva la URL del SaaS tal cual, sin email ni token (C6). Datos de prueba inventados (saas.ejemplo.cl, abcdefghijk). Sin adjuntos en el pedido.",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/VideoYoutube.tsx",
+      "linea": 25,
+      "detalle": "El componente interpola `id` en el `src` del iframe (`urlEmbedYoutube(id)`, src/lib/escritura-gracias.ts:15) sin validarlo: hoy es seguro porque el único llamador es la página, que recibe `video.id` ya filtrado por `esIdYoutube` en `armarGracias` (escritura-gracias.ts:35-36), pero cualquier uso futuro del componente con un ID sin filtrar (p. ej. /escritura/videos, RF-56) podría meter `?` o `/` en la URL del embed.",
+      "sugerencia": "Defensa en profundidad: que `urlEmbedYoutube` haga `encodeURIComponent(id)` o lance/devuelva vacío si `!esIdYoutube(id)`, y un caso de prueba con un ID inválido. Opcional en este bloque."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "content/legal/privacidad.md",
+      "linea": 46,
+      "detalle": "La tabla de proveedores de la política de privacidad no nombra a YouTube/Google como destino del video incrustado (solo «Google (Calendar y Meet)»). No es de este bloque: /gracias y /documentos ya incrustan YouTube en origin/dev, y RN-22 lo mitiga con la fachada (nada se carga sin la acción de la persona). Se anota para que Sergio decida si el legal debe nombrarlo (cambiar un legal es decisión suya, skill reglas-proyecto).",
+      "sugerencia": "Pregunta para el informe final del PR, no para esta vuelta: ¿se agrega «YouTube (Google), video incrustado tras el clic» a la tabla de proveedores de content/legal/privacidad.md? Fuera del alcance de RF-49."
+    }
+  ]
+}
