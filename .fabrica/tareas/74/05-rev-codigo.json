@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/sitio.ts",
+      "linea": 14,
+      "detalle": "El botón de la demo lleva a /escritura/empezar, ruta que crea el bloque 3 (RF-46). Hasta entonces el enlace da 404 si este bloque se desplegara solo.",
+      "sugerencia": "Sin cambio en este bloque: la tanda se entrega en un solo PR. No unir el bloque 1 a una rama de despliegue sin el bloque 3."
+    }
+  ]
+}
