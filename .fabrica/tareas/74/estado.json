@@ -2,8 +2,8 @@
   "id": "74",
   "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
   "rama": "fabrica/74-escritura-b-landing-flujo-demo",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -73,6 +73,12 @@
       "resultado": "bloque 2/7 «calificación de la oferta»: empieza",
       "fecha": "2026-12-16T14:07:54.190Z",
       "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T14:09:01.284Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
     }
   ],
   "tanda": {
@@ -99,7 +105,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "bb4ddae8bdb98a52068d665f2a10b964c6bc4c34",
         "archivos": [
           "src/app/escritura/page.tsx",
           "src/components/escritura/BotonPruebaEscritura.tsx",
@@ -119,9 +125,9 @@
           "RN-17"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
