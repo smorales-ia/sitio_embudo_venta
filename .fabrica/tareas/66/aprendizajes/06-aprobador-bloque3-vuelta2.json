@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T20:08:00Z",
+  "paso": "aprobacion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/06-aprobacion.json", "seccion": "vuelta 1", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "línea 170 (git show a79d667)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "patron_util",
+      "resumen": "Un pendiente de vuelta 1 escrito con el cambio exacto, lo que no se toca (copia idéntica C20, tests) y su verificación literal (grep + vitest de los 5 archivos) se cerró en una sola vuelta con un diff de 2 líneas, y el revisor de seguridad lo confirmó contra el sha del gate.",
+      "firma": "factory/pendiente-con-limites-y-verificacion-literal",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 170, "extracto": "id: z.string().regex(/^[0-9_]+$/)," },
+        { "ruta": ".fabrica/tareas/66/04-gate.json", "extracto": "\"sha\": \"a79d667377906deb553c76f49fb73169a47f13f8\"" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

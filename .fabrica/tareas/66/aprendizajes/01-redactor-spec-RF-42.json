@@ -1,0 +1,113 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T16:40:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "versión anterior (fase specs)", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "referencias a RF-42", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-50.md", "seccion": "referencias a lead_eventos", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "seccion": "criterios que citan RF-42", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-30, RF-31, RF-42, §2.5, §6.1, §6.3", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5, §6 intro a §6.3", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/lib/enviarLead.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.test.ts", "seccion": "fetchPorHost y primer caso", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cómo se cumple «la oferta más reciente manda» si /empezar no manda oferta y la Spec dice que toLeadRow la escribe solo si viene",
+        "donde_busco": ["Spec §6.3 RF-42", "Spec §6 intro", "src/components/funnel/Funnel.tsx (llamadas a enviarLead)", "diseño §4.1"],
+        "respuesta_hallada_en": "no está dicho; la spec lo deja como P1 sin bloquear (gana la Spec en el bloque 1) para la tanda B"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec RF-42 y el issue citan una «prueba de texto como la de 20261128200000_leads.sql» que no existe en el repo.",
+      "sintoma": "El criterio verificable de RF-42 manda imitar una prueba que nadie escribió.",
+      "causa_raiz": "La migración de leads se aplicó a mano el 28-nov-2026 sin prueba de texto; el diseño la dio por hecha.",
+      "solucion": "La spec crea src/lib/migracion-escritura.test.ts con el patrón de lectura de supabase-despierto.test.ts.",
+      "prevencion": "Medir la premisa (FA-48) antes de citar una prueba como modelo.",
+      "firma": "spec/prueba-modelo-inexistente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "prueba de texto como la de `20261128200000_leads.sql`" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep '20261128200000' en src/lib/*.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "«La oferta más reciente manda» (respuesta RF-42 · P1) choca con «toLeadRow la escribe solo si viene» cuando alguien vuelve de escritura a /empezar, que no manda oferta.",
+      "sintoma": "Una persona que pasó por /escritura/empezar y después por /empezar seguiría con oferta = escritura.",
+      "causa_raiz": "La Spec RF-42 hace la oferta opcional y el Diagnóstico no cambia; la respuesta generaliza a los dos sentidos.",
+      "solucion": "Spec del bloque 1 sigue la Spec (C15 cubre el caso con oferta en el cuerpo) y deja P1 sin bloquear para la tanda B (RF-46, Funnel.tsx).",
+      "firma": "spec/oferta-mas-reciente-sin-oferta-en-empezar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42", "RF-46", "RF-31"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "`toLeadRow` las escribe solo si vienen" },
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 19, "extracto": "RF-42 · P1: basta así. Una fila por email; la oferta más reciente manda y el historial queda en lead_eventos." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "«El historial queda en lead_eventos» (respuesta RF-42 · P1) se aplica sumando la columna oferta a lead_eventos y su cambio al when del trigger leads_evento_cambio.",
+      "sintoma": "La Spec RF-42 solo pide registrar etapa_venta; sin oferta en lead_eventos el historial de la oferta se perdería con el upsert por email.",
+      "solucion": "C12 exige oferta en lead_eventos (columna, insert, values y when); C15 y C16 fijan una fila por email.",
+      "firma": "spec/historial-oferta-en-lead-eventos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42", "RF-31"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 85, "extracto": "when (old.paso_embudo is distinct from new.paso_embudo or old.calificacion is distinct from new.calificacion)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/migracion-escritura.test.ts › «C12 · lead_eventos registra también etapa_venta y oferta»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Al rehacer una spec con Respuestas en una tanda, conservar la numeración C1..Cn y agregar los criterios nuevos al final, porque INT-1 y las specs hermanas citan «RF-42 · Cn».",
+      "sintoma": "01-spec-INT-1.md cita RF-42 · C1, C5, C7, C8, C10, C11, C12 y C13; renumerar los rompería.",
+      "solucion": "C1–C14 conservan su número; las respuestas se aplican en C7, C10 y C12 y en los nuevos C15 y C16.",
+      "prevencion": "Antes de reescribir, Grep «RF-42 · C» en las demás specs de la tanda.",
+      "firma": "spec/tanda-respuestas-numeracion-estable",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "linea": 15, "extracto": "`01-spec-RF-42.md` (C1, C5, C7, C8, C10, C11, C13)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

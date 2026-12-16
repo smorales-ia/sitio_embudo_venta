@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-15T20:49:41Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "issue": 66,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar, Innegociables", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos (FA-131, FA-138, FA-46)", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "bloque 4/4 INT-1", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

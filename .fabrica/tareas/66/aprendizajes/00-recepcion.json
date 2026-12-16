@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-15T12:00:00-03:00",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar, Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-42, RF-43, RF-44, RF-50, RN-15, RN-16", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 (líneas 277-289) y RF-50 (línea 299)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda A y su issue", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "decisiones D3, D4, D10 y TBD-14", "util": "parcial" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "interfaces APP, commits.tipos", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Dónde vive el verificador HMAC compartido de §2.4 (firma X-Iapro-Firma)",
+        "donde_busco": ["docs/brain/INDICE.md", "skill plataforma-automatizacion"],
+        "respuesta_hallada_en": "src/lib/firma.ts (por Glob; sin confirmar su contenido)"
+      }
+    ]
+  },
+  "items": []
+}

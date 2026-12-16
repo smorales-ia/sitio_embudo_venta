@@ -1,0 +1,140 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T18:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda (respuestas), §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "§Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-43.md", "seccion": "versión anterior", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "C5, C7, riesgos", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-43, RF-47, RF-51, RN-18, §6.1, §6.3, §6.5", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.5", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§5, §6", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "exports", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "contactoSchema, leadSchema", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "toLeadRow (nombre, empresa)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué nombre lleva el negocio si la fila no tiene ni empresa ni nombre?",
+        "donde_busco": ["issue.md §Respuestas RF-43 · P2", "Spec §6.5 RF-51", "docs/embudo-escritura/01-diseno-construccion.md §5"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Sergio decidió (issue #66 §Respuestas RF-43 · P1 a P4): rol de escritura solo en Supabase; dealname «<empresa> · Escritura en un clic» o «<nombre> · Escritura en un clic»; adaptadores de correo y redes de la app solo arman la salida; al cancelar la demo el negocio no se mueve y al reagendar se reutiliza. Nada de eso está en la Spec.",
+      "causa_raiz": "Las respuestas viven solo en el cuerpo del issue; la Spec §6.1, §6.3 (RF-43) y §6.5 (RF-51) no las recogen.",
+      "solucion": "La spec de RF-43 las aplica en C6, C9, C13, C19 y C20 con su cita **Respuesta:**. Conviene llevarlas a la Spec (RF-43 y RF-51) para que las tandas B, C y E no las vuelvan a preguntar.",
+      "firma": "spec/respuestas-rf43-fuera-de-la-spec",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-47", "RF-51", "RN-18"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 22, "extracto": "RF-43 · P2: el negocio se llama «<empresa o estudio> · Escritura en un clic»; si no hay empresa, «<nombre y apellido> · Escritura en un clic»." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 309, "extracto": "Cada lead de la oferta con `etapa_venta = demo_agendada` tiene un negocio en el pipeline «Escritura en un clic»" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La respuesta P2 da dos formas de nombre del negocio; no dice qué hacer si la fila no trae ni empresa ni nombre. La spec supone rechazar sin escribir (S5), porque el paso de contacto exige ambos.",
+      "causa_raiz": "Caso borde no cubierto por la respuesta ni por RF-51.",
+      "solucion": "S5 y C19 de 01-spec-RF-43.md: rechaza sin POST; la cola reintenta. Si Sergio prefiere otro nombre (p. ej. el email), es una línea en RF-51.",
+      "firma": "spec/dealname-sin-empresa-ni-nombre",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/lead.ts", "linea": 49, "extracto": "nombre: texto(100, errores.nombre)," }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "hubspot-crm.test.ts › «C19 · sin empresa el negocio lleva el nombre de la persona»",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "El criterio de RNF-08 (grep api.hubapi.com devuelve solo hubspot.ts y hubspot-crm.ts) ya es falso hoy: lo nombran archivos de test.",
+      "causa_raiz": "El criterio de la Spec no excluye los tests.",
+      "solucion": "La spec de RF-43 usa el grep con grep -v '\\.test\\.ts$' (C17). La Spec debería decir lo mismo en RNF-08.",
+      "firma": "spec/rnf-08-grep-incluye-tests",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.test.ts", "linea": 8, "extracto": "const URL_UPSERT = \"https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert\";" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rl \"api.hubapi.com\" src --include='*.ts' | grep -v '\\.test\\.ts$'",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Con la respuesta P3 los adaptadores de correo y redes de la app no envían, pero la firma del diseño §5 (enviar → Promise<{ idExterno }>) sigue diciendo que devuelven un id externo de la herramienta.",
+      "causa_raiz": "El diseño §5 escribió las firmas antes de decidir que n8n envía con credenciales propias.",
+      "solucion": "La spec mantiene las firmas del diseño (S9) y deja a las tandas C y E fijar qué devuelve el armado; conviene ajustar el diseño §5.",
+      "firma": "spec/firma-enviar-vs-armar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-44"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 139, "extracto": "// correo.ts: enviar(correo: CorreoArmado): Promise<{ idExterno: string }>" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/embudo-escritura/01-diseno-construccion.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "Al rehacer una spec de tanda con respuestas, mantener la numeración de criterios existente y sumar al final evita romper las citas «RF-43 · Cn» de las specs hermanas (INT-1 cita C2, C3, C5, C6 y C15).",
+      "solucion": "Se conservaron C1 a C18 y se agregaron C19 y C20; las respuestas se aplicaron dentro de C6, C9 y C13.",
+      "prevencion": "La skill spec-factory §Respuestas podría decirlo: «reescribe entera, pero sin renumerar lo que otra spec de la tanda cita».",
+      "firma": "spec/respuestas-sin-renumerar",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "linea": 16, "extracto": "`01-spec-RF-43.md` (§3 `CorreoArmado` y contrato HTTP; C2, C3, C5, C6, C15)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "leccion",
+      "resumen": "El patrón de riesgo src/lib/*hubspot* de factory.config.json probablemente no alcanza src/lib/proveedores/hubspot-crm.ts: el script daría bajo a un archivo que escribe en HubSpot.",
+      "solucion": "La spec anota que el juicio lo sube a medio; convendría un patrón src/lib/**/*hubspot* en la config (cambio de riesgo alto, con el OK de Sergio).",
+      "firma": "factory/patron-riesgo-subcarpeta",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "factory.config.json", "linea": 278, "extracto": "\"patron\": \"src/lib/*hubspot*\"" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/riesgo.mjs sobre un diff que solo agregue src/lib/proveedores/hubspot-crm.ts",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

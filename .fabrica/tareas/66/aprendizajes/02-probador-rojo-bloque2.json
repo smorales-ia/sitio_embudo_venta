@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T17:00:00-03:00",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "toLeadRow", "util": "si" },
+      { "ruta": "src/lib/hubspot.test.ts", "seccion": "molde de fetch simulado", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Con módulos que la spec crea, el rojo es el import faltante; los casos de comportamiento no corren hasta que exista el código.",
+      "sintoma": "vitest reporta 3 archivos fallidos y ningún caso corrido.",
+      "causa_raiz": "Los tres tests importan módulos de src/lib/proveedores/ que aún no existen.",
+      "solucion": "Aceptar el rojo por import porque la spec crea esos módulos; dejar la lista de Cn y sus comandos en 02-pruebas.md.",
+      "prevencion": "En una spec que crea módulos, importar un valor de runtime (no solo tipos) para que el rojo sea visible en vitest.",
+      "firma": "tests/rojo-por-modulo-inexistente",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/proveedores",
+          "extracto": "Error: Cannot find package '@/lib/proveedores/elegir' · Test Files 3 failed (3) · Tests no tests"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

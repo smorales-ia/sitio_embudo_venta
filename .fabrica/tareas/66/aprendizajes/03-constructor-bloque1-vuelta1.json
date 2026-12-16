@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T13:40:00-03:00",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-42 C1-C16, RF-50 C1-C7", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/migracion-escritura.test.ts", "seccion": "sentencias() y bloque()", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4.1, §4.2, §12.3", "util": "si" },
+      { "ruta": "docs/embudo-escritura/metrica.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "tipos de id de salidas", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Una prueba de texto de SQL que parte por ';' y mira startsWith se rompe con un comentario '--' antes de la sentencia: los comentarios solo van antes de sentencias que se buscan con contains.",
+      "firma": "tests/sql-comentario-antes-de-sentencia",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/migracion-escritura.test.ts", "extracto": "sents.find((s) => s.startsWith(\"alter table public.lead_eventos\"))" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Una migración probada solo por su texto puede ser SQL inválido: aplicarla en un Postgres local desechable (dos veces) antes de cerrar detecta errores que el gate no ve.",
+      "firma": "tests/migracion-en-postgres-local",
+      "alcance": "plataforma:supabase",
+      "solucion": "initdb y pg_ctl como usuario postgres en su carpeta de inicio (el candado bloquea dar permisos al scratchpad), roles anon/authenticated/service_role con bypassrls, aplicar las migraciones, probar triggers y vista, y borrar el clúster.",
+      "evidencia": [
+        { "comando": "psql -f supabase/migrations/20261214120000_embudo_escritura.sql (dos veces)", "extracto": "exit=0 · la vista devolvió escritura | instagram | video-1 | 1 | 1 | 1 | 1 | 1 | 0" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: se reutilizó el patrón de 20261128200000_leads.sql (security definer, search_path vacío, revoke y grant) y no se tocó hubspot.ts porque toHubSpotProperties ya ignora las respuestas nuevas.",
+      "firma": "metodo/reutilizar-lo-existente",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 31, "extracto": "set(\"iapro_rol\", lead.respuestas?.rol);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: los archivos se escribieron solo con Write y Edit; el intento de dar permisos al scratchpad por la terminal lo bloqueó el candado y no se rodeó.",
+      "firma": "comandos/escribir-con-write-edit",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "chmod o+x /tmp/claude-0 …", "extracto": "Bloqueado por el candado del constructor: «/tmp/claude-0» es una carpeta que contiene archivos bajo candado" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

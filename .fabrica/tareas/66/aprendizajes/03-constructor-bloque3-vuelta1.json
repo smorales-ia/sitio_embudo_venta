@@ -1,0 +1,97 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T15:50:00-03:00",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-44 C1-C25 y S1-S9, RN-15 C1-C11, RN-16 C1-C6", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "seccion": "Contrato que asumen las pruebas", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarPendientesEmail y manejarEnviadoEmail", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "cabecerasSupabase y upsertLeadRow", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "columnas que lee upsertContacto", "util": "si" },
+      { "ruta": "n8n/codigo/email-envios.mjs", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-email-envios.json", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "expresión CAMPOS_NEGOCIO", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la ruta firmada y el nodo Code copian el patrón de email/rutas.ts y embudo-email-envios (verificarFirma, RespuestaRuta, cabecerasSupabase, bloque puro con marcas) en vez de inventar otro.",
+      "firma": "metodo/reutilizar-lo-existente",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "extracto": "import { verificarFirma, type RespuestaRuta } from \"@/lib/firma\";" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Antes de escribir el código del nodo de n8n pasé la expresión de campos de negocio de la guardia RN-15 sobre el texto: los comentarios en español pueden nombrar «rol», «plazo» u «oferta» y romper la guardia sin ser lógica.",
+      "firma": "n8n/guardia-campos-negocio-en-comentarios",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "node -e (CAMPOS_NEGOCIO sobre nodo y salidas.mjs)", "extracto": "negocio nodo: null mjs: null" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Para el jsCode de un workflow: escribir el código en un temporal con Write, imprimir JSON.stringify con node (solo lectura) y pegarlo con Write; después comprobar que el jsCode parseado es idéntico al temporal. Evita errores de escape sin escribir archivos desde la terminal.",
+      "firma": "n8n/jscode-escapado-sin-terminal",
+      "alcance": "plataforma:n8n",
+      "evidencia": [
+        { "comando": "node -e (jsCode === temporal)", "extracto": "codigo igual a tmp: true" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Un test que arma las dependencias con un helper opcional (`supabase: opciones.supabase`) pasa undefined: el tipo de la dependencia debe ser opcional (`supabase?: SupabaseConfig | null`) o typecheck falla aunque vitest pase.",
+      "firma": "tests/tipos-opcionales-en-deps",
+      "alcance": "plataforma:typescript",
+      "evidencia": [
+        { "ruta": "src/lib/salidas-rutas.test.ts", "extracto": "supabase: \"supabase\" in opciones ? opciones.supabase : SB," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: todos los archivos se escribieron con Write y Edit; la terminal solo corrió vitest, typecheck, lint, node -e de lectura y los scripts de verificación.",
+      "firma": "comandos/escribir-con-write-edit",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run (5 archivos del bloque)", "extracto": "Test Files 5 passed (5) · Tests 48 passed (48)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

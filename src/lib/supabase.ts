@@ -46,6 +46,13 @@ export function toLeadRow(lead: Lead, ahora: Date = new Date()): LeadRow {
   set("proceso_principal", lead.respuestas?.proceso);
   set("plazo", lead.respuestas?.plazo);
 
+  // Oferta escritura (Spec RF-42): `rol` y `plazo` reutilizan sus columnas; solo se escriben si vienen.
+  set("oferta", lead.oferta);
+  set("rol", lead.respuestasEscritura?.rol);
+  set("operaciones_mes", lead.respuestasEscritura?.operaciones);
+  set("mutuarias", lead.respuestasEscritura?.mutuarias);
+  set("plazo", lead.respuestasEscritura?.plazo);
+
   set("utm_source", lead.utm?.source);
   set("utm_medium", lead.utm?.medium);
   set("utm_campaign", lead.utm?.campaign);

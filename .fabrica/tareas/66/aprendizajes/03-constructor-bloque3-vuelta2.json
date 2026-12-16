@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T19:30:00-03:00",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/06-aprobacion.json", "seccion": "pendientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "seccion": "Candado", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "cargaSocialSchema", "util": "si" },
+      { "ruta": "src/lib/salidas.test.ts", "seccion": "ids sociales de C6", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un id que la app entrega y el orquestador interpola en la ruta de una API externa se valida con una expresión cerrada en el único punto de validación de la app, no en el nodo: el nodo tiene copia idéntica bajo prueba y la app es quien decide.",
+      "firma": "seguridad/ids-en-ruta-validados-en-la-app",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "extracto": "id: z.string().regex(/^[0-9_]+$/)," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Vuelta 2 acotada a los pendientes del aprobador: la sugerencia opcional del revisor (encodeURIComponent en el nodo) y el hallazgo baja de cabeceras no se aplicaron porque no estaban en pendientes y uno rompía la copia idéntica de C20 (FA-128).",
+      "firma": "metodo/vuelta-solo-pendientes",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat", "extracto": "src/lib/salidas.ts | 3 ++-" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: el cambio y los informes se escribieron con Edit y Write; la terminal solo corrió grep, vitest, typecheck, eslint y base-vigente.",
+      "firma": "comandos/escribir-con-write-edit",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run (5 archivos del bloque)", "extracto": "Test Files 5 passed (5) · Tests 48 passed (48)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

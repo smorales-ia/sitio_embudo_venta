@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T20:10:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-44", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-b3v2-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un valor que va a la ruta de una API externa se valida con lista cerrada de caracteres (solo digitos y guion bajo) en el schema de la carga; si no calza, es carga incompleta y suma intento.",
+      "firma": "api/id-en-ruta-validado",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 170, "extracto": "id: z.string().regex(/^[0-9_]+$/)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

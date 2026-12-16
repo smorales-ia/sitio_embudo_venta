@@ -225,3 +225,95 @@ describe("toHubSpotProperties", () => {
     expect(toHubSpotProperties(lead).iapro_consentimiento_marketing).toBe("true");
   });
 });
+
+describe("oferta escritura en leadSchema (RF-42)", () => {
+  const cuerpoEscritura = {
+    email: "cliente.prueba@estudio-prueba.cl",
+    paso: "preguntas",
+    oferta: "escritura",
+    calificacion: "califica",
+    respuestasEscritura: { rol: "titular", operaciones: "6-15", mutuarias: "si", plazo: "este_mes" },
+  };
+
+  it("C1 · leadSchema acepta oferta y respuestas de escritura", () => {
+    const r = leadSchema.safeParse(cuerpoEscritura);
+    expect(r.success).toBe(true);
+    if (!r.success) return;
+    expect(r.data.oferta).toBe("escritura");
+    expect(r.data.respuestasEscritura).toEqual({
+      rol: "titular",
+      operaciones: "6-15",
+      mutuarias: "si",
+      plazo: "este_mes",
+    });
+  });
+
+  it("C2 · cada respuesta de escritura acepta solo los valores de la tabla", () => {
+    const tabla: Record<string, string[]> = {
+      rol: ["titular", "abogado", "procurador", "otro"],
+      operaciones: ["1-5", "6-15", "16-40", "41+", "ninguna"],
+      mutuarias: ["si", "a_veces", "no"],
+      plazo: ["este_mes", "1-3_meses", "explorando"],
+    };
+    for (const [campo, valores] of Object.entries(tabla)) {
+      for (const valor of valores) {
+        const r = leadSchema.safeParse({
+          email: "cliente.prueba@estudio-prueba.cl",
+          paso: "preguntas",
+          oferta: "escritura",
+          respuestasEscritura: { [campo]: valor },
+        });
+        expect(r.success, `${campo}=${valor}`).toBe(true);
+      }
+    }
+    const fuera: Array<[string, string]> = [
+      ["rol", "dueno"],
+      ["operaciones", "100"],
+      ["mutuarias", "tal_vez"],
+      ["plazo", "3-6_meses"],
+    ];
+    for (const [campo, valor] of fuera) {
+      const r = leadSchema.safeParse({
+        email: "cliente.prueba@estudio-prueba.cl",
+        paso: "preguntas",
+        oferta: "escritura",
+        respuestasEscritura: { [campo]: valor },
+      });
+      expect(r.success, `${campo}=${valor}`).toBe(false);
+      if (!r.success) expect(erroresPorCampo(r.error)).toHaveProperty(`respuestasEscritura.${campo}`);
+    }
+  });
+
+  it("C3 · sin oferta leadSchema no cambia", () => {
+    const sinOferta = leadSchema.parse(contactoValido);
+    expect("oferta" in sinOferta).toBe(false);
+    expect("respuestasEscritura" in sinOferta).toBe(false);
+
+    const preguntas = leadSchema.parse({
+      email: "ana@empresa.cl",
+      paso: "preguntas",
+      respuestas: { rol: "dueno", tamano: "1", proceso: "ventas", plazo: "explorando" },
+    });
+    expect("oferta" in preguntas).toBe(false);
+    expect("respuestasEscritura" in preguntas).toBe(false);
+
+    const ignorada = leadSchema.parse({
+      email: "ana@empresa.cl",
+      paso: "preguntas",
+      respuestas: { rol: "dueno", tamano: "1", proceso: "ventas", plazo: "explorando" },
+      respuestasEscritura: { rol: "titular" },
+    });
+    expect("oferta" in ignorada).toBe(false);
+    expect("respuestasEscritura" in ignorada).toBe(false);
+  });
+
+  it("C4 · oferta acepta solo diagnostico y escritura", () => {
+    const mala = leadSchema.safeParse({ email: "ana@empresa.cl", paso: "agendado", oferta: "otra" });
+    expect(mala.success).toBe(false);
+    if (!mala.success) expect(erroresPorCampo(mala.error)).toHaveProperty("oferta");
+
+    const buena = leadSchema.safeParse({ email: "ana@empresa.cl", paso: "agendado", oferta: "diagnostico" });
+    expect(buena.success).toBe(true);
+    if (buena.success) expect(buena.data.oferta).toBe("diagnostico");
+  });
+});

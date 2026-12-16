@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T17:15:00-03:00",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "§3 Alcance, §4 Archivos a tocar, §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "seccion": "tabla y Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "util": "si" },
+      { "ruta": ".fabrica/plantillas/03-construccion.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: la premisa del probador («la prueba de integración nace en verde, no hay nada que construir») se midió corriendo el archivo, la suite entera y el typecheck antes de cerrar sin cambios; las filas condicionales de §4 quedaron sin usar porque ningún criterio que las dispara falla.",
+      "firma": "metodo/premisa-medida-antes-de-cerrar-sin-cambios",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-cerebro.test.ts", "extracto": "Test Files 1 passed (1) · Tests 14 passed (14)" },
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 30 passed (30) · Tests 307 passed (307)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Una prueba de integración que nace en verde se revisa contra trampas de verde falso (.skip, .todo, .only, it.fails) y por gemelos de presencia en cada criterio de ausencia antes de darla por buena.",
+      "firma": "pruebas/verde-de-integracion-revisado",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "extracto": "expect(llamadas.length).toBeGreaterThan(base); // gemelo de presencia" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "AM5: 03-construccion.md se escribió en EN CURSO antes de medir nada y se pasó a LISTA al final; FA-135: informes con Write, la terminal solo corrió vitest, typecheck, base-vigente y alcance.",
+      "firma": "comandos/escribir-con-write-edit",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/base-vigente.mjs revisar --spec .fabrica/tareas/66/01-spec.md", "extracto": "SIN PLANTILLAS · la rama no toca copias de valores de producción" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

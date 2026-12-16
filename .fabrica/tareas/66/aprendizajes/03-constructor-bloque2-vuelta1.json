@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T13:56:00-03:00",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-43 C1-C20, S1-S9", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.test.ts", "seccion": "crearFetch, registro y llamadasDe", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "ROLES… PASOS y leadSchema", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "LeadRow y toLeadRow", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§5", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RN-15.md", "seccion": "C7 a C9 (guardia de imports y hosts del bloque 3)", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "uso de crearProveedorCrm y null = ninguno", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el adaptador rearma un Lead desde la fila y usa toHubSpotProperties, upsertContact y leerContacto* de hubspot.ts en vez de duplicar el mapeo de las 17 propiedades.",
+      "firma": "metodo/reutilizar-lo-existente",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "extracto": "return toHubSpotProperties(lead as Lead);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Leer las specs hermanas del bloque siguiente (RN-15, RF-44 C11) antes de decidir S8 evitó un adaptador que lanzara con un valor desconocido: null deja la salida en la cola.",
+      "firma": "metodo/leer-quien-consume-antes-de-decidir",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "extracto": "el CRM con crearProveedorCrm(process.env) … (RF-43; null = ninguno)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Un test que lee init.headers como Record<string,string> obliga a mandar las cabeceras como objeto plano (no new Headers): el adaptador sigue el mismo formato que pedirConReintentos de hubspot.ts.",
+      "firma": "tests/cabeceras-objeto-plano",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.test.ts", "extracto": "headers: (init?.headers ?? {}) as Record<string, string>" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: todos los archivos se escribieron con Write y Edit; la terminal solo se usó para vitest, typecheck, eslint, grep y los scripts de verificación.",
+      "firma": "comandos/escribir-con-write-edit",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/proveedores --reporter=verbose", "extracto": "Test Files 3 passed (3) · Tests 22 passed (22)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

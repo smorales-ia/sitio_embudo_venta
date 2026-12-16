@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T16:50:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-42 · C1-C16, RF-50 · C1-C7", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "trigger leads_actualizado (clave de la salida crm)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 1 listo en la vuelta 1: gate verde sobre el commit de código, 23 Cn con su prueba y solo hallazgos bajos.",
+      "firma": "factory/aprobacion-primera-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/migracion-escritura.test.ts src/lib/lead.test.ts src/lib/supabase.test.ts src/lib/registroLead.test.ts", "extracto": "Test Files  4 passed (4) · Tests  70 passed (70)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 66", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "La clave idempotente de la salida crm depende del trigger before update que toca actualizado_en en leads; si se quitara, los cambios dejarían de encolarse.",
+      "firma": "spec/clave-salida-depende-actualizado",
+      "alcance": "proyecto",
+      "sintoma": "La clave crm:<id>:<actualizado_en> solo cambia entre updates porque leads_tocar_actualizado pone now() antes de cada update.",
+      "prevencion": "RF-44 (bloque 3), al completar la tabla salidas o el trigger, mantener leads_actualizado o cambiar la clave en la misma migración.",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 47, "extracto": "new.actualizado_en := now();" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "extracto": "'crm:' || new.id::text || ':' || ((extract(epoch from new.actualizado_en) * 1000000)::bigint)::text" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

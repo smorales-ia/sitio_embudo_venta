@@ -1,0 +1,113 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T21:05:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo, §Tanda", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion, riesgo.reglas_proyecto, herramientas[].riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/1/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/2/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/3/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/4/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/4/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/4/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/3/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/bloques/1/06-aprobacion.json", "seccion": "descartes", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El script no marca las migraciones de Supabase, que se aplican en la base de producción: el juicio las lleva a alto",
+      "sintoma": "riesgo.mjs da alto solo por la regla de tanda; supabase/migrations/20261214120000_embudo_escritura.sql no aparece en sus motivos aunque agrega triggers en leads que cambian lo que pasa con cada lead del Diagnóstico",
+      "causa_raiz": "Ni la tabla de riesgo.mjs ni riesgo.reglas_proyecto ni herramientas[] tienen un patrón para supabase/migrations/**; la skill plataforma-datos lo declara riesgo alto solo en texto",
+      "solucion": "07-riesgo.json con el motivo de juicio alto para la migración",
+      "prevencion": "Sumar la regla al script para que una tarea suelta (no tanda) con una migración no entre sola",
+      "firma": "factory/riesgo-migracion-supabase",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "motivos: estado.json (tanda, alto), * (1528 líneas), 2 route.ts, src/lib/lead.ts; ninguno de supabase/migrations/**" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 168, "extracto": "create trigger leads_crm_alta after insert on public.leads for each row execute function public.leads_encolar_crm();" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.reglas_proyecto (o en la ficha de la plataforma supabase): { \"nivel\": \"alto\", \"patron\": \"supabase/migrations/**\", \"motivo\": \"migración que se aplica en la base de producción\", \"excepto_tests\": false }",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El script no marca los workflows de n8n, que el gate no puede verificar en n8n: el juicio los lleva a alto",
+      "sintoma": "n8n/workflows/pruebas/embudo-salidas.json y n8n/codigo/salidas.mjs (envío por Brevo y por la API Graph de Meta) no aparecen en los motivos del script",
+      "causa_raiz": "Ninguna regla del script cubre n8n/workflows/** ni n8n/codigo/**; la skill plataforma-automatizacion pide alto solo en el juicio",
+      "solucion": "Motivo de juicio alto en 07-riesgo.json",
+      "prevencion": "Regla del script para n8n/**",
+      "firma": "factory/riesgo-workflow-n8n",
+      "alcance": "plataforma:n8n",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "ningún motivo para n8n/workflows/pruebas/embudo-salidas.json ni n8n/codigo/salidas.mjs" },
+        { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "linea": 27, "extracto": "nodo Code: POST https://api.brevo.com/v3/smtp/email y POST https://graph.facebook.com/v21.0 con $env.BREVO_API_KEY y $env.META_PAGE_TOKEN" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.reglas_proyecto (o en la ficha de la plataforma n8n): { \"nivel\": \"alto\", \"patron\": \"n8n/workflows/**\", \"motivo\": \"workflow de n8n: el gate no lo puede verificar en n8n\", \"excepto_tests\": false } y lo mismo para \"n8n/codigo/**\"",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La regla src/lib/*hubspot* no alcanza un adaptador en una subcarpeta (src/lib/proveedores/hubspot-crm.ts), que escribe negocios y contactos en HubSpot",
+      "sintoma": "hubspot-crm.ts crea y mueve deals en el portal de producción y el script no lo marca; el juicio lo sube a medio",
+      "causa_raiz": "El patrón de herramientas[hubspot].riesgo es de un nivel (src/lib/*hubspot*), escrito antes de que existiera src/lib/proveedores/",
+      "solucion": "Motivo de juicio medio en 07-riesgo.json",
+      "prevencion": "Ampliar el patrón a cualquier profundidad",
+      "firma": "factory/riesgo-hubspot-subcarpeta",
+      "alcance": "plataforma:hubspot",
+      "evidencia": [
+        { "ruta": "factory.config.json", "linea": 278, "extracto": "\"patron\": \"src/lib/*hubspot*\"" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 28, "extracto": "const URL_NEGOCIOS = `${HUBSPOT_API}/crm/v3/objects/deals`;" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Cambiar el patrón de herramientas[hubspot].riesgo a \"src/lib/**/*hubspot*\" (excepto_tests: true); o en riesgo.mjs, medio si una línea agregada fuera de tests nombra api.hubapi.com",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Los clientes de la base (src/lib/supabase.ts, src/lib/salidas.ts) cambian qué se escribe en Supabase de producción y el script no los marca",
+      "sintoma": "toLeadRow suma columnas y salidas.ts hace PATCH a la tabla salidas y manda contactos a HubSpot en la pasada; el juicio los sube a medio",
+      "causa_raiz": "No hay regla de proyecto para los archivos que escriben en Supabase (la fuente principal desde el 28-nov-2026)",
+      "solucion": "Motivos de juicio medio en 07-riesgo.json",
+      "prevencion": "Regla medio para las escrituras a Supabase",
+      "firma": "factory/riesgo-escritura-supabase",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/supabase.ts", "linea": 50, "extracto": "set(\"oferta\", lead.oferta); set(\"operaciones_mes\", …); set(\"mutuarias\", …)" },
+        { "ruta": "src/lib/salidas.ts", "linea": 104, "extracto": "const urlSalidas = (config, filtros) => `${config.url}/rest/v1/salidas?${filtros}`;" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.reglas_proyecto: { \"nivel\": \"medio\", \"patron\": \"src/lib/supabase.ts\", \"motivo\": \"escribe leads en Supabase de producción\", \"excepto_tests\": true } y lo mismo para src/lib/registroLead.ts y src/lib/salidas.ts; o en riesgo.mjs, medio si una línea agregada fuera de tests nombra /rest/v1/",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
