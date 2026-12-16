@@ -1,0 +1,24 @@
+{
+  "id": "74",
+  "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
+  "rama": "fabrica/74-escritura-b-landing-flujo-demo",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-16T02:32:58.096Z",
+      "sesion": "cse_019NUukB7ZkvAxMiKmS7Z73f"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
