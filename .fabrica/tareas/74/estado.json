@@ -2,8 +2,8 @@
   "id": "74",
   "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
   "rama": "fabrica/74-escritura-b-landing-flujo-demo",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -217,6 +217,18 @@
       "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-16T15:35:15.883Z",
       "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T15:36:48.187Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 6/7 «gracias y menú»: empieza",
+      "fecha": "2026-12-16T15:36:48.207Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
     }
   ],
   "tanda": {
@@ -230,7 +242,7 @@
       "RF-49",
       "INT-1"
     ],
-    "bloque_actual": 5,
+    "bloque_actual": 6,
     "bloques": [
       {
         "k": 1,
@@ -335,8 +347,8 @@
           "RF-48"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -349,7 +361,8 @@
           "src/lib/calendly-webhook.test.ts",
           "src/lib/calendly-webhook.ts",
           "src/lib/recordatorios.test.ts",
-          "src/lib/recordatorios.ts"
+          "src/lib/recordatorios.ts",
+          "supabase/migrations/20261216120000_lead_por_email.sql"
         ]
       },
       {
@@ -359,12 +372,24 @@
           "RF-49"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/app/escritura/gracias/page.tsx",
+          "src/components/escritura/VideoYoutube.tsx",
+          "src/components/funnel/Funnel.tsx",
+          "src/config/publico.ts",
+          "src/content/escritura.ts",
+          "src/content/sitio.ts",
+          "src/lib/calendly.test.ts",
+          "src/lib/calendly.ts",
+          "src/lib/escritura-gracias.ts",
+          "src/lib/escritura.test.ts",
+          "src/lib/sitio.test.ts"
+        ]
       },
       {
         "k": 7,

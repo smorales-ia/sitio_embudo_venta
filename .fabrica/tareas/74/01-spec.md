@@ -1,293 +1,200 @@
-# Spec · bloque 5/7 · avisos al prospecto y al dueño (tarea 74)
+# Spec · bloque 6/7 · gracias y menú (tarea 74)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-48 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-49 · C1». -->
 
-- **Bloque:** 5/7 · **RF:** RF-48 · **Base:** no
+- **Bloque:** 6/7 · **RF:** RF-49 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-48.md -->
-# Spec · tarea 74 · RF-48 · avisos de la demo al prospecto y al dueño por la cola de salida
+<!-- 01-spec-RF-49.md -->
+# Spec · tarea 74 · RF-49 · `/escritura/gracias` y menú del sitio (bloque 6 de la tanda)
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 · **Bloque:** 5/7 (avisos al prospecto y al dueño)
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 · **Bloque:** 6/7 «gracias y menú»
 
 ## 1. Objetivo
-Cuando alguien reserva una demo de la oferta `escritura`, la app deja en la cola de salida (`salidas`, destino
-`correo`) dos correos de servicio: uno a la persona («qué traer», enlace y cómo mover la hora) y otro al dueño del
-producto con los datos del lead para preparar la demo; si la persona cancela, el dueño recibe un aviso. Los
-recordatorios de 24 h y 1 h de esa cita salen con los textos de la oferta. n8n los entrega (tanda A); la oferta
-`diagnostico` no cambia.
+Quien reserva su demo en `/escritura/empezar` llega a `/escritura/gracias` (no a `/gracias` del Diagnóstico) y ve
+los pasos para preparar la demo, el video «Cómo funciona» solo si ya tiene ID y el botón a la prueba gratis del SaaS.
+El menú del sitio suma «Escritura en un clic», que lleva a `/escritura`.
 
 ## 2. Contexto (fuentes)
-- **Spec RF-48** (§6.4): dos correos transaccionales al reservar (`salidas`, destino `correo`, tipo `aviso_cita`): al
-  prospecto («Tu demo de Escritura en un clic quedó agendada», con qué traer, enlace y reprogramar) y a
-  `EMAIL_AVISOS_DUENO` («Demo agendada · {estudio} · {fecha} {hora}», con nombre, estudio, email, celular, respuestas,
-  origen, enlace y contacto en el CRM); la cancelación avisa a `EMAIL_AVISOS_DUENO`; textos de
-  `src/content/email-escritura.ts` (diseño §12.6); horas en hora de Chile; sin `EMAIL_AVISOS_DUENO` el aviso al dueño
-  no se encola y queda en los logs; los recordatorios de RF-28 salen igual, con los textos de la oferta. Criterio de
-  la Spec: `src/lib/avisos.test.ts` («arma los dos avisos con la hora de Chile», «sin EMAIL_AVISOS_DUENO solo encola
-  el del prospecto», «la cancelación avisa al dueño»). Sin ⚠ en el mapa.
-- **Textos literales:** `docs/embudo-escritura/01-diseno-construccion.md` §12.6 (líneas 335 a 340): asunto y cuerpo
-  del aviso al prospecto, asunto y lista de campos del aviso al dueño, asunto «Demo cancelada · {estudio}» y la regla
-  de los recordatorios («los de `recordatorios.ts` con «demo» en vez de «diagnóstico» y la línea «Ten a mano una
-  operación tuya»»). Etiquetas de las respuestas: §12.3 (línea 312). Rótulos de los campos del aviso al dueño: fuente
-  visual `docs/embudo-escritura/v0/correos/content/escritura.ts` (`avisoDemoDueno.campos`, líneas 26 a 41).
-- **Diseño §8** (líneas 203 a 211): el webhook de Calendly guarda la cita y encola los dos avisos; la cancelación
-  avisa al dueño. **Diseño §3** fila «Avisos de la cita» (`src/lib/avisos.ts` · `src/content/email-escritura.ts`,
-  línea 84). **Diseño §4.2** fila `salidas` (`tipo` `aviso_cita`, `clave` única para la idempotencia). **Diseño §6**
-  (los avisos de cita salen siempre, sin horario hábil: lo resuelve el workflow de la tanda A). **Diseño §15** (el
-  celular no va en `salidas.carga` de correo de marketing ni de redes; estos avisos son de servicio y RF-48 pide el
-  celular en el del dueño).
-- **Spec RN-16** (§6.3): si Supabase o el correo fallan, la persona sigue avanzando y el dato queda en `salidas` o en
-  los logs. **Spec RNF-07** (§4): `EMAIL_AVISOS_DUENO` es variable del servidor, no secreta; ningún test ni log
-  imprime su valor. **Spec RF-25** (§2.4): una reprogramación llega como cancelación con `rescheduled` más una reserva
-  nueva. **Spec RF-26 y §2.4.1**: los recordatorios los arma la app; día y hora en hora de Chile. **RN-08**: los
-  mensajes de servicio no miran el consentimiento de marketing.
-- **Spec RF-44** (tanda A, construido): `encolarSalida` de `src/lib/salidas.ts` (POST a `/rest/v1/salidas?on_conflict=clave`
-  con `Prefer: resolution=ignore-duplicates`); la carga `correo` exige `destinatario`, `asunto`, `html` y `texto`.
-- **RF-47** (bloque 4 de esta tanda, se construye antes): deja en `manejarWebhookCalendly` la lectura del lead en
-  Supabase, la oferta de la reserva y la fila de `citas` (`id_externo`, `inicio`, `enlace`, `reprogramar`). Este
-  bloque usa eso; no lo rehace.
-- Skills: `plataforma-datos` (PostgREST con `fetch`, el email nunca en la URL de Supabase, HubSpot solo por
-  `src/lib/hubspot.ts`, sin propiedades nuevas), `plataforma-automatizacion` (la app decide y arma, n8n transporta),
-  `reglas-proyecto` (textos literales en `src/content/`, tuteo, sin exclamaciones), `stack-app` (Route Handler sin
-  `runtime`; servicios simulados en los tests).
-- **Medido (FA-48), 16-dic-2026:** no existen `src/lib/avisos.ts`, `src/lib/avisos.test.ts` ni
-  `src/content/email-escritura.ts`; `src/lib/calendly-webhook.ts` solo escribe en HubSpot (aún sin Supabase: lo suma
-  RF-47); `src/lib/recordatorios.ts` lee solo HubSpot y arma siempre los textos del Diagnóstico
-  (`src/content/recordatorios.ts`); `encolarSalida`, `leerContactoPorEmail` (`src/lib/hubspot.ts`) y
-  `leerConfigSupabase` (`src/lib/supabase.ts`) existen y se reutilizan (FA-125). `EMAIL_AVISOS_DUENO` no aparece en
-  `src/`.
+- Spec RF-49 (§6.4): `/escritura/gracias` con tres pasos, la sección del video («Cómo funciona»,
+  `videoComoFuncionaYoutubeId`) solo si hay ID y el botón a la prueba gratis del SaaS (RF-54). Al confirmar la reserva
+  en `/escritura/empezar` (RF-08) se pasa a esta ruta, no a `/gracias`. Las pruebas que nombra: `src/lib/escritura.test.ts`
+  («gracias sin ID de video no muestra la sección») y `src/lib/calendly.test.ts` («con oferta escritura la ruta de
+  gracias es /escritura/gracias»).
+- Spec §6.2 (ruta `/escritura/gracias` → `src/app/escritura/gracias/page.tsx`).
+- Spec RF-45 (§6.4), última frase: «El menú del sitio suma "Escritura en un clic"». El plan de tandas lo pone en este
+  bloque: `docs/embudo-escritura/02-plan-construccion-tandas.md` §Tanda B («gracias y menú»). Destino del enlace:
+  `docs/embudo-escritura/01-diseno-construccion.md` §3, fila «Sitio» (menú: «Escritura en un clic» → `/escritura`).
+- Spec RF-10 (§1.2) y `src/app/gracias/page.tsx`: el precedente del Diagnóstico (con la misma frase «tres pasos; la
+  sección del video aparece solo si hay ID») quita también el paso que nombra el video cuando no hay ID, y acepta solo
+  un ID de 11 caracteres `[A-Za-z0-9_-]`.
+- Spec RN-22 (§6.8): ningún script de YouTube se carga sin una acción de la persona; la fachada cubre YouTube.
+- Spec RF-08 (§1.2): al reservar, `paso = agendado`, el evento `Schedule` y el paso a la página de gracias.
+- Spec RF-54 (§6.7, tanda D, solo contexto): el enlace con token al SaaS y el valor de `saasEscrituraUrl`.
+- Spec TBD-19 y TBD-21 (§5): la etiqueta de Google Ads y la prueba social de `/escritura/gracias` quedan pendientes.
+- Textos literales: `docs/embudo-escritura/01-diseno-construccion.md` §12.5 («gracias»), §12.1 (`comoFuncionaTitulo`
+  «Cómo funciona») y §10 (botón de la fachada «Ver el video»). Fuente visual: `docs/embudo-escritura/v0/gracias/`
+  (sin lo simulado: el `href` fijo y los textos que no están en el diseño, como «3 minutos» y «Reproducir»).
+- Skills de proyecto: `reglas-proyecto` (textos solo desde `src/content/`), `stack-app` (valores públicos en
+  `src/config/publico.ts`, «vacío = sección oculta»; pruebas en `src/**/*.test.ts`, ambiente node).
+- Sin ADR ni RO del tema (`docs/brain/decisiones/` solo tiene `README.md`). Sin ⚠ en el mapa para RF-49.
 
 ## 3. Alcance
 **SÍ**
-- `src/content/email-escritura.ts` con los textos de §12.6: aviso al prospecto, aviso al dueño (asunto y rótulos de
-  los campos), aviso de cancelación y los recordatorios de 24 h y 1 h de la oferta.
-- `src/lib/avisos.ts`: arma y encola en `salidas` (destino `correo`, tipo `aviso_cita`) el aviso al prospecto y el
-  aviso al dueño al reservar, y el aviso de cancelación al dueño; fecha y hora en `America/Santiago`; texto plano y
-  HTML con los valores escapados; clave idempotente por cita.
-- Sin `EMAIL_AVISOS_DUENO` el aviso al dueño (reserva o cancelación) no se encola y queda en los logs; sin Supabase o
-  con Supabase caído, cada aviso queda en los logs y la función no lanza.
-- El webhook de Calendly encola los avisos solo para una reserva o cancelación que RF-47 reconoce como oferta
-  `escritura`; la reprogramación no avisa cancelación; el enlace al contacto en el CRM sale del `hs_object_id` que
-  devuelve HubSpot.
-- `src/app/api/calendly/route.ts` pasa `EMAIL_AVISOS_DUENO` al webhook.
-- Los recordatorios de 24 h y 1 h de una cita de oferta `escritura` (según `citas` en Supabase) salen con los textos
-  de la oferta; los demás, con los de hoy. `src/app/api/recordatorios/pendientes/route.ts` pasa la configuración de
-  Supabase.
+- `rutaGracias(oferta)` en `src/lib/calendly.ts`: `"escritura"` → `/escritura/gracias`; `"diagnostico"` o sin
+  oferta → `/gracias`.
+- `Funnel` usa `rutaGracias` con la oferta que recibe (la agrega el bloque 3, RF-46) al confirmar la reserva, en vez
+  de la ruta fija `/gracias`. `/empezar` sigue yendo a `/gracias`.
+- Objeto `gracias` en `src/content/escritura.ts` con los textos literales: `titulo`, los tres `pasos` de §12.5,
+  `videoTitulo` «Cómo funciona», `videoBoton` «Ver el video» y `boton` «Probar gratis 14 días mientras esperas».
+- `armarGracias({ videoId, saasUrl })` en `src/lib/escritura-gracias.ts` (lógica pura): decide qué pasos, si hay
+  video y si hay botón de prueba.
+- Clave `videoComoFuncionaYoutubeId: ""` en `src/config/publico.ts` (`NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID`
+  tiene prioridad) y, solo si el bloque 1 no la dejó, `saasEscrituraUrl` con el valor de RF-54.
+- Fachada del video `src/components/escritura/VideoYoutube.tsx`: antes del clic, un bloque 16:9 con el botón «Ver el
+  video» y ninguna petición a YouTube; el iframe de `youtube-nocookie.com` aparece solo al apretar (RN-22).
+- Página `src/app/escritura/gracias/page.tsx` armada con `armarGracias` y la fachada, con las piezas de
+  `src/components/funnel/ui.tsx` y los tokens de `src/styles/tokens.css`.
+- Menú del sitio: `menuSitio.items` suma `{ label: "Escritura en un clic", href: "/escritura" }`; la prueba «tal cual»
+  de `src/lib/sitio.test.ts` compara esa etiqueta con `01-diseno-construccion.md` y el resto con el copy v3.
 
 **NO**
-- Cambiar los textos o el comportamiento del Diagnóstico: `src/content/recordatorios.ts`, `src/content/landing.ts` y
-  la reserva de la oferta `diagnostico` en el webhook quedan iguales.
-- Guardar la cita en `citas`, poner `etapa_venta` o encolar el negocio `crm` (RF-47, bloque 4 de esta tanda).
-- Los textos de `src/content/escritura.ts` y la tabla de las 4 preguntas (RF-45 y RN-17/RF-46, bloques 1 a 3): este
-  bloque solo las importa para mostrar las etiquetas.
-- Tocar `src/lib/salidas.ts`, `src/lib/hubspot.ts`, `src/lib/proveedores/**`, la migración o los workflows de
-  `n8n/workflows/` (la entrega por Brevo es de la tanda A, Spec RF-44).
-- Crear una propiedad de HubSpot o escribir una nueva en el contacto (skill `plataforma-datos` §Cupo).
-- Adaptar los componentes React de `docs/embudo-escritura/v0/correos/` (el HTML de estos avisos es simple: párrafos y
-  enlaces).
-- La secuencia SE (RF-53, tanda C) y los avisos de LinkedIn (RF-58 y RF-59, tandas siguientes), que también usan
-  `EMAIL_AVISOS_DUENO`.
-- Documentar `EMAIL_AVISOS_DUENO` en el `README.md` (ver §8).
+- El enlace con token y UTM al SaaS (`src/lib/enlaces-saas.ts`): hasta la tanda D el botón va a `saasEscrituraUrl`
+  tal cual (Spec RF-54 · §6.7; sin número de issue aún, ver §7 P1).
+- La página `/escritura/videos` y la miniatura de `i.ytimg.com` de la fachada (Spec RF-56 · §6.8, tanda D).
+- La prueba social de `/escritura/gracias` (Spec TBD-21) y la etiqueta de conversión de Google Ads (Spec TBD-19).
+- Que `/escritura` muestre el menú y el pie del sitio (`RUTAS_SITIO` de `src/lib/sitio.ts`) y los textos y botones de
+  la landing: son de RF-45, bloque 1 de esta tanda.
+- Parametrizar `Funnel` por oferta (props de textos, preguntas, calificación y `oferta`): es RF-46, bloque 3.
+- Cambiar `/gracias`, `src/app/gracias/page.tsx`, el objeto `gracias` de `src/content/landing.ts` o la ruta de
+  `/agendar` (`src/components/funnel/AgendaCorreo.tsx` sigue yendo a `/gracias`).
+- Extraer la validación del ID de YouTube de `src/app/gracias/page.tsx` a una función común (refactor vecino).
+- Cambiar el encabezado que se ve en `/escritura/gracias` (`src/components/SiteHeader.tsx`): ver §8.
+- Una dependencia nueva (ni de testing): el render de prueba usa `react-dom/server`, que ya está.
+- Tocar `docs/contenido/sitio-iapro-v3.md`, `docs/embudo-escritura/` o la Spec.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/content/email-escritura.ts` | crear | textos de §12.6 y funciones que los arman (asunto, texto y HTML) para los avisos y los recordatorios de la oferta |
-| `src/lib/avisos.ts` | crear | `encolarAvisosReserva` y `encolarAvisoCancelacion` (forma en §5, preámbulo); usan `encolarSalida` |
-| `src/lib/avisos.test.ts` | crear | C1 a C11 |
-| `src/lib/calendly-webhook.ts` | modificar | llama a los avisos para la oferta `escritura`; lee `hs_object_id`; nueva dependencia `emailDueno` |
-| `src/lib/calendly-webhook.test.ts` | modificar | C12 a C15 (los casos de hoy siguen en verde) |
-| `src/app/api/calendly/route.ts` | modificar | pasa `emailDueno: process.env.EMAIL_AVISOS_DUENO` |
-| `src/lib/recordatorios.ts` | modificar | `manejarPendientes` recibe `supabase` opcional y elige los textos por oferta |
-| `src/lib/recordatorios.test.ts` | modificar | C17 a C20 (los casos de hoy siguen en verde) |
-| `src/app/api/recordatorios/pendientes/route.ts` | modificar | pasa `supabase: leerConfigSupabase(process.env)` |
+| `src/lib/calendly.ts` | modificar | `rutaGracias(oferta?: Oferta)` (tipo `Oferta` de `src/lib/lead.ts`) |
+| `src/lib/calendly.test.ts` | modificar | C1 |
+| `src/components/funnel/Funnel.tsx` | modificar | al reservar, `router.push(rutaGracias(<oferta del Funnel>))` (C2) |
+| `src/content/escritura.ts` | modificar | objeto `gracias` (lo crea el bloque 1, RF-45; si ya trae `gracias`, se completa) (C3) |
+| `src/lib/escritura-gracias.ts` | crear | `armarGracias({ videoId, saasUrl })` y la URL del iframe (C4 a C7) |
+| `src/lib/escritura.test.ts` | modificar | C3 a C8 (lo crea el bloque 1, RF-45) |
+| `src/components/escritura/VideoYoutube.tsx` | crear | fachada del video (C8) |
+| `src/app/escritura/gracias/page.tsx` | crear | la página (C9) |
+| `src/config/publico.ts` | modificar | `videoComoFuncionaYoutubeId: ""`; `saasEscrituraUrl` solo si falta (C10) |
+| `src/content/sitio.ts` | modificar | ítem «Escritura en un clic» → `/escritura` en `menuSitio` (C11) |
+| `src/lib/sitio.test.ts` | modificar | C11 y la prueba «tal cual» con la etiqueta nueva (C12) |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 74`; no se repiten abajo):
 CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/74/` · CE2 ninguna línea agregada con un
 secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producción).
 
-**Del cambio.** Preámbulo común de C2 a C11 (datos inventados):
-- `encolarAvisosReserva(entrada, deps)` y `encolarAvisoCancelacion(entrada, deps)` en `src/lib/avisos.ts` devuelven
-  `Promise<void>` y nunca lanzan. `entrada = { lead, cita, contactoCrmUrl? }` (la cancelación sin `contactoCrmUrl`);
-  `deps = { supabase: SupabaseConfig | null, emailDueno: string | undefined, fetchImpl?, sleep?, logger? }`.
-- **Lead L:** `{ id: "00000000-0000-4000-8000-000000000001", email: "cliente.prueba@ejemplo.cl", nombre: "Cliente
-  Prueba", empresa: "Estudio Prueba", telefono: "+56911111111", rol: "titular", operaciones_mes: "6-15", mutuarias:
-  "si", plazo: "este_mes", utm_source: "ig", utm_content: "e01", consentimiento_marketing: false }`.
-- **Cita K:** `{ idExterno: "inv-1", inicio: "2026-12-02T12:00:00.000Z", enlace: "https://meet.google.com/aaa-bbbb-ccc",
-  reprogramar: "https://calendly.com/reschedulings/AAAA" }` (campos de `Cita`, `src/lib/proveedores/agenda.ts`).
-- **D:** `supabase = { url: "https://proyecto-prueba.supabase.co", key: "clave-prueba" }`, `emailDueno:
-  "dueno@ejemplo.cl"`, `fetch` simulado que responde 201 a todo POST de `salidas`, `sleep` y `logger` simulados.
-- «POST de salidas» = llamada a `https://proyecto-prueba.supabase.co/rest/v1/salidas?on_conflict=clave` con método
-  `POST`; su cuerpo JSON es la fila (`destino`, `tipo`, `clave`, `lead_id`, `carga`).
-
-- **C1** · Dado `src/content/email-escritura.ts` · Cuando el test lee `docs/embudo-escritura/01-diseno-construccion.md`
-  · Entonces cada plantilla exportada del aviso al prospecto (asunto y cada frase del cuerpo, con sus marcadores
-  `{nombre}`, `{fecha}`, `{hora}`, `{enlace}`, `{reprogramar}` sin rellenar), el asunto «Demo agendada · {estudio} ·
-  {fecha} {hora}», el asunto «Demo cancelada · {estudio}» y la línea «Ten a mano una operación tuya» son subcadenas
-  del documento; y los textos armados de C2, C3, C6, C17 y C18 no contienen `!`, `¡`, `{`, `}` ni «IA que redacta»
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C1 · los textos de email-escritura.ts están tal cual en el diseño §12.6»
-- **C2** · Dado L, K y D · Cuando se llama `encolarAvisosReserva({ lead: L, cita: K, contactoCrmUrl:
-  "https://app.hubspot.com/contacts/52065410/record/0-1/123" }, D)` · Entonces hay un POST de salidas con `destino:
-  "correo"`, `tipo: "aviso_cita"`, `clave: "aviso_cita:prospecto:inv-1"`, `lead_id` = L.id, `carga.destinatario:
-  "cliente.prueba@ejemplo.cl"`, `carga.asunto: "Tu demo de Escritura en un clic quedó agendada"` y `carga.texto` que
-  contiene, en este orden, «Hola Cliente Prueba.», «Nos vemos el miércoles 2 de diciembre a las 09:00 (hora de
-  Chile).», «Para que la demo sea con tu caso, ten a mano una operación: la ODE, la hoja resumen y la resolución del
-  subsidio.», «Si quieres ver tu propia matriz funcionando, tenla en Word.», «Enlace de la videollamada:
-  https://meet.google.com/aaa-bbbb-ccc» y «Si necesitas mover la hora: https://calendly.com/reschedulings/AAAA»;
-  `carga.html` contiene `href="https://meet.google.com/aaa-bbbb-ccc"`
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C2 · arma los dos avisos con la hora de Chile: prospecto»
-- **C3** · Dado lo mismo que C2 · Cuando se llama igual · Entonces hay un segundo POST de salidas con `clave:
-  "aviso_cita:dueno:inv-1"`, `tipo: "aviso_cita"`, `carga.destinatario: "dueno@ejemplo.cl"`, `carga.asunto: "Demo
-  agendada · Estudio Prueba · miércoles 2 de diciembre 09:00"` y `carga.texto` con una línea por campo, en este orden:
-  «Nombre: Cliente Prueba», «Estudio: Estudio Prueba», «Email: cliente.prueba@ejemplo.cl», «Celular: +56911111111»,
-  «Rol: Abogado/a titular o socio/a», «Operaciones al mes: 6 a 15», «Mutuarias: Sí, escrituramos para mutuarias o
-  bancos», «Plazo: Este mes», «Origen: ig / e01», «Videollamada: https://meet.google.com/aaa-bbbb-ccc» y «Contacto en
-  el CRM: https://app.hubspot.com/contacts/52065410/record/0-1/123» (etiquetas de §12.3 tomadas de las preguntas de
-  la oferta, sin copiar la tabla; un valor que no está en la tabla se muestra tal cual)
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C3 · arma los dos avisos con la hora de Chile: dueño»
-- **C4** · Dado L, D y K con `inicio: "2026-07-01T14:00:00.000Z"` · Cuando se llama `encolarAvisosReserva` · Entonces
-  el texto del prospecto contiene «Nos vemos el miércoles 1 de julio a las 10:00 (hora de Chile).» y el asunto del
-  dueño es «Demo agendada · Estudio Prueba · miércoles 1 de julio 10:00» (horario de invierno, UTC−4; C2 es de
-  verano, UTC−3)
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C4 · la hora de Chile cambia con el horario de invierno»
-- **C5** · Dado L, K y D con `emailDueno` `undefined` (y otra vez con `""`) · Cuando se llama `encolarAvisosReserva`
-  · Entonces hay un solo POST de salidas (`clave: "aviso_cita:prospecto:inv-1"`) y el `logger` registra una línea JSON
-  con `evento: "aviso_dueno_sin_destinatario"`, `clave: "aviso_cita:dueno:inv-1"`, `asunto` y `texto` del aviso al
-  dueño
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C5 · sin EMAIL_AVISOS_DUENO solo encola el del prospecto»
-- **C6** · Dado L, K y D · Cuando se llama `encolarAvisoCancelacion({ lead: L, cita: K }, D)` · Entonces hay un solo
-  POST de salidas, con `tipo: "aviso_cita"`, `clave: "aviso_cita:cancelada:inv-1"`, `carga.destinatario:
-  "dueno@ejemplo.cl"`, `carga.asunto: "Demo cancelada · Estudio Prueba"` y `carga.texto` con «Nombre: Cliente
-  Prueba», «Estudio: Estudio Prueba», «Email: cliente.prueba@ejemplo.cl» y «Celular: +56911111111»; con `emailDueno`
-  `undefined` no hay POST y el `logger` registra `evento: "aviso_dueno_sin_destinatario"` con `clave:
-  "aviso_cita:cancelada:inv-1"`
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C6 · la cancelación avisa al dueño»
-- **C7** · Dado L (con `consentimiento_marketing: false`), K y D · Cuando se llama `encolarAvisosReserva` · Entonces
-  se encolan los dos avisos (son de servicio, RN-08) y ninguna `carga` trae `cabeceras` con `List-Unsubscribe`
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C7 · los avisos no dependen del consentimiento de marketing»
-- **C8** · Dado L con `nombre: "Cliente <b>Prueba</b>"` y `empresa: "Estudio & Cía"`, K y D · Cuando se llama
-  `encolarAvisosReserva` · Entonces el `carga.html` de cada aviso contiene `Cliente &lt;b&gt;Prueba&lt;/b&gt;` (el del
-  dueño, además, `Estudio &amp; Cía`) y no contiene `<b>Prueba</b>`
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C8 · el HTML escapa los datos de la persona»
-- **C9** · Dado L, K y D con el `fetch` de `salidas` respondiendo 500 a todo (y otra vez con `supabase: null`) ·
-  Cuando se llama `encolarAvisosReserva` · Entonces la promesa se resuelve sin lanzar, el `logger` registra una línea
-  JSON `evento: "aviso_no_encolado"` por cada aviso (con su `clave`, `asunto` y `texto`) y ninguna línea del `logger`
-  contiene `dueno@ejemplo.cl` (RNF-07)
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C9 · sin Supabase el aviso queda en los logs y no lanza»
-- **C10** · Dado L, K y D · Cuando se llama `encolarAvisosReserva` dos veces con los mismos datos · Entonces los
-  cuatro POST de salidas llevan las mismas dos claves (`aviso_cita:prospecto:inv-1` y `aviso_cita:dueno:inv-1`) y el
-  encabezado `Prefer` contiene `resolution=ignore-duplicates`
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C10 · la misma cita no crea avisos nuevos»
-- **C11** · Dado L sin `utm_source` ni `utm_content`, K sin `enlace` ni `reprogramar` y sin `contactoCrmUrl` ·
-  Cuando se llama `encolarAvisosReserva` · Entonces el texto del prospecto no contiene «Enlace de la videollamada:» ni
-  «Si necesitas mover la hora:», el del dueño no tiene las líneas «Origen:», «Videollamada:» ni «Contacto en el CRM:», y
-  ningún texto contiene `undefined`, `null`, `{` ni `}`
-  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C11 · sin enlaces ni UTM omite esas líneas»
-- **C12** · Dado un webhook `invitee.created` firmado que RF-47 reconoce como oferta `escritura` para el lead L (con
-  sus dependencias de Supabase simuladas), `token: "pat-prueba"`, `emailDueno: "dueno@ejemplo.cl"` y HubSpot simulado
-  que a `GET https://api.hubapi.com/crm/v3/objects/contacts/cliente.prueba%40ejemplo.cl?idProperty=email&properties=hs_object_id`
-  responde `{ "properties": { "hs_object_id": "123" } }` · Cuando se llama `manejarWebhookCalendly` · Entonces responde
-  200, hay POST de salidas con `clave` `aviso_cita:prospecto:<id_externo de la cita>` y `aviso_cita:dueno:<id_externo>`,
-  y el texto del aviso al dueño contiene «Contacto en el CRM: https://app.hubspot.com/contacts/52065410/record/0-1/123»
-  (si HubSpot no responde, falta el token o no hay `hs_object_id`, esa línea se omite y los avisos igual se encolan)
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C12 · la reserva de escritura encola los dos avisos»
-- **C13** · Dado un webhook `invitee.created` firmado de la oferta `diagnostico` · Cuando se llama
-  `manejarWebhookCalendly` · Entonces ningún POST de salidas lleva `tipo: "aviso_cita"` y el upsert de HubSpot lleva
-  las mismas propiedades que hoy (los casos C1 a C8 de ese archivo siguen en verde)
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C13 · el Diagnóstico no encola avisos»
-- **C14** · Dado un webhook `invitee.canceled` firmado de la oferta `escritura` para L con `rescheduled: false` (y
-  otro con `rescheduled: true`) · Cuando se llama `manejarWebhookCalendly` · Entonces el primero produce un POST de
-  salidas con `clave` `aviso_cita:cancelada:<id_externo>` al dueño y el segundo no produce ningún POST con `tipo:
-  "aviso_cita"` (la reserva nueva llega con su propio `invitee.created`, RF-25)
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C14 · la cancelación avisa y la reprogramación no»
-- **C15** · Dado el webhook de C12 con el `fetch` de `salidas` respondiendo 500 a todo · Cuando se llama
-  `manejarWebhookCalendly` · Entonces responde 200 o 202 (nunca 4xx ni 5xx por los avisos) y el `logger` registra
-  `evento: "aviso_no_encolado"` (RN-16)
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C15 · si la cola falla Calendly recibe 2xx»
-- **C16** · Dado el código del cambio · Cuando se busca `Grep "EMAIL_AVISOS_DUENO" src/app/api/calendly/route.ts` y
-  `Grep "leerConfigSupabase" src/app/api/recordatorios/pendientes/route.ts` · Entonces cada búsqueda da 1 línea; y
-  `Grep "process\.env" src/lib/avisos.ts src/content/email-escritura.ts` da 0 líneas (solo el Route Handler lee las
-  variables)
-  · **Verifica:** los tres Grep (sin vitest: es cableado de Route Handler, sin lógica que probar)
-- **C17** · Dado `AHORA = 2026-12-01T16:00:00Z`, un contacto de HubSpot con cita `agendada` que empieza
-  `2026-12-02T12:00:00.000Z` (reservada `2026-11-30T15:00:00.000Z`, le toca el de 24 h), `supabase` configurado y
-  Supabase simulado que al GET de `citas` responde `[{ "leads": { "email": "<email del contacto>" } }]` · Cuando se
-  llama `manejarPendientes` · Entonces su recordatorio trae `asunto: "Mañana es tu demo con iapro (09:00 hrs)"` y un
-  `cuerpo` igual al de `recordatorio24h` del Diagnóstico con cada «diagnóstico» cambiado por «demo» y el párrafo «Ten a
-  mano una operación tuya.» inmediatamente antes del párrafo «¿No puedes? Elige otra hora aquí: …» (antes de «Equipo
-  iapro» si no hay enlace para reprogramar); el cuerpo no contiene «diagnóstico»
-  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C17 · el recordatorio de 24 h de escritura usa sus textos»
-- **C18** · Dado lo mismo que C17 con un contacto cuya cita empieza `2026-12-01T16:30:00.000Z` (le toca el de 1 h) ·
-  Cuando se llama `manejarPendientes` · Entonces su recordatorio trae `asunto: "En 1 hora: tu demo con iapro"` y un
-  `cuerpo` igual al de `recordatorio1h` con la misma regla de C17 (contiene «Te esperamos a las 13:30 hrs (hora de
-  Chile) para tu demo de automatización con IA.» y «Ten a mano una operación tuya.»)
-  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C18 · el recordatorio de 1 h de escritura usa sus textos»
-- **C19** · Dado lo mismo que C17 pero Supabase responde `[]` (y otra vez sin `supabase` en las dependencias) ·
-  Cuando se llama `manejarPendientes` · Entonces el recordatorio trae `asunto: "Mañana es tu diagnóstico con iapro
-  (09:00 hrs)"` y el cuerpo de hoy; sin `supabase` no hay ninguna llamada a `*.supabase.co` (los casos de hoy de ese
-  archivo siguen en verde)
-  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C19 · sin cita de escritura salen los textos de hoy»
-- **C20** · Dado lo mismo que C17 · Cuando se llama `manejarPendientes` · Entonces la URL del GET a Supabase tiene la
-  ruta `/rest/v1/citas`, contiene `oferta=eq.escritura` y `estado=eq.agendada` y no contiene `@` ni `%40` (el email
-  nunca va en la URL de Supabase); y con Supabase respondiendo 500 a todo, la respuesta es 502 y el `logger` registra
-  `evento: "recordatorios_supabase_fallido"`
-  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C20 · la oferta se lee de citas sin el email en la URL»
-- **C21** · Dado el cambio terminado · Cuando se corre
-  `git diff origin/dev...HEAD -- src/content/recordatorios.ts src/content/landing.ts ':(exclude).fabrica'` · Entonces
-  la salida está vacía (los textos del Diagnóstico no cambian)
-  · **Verifica:** ese comando, salida vacía
+**Del cambio** (solo lo propio de esta RF):
+- **C1** · Dado `rutaGracias` de `src/lib/calendly.ts` · Cuando se llama con `"escritura"`, con `"diagnostico"` y sin
+  argumento · Entonces devuelve `"/escritura/gracias"`, `"/gracias"` y `"/gracias"`, en ese orden
+  · **Verifica:** `src/lib/calendly.test.ts` › «C1 · con oferta escritura la ruta de gracias es /escritura/gracias»
+- **C2** · Dado `src/components/funnel/Funnel.tsx` tras el cambio · Cuando se corre
+  `grep -c 'router.push("/gracias")' src/components/funnel/Funnel.tsx` y `grep -c "rutaGracias(" src/components/funnel/Funnel.tsx`
+  · Entonces el primero imprime `0` y el segundo un número ≥ 1 (hoy imprimen `1` y `0`)
+  · **Verifica:** los dos comandos (el redirect vive en un componente `"use client"` que vitest, en ambiente node, no
+  monta; la lógica la cubre C1)
+- **C3** · Dado el objeto `gracias` de `src/content/escritura.ts` · Cuando la prueba recorre todos sus textos · Entonces
+  `titulo` es «Listo, tu demo está agendada»; `pasos` son, en este orden, «Revisa tu correo: ahí está la invitación con
+  el enlace de la videollamada.», «Ten a mano una operación tuya: la ODE, la hoja resumen y la resolución. Si quieres,
+  también tu matriz en Word.» y «Mientras tanto, mira cómo funciona en 3 minutos.»; `videoTitulo` es «Cómo funciona»;
+  `videoBoton` es «Ver el video»; `boton` es «Probar gratis 14 días mientras esperas»; y cada uno de esos textos aparece
+  tal cual en `docs/embudo-escritura/01-diseno-construccion.md` (leído con `readFileSync`, `\r\n` → `\n`)
+  · **Verifica:** `src/lib/escritura.test.ts` › «C3 · los textos de gracias están tal cual en el diseño»
+- **C4** · Dado `armarGracias({ videoId: undefined, saasUrl: "https://saas.ejemplo.cl" })` y también con
+  `videoId: "abc"` y con `videoId: "abc def ghij"` (no tienen 11 caracteres `[A-Za-z0-9_-]`) · Cuando se llama ·
+  Entonces `video` es `null` y `pasos` tiene 2 elementos: el 1.º y el 2.º de C3 (sin «Mientras tanto, mira cómo
+  funciona en 3 minutos.»)
+  · **Verifica:** `src/lib/escritura.test.ts` › «C4 · gracias sin ID de video no muestra la sección»
+- **C5** · Dado `armarGracias({ videoId: "abcdefghijk", saasUrl: "https://saas.ejemplo.cl" })` · Cuando se llama ·
+  Entonces `pasos` son los tres de C3 en su orden; `video.titulo` es «Cómo funciona», `video.boton` es «Ver el video» y
+  `video.embed` empieza con `https://www.youtube-nocookie.com/embed/abcdefghijk`
+  · **Verifica:** `src/lib/escritura.test.ts` › «C5 · con ID válido aparece la sección Cómo funciona»
+- **C6** · Dado `armarGracias({ videoId: undefined, saasUrl: "https://saas.ejemplo.cl" })` · Cuando se llama ·
+  Entonces `prueba` es `{ texto: "Probar gratis 14 días mientras esperas", href: "https://saas.ejemplo.cl" }` y el
+  `href` no contiene `@` ni la palabra `email`
+  · **Verifica:** `src/lib/escritura.test.ts` › «C6 · el botón de prueba va a la URL del SaaS»
+- **C7** · Dado `armarGracias({ videoId: "abcdefghijk", saasUrl: undefined })` y también con `saasUrl: ""` · Cuando se
+  llama · Entonces `prueba` es `null` (vacío = botón oculto, skill `stack-app`)
+  · **Verifica:** `src/lib/escritura.test.ts` › «C7 · sin URL del SaaS no hay botón de prueba»
+- **C8** · Dado `VideoYoutube` con `id = "abcdefghijk"`, `titulo = "Cómo funciona"` y `boton = "Ver el video"` · Cuando
+  la prueba lo renderiza con `renderToStaticMarkup` de `react-dom/server` (estado inicial, sin clic) · Entonces el HTML
+  contiene «Ver el video» y no contiene `<iframe` ni `youtube` ni `ytimg` · **Spec:** RN-22
+  · **Verifica:** `src/lib/escritura.test.ts` › «C8 · antes del clic la fachada no carga YouTube»
+- **C9** · Dado el repo con este bloque · Cuando se corre `pnpm build` · Entonces termina con código 0 y su tabla de
+  rutas lista `/escritura/gracias`; y `grep -c "armarGracias" src/app/escritura/gracias/page.tsx` imprime un número ≥ 1
+  · **Verifica:** los dos comandos (vitest no monta páginas de Next)
+- **C10** · Dado `src/config/publico.ts` · Cuando se corre `grep -c 'videoComoFuncionaYoutubeId: ""' src/config/publico.ts`
+  y `grep -c "NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID" src/app/escritura/gracias/page.tsx` · Entonces los dos
+  imprimen `1` o más
+  · **Verifica:** los dos comandos
+- **C11** · Dado `menuSitio` de `src/content/sitio.ts` · Cuando la prueba busca el ítem · Entonces `menuSitio.items`
+  contiene `{ label: "Escritura en un clic", href: "/escritura" }` y los 5 ítems de hoy siguen con su `label` y su
+  `href` («Inicio» `/`, «Servicios» `/#servicios`, «Productos» `/#productos`, «Documentos IA» `/documentos`,
+  «Contacto» `#contacto`)
+  · **Verifica:** `src/lib/sitio.test.ts` › «C11 · el menú suma Escritura en un clic hacia /escritura»
+- **C12** · Dado `src/lib/sitio.test.ts` con la etiqueta nueva en `menuSitio` · Cuando se corre
+  `pnpm vitest run src/lib/sitio.test.ts` · Entonces pasa entero: «Escritura en un clic» se compara con
+  `docs/embudo-escritura/01-diseno-construccion.md` y todos los demás textos de `src/content/sitio.ts` siguen
+  comparándose con `docs/contenido/sitio-iapro-v3.md` (el filtro excluye solo esa etiqueta, nada más)
+  · **Verifica:** `src/lib/sitio.test.ts` › «C12 · la etiqueta Escritura en un clic está tal cual en el diseño»
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos (irreversible):** en producción cada reserva de `escritura` deja filas `aviso_cita` en `salidas`
-  de Supabase y n8n las envía por Brevo a una persona real y al dueño; un correo enviado no se deshace. La clave por
-  cita (C10) evita duplicados si Calendly reintenta el webhook. Este bloque no escribe nada nuevo en HubSpot: solo lee
-  `hs_object_id` (C12). Ningún test habla con Supabase, HubSpot ni Brevo reales (todo `fetch` simulado).
-- **Seguridad:** el HTML escapa los datos de la persona (C8); el valor de `EMAIL_AVISOS_DUENO` nunca va a un log ni a
-  un test con un correo real (C9, RNF-07); el email nunca en la URL de Supabase (C20).
-- **Nivel esperado: medio**, por `src/app/api/calendly/route.ts` y `src/app/api/recordatorios/pendientes/route.ts`
-  (`src/app/api/**`). Lo subiría a alto tocar la migración, `src/lib/hubspot.ts` para escribir algo nuevo, un workflow
-  de `n8n/workflows/` o crear una propiedad de HubSpot (skills `plataforma-datos` y `plataforma-automatizacion`).
-- **Paso del responsable** (no bloquea la construcción): cargar `EMAIL_AVISOS_DUENO` en las variables de Railway
-  production (Variables → New Variable). Sin ella, el aviso al dueño queda solo en los logs (C5).
-- **S1** · RF-47 (bloque 4) entrega en `manejarWebhookCalendly` la configuración de Supabase, el lead de la reserva
-  (con `id`, `nombre`, `empresa`, `telefono`, las 4 respuestas y los UTM) y la cita con su `id_externo`; si su
-  lectura del lead no trae alguna de esas columnas, este bloque la suma a esa misma lectura. Fuente: Spec RF-47 y
-  diseño §8.
-- **S2** · La regla de los recordatorios de la oferta se aplica al pie de la letra (C17, C18): «diagnóstico» → «demo»
-  en asunto y cuerpo, y «Ten a mano una operación tuya.» como párrafo nuevo; el resto queda igual (incluida «de
-  automatización con IA» y la línea «Para aprovechar los 30 minutos…» en el de 24 h). Fuente: diseño §12.6, última
-  viñeta. Ver P1.
-- **S3** · El aviso de cancelación lleva en el cuerpo Nombre, Estudio, Email y Celular (los rótulos de
-  `avisoDemoDueno.campos` de la fuente visual v0); §12.6 solo fija su asunto. Ver P2.
-- **S4** · `{fecha}` es el día en hora de Chile con el formato de los recordatorios de hoy («miércoles 2 de
-  diciembre») y `{hora}` es `HH:MM` en 24 h (Spec §2.4.1 y `src/lib/recordatorios.ts`). El rótulo y su valor van
-  separados por «: ».
-- **S5** · El enlace al contacto del CRM es `https://app.hubspot.com/contacts/52065410/record/0-1/<hs_object_id>`
-  (portal de la skill `plataforma-datos`), leído con `leerContactoPorEmail` después del upsert de RF-25. Es un detalle
-  técnico del CRM de hoy, no una propiedad nueva.
-- **S6** · Si Supabase falla al buscar las citas de `escritura`, `GET /api/recordatorios/pendientes` responde 502 como
-  cuando falla HubSpot (C20): n8n reintenta a los 10 minutos y nadie recibe un recordatorio con el producto
-  equivocado. Fuente: el patrón de `hubspotNoDisponible` en `src/lib/recordatorios.ts`.
+- **Riesgo de datos:** ninguno. El bloque no escribe en Supabase, HubSpot ni n8n: el `POST /api/lead` de `agendado`
+  sale igual que hoy (con `oferta` desde el bloque 3) y la persona pasa a gracias aunque falle (Spec RF-17, RN-16).
+- **Riesgo de seguridad:** el botón de prueba no lleva datos personales (C6); el video no carga YouTube sin clic (C8,
+  RN-22). Ningún secreto: `videoComoFuncionaYoutubeId` y `saasEscrituraUrl` son valores públicos.
+- **Nivel esperado: bajo** para este bloque (componentes, `src/lib/` puro, `src/content/`, `src/config/publico.ts`;
+  ninguna ruta del contrato alto ni de `riesgo.reglas_proyecto`). La tanda entera sale **medio** por
+  `src/app/api/calendly/route.ts` (bloque 4) y, quizá, por pasar de 400 líneas. Lo subiría a alto tocar
+  `next.config.ts` (p. ej. para imágenes remotas), `package.json` o `CLAUDE.md`: este bloque no los necesita.
+- **Riesgo de UI:** el menú pasa de 5 a 6 ítems y «Escritura en un clic» es largo; a 375 px tiene que envolver sin
+  desborde horizontal (Spec RNF-06). Lo mira el revisor-ui (fotos del robot de capturas); no lo prueba vitest.
+- **S1** · Sin ID de video también se quita el 3.er paso («Mientras tanto, mira cómo funciona…»): §12.5 lo liga al
+  video y RF-10, con la misma frase «tres pasos», se construyó así (`src/app/gracias/page.tsx`, línea 21).
+- **S2** · El video va con fachada aunque RN-22 sea de §6.8 (tanda D): RN-22 vale para todo YouTube del embudo y un
+  iframe directo como el de `/gracias` lo rompería. La fachada de este bloque no trae miniatura (`docs/embudo-escritura/v0/gracias/`
+  dibuja un bloque de color); la miniatura la suma RF-56.
+- **S3** · Hasta RF-54 (tanda D) el botón «Probar gratis 14 días mientras esperas» lleva a `saasEscrituraUrl` tal cual,
+  sin token ni UTM. Si el bloque 1 dejó `saasEscrituraUrl` vacía, el botón queda oculto hasta que tenga valor; si la
+  clave no existe al empezar este bloque, se agrega con `https://juridico.iapro.cl` y `NEXT_PUBLIC_SAAS_ESCRITURA_URL`
+  con prioridad (Spec RF-54).
+- **S4** · El nombre `NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID` sigue la convención de `publico.ts`
+  (`videoGraciasYoutubeId` ↔ `NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID`); RF-56 dice «sus `NEXT_PUBLIC_*` tienen prioridad»
+  sin nombrarla.
+- **S5** · El ítem nuevo del menú va entre «Documentos IA» y «Contacto» (los productos juntos); la Spec no fija el orden.
+- **S6** · Metadatos de la página: `title` = `gracias.titulo` y `robots: { index: false, follow: false }`, igual que
+  `src/app/gracias/page.tsx`; la Spec no los pide para esta ruta.
+- **S7** · El bloque 3 (RF-46) deja en `Funnel` una prop con la oferta (`Oferta` de `src/lib/lead.ts`); este bloque
+  solo la lee. Si el bloque 3 no la dejó, C2 no se puede cumplir sin rehacer RF-46: el constructor lo anota como
+  pendiente y no la inventa.
+- **S8** · `src/content/escritura.ts` y `src/lib/escritura.test.ts` los crea el bloque 1 (RF-45). Si la prueba «tal
+  cual» del bloque 1 compara solo contra §12, «Ver el video» (§10) la haría fallar: este bloque ajusta esa prueba para
+  que compare contra el documento entero (C3), sin quitar ningún texto de la comparación.
 
 ## 7. Preguntas abiertas
-- P1 · ¿Los recordatorios de la demo quedan al pie de la letra de §12.6 (S2: «Te recordamos tu demo de automatización
-  con IA…», más «Ten a mano una operación tuya.» y manteniendo «Para aprovechar los 30 minutos, piensa en 1 o 2 tareas
-  repetitivas…»), o prefieres que digan «tu demo de Escritura en un clic» y que «Ten a mano una operación tuya.»
-  reemplace la línea de las tareas repetitivas? · **Bloquea:** no · **Se resuelve con:** respuesta de Sergio en el
-  issue (`docs/embudo-escritura/01-diseno-construccion.md` §12.6, última viñeta)
-- P2 · ¿El correo «Demo cancelada · {estudio}» lleva en el cuerpo nombre, estudio, email y celular (S3), o algo más
-  (la fecha y hora de la demo cancelada)? · **Bloquea:** no · **Se resuelve con:** respuesta de Sergio en el issue
-  (§12.6 solo fija el asunto)
+- P1 · ¿La tanda D (RF-54, RF-56) ya tiene número de issue, para citarla con `→ #N` en el NO? · **Bloquea:** no ·
+  **Se resuelve con:** `docs/embudo-escritura/02-plan-construccion-tandas.md` §Tanda D (hoy sin número).
+- P2 · ¿El orden del menú (S5) está bien, con «Escritura en un clic» antes de «Contacto»? · **Bloquea:** no ·
+  **Se resuelve con:** Sergio en la revisión del PR.
 
 ## 8. Fuera de la Spec
-- Documentar `EMAIL_AVISOS_DUENO` en la tabla de variables del `README.md`: la Spec (RNF-07) y el diseño §14 la
-  nombran, pero ninguna RF de esta tanda pide tocar el `README.md`.
-- Un horario hábil o una demora para los avisos: el diseño §6 dice que los avisos de cita salen siempre; no se agrega
-  ninguna regla.
+- El encabezado de `/escritura/gracias`: hoy toda ruta que no es del sitio muestra el wordmark «iapro» que enlaza a
+  `/empezar` (`src/components/SiteHeader.tsx`). La Spec no dice si en las páginas de la oferta ese enlace va a
+  `/escritura`. No entra al alcance; queda como pregunta para la integración (INT-1) o para Sergio.
+- El pie de la landing que dibuja v0 en gracias (`docs/embudo-escritura/v0/gracias/components/escritura/pie.tsx`): la
+  Spec no lo pide para esta ruta.
+- La duración «3 minutos» y la etiqueta «Reproducir» del v0: no están en el diseño ni en la Spec.
