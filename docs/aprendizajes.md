@@ -64,3 +64,26 @@ aprobador (bloque 3). ~9,5 h, de las que ~4,5 fueron pruebas. PR #67.
   pedido), `factory/riesgo-migracion-supabase` y `factory/riesgo-workflow-n8n` (enviadas a la fábrica).
 - La Spec RF-42 mandaba imitar una «prueba de texto» de la migración de leads que nunca existió; la tanda la creó
   (`src/lib/migracion-escritura.test.ts`). Firma `spec/prueba-modelo-inexistente`.
+
+### 2026-12-16 — Tarea #74 · tanda B de escritura: landing /escritura, flujo por pasos, demo y avisos (RF-45 a RF-49, RN-17)
+**Contexto:** tanda de 7 bloques, riesgo alto, gate verde las 7 veces y todos los bloques listos en la primera vuelta
+del aprobador, pero la auditoría dio FALLA. ~14 h, de las que ~11 fueron pruebas. PR #78; las respuestas de Sergio
+llegaron con los bloques ya construidos y las aplica el PR #81.
+- **Dos specs de la misma tanda se contradijeron y nadie lo frenó:** RF-45 comparaba los textos contra §12 del diseño y
+  RF-49 mandó comparar contra el documento entero; la spec de integración lo anunció como pregunta «no bloquea» y la
+  auditoría falló RF-45 · C1 y C13. Firma `tanda/choque-entre-specs-hermanas` (enviada a la fábrica).
+- **La prueba «tal cual» de los textos tropezó siete veces:** cada bloque que sumó un texto a `sitio.ts` o
+  `escritura.ts` chocó con la prueba que lo compara con el documento de origen, y un conteo exacto (8 en vez de 7) hizo
+  sumar un campo duplicado. Firma `tests/textos-tal-cual-dos-fuentes` (si se repite en otra tarea, propuesta de regla).
+- **Leer un lead por email sin ponerlo en la URL exige una función RPC** de Supabase con permisos solo para
+  `service_role`; la skill `plataforma-datos` solo describe el upsert. Firma `supabase/lectura-por-email-rpc` (enviada a
+  la fábrica).
+- **Un aviso de reserva atrasado de Calendly reabre una demo cancelada** (el upsert fija «agendada»). Firma
+  `api/upsert-reabre-estado-cerrado` (issue pedido).
+- **La dirección del SaaS llega a los botones sin comprobar que empiece con https.** Firma `ui/url-saas-un-solo-origen`
+  (issue pedido).
+- El candado volvió a bloquear un `grep -r` sobre `src` (fuga de FA-135) y el guardia, un grep cuyo patrón nombraba la
+  carpeta de configuración del asistente; un `$?` en un comando también lo frena. Firmas `comandos/candado-grep-carpeta`,
+  `comandos/guardia-nombre-cli-en-patron` y `comandos/candado-y-codigo-de-salida`.
+- Nueve preguntas de producto quedaron con supuesto (logo del encabezado, destino de la prueba gratis, YouTube en la
+  política de privacidad, entre otras). Firma `spec/decisiones-tanda-b-escritura` (issue pedido para Sergio).
