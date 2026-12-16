@@ -159,8 +159,7 @@ export function Funnel({ oferta }: Props = {}) {
             utm={utm}
             onScheduled={alReservar}
             onBack={atras}
-            titulo={flujo.agenda.titulo}
-            texto={flujo.agenda.texto}
+            oferta={oferta}
           />
         )}
 

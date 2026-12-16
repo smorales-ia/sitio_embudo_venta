@@ -8,6 +8,11 @@ export const publico = {
   metaPixelId: "1647056123539279",
   /** Enlace del evento "Diagnóstico Gratuito iapro". Vacío = agenda en configuración. */
   calendlyUrl: "https://calendly.com/sergio-morales-iapro/30min",
+  /**
+   * Enlace del evento "Demo Escritura en un clic" (Spec RF-47). Vacío = agenda de la oferta en configuración.
+   * NEXT_PUBLIC_CALENDLY_URL_ESCRITURA tiene prioridad. Nunca cae al enlace del Diagnóstico.
+   */
+  calendlyUrlEscritura: "",
   /** ID de YouTube (11 caracteres) del video de /gracias. Vacío = sin video. */
   videoGraciasYoutubeId: "",
   /** ID de YouTube (11 caracteres) del video demo de /documentos. Vacío = sin la sección del video. */
