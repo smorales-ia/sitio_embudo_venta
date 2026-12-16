@@ -1,0 +1,134 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-15T17:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea, FA-131/FA-135", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-43 §3 contrato HTTP, C5 a C8, C15, C17, C18, C20 y §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "seccion": "Desvíos (ids solo dígitos, sin token)", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "cabecera (sin adjuntos) y Respuestas RF-43", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "HubSpot · Token y ambientes · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Secretos · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Tests y gate", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/contrato.test-kit.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.test.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué archivo de docs/brain/reglas/ cubre la capa de servidor? El prompt del revisor pide leerlo si el diff la toca (src/lib sin use client).",
+        "donde_busco": ["docs/brain/reglas/"],
+        "respuesta_hallada_en": "No existe (solo comandos.md y spec.md); lo de servidor vive en la skill stack-app §Pantalla y servidor y en plataforma-datos. Ya lo anotó la captura del bloque 1."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El adaptador de HubSpot cumple el patrón de secretos: token solo en Authorization, ningún Error con el token ni con el cuerpo de la respuesta, sin logs, sin process.env y nadie fuera de src/lib/proveedores lo importa.",
+      "firma": "secretos/token-fuera-de-errores",
+      "alcance": "plataforma:hubspot",
+      "reglas_relacionadas": ["RF-43"],
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 124, "extracto": "headers: { Authorization: `Bearer ${token}`, \"Content-Type\": \"application/json\" }" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 131, "extracto": "if (!res.ok) throw new Error(`HubSpot respondió ${res.status} al ${que}`);" },
+        { "comando": "grep -rnE 'console\\.|logger|process.env' src/lib/proveedores; grep -rlE '\"use client\"' src | xargs grep -lE 'lib/(proveedores|hubspot|supabase|registroLead)'", "extracto": "(sin resultados en ambos)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/proveedores/hubspot-crm.test.ts -t 'C7|C8'; grep -rn 'process.env' src/lib/proveedores → vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Un id que viene de la API externa se valida como solo dígitos antes de ir a la ruta de otra llamada (moverNegocio, negociosModificadosDesde), igual que leerContactoPorId: no se arma una URL con texto arbitrario.",
+      "firma": "api/id-externo-en-ruta",
+      "alcance": "plataforma:hubspot",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 180, "extracto": "if (!/^\\d+$/.test(idExterno)) throw new Error(\"El id del negocio no es un id de HubSpot\");" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 250, "extracto": "if (etapa && typeof negocio.id === \"string\" && /^\\d+$/.test(negocio.id))" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n '^\\\\d+\\$' src/lib/proveedores/hubspot-crm.ts → 2 líneas.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El pipeline y sus etapas se buscan por etiqueta en cada instancia y nunca hay un id fijo del portal en el código: cumple DF-004 (sin ids fijos que salten el ambiente) y la decisión D3 (sin propiedades nuevas).",
+      "firma": "secretos/ids-fijos-por-etiqueta",
+      "alcance": "plataforma:hubspot",
+      "reglas_relacionadas": ["RF-43"],
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/crm.ts", "linea": 21, "extracto": "export const PIPELINE_ESCRITURA = \"Escritura en un clic\";" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 143, "extracto": "const encontrado = (datos.results ?? []).find((p) => p.label === PIPELINE_ESCRITURA);" },
+        { "comando": "grep -rnE '52065410|/crm/v3/properties' src/lib/proveedores", "extracto": "(sin resultados fuera de la aserción negativa del test C15)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/proveedores/hubspot-crm.test.ts -t 'C15'",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La lectura de un contacto por email de hubspot.ts pone el email en la ruta de la URL; el adaptador nuevo la reutiliza (la spec lo exige y hubspot.ts no se toca). Es un dato personal en una URL, patrón ya presente en dev.",
+      "sintoma": "upsertContacto → leerContactoPorEmail → GET https://api.hubapi.com/crm/v3/objects/contacts/<email>?idProperty=email",
+      "causa_raiz": "La API de HubSpot identifica el contacto por idProperty en la ruta; upsertContact no devuelve el cuerpo con el id y la spec prohíbe cambiar hubspot.ts.",
+      "solucion": "Ninguna en este bloque. En una tarea sobre hubspot.ts, valorar buscarContactos con filtro email EQ en el cuerpo (sabiendo que el índice de búsqueda tarda tras un upsert) o que upsertContact devuelva el id del cuerpo del batch.",
+      "prevencion": "Quien registre llamadas a HubSpot en un log (cola de RF-44) no debe imprimir la URL de esa lectura.",
+      "firma": "api/email-en-url-hubspot",
+      "alcance": "plataforma:hubspot",
+      "reglas_relacionadas": ["RF-43"],
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 194, "extracto": "const lectura = await leerContactoPorEmail(email, [\"hs_object_id\"], opcionesHubspot);" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 222, "extracto": "const url = `${HUBSPOT_CONTACTS_URL}/${encodeURIComponent(email)}?${params.toString()}`;" },
+        { "comando": "git grep -n leerContactoPorEmail origin/dev -- src | grep -v hubspot.ts:", "extracto": "src/lib/email/rutas.ts:257 · src/lib/email/rutas.ts:332 · src/lib/recordatorios.ts:291" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'encodeURIComponent(email)' src/lib → solo src/lib/hubspot.ts; ningún log imprime la URL de esa lectura.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "leccion",
+      "resumen": "En modo tanda el nombre de la captura del revisor lleva el bloque (05-revisor-seguridad-bloque<k>-vuelta<K>.json, referencia §Tanda), pero el prompt del revisor dice solo -vueltaK; conviene que el prompt lo diga para no pisar la captura de otro bloque.",
+      "firma": "factory/nombre-captura-tanda",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".claude/skills/fabrica/referencia.md", "linea": 109, "extracto": "Capturas: con el bloque o la RF en el nombre, para no pisar otra: aprendizajes/<NN>-<agente>-bloque<k>[-vueltaK].json" },
+        { "comando": "ls .fabrica/tareas/66/aprendizajes/ | grep 05-revisor", "extracto": "05-revisor-codigo-vuelta1.json · 05-revisor-seguridad-bloque1-vuelta1.json (el de código del bloque 1 quedó sin el bloque en el nombre)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En una tanda, estado.mjs exige que la captura 05-* del bloque k lleve -bloque<k> en el nombre.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

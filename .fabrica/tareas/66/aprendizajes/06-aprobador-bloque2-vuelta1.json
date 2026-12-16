@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T18:36:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-43 · C1-C20, S1-S9", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 2 listo en la vuelta 1: gate verde sobre el commit de código (después solo cambió .fabrica), C1-C20 con su prueba o comando y solo hallazgos bajos.",
+      "firma": "factory/aprobacion-primera-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/proveedores --reporter=verbose", "extracto": "Test Files  3 passed (3) · Tests  22 passed (22)" },
+        { "comando": "git diff --stat 42003bb HEAD", "extracto": "solo archivos de .fabrica/tareas/66/" },
+        { "comando": "grep -rl \"api.hubapi.com\" src --include='*.ts' | grep -v '\\.test\\.ts$' | sort", "extracto": "src/lib/hubspot.ts · src/lib/proveedores/hubspot-crm.ts" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "crearProveedorCrm devuelve null tanto con 'ninguno' como con un nombre sin adaptador: la cola de RF-44 (bloque 3) debería registrar un log cuando el nombre no es 'ninguno', para que un tipeo no apague el CRM en silencio.",
+      "firma": "proyecto/proveedor-desconocido-silencioso",
+      "alcance": "proyecto",
+      "sintoma": "CRM_PROVEEDOR=pipedrive deja el CRM apagado igual que ninguno, sin aviso.",
+      "prevencion": "Al construir la cola (bloque 3), un log JSON si elegirProveedor('crm') no es 'ninguno' y crearProveedorCrm da null.",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/elegir.ts", "linea": 53, "extracto": "return null;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -151,3 +151,45 @@ describe("supabaseResponde", () => {
     expect(await supabaseResponde(config, fetchSimulado(new Error("sin red")))).toBe(false);
   });
 });
+
+describe("toLeadRow con oferta (RF-42)", () => {
+  it("C5 · toLeadRow con oferta escritura", () => {
+    const lead: Lead = {
+      email: "cliente.prueba@estudio-prueba.cl",
+      paso: "preguntas",
+      oferta: "escritura",
+      calificacion: "califica",
+      respuestasEscritura: { rol: "titular", operaciones: "6-15", mutuarias: "si", plazo: "este_mes" },
+    };
+    expect(toLeadRow(lead, ahora)).toEqual({
+      email: "cliente.prueba@estudio-prueba.cl",
+      paso_embudo: "preguntas",
+      calificacion: "califica",
+      oferta: "escritura",
+      rol: "titular",
+      operaciones_mes: "6-15",
+      mutuarias: "si",
+      plazo: "este_mes",
+    });
+  });
+
+  it("C6 · sin oferta sigue siendo diagnostico", () => {
+    const contacto: Lead = { email: "ana@empresa.cl", paso: "contacto", nombre: "Ana", aceptaPrivacidad: true };
+    const preguntas: Lead = {
+      email: "ana@empresa.cl",
+      paso: "preguntas",
+      respuestas: { rol: "dueno", tamano: "1", proceso: "ventas", plazo: "explorando" },
+    };
+    expect("oferta" in toLeadRow(contacto, ahora)).toBe(false);
+    expect("oferta" in toLeadRow(preguntas, ahora)).toBe(false);
+    expect("operaciones_mes" in toLeadRow(preguntas, ahora)).toBe(false);
+    expect("mutuarias" in toLeadRow(preguntas, ahora)).toBe(false);
+
+    const explicito: Lead = { email: "ana@empresa.cl", paso: "agendado", oferta: "diagnostico" };
+    expect(toLeadRow(explicito, ahora)).toEqual({
+      email: "ana@empresa.cl",
+      paso_embudo: "agendado",
+      oferta: "diagnostico",
+    });
+  });
+});

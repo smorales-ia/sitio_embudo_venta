@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T17:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-43", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-b2-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El adaptador de HubSpot reutiliza toHubSpotProperties y upsertContact sin tocar hubspot.ts, omite valores fuera de las opciones y no escribe sin pipeline o etapa.",
+      "firma": "adaptador/reutiliza-hubspot-ts",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 89, "extracto": "return toHubSpotProperties(lead as Lead);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

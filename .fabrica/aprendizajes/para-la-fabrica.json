@@ -164,6 +164,134 @@
       ],
       "tarea": 9,
       "version_fabrica": "1.1.3"
+    },
+    {
+      "firma": "spec/grant-service-role-sin-privilegios",
+      "alcance": "plataforma:supabase",
+      "resumen": "Una prueba de texto de la migración que pide «un grant a service_role» sin decir qué privilegios deja pasar un grant select que rompería en producción la cola que inserta y actualiza.",
+      "sintoma": "RF-42 C11 acepta cualquier grant a service_role; RF-44 escribe en salidas con POST y PATCH probados solo contra fetch simulado.",
+      "causa_raiz": "Cada bloque se especificó por separado: la migración no sabía qué operaciones haría la cola.",
+      "prevencion": "Al especificar una tabla nueva, el criterio del grant nombra los privilegios que piden las rutas que la usan.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/66/aprendizajes/01-redactor-spec-INT-1.json",
+          "linea": 38
+        },
+        {
+          "ruta": ".fabrica/tareas/66/01-spec-RF-42.md",
+          "linea": 183
+        },
+        {
+          "ruta": "supabase/migrations/20261128200000_leads.sql",
+          "linea": 97
+        }
+      ],
+      "tarea": 66,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/integracion-nace-verde",
+      "alcance": "factory",
+      "resumen": "En un bloque de integración los componentes ya existen: la prueba nace verde y 02-pruebas.md debe decirlo en vez de fingir un rojo.",
+      "sintoma": "Los 14 casos de INT-1 pasan al primer intento porque los bloques 1 a 3 ya están construidos.",
+      "causa_raiz": "La integración se escribe después de construir las piezas; no hay comportamiento que falte.",
+      "prevencion": "Que el flujo de tanda marque el bloque de integración como «verde esperado» para que el probador no busque un rojo inexistente.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/66/aprendizajes/02-probador-rojo-bloque4.json",
+          "linea": 26
+        }
+      ],
+      "tarea": 66,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/git-en-vitest",
+      "alcance": "factory",
+      "resumen": "Una comprobación con git (que una migración aplicada no cambió frente a origin/dev) terminó dentro de un test de vitest que lanza un proceso y pasa en vacío si git falla; ese control pertenece a…",
+      "sintoma": "src/lib/migracion-escritura.test.ts usa execFileSync('git', …) con un catch que devuelve sin afirmar nada; primer node:child_process en src/.",
+      "causa_raiz": "La spec (RF-42 · C14) puso como «Verifica» un comando git junto al nombre del test, y el probador-rojo lo tradujo a un caso de vitest para que el criterio tuviera test.",
+      "prevencion": "En la plantilla de la spec, un criterio «que un archivo existente no cambie» se verifica con el comando del auditor (git diff) y no exige un test de la suite.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/66/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json",
+          "linea": 66
+        },
+        {
+          "ruta": "src/lib/migracion-escritura.test.ts",
+          "linea": 228
+        }
+      ],
+      "tarea": 66,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "api/id-externo-en-ruta",
+      "alcance": "plataforma:n8n",
+      "resumen": "Un id que la app entrega a n8n para armar la ruta de una API externa se valida por formato en el esquema de la carga, no solo como texto no vacío: en salidas.ts el objetivo social pasaba sin…",
+      "sintoma": "cargaSocialSchema.id = textoNoVacio → objetivo → `/${salida.objetivo}/${borde}` en el nodo Code sin encodeURIComponent.",
+      "causa_raiz": "La spec (S4) define la carga social como { red, id, texto } sin fijar el formato del id, y el constructor la validó solo como no vacía.",
+      "prevencion": "Regla candidata: todo valor que viaje a un orquestador o adaptador para formar parte de una URL (ruta o query) se valida por formato en el esquema de la app, no solo por presencia.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/66/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json",
+          "linea": 58
+        },
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 169
+        },
+        {
+          "ruta": "n8n/codigo/salidas.mjs",
+          "linea": 49
+        },
+        {
+          "ruta": "src/lib/proveedores/hubspot-crm.ts",
+          "linea": 180
+        }
+      ],
+      "tarea": 66,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/riesgo-migracion-supabase",
+      "alcance": "plataforma:supabase",
+      "resumen": "El script no marca las migraciones de Supabase, que se aplican en la base de producción: el juicio las lleva a alto",
+      "sintoma": "riesgo.mjs da alto solo por la regla de tanda; supabase/migrations/20261214120000_embudo_escritura.sql no aparece en sus motivos aunque agrega triggers en leads que cambian lo que pasa con cada lead del Diagnóstico",
+      "causa_raiz": "Ni la tabla de riesgo.mjs ni riesgo.reglas_proyecto ni herramientas[] tienen un patrón para supabase/migrations/**; la skill plataforma-datos lo declara riesgo alto solo en texto",
+      "prevencion": "Sumar la regla al script para que una tarea suelta (no tanda) con una migración no entre sola",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/66/aprendizajes/07-revisor-riesgo.json",
+          "linea": 36
+        },
+        {
+          "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql",
+          "linea": 168
+        }
+      ],
+      "tarea": 66,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/riesgo-workflow-n8n",
+      "alcance": "plataforma:n8n",
+      "resumen": "El script no marca los workflows de n8n, que el gate no puede verificar en n8n: el juicio los lleva a alto",
+      "sintoma": "n8n/workflows/pruebas/embudo-salidas.json y n8n/codigo/salidas.mjs (envío por Brevo y por la API Graph de Meta) no aparecen en los motivos del script",
+      "causa_raiz": "Ninguna regla del script cubre n8n/workflows/** ni n8n/codigo/**; la skill plataforma-automatizacion pide alto solo en el juicio",
+      "prevencion": "Regla del script para n8n/**",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/66/aprendizajes/07-revisor-riesgo.json",
+          "linea": 57
+        },
+        {
+          "ruta": "n8n/workflows/pruebas/embudo-salidas.json",
+          "linea": 27
+        }
+      ],
+      "tarea": 66,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

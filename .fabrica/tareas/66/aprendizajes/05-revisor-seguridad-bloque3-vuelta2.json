@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-15T20:30:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea (vueltas), FA-135/FA-147", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-44 §3, C4 a C7, C14 a C17, §6 Riesgo de seguridad y S4; RN-15 C8 a C10", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "seccion": "Archivos (vuelta 2), Pendientes del aprobador, Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "seccion": "sha a79d667, ok", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-seguridad.json", "seccion": "hallazgos de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/06-aprobacion.json", "seccion": "pendientes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase · Token y ambientes · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Secretos · Reglas · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Tests y gate", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "util": "si" },
+      { "ruta": "src/app/api/salidas/hecha/route.ts", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.d.mts", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "mensajes de Error (grep)", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase, cabecerasSupabase (grep)", "util": "si" },
+      { "ruta": "src/lib/salidas.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas-rutas.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas-n8n.test.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.test.ts", "seccion": "diff del bloque (RN-16)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "diff del bloque (id_externo)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El pendiente de seguridad de la vuelta 1 se cerró con un cambio de una línea en el esquema zod (id social solo dígitos y guion bajo), sin tocar el nodo de n8n ni el JSON: la copia idéntica (C20) siguió verde.",
+      "sintoma": "`cargaSocialSchema.id = textoNoVacio` llegaba a `/${salida.objetivo}/${borde}` en la ruta de la API Graph.",
+      "causa_raiz": "La spec (S4) no fijaba el formato del id social.",
+      "solucion": "`id: z.string().regex(/^[0-9_]+$/)` en `src/lib/salidas.ts` línea 170 (commit a79d667); un id con `/`, `?` o `#` va por el camino de C7.",
+      "prevencion": "Validar en la app, por formato, todo valor que un orquestador vaya a poner en una URL: así el arreglo no obliga a tocar el workflow ni su prueba de copia idéntica.",
+      "firma": "api/id-externo-en-ruta",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RF-44", "RN-15"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 170, "extracto": "id: z.string().regex(/^[0-9_]+$/)," },
+        { "comando": "git diff a79d667..HEAD -- ':(exclude).fabrica'", "extracto": "(vacío: el código revisado es el del sha del gate)" },
+        { "comando": "git show a79d667 --stat", "extracto": "src/lib/salidas.ts | 3 +- (único archivo de código)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'regex(/^\\[0-9_\\]+\\$/)' src/lib/salidas.ts; pnpm exec vitest run src/lib/salidas.test.ts src/lib/salidas-n8n.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "En una vuelta 2 el revisor de seguridad verifica primero que el código de HEAD sea el del sha del gate y que el commit de la vuelta solo toque lo pedido; después relee entero cada archivo del bloque, no solo el trozo cambiado.",
+      "firma": "metodo/vuelta-dos-revision-completa",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff a79d667..HEAD -- ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "ruta": ".fabrica/tareas/66/04-gate.json", "linea": 3, "extracto": "\"sha\": \"a79d667377906deb553c76f49fb73169a47f13f8\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff <sha de 04-gate.json>..HEAD -- ':(exclude).fabrica' debe salir vacío antes de dar un veredicto en vuelta 2 o 3.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Hallazgo baja que sigue abierto y no entra a los pendientes: `cabeceras` de la salida correo es un record abierto que n8n entrega tal cual a Brevo; conviene lista cerrada (List-Unsubscribe) cuando la tanda B encole correos.",
+      "firma": "api/carga-de-cola-lista-cerrada",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 163, "extracto": "cabeceras: z.record(z.string(), z.string()).optional()," },
+        { "ruta": "n8n/codigo/salidas.mjs", "linea": 27, "extracto": "headers: salida.cabeceras," }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: armarSalida con cabeceras { Bcc: 'x@y' } las descarta o rechaza.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

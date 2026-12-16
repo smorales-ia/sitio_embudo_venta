@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/migracion-escritura.test.ts",
+      "linea": 228,
+      "detalle": "El caso «C14 · la migración anterior no cambia frente a origin/dev» ejecuta el binario `git` desde un test de vitest con `execFileSync` (primer uso de `node:child_process` en `src/`: en `origin/dev` ningún test lo hace). Es de solo lectura (`git diff --name-only`) y no filtra nada, pero el `catch` de la línea 233 traga cualquier error (git ausente, árbol sin `origin/dev`, error de permisos) y el caso pasa en vacío, así que no vigila nada en un árbol poco profundo. Además, un test que lanza un proceso del PATH se sale del patrón «lógica pura con fetch simulado» de la skill `stack-app`.",
+      "sugerencia": "Dejar esa comprobación donde ya vive (CE1 de `scripts/fabrica/alcance.mjs verificar 66` y el comando del auditor que cita la spec) y quitar el caso del test; si se quiere conservar, que solo pase en vacío cuando el error sea «referencia desconocida» y falle con cualquier otro."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/migracion-escritura.test.ts",
+      "linea": 154,
+      "detalle": "El identificador del proyecto de producción de Supabase aparece literal en el código de la app como aserción negativa (la spec C11 lo pide así y ya hay un precedente en `src/lib/supabase-despierto.test.ts`). No es un secreto ni se usa para conectarse, pero cada copia nueva en `src/` multiplica el lugar donde un `grep` del ref de producción da un falso positivo y acerca el identificador de producción al código (DF-004: los ids fijos de una base se mantienen fuera del código).",
+      "sugerencia": "Afirmar con un patrón genérico (`.supabase.co` y los prefijos `sb_secret_` / `sb_publishable_` / `eyj`) en vez del ref literal; si la spec insiste en el ref, importarlo de un único lugar de pruebas en vez de repetirlo."
+    }
+  ]
+}

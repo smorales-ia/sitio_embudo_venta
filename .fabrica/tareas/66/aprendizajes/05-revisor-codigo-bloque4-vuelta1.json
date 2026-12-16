@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T21:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "INT-1", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-b4v1-01",
+      "tipo": "regla_aplicada",
+      "resumen": "En un bloque de integracion el diff entre el cierre del bloque anterior y HEAD se acota con git diff --stat para comprobar que el constructor no toco codigo y que solo el commit test() cambio el archivo del candado.",
+      "firma": "revision/bloque-integracion-diff-acotado",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 1, "extracto": "// INT-1 · integración de la tanda A" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

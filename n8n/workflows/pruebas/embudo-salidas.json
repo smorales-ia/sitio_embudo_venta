@@ -1,0 +1,56 @@
+{
+  "name": "embudo-salidas",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "3b7d5e2a-6c41-4f0e-9d8a-5a1c0e7b0001",
+      "name": "Cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pasada de salidas (Spec RF-44): pide a la app las salidas de correo y redes ya armadas, las entrega\n// con Brevo o con la API Graph de Meta y confirma cada una. No decide nada: qué sale y a quién lo\n// decide la app. El CRM no pasa por aquí: lo manda la app con su propio token.\n// Variables del servicio n8n: APP_URL, N8N_HMAC_SECRET, BREVO_API_KEY, EMAIL_REMITENTE_MARKETING (remitente),\n// EMAIL_REMITENTE (recibe las respuestas) y META_PAGE_TOKEN (token de la página).\nconst crypto = require(\"crypto\");\n\n// <bloque-puro salidas>\n/** Encabezado X-Iapro-Firma: `t=<unix>,v1=<hex>` sobre `<t>.<cuerpo>`, igual que src/lib/firma.ts. */\nfunction firmar(crypto, cuerpo, secreto, ahoraMs) {\n  const t = Math.floor(ahoraMs / 1000);\n  const v1 = crypto.createHmac(\"sha256\", secreto).update(`${t}.${cuerpo}`).digest(\"hex\");\n  return `t=${t},v1=${v1}`;\n}\n\n/**\n * Cuerpo para la API transaccional de Brevo (POST /v3/smtp/email) con la salida `correo` ya armada por la app.\n * Sale desde `remitente` y las respuestas llegan a `responderA` (o al remitente si no viene).\n */\nfunction mensajeBrevoSalida(salida, remitente, responderA) {\n  return {\n    sender: { name: \"iapro\", email: remitente },\n    to: [salida.nombre ? { email: salida.destinatario, name: salida.nombre } : { email: salida.destinatario }],\n    replyTo: { email: responderA || remitente },\n    subject: salida.asunto,\n    htmlContent: salida.html,\n    textContent: salida.texto,\n    headers: salida.cabeceras,\n    tags: [salida.etiqueta],\n  };\n}\n\n/** Borde de la API Graph donde se responde un comentario, por red. */\nconst BORDE_RESPUESTA = { instagram: \"replies\", facebook: \"comments\" };\n\n/**\n * Ruta (sin host ni versión) y cuerpo de la API Graph de Meta para una salida `social` ya armada por la app:\n * `dm` = mensaje directo al usuario `objetivo`; `respuesta_comentario` = respuesta al comentario `objetivo`.\n * Sin transporte conocido devuelve null y la salida se confirma con error.\n */\nfunction peticionMeta(salida) {\n  if (salida.tipo === \"dm\") {\n    return {\n      ruta: \"/me/messages\",\n      cuerpo: { recipient: { id: salida.objetivo }, messaging_type: \"RESPONSE\", message: { text: salida.texto } },\n    };\n  }\n  const borde = salida.tipo === \"respuesta_comentario\" ? BORDE_RESPUESTA[salida.red] : undefined;\n  if (!borde) return null;\n  return { ruta: `/${salida.objetivo}/${borde}`, cuerpo: { message: salida.texto } };\n}\n// </bloque-puro>\n\nconst app = String($env.APP_URL || \"\").replace(/[/]+$/, \"\");\nconst secreto = $env.N8N_HMAC_SECRET;\nconst GRAPH = \"https://graph.facebook.com/v21.0\";\n\nconst pedir = async (ruta, cuerpo) => {\n  const res = await this.helpers.httpRequest({\n    method: \"POST\",\n    url: app + ruta,\n    headers: { \"Content-Type\": \"application/json\", \"X-Iapro-Firma\": firmar(crypto, cuerpo, secreto, Date.now()) },\n    body: cuerpo,\n  });\n  return typeof res === \"string\" ? JSON.parse(res || \"{}\") : res;\n};\n\nconst SIN_TRANSPORTE = \"sin transporte\";\nconst estadoHttp = (e) => (e && (e.httpCode || (e.response && e.response.status))) || null;\n\n// Transporte por destino (tabla, no un nodo Switch): cada uno devuelve el id que da la herramienta.\nconst transporte = {\n  correo: {\n    herramienta: \"Brevo\",\n    enviar: async (salida) => {\n      const res = await this.helpers.httpRequest({\n        method: \"POST\",\n        url: \"https://api.brevo.com/v3/smtp/email\",\n        headers: { \"api-key\": $env.BREVO_API_KEY, \"Content-Type\": \"application/json\", accept: \"application/json\" },\n        body: mensajeBrevoSalida(salida, $env.EMAIL_REMITENTE_MARKETING, $env.EMAIL_REMITENTE),\n        json: true,\n      });\n      return res && res.messageId;\n    },\n  },\n  social: {\n    herramienta: \"Meta\",\n    enviar: async (salida) => {\n      const peticion = peticionMeta(salida);\n      if (!peticion) throw new Error(SIN_TRANSPORTE);\n      const res = await this.helpers.httpRequest({\n        method: \"POST\",\n        url: GRAPH + peticion.ruta,\n        headers: { Authorization: \"Bearer \" + $env.META_PAGE_TOKEN, \"Content-Type\": \"application/json\" },\n        body: peticion.cuerpo,\n        json: true,\n      });\n      return res && (res.message_id || res.id);\n    },\n  },\n};\n\nconst datos = await pedir(\"/api/salidas/pendientes\", \"\");\nconst resultados = [];\nfor (const salida of datos.salidas || []) {\n  const via = transporte[salida.destino];\n  let confirmacion;\n  try {\n    if (!via) throw new Error(SIN_TRANSPORTE);\n    const idExterno = await via.enviar(salida);\n    confirmacion = idExterno ? { id: salida.id, idExterno: String(idExterno) } : { id: salida.id };\n  } catch (e) {\n    // Solo el estado HTTP, nunca el cuerpo de la respuesta ni la carga: la app suma un intento.\n    const estado = estadoHttp(e);\n    const error = e && e.message === SIN_TRANSPORTE\n      ? \"Salida \" + salida.destino + \" \" + SIN_TRANSPORTE + \" en n8n\"\n      : (via ? via.herramienta : \"n8n\") + (estado ? \" respondió \" + estado : \" no respondió\");\n    confirmacion = { id: salida.id, error };\n  }\n  const entregada = !confirmacion.error;\n  try {\n    await pedir(\"/api/salidas/hecha\", JSON.stringify(confirmacion));\n    resultados.push({ json: { id: salida.id, destino: salida.destino, entregada, confirmada: true } });\n  } catch (e) {\n    // Sin confirmar: la salida sigue pendiente y la próxima pasada puede repetirla. Se sigue con las demás.\n    resultados.push({ json: { id: salida.id, destino: salida.destino, entregada, confirmada: false } });\n  }\n}\nreturn resultados.length ? resultados : [{ json: { salidas: 0 } }];\n"
+      },
+      "id": "3b7d5e2a-6c41-4f0e-9d8a-5a1c0e7b0002",
+      "name": "Pasada de salidas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Pasada de salidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "active": false
+}

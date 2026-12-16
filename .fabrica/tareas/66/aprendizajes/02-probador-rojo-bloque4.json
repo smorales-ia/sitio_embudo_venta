@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T20:15:00-03:00",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/salidas-rutas.test.ts", "seccion": "molde de firma y Supabase simulado", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "En un bloque de integración los componentes ya existen: la prueba nace verde y 02-pruebas.md debe decirlo en vez de fingir un rojo.",
+      "sintoma": "Los 14 casos de INT-1 pasan al primer intento porque los bloques 1 a 3 ya están construidos.",
+      "causa_raiz": "La integración se escribe después de construir las piezas; no hay comportamiento que falte.",
+      "solucion": "Declarar en 02-pruebas.md que no hay rojo, que las filas condicionales de la spec no hacen falta y dejar gemelos de presencia dentro de cada caso para que el verde no sea vacío.",
+      "prevencion": "Que el flujo de tanda marque el bloque de integración como «verde esperado» para que el probador no busque un rojo inexistente.",
+      "firma": "tests/integracion-nace-verde",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-cerebro.test.ts",
+          "extracto": "Test Files 1 passed (1) · Tests 14 passed (14)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

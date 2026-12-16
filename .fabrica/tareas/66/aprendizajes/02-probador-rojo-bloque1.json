@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T14:30:00-03:00",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-42 C1-C16, RF-50 C1-C7", "util": "si" },
+      { "ruta": "src/lib/supabase-despierto.test.ts", "seccion": "patrón readFileSync", "util": "si" },
+      { "ruta": "docs/embudo-escritura/metrica.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una prueba de texto de un archivo que aún no existe debe leerlo con tolerancia, para fallar por la aserción y no por ENOENT.",
+      "firma": "tests/prueba-de-texto-archivo-inexistente",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/migracion-escritura.test.ts",
+          "extracto": "AssertionError: expected '' to contain 'alter table public.leads'"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Un test que usa campos de un tipo que la spec crea deja typecheck en rojo hasta construir; se anota para que el constructor no lo tome por error de la prueba.",
+      "firma": "tests/typecheck-rojo-esperado",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm typecheck",
+          "extracto": "src/lib/lead.test.ts(242,19): error TS2339: Property 'oferta' does not exist on type ..."
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

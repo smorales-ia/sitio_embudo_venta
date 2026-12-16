@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/elegir.ts",
+      "linea": 53,
+      "detalle": "crearProveedorCrm devuelve null tanto para 'ninguno' como para un valor sin adaptador (p. ej. 'pipedrive'). Quien lo use no distingue un CRM apagado de una variable mal escrita.",
+      "sugerencia": "Cuando se use desde la cola (bloque 3), registrar un log JSON si el nombre no es 'ninguno' y no tiene adaptador, para que el tipeo no apague el CRM en silencio."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/crm.ts",
+      "linea": 8,
+      "detalle": "ETAPAS_VENTA es una segunda fuente de los valores de etapa_venta (también están en la migración). La spec S1 lo permite porque lead.ts no los exporta.",
+      "sugerencia": "Mover la constante a src/lib/lead.ts en la tarea que toque ese archivo y reexportar el tipo desde crm.ts."
+    }
+  ]
+}

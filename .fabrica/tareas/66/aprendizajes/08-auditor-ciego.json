@@ -1,0 +1,122 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-15T21:20:00.000Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado · §Carril", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "seccion": "las cuatro clases y el gate una sola vez", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos (FA-131, FA-135, FA-137, FA-138, FA-141)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo, gate, rutas.pantallas, riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3, 5", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de Supabase, HubSpot y n8n (remiten a las skills)", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "§Supabase fuente principal · §HubSpot · §Token", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§Estado de hoy · §Reglas", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Pantalla y servidor · §Tests y gate", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "§Qué mira cada agente · auditor", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "trigger leads_actualizado (sostiene la clave del trigger nuevo)", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "seccion": "cuándo se toma la hora de hubspot_intento_en (sostiene «nace hecha»)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué pasa en el ambiente dev de Railway (sin HUBSPOT_TOKEN) con las salidas crm de la cola: esperan o se marcan fallidas?",
+        "donde_busco": [".claude/skills/plataforma-datos/SKILL.md", ".claude/skills/plataforma-automatizacion/SKILL.md", ".fabrica/tareas/66/01-spec-RF-44.md"],
+        "respuesta_hallada_en": "src/lib/proveedores/elegir.ts y src/lib/proveedores/hubspot-crm.ts: con token vacío el adaptador rechaza sin llamar, así que suman intentos hasta fallida; con CRM_PROVEEDOR=ninguno esperan"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "La skill plataforma-automatizacion dice que n8n ejecuta el destino crm; la tanda construyó (por respuesta del responsable) que la app manda el CRM con su token.",
+      "sintoma": "La skill §Estado de hoy: «ejecuta por destino (crm HubSpot, correo Brevo, social Meta)». El código: salidas.ts manda crm desde la app; n8n solo correo y social; HUBSPOT_TOKEN no aparece en n8n/.",
+      "causa_raiz": "La skill se escribió con la letra de la Spec RF-44 antes de la respuesta del responsable (RF-44 · P1 / INT-1 · P1), que la contradice para no sacar el token del servidor.",
+      "solucion": "Alinear la frase de la skill y la letra de la Spec RF-44 con la respuesta: n8n transporta correo y social; crm lo manda la app.",
+      "prevencion": "Cuando una respuesta del responsable cambia dónde vive un secreto, actualizar en el mismo PR la skill de plataforma que lo describe.",
+      "firma": "spec/crm-lo-manda-la-app",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "ejecuta por destino (`crm` HubSpot, `correo` Brevo, `social` API Graph de Meta)" },
+        { "ruta": "src/lib/salidas.ts", "linea": 269, "extracto": "async function pasadaCrm(config, crm: ProveedorCrm | null, …)" },
+        { "comando": "grep -rlE 'api\\.hubapi\\.com|HUBSPOT_TOKEN' n8n/", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/n8n-sin-negocio.test.ts C10 ya vigila que n8n no nombre api.hubapi.com ni HUBSPOT_TOKEN",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "La skill plataforma-datos dice que toda puerta a HubSpot pasa por src/lib/hubspot.ts; el adaptador hubspot-crm.ts llama directo a la API de negocios (lo permite RNF-08).",
+      "sintoma": "hubspot-crm.ts hace fetch a api.hubapi.com/crm/v3/pipelines/deals y /objects/deals; la skill §HubSpot dice «todas pasan por src/lib/hubspot.ts» y revisor-codigo «escritura solo por src/lib/hubspot.ts».",
+      "causa_raiz": "La frase de la skill es anterior al adaptador de RF-43; la propia skill nombra el adaptador y RNF-08 fija «api.hubapi.com solo en hubspot.ts y hubspot-crm.ts».",
+      "solucion": "Cambiar la frase de la skill a «hubspot.ts y proveedores/hubspot-crm.ts» (los contactos siguen por hubspot.ts).",
+      "firma": "spec/puertas-hubspot-adaptador",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -rl \"api.hubapi.com\" src --include='*.ts' | grep -v '\\.test\\.ts$' | sort", "extracto": "src/lib/hubspot.ts\nsrc/lib/proveedores/hubspot-crm.ts" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 26, "extracto": "const HUBSPOT_API = \"https://api.hubapi.com\";" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/n8n-sin-negocio.test.ts C9 ya fija la lista de archivos que pueden nombrar api.hubapi.com",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "leccion",
+      "resumen": "En un ambiente sin HUBSPOT_TOKEN y sin CRM_PROVEEDOR=ninguno, cada salida crm suma un intento por pasada y queda fallida a las 5 pasadas.",
+      "sintoma": "crearProveedorCrm devuelve el adaptador de HubSpot con token vacío; sus métodos rechazan (RF-43 C8) y salidas.ts suma un intento (RF-44 C10, C12).",
+      "causa_raiz": "«Sin token no se llama» (RF-17) y «sin CRM no se manda» (ninguno) son dos estados distintos que la cola trata distinto: el primero cuenta intentos, el segundo espera.",
+      "solucion": "En el ambiente dev de Railway (que va sin HUBSPOT_TOKEN por decisión de la skill plataforma-datos) poner CRM_PROVEEDOR=ninguno, o aceptar el ruido de salidas fallidas.",
+      "prevencion": "Al documentar las variables de un ambiente, decir qué hace la cola con cada combinación (token ausente vs. proveedor en ninguno).",
+      "firma": "entorno/cola-crm-sin-token",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/elegir.ts", "linea": 48, "extracto": "token: env.HUBSPOT_TOKEN?.trim() ?? \"\"" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 115, "extracto": "if (!token) throw new Error(\"Falta el token de HubSpot: no se llama al CRM\");" },
+        { "ruta": "src/lib/salidas.ts", "linea": 316, "extracto": "const cuerpo = cuerpoIntentoFallido(intentos, error);" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "auditor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "El gate medido por el auditor sobre la cabeza de la tanda salió en verde completo: test 307/307, typecheck, lint 0 errores, build, test:hooks, spec:check y brain:check.",
+      "firma": "tests/gate-tanda-verde",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm test", "extracto": "Test Files  30 passed (30) · Tests  307 passed (307)" },
+        { "comando": "pnpm typecheck", "extracto": "Types generated successfully · TYPECHECK_EXIT=0" },
+        { "comando": "pnpm build", "extracto": "✓ Compiled successfully · ƒ /api/salidas/hecha · ƒ /api/salidas/pendientes · BUILD_EXIT=0" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 66", "extracto": "CE1 OK · CE2 OK · CE3 OK · Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

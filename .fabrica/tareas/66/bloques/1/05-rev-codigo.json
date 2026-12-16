@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/lead.ts",
+      "linea": 137,
+      "detalle": "Un cuerpo sin oferta escritura pero con respuestasEscritura mal formado (por ejemplo rol: \"x\") falla la validacion, aunque uno bien formado se ignora (S3 de la spec). La asimetria ya la anoto el constructor; hoy ningun flujo manda ese campo.",
+      "sugerencia": "Dejarlo para la spec de la tanda B (RF-46), que es quien empieza a mandar respuestasEscritura; no cambiar nada en este bloque."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "supabase/migrations/20261214120000_embudo_escritura.sql",
+      "linea": 197,
+      "detalle": "El revoke execute sobre leads_registrar_evento() se repite tras rehacer la funcion con create or replace, que ya conserva los permisos. Es inofensivo y el constructor lo declaro.",
+      "sugerencia": "Opcional: quitar la repeticion; no cambia el comportamiento."
+    }
+  ]
+}
