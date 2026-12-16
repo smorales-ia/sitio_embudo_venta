@@ -14,7 +14,12 @@ import {
   type RespuestasEscritura,
 } from "@/lib/lead";
 import { toLeadRow } from "@/lib/supabase";
-import { calificarEscritura, descarteEscritura } from "@/lib/ofertas/escritura";
+import {
+  PREGUNTAS_ESCRITURA,
+  calificarEscritura,
+  descarteEscritura,
+  flujoEscritura,
+} from "@/lib/ofertas/escritura";
 
 type R = Required<RespuestasEscritura>;
 const r = (rol: R["rol"], operaciones: R["operaciones"], mutuarias: R["mutuarias"], plazo: R["plazo"]): R => ({
@@ -170,5 +175,88 @@ describe("descarte de la oferta escritura", () => {
   it("C10 · la URL del SaaS por defecto es la de la Spec", () => {
     expect(publico.saasEscrituraUrl).toBe("https://juridico.iapro.cl");
     expect(publico.calendlyUrl).toBe("https://calendly.com/sergio-morales-iapro/30min");
+  });
+});
+
+describe("RF-46 · flujo de la oferta escritura", () => {
+  it("RF-46 · C1 · cada pregunta usa exactamente los valores de la tabla", () => {
+    expect([...PREGUNTAS_ESCRITURA]).toEqual(["rol", "operaciones", "mutuarias", "plazo"]);
+    expect(flujoEscritura.preguntas.map((p) => p.id)).toEqual([...PREGUNTAS_ESCRITURA]);
+    expect(flujoEscritura.preguntas.map((p) => p.opciones.map((o) => o.value))).toEqual([
+      [...ROLES_ESCRITURA],
+      [...OPERACIONES_ESCRITURA],
+      [...MUTUARIAS_ESCRITURA],
+      [...PLAZOS_ESCRITURA],
+    ]);
+  });
+
+  it("RF-46 · C2 · títulos y etiquetas de las 4 preguntas tal cual el diseño §12.3", () => {
+    const vista = flujoEscritura.preguntas.map((p) => ({
+      id: p.id,
+      titulo: p.titulo,
+      etiquetas: p.opciones.map((o) => o.label),
+    }));
+    expect(vista).toEqual([
+      {
+        id: "rol",
+        titulo: "¿Cuál es tu rol en el estudio?",
+        etiquetas: ["Abogado/a titular o socio/a", "Abogado/a del estudio", "Procurador/a o asistente", "Estudiante u otro"],
+      },
+      {
+        id: "operaciones",
+        titulo: "¿Cuántas escrituras hacen al mes?",
+        etiquetas: ["1 a 5", "6 a 15", "16 a 40", "Más de 40", "Ninguna todavía"],
+      },
+      {
+        id: "mutuarias",
+        titulo: "¿Trabajan con mutuarias o bancos?",
+        etiquetas: [
+          "Sí, escrituramos para mutuarias o bancos",
+          "A veces",
+          "No hago escrituras con mutuo hipotecario",
+        ],
+      },
+      {
+        id: "plazo",
+        titulo: "¿Cuándo te gustaría empezar?",
+        etiquetas: ["Este mes", "En 1 a 3 meses", "Solo estoy mirando"],
+      },
+    ]);
+  });
+
+  it("RF-46 · C3 · encabezado, empresa, agenda y calificación de la oferta", () => {
+    expect(flujoEscritura.oferta).toBe("escritura");
+    expect(flujoEscritura.encabezado).toEqual({
+      titulo: "Agenda tu demo de Escritura en un clic",
+      texto:
+        "Son 30 minutos por videollamada, con tu propia matriz si quieres. Antes, tres datos y cuatro preguntas para preparar la demo a tu medida.",
+    });
+    expect(flujoEscritura.etiquetaEmpresa).toBe("Estudio o empresa");
+    expect(flujoEscritura.agenda).toEqual({
+      titulo: "Elige la hora de tu demo",
+      texto: "Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.",
+    });
+    expect(flujoEscritura.calificar).toBe(calificarEscritura);
+    const todo = JSON.stringify([
+      flujoEscritura.encabezado,
+      flujoEscritura.etiquetaEmpresa,
+      flujoEscritura.agenda,
+      flujoEscritura.preguntas,
+    ]);
+    expect(todo).not.toContain("redacta");
+    expect(todo).not.toContain("Diagnóstico");
+  });
+
+  it("RF-46 · C4 · el descarte de la oferta no manda a Instagram", () => {
+    const { noEsParaTi, noEsMomento } = flujoEscritura.descarte;
+    expect(noEsParaTi.titulo).toBe("Esto es para estudios que escrituran mutuos hipotecarios");
+    expect(noEsParaTi.boton).toBe("Ver cómo funciona");
+    expect(noEsParaTi.href).toBe("/escritura/videos");
+    expect(noEsMomento.titulo).toBe("Cuando tengas la primera operación, aquí estamos");
+    expect(noEsMomento.boton).toBe("Probar gratis 14 días");
+    for (const d of [noEsParaTi, noEsMomento]) {
+      expect(d.href).toBeDefined();
+      expect(d.href).not.toBe(INSTAGRAM_URL);
+    }
   });
 });
