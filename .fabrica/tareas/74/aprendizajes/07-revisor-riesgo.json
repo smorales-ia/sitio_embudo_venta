@@ -1,0 +1,90 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T16:30:00.000Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo · Tanda", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto · herramientas", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-47.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-48.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/bloques/", "seccion": "05-rev-*.json y 06-aprobacion.json de los 7 bloques", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase es la fuente principal · Qué mira cada agente aquí", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué regla del script marca como alto una migración de supabase/migrations/?",
+        "donde_busco": ["scripts/fabrica/riesgo.mjs", "factory.config.json riesgo.reglas_proyecto", "factory.config.json herramientas[]"],
+        "respuesta_hallada_en": "Ninguna: solo la skill plataforma-datos lo dice («riesgo alto: se aplican en el proyecto de producción»); el script no la cubre."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El script de riesgo no marca supabase/migrations/** aunque la skill plataforma-datos lo declara riesgo alto (se aplica en producción).",
+      "sintoma": "riesgo.mjs origin/dev HEAD lista 5 motivos y ninguno es supabase/migrations/20261216120000_lead_por_email.sql; el alto de esta tarea sale solo de la regla de tanda.",
+      "causa_raiz": "La regla vive solo en el texto de la skill de proyecto; riesgo.reglas_proyecto de factory.config.json no tiene el patrón. Una tarea suelta (no tanda) con solo una migración y lib saldría baja o media y entraría sola a dev.",
+      "solucion": "Juicio del revisor: motivo alto propio para la migración.",
+      "prevencion": "Sumar una regla de proyecto alta para supabase/migrations/** (cambio de factory.config.json: riesgo alto, con el OK de Sergio).",
+      "firma": "factory/riesgo-migraciones-supabase",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "motivos: estado.json (tanda, alto), * (más de 400 líneas), src/app/api/calendly/route.ts, src/app/api/recordatorios/pendientes/route.ts, src/config/publico.ts; ninguno en supabase/migrations" },
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 1 }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Agregar a riesgo.reglas_proyecto: { \"nivel\": \"alto\", \"patron\": \"supabase/migrations/**\", \"motivo\": \"migración de Supabase: se aplica en el proyecto de producción (skill plataforma-datos)\", \"excepto_tests\": false }",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una escritura nueva a la cola salidas con destino correo (avisos que n8n envía por Brevo) es irreversible y el gate no la verifica; el script solo la ve como src/app/api/** medio.",
+      "sintoma": "src/lib/calendly-webhook.ts y src/lib/avisos.ts encolan salidas correo/aviso_cita y crm/negocio y escriben citas y leads.etapa_venta; el script solo marca medio por las rutas.",
+      "causa_raiz": "El script juzga por ruta de archivo, no por qué se escribe; la lógica que encola salidas vive en src/lib/ (bajo por ruta).",
+      "solucion": "Juicio del revisor: alto por escritura irreversible y cambio no verificable en el orquestador.",
+      "prevencion": "Que el script suba a medio (o alto) un diff de src/lib/** que agregue una llamada a encolarSalida con destino correo o social.",
+      "firma": "factory/riesgo-salidas-irreversibles",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 213, "extracto": "encolarSalida({ destino: \"correo\", tipo: \"aviso_cita\", ... })" },
+        { "ruta": "src/lib/calendly-webhook.ts", "extracto": "encolarSalida({ destino: \"crm\", tipo: \"negocio\", clave: `negocio:${lead.id}` ... })" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla de contenido en riesgo.mjs: si las líneas agregadas fuera de tests contienen /encolarSalida\\(/ junto a /destino:\\s*\"(correo|social)\"/ → medio con motivo «encola un envío real a una persona (n8n lo entrega)».",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una variable de servidor nueva (EMAIL_AVISOS_DUENO) y un nombre de evento externo fijo en el código dependen de configuración que el gate no puede verificar.",
+      "sintoma": "src/app/api/calendly/route.ts lee process.env.EMAIL_AVISOS_DUENO (no está en la lista de RNF-02/RNF-07 de las skills) y calendly-webhook.ts compara el nombre del evento con «Demo Escritura en un clic».",
+      "causa_raiz": "Lo que falta en Railway o en Calendly no rompe ninguna prueba: el código degrada a logs o a la oferta diagnostico.",
+      "solucion": "Juicio del revisor: motivo alto por cambio no verificable; queda como paso de Sergio en las specs RF-47 y RF-48.",
+      "prevencion": "Que el script marque medio una línea agregada process.env.<NOMBRE> cuyo nombre no aparezca en README.md ni en las skills de proyecto.",
+      "firma": "factory/riesgo-variable-nueva-servidor",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/app/api/calendly/route.ts", "linea": 19, "extracto": "emailDueno: process.env.EMAIL_AVISOS_DUENO," }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs: por cada /process\\.env\\.([A-Z0-9_]+)/ en líneas agregadas fuera de tests, si el nombre no aparece en README.md → medio «variable de entorno nueva: configuración que el gate no verifica».",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

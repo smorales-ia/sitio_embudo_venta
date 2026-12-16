@@ -2,9 +2,9 @@
   "id": "74",
   "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
   "rama": "fabrica/74-escritura-b-landing-flujo-demo",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "alto",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -313,6 +313,12 @@
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2026-12-16T16:18:20.122Z",
       "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-16T16:20:30.251Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
     }
   ],
   "tanda": {
@@ -486,7 +492,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "ff9bcdb30a8219efc5242704a8ff461ba084e55d",
         "archivos": [
           "src/app/escritura/gracias/page.tsx",
           "src/lib/calendly-webhook.ts",
