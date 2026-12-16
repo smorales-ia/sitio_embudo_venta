@@ -2,7 +2,7 @@
   "id": "74",
   "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
   "rama": "fabrica/74-escritura-b-landing-flujo-demo",
-  "etapa": "revision",
+  "etapa": "aprobacion",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -127,6 +127,12 @@
       "resultado": "verde",
       "fecha": "2026-12-16T14:43:46.004Z",
       "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-16T14:46:51.215Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
     }
   ],
   "tanda": {
@@ -192,7 +198,7 @@
           "RF-46"
         ],
         "base": true,
-        "etapa": "revision",
+        "etapa": "aprobacion",
         "resultado": null,
         "vueltas": 1,
         "causa": null,

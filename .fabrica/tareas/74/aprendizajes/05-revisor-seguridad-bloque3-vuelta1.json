@@ -1,0 +1,90 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 74,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T14:55:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · diff contra origin/<integración>", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 6", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "§3 Alcance · §5 C7, C10, C11, C12 · §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Archivos · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "seccion": "plataformas separadas por ambiente", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Qué mira cada agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json", "seccion": "ítem 03 (href con base vacía)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Sacar los cuerpos de POST /api/lead del componente de cliente a funciones puras en src/lib permite afirmar con toEqual qué campos salen del navegador, y revisarlo sin renderizar.",
+      "causa_raiz": "Antes del bloque, Funnel.tsx armaba los 4 cuerpos en línea y el único modo de revisar qué se enviaba era leer JSX; ahora leadDelContacto/leadDeLasPreguntas/leadDelCelular/leadDelAgendado tienen prueba toEqual (C7–C9) y el revisor contrasta el cuerpo exacto con el schema del servidor.",
+      "prevencion": "En una spec que toque lo que un componente de cliente envía al servidor, pedir que el cuerpo se arme en una función pura de src/lib con su toEqual; el revisor de seguridad lo lee ahí, no en el JSX.",
+      "firma": "ui/cuerpos-del-lead-en-funciones-puras",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/embudo.ts", "linea": 75 },
+        { "ruta": "src/lib/lead.test.ts", "linea": 335 },
+        { "comando": "grep -c 'paso: \"' src/components/funnel/Funnel.tsx", "extracto": "0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'paso: \"' sobre el componente de cliente del embudo debe dar 0; los cuerpos viven en src/lib/embudo.ts.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El descarte de la oferta arma el href del SaaS con publico.saasEscrituraUrl fijo y no con la variable pública que la landing sí respeta: dos caminos a la misma base por ambiente.",
+      "sintoma": "src/lib/ofertas/escritura.ts:61-62 usa publico.saasEscrituraUrl; src/lib/enlaces-saas.ts:11-16 resuelve NEXT_PUBLIC_SAAS_ESCRITURA_URL primero.",
+      "causa_raiz": "La spec del bloque 2 (RN-17 · C11) prohíbe process.env en src/lib/ofertas/escritura.ts y enlaces-saas.ts no estaba en §4 del bloque 3; el constructor lo declaró como desvío para INT-1.",
+      "solucion": "Que enlaces-saas.ts exporte la base ya resuelta y flujoEscritura la consuma; lo junta INT-1.",
+      "prevencion": "Cuando una spec prohíbe process.env en un módulo, debe decir de qué módulo ya resuelto toma el valor por ambiente; si no, cada bloque elige distinto y los enlaces al mismo destino divergen.",
+      "firma": "spec/base-por-ambiente-un-solo-origen",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-46", "RN-17"],
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 62 },
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 14 },
+        { "ruta": ".fabrica/tareas/74/03-construccion.md", "linea": 38 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test en INT-1: con NEXT_PUBLIC_SAAS_ESCRITURA_URL simulada, el href de noEsMomento y enlacePruebaEscritura comparten la misma base.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El hallazgo bajo del bloque 2 (href '/crear-cuenta' con base vacía) quedó cerrado por el bloque 3 al pasar siempre la constante no vacía de publico.ts; vale revisar la captura previa antes de repetirlo.",
+      "causa_raiz": "descarteEscritura recibe la base de quien llama; en el bloque 3 el único llamador es flujoEscritura con publico.saasEscrituraUrl = 'https://juridico.iapro.cl'.",
+      "prevencion": "En una tanda, el revisor lee su captura del bloque anterior y marca qué hallazgos cerró el bloque actual, en vez de reabrirlos.",
+      "firma": "metodo/tanda-hallazgos-cruzados-entre-bloques",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json", "linea": 67 },
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 61 },
+        { "ruta": "src/config/publico.ts", "linea": 25 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

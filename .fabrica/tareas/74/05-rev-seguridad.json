@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/ofertas/escritura.ts",
+      "linea": 62,
+      "detalle": "El href de «Probar gratis 14 días» del descarte «todavía no es el momento» se arma con `publico.saasEscrituraUrl` fijo (líneas 61-62), mientras la landing resuelve la misma base con `urlSaasEscritura(NEXT_PUBLIC_SAAS_ESCRITURA_URL)` (src/lib/enlaces-saas.ts:11-16). Si un ambiente apunta la variable pública a otro SaaS (DF-004: las plataformas se separan por ambiente), ese botón seguiría llevando al SaaS de producción. No es un secreto ni un dato del usuario: el valor es público y estático; el constructor ya lo dejó anotado para INT-1 en 03-construccion.md §Desvíos.",
+      "sugerencia": "En INT-1, que `enlaces-saas.ts` exporte la base ya resuelta (sin argumento) y `flujoEscritura` la use para el descarte, de modo que la landing y el embudo apunten siempre al mismo SaaS por ambiente."
+    }
+  ]
+}
