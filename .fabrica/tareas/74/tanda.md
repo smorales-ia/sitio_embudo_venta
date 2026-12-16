@@ -2,8 +2,8 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 6/7 «gracias y menú»
-- **Bloques:** 7 · listos 5 · parciales 0 · bloqueados 0 · por hacer 2
+- **Fase:** construccion · **Etapa:** pruebas · **Bloque en curso:** 7/7 «integración»
+- **Bloques:** 7 · listos 6 · parciales 0 · bloqueados 0 · por hacer 1
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
@@ -13,8 +13,8 @@
 | 3 | flujo y preguntas | RF-46 | sí | cerrada | listo | 1 | — |
 | 4 | agenda y citas | RF-47 | no | cerrada | listo | 1 | — |
 | 5 | avisos al prospecto y al dueño | RF-48 | no | cerrada | listo | 1 | — |
-| 6 | gracias y menú | RF-49 | no | aprobacion | — | 1 | — |
-| 7 | integración | INT-1 | no | spec | — | 0 | — |
+| 6 | gracias y menú | RF-49 | no | cerrada | listo | 1 | — |
+| 7 | integración | INT-1 | no | pruebas | — | 0 | — |
 
 ## Specs de la fase «solo specs»
 | RF | Bloque | Spec | Causa |

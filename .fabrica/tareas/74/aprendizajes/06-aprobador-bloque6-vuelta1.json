@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T15:56:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "RF-49 · §3, §4, C1..C12, §6 S1..S8", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Desvíos, Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ui.json", "util": "si" },
+      { "ruta": "src/lib/escritura-gracias.ts", "util": "si" },
+      { "ruta": "src/app/escritura/gracias/page.tsx", "util": "si" },
+      { "ruta": "src/components/escritura/VideoYoutube.tsx", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "seccion": "urlSaasEscritura", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 6 (RF-49) listo en la vuelta 1: gate verde en 0ce5fab sin código posterior, tests del candado intactos desde e8b24b2, CE1 a CE3 CUMPLE, C2/C9/C10 medidos con sus grep (0 y 1; 2; 1), 39 pruebas de los 3 archivos en verde; los 4 revisores aprobados con solo hallazgos baja (JSDoc de agendaDeOferta desplazado, metaTitulo duplica titulo, id del embed sin filtrar dentro del componente, YouTube en la tabla de proveedores del legal, botones de prueba con destinos distintos hasta RF-54, encabezado a /empezar) que quedan como deuda o preguntas para INT-1 y Sergio.",
+      "firma": "factory/bloque-listo-solo-bajas",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat 0ce5fab HEAD -- ':(exclude).fabrica'", "extracto": "(sin salida)" },
+        { "comando": "git diff --stat e8b24b2 HEAD -- src/lib/calendly.test.ts src/lib/escritura.test.ts src/lib/sitio.test.ts", "extracto": "(sin salida)" },
+        { "comando": "pnpm exec vitest run src/lib/calendly.test.ts src/lib/escritura.test.ts src/lib/sitio.test.ts", "extracto": "Test Files 3 passed (3) · Tests 39 passed (39)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "El probador-rojo fijó un conteo exacto de textos (toBe(8)) en una prueba «tal cual» cuando la spec enumeraba 7: el constructor tuvo que sumar un campo (metaTitulo, duplicado literal de titulo) para calzar. No contradice la Spec y quedó como baja, pero un conteo exacto en una prueba de literales empuja a inventar campos; mejor afirmar cada texto que la spec nombra y que todos estén en el documento, sin fijar el total.",
+      "firma": "probador/conteo-exacto-en-prueba-de-literales",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/escritura.test.ts", "seccion": "C3 · expect(todos.length).toBe(8)" },
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 110 },
+        { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Tests que creo mal" }
+      ],
+      "destino_sugerido": ".claude/agents/probador-rojo.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
