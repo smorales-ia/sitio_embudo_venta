@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildCalendlyUrl, esOrigenCalendly, esReservaCalendly } from "@/lib/calendly";
+import { agendaDeOferta, buildCalendlyUrl, esOrigenCalendly, esReservaCalendly } from "@/lib/calendly";
+import { publico } from "@/config/publico";
+import { pasoAgenda } from "@/content/landing";
 
 describe("Calendly", () => {
   it("arma la URL de Calendly con nombre, email y UTM", () => {
@@ -32,6 +34,36 @@ describe("Calendly", () => {
       false,
     );
     expect(esReservaCalendly({ origin: "https://calendly.com", data: { event: "calendly.page_height" } })).toBe(false);
+  });
+
+  it("RF-47 · C1 · la clave calendlyUrlEscritura existe y viene vacía", () => {
+    expect((publico as Record<string, unknown>).calendlyUrlEscritura).toBe("");
+    expect(publico.calendlyUrl).toBe("https://calendly.com/sergio-morales-iapro/30min");
+  });
+
+  it("RF-47 · C2 · escritura sin enlace válido no tiene agenda", () => {
+    const diagnostico = "https://calendly.com/ejemplo/30min";
+    for (const escritura of [undefined, "", "https://ejemplo.cl/agenda"]) {
+      const agenda = agendaDeOferta("escritura", { diagnostico, escritura });
+      expect(agenda.url).toBeNull();
+      expect(agenda.titulo).toBe("Elige la hora de tu demo");
+      expect(agenda.texto).toBe("Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.");
+    }
+  });
+
+  it("RF-47 · C3 · cada oferta usa su enlace y el Diagnóstico no cambia", () => {
+    const urls = {
+      diagnostico: "https://calendly.com/ejemplo/30min",
+      escritura: "https://calendly.com/ejemplo/demo-escritura",
+    };
+    expect(agendaDeOferta("escritura", urls).url).toBe("https://calendly.com/ejemplo/demo-escritura");
+    for (const oferta of ["diagnostico", undefined] as const) {
+      const agenda = agendaDeOferta(oferta, urls);
+      expect(agenda.url).toBe("https://calendly.com/ejemplo/30min");
+      expect(agenda.titulo).toBe(pasoAgenda.titulo);
+      expect(agenda.texto).toBe(pasoAgenda.texto);
+    }
+    expect(pasoAgenda.titulo).toBe("Elige la hora de tu diagnóstico");
   });
 });
 

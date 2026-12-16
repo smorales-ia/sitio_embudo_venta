@@ -227,3 +227,411 @@ describe("webhook de Calendly", () => {
     expect(JSON.parse(linea as string).ruta).toBe("/api/calendly");
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// RF-47 · la cita también se guarda en Supabase (con `fetch` simulado por URL; nunca red real)
+// ---------------------------------------------------------------------------------------------
+const EMAIL = "ana@empresa-prueba.cl";
+const SUPA = { url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" };
+const BASE_SUPA = "https://abcdefghijklmnopqrst.supabase.co/rest/v1/";
+const L1 = "00000000-0000-4000-8000-000000000001";
+const INV1 = "https://api.calendly.com/scheduled_events/EV1/invitees/INV1";
+const EVENTO_ESCRITURA = "Demo Escritura en un clic";
+
+function reservaConUri(nombre?: string, uri: string | null = INV1) {
+  const base = JSON.parse(reserva());
+  if (uri) base.payload.uri = uri;
+  if (nombre !== undefined) base.payload.scheduled_event.name = nombre;
+  return JSON.stringify(base);
+}
+
+function cancelacionConUri(rescheduled: boolean) {
+  return JSON.stringify({
+    event: "invitee.canceled",
+    payload: { email: EMAIL, uri: INV1, rescheduled },
+  });
+}
+
+interface RespuestaSim {
+  status: number;
+  body?: unknown;
+}
+interface OpcionesSim {
+  rpc?: RespuestaSim;
+  citasPost?: RespuestaSim;
+  citasPatch?: RespuestaSim;
+  hubspot?: RespuestaSim;
+}
+
+const respuesta = (r: RespuestaSim) =>
+  new Response(r.status === 204 ? null : JSON.stringify(r.body ?? {}), { status: r.status });
+
+function leadRpc(oferta: string, etapa: string | null): RespuestaSim {
+  return { status: 200, body: [{ id: L1, oferta, etapa_venta: etapa }] };
+}
+
+function fetchSupabase(op: OpcionesSim = {}) {
+  return vi.fn<typeof fetch>(async (url, init) => {
+    const u = String(url);
+    const metodo = init?.method ?? "GET";
+    if (u.includes("/rest/v1/rpc/lead_por_email")) return respuesta(op.rpc ?? { status: 200, body: [] });
+    if (u.includes("/rest/v1/citas")) {
+      return metodo === "PATCH"
+        ? respuesta(op.citasPatch ?? { status: 200, body: [] })
+        : respuesta(op.citasPost ?? { status: 201 });
+    }
+    if (u.includes("/rest/v1/leads")) return respuesta({ status: 204 });
+    if (u.includes("/rest/v1/salidas")) return respuesta({ status: 201 });
+    return respuesta(op.hubspot ?? { status: 200 });
+  });
+}
+
+interface Llamada {
+  url: string;
+  metodo: string;
+  headers: Record<string, string>;
+  body: Record<string, unknown> | undefined;
+}
+function llamadas(fetchImpl: ReturnType<typeof fetchOk>): Llamada[] {
+  return fetchImpl.mock.calls.map(([url, init]) => ({
+    url: String(url),
+    metodo: init?.method ?? "GET",
+    headers: (init?.headers ?? {}) as Record<string, string>,
+    body: typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : undefined,
+  }));
+}
+const aSupabase = (ls: Llamada[]) => ls.filter((l) => l.url.startsWith(BASE_SUPA));
+const aHubspot = (ls: Llamada[]) => ls.filter((l) => l.url === URL_UPSERT);
+const esRpc = (l: Llamada) => l.url === `${BASE_SUPA}rpc/lead_por_email`;
+const esCitaPost = (l: Llamada) => l.metodo === "POST" && l.url.startsWith(`${BASE_SUPA}citas`);
+const esCitaPatch = (l: Llamada) => l.metodo === "PATCH" && l.url.startsWith(`${BASE_SUPA}citas?`);
+const esLeadPatch = (l: Llamada) => l.metodo === "PATCH" && l.url.startsWith(`${BASE_SUPA}leads?`);
+const esSalidaPost = (l: Llamada) => l.metodo === "POST" && l.url.startsWith(`${BASE_SUPA}salidas`);
+
+const PROPS_RESERVA = {
+  email: EMAIL,
+  iapro_cita_inicio: "2026-12-02T12:00:00.000Z",
+  iapro_cita_estado: "agendada",
+  iapro_cita_reservada: "2026-11-30T15:00:00.000Z",
+  iapro_cita_enlace: "https://meet.google.com/aaa-bbbb-ccc",
+  iapro_cita_reprogramar: "https://calendly.com/reschedulings/AAAA",
+  iapro_recordatorio_24h: "",
+  iapro_recordatorio_1h: "",
+};
+const propsHubspot = (l: Llamada) =>
+  (l.body as { inputs: { properties: unknown }[] }).inputs[0].properties;
+
+const CITA_ESPERADA = {
+  lead_id: L1,
+  oferta: "escritura",
+  proveedor: "calendly",
+  id_externo: INV1,
+  inicio: "2026-12-02T12:00:00.000Z",
+  estado: "agendada",
+  enlace: "https://meet.google.com/aaa-bbbb-ccc",
+  reprogramar: "https://calendly.com/reschedulings/AAAA",
+  reservada_en: "2026-11-30T15:00:00.000Z",
+};
+
+describe("RF-47 · cita en Supabase", () => {
+  it("RF-47 · C5 · guarda la cita en Supabase con oferta escritura y encola el negocio", async () => {
+    const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", "calificado") });
+    const { args } = entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl, supabase: SUPA });
+    const r = await manejarWebhookCalendly(args);
+
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ ok: true });
+    const ls = llamadas(fetchImpl);
+    const supa = aSupabase(ls);
+    expect(supa).toHaveLength(4);
+
+    expect(esRpc(supa[0])).toBe(true);
+    expect(supa[0].metodo).toBe("POST");
+    expect(supa[0].body).toEqual({ p_email: EMAIL });
+
+    expect(esCitaPost(supa[1])).toBe(true);
+    expect(supa[1].url.startsWith(`${BASE_SUPA}citas?on_conflict=id_externo`)).toBe(true);
+    expect(supa[1].headers.Prefer).toContain("resolution=merge-duplicates");
+    expect(supa[1].body).toEqual(CITA_ESPERADA);
+
+    expect(esLeadPatch(supa[2])).toBe(true);
+    expect(supa[2].url).toContain(`id=eq.${L1}`);
+    expect(supa[2].body).toEqual({ etapa_venta: "demo_agendada" });
+
+    expect(esSalidaPost(supa[3])).toBe(true);
+    expect(supa[3].url.startsWith(`${BASE_SUPA}salidas?on_conflict=clave`)).toBe(true);
+    expect(supa[3].body).toEqual({
+      destino: "crm",
+      tipo: "negocio",
+      clave: `negocio:${L1}`,
+      lead_id: L1,
+      carga: { etapa: "demo_agendada" },
+    });
+
+    for (const l of supa) expect(l.headers.apikey).toBe("sb_secret_x");
+
+    const hub = aHubspot(ls);
+    expect(hub).toHaveLength(1);
+    expect(propsHubspot(hub[0])).toEqual(PROPS_RESERVA);
+    expect(ls.indexOf(hub[0])).toBeGreaterThan(ls.indexOf(supa[3]));
+  });
+
+  it("RF-47 · C6 · el email nunca va en una URL de Supabase ni en esos logs", async () => {
+    const escenarios: { cuerpo: string; op: OpcionesSim }[] = [
+      { cuerpo: reservaConUri(EVENTO_ESCRITURA), op: { rpc: leadRpc("escritura", "calificado") } },
+      {
+        cuerpo: cancelacionConUri(false),
+        op: { citasPatch: { status: 200, body: [{ lead_id: L1, oferta: "escritura" }] } },
+      },
+      { cuerpo: reservaConUri(EVENTO_ESCRITURA), op: { rpc: { status: 200, body: [] } } },
+      { cuerpo: reservaConUri(EVENTO_ESCRITURA), op: { rpc: { status: 503 } } },
+    ];
+    let urls = 0;
+    for (const { cuerpo, op } of escenarios) {
+      const fetchImpl = fetchSupabase(op);
+      const { args, logger } = entorno(cuerpo, { fetchImpl, supabase: SUPA });
+      await manejarWebhookCalendly(args);
+      for (const l of llamadas(fetchImpl)) {
+        if (!l.url.startsWith(BASE_SUPA)) continue;
+        urls++;
+        expect(l.url).not.toContain(EMAIL);
+        expect(l.url).not.toContain("ana%40empresa-prueba.cl");
+      }
+      for (const linea of lineasLog(logger)) {
+        if (/"evento":"(cita_sin_lead|cita_supabase_fallida|cita_sin_supabase)"/.test(linea)) {
+          expect(linea).not.toContain(EMAIL);
+        }
+      }
+    }
+    expect(urls).toBeGreaterThanOrEqual(4);
+
+    const sinSupa = entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl: fetchSupabase() });
+    await manejarWebhookCalendly(sinSupa.args);
+    const lineaSin = lineasLog(sinSupa.logger).find((l) => l.includes('"evento":"cita_sin_supabase"'));
+    expect(lineaSin).toBeDefined();
+    expect(lineaSin).not.toContain(EMAIL);
+  });
+
+  it("RF-47 · C7 · una reserva del Diagnóstico solo guarda la cita", async () => {
+    for (const nombre of ["Diagnóstico Gratuito iapro", undefined]) {
+      const fetchImpl = fetchSupabase({ rpc: leadRpc("diagnostico", null) });
+      const { args } = entorno(reservaConUri(nombre), { fetchImpl, supabase: SUPA });
+      const r = await manejarWebhookCalendly(args);
+      expect(r.status).toBe(200);
+      const ls = llamadas(fetchImpl);
+      const citas = ls.filter(esCitaPost);
+      expect(citas).toHaveLength(1);
+      expect(citas[0].body).toEqual({ ...CITA_ESPERADA, oferta: "diagnostico" });
+      expect(ls.filter(esLeadPatch)).toHaveLength(0);
+      expect(ls.filter(esSalidaPost)).toHaveLength(0);
+      expect(propsHubspot(aHubspot(ls)[0])).toEqual(PROPS_RESERVA);
+    }
+
+    const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", "calificado") });
+    const { args } = entorno(reservaConUri(`  ${EVENTO_ESCRITURA}  `), { fetchImpl, supabase: SUPA });
+    await manejarWebhookCalendly(args);
+    const citas = llamadas(fetchImpl).filter(esCitaPost);
+    expect(citas).toHaveLength(1);
+    expect(citas[0].body?.oferta).toBe("escritura");
+  });
+
+  it("RF-47 · C8 · la etapa solo avanza hasta demo agendada", async () => {
+    for (const etapa of ["demo_hecha", "prueba", "cliente", "perdido"]) {
+      const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", etapa) });
+      const { args } = entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl, supabase: SUPA });
+      await manejarWebhookCalendly(args);
+      const ls = llamadas(fetchImpl);
+      expect(ls.filter(esCitaPost)).toHaveLength(1);
+      expect(ls.filter(esLeadPatch)).toHaveLength(0);
+      expect(ls.filter(esSalidaPost)).toHaveLength(0);
+    }
+
+    const agendada = fetchSupabase({ rpc: leadRpc("escritura", "demo_agendada") });
+    await manejarWebhookCalendly(
+      entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl: agendada, supabase: SUPA }).args,
+    );
+    const lsA = llamadas(agendada);
+    expect(lsA.filter(esCitaPost)).toHaveLength(1);
+    expect(lsA.filter(esLeadPatch)).toHaveLength(0);
+    const salidasA = lsA.filter(esSalidaPost);
+    expect(salidasA).toHaveLength(1);
+    expect(salidasA[0].body?.clave).toBe(`negocio:${L1}`);
+
+    for (const etapa of [null, "lead"]) {
+      const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", etapa) });
+      await manejarWebhookCalendly(
+        entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl, supabase: SUPA }).args,
+      );
+      const ls = llamadas(fetchImpl);
+      const parches = ls.filter(esLeadPatch);
+      expect(parches).toHaveLength(1);
+      expect(parches[0].body).toEqual({ etapa_venta: "demo_agendada" });
+      expect(ls.filter(esSalidaPost)).toHaveLength(1);
+    }
+  });
+
+  it("RF-47 · C9 · el mismo aviso dos veces no duplica la cita ni el negocio", async () => {
+    const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", "calificado") });
+    const cuerpo = reservaConUri(EVENTO_ESCRITURA);
+    const r1 = await manejarWebhookCalendly(entorno(cuerpo, { fetchImpl, supabase: SUPA }).args);
+    const r2 = await manejarWebhookCalendly(entorno(cuerpo, { fetchImpl, supabase: SUPA }).args);
+    expect(r1.status).toBe(200);
+    expect(r2.status).toBe(200);
+    const ls = llamadas(fetchImpl);
+    const citas = ls.filter(esCitaPost);
+    const salidas = ls.filter(esSalidaPost);
+    expect(citas).toHaveLength(2);
+    expect(salidas).toHaveLength(2);
+    for (const c of citas) {
+      expect(c.url).toContain("on_conflict=id_externo");
+      expect(c.body?.id_externo).toBe(INV1);
+    }
+    for (const s of salidas) expect(s.body?.clave).toBe(`negocio:${L1}`);
+  });
+
+  it("RF-47 · C10 · la cancelación vuelve a calificado", async () => {
+    const fetchImpl = fetchSupabase({
+      citasPatch: { status: 200, body: [{ lead_id: L1, oferta: "escritura" }] },
+    });
+    const { args } = entorno(cancelacionConUri(false), { fetchImpl, supabase: SUPA });
+    const r = await manejarWebhookCalendly(args);
+    expect(r.status).toBe(200);
+
+    const ls = llamadas(fetchImpl);
+    const supa = aSupabase(ls);
+    expect(supa).toHaveLength(2);
+    expect(esCitaPatch(supa[0])).toBe(true);
+    expect(supa[0].url).toContain(`id_externo=eq.${encodeURIComponent(INV1)}`);
+    expect(supa[0].headers.Prefer).toContain("return=representation");
+    expect(supa[0].body).toEqual({ estado: "cancelada" });
+
+    expect(esLeadPatch(supa[1])).toBe(true);
+    expect(supa[1].url).toContain(`id=eq.${L1}`);
+    expect(supa[1].url).toContain("etapa_venta=eq.demo_agendada");
+    expect(supa[1].body).toEqual({ etapa_venta: "calificado" });
+
+    expect(ls.filter(esSalidaPost)).toHaveLength(0);
+    const hub = aHubspot(ls);
+    expect(hub).toHaveLength(1);
+    expect(propsHubspot(hub[0])).toEqual({ email: EMAIL, iapro_cita_estado: "cancelada" });
+  });
+
+  it("RF-47 · C11 · cancelar una cita del Diagnóstico o desconocida no toca la etapa", async () => {
+    const casos: unknown[] = [[{ lead_id: L1, oferta: "diagnostico" }], []];
+    for (const cuerpoPatch of casos) {
+      const fetchImpl = fetchSupabase({ citasPatch: { status: 200, body: cuerpoPatch } });
+      const { args } = entorno(cancelacionConUri(false), { fetchImpl, supabase: SUPA });
+      const r = await manejarWebhookCalendly(args);
+      expect(r.status).toBe(200);
+      const ls = llamadas(fetchImpl);
+      const patches = ls.filter(esCitaPatch);
+      expect(patches).toHaveLength(1);
+      expect(patches[0].url).toContain(`id_externo=eq.${encodeURIComponent(INV1)}`);
+      expect(patches[0].body).toEqual({ estado: "cancelada" });
+      expect(ls.filter(esLeadPatch)).toHaveLength(0);
+      expect(propsHubspot(aHubspot(ls)[0])).toEqual({ email: EMAIL, iapro_cita_estado: "cancelada" });
+    }
+  });
+
+  it("RF-47 · C12 · la reprogramación cancela solo la cita vieja", async () => {
+    const fetchImpl = fetchSupabase({
+      citasPatch: { status: 200, body: [{ lead_id: L1, oferta: "escritura" }] },
+    });
+    const { args } = entorno(cancelacionConUri(true), { fetchImpl, supabase: SUPA });
+    const r = await manejarWebhookCalendly(args);
+    expect(r.status).toBe(200);
+    const ls = llamadas(fetchImpl);
+    const patches = ls.filter(esCitaPatch);
+    expect(patches).toHaveLength(1);
+    expect(patches[0].url).toContain(`id_externo=eq.${encodeURIComponent(INV1)}`);
+    expect(patches[0].body).toEqual({ estado: "cancelada" });
+    expect(ls.filter(esLeadPatch)).toHaveLength(0);
+    expect(aHubspot(ls)).toHaveLength(0);
+  });
+
+  it("RF-47 · C13 · sin lead en Supabase no se crea nada", async () => {
+    const fetchImpl = fetchSupabase({ rpc: { status: 200, body: [] } });
+    const { args, logger } = entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl, supabase: SUPA });
+    const r = await manejarWebhookCalendly(args);
+    expect(r.status).toBe(200);
+    const ls = llamadas(fetchImpl);
+    expect(ls.filter(esRpc)).toHaveLength(1);
+    expect(ls.filter(esCitaPost)).toHaveLength(0);
+    expect(ls.filter(esLeadPatch)).toHaveLength(0);
+    expect(ls.filter(esSalidaPost)).toHaveLength(0);
+    expect(ls.filter((l) => l.metodo === "POST" && l.url.startsWith(`${BASE_SUPA}leads`))).toHaveLength(0);
+    expect(lineasLog(logger).some((l) => l.includes('"evento":"cita_sin_lead"'))).toBe(true);
+    expect(propsHubspot(aHubspot(ls)[0])).toEqual(PROPS_RESERVA);
+  });
+
+  it("RF-47 · C14 · si Supabase falla HubSpot igual se intenta", async () => {
+    const a = fetchSupabase({ rpc: { status: 503 } });
+    const ea = entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl: a, supabase: SUPA });
+    const ra = await manejarWebhookCalendly(ea.args);
+    expect(ra.status).toBe(202);
+    expect(ra.body).toEqual({ ok: true });
+    const lsA = llamadas(a);
+    expect(lsA.filter(esRpc)).toHaveLength(2);
+    expect(aSupabase(lsA)).toHaveLength(2);
+    expect(aHubspot(lsA)).toHaveLength(1);
+    const lineaA = lineasLog(ea.logger).find((l) => l.includes('"evento":"cita_supabase_fallida"'));
+    expect(lineaA).toBeDefined();
+    expect(lineaA).toContain('"status":503');
+
+    const b = fetchSupabase({ rpc: leadRpc("escritura", "calificado"), citasPost: { status: 500 } });
+    const eb = entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl: b, supabase: SUPA });
+    const rb = await manejarWebhookCalendly(eb.args);
+    expect(rb.status).toBe(202);
+    expect(rb.body).toEqual({ ok: true });
+    const lsB = llamadas(b);
+    expect(lsB.filter(esCitaPost)).toHaveLength(2);
+    expect(lsB.filter(esLeadPatch)).toHaveLength(0);
+    expect(lsB.filter(esSalidaPost)).toHaveLength(0);
+    expect(aHubspot(lsB)).toHaveLength(1);
+    const lineaB = lineasLog(eb.logger).find((l) => l.includes('"evento":"cita_supabase_fallida"'));
+    expect(lineaB).toBeDefined();
+    expect(lineaB).toContain('"status":500');
+  });
+
+  it("RF-47 · C15 · sin Supabase el webhook es el de hoy", async () => {
+    for (const extra of [{}, { supabase: null }]) {
+      const fetchImpl = fetchSupabase();
+      const { args, logger } = entorno(reservaConUri(EVENTO_ESCRITURA), { fetchImpl, ...extra });
+      const r = await manejarWebhookCalendly(args);
+      expect(r.status).toBe(200);
+      const ls = llamadas(fetchImpl);
+      expect(aSupabase(ls)).toHaveLength(0);
+      expect(aHubspot(ls)).toHaveLength(1);
+      expect(propsHubspot(aHubspot(ls)[0])).toEqual(PROPS_RESERVA);
+      expect(lineasLog(logger).some((l) => l.includes('"evento":"cita_sin_supabase"'))).toBe(true);
+    }
+  });
+
+  it("RF-47 · C16 · sin firma válida no se toca Supabase", async () => {
+    const cuerpo = reservaConUri(EVENTO_ESCRITURA);
+    const casos = [
+      { extra: { firma: firmar(cuerpo, "otro-secreto") }, cuerpo, status: 401 },
+      { extra: { secreto: undefined }, cuerpo, status: 503 },
+      { extra: {}, cuerpo: "no es json", status: 400 },
+    ];
+    for (const c of casos) {
+      const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", "calificado") });
+      const { args } = entorno(c.cuerpo, { fetchImpl, supabase: SUPA, ...c.extra });
+      const r = await manejarWebhookCalendly(args);
+      expect(r.status).toBe(c.status);
+      expect(aSupabase(llamadas(fetchImpl))).toHaveLength(0);
+    }
+  });
+
+  it("RF-47 · C17 · una reserva sin id no se guarda a medias", async () => {
+    const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", "calificado") });
+    const { args, logger } = entorno(reservaConUri(EVENTO_ESCRITURA, null), { fetchImpl, supabase: SUPA });
+    const r = await manejarWebhookCalendly(args);
+    expect(r.status).toBe(202);
+    const ls = llamadas(fetchImpl);
+    expect(aSupabase(ls)).toHaveLength(0);
+    expect(lineasLog(logger).some((l) => l.includes('"evento":"cita_supabase_fallida"'))).toBe(true);
+    expect(aHubspot(ls)).toHaveLength(1);
+    expect(propsHubspot(aHubspot(ls)[0])).toEqual(PROPS_RESERVA);
+  });
+});
