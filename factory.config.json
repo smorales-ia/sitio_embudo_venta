@@ -53,7 +53,7 @@
     }
   ],
   "plataformas": {
-    "_leeme": "HubSpot es el registro de leads (portal 52065410, sin portal de pruebas: base_pruebas es un marcador, los tests usan fetch simulado). ManyChat es la automatización decidida para comentario→DM (tanda 3, aún no conectada); n8n queda para después (skill plataforma-automatizacion). Sin autenticación: la landing es pública. Sin gestor de secretos ni Sentry en el MVP: variables y logs de Railway (docs/decisiones-equipo.md, «Recorte del stack»). errores.ambientes queda con el valor de la fábrica (qa, production): sin Sentry nadie lo usa, y cambiarlo rompe sus pruebas.",
+    "_leeme": "HubSpot es el registro de leads (portal 52065410, sin portal de pruebas: base_pruebas es un marcador, los tests usan fetch simulado). n8n es la automatización (transporta lo que decide la app: recordatorios, correos y, desde la Spec 0.4.0 §6, la cola de salida, las etapas del CRM y las publicaciones); los comentarios y mensajes se responden con n8n + API Graph de Meta (RF-59); ManyChat se descartó el 14-dic-2026 (skill plataforma-automatizacion). Supabase es la fuente principal y el cerebro del embudo (Spec §2.5 y §6). Sin autenticación: la landing es pública. Sin gestor de secretos ni Sentry en el MVP: variables y logs de Railway (docs/decisiones-equipo.md, «Recorte del stack»). errores.ambientes queda con el valor de la fábrica (qa, production): sin Sentry nadie lo usa, y cambiarlo rompe sus pruebas.",
     "datos": {
       "nombre": "HubSpot",
       "hosts_api": [
@@ -63,9 +63,10 @@
       "base_pruebas": "sinPortalDePruebas"
     },
     "automatizacion": {
-      "nombre": "ManyChat",
+      "nombre": "n8n y Meta",
       "hosts_api": [
-        "api.manychat.com"
+        "graph.facebook.com",
+        "graph.instagram.com"
       ]
     },
     "app": {
