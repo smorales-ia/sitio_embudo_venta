@@ -40,10 +40,12 @@ WordPress. Si el certificado de un dominio nuevo falla, suele bastar «Try Again
 | Tabla y migración | `leads`, en [supabase/migrations/20261128200000_leads.sql](../../supabase/migrations/20261128200000_leads.sql). RLS activo y sin políticas: solo el servidor escribe |
 | Que no se pause | El plan gratis se pausa a los 7 días sin uso; el servicio cron `supabase-despierto` (production) llama a `GET /api/salud` todos los días a las 00:00 UTC |
 
-**Estado al 15-dic-2026:** el proyecto de Supabase **no responde** (su dirección ya no resuelve en DNS: pausado o
-borrado) y `GET /api/salud` de production devuelve `{"ok":false,"supabase":"error"}`. La app y sus variables están
-bien; mientras tanto el lead igual se guarda en HubSpot y la fila completa queda en los registros del hosting
-(evento `lead_supabase_fallido`). Restaurarlo es un paso de Sergio en el panel de Supabase.
+**Si se pausa** (pasó el 15-dic-2026): su dirección deja de resolver en DNS y `GET /api/salud` de production devuelve
+`{"ok":false,"supabase":"error"}`, aunque la app y sus variables estén bien. Mientras tanto el lead igual se guarda en
+HubSpot y la fila completa queda en los registros del hosting (evento `lead_supabase_fallido`), así que no se pierde
+nada. Se arregla en el panel de Supabase con **«Resume project»**: los datos quedan intactos, la dirección y la clave
+no cambian, y a los ~4 minutos `/api/salud` vuelve a `{"ok":true,"supabase":"ok"}`. Entrar con la cuenta @iapro.cl.
+Si se vuelve a pausar, el que falla es el cron `supabase-despierto`: revísalo antes que nada.
 
 ## 4. n8n
 
