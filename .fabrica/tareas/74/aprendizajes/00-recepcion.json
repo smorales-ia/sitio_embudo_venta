@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-16T12:00:00-03:00",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar, Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/tanda.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-45 a RF-49, RN-17, §6", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.4 (líneas 250-304)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§Tanda B", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12 (índice de §12.1 a §12.9)", "util": "parcial" },
+      { "ruta": "docs/brain/decisiones/README.md", "util": "no" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "parcial" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Dónde vive cada cosa, Pantalla y servidor", "util": "parcial" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "interfaces APP, commits.tipos, riesgo", "util": "si" },
+      { "ruta": ".fabrica/plantillas/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Dónde están las claves de escritura de src/config/publico.ts (calendlyUrlEscritura, saasEscrituraUrl, videoComoFuncionaYoutubeId)",
+        "donde_busco": ["docs/brain/INDICE.md", "skill stack-app (Dónde vive cada cosa)", "Grep en src/config/publico.ts"],
+        "respuesta_hallada_en": "no existen en src/config/publico.ts; la skill stack-app dice que sí"
+      },
+      {
+        "pregunta": "Qué ADR fija la oferta escritura o la tanda B",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/decisiones/README.md"],
+        "respuesta_hallada_en": "ninguno; las decisiones están en docs/embudo-escritura/01-diseno-construccion.md"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill stack-app dice que publico.ts tiene las claves de escritura y el archivo no las tiene",
+      "sintoma": "Grep de calendlyUrlEscritura, saasEscrituraUrl y videoComoFuncionaYoutubeId en src/config/publico.ts sin resultados",
+      "causa_raiz": "La skill se escribió antes de que la oferta tuviera código",
+      "solucion": "La tanda B agrega las claves; corregir la skill cuando la tanda cierre",
+      "firma": "spec/publico-escritura",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/config/publico.ts", "comando": "Grep saasEscritura|videoComoFuncionaYoutubeId|calendlyUrlEscritura", "extracto": "No matches found" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de las tres claves en src/config/publico.ts tras la tanda B",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

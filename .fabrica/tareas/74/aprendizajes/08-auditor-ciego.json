@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T00:00:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado por agente, §Carril", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "seccion": "cuatro clases de integración", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo, gate, rutas", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "seccion": "C1, C13 (definición del tramo §12)", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-49.md", "seccion": "C3, S8", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "seccion": "P1, S4, cuatro clases", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo resuelve la fábrica un choque anunciado entre dos specs hermanas de una tanda antes de construir el bloque que lo provoca?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/skills/fabrica/auditor-tanda.md"],
+        "respuesta_hallada_en": "La spec INT-1 lo anota como pregunta (P1) y lo deja al responsable; sin respuesta, el constructor eligió una de las dos y el auditor marcó la otra."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "RF-45 · C1 falla por su letra: «Ver el video» (RF-49) no está en el tramo §12 y la prueba compara contra el documento entero.",
+      "sintoma": "La spec RF-45 define C1 contra el tramo §12 del diseño; la spec RF-49 (S8) manda cambiar esa misma prueba para comparar con todo el documento. El bloque 6 lo hizo y RF-45 · C1 quedó incumplido tal como está escrito.",
+      "causa_raiz": "Dos specs de la misma tanda fijan criterios incompatibles sobre un mismo archivo de prueba; INT-1 lo anunció (P1) pero no hubo respuesta del responsable antes de construir.",
+      "solucion": "Decisión del responsable: sumar «Ver el video» al §12.5 del diseño o reescribir RF-45 · C1 para comparar con el documento entero.",
+      "prevencion": "Cuando el redactor de INT-1 detecta un choque entre specs hermanas, la fase de respuestas debería resolverlo antes de la construcción del bloque afectado (bloquear ese bloque, no solo preguntar).",
+      "firma": "spec/choque-entre-specs-de-tanda",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-45", "RF-49"],
+      "evidencia": [
+        { "ruta": "src/lib/escritura.test.ts", "linea": 44, "extracto": "const faltan = todos.filter(([, t]) => !diseno.includes(t)) — compara contra `diseno`, no contra `tramo12` (líneas 21–25, sin usar)." },
+        { "comando": "node --experimental-strip-types tramo12.mjs <raiz>", "extracto": "textos totales: 110 · NO están en el tramo §12: [[\"escritura.gracias.videoBoton\",\"Ver el video\"]] · NO están en el documento entero: []" },
+        { "comando": "grep -n 'Ver el video' docs/embudo-escritura/01-diseno-construccion.md", "extracto": "240: … botón «Ver el video» (§10; el tramo §12 es 274–376)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En la fase specs de una tanda, un check que detecte dos specs cuya tabla §4 nombre el mismo *.test.ts con criterios de comparación distintos y lo marque como pregunta bloqueante.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "hallazgo_auditor",
+      "resumen": "RF-45 · C13 falla: los casos C11/C12 de RF-49 quedaron en un describe nuevo fuera del que la spec fija en sitio.test.ts.",
+      "sintoma": "git diff de src/lib/sitio.test.ts muestra `describe(\"sitio · menú con Escritura en un clic (RF-49)\")` (+87 a +115) fuera de `describe(\"sitio · textos literales del copy v3\"`.",
+      "causa_raiz": "El constructor del bloque 6 no leyó (o no aplicó) la restricción de RF-45 · C13 ni la nota INT-1 · S4 sobre dónde ubicar esos casos.",
+      "solucion": "Mover los dos casos dentro del describe del copy v3; las pruebas ya pasan.",
+      "firma": "tests/ubicacion-de-casos-compartidos",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-45", "RF-49"],
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- src/lib/sitio.test.ts ':(exclude).fabrica'", "extracto": "+describe(\"sitio · menú con Escritura en un clic (RF-49)\", () => { … }); (antes de describe(\"sitio · textos literales del copy v3\"))" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Que el constructor de un bloque relea los Cn de bloques anteriores que nombran el archivo que toca (la spec compuesta 01-spec.md solo trae los del bloque).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "hallazgo_auditor",
+      "resumen": "Integración · navegación: el descarte de la oferta enlaza a /escritura/videos, que no existe al cierre de la tanda (404).",
+      "sintoma": "src/lib/ofertas/escritura.ts:49 → href \"/escritura/videos\"; Glob src/app/escritura/**/page.tsx no la trae; curl tras pnpm start → 404.",
+      "causa_raiz": "La Spec reparte la página de videos a la tanda D (RF-56) y RN-17 pide el enlace ahora; la spec RN-17 (S2) lo dio por aceptable porque la oferta no se lanza, pero el menú público ya enlaza /escritura.",
+      "solucion": "Decisión del responsable: aceptar el hueco hasta la tanda D o fijar un destino provisorio (p. ej. la landing) hasta que exista /escritura/videos.",
+      "firma": "spec/enlace-a-pagina-de-otra-tanda",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-17", "RF-56"],
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 49, "extracto": "return { ...descarte.noEsParaTi, href: \"/escritura/videos\" };" },
+        { "comando": "curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3100/escritura/videos", "extracto": "404" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba que recorra cada href interno de src/content/*.ts y src/lib/ofertas/*.ts y exija que exista src/app/<ruta>/page.tsx o una redirección en next.config.ts.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-04",
+      "tipo": "leccion",
+      "resumen": "El candado bloquea un comando de Bash que contenga `$?` (lo lee como comodín): registrar el resultado con `&& echo OK || echo FALLO`.",
+      "sintoma": "PreToolUse bloqueado: «el comodín «install:$?» alcanza archivos fuera de lo que auditor-ciego puede escribir».",
+      "solucion": "Escribir el estado de cada paso con `cmd > log 2>&1 && echo \"paso OK\" >> estado || echo \"paso FALLO\" >> estado`.",
+      "firma": "comandos/candado-y-codigo-de-salida",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "( … ; echo \"install:$?\" > $S/gate-status.txt; … )", "extracto": "Bloqueado por el candado de auditor-ciego (.claude/hooks/candado.mjs): el comodín «install:$?» alcanza archivos fuera de lo que auditor-ciego puede escribir" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/agents/auditor-ciego.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

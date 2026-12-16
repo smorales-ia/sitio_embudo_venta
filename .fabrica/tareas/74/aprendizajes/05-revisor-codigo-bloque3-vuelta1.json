@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T15:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

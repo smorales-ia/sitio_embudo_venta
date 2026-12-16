@@ -1,0 +1,114 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T12:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.4, §6.7, §6.8, RF-07/08/10, TBD-19/21", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§3 fila Sitio, §7, §8, §10, §12.1 a §12.6", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§Tanda B", "util": "si" },
+      { "ruta": "docs/embudo-escritura/04-prompts-v0.md", "seccion": "§4 gracias, §5 videos", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/v0/gracias/", "util": "parcial" },
+      { "ruta": "src/app/gracias/page.tsx", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/lib/calendly.ts", "util": "si" },
+      { "ruta": "src/content/sitio.ts", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué RF es dueña del menú del sitio con «Escritura en un clic»",
+        "donde_busco": ["Spec §6.4 RF-45 y RF-49", "docs/embudo-escritura/02-plan-construccion-tandas.md §Tanda B"],
+        "respuesta_hallada_en": "La Spec lo pone en RF-45; el plan y la recepción lo ponen en el bloque «gracias y menú» (RF-49). Se tomó en RF-49."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no dice si en las páginas de la oferta escritura el wordmark del encabezado lleva a /escritura o a /empezar",
+      "sintoma": "SiteHeader muestra en toda ruta que no es del sitio el wordmark «iapro» con enlace fijo a /empezar",
+      "causa_raiz": "RF-45 y RF-49 no hablan del encabezado de /escritura/empezar ni de /escritura/gracias",
+      "solucion": "Queda en «Fuera de la Spec» de la spec RF-49 para INT-1 o para Sergio",
+      "firma": "spec/encabezado-oferta-escritura",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-45", "RF-49"],
+      "evidencia": [
+        { "ruta": "src/components/SiteHeader.tsx", "linea": 55, "extracto": "href=\"/empezar\"" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 298, "extracto": "RF-49 · /escritura/gracias: tres pasos, la sección del video … y el botón a la prueba gratis" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El menú del sitio está en la Spec dentro de RF-45, pero el plan de tandas lo pone en el bloque «gracias y menú» de RF-49",
+      "sintoma": "Dos specs de la misma tanda pueden dejarse el menú una a la otra (alcance sin dueño) o hacerlo dos veces",
+      "causa_raiz": "El plan agrupa por pantalla y la Spec por requisito",
+      "solucion": "La spec RF-49 lo toma en su SÍ citando la frase de RF-45 y el plan; la de RF-45 debería dejarlo al bloque 6",
+      "firma": "spec/menu-escritura-dueno",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-45", "RF-49"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 294, "extracto": "El menú del sitio suma «Escritura en un clic»" },
+        { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "linea": 93, "extracto": "gracias y menú" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Agregar un texto a menuSitio rompe la prueba «tal cual» de sitio.test.ts, que compara todo con el copy v3",
+      "sintoma": "«Escritura en un clic» no está en docs/contenido/sitio-iapro-v3.md",
+      "causa_raiz": "La prueba de textos de sitio.ts usa un solo documento fuente y la etiqueta nueva viene de otro",
+      "solucion": "La spec pide comparar esa etiqueta con 01-diseno-construccion.md y el resto con el copy v3 (C12)",
+      "firma": "tests/textos-tal-cual-dos-fuentes",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/sitio.test.ts", "linea": 103, "extracto": "cada texto de src/content/sitio.ts está tal cual en docs/contenido/sitio-iapro-v3.md" },
+        { "ruta": "docs/contenido/sitio-iapro-v3.md", "comando": "Grep «Escritura en un clic»", "extracto": "No matches found" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/sitio.test.ts tras agregar el ítem",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "El video de /escritura/gracias va con fachada (RN-22) aunque /gracias del Diagnóstico use un iframe directo",
+      "sintoma": "RN-22 es de §6.8 (tanda D) pero vale para todo YouTube del embudo",
+      "causa_raiz": "RF-49 pide el video y RN-22 prohíbe cargar YouTube sin acción de la persona",
+      "solucion": "Fachada sin miniatura en src/components/escritura/VideoYoutube.tsx; RF-56 le suma la miniatura",
+      "firma": "spec/fachada-youtube-gracias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-22", "RF-49", "RF-56"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 348, "extracto": "RN-22 · Ningún script de Google (YouTube, Ads) se carga sin una acción de la persona" },
+        { "ruta": "src/app/gracias/page.tsx", "linea": 46, "extracto": "<iframe … src={`https://www.youtube-nocookie.com/embed/${video}?rel=0`}" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C8 de la spec RF-49: renderToStaticMarkup de la fachada sin <iframe ni youtube",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

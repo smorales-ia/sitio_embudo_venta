@@ -1,0 +1,54 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: .fabrica/tareas/74/estado.json — alto — tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 7 bloques",
+    "script: * — medio — más de 400 líneas cambiadas (1910)",
+    "script: src/app/api/calendly/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/recordatorios/pendientes/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/config/publico.ts — medio — valores públicos de producción: Pixel de Meta, enlace de Calendly y video (src/config/publico.ts)",
+    "juicio: (toda la tanda) — alto — el nivel no se sube: el script ya da alto; el juicio confirma alto con causas propias, independientes de la regla de tanda",
+    "juicio: supabase/migrations/20261216120000_lead_por_email.sql — alto — migración nueva que se aplica en el proyecto de producción (skill plataforma-datos: riesgo alto); crea la función lead_por_email que devuelve datos personales (solo service_role). El script no la marca: ni su tabla ni riesgo.reglas_proyecto cubren supabase/migrations/**. Además usa create or replace con un returns table que cambió dentro del mismo PR: si una versión anterior llegara a aplicarse, esta fallaría (hoy no está aplicada)",
+    "juicio: src/lib/calendly-webhook.ts — alto — escritura nueva en producción desde el webhook de Calendly: citas (upsert), leads.etapa_venta (PATCH condicionado) y salidas crm/negocio y correo/aviso_cita; n8n entrega esos avisos por Brevo a personas reales y al dueño (un correo enviado no se deshace) y el gate no puede verificar n8n ni Brevo (skill plataforma-automatizacion)",
+    "juicio: src/lib/calendly-webhook.ts — alto — la oferta de cada cita depende del nombre exacto del evento de Calendly «Demo Escritura en un clic» y el aviso al dueño de la variable EMAIL_AVISOS_DUENO en Railway: configuración externa que el gate no puede verificar (si el nombre difiere, las demos quedan como diagnostico y no avanzan la etapa)",
+    "juicio: src/lib/recordatorios.ts — medio — cambia el flujo vigente del Diagnóstico: GET /api/recordatorios/pendientes ahora responde 502 si Supabase falla aunque HubSpot responda, así los recordatorios de la cita del Peldaño 1 se retrasan mientras Supabase esté caído o pausado (S6 de RF-48, con prueba)",
+    "juicio: src/lib/avisos.ts — medio — lugar nuevo donde datos personales completos (nombre, email, celular, respuestas) van a los logs de Railway como respaldo del aviso al dueño; lo pide la spec (RN-16) y lo anotó el revisor de seguridad",
+    "juicio: bloques/*/06-aprobacion.json — sin efecto — ningún hallazgo alta descartado; el único descarte (media, bloque 3, URL del SaaS en el descarte) tiene razón sólida y lo resolvió el bloque 7 con enlaces-saas.ts; la lógica nueva (avisos, webhook, recordatorios, calificación, flujo) tiene pruebas co-ubicadas"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": ".fabrica/tareas/74/estado.json",
+        "nivel": "alto",
+        "regla": "tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 7 bloques"
+      },
+      {
+        "archivo": "*",
+        "nivel": "medio",
+        "regla": "más de 400 líneas cambiadas (1910)"
+      },
+      {
+        "archivo": "src/app/api/calendly/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/recordatorios/pendientes/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/config/publico.ts",
+        "nivel": "medio",
+        "regla": "valores públicos de producción: Pixel de Meta, enlace de Calendly y video (src/config/publico.ts)"
+      }
+    ],
+    "lineas": 1910,
+    "lineas_fabrica": 9275,
+    "lineas_tests": 2664,
+    "archivos": 177,
+    "confirmacion": null
+  }
+}

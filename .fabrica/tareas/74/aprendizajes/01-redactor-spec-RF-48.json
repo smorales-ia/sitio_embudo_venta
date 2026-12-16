@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T12:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-25 a RF-29, RF-47, RF-48, RNF-07", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.4, §2.4.1, §6.2 a §6.4, RNF-07", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4.2, §6, §8, §12.3, §12.6, §14, §15", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§Tanda B", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/v0/correos/content/escritura.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "util": "si" },
+      { "ruta": "src/content/recordatorios.ts", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "upsertContact, leerContactoPorEmail", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "cabecera y §2", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Texto literal de los recordatorios de 24 h y 1 h de la oferta escritura",
+        "donde_busco": ["docs/embudo-escritura/01-diseno-construccion.md §12.6", "docs/embudo-escritura/v0/correos/content/escritura.ts", "Spec §2.4.1"],
+        "respuesta_hallada_en": "solo una regla de reemplazo («demo» en vez de «diagnóstico» y la línea «Ten a mano una operación tuya»), ambigua en dónde va la línea y en «de automatización con IA»"
+      },
+      {
+        "pregunta": "Cuerpo del correo «Demo cancelada · {estudio}»",
+        "donde_busco": ["docs/embudo-escritura/01-diseno-construccion.md §12.6", "Spec RF-48"],
+        "respuesta_hallada_en": "ninguna fuente: solo el asunto"
+      },
+      {
+        "pregunta": "Cómo se arma el enlace al contacto en el CRM que pide RF-48",
+        "donde_busco": ["Spec RF-48", "diseño §8", "src/lib/hubspot.ts"],
+        "respuesta_hallada_en": "upsertContact no devuelve el id; leerContactoPorEmail con hs_object_id sí lo da"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Los recordatorios de la demo no tienen texto literal: §12.6 solo da una regla de reemplazo ambigua",
+      "sintoma": "Aplicada al pie de la letra queda «tu demo de automatización con IA» y dos líneas de preparación en el de 24 h",
+      "causa_raiz": "El diseño describe el cambio en vez de escribir el texto",
+      "solucion": "La spec aplica la regla literal (S2) y pregunta a Sergio en P1 sin bloquear",
+      "firma": "spec/recordatorios-escritura-texto",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-48", "RF-28"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 340, "extracto": "Recordatorios 24 h y 1 h: los de recordatorios.ts con «demo» en vez de «diagnóstico» y la línea «Ten a mano una operación tuya»." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/embudo-escritura/01-diseno-construccion.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El aviso «Demo cancelada · {estudio}» no tiene cuerpo definido en el diseño ni en la Spec",
+      "firma": "spec/aviso-cancelacion-cuerpo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-48"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 339, "extracto": "A Sergio, al cancelar: asunto «Demo cancelada · {estudio}»." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/embudo-escritura/01-diseno-construccion.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "RF-48 pide recordatorios por oferta, pero los recordatorios leen solo HubSpot y HubSpot no guarda la oferta (D3)",
+      "sintoma": "manejarPendientes no tiene cómo saber si una cita es de escritura",
+      "causa_raiz": "La oferta vive solo en Supabase (leads.oferta y citas.oferta) por la decisión de no crear iapro_oferta",
+      "solucion": "La spec suma una lectura de citas en Supabase sin el email en la URL (C20)",
+      "prevencion": "Toda RF de §6 que cambie algo que hoy sale de HubSpot debe nombrar de dónde lee la oferta",
+      "firma": "spec/oferta-fuera-de-hubspot",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-48", "RF-26"],
+      "evidencia": [
+        { "ruta": "src/lib/recordatorios.ts", "linea": 35, "extracto": "PROPIEDADES_CITA = [email, firstname, iapro_cita_*, iapro_recordatorio_*] (sin oferta)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/recordatorios.test.ts › «RF-48 · C17»",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

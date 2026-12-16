@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T14:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 74,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda · Escala de severidad · Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables (secretos, Pixel, textos literales)", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "§3 Alcance · §4 Archivos a tocar · §5 C4, C5, C7 · §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Archivos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "nunca leer .env ni imprimir variables", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Qué mira revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira revisor-seguridad (use client que importe hubspot/supabase/registroLead)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El enlace al SaaS reutiliza parseUtm/utmToParams: solo pasan utm_* y ningún otro parámetro de la URL de la visita (email, l, fbclid) llega al dominio externo.",
+      "firma": "ui/utm-lista-blanca-enlace-externo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-45", "RF-54"],
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 20, "extracto": "const utm = parseUtm(search) ?? utmSitio(\"escritura\");" },
+        { "ruta": "src/lib/utm.ts", "linea": 10, "extracto": "const CLAVES = [\"source\", \"medium\", \"campaign\", \"content\"] as const;" },
+        { "ruta": "src/lib/escritura.test.ts", "linea": 80, "extracto": "enlacePruebaEscritura(\"?utm_source=ig&utm_content=reel-1&email=a%40b.cl&l=x\", ...) → sin l, sin email" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'new URLSearchParams(search)' src/lib/*.ts fuera de utm.ts debe seguir vacío: todo enlace saliente arma sus parámetros desde parseUtm.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "En una tanda, el grep de secretos sobre todo el diff da falsos positivos por las specs de los otros bloques (valores de prueba como sb_secret_x, pat-123, dueno@ejemplo.cl); conviene filtrar primero por el código del bloque.",
+      "sintoma": "git diff origin/dev...HEAD | grep -i 'sb_secret|pat-|@' devolvió ~40 líneas, todas de .fabrica/tareas/74/01-spec-RF-4x.md e INT-1, ninguna del código del bloque 1.",
+      "causa_raiz": "La fase «solo specs» de la tanda commitea las 7 specs juntas y sus criterios citan valores simulados con forma de secreto o de correo.",
+      "solucion": "Correr el grep dos veces: primero sobre `-- src/ supabase/ n8n/` (código) y después sobre `.fabrica/tareas/<id>/` solo para confirmar que lo hallado es un valor de prueba obvio (ejemplo, prueba, x, 123).",
+      "prevencion": "Anotar en el agente revisor-seguridad (o en referencia.md §Tanda) que en modo tanda el barrido de secretos separa código de specs.",
+      "firma": "secretos/grep-tanda-falsos-positivos",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep -nE '^\\+' | grep -niE 'sb_secret|pat[A-Za-z0-9-]{4,}|@[a-z-]+\\.cl'", "extracto": "01-spec-RF-47.md: SUPABASE_SECRET_KEY = \"sb_secret_x\", HUBSPOT_TOKEN = \"pat-123\" · 01-spec-RF-48.md: EMAIL_AVISOS_DUENO = \"dueno@ejemplo.cl\" · código de src/: 0 coincidencias" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

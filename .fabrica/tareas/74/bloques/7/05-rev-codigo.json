@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/enlaces-saas.ts",
+      "linea": 9,
+      "detalle": "El comentario de cabecera del archivo sigue hablando solo de la landing; ahora también lo importa el descarte de src/lib/ofertas/escritura.ts mediante SAAS_ESCRITURA_URL.",
+      "sugerencia": "Opcional: mencionar en la cabecera que SAAS_ESCRITURA_URL la usan la landing, el descarte y gracias."
+    }
+  ]
+}

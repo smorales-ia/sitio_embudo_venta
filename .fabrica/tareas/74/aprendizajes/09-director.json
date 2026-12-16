@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg",
+  "fecha": "2026-12-16T16:28:56Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 835,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "En una tanda, `estado.mjs pedido <N>` responde RECHAZADO y el director arma el prompt a mano (bloque k/n, vuelta, y en la fase de integración sin bloque). Que `pedido` imprima la línea de tanda evitaría errores de vuelta o de formato.",
+      "firma": "director/pedido-de-tanda-a-mano",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs pedido 74", "extracto": "RECHAZADO: «74» es una tanda: el pedido lleva el bloque y la RF (SKILL.md §Tanda), no sale de «pedido»" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "Una pregunta de la fase specs marcada «Bloquea: no» (INT-1 · P1, choque RF-45 ↔ RF-49) llegó sin resolver hasta la auditoría y la hizo FALLA. Un choque entre specs hermanas que el auditor ya anuncia debería frenar la tanda tras «solo specs» o resolverse con un supuesto único antes de construir.",
+      "firma": "tanda/choque-entre-specs-hermanas",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-043", "DF-047"],
+      "fuga": false,
+      "evidencia": [{ "comando": "08-auditoria.md", "extracto": "RF-45 · C1 … Las dos specs chocan (la spec INT-1 lo dijo en su P1) y nadie lo resolvió antes de construir el bloque 6" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

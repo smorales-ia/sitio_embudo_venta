@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T15:00:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": "src/lib/calendly-webhook.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/lib/embudo-oferta.test.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: reutilicé pedirSupabase (1 reintento) y encolarSalida de salidas.ts en el webhook, y flujoDe(oferta).agenda para los textos de agendaDeOferta, en vez de copiar el helper o repetir los textos.",
+      "solucion": "pedirSupabase se exporta con un parámetro opcional leerDatos cuyo valor por defecto deja igual a los llamadores de antes; queda anotado como desvío.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts" },
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 34 passed (34) · Tests 357 passed (357)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/salidas.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48/FA-51: antes de escribir la migración medí que leads.email se guarda en minúsculas (emailSchema con toLowerCase) y que leads.oferta y etapa_venta existen (migración de la tanda A); la función compara con lower(trim(p_email)).",
+      "firma": "datos/supabase-rpc-lectura-por-email",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/lead.ts", "linea": 59 },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 7 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/migracion-lead-por-email.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Una prueba de texto que prohíbe palabras en un .sql (drop , security definer, insert into) también las mira en los comentarios: el comentario de la migración se redactó sin ellas.",
+      "firma": "pruebas/texto-sql-incluye-comentarios",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/migracion-lead-por-email.test.ts" },
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/migracion-lead-por-email.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

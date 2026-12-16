@@ -1,0 +1,13 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "bloque": "3/7",
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/ofertas/escritura.ts:61 — el descarte «todavía no es el momento» toma la URL del SaaS de publico.saasEscrituraUrl y no de urlSaasEscritura (src/lib/enlaces-saas.ts), sin la prioridad de NEXT_PUBLIC_SAAS_ESCRITURA_URL ni origen=embudo/utm_*",
+      "razon": "fuera del alcance SÍ de RF-46: src/lib/enlaces-saas.ts no está en §4 de esta spec (tocarlo rompe CE1) y RN-17 · C11 prohíbe process.env en escritura.ts; el destino `<saasEscrituraUrl>/crear-cuenta` lo fija RN-17 · C8 (bloque 2, cerrado). Lo toma la spec de integración: 01-spec-INT-1.md C15 prueba que landing, descarte y gracias usan la misma URL con la prioridad de la variable pública, con enlaces-saas.ts y ofertas/escritura.ts en su §4, y su P2 (ruta exacta y UTM del botón) es pregunta para Sergio. El enlace es del propio sitio, no un DM ni un correo: la regla de UTM de plataforma-automatizacion no aplica a este bloque."
+    }
+  ]
+}

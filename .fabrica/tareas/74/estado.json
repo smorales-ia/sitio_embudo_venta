@@ -1,0 +1,520 @@
+{
+  "id": "74",
+  "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
+  "rama": "fabrica/74-escritura-b-landing-flujo-demo",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-16T02:32:58.096Z",
+      "sesion": "cse_019NUukB7ZkvAxMiKmS7Z73f"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T02:35:19.534Z",
+      "sesion": "cse_019NUukB7ZkvAxMiKmS7Z73f"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-16T03:00:16.897Z",
+      "sesion": "cse_019NUukB7ZkvAxMiKmS7Z73f"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (7 bloques)",
+      "fecha": "2026-12-16T13:53:10.692Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/7 «textos y landing»: empieza",
+      "fecha": "2026-12-16T13:53:10.693Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T13:54:32.861Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T13:58:29.512Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-16T14:04:35.076Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-16T14:07:10.868Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T14:07:54.177Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/7 «calificación de la oferta»: empieza",
+      "fecha": "2026-12-16T14:07:54.190Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T14:09:01.284Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T14:10:27.737Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-16T14:26:19.465Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-16T14:29:05.494Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T14:29:44.687Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/7 «flujo y preguntas»: empieza",
+      "fecha": "2026-12-16T14:29:44.696Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T14:31:19.720Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T14:37:45.671Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-16T14:43:46.004Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-16T14:46:51.215Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T14:47:56.044Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/7 «agenda y citas»: empieza",
+      "fecha": "2026-12-16T14:47:56.055Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/7 «agenda y citas»",
+      "fecha": "2026-12-16T14:48:05.172Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-16T14:49:25.282Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T14:51:49.894Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T14:56:21.384Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-16T15:04:30.336Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-16T15:08:02.284Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T15:09:27.447Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/7 «avisos al prospecto y al dueño»: empieza",
+      "fecha": "2026-12-16T15:09:27.460Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T15:12:05.203Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T15:22:06.515Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-16T15:30:47.413Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-16T15:35:15.883Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T15:36:48.187Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 6/7 «gracias y menú»: empieza",
+      "fecha": "2026-12-16T15:36:48.207Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T15:38:11.992Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T15:41:59.527Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-16T15:51:04.184Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-16T15:54:03.235Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T15:55:08.912Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 7/7 «integración»: empieza",
+      "fecha": "2026-12-16T15:55:08.928Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 7/7 «integración»",
+      "fecha": "2026-12-16T15:55:15.238Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-16T15:56:30.609Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T16:01:10.933Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T16:04:02.218Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-16T16:12:14.438Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-16T16:17:06.024Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-16T16:18:20.109Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-16T16:18:20.122Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-16T16:20:30.251Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "FALLA",
+      "fecha": "2026-12-16T16:28:11.285Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/78",
+      "fecha": "2026-12-16T16:29:51.242Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    }
+  ],
+  "tanda": {
+    "fase": "cerrada",
+    "rfs": [
+      "RF-45",
+      "RN-17",
+      "RF-46",
+      "RF-47",
+      "RF-48",
+      "RF-49",
+      "INT-1"
+    ],
+    "bloque_actual": 7,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "textos y landing",
+        "rfs": [
+          "RF-45"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "bb4ddae8bdb98a52068d665f2a10b964c6bc4c34",
+        "archivos": [
+          "src/app/escritura/page.tsx",
+          "src/components/escritura/BotonPruebaEscritura.tsx",
+          "src/config/publico.ts",
+          "src/content/escritura.ts",
+          "src/content/sitio.ts",
+          "src/lib/enlaces-saas.ts",
+          "src/lib/escritura.test.ts",
+          "src/lib/sitio.test.ts",
+          "src/lib/sitio.ts"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "calificación de la oferta",
+        "rfs": [
+          "RN-17"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "c724df9be9a7b1ec3c540cdcc469bb8843b5a988",
+        "archivos": [
+          "src/config/publico.ts",
+          "src/content/escritura.ts",
+          "src/lib/ofertas/escritura.test.ts",
+          "src/lib/ofertas/escritura.ts"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "flujo y preguntas",
+        "rfs": [
+          "RF-46"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "ac9b8bb6bdfda2a9a46bccdd4da7748cbca2918c",
+        "archivos": [
+          "src/app/escritura/empezar/page.tsx",
+          "src/components/funnel/ContactStep.tsx",
+          "src/components/funnel/Encabezado.tsx",
+          "src/components/funnel/Funnel.tsx",
+          "src/components/funnel/ScheduleStep.tsx",
+          "src/content/escritura.ts",
+          "src/lib/embudo-oferta.test.ts",
+          "src/lib/embudo.ts",
+          "src/lib/lead.test.ts",
+          "src/lib/ofertas/escritura.test.ts",
+          "src/lib/ofertas/escritura.ts"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "agenda y citas",
+        "rfs": [
+          "RF-47"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "0335a0476077d5c9a005e6658a29baca7b59600b",
+        "archivos": [
+          "src/app/api/calendly/route.ts",
+          "src/components/funnel/Funnel.tsx",
+          "src/components/funnel/ScheduleStep.tsx",
+          "src/config/publico.ts",
+          "src/content/escritura.ts",
+          "src/lib/calendly-webhook.test.ts",
+          "src/lib/calendly-webhook.ts",
+          "src/lib/calendly.test.ts",
+          "src/lib/calendly.ts",
+          "src/lib/migracion-lead-por-email.test.ts",
+          "src/lib/salidas.ts",
+          "supabase/migrations/20261216120000_lead_por_email.sql"
+        ]
+      },
+      {
+        "k": 5,
+        "nombre": "avisos al prospecto y al dueño",
+        "rfs": [
+          "RF-48"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "5c8999b9ddda8d95adb19fff9637172d524a2a82",
+        "archivos": [
+          "src/app/api/calendly/route.ts",
+          "src/app/api/recordatorios/pendientes/route.ts",
+          "src/content/email-escritura.ts",
+          "src/lib/avisos.test.ts",
+          "src/lib/avisos.ts",
+          "src/lib/calendly-webhook.test.ts",
+          "src/lib/calendly-webhook.ts",
+          "src/lib/recordatorios.test.ts",
+          "src/lib/recordatorios.ts",
+          "supabase/migrations/20261216120000_lead_por_email.sql"
+        ]
+      },
+      {
+        "k": 6,
+        "nombre": "gracias y menú",
+        "rfs": [
+          "RF-49"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "21776fe12df11a31ea633602c55437743c6344ad",
+        "archivos": [
+          "src/app/escritura/gracias/page.tsx",
+          "src/components/escritura/VideoYoutube.tsx",
+          "src/components/funnel/Funnel.tsx",
+          "src/config/publico.ts",
+          "src/content/escritura.ts",
+          "src/content/sitio.ts",
+          "src/lib/calendly.test.ts",
+          "src/lib/calendly.ts",
+          "src/lib/escritura-gracias.ts",
+          "src/lib/escritura.test.ts",
+          "src/lib/sitio.test.ts"
+        ]
+      },
+      {
+        "k": 7,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "ff9bcdb30a8219efc5242704a8ff461ba084e55d",
+        "archivos": [
+          "src/app/escritura/gracias/page.tsx",
+          "src/lib/calendly-webhook.ts",
+          "src/lib/enlaces-saas.ts",
+          "src/lib/integracion-escritura.test.ts",
+          "src/lib/ofertas/escritura.ts",
+          "supabase/migrations/20261216120000_lead_por_email.sql"
+        ]
+      }
+    ]
+  },
+  "issue_huella": "006dc72bb39e7ff5"
+}

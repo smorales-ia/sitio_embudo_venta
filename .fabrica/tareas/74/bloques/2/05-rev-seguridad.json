@@ -1,0 +1,17 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": "2/7",
+  "vuelta": 1,
+  "sha_revisado": "441f12c",
+  "resumen": "Bloque 2 (RN-17): lógica pura de calificación y textos de descarte. Sin secretos ni .env en el diff (grep de patrones sobre las líneas agregadas: solo la palabra «token» en una nota de 03-construccion.md, sin valor). Sin datos personales: el único correo es el de prueba `prueba@ejemplo.cl` (C5). C11 verificado: `grep -nE \"lib/(supabase|hubspot|registroLead|proveedores)|process\\.env|use client\" src/lib/ofertas/escritura.ts` sale vacío con código 1; el módulo importa solo `@/content/escritura` y dos tipos. El `href` externo que arma `descarteEscritura` lo pinta `DiscardScreen` con `target=_blank` y `rel=\"noopener noreferrer\"` (src/components/funnel/DiscardScreen.tsx:14-21). El test importa `toLeadRow` y `toHubSpotProperties`, funciones puras sin lectura de env a nivel de módulo ni fetch (src/lib/supabase.ts y src/lib/hubspot.ts no tienen `process.env`). No se toca servidor, migraciones, `.claude/`, `.github/` ni hooks. Sin adjuntos en el pedido.",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/ofertas/escritura.ts",
+      "linea": 42,
+      "detalle": "Si quien llama pasa `saasUrl` vacío (`\"\"`), el `href` queda en `/crear-cuenta`, una ruta relativa del propio sitio que no existe. No es un riesgo de seguridad (el valor no viene del usuario: sale de `publico.saasEscrituraUrl` o de `NEXT_PUBLIC_SAAS_ESCRITURA_URL`, fijado al compilar), pero sí un destino roto posible.",
+      "sugerencia": "En el bloque 3 (RF-46), que el llamador resuelva la base con `urlSaasEscritura(process.env.NEXT_PUBLIC_SAAS_ESCRITURA_URL)` de `src/lib/enlaces-saas.ts` (siempre cae en `publico.saasEscrituraUrl`), como ya anota la nota de 03-construccion.md; así `saasUrl` nunca llega vacío."
+    }
+  ]
+}

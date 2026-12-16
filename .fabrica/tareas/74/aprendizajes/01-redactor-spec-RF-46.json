@@ -1,0 +1,113 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T10:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-07, RF-08, RF-17, RF-24, RF-46, RF-47, RF-49, RN-17", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§1.2 RF-07 a RF-13 y RF-23, RF-24; §6.1 a §6.4", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§3, §7, §12.1 a §12.6", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§Tanda B", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/v0/flujo/content/escritura.ts", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/v0/flujo/README.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "S2, S8, P1", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "forma de una spec de bloque", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" },
+      { "ruta": "src/lib/lead.test.ts", "util": "si" },
+      { "ruta": "src/app/layout.tsx", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué título y descripción lleva la página /escritura/empezar",
+        "donde_busco": ["Spec §6.2 y §6.4 RF-46", "diseño §12.2", "src/app/empezar/page.tsx"],
+        "respuesta_hallada_en": "no está dicho; la spec usa el encabezado de §12.2 como supuesto S5"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Sigue abierta la pregunta de #66: «la oferta más reciente manda» choca con «/empezar no cambia» y «oferta solo si viene».",
+      "sintoma": "Quien pasa por /escritura/empezar y después por /empezar con el mismo correo queda con oferta = escritura en Supabase.",
+      "causa_raiz": "La Spec RF-46 deja /empezar sin cambios y RF-42 escribe la oferta solo si viene; la respuesta de Sergio en #66 pide lo contrario en ese caso.",
+      "solucion": "La spec de RF-46 sigue la Spec (C9, C12) y deja P1 sin bloquear para Sergio.",
+      "firma": "spec/oferta-mas-reciente-sin-oferta-en-empezar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-46", "RF-42"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 295, "extracto": "sin oferta, usa los de `landing.ts`: `/empezar` no cambia" },
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 19, "extracto": "la oferta más reciente manda y el historial queda en lead_eventos" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño §12.5 manda usar en la agenda de la oferta el aviso «en configuración» de landing.ts, que dice «tu diagnóstico».",
+      "sintoma": "Con calendlyUrlEscritura vacío, quien pidió una demo leería «coordinar la hora de tu diagnóstico».",
+      "causa_raiz": "§12.5 reutiliza sinConfigurar del Diagnóstico sin texto propio.",
+      "solucion": "Queda como P2 de RF-46 (no bloquea); lo resuelve la spec de RF-47 o Sergio.",
+      "firma": "spec/aviso-agenda-escritura-dice-diagnostico",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47", "RF-07"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 332, "extracto": "**sinConfigurar:** los de `landing.ts`." },
+        { "ruta": "src/content/landing.ts", "linea": 150, "extracto": "te escribiremos para coordinar la hora de tu diagnóstico." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Un Server Component no puede pasar a Funnel (cliente) un objeto con funciones: la página pasa la cadena oferta y Funnel elige el flujo.",
+      "sintoma": "Pasar la calificación por props desde page.tsx rompe el build de Next.js (props no serializables).",
+      "solucion": "La spec fija <Funnel oferta=\"escritura\" /> y flujoDe(oferta) en src/lib/embudo.ts (S1, C5, C11).",
+      "prevencion": "Al parametrizar un componente de cliente desde una página, pasar solo valores serializables.",
+      "firma": "ui/props-serializables-server-a-cliente",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "src/components/funnel/Funnel.tsx", "linea": 1, "extracto": "\"use client\";" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 81, "extracto": "reutiliza `src/components/funnel/Funnel.tsx` con `oferta=\"escritura\"`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/embudo-oferta.test.ts › «RF-46 · C11»",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "En la fase «solo specs» de una tanda las specs hermanas no existen: el NO cita la fila de la Spec que pone cada cosa en su bloque.",
+      "sintoma": "La regla «#B sin spec no va al NO» no calza con bloques de la misma tanda redactados en paralelo.",
+      "solucion": "Cada línea del NO cita «→ #74 · RF-xx · Spec §6.4, bloque k» y el supuesto S3 deja la comprobación a INT-1.",
+      "prevencion": "Que la skill spec-factory diga cómo citar bloques hermanos de la misma tanda sin spec todavía.",
+      "firma": "spec/tanda-no-a-bloque-hermano-sin-spec",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/tanda.md", "linea": 22, "extracto": "| RF-45 | 1 | falta | — |" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

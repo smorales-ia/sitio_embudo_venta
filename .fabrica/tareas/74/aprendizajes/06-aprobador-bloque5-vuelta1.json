@@ -1,0 +1,63 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T15:40:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "RF-48 · §3, §4, C1..C21, §6 S1..S6", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ui.json", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "diff 0335a04..HEAD", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "seccion": "diff 0335a04..HEAD y calcularPendientes", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "columnas de leads", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 5 (RF-48) listo en la vuelta 1: gate verde en 552385c sin código posterior, tests del candado intactos desde 755aa6a, CE1 a CE3 CUMPLE, C16 y C21 medidos con sus grep (1, 1, 0/0 y diff vacío), 58 pruebas de los 4 archivos en verde; los 4 revisores aprobados con solo hallazgos baja (escapar duplicado, punto pegado a la URL en el literal de §12.6, emailDueno no validado como correo, import de espacio de nombres, comparación de recordatorios solo por email) que quedan como deuda. La ampliación de la RPC lead_por_email devuelve columnas que existen en leads y sigue solo para service_role.",
+      "firma": "factory/bloque-listo-solo-bajas",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat 552385c3f9d32f87f53a09526c80275bafd2a456 HEAD -- ':(exclude).fabrica'", "extracto": "(sin salida)" },
+        { "comando": "git diff --stat 755aa6a HEAD -- src/lib/avisos.test.ts src/lib/calendly-webhook.test.ts src/lib/recordatorios.test.ts", "extracto": "(sin salida)" },
+        { "comando": "pnpm exec vitest run src/lib/avisos.test.ts src/lib/calendly-webhook.test.ts src/lib/recordatorios.test.ts src/lib/migracion-lead-por-email.test.ts", "extracto": "Test Files 4 passed (4) · Tests 58 passed (58)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "En una tanda, la spec de un bloque puede decir en «Alcance NO» «tocar la migración» y a la vez, en un supuesto (S1), pedir que el bloque sume columnas a una lectura que vive en una migración de un bloque anterior del mismo PR. El constructor resolvió por el supuesto y lo declaró en Desvíos; CE1 pasa por la unión de la tanda. El redactor-spec debería nombrar la migración exacta en «Alcance NO» y, si un supuesto puede tocar otra, listarla en §4 con su ruta.",
+      "firma": "tanda/alcance-no-ambiguo-migracion",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 89 },
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 259 },
+        { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Desvíos" }
+      ],
+      "destino_sugerido": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

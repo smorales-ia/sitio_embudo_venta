@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T16:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una función de escape de HTML quedó copiada en dos archivos de content porque el original no se exporta.",
+      "firma": "metodo/utilidad-duplicada-por-alcance",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/content/email-escritura.ts", "linea": 86 }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

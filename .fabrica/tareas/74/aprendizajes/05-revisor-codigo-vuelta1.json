@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T16:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El bloque de integración tocó solo las dos filas condicionales de §4 que su C15 en rojo justificaba; el test del candado solo lo tocó el commit test(...) de la etapa 2 y la URL del SaaS quedó con una sola fuente.",
+      "firma": "tanda/integracion-solo-filas-condicionales",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 20 },
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 62 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/integracion-escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/ofertas/escritura.ts",
+      "linea": 48,
+      "detalle": "El botón «Ver cómo funciona» de la pantalla «no es para ti» lleva a /escritura/videos, que aún no tiene página (no existe src/app/escritura/videos/page.tsx). Hoy esa persona llegaría a un 404. El destino lo fija la Spec RN-17 y la página es de otro bloque.",
+      "sugerencia": "Que INT-1 compruebe que /escritura/videos existe antes de que la tanda entre; si el bloque queda parcial, no desplegar así."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/ScheduleStep.tsx",
+      "linea": 56,
+      "detalle": "El aviso «La agenda está en configuración» y el título del iframe del calendario siguen con la palabra «diagnóstico» dentro del flujo de la oferta (P2 de la spec; es del bloque 4, RF-47). No es de este bloque.",
+      "sugerencia": "Resolver en RF-47 con la respuesta de Sergio sobre un texto propio; por ejemplo: «Estamos terminando de configurar la agenda de tu demo. Escríbenos y la coordinamos contigo.» solo si Sergio lo aprueba."
+    }
+  ]
+}

@@ -1,13 +1,17 @@
 "use client";
 
 import { pasoAgenda } from "@/content/landing";
-import type { Utm } from "@/lib/lead";
-import { buildCalendlyUrl, esUrlCalendlyValida } from "@/lib/calendly";
+import type { Oferta, Utm } from "@/lib/lead";
+import { agendaDeOferta, buildCalendlyUrl } from "@/lib/calendly";
 import { CalendlyInline } from "@/components/funnel/CalendlyInline";
 import { BotonAtras, TituloPaso } from "@/components/funnel/ui";
 import { publico, valorPublico } from "@/config/publico";
 
-const CALENDLY_URL = valorPublico(process.env.NEXT_PUBLIC_CALENDLY_URL, publico.calendlyUrl);
+/** Enlace de Calendly de cada oferta: la variable NEXT_PUBLIC_* con valor manda sobre `publico.ts` (Spec RF-47). */
+const URLS_AGENDA = {
+  diagnostico: valorPublico(process.env.NEXT_PUBLIC_CALENDLY_URL, publico.calendlyUrl),
+  escritura: valorPublico(process.env.NEXT_PUBLIC_CALENDLY_URL_ESCRITURA, publico.calendlyUrlEscritura),
+};
 
 interface Props {
   nombre: string;
@@ -15,16 +19,18 @@ interface Props {
   utm: Utm | null;
   onScheduled: () => void;
   onBack: () => void;
+  /** Oferta del embudo (Spec RF-47): elige el enlace y los textos de la agenda; sin ella, los del Diagnóstico. */
+  oferta?: Oferta;
 }
 
-export function ScheduleStep({ nombre, email, utm, onScheduled, onBack }: Props) {
-  const configurado = esUrlCalendlyValida(CALENDLY_URL);
-  const url = configurado ? buildCalendlyUrl(CALENDLY_URL, { nombre, email, utm }) : null;
+export function ScheduleStep({ nombre, email, utm, onScheduled, onBack, oferta }: Props) {
+  const agenda = agendaDeOferta(oferta, URLS_AGENDA);
+  const url = agenda.url ? buildCalendlyUrl(agenda.url, { nombre, email, utm }) : null;
 
   return (
     <div>
-      <TituloPaso principal>{pasoAgenda.titulo}</TituloPaso>
-      <p className="mt-3 text-lg leading-relaxed text-muted">{pasoAgenda.texto}</p>
+      <TituloPaso principal>{agenda.titulo}</TituloPaso>
+      <p className="mt-3 text-lg leading-relaxed text-muted">{agenda.texto}</p>
 
       {url ? (
         <CalendlyInline url={url} onScheduled={onScheduled} />

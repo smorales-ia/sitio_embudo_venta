@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T14:10:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.3 y §12.4", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" },
+      { "ruta": "src/content/escritura.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "El archivo de pruebas de RN-17 cae en rojo por el import del modulo que la spec crea; C10 ya cumplia (publico.ts ya tenia saasEscrituraUrl).",
+      "sintoma": "pnpm exec vitest run src/lib/ofertas/escritura.test.ts: Cannot find package '@/lib/ofertas/escritura' (1 archivo fallido, 0 tests).",
+      "causa_raiz": "src/lib/ofertas/escritura.ts no existe aun; el bloque 1 ya dejo saasEscrituraUrl y src/content/escritura.ts sin descarte.",
+      "solucion": "Aceptar el rojo por import (la spec crea el modulo); el contenido de descarte se lee con acceso defensivo para que falle por asercion.",
+      "firma": "tests/rojo-por-import-de-modulo-nuevo",
+      "alcance": "proyecto",
+      "evidencia": "pnpm exec vitest run src/lib/ofertas/escritura.test.ts -> Test Files 1 failed (1), Tests no tests; pnpm typecheck solo marca TS2307 en ese import.",
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

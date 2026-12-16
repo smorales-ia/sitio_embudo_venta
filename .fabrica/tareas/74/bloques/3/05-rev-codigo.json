@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/ofertas/escritura.ts",
+      "linea": 61,
+      "detalle": "La URL del SaaS del descarte «todavía no es el momento» sale de publico.saasEscrituraUrl y no pasa por urlSaasEscritura de src/lib/enlaces-saas.ts: hay dos fuentes para la misma dirección (FA-05, FA-55). Si se define NEXT_PUBLIC_SAAS_ESCRITURA_URL, la landing la usa y este botón no; además el enlace sale sin origen=embudo ni utm_* (skill plataforma-automatizacion: toda URL que sale lleva sus UTM). El constructor lo declaró como desvío (RN-17 · C11 prohíbe process.env en este archivo y enlaces-saas.ts no está en §4).",
+      "sugerencia": "Dejarlo para INT-1 con la regla ya anotada: exportar desde enlaces-saas.ts la URL resuelta y el enlace de prueba (enlacePruebaEscritura) y usarlo en descarteEscritura/flujoEscritura. Si el aprobador lo descarta en esta vuelta, que quede en descartes con esa razón y en los pendientes de INT-1."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/Funnel.tsx",
+      "linea": 110,
+      "detalle": "alReservar vuelve a llamar flujoDe(oferta).oferta cuando ya existe flujo.oferta (línea 78 y 103 lo usan); es redundante y obliga a oferta en las dependencias del useCallback.",
+      "sugerencia": "Usar flujo.oferta y reemplazar la dependencia oferta por flujo en el arreglo de dependencias."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/embudo.ts",
+      "linea": 21,
+      "detalle": "El tipo exportado Paso (PasoSecuencia | PasoDescarte) ya no describe el estado real de Funnel, que ahora es string porque las claves de las preguntas cambian por oferta; queda como tipo de la oferta Diagnóstico sin que el comentario lo diga.",
+      "sugerencia": "Anotar en el comentario de Paso que describe solo el recorrido del Diagnóstico, o retirarlo si nada más lo usa."
+    }
+  ]
+}

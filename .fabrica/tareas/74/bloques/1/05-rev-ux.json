@@ -1,0 +1,13 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/page.tsx",
+      "linea": 50,
+      "detalle": "Con 6 ítems el menú ocupa 3 filas a 375 px y puede empujar el primer botón bajo el pliegue (criterio de la Spec RF-45). El constructor compactó el hero (py-8, h1 text-3xl), pero no se puede medir sin captura; lo confirma el revisor de UI.",
+      "sugerencia": "Si en la captura a 375 px el botón «Agendar una demo de 30 minutos» queda bajo el pliegue, ajustar el encabezado en otra tarea (SiteHeader.tsx está fuera de este bloque)."
+    }
+  ]
+}

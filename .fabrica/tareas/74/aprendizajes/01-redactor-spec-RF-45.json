@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T03:30:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.4, §6.7 RF-54", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§7, §9, §12.1 a §12.5", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 Tanda B y D", "util": "si" },
+      { "ruta": "docs/embudo-escritura/v0/landing/", "seccion": "README, landing-escritura.tsx, content/escritura.ts", "util": "parcial" },
+      { "ruta": "src/lib/sitio.ts", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "seccion": "prueba tal cual del copy v3", "util": "si" },
+      { "ruta": "src/content/sitio.ts", "seccion": "menuSitio", "util": "si" },
+      { "ruta": "src/config/publico.ts", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-50.md", "seccion": "formato de spec de tanda", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué valores llevan los utm_* del enlace de prueba gratis de la landing (visita anónima)?",
+        "donde_busco": ["Spec §6.7 RF-54", "Spec §6.4 RF-45", "docs/embudo-escritura/01-diseno-construccion.md §9"],
+        "respuesta_hallada_en": "No está: la spec supone los mismos de la demo (S2, P1)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-54 escribe utm_source=…&utm_medium=… sin fijar valores; para la landing la spec supone los mismos UTM del botón de demo (visita o sitio_web/referral/escritura).",
+      "causa_raiz": "La Spec y el diseño §9 dejan «…» en los UTM del enlace al SaaS.",
+      "solucion": "01-spec-RF-45.md S2 y P1 (no bloquea). Conviene fijar los valores en RF-54.",
+      "firma": "spec/utm-enlace-saas-sin-valores",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-45", "RF-54"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 333, "extracto": "<saasEscrituraUrl>/crear-cuenta?origen=embudo&l=<token>&utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/escritura.test.ts › «RF-45 · C5»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_tomada",
+      "resumen": "La recepción decía agregar saasEscrituraUrl vacío; la Spec RF-54 fija https://juridico.iapro.cl. La spec sigue a la Spec (S1).",
+      "causa_raiz": "La recepción tomó el plan («la tanda D solo las completa») por encima del valor que da la Spec.",
+      "solucion": "01-spec-RF-45.md S1 y C7.",
+      "firma": "spec/recepcion-contra-valor-de-la-spec",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/00-recepcion.md", "linea": 74, "extracto": "Esta tanda agrega `calendlyUrlEscritura`, `saasEscrituraUrl` y `videoComoFuncionaYoutubeId` vacías." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 333, "extracto": "`saasEscrituraUrl` vive en `src/config/publico.ts` (`https://juridico.iapro.cl`; `NEXT_PUBLIC_SAAS_ESCRITURA_URL` tiene prioridad)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/escritura.test.ts › «RF-45 · C7»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Sumar un ítem al menú del sitio rompe la prueba «tal cual» de sitio.test.ts (todo texto de sitio.ts debe estar en el copy v3); la spec tiene que listar ese test como archivo a modificar.",
+      "causa_raiz": "La prueba de textos recorre menuSitio completo contra docs/contenido/sitio-iapro-v3.md, que no tiene «Escritura en un clic».",
+      "solucion": "01-spec-RF-45.md §4 y C13: la prueba excluye solo el ítem con href /escritura; C1 lo cubre contra el diseño §12.",
+      "prevencion": "Antes de agregar un texto a un objeto de src/content/, buscar qué prueba «tal cual» lo recorre y contra qué documento.",
+      "firma": "spec/texto-nuevo-en-contenido-con-prueba-tal-cual",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/sitio.test.ts", "linea": 104, "extracto": "const todos = textos({ whatsapp, menuSitio, pieSitio, home, documentos }, \"sitio\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/sitio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "El redactor-spec no tiene Bash ni Edit: no puede correr los greps ni comandos que escribe (FA-16 pide correrlos) y cada corrección obliga a reescribir el archivo entero.",
+      "causa_raiz": "Herramientas del agente: Read, Grep, Glob y Write.",
+      "solucion": "Se midieron los greps con Grep (C14 se restringió al ver que pruebaSocial ya existe en landing.ts y gracias/page.tsx) y se marcó en S9 lo no corrido.",
+      "prevencion": "O la skill spec-factory dice «córrelo con Grep si no tienes consola», o el agente suma Edit.",
+      "firma": "factory/redactor-sin-consola",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "extracto": "S9 · Los comandos de C13, C14 y C15 no se corrieron al escribir esta spec (el redactor no tiene consola)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "El validador FA-137 rechazó C14 por usar `grep -rnE` aunque sus rutas eran solo carpetas de src/ (no abarcaban .fabrica/): la regla mira la forma del comando (grep recursivo sin --exclude-dir=.fabrica), no las rutas.",
+      "causa_raiz": "La comprobación de FA-137 en `estado.mjs avanzar <id> spec` marca toda búsqueda recursiva sin exclusión explícita de .fabrica, sin evaluar si las rutas dadas la alcanzan.",
+      "solucion": "C14 pasó a `grep -nE` no recursivo sobre los tres archivos exactos de §4 que crea la RF.",
+      "prevencion": "En un criterio de grep: nombrar archivos exactos sin -r, o, si hace falta recursión, agregar siempre --exclude-dir=.fabrica (o -g '!.fabrica' en rg). La skill spec-factory §Criterios podría decirlo junto a la regla del ':(exclude).fabrica' de git diff.",
+      "firma": "factory/fa137-grep-recursivo-sin-exclude",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "extracto": "grep -nE \"pruebaSocial|PruebaSocial\" src/app/escritura/page.tsx src/components/escritura/BotonPruebaEscritura.tsx src/content/escritura.ts" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/estado.mjs avanzar 74 spec acepta 01-spec-RF-45.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

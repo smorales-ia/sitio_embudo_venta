@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 74,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T15:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · diff del bloque", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "§3 Alcance · §5 C5, C6, C9, C16, C19 · §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Archivos · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "seccion": "la interfaz escribe desde el servidor y deja auditoría", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase es la fuente principal · Qué mira revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Reglas · webhook verificado sobre el cuerpo crudo", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Qué mira revisor-seguridad", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "RLS y grants de citas, salidas y leads.etapa_venta", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Hay un archivo de reglas del brain para la capa de servidor (docs/brain/reglas/) que el revisor deba leer cuando el diff toca src/app/api/**?",
+        "donde_busco": ["docs/brain/reglas/", "docs/brain/INDICE.md (vía contexto.md)"],
+        "respuesta_hallada_en": "No existe: docs/brain/reglas/ solo tiene spec.md y comandos.md; lo de servidor vive en la skill stack-app §Pantalla y servidor."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Buscar un lead por un dato personal en PostgREST sin ponerlo en la URL: función RPC `stable`, security invoker, `search_path = ''`, `execute` revocado a public/anon/authenticated y dado solo a service_role.",
+      "causa_raiz": "PostgREST filtra por la URL; la skill prohíbe el email ahí. La RPC recibe el valor en el cuerpo y devuelve lo mínimo (id, oferta, etapa).",
+      "prevencion": "Toda lectura por email (u otro dato personal) en Supabase va por una RPC con ese contrato y una prueba de texto de la migración (C19) que prohíba `security definer`, `create policy` y escrituras.",
+      "firma": "secretos/rpc-dato-personal-en-el-cuerpo",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-47", "RN-05"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 11 },
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 22 },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 165 },
+        { "ruta": "src/lib/calendly-webhook.test.ts", "linea": 397 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Para cada `create or replace function public.*` en supabase/migrations/: el archivo contiene `revoke execute on function` y `set search_path = ''` y no contiene `security definer`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un upsert idempotente con merge-duplicates que fija `estado: agendada` reabre una cita ya cancelada si el aviso de reserva llega después del de cancelación.",
+      "sintoma": "src/lib/calendly-webhook.ts:179-196 no condiciona el estado; con oferta escritura la etapa vuelve a subir a demo_agendada (línea 201).",
+      "causa_raiz": "C9 pide `on_conflict=id_externo` con merge-duplicates para que el mismo aviso dos veces no duplique; la spec no distingue «mismo aviso repetido» de «aviso viejo que llega tarde».",
+      "solucion": "En INT-1 o la tanda C: no pisar una fila `cancelada` desde `invitee.created` (filtro o PATCH condicionado) y un caso de prueba de orden inverso.",
+      "prevencion": "Cuando una spec exija idempotencia por upsert sobre una fila con estado, pedir también qué pasa con el orden inverso de los avisos de un webhook que reintenta.",
+      "firma": "api/upsert-reabre-estado-cerrado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47", "RN-18"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 180 },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 201 },
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 191 }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso vitest: `invitee.canceled` y después el `invitee.created` del mismo uri; la segunda llamada no debe dejar `estado: agendada` ni un PATCH a leads con demo_agendada.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea un `grep -r` de Bash que nombre la carpeta `src`; la búsqueda de solo lectura va por la herramienta Grep (o nombrando archivos exactos).",
+      "sintoma": "PreToolUse bloqueó el comando con «src es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos».",
+      "causa_raiz": "El candado lee cualquier ruta del comando como posible escritura, también en un grep de lectura (FA-135).",
+      "prevencion": "En el prompt del revisor: para buscar en `src/` usar Grep/Glob, y Bash solo con git diff/log o rutas de archivo exactas.",
+      "firma": "comandos/candado-grep-carpeta-src",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "grep -rln \"use client\" src | xargs grep -ln \"lib/hubspot|...\"", "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -57,20 +57,25 @@ export interface OpcionesSalidas {
   sleep?: (ms: number) => Promise<void>;
 }
 
-type ResultadoSupabase =
+export type ResultadoSupabase =
   | { ok: true; status: number; attempts: number; datos: unknown }
   | { ok: false; status?: number; attempts: number; error: string };
 
 const esperaPorDefecto = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const ESPERA_REINTENTO_MS = 300;
 
-async function pedirSupabase(
+/**
+ * Una llamada a PostgREST con 1 reintento en 429, 5xx y error de red. `leerDatos` (por defecto, solo en GET) lee el
+ * JSON de la respuesta en `datos`: lo usan una función RPC o un PATCH con `return=representation` (Spec RF-47).
+ */
+export async function pedirSupabase(
   url: string,
   metodo: "GET" | "POST" | "PATCH",
   config: SupabaseConfig,
   opciones: OpcionesSalidas,
   cuerpo?: unknown,
   prefer?: string,
+  leerDatos: boolean = metodo === "GET",
 ): Promise<ResultadoSupabase> {
   const fetchImpl = opciones.fetchImpl ?? fetch;
   const sleep = opciones.sleep ?? esperaPorDefecto;
@@ -88,7 +93,7 @@ async function pedirSupabase(
         signal: AbortSignal.timeout(8_000),
       });
       if (res.ok) {
-        const datos = metodo === "GET" ? ((await res.json().catch(() => null)) as unknown) : null;
+        const datos = leerDatos ? ((await res.json().catch(() => null)) as unknown) : null;
         return { ok: true, status: res.status, attempts: intento + 1, datos };
       }
       ultimo = { ok: false, status: res.status, attempts: intento + 1, error: `Supabase respondió ${res.status}` };

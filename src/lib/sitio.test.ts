@@ -84,6 +84,36 @@ describe("sitio · redirecciones de next.config.ts (RF-41)", async () => {
   });
 });
 
+describe("sitio · menú con Escritura en un clic (RF-49)", () => {
+  const diseno = readFileSync(
+    new URL("../../docs/embudo-escritura/01-diseno-construccion.md", import.meta.url),
+    "utf8",
+  ).replace(/\r\n/g, "\n");
+
+  it("C11 · el menú suma Escritura en un clic hacia /escritura", () => {
+    const items = menuSitio.items as readonly { label: string; href: string }[];
+    expect(items).toContainEqual({ label: "Escritura en un clic", href: "/escritura" });
+    for (const base of [
+      { label: "Inicio", href: "/" },
+      { label: "Servicios", href: "/#servicios" },
+      { label: "Productos", href: "/#productos" },
+      { label: "Documentos IA", href: "/documentos" },
+      { label: "Contacto", href: "#contacto" },
+    ]) {
+      expect(items).toContainEqual(base);
+    }
+    expect(items).toHaveLength(6);
+  });
+
+  it("C12 · la etiqueta Escritura en un clic está tal cual en el diseño", () => {
+    expect(diseno).toContain("Escritura en un clic");
+    const items = menuSitio.items as readonly { label: string; href: string }[];
+    const etiqueta = items.find((i) => i.href === "/escritura")?.label;
+    expect(etiqueta).toBe("Escritura en un clic");
+    expect(diseno.includes(etiqueta ?? "\0")).toBe(true);
+  });
+});
+
 describe("sitio · textos literales del copy v3", () => {
   const doc = readFileSync(new URL("../../docs/contenido/sitio-iapro-v3.md", import.meta.url), "utf8").replace(
     /\r\n/g,
@@ -101,7 +131,9 @@ describe("sitio · textos literales del copy v3", () => {
   }
 
   it("cada texto de src/content/sitio.ts está tal cual en docs/contenido/sitio-iapro-v3.md", () => {
-    const todos = textos({ whatsapp, menuSitio, pieSitio, home, documentos }, "sitio");
+    // Solo la etiqueta «Escritura en un clic» sale de este cotejo: su texto se compara con el diseño (C12).
+    const menuCopy = { ...menuSitio, items: menuSitio.items.filter((i: { label: string }) => i.label !== "Escritura en un clic") };
+    const todos = textos({ whatsapp, menuSitio: menuCopy, pieSitio, home, documentos }, "sitio");
     expect(todos.length).toBeGreaterThan(100);
     const faltan = todos.filter(([, texto]) => !doc.includes(texto)).map(([ruta, texto]) => `${ruta}: ${texto}`);
     expect(faltan).toEqual([]);

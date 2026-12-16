@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T03:10:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RN-17, RN-01 a RN-03, §6.3, §6.4", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.5 y §6.7 RF-54", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.3, §12.4, §14", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§Tanda B", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/v0/flujo/content/escritura.ts", "seccion": "descarte", "util": "parcial" },
+      { "ruta": "src/lib/calificacion.ts", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "toLeadRow", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "toHubSpotProperties", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/components/funnel/DiscardScreen.tsx", "util": "si" },
+      { "ruta": "src/config/publico.ts", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué requisito pone etapa_venta = calificado cuando la persona califica en la oferta escritura",
+        "donde_busco": ["Spec §6.3 a §6.5 (RN-17, RN-18, RF-47, RF-51)", "supabase/migrations/20261214120000_embudo_escritura.sql"],
+        "respuesta_hallada_en": "ninguno: RN-17 no lo dice, RN-18 solo ordena las etapas y la migración no tiene trigger que lo asigne"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Ninguna RF dice cuándo etapa_venta pasa a calificado; RF-47 vuelve a calificado al cancelar como si ya lo estuviera",
+      "sintoma": "RN-17 califica sin tocar etapa_venta; RN-18 fija lead → calificado → demo_agendada; RF-47 cancelación → calificado",
+      "causa_raiz": "La Spec §6 nombra la etapa calificado pero no la asigna a ningún evento",
+      "solucion": "Pregunta P1 de 01-spec-RN-17.md para Sergio; el bloque RN-17 no la toca",
+      "firma": "spec/etapa-venta-calificado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-17", "RN-18", "RF-47"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 303, "extracto": "RN-17 … lo demás califica. Quien es descartado igual queda en Supabase y en el CRM con paso = preguntas y el motivo" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 314, "extracto": "RN-18 Las etapas solo avanzan en el orden lead → calificado → demo_agendada …" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "comando": "Grep calificado", "extracto": "solo el check de etapa_venta (línea 9) y la vista de métrica (líneas 210 y 233)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_tomada",
+      "resumen": "En la tanda, lo que RN-17 deja a RF-46 (conectar al Funnel) va al NO con «→ #74 RF-46»: la spec hermana aún no existe",
+      "sintoma": "La regla del NO pide confirmar la spec del hermano, pero en la fase specs de una tanda las RF se escriben sin orden garantizado",
+      "causa_raiz": "spec-factory §4 piensa en pedidos con número propio, no en bloques de la misma tanda",
+      "solucion": "Se cita la frase literal de Spec RF-46 que le da el dueño y se deja la marca «→ #74 RF-46» para que su redactor la encuentre con Grep",
+      "firma": "factory/no-entre-bloques-de-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "extracto": "(→ #74 RF-46, bloque 3 de esta tanda · Spec §6.4 RF-46: «Funnel recibe textos, preguntas y calificación por oferta»)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "El registro del descartado de la oferta ya lo dejó la tanda A (toLeadRow y toHubSpotProperties); RN-17 solo lo prueba",
+      "sintoma": "La recepción listaba lead.ts, supabase.ts y hubspot.ts como posibles cambios",
+      "causa_raiz": "Premisa sin medir (FA-48)",
+      "solucion": "Criterio C5 de integración pura sobre leadSchema, toLeadRow y toHubSpotProperties, sin tocar esos archivos",
+      "firma": "metodo/premisa-ya-hecha",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/supabase.ts", "linea": 50, "extracto": "set(\"oferta\", lead.oferta); set(\"rol\", lead.respuestasEscritura?.rol); …" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/ofertas/escritura.test.ts › «C5 · el descartado queda en Supabase y en el CRM con paso preguntas y su motivo»",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

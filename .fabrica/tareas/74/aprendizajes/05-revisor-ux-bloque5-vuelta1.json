@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "agente": "revisor-ux",
+  "tarea": 74,
+  "vuelta": 1,
+  "items": [
+    {
+      "alcance": "proyecto",
+      "tipo": "observacion",
+      "texto": "Los correos de servicio de la oferta escritura (RF-48) respetan tuteo, sin exclamaciones y con los valores escapados. Los literales terminan en punto pegado a la URL en texto plano, y eso se resuelve en el diseño §12.6, no en el código."
+    }
+  ]
+}
