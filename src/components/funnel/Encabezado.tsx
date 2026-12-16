@@ -1,6 +1,21 @@
 import { encabezado } from "@/content/landing";
 
-export function Encabezado() {
+interface Props {
+  /** Encabezado propio de una oferta (Spec RF-46): solo título y texto. Sin él, el del Diagnóstico. */
+  oferta?: { titulo: string; texto: string };
+}
+
+export function Encabezado({ oferta }: Props) {
+  if (oferta) {
+    return (
+      <header className="mb-6">
+        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight text-primary sm:text-4xl">
+          {oferta.titulo}
+        </h1>
+        <p className="mt-3 text-lg leading-relaxed text-muted">{oferta.texto}</p>
+      </header>
+    );
+  }
   return (
     <header className="mb-6">
       <p className="mb-3 inline-block rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-strong">

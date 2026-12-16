@@ -4,6 +4,9 @@
  * Posicionamiento fijo: el software del estudio escriturador; nunca «IA que redacta» ni proveedores de IA.
  */
 
+import type { Pregunta } from "@/content/landing";
+import type { MutuariasEscritura, OperacionesEscritura, PlazoEscritura, RolEscritura } from "@/lib/lead";
+
 /** Ítem del menú del sitio que lleva a la landing (Spec RF-45). */
 export const menuEscritura = { label: "Escritura en un clic", href: "/escritura" } as const;
 
@@ -123,4 +126,64 @@ export const descarte = {
       "La demo rinde más con una operación tuya sobre la mesa. Mientras tanto puedes probar el sistema gratis 14 días con la operación de ejemplo.",
     boton: "Probar gratis 14 días",
   },
+} as const;
+
+/**
+ * Flujo /escritura/empezar (Spec RF-46, diseño §12.2 y §12.5). Solo lo que cambia respecto de /empezar: el contacto,
+ * el celular y el aviso «La agenda está en configuración» son los de landing.ts.
+ */
+export const flujo = {
+  encabezado: {
+    titulo: "Agenda tu demo de Escritura en un clic",
+    texto:
+      "Son 30 minutos por videollamada, con tu propia matriz si quieres. Antes, tres datos y cuatro preguntas para preparar la demo a tu medida.",
+  },
+  etiquetaEmpresa: "Estudio o empresa",
+  agenda: {
+    titulo: "Elige la hora de tu demo",
+    texto: "Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.",
+  },
+} as const;
+
+/** Las 4 preguntas de la oferta (Spec RF-46, diseño §12.3). Los `value` son los de `src/lib/lead.ts`. */
+export const preguntas = {
+  rol: {
+    id: "rol",
+    titulo: "¿Cuál es tu rol en el estudio?",
+    opciones: [
+      { value: "titular", label: "Abogado/a titular o socio/a" },
+      { value: "abogado", label: "Abogado/a del estudio" },
+      { value: "procurador", label: "Procurador/a o asistente" },
+      { value: "otro", label: "Estudiante u otro" },
+    ],
+  } satisfies Pregunta<RolEscritura>,
+  operaciones: {
+    id: "operaciones",
+    titulo: "¿Cuántas escrituras hacen al mes?",
+    opciones: [
+      { value: "1-5", label: "1 a 5" },
+      { value: "6-15", label: "6 a 15" },
+      { value: "16-40", label: "16 a 40" },
+      { value: "41+", label: "Más de 40" },
+      { value: "ninguna", label: "Ninguna todavía" },
+    ],
+  } satisfies Pregunta<OperacionesEscritura>,
+  mutuarias: {
+    id: "mutuarias",
+    titulo: "¿Trabajan con mutuarias o bancos?",
+    opciones: [
+      { value: "si", label: "Sí, escrituramos para mutuarias o bancos" },
+      { value: "a_veces", label: "A veces" },
+      { value: "no", label: "No hago escrituras con mutuo hipotecario" },
+    ],
+  } satisfies Pregunta<MutuariasEscritura>,
+  plazo: {
+    id: "plazo",
+    titulo: "¿Cuándo te gustaría empezar?",
+    opciones: [
+      { value: "este_mes", label: "Este mes" },
+      { value: "1-3_meses", label: "En 1 a 3 meses" },
+      { value: "explorando", label: "Solo estoy mirando" },
+    ],
+  } satisfies Pregunta<PlazoEscritura>,
 } as const;

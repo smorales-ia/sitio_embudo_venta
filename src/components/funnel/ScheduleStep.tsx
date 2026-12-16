@@ -15,16 +15,27 @@ interface Props {
   utm: Utm | null;
   onScheduled: () => void;
   onBack: () => void;
+  /** Título y texto de la agenda de la oferta (Spec RF-46); por defecto, los de landing.ts. */
+  titulo?: string;
+  texto?: string;
 }
 
-export function ScheduleStep({ nombre, email, utm, onScheduled, onBack }: Props) {
+export function ScheduleStep({
+  nombre,
+  email,
+  utm,
+  onScheduled,
+  onBack,
+  titulo = pasoAgenda.titulo,
+  texto = pasoAgenda.texto,
+}: Props) {
   const configurado = esUrlCalendlyValida(CALENDLY_URL);
   const url = configurado ? buildCalendlyUrl(CALENDLY_URL, { nombre, email, utm }) : null;
 
   return (
     <div>
-      <TituloPaso principal>{pasoAgenda.titulo}</TituloPaso>
-      <p className="mt-3 text-lg leading-relaxed text-muted">{pasoAgenda.texto}</p>
+      <TituloPaso principal>{titulo}</TituloPaso>
+      <p className="mt-3 text-lg leading-relaxed text-muted">{texto}</p>
 
       {url ? (
         <CalendlyInline url={url} onScheduled={onScheduled} />

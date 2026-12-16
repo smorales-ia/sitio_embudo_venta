@@ -1,17 +1,25 @@
 /**
  * Calificación y descarte de la oferta `escritura` (Spec RN-17, diseño docs/embudo-escritura/01-diseno-construccion.md
- * §12.3 y §12.4). Lógica pura que corre en el navegador: no importa nada del servidor ni lee variables; la URL del SaaS
- * la resuelve quien llama.
+ * §12.3 y §12.4). Lógica pura que corre en el navegador: no importa nada del servidor; `descarteEscritura` recibe la
+ * URL del SaaS de quien llama.
  *
  * - "no es para ti": rol = otro (gana sobre todo) o mutuarias = no.
  * - "todavía no es el momento": operaciones = ninguna o plazo = explorando.
  * - En cualquier otro caso, califica y pasa a la agenda de la demo.
  *
  * El descartado igual se registra con `paso = preguntas` y su motivo (`pasoTrasPreguntas` de calificacion.ts).
+ *
+ * `flujoEscritura` (Spec RF-46) junta textos, preguntas, calificación y descarte para el `Funnel` de
+ * /escritura/empezar, con la URL del SaaS de `src/config/publico.ts` (este archivo no lee variables: RN-17).
  */
-import { descarte } from "@/content/escritura";
+import { descarte, flujo, preguntas } from "@/content/escritura";
 import type { Resultado } from "@/lib/calificacion";
+import type { FlujoOferta } from "@/lib/embudo";
+import { publico } from "@/config/publico";
 import type { RespuestasEscritura } from "@/lib/lead";
+
+/** Orden de las 4 preguntas de la oferta (diseño §12.3). */
+export const PREGUNTAS_ESCRITURA = ["rol", "operaciones", "mutuarias", "plazo"] as const;
 
 export function calificarEscritura(respuestas: RespuestasEscritura): Resultado {
   if (respuestas.rol === "otro") return "no_es_para_ti";
@@ -41,3 +49,17 @@ export function descarteEscritura(
   }
   return { ...descarte.noEsMomento, href: `${saasUrl.replace(/\/+$/, "")}/crear-cuenta` };
 }
+
+/** Flujo por pasos de la oferta `escritura` (Spec RF-46): lo elige `flujoDe("escritura")`. */
+export const flujoEscritura: FlujoOferta = {
+  oferta: "escritura",
+  encabezado: flujo.encabezado,
+  etiquetaEmpresa: flujo.etiquetaEmpresa,
+  preguntas: PREGUNTAS_ESCRITURA.map((id) => preguntas[id]),
+  calificar: calificarEscritura,
+  descarte: {
+    noEsParaTi: descarteEscritura("no_es_para_ti", publico.saasEscrituraUrl),
+    noEsMomento: descarteEscritura("no_es_momento", publico.saasEscrituraUrl),
+  },
+  agenda: flujo.agenda,
+};
