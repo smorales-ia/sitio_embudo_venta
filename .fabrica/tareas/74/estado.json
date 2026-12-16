@@ -2,7 +2,7 @@
   "id": "74",
   "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
   "rama": "fabrica/74-escritura-b-landing-flujo-demo",
-  "etapa": "auditoria",
+  "etapa": "pr",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -318,6 +318,12 @@
       "etapa": "riesgo",
       "resultado": "alto",
       "fecha": "2026-12-16T16:20:30.251Z",
+      "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "FALLA",
+      "fecha": "2026-12-16T16:28:11.285Z",
       "sesion": "cse_019NUuk8Y1Mipc5eYkGay3Lg"
     }
   ],
