@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-webhook.ts",
+      "linea": 180,
+      "detalle": "El upsert de `citas` (`on_conflict=id_externo` + `resolution=merge-duplicates`, líneas 179-196) escribe `estado: \"agendada\"` sin condición sobre el estado actual. Si un `invitee.created` llega después del `invitee.canceled` del mismo `uri` (Calendly reintenta y no garantiza el orden), la cita cancelada vuelve a `agendada` y, con oferta `escritura`, el lead que ya volvió a `calificado` sube otra vez a `demo_agendada` (línea 201: `calificado` está en ETAPAS_ANTES_DE_LA_DEMO). Es reversible, queda rastro en `lead_eventos` por el trigger y la forma del upsert la exige C9 de la spec: no es un riesgo de seguridad ni de secretos, solo una deuda de integridad para INT-1 o la tanda C.",
+      "sugerencia": "En INT-1 o la tanda C: condicionar la reapertura (p. ej. no pisar una fila con `estado = 'cancelada'` desde un `invitee.created`, con un `reservada_en` más viejo que la cancelación, o un `PATCH` condicionado `estado=neq.cancelada` tras el insert) y sumar un caso «cancelación y después la reserva repetida no reabre la cita». Sin cambios en este bloque."
+    }
+  ]
+}
