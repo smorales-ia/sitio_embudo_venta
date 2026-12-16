@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T14:05:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§7 y §12.1", "util": "si" },
+      { "ruta": "src/app/documentos/page.tsx", "seccion": "patrón de landing del sitio", "util": "si" },
+      { "ruta": "src/components/sitio/BotonAgendar.tsx", "util": "si" },
+      { "ruta": "src/components/sitio/ui.tsx", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar antes de crear (FA-125): la landing usa Seccion, Botones, Pasos y PreguntasFrecuentes del sitio y el botón de prueba copia el patrón de BotonAgendar.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/app/escritura/page.tsx" },
+        { "comando": "pnpm exec vitest run src/lib/escritura.test.ts src/lib/sitio.test.ts", "extracto": "Test Files 2 passed (2) · Tests 25 passed (25)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Si un archivo de contenido importa otro (sitio.ts importa escritura.ts), el importado no puede tomar tipos del primero: se evita el ciclo con tipos estructurales.",
+      "firma": "ui/contenido-sin-ciclos",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/content/escritura.ts" },
+        { "comando": "pnpm typecheck", "extracto": "next typegen && tsc --noEmit · sin errores" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Una variable NEXT_PUBLIC_* que debe fijarse al compilar se escribe literal en una constante del módulo y se pasa como valor por defecto; la función recibe el valor y es probable sin entorno.",
+      "firma": "entorno/next-public-literal",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts" },
+        { "comando": "pnpm build", "extracto": "○ /escritura (Static)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"process.env.NEXT_PUBLIC_\" en el archivo que arma el enlace",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

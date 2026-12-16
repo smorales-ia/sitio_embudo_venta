@@ -18,6 +18,11 @@ export const publico = {
    * Se llena cuando el dominio propio apunte a la app.
    */
   sitioUrl: "",
+  /**
+   * Dirección del SaaS «Escritura en un clic» (sin «/» final): destino de «Probar gratis 14 días» y de
+   * «Ver planes y precios» (Spec RF-45 y RF-54). NEXT_PUBLIC_SAAS_ESCRITURA_URL tiene prioridad.
+   */
+  saasEscrituraUrl: "https://juridico.iapro.cl",
 } as const;
 
 /** Dirección pública del sitio, sin «/» final; undefined si no hay ninguna configurada. */
