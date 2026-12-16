@@ -635,3 +635,159 @@ describe("RF-47 · cita en Supabase", () => {
     expect(propsHubspot(aHubspot(ls)[0])).toEqual(PROPS_RESERVA);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// RF-48 · avisos de la demo por la cola de salida (Supabase y HubSpot simulados por URL; nunca red real)
+// ---------------------------------------------------------------------------------------------
+const EMAIL_L = "cliente.prueba@ejemplo.cl";
+const DUENO = "dueno@ejemplo.cl";
+const URL_HS_LECTURA = `https://api.hubapi.com/crm/v3/objects/contacts/${encodeURIComponent(EMAIL_L)}?idProperty=email&properties=hs_object_id`;
+const CRM_URL = "https://app.hubspot.com/contacts/52065410/record/0-1/123";
+
+const LEAD_L = {
+  id: L1,
+  email: EMAIL_L,
+  nombre: "Cliente Prueba",
+  empresa: "Estudio Prueba",
+  telefono: "+56911111111",
+  rol: "titular",
+  operaciones_mes: "6-15",
+  mutuarias: "si",
+  plazo: "este_mes",
+  utm_source: "ig",
+  utm_content: "e01",
+  consentimiento_marketing: false,
+};
+
+function cuerpoReservaL(nombre?: string) {
+  const base = JSON.parse(reservaConUri(nombre));
+  base.payload.email = EMAIL_L;
+  return JSON.stringify(base);
+}
+
+function cuerpoCancelacionL(rescheduled: boolean) {
+  return JSON.stringify({
+    event: "invitee.canceled",
+    payload: { email: EMAIL_L, uri: INV1, rescheduled },
+  });
+}
+
+/** Supabase con el lead completo (por la función o por un GET a `leads`) y HubSpot con su `hs_object_id`. */
+function fetchAvisos(op: { salidas?: number; oferta?: string; hubspotLectura?: RespuestaSim } = {}) {
+  return vi.fn<typeof fetch>(async (url, init) => {
+    const u = String(url);
+    const metodo = init?.method ?? "GET";
+    if (u.includes("/rest/v1/rpc/lead_por_email")) {
+      return respuesta({ status: 200, body: [{ ...LEAD_L, oferta: op.oferta ?? "escritura", etapa_venta: "calificado" }] });
+    }
+    if (u.includes("/rest/v1/citas")) {
+      return metodo === "PATCH"
+        ? respuesta({
+            status: 200,
+            body: [{ lead_id: L1, oferta: op.oferta ?? "escritura", id_externo: INV1, inicio: "2026-12-02T12:00:00.000Z" }],
+          })
+        : respuesta({ status: 201 });
+    }
+    if (u.includes("/rest/v1/leads")) {
+      return metodo === "GET" ? respuesta({ status: 200, body: [LEAD_L] }) : respuesta({ status: 204 });
+    }
+    if (u.includes("/rest/v1/salidas")) return respuesta({ status: op.salidas ?? 201 });
+    if (u === URL_HS_LECTURA) return respuesta(op.hubspotLectura ?? { status: 200, body: { properties: { hs_object_id: "123" } } });
+    return respuesta({ status: 200 });
+  });
+}
+
+const avisosPost = (ls: Llamada[]) => ls.filter((l) => esSalidaPost(l) && l.body?.tipo === "aviso_cita");
+const carga = (l: Llamada) => l.body?.carga as { destinatario: string; asunto: string; texto: string; html: string };
+
+describe("RF-48 · avisos de la demo", () => {
+  it("RF-48 · C12 · la reserva de escritura encola los dos avisos", async () => {
+    const fetchImpl = fetchAvisos();
+    const { args } = entorno(cuerpoReservaL(EVENTO_ESCRITURA), { fetchImpl, supabase: SUPA, emailDueno: DUENO });
+    const r = await manejarWebhookCalendly(args);
+    expect(r.status).toBe(200);
+
+    const avisos = avisosPost(llamadas(fetchImpl));
+    expect(avisos.map((a) => a.body?.clave).sort()).toEqual([`aviso_cita:dueno:${INV1}`, `aviso_cita:prospecto:${INV1}`]);
+    for (const a of avisos) {
+      expect(a.body?.destino).toBe("correo");
+      expect(a.body?.lead_id).toBe(L1);
+    }
+    const dueno = avisos.find((a) => a.body?.clave === `aviso_cita:dueno:${INV1}`) as Llamada;
+    expect(carga(dueno).destinatario).toBe(DUENO);
+    expect(carga(dueno).texto).toContain(`Contacto en el CRM: ${CRM_URL}`);
+    const prospecto = avisos.find((a) => a.body?.clave === `aviso_cita:prospecto:${INV1}`) as Llamada;
+    expect(carga(prospecto).destinatario).toBe(EMAIL_L);
+  });
+
+  it("RF-48 · C12 · sin hs_object_id, con HubSpot caído o sin token igual encola sin la línea del CRM", async () => {
+    const casos: Array<{ extra: Record<string, unknown>; op: Parameters<typeof fetchAvisos>[0] }> = [
+      { extra: {}, op: { hubspotLectura: { status: 200, body: { properties: {} } } } },
+      { extra: {}, op: { hubspotLectura: { status: 500 } } },
+      { extra: { token: undefined }, op: {} },
+    ];
+    for (const { extra, op } of casos) {
+      const fetchImpl = fetchAvisos(op);
+      const { args } = entorno(cuerpoReservaL(EVENTO_ESCRITURA), { fetchImpl, supabase: SUPA, emailDueno: DUENO, ...extra });
+      const r = await manejarWebhookCalendly(args);
+      expect([200, 202]).toContain(r.status);
+      const avisos = avisosPost(llamadas(fetchImpl));
+      expect(avisos).toHaveLength(2);
+      const dueno = avisos.find((a) => a.body?.clave === `aviso_cita:dueno:${INV1}`) as Llamada;
+      expect(carga(dueno).texto).toContain("Nombre: Cliente Prueba");
+      expect(carga(dueno).texto).not.toContain("Contacto en el CRM:");
+    }
+  });
+
+  it("RF-48 · C13 · el Diagnóstico no encola avisos", async () => {
+    for (const nombre of ["Diagnóstico Gratuito iapro", undefined]) {
+      const fetchImpl = fetchAvisos({ oferta: "diagnostico" });
+      const { args } = entorno(cuerpoReservaL(nombre), { fetchImpl, supabase: SUPA, emailDueno: DUENO });
+      const r = await manejarWebhookCalendly(args);
+      expect(r.status).toBe(200);
+      const ls = llamadas(fetchImpl);
+      expect(avisosPost(ls)).toHaveLength(0);
+      expect(ls.filter(esCitaPost)).toHaveLength(1);
+      const hub = aHubspot(ls);
+      expect(hub).toHaveLength(1);
+      expect(propsHubspot(hub[0])).toEqual({ ...PROPS_RESERVA, email: EMAIL_L });
+    }
+  });
+
+  it("RF-48 · C14 · la cancelación avisa y la reprogramación no", async () => {
+    const cancela = fetchAvisos();
+    const rc = await manejarWebhookCalendly(
+      entorno(cuerpoCancelacionL(false), { fetchImpl: cancela, supabase: SUPA, emailDueno: DUENO }).args,
+    );
+    expect(rc.status).toBe(200);
+    const avisos = avisosPost(llamadas(cancela));
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0].body?.clave).toBe(`aviso_cita:cancelada:${INV1}`);
+    expect(carga(avisos[0]).destinatario).toBe(DUENO);
+    expect(carga(avisos[0]).asunto).toBe("Demo cancelada · Estudio Prueba");
+
+    const reprograma = fetchAvisos();
+    const rr = await manejarWebhookCalendly(
+      entorno(cuerpoCancelacionL(true), { fetchImpl: reprograma, supabase: SUPA, emailDueno: DUENO }).args,
+    );
+    expect(rr.status).toBe(200);
+    expect(avisosPost(llamadas(reprograma))).toHaveLength(0);
+
+    // una cancelación del Diagnóstico tampoco avisa
+    const diagnostico = fetchAvisos({ oferta: "diagnostico" });
+    await manejarWebhookCalendly(
+      entorno(cuerpoCancelacionL(false), { fetchImpl: diagnostico, supabase: SUPA, emailDueno: DUENO }).args,
+    );
+    expect(avisosPost(llamadas(diagnostico))).toHaveLength(0);
+  });
+
+  it("RF-48 · C15 · si la cola falla Calendly recibe 2xx", async () => {
+    const fetchImpl = fetchAvisos({ salidas: 500 });
+    const { args, logger } = entorno(cuerpoReservaL(EVENTO_ESCRITURA), { fetchImpl, supabase: SUPA, emailDueno: DUENO });
+    const r = await manejarWebhookCalendly(args);
+    expect([200, 202]).toContain(r.status);
+    const lineaAviso = lineasLog(logger).filter((l) => l.includes('"evento":"aviso_no_encolado"'));
+    expect(lineaAviso.length).toBeGreaterThanOrEqual(1);
+    for (const l of lineasLog(logger)) expect(l).not.toContain(DUENO);
+  });
+});
