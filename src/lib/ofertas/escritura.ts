@@ -10,12 +10,13 @@
  * El descartado igual se registra con `paso = preguntas` y su motivo (`pasoTrasPreguntas` de calificacion.ts).
  *
  * `flujoEscritura` (Spec RF-46) junta textos, preguntas, calificación y descarte para el `Funnel` de
- * /escritura/empezar, con la URL del SaaS de `src/config/publico.ts` (este archivo no lee variables: RN-17).
+ * /escritura/empezar, con la URL del SaaS ya resuelta en `src/lib/enlaces-saas.ts` (la variable pública
+ * `NEXT_PUBLIC_SAAS_ESCRITURA_URL` manda, Spec RF-54; este archivo no lee variables: RN-17).
  */
 import { descarte, flujo, preguntas } from "@/content/escritura";
 import type { Resultado } from "@/lib/calificacion";
 import type { FlujoOferta } from "@/lib/embudo";
-import { publico } from "@/config/publico";
+import { SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
 import type { RespuestasEscritura } from "@/lib/lead";
 
 /** Orden de las 4 preguntas de la oferta (diseño §12.3). */
@@ -58,8 +59,8 @@ export const flujoEscritura: FlujoOferta = {
   preguntas: PREGUNTAS_ESCRITURA.map((id) => preguntas[id]),
   calificar: calificarEscritura,
   descarte: {
-    noEsParaTi: descarteEscritura("no_es_para_ti", publico.saasEscrituraUrl),
-    noEsMomento: descarteEscritura("no_es_momento", publico.saasEscrituraUrl),
+    noEsParaTi: descarteEscritura("no_es_para_ti", SAAS_ESCRITURA_URL),
+    noEsMomento: descarteEscritura("no_es_momento", SAAS_ESCRITURA_URL),
   },
   agenda: flujo.agenda,
 };

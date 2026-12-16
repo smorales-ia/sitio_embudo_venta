@@ -15,6 +15,9 @@ export function urlSaasEscritura(env: string | undefined): string {
   return (env?.trim() || publico.saasEscrituraUrl).replace(/\/+$/, "");
 }
 
+/** URL del SaaS ya resuelta (variable pública con prioridad, Spec RF-54): la usan quienes no leen variables, como el descarte. */
+export const SAAS_ESCRITURA_URL = urlSaasEscritura(SAAS_ESCRITURA_ENV);
+
 /** «Probar gratis 14 días» de una visita anónima: sin `l`, con los UTM de la visita o los del sitio. */
 export function enlacePruebaEscritura(search: string, base: string | undefined = SAAS_ESCRITURA_ENV): string {
   const utm = parseUtm(search) ?? utmSitio("escritura");
