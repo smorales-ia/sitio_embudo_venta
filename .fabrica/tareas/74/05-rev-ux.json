@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-escritura.ts",
+      "linea": 21,
+      "detalle": "«Enlace de la videollamada: {enlace}.» y «Si necesitas mover la hora: {reprogramar}.» terminan con punto pegado a la URL. En la versión de texto plano algunos clientes de correo incluyen el punto en el enlace y lo rompen. El literal es el del diseño §12.6, por eso no es un error de esta tarea.",
+      "sugerencia": "En una tarea de producto, pedir a Sergio que el enlace vaya en su propia línea o sin punto final en la versión de texto. Mientras tanto, dejar el literal como está."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-escritura.ts",
+      "linea": 181,
+      "detalle": "El aviso de cancelación al dueño no trae la fecha y hora de la demo cancelada (P2 de la spec sigue abierta). El dueño sabe quién canceló, pero no qué hora se liberó.",
+      "sugerencia": "Esperar la respuesta de Sergio a P2. Si pide la hora, sumar la línea «Fecha: {fecha} {hora}» en este mismo archivo."
+    }
+  ]
+}
