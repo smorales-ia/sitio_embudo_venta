@@ -40,7 +40,7 @@ sin excepción: también los avisos cortos, los resúmenes, las preguntas y los 
    una ni a mitad de camino: lo bloqueado queda BLOQUEADO con su PR borrador, lo demás se termina y las preguntas van
    juntas en el informe final. Un requisito ambiguo se construye con el supuesto escrito en la spec; él corrige en la
    revisión. Vale también en una sesión manual del PC (regla de la fábrica «interacción nula», desde la versión 1.1.11).
-7. **Bitácora:** `docs/aprendizajes.md` es la historia de lo aprendido (nunca fuente de un dato actual); solo se
+8. **Bitácora:** `docs/aprendizajes.md` es la historia de lo aprendido (nunca fuente de un dato actual); solo se
    agrega al final y la escribe el bibliotecario.
 
 ## Innegociables
