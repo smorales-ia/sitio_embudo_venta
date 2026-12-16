@@ -6,6 +6,7 @@ import { SECUENCIA, flujoDe, flujoDiagnostico, pasoTrasPlazo, secuenciaDe } from
 import { enviarLead } from "@/lib/enviarLead";
 import { leadDelContacto } from "@/lib/embudo";
 import { flujoEscritura } from "@/lib/ofertas/escritura";
+import { agendaDeOferta, rutaGracias } from "@/lib/calendly";
 
 const contacto = {
   nombre: "Cliente Prueba",
@@ -22,7 +23,7 @@ describe("RF-46 · flujo por oferta", () => {
     expect(flujoDe(undefined)).toBe(flujoDiagnostico);
     expect(flujoDe("diagnostico")).toBe(flujoDiagnostico);
     expect(flujoDe("escritura")).toBe(flujoEscritura);
-    expect(flujoDiagnostico.oferta).toBeUndefined();
+    expect(flujoDiagnostico.oferta).toBe("diagnostico");
     expect(flujoDiagnostico.preguntas[0]).toBe(preguntas.rol);
     expect(flujoDiagnostico.preguntas[1]).toBe(preguntas.tamano);
     expect(flujoDiagnostico.preguntas[2]).toBe(preguntas.proceso);
@@ -32,6 +33,52 @@ describe("RF-46 · flujo por oferta", () => {
     expect(flujoDiagnostico.descarte).toBe(descarte);
     expect(flujoDiagnostico.etiquetaEmpresa).toBe("Empresa");
     expect(flujoDiagnostico.agenda).toEqual({ titulo: pasoAgenda.titulo, texto: pasoAgenda.texto });
+  });
+
+  it("RF-46 · P1 · C1 · el flujo del Diagnóstico declara oferta diagnostico", () => {
+    expect(flujoDe(undefined)).toBe(flujoDiagnostico);
+    expect(flujoDe("diagnostico")).toBe(flujoDiagnostico);
+    expect(flujoDe(undefined).oferta).toBe("diagnostico");
+    expect(flujoDe("diagnostico").oferta).toBe("diagnostico");
+    expect(flujoDe("escritura").oferta).toBe("escritura");
+    expect([...flujoDiagnostico.preguntas]).toEqual([
+      preguntas.rol,
+      preguntas.tamano,
+      preguntas.proceso,
+      preguntas.plazo,
+    ]);
+    expect(flujoDiagnostico.calificar).toBe(calificar);
+    expect(flujoDiagnostico.descarte).toBe(descarte);
+    expect(flujoDiagnostico.etiquetaEmpresa).toBe("Empresa");
+    expect(flujoDiagnostico.agenda).toEqual({ titulo: pasoAgenda.titulo, texto: pasoAgenda.texto });
+    expect(flujoDiagnostico.encabezado).toBeUndefined();
+  });
+
+  it("RF-46 · P1 · C5 · /empezar ve la misma agenda y la misma página de gracias", () => {
+    const urls = {
+      diagnostico: "https://calendly.com/iapro-prueba/diagnostico",
+      escritura: "https://calendly.com/iapro-prueba/demo-escritura",
+    };
+    const oferta = flujoDe(undefined).oferta;
+    expect(rutaGracias(oferta)).toBe("/gracias");
+    const agenda = agendaDeOferta(oferta, urls);
+    expect(agenda).toEqual(agendaDeOferta(undefined, urls));
+    expect(agenda.titulo).toBe(pasoAgenda.titulo);
+    expect(agenda.texto).toBe(pasoAgenda.texto);
+  });
+
+  it("RF-46 · P1 · C6 · las 4 llamadas de Funnel llevan la oferta del flujo", () => {
+    const funnel = readFileSync("src/components/funnel/Funnel.tsx", "utf8");
+    expect(funnel.split("enviarLead(").length - 1).toBe(4);
+    const lineas = funnel.split("\n");
+    for (const nombre of ["leadDelContacto", "leadDeLasPreguntas", "leadDelCelular", "leadDelAgendado"]) {
+      const re = new RegExp(`${nombre}\\([^;]*(flujo|flujoDe\\(oferta\\))\\.oferta\\)`);
+      expect(
+        lineas.some((l) => re.test(l)),
+        nombre,
+      ).toBe(true);
+    }
+    expect(readFileSync("src/app/empezar/page.tsx", "utf8")).toContain("<Funnel />");
   });
 
   it("RF-46 · C6 · 7 pantallas y solo quien califica ve el celular", () => {
