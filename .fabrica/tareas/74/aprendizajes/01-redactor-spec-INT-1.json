@@ -1,0 +1,124 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T14:00:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-46.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-47.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-48.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-49.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.7", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§8 a §10, §12.1 a §12.6", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "util": "si" },
+      { "ruta": "src/app/api/calendly/route.ts", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
+      { "ruta": "src/app/api/recordatorios/pendientes/route.ts", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/components/sitio/BotonAgendar.tsx", "util": "si" },
+      { "ruta": "src/config/publico.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué bloque resuelve NEXT_PUBLIC_SAAS_ESCRITURA_URL para el destino del descarte",
+        "donde_busco": [".fabrica/tareas/74/01-spec-RN-17.md §3 NO", ".fabrica/tareas/74/01-spec-RF-46.md §3"],
+        "respuesta_hallada_en": "Ninguno: RN-17 lo deja a RF-46 y RF-46 no lo nombra. Lo une INT-1 (C15, filas condicionales de §4)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El botón «Ver el video» de /escritura/gracias está solo en el diseño §10, pero la Spec RF-45 exige que todo texto de escritura.ts esté en §12",
+      "sintoma": "RF-45 · C1 (tramo §12) y RF-49 · C3 y S8 (compara contra el documento entero) no pueden pasar a la vez",
+      "causa_raiz": "El diseño §12.5 no fija el texto del botón del video de gracias; RF-49 lo tomó de §10",
+      "solucion": "P1 de la spec INT-1 para Sergio: sumar «Ver el video» a §12.5 del diseño o aceptar comparar contra todo el documento",
+      "firma": "spec/texto-boton-video-gracias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-45", "RF-49", "RN-22"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 294, "extracto": "cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md §12" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 240, "extracto": "miniatura (`i.ytimg.com`) y botón «Ver el video»" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 333, "extracto": "gracias.titulo … pasos … gracias.boton (sin texto para el botón del video)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/escritura.test.ts con RF-45 · C1 sin cambios y el objeto gracias de RF-49",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "Las specs RF-45, RN-17 y RF-49 mandan «Probar gratis 14 días» a tres URL distintas del SaaS; la Spec RF-54 dice que las tres usan el mismo enlace de entrada",
+      "sintoma": "Landing → /crear-cuenta?origen=embudo&utm_*; descarte → /crear-cuenta; gracias → la raíz del SaaS",
+      "causa_raiz": "Cada redactor eligió un sustituto distinto del enlace con token de la tanda D",
+      "solucion": "INT-1 prueba solo lo común (misma URL base, prioridad de la variable, sin datos personales) y deja P2 con la propuesta de usar enlacePruebaEscritura en las tres",
+      "firma": "spec/destino-prueba-gratis-tanda-b",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RF-45", "RN-17", "RF-49"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 333, "extracto": "Lo usan la landing, el descarte, `/escritura/gracias`, los correos SE y las respuestas automáticas" },
+        { "ruta": ".fabrica/tareas/74/01-spec-RF-49.md", "linea": 116, "extracto": "prueba es { texto: …, href: \"https://saas.ejemplo.cl\" }" },
+        { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "linea": 132, "extracto": "href: \"https://juridico.iapro.cl/crear-cuenta\"" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C15 de la spec INT-1",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no dice adónde lleva el logo del encabezado en /escritura/empezar y /escritura/gracias (hoy a /empezar, el Diagnóstico)",
+      "sintoma": "Desde el flujo de la oferta, el logo manda al embudo de otra oferta",
+      "causa_raiz": "SiteHeader tiene el enlace fijo a /empezar para toda ruta que no es del sitio; RF-46 y RF-49 lo dejaron a INT-1",
+      "solucion": "P3 y Fuera de la Spec en la spec INT-1",
+      "firma": "spec/encabezado-oferta-escritura",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-46", "RF-49"],
+      "evidencia": [
+        { "ruta": "src/components/SiteHeader.tsx", "linea": 55, "extracto": "href=\"/empezar\"" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "En una tanda escrita en paralelo, una prioridad de variable pública quedó sin dueño: RN-17 la deja a RF-46 y RF-46 no la nombra",
+      "sintoma": "Ningún bloque hace que el descarte use NEXT_PUBLIC_SAAS_ESCRITURA_URL, y RN-17 · C11 prohíbe process.env en ofertas/escritura.ts",
+      "causa_raiz": "Los NO de las specs hermanas se escribieron sin comprobar el SÍ del bloque nombrado (fase solo specs, sin las demás escritas)",
+      "solucion": "INT-1 lo une con un criterio (C15) y filas condicionales en §4 que no rehacen los bloques",
+      "firma": "tanda/alcance-sin-dueno-entre-bloques",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-063", "DF-043"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "linea": 58, "extracto": "resolver `NEXT_PUBLIC_SAAS_ESCRITURA_URL` con `valorPublico` … (→ #74 RF-46" },
+        { "ruta": ".fabrica/tareas/74/01-spec-RF-46.md", "linea": 49, "extracto": "**SÍ** (sin mención de la URL del SaaS)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
