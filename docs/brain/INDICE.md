@@ -28,3 +28,6 @@ de proyecto; aquí, dónde está cada cosa.
 | Supabase (fuente principal de leads, tabla `leads`) y HubSpot con sus 12 propiedades | skill `plataforma-datos` |
 | Automatización (n8n transporta: recordatorios §2.4, correos §2.6, cola de salida §6; comentarios y mensajes con n8n + API de Meta, RF-59) | skill `plataforma-automatizacion` |
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |
+| Capa de servidor (Route Handlers y `src/lib/` sin `"use client"`): no tiene RO propia | skill `stack-app` §Pantalla y servidor y skill `plataforma-datos` |
+| Firma HMAC compartida (`X-Iapro-Firma`, Calendly y n8n) | `src/lib/firma.ts` |
+| Adaptadores de las herramientas (Spec RNF-08) y cola de salida (RF-44): qué pasa con las salidas `crm` sin `HUBSPOT_TOKEN` | `src/lib/proveedores/` (elige `elegir.ts`) y `src/lib/salidas.ts` |

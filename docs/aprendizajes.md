@@ -44,3 +44,23 @@ la retomó sin repetir el gate. PR #18.
   Sergio. Firma `api/hubspot-propiedad-nueva-sin-verificar` (enviada a la fábrica).
 - El contrato HMAC con n8n y el uso único de `CALENDLY_TOKEN` no estaban en la Spec: los fijó la spec de la tarea y hoy
   están en la skill `plataforma-automatizacion`.
+
+### 2026-12-15 — Tarea #66 · tanda A de escritura: Supabase como cerebro, adaptadores y cola de salida (RF-42 a RF-44, RF-50, RN-15, RN-16)
+**Contexto:** tanda de 4 bloques, riesgo alto, gate verde las 5 veces, auditoría PASA; una sola vuelta extra del
+aprobador (bloque 3). ~9,5 h, de las que ~4,5 fueron pruebas. PR #67.
+- **La salida al CRM la manda la app, no n8n:** Sergio lo respondió en el issue (RF-44 · P1, INT-1 · P1) para que
+  `HUBSPOT_TOKEN` no salga del servidor, pero la letra de la Spec RF-44 y la skill `plataforma-automatizacion` siguen
+  diciendo que n8n ejecuta `crm`; seis capturas de cuatro agentes lo anotaron. Firma `spec/crm-lo-manda-la-app`
+  (propuesta de skill) y `spec/respuestas-fuera-de-la-spec` (issue pedido para Sergio).
+- **La skill `plataforma-datos` decía que toda puerta a HubSpot pasa por `hubspot.ts`**, cuando la Spec RNF-08 ya
+  admite el adaptador `proveedores/hubspot-crm.ts`; la Spec 0.4.0 subió sin revisar esa línea (fuga de RO-01). Firma
+  `spec/skills-atrasadas`.
+- **Un id que viaja a n8n para armar una ruta de la API de Meta se validaba solo como «no vacío»:** fue la vuelta del
+  aprobador en el bloque 3; ahora se valida por formato en la app. Firma `api/id-externo-en-ruta` (enviada a la fábrica).
+- **Sin `HUBSPOT_TOKEN` (ambiente dev) cada salida `crm` gasta sus 5 intentos y queda fallida**; con
+  `CRM_PROVEEDOR=ninguno` espera. Firma `api/cola-intentos-por-config-ausente` (issue pedido).
+- **El script de riesgo no marca migraciones de Supabase, workflows de n8n, un adaptador de HubSpot en subcarpeta ni las
+  escrituras a Supabase:** el revisor de riesgo los subió a mano. Firmas `factory/riesgo-escritura-supabase` (issue
+  pedido), `factory/riesgo-migracion-supabase` y `factory/riesgo-workflow-n8n` (enviadas a la fábrica).
+- La Spec RF-42 mandaba imitar una «prueba de texto» de la migración de leads que nunca existió; la tanda la creó
+  (`src/lib/migracion-escritura.test.ts`). Firma `spec/prueba-modelo-inexistente`.
