@@ -2,11 +2,26 @@
  * Webhook de Calendly (Spec RF-25 y RF-29): guarda en HubSpot la cita vigente de cada lead.
  * Desde la Spec RF-47, con Supabase configurado, antes de HubSpot guarda la cita en `citas` con la oferta del evento
  * y, si es una demo de Escritura en un clic, mueve `leads.etapa_venta` y encola el negocio del CRM.
+ * Desde la Spec RF-48, una demo de Escritura en un clic encola además sus avisos: al reservar, a la persona y al dueño;
+ * al cancelar (no al reprogramar), al dueño.
  * Sin dependencias de Next.js para poder probarlo con fetch, reloj y logger simulados.
  */
 import { z } from "zod";
+import {
+  encolarAvisoCancelacion,
+  encolarAvisosReserva,
+  type AvisosDeps,
+  type CitaAviso,
+  type LeadAviso,
+} from "@/lib/avisos";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
-import { buildUpsertBody, upsertContact, type HubSpotProperties, type UpsertOptions } from "@/lib/hubspot";
+import {
+  buildUpsertBody,
+  leerContactoPorEmail,
+  upsertContact,
+  type HubSpotProperties,
+  type UpsertOptions,
+} from "@/lib/hubspot";
 import { emailSchema, type Oferta } from "@/lib/lead";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
@@ -29,9 +44,14 @@ export interface WebhookCalendlyDeps extends Omit<UpsertOptions, "token"> {
   token: string | undefined;
   /** `leerConfigSupabase(process.env)`; `null` o ausente = la cita queda solo en HubSpot, como antes de RF-47. */
   supabase?: SupabaseConfig | null;
+  /** `EMAIL_AVISOS_DUENO`: a quién van los avisos de la demo al dueño (Spec RF-48); vacío = quedan en los logs. */
+  emailDueno?: string | undefined;
   ahora?: Date;
   logger?: Logger;
 }
+
+/** Portal de HubSpot de iapro: el enlace al contacto en el aviso al dueño (skill plataforma-datos). */
+const PORTAL_HUBSPOT = "52065410";
 
 const fechaIso = z
   .string()
@@ -127,10 +147,40 @@ async function guardarCita(
 /** Etapas desde las que una demo agendada avanza (RN-18: las etapas solo avanzan). */
 const ETAPAS_ANTES_DE_LA_DEMO = new Set<string | null>([null, "lead", "calificado"]);
 
+/** Dato del lead para los avisos (RF-48): si no sirve, queda `null` y nunca invalida la cita. */
+const datoLead = z.string().nullish().catch(null);
+
 const leadRpcSchema = z.array(
-  z.object({ id: z.string().min(1), oferta: z.string().nullish(), etapa_venta: z.string().nullish() }),
+  z.object({
+    id: z.string().min(1),
+    oferta: z.string().nullish(),
+    etapa_venta: z.string().nullish(),
+    email: datoLead,
+    nombre: datoLead,
+    empresa: datoLead,
+    telefono: datoLead,
+    rol: datoLead,
+    operaciones_mes: datoLead,
+    mutuarias: datoLead,
+    plazo: datoLead,
+    utm_source: datoLead,
+    utm_content: datoLead,
+  }),
 );
+type FilaLead = z.infer<typeof leadRpcSchema>[number];
 const citaCanceladaSchema = z.array(z.object({ lead_id: z.string().min(1), oferta: z.string().nullish() }));
+
+/** Avisos de la demo que salen después de HubSpot (el del dueño lleva el enlace al contacto en el CRM). */
+interface AvisosPendientes {
+  reserva?: { lead: LeadAviso; cita: CitaAviso };
+  cancelacion?: { leadId: string; idExterno: string };
+}
+
+/** Los datos del lead para los avisos; `null` si la lectura no los trajo (sin ellos los avisos no se arman). */
+function leadAviso(fila: FilaLead): LeadAviso | null {
+  if (!fila.email) return null;
+  return { ...fila, email: fila.email };
+}
 
 /** La oferta de la cita sale del nombre del evento; otro nombre o ninguno = el Diagnóstico. */
 function ofertaDelEvento(nombre: string | null | undefined): Oferta {
@@ -153,6 +203,7 @@ async function reservaEnSupabase(
   config: SupabaseConfig,
   op: OpcionesSalidas,
   logger: Logger,
+  avisos: AvisosPendientes,
 ): Promise<boolean> {
   if (!reserva.uri) return supabaseFallida(logger, "cita_sin_id");
   const oferta = ofertaDelEvento(reserva.scheduled_event.name);
@@ -197,6 +248,22 @@ async function reservaEnSupabase(
   if (!cita.ok) return supabaseFallida(logger, "cita", cita);
   if (oferta !== "escritura") return true;
 
+  // RF-48: la demo quedó guardada; sus avisos salen después de HubSpot.
+  const datos = leadAviso(lead);
+  if (datos) {
+    avisos.reserva = {
+      lead: datos,
+      cita: {
+        idExterno: reserva.uri,
+        inicio: reserva.scheduled_event.start_time,
+        enlace: reserva.scheduled_event.location?.join_url ?? null,
+        reprogramar: reserva.reschedule_url ?? null,
+      },
+    };
+  } else {
+    logger.log(JSON.stringify({ evento: "aviso_sin_datos_del_lead" }));
+  }
+
   const etapa = lead.etapa_venta ?? null;
   if (ETAPAS_ANTES_DE_LA_DEMO.has(etapa)) {
     // El filtro repite la condición en la base: nunca retrocede una etapa que cambió entre la lectura y la escritura.
@@ -230,6 +297,7 @@ async function cancelacionEnSupabase(
   config: SupabaseConfig,
   op: OpcionesSalidas,
   logger: Logger,
+  avisos: AvisosPendientes,
 ): Promise<boolean> {
   if (!cancelacion.uri) return supabaseFallida(logger, "cita_sin_id");
 
@@ -250,6 +318,7 @@ async function cancelacionEnSupabase(
   if (!filas.success) return supabaseFallida(logger, "cita", cita);
   const demo = filas.data.find((f) => f.oferta === "escritura");
   if (!demo) return true;
+  avisos.cancelacion = { leadId: demo.lead_id, idExterno: cancelacion.uri };
 
   // RN-18: la única vuelta atrás automática, y solo desde `demo_agendada`.
   const vuelta = await pedirSupabase(
@@ -278,6 +347,81 @@ async function enSupabase(
   } catch {
     return supabaseFallida(logger, "inesperado");
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Avisos de la demo (Spec RF-48): por la cola de salida; si fallan, quedan en los logs y Calendly recibe 2xx
+// ---------------------------------------------------------------------------------------------
+
+const depsAvisos = (deps: WebhookCalendlyDeps, logger: Logger): AvisosDeps => ({
+  supabase: deps.supabase ?? null,
+  emailDueno: deps.emailDueno,
+  fetchImpl: deps.fetchImpl,
+  sleep: deps.sleep,
+  logger,
+});
+
+/** Enlace al contacto en el CRM con el `hs_object_id` que devuelve HubSpot; `null` si no se puede leer. */
+async function urlContactoCrm(email: string, deps: WebhookCalendlyDeps): Promise<string | null> {
+  if (!deps.token) return null;
+  try {
+    const lectura = await leerContactoPorEmail(email, ["hs_object_id"], {
+      token: deps.token,
+      fetchImpl: deps.fetchImpl,
+      sleep: deps.sleep,
+      maxRetries: deps.maxRetries,
+      baseDelayMs: deps.baseDelayMs,
+    });
+    const id = lectura.ok && lectura.encontrado ? lectura.contacto.hs_object_id : null;
+    return id && /^\d+$/.test(id) ? `https://app.hubspot.com/contacts/${PORTAL_HUBSPOT}/record/0-1/${id}` : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Datos del lead para el aviso de cancelación (el email va en el cuerpo, nunca en la URL); `null` si no se pueden leer. */
+async function leerLeadAviso(
+  email: string,
+  leadId: string,
+  config: SupabaseConfig,
+  op: OpcionesSalidas,
+): Promise<LeadAviso | null> {
+  try {
+    const r = await pedirSupabase(urlRest(config, "rpc/lead_por_email"), "POST", config, op, { p_email: email }, undefined, true);
+    const filas = r.ok ? leadRpcSchema.safeParse(r.datos) : null;
+    const fila = filas?.success ? filas.data.find((f) => f.id === leadId) : undefined;
+    return fila ? leadAviso(fila) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function avisarReserva(
+  aviso: NonNullable<AvisosPendientes["reserva"]>,
+  email: string,
+  deps: WebhookCalendlyDeps,
+  logger: Logger,
+): Promise<void> {
+  // El enlace al CRM solo va en el aviso al dueño: sin `EMAIL_AVISOS_DUENO` no se le pregunta a HubSpot.
+  const contactoCrmUrl = deps.emailDueno?.trim() ? await urlContactoCrm(email, deps) : null;
+  await encolarAvisosReserva({ ...aviso, contactoCrmUrl }, depsAvisos(deps, logger));
+}
+
+/** Sin `EMAIL_AVISOS_DUENO` no lee nada más: el aviso queda en los logs con lo que ya se sabe. */
+async function avisarCancelacion(
+  aviso: NonNullable<AvisosPendientes["cancelacion"]>,
+  email: string,
+  deps: WebhookCalendlyDeps,
+  logger: Logger,
+): Promise<void> {
+  const datos =
+    deps.emailDueno?.trim() && deps.supabase
+      ? await leerLeadAviso(email, aviso.leadId, deps.supabase, { fetchImpl: deps.fetchImpl, sleep: deps.sleep })
+      : null;
+  await encolarAvisoCancelacion(
+    { lead: datos ?? { id: aviso.leadId, email }, cita: { idExterno: aviso.idExterno } },
+    depsAvisos(deps, logger),
+  );
 }
 
 /**
@@ -313,20 +457,26 @@ export async function manejarWebhookCalendly(deps: WebhookCalendlyDeps): Promise
   if (sobre.data.event === "invitee.created") {
     const reserva = reservaSchema.safeParse(sobre.data.payload);
     if (!reserva.success) return fallo(400);
-    const supabaseOk = await enSupabase(deps, logger, (config, op) => reservaEnSupabase(reserva.data, config, op, logger));
+    const avisos: AvisosPendientes = {};
+    const supabaseOk = await enSupabase(deps, logger, (config, op) =>
+      reservaEnSupabase(reserva.data, config, op, logger, avisos),
+    );
     const r = await guardarCita(propiedadesReserva(reserva.data), deps, logger);
+    if (avisos.reserva) await avisarReserva(avisos.reserva, reserva.data.email, deps, logger);
     return supabaseOk ? r : ok(202);
   }
 
   if (sobre.data.event === "invitee.canceled") {
     const cancelacion = cancelacionSchema.safeParse(sobre.data.payload);
     if (!cancelacion.success) return fallo(400);
+    const avisos: AvisosPendientes = {};
     const supabaseOk = await enSupabase(deps, logger, (config, op) =>
-      cancelacionEnSupabase(cancelacion.data, config, op, logger),
+      cancelacionEnSupabase(cancelacion.data, config, op, logger, avisos),
     );
-    // Una reprogramación cancela la cita vieja: la nueva llega con su propio invitee.created.
+    // Una reprogramación cancela la cita vieja: la nueva llega con su propio invitee.created (y sus avisos).
     if (cancelacion.data.rescheduled) return supabaseOk ? ok() : ok(202);
     const r = await guardarCita({ email: cancelacion.data.email, iapro_cita_estado: "cancelada" }, deps, logger);
+    if (avisos.cancelacion) await avisarCancelacion(avisos.cancelacion, cancelacion.data.email, deps, logger);
     return supabaseOk ? r : ok(202);
   }
 

@@ -4,7 +4,13 @@
  * Los recordatorios son mensajes de servicio: no miran el consentimiento de marketing (RN-08).
  */
 import { z } from "zod";
-import { recordatorio1h, recordatorio24h } from "@/content/recordatorios";
+import { recordatorio1hEscritura, recordatorio24hEscritura } from "@/content/email-escritura";
+import {
+  recordatorio1h,
+  recordatorio24h,
+  type CorreoRecordatorio,
+  type DatosRecordatorio,
+} from "@/content/recordatorios";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
 import {
   buscarContactos,
@@ -13,7 +19,9 @@ import {
   type PropiedadesContacto,
   type UpsertOptions,
 } from "@/lib/hubspot";
-import { emailSchema } from "@/lib/lead";
+import { emailSchema, type Oferta } from "@/lib/lead";
+import { pedirSupabase } from "@/lib/salidas";
+import type { SupabaseConfig } from "@/lib/supabase";
 
 export const RUTA_PENDIENTES = "/api/recordatorios/pendientes";
 export const RUTA_ENVIADO = "/api/recordatorios/enviado";
@@ -122,8 +130,14 @@ export function isoChile(fecha: Date): string {
   return `${p.anio}-${p.mes}-${p.dia}T${p.hora}:${p.minuto}:${p.segundo}${signo}${hh}:${mm}`;
 }
 
+/** Hora de la cita en hora de Chile, p. ej. «09:00» (24 h). */
+export function horaChile(fecha: Date): string {
+  const p = partesChile(fecha);
+  return `${p.hora}:${p.minuto}`;
+}
+
 /** Día de la cita en hora de Chile, p. ej. «miércoles 2 de diciembre». */
-function diaChile(fecha: Date): string {
+export function diaChile(fecha: Date): string {
   return new Intl.DateTimeFormat("es-CL", {
     timeZone: ZONA_CHILE,
     weekday: "long",
@@ -145,18 +159,27 @@ export interface Recordatorio {
   cuerpo: string;
 }
 
-/** Arma el recordatorio con la plantilla de su tipo (Spec §2.4.1). */
-export function armarRecordatorio(contacto: PropiedadesContacto, tipo: TipoRecordatorio): Recordatorio {
+/** Plantillas de cada oferta (Spec §2.4.1; la demo de `escritura`, Spec RF-48 y diseño §12.6). */
+const PLANTILLAS: Record<Oferta, Record<TipoRecordatorio, (d: DatosRecordatorio) => CorreoRecordatorio>> = {
+  diagnostico: { "24h": recordatorio24h, "1h": recordatorio1h },
+  escritura: { "24h": recordatorio24hEscritura, "1h": recordatorio1hEscritura },
+};
+
+/** Arma el recordatorio con la plantilla de su tipo y de la oferta de la cita (Spec §2.4.1). */
+export function armarRecordatorio(
+  contacto: PropiedadesContacto,
+  tipo: TipoRecordatorio,
+  oferta: Oferta = "diagnostico",
+): Recordatorio {
   const inicio = new Date(aMs(contacto.iapro_cita_inicio));
-  const p = partesChile(inicio);
   const datos = {
     nombre: contacto.firstname?.trim() ?? "",
     dia: diaChile(inicio),
-    hora: `${p.hora}:${p.minuto}`,
+    hora: horaChile(inicio),
     enlace: contacto.iapro_cita_enlace ?? "",
     reprogramar: contacto.iapro_cita_reprogramar ?? "",
   };
-  const correo = tipo === "24h" ? recordatorio24h(datos) : recordatorio1h(datos);
+  const correo = PLANTILLAS[oferta][tipo](datos);
   return {
     email: contacto.email ?? "",
     nombre: datos.nombre,
@@ -176,6 +199,11 @@ export interface RutaRecordatoriosDeps extends Omit<UpsertOptions, "token"> {
   secreto: string | undefined;
   /** `HUBSPOT_TOKEN`. */
   token: string | undefined;
+  /**
+   * `leerConfigSupabase(process.env)`, solo para `pendientes`: dice qué citas son de la oferta `escritura` (Spec RF-48).
+   * Sin él, todos los recordatorios salen con los textos del Diagnóstico.
+   */
+  supabase?: SupabaseConfig | null;
   ahora?: Date;
   logger?: Pick<Console, "log" | "error">;
 }
@@ -251,12 +279,65 @@ export async function manejarPendientes(deps: RutaRecordatoriosDeps): Promise<Re
     });
   }
 
-  const recordatorios = calcularPendientes(
+  const pendientes = calcularPendientes(
     busqueda.contactos.filter((c) => c.email),
     ahora,
-  ).map(({ contacto, tipo }) => armarRecordatorio(contacto, tipo));
+  );
+
+  let deEscritura = new Set<string>();
+  if (deps.supabase && pendientes.length > 0) {
+    const lectura = await emailsConDemo(deps.supabase, deps, desde, desde + 24 * HORA);
+    if (!lectura.ok) {
+      // Mejor reintentar que mandar un recordatorio con el producto equivocado: n8n vuelve a preguntar.
+      logger.error(
+        JSON.stringify({
+          evento: "recordatorios_supabase_fallido",
+          ruta: RUTA_PENDIENTES,
+          status: lectura.status ?? null,
+          intentos: lectura.intentos,
+        }),
+      );
+      return fallo(502);
+    }
+    deEscritura = lectura.emails;
+  }
+
+  const recordatorios = pendientes.map(({ contacto, tipo }) =>
+    armarRecordatorio(contacto, tipo, deEscritura.has(normalizarEmail(contacto.email)) ? "escritura" : "diagnostico"),
+  );
 
   return { status: 200, body: { recordatorios } };
+}
+
+const normalizarEmail = (email: string | null | undefined) => email?.trim().toLowerCase() ?? "";
+
+const citasDemoSchema = z.array(z.object({ leads: z.object({ email: z.string() }).nullish() }));
+
+/**
+ * Emails de las personas con una demo de `escritura` agendada en la ventana (tabla `citas` de Supabase, Spec RF-48).
+ * El filtro va por oferta, estado y hora: el email nunca va en la URL; se compara en la app.
+ */
+async function emailsConDemo(
+  config: SupabaseConfig,
+  deps: RutaRecordatoriosDeps,
+  desdeMs: number,
+  hastaMs: number,
+): Promise<{ ok: true; emails: Set<string> } | { ok: false; status?: number; intentos: number }> {
+  const filtro = new URLSearchParams([
+    ["select", "leads(email)"],
+    ["oferta", "eq.escritura"],
+    ["estado", "eq.agendada"],
+    ["inicio", `gte.${new Date(desdeMs).toISOString()}`],
+    ["inicio", `lte.${new Date(hastaMs).toISOString()}`],
+  ]);
+  const r = await pedirSupabase(`${config.url}/rest/v1/citas?${filtro.toString()}`, "GET", config, {
+    fetchImpl: deps.fetchImpl,
+    sleep: deps.sleep,
+  });
+  if (!r.ok) return { ok: false, status: r.status, intentos: r.attempts };
+  const filas = citasDemoSchema.safeParse(r.datos);
+  if (!filas.success) return { ok: false, status: r.status, intentos: r.attempts };
+  return { ok: true, emails: new Set(filas.data.map((f) => normalizarEmail(f.leads?.email)).filter(Boolean)) };
 }
 
 const enviadoSchema = z.object({

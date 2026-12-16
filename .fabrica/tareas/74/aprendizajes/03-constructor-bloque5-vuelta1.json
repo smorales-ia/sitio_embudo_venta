@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T15:25:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": "src/lib/avisos.test.ts", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.test.ts", "util": "si" },
+      { "ruta": "src/lib/recordatorios.test.ts", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/content/recordatorios.ts", "util": "si" },
+      { "ruta": "src/content/escritura.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "util": "si" },
+      { "ruta": "docs/embudo-escritura/v0/correos/content/escritura.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: antes de elegir de dónde leer el lead completo para los avisos medí que la RPC lead_por_email devuelve solo id, oferta y etapa_venta, y que los tests de RF-47 del bloque anterior cuentan exactamente las llamadas a Supabase (C5: 4). Un GET aparte a leads los rompía; la salida fue la S1 de la spec: ampliar las columnas de esa misma RPC.",
+      "solucion": "La migración del bloque 4 (aún no aplicada) devuelve además los datos del aviso; el webhook usa la fila de la RPC y, si viene corta, no arma avisos.",
+      "firma": "tanda/bloque-respeta-conteos-de-tests-anteriores",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.test.ts", "linea": 346 },
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/calendly-webhook.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: los recordatorios de la demo se arman transformando los de src/content/recordatorios.ts (diagnóstico → demo y la línea nueva) y la fecha y hora salen de diaChile/horaChile exportadas de recordatorios.ts; ni textos ni formato de hora copiados.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/content/email-escritura.ts" },
+        { "ruta": "src/lib/recordatorios.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/recordatorios.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Un criterio «Grep X da 1 línea» sobre un Route Handler cuenta también la línea del import con nombre: con un import así da 2. Se cumplió con un import de espacio de nombres; el redactor debería escribir «al menos 1» o buscar el uso (X(process.env)).",
+      "firma": "spec/grep-cuenta-el-import",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/app/api/recordatorios/pendientes/route.ts" },
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 214 }
+      ],
+      "destino_sugerido": "agente:redactor-spec",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c leerConfigSupabase src/app/api/recordatorios/pendientes/route.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Skill plataforma-datos: el email nunca va en la URL de Supabase; la oferta de cada recordatorio se lee de citas filtrando por oferta, estado y ventana de hora, y el email se compara en la app (con el email de la persona en el cuerpo de la RPC para la cancelación).",
+      "firma": "datos/supabase-email-fuera-de-la-url",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/recordatorios.ts" },
+        { "ruta": "src/lib/calendly-webhook.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/recordatorios.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
