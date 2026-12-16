@@ -142,6 +142,9 @@ export const flujo = {
   agenda: {
     titulo: "Elige la hora de tu demo",
     texto: "Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.",
+    sinConfigurarTitulo: "La agenda está en configuración",
+    sinConfigurarTexto:
+      "Estamos terminando de configurar el calendario. Ya recibimos tus datos y te escribiremos para coordinar la hora de tu demo.",
   },
 } as const;
 

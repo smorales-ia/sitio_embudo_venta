@@ -201,7 +201,11 @@ export async function encolarAvisoCancelacion(entrada: EntradaAvisoCancelacion, 
   const logger = deps.logger ?? console;
   try {
     const { lead, cita } = entrada;
-    const correo = avisoCancelacionDueno(datosDueno(lead));
+    const inicio = cita.inicio ? new Date(cita.inicio) : null;
+    const correo = avisoCancelacionDueno({
+      ...datosDueno(lead),
+      ...(inicio ? { fecha: diaChile(inicio), hora: horaChile(inicio) } : {}),
+    });
     await encolarAlDueno(claveAviso("cancelada", cita.idExterno), lead.id, correo, deps, logger);
   } catch {
     fallaInesperada(logger, entrada?.cita?.idExterno);

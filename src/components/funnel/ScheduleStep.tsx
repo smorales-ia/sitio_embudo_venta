@@ -35,7 +35,7 @@ export function ScheduleStep({ nombre, email, utm, onScheduled, onBack, oferta }
       {url ? (
         <CalendlyInline url={url} onScheduled={onScheduled} />
       ) : (
-        <AgendaSinConfigurar />
+        <AgendaSinConfigurar titulo={agenda.sinConfigurarTitulo} texto={agenda.sinConfigurarTexto} />
       )}
 
       <BotonAtras onClick={onBack} />
@@ -43,12 +43,12 @@ export function ScheduleStep({ nombre, email, utm, onScheduled, onBack, oferta }
   );
 }
 
-/** Aviso de RF-07 cuando no hay enlace de Calendly válido. */
-export function AgendaSinConfigurar() {
+/** Aviso de RF-07 cuando no hay enlace de Calendly válido; sin textos, los del Diagnóstico. */
+export function AgendaSinConfigurar({ titulo, texto }: { titulo?: string; texto?: string } = {}) {
   return (
     <div role="status" className="mt-5 rounded-brand border border-line bg-primary-soft p-4">
-      <p className="font-semibold text-primary">{pasoAgenda.sinConfigurarTitulo}</p>
-      <p className="mt-1 text-ink">{pasoAgenda.sinConfigurarTexto}</p>
+      <p className="font-semibold text-primary">{titulo ?? pasoAgenda.sinConfigurarTitulo}</p>
+      <p className="mt-1 text-ink">{texto ?? pasoAgenda.sinConfigurarTexto}</p>
     </div>
   );
 }

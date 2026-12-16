@@ -1,4 +1,5 @@
 /** Utilidades del widget de Calendly (paso de agenda). */
+import { pasoAgenda } from "@/content/landing";
 import { flujoDe } from "@/lib/embudo";
 import type { Oferta, Utm } from "@/lib/lead";
 import { utmToParams } from "@/lib/utm";
@@ -61,6 +62,9 @@ export interface AgendaOferta {
   url: string | null;
   titulo: string;
   texto: string;
+  /** Textos del aviso «en configuración» (RF-07) de la oferta. */
+  sinConfigurarTitulo: string;
+  sinConfigurarTexto: string;
 }
 
 /**
@@ -74,6 +78,12 @@ export function rutaGracias(oferta?: Oferta): string {
 
 export function agendaDeOferta(oferta: Oferta | undefined, urls: UrlsAgenda): AgendaOferta {
   const enlace = oferta === "escritura" ? urls.escritura : urls.diagnostico;
-  const { titulo, texto } = flujoDe(oferta).agenda;
-  return { url: esUrlCalendlyValida(enlace) ? enlace : null, titulo, texto };
+  const { titulo, texto, sinConfigurarTitulo, sinConfigurarTexto } = flujoDe(oferta).agenda;
+  return {
+    url: esUrlCalendlyValida(enlace) ? enlace : null,
+    titulo,
+    texto,
+    sinConfigurarTitulo: sinConfigurarTitulo ?? pasoAgenda.sinConfigurarTitulo,
+    sinConfigurarTexto: sinConfigurarTexto ?? pasoAgenda.sinConfigurarTexto,
+  };
 }
