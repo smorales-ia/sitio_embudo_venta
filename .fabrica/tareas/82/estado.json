@@ -1,0 +1,18 @@
+{
+  "id": "82",
+  "titulo": "fix: /empezar declara oferta «diagnostico» (RF-46 · P1)",
+  "rama": "fabrica/82-empezar-declara-oferta-diagnostico",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-16T20:28:50.270Z",
+      "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    }
+  ]
+}
