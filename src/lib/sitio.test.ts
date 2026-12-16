@@ -101,7 +101,9 @@ describe("sitio · textos literales del copy v3", () => {
   }
 
   it("cada texto de src/content/sitio.ts está tal cual en docs/contenido/sitio-iapro-v3.md", () => {
-    const todos = textos({ whatsapp, menuSitio, pieSitio, home, documentos }, "sitio");
+    // El ítem «Escritura en un clic» (href /escritura) vive en escritura.ts y su prueba lo cubre.
+    const menuCopy = { ...menuSitio, items: menuSitio.items.filter((i: { href: string }) => i.href !== "/escritura") };
+    const todos = textos({ whatsapp, menuSitio: menuCopy, pieSitio, home, documentos }, "sitio");
     expect(todos.length).toBeGreaterThan(100);
     const faltan = todos.filter(([, texto]) => !doc.includes(texto)).map(([ruta, texto]) => `${ruta}: ${texto}`);
     expect(faltan).toEqual([]);
