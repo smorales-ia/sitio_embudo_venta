@@ -15,7 +15,7 @@
     "version_fabrica": "1.1.15",
     "ultimo": "2026-12-16",
     "ultimo_completo": "2026-12-16",
-    "tipo": "completo",
+    "tipo": "ligero",
     "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (bateria.mjs preguntas sale con ENOENT); sin puntaje en esta corrida"
   },
   "firmas": {
@@ -4303,18 +4303,18 @@
   "lapidas": {},
   "salud": {
     "fecha": "2026-12-16",
-    "ventana_tareas": 4,
+    "ventana_tareas": 5,
     "vueltas_promedio_aprobador": 1,
     "vueltas_extra_promedio": 0,
     "gates_rojos_por_tarea": 0,
-    "auditorias_falla": 0,
+    "auditorias_falla": 1,
     "fugas_30d": 1,
-    "no_encontrado_por_tarea": 9.25,
+    "no_encontrado_por_tarea": 11.4,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
     "fugas": 3,
     "fabrica": {
-      "enviadas": 15,
+      "enviadas": 17,
       "respondidas": 0,
       "fugas_fa": 0
     },
@@ -4340,7 +4340,7 @@
       "vueltas_extra_promedio": "=",
       "gates_rojos_por_tarea": "=",
       "fugas_30d": "=",
-      "no_encontrado_por_tarea": "↓ mejor",
+      "no_encontrado_por_tarea": "↑ peor",
       "bateria_ciega": "·"
     },
     "historial": [
