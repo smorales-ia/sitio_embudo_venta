@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agendaDeOferta, buildCalendlyUrl, esOrigenCalendly, esReservaCalendly } from "@/lib/calendly";
+import { agendaDeOferta, buildCalendlyUrl, esOrigenCalendly, esReservaCalendly, rutaGracias } from "@/lib/calendly";
 import { publico } from "@/config/publico";
 import { pasoAgenda } from "@/content/landing";
 
@@ -65,5 +65,10 @@ describe("Calendly", () => {
     }
     expect(pasoAgenda.titulo).toBe("Elige la hora de tu diagnóstico");
   });
-});
 
+  it("C1 · con oferta escritura la ruta de gracias es /escritura/gracias", () => {
+    expect(rutaGracias("escritura")).toBe("/escritura/gracias");
+    expect(rutaGracias("diagnostico")).toBe("/gracias");
+    expect(rutaGracias()).toBe("/gracias");
+  });
+});

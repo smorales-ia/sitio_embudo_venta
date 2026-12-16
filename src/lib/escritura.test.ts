@@ -1,7 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import * as contenido from "@/content/escritura";
-import { landing } from "@/content/escritura";
+import { gracias, landing } from "@/content/escritura";
+import * as videoModulo from "@/components/escritura/VideoYoutube";
+import { armarGracias } from "@/lib/escritura-gracias";
 import { menuSitio } from "@/content/sitio";
 import { publico } from "@/config/publico";
 import { enlacePreciosEscritura, enlacePruebaEscritura, urlSaasEscritura } from "@/lib/enlaces-saas";
@@ -34,10 +38,10 @@ function textos(valor: unknown, ruta: string, salida: [string, string][] = []): 
 }
 
 describe("escritura · landing (RF-45)", () => {
-  it("RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md §12", () => {
+  it("RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md", () => {
     const todos = textos({ ...contenido }, "escritura");
     expect(todos.length).toBeGreaterThanOrEqual(50);
-    const faltan = todos.filter(([, t]) => !tramo12.includes(t)).map(([r, t]) => `${r}: ${t}`);
+    const faltan = todos.filter(([, t]) => !diseno.includes(t)).map(([r, t]) => `${r}: ${t}`);
     expect(faltan).toEqual([]);
   });
 
@@ -168,5 +172,64 @@ describe("escritura · landing (RF-45)", () => {
     }
     expect(pagina).not.toMatch(propios);
     expect(boton).not.toMatch(propios);
+  });
+});
+
+describe("escritura · gracias (RF-49)", () => {
+  const paso1 = "Revisa tu correo: ahí está la invitación con el enlace de la videollamada.";
+  const paso2 =
+    "Ten a mano una operación tuya: la ODE, la hoja resumen y la resolución. Si quieres, también tu matriz en Word.";
+  const paso3 = "Mientras tanto, mira cómo funciona en 3 minutos.";
+  const saas = "https://saas.ejemplo.cl";
+
+  it("C3 · los textos de gracias están tal cual en el diseño", () => {
+    expect(gracias.titulo).toBe("Listo, tu demo está agendada");
+    expect([...gracias.pasos]).toEqual([paso1, paso2, paso3]);
+    expect(gracias.videoTitulo).toBe("Cómo funciona");
+    expect(gracias.videoBoton).toBe("Ver el video");
+    expect(gracias.boton).toBe("Probar gratis 14 días mientras esperas");
+    const todos = textos(gracias, "gracias");
+    expect(todos.length).toBe(8);
+    const faltan = todos.filter(([, t]) => !diseno.includes(t)).map(([r, t]) => `${r}: ${t}`);
+    expect(faltan).toEqual([]);
+  });
+
+  it("C4 · gracias sin ID de video no muestra la sección", () => {
+    for (const videoId of [undefined, "abc", "abc def ghij"]) {
+      const g = armarGracias({ videoId, saasUrl: saas });
+      expect(g.video).toBeNull();
+      expect([...g.pasos]).toEqual([paso1, paso2]);
+    }
+  });
+
+  it("C5 · con ID válido aparece la sección Cómo funciona", () => {
+    const g = armarGracias({ videoId: "abcdefghijk", saasUrl: saas });
+    expect([...g.pasos]).toEqual([paso1, paso2, paso3]);
+    expect(g.video?.titulo).toBe("Cómo funciona");
+    expect(g.video?.boton).toBe("Ver el video");
+    expect(g.video?.embed.startsWith("https://www.youtube-nocookie.com/embed/abcdefghijk")).toBe(true);
+  });
+
+  it("C6 · el botón de prueba va a la URL del SaaS", () => {
+    const g = armarGracias({ videoId: undefined, saasUrl: saas });
+    expect(g.prueba).toEqual({ texto: "Probar gratis 14 días mientras esperas", href: saas });
+    expect(g.prueba?.href).not.toMatch(/@|email/i);
+  });
+
+  it("C7 · sin URL del SaaS no hay botón de prueba", () => {
+    for (const saasUrl of [undefined, ""]) {
+      expect(armarGracias({ videoId: "abcdefghijk", saasUrl }).prueba).toBeNull();
+    }
+  });
+
+  it("C8 · antes del clic la fachada no carga YouTube", () => {
+    const VideoYoutube = (videoModulo as Record<string, unknown>).default ?? (videoModulo as Record<string, unknown>).VideoYoutube;
+    const html = renderToStaticMarkup(
+      createElement(VideoYoutube as never, { id: "abcdefghijk", titulo: "Cómo funciona", boton: "Ver el video" }),
+    );
+    expect(html).toContain("Ver el video");
+    expect(html).not.toContain("<iframe");
+    expect(html).not.toMatch(/youtube/i);
+    expect(html).not.toContain("ytimg");
   });
 });
