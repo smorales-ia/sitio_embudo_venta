@@ -2,7 +2,7 @@
   "id": "74",
   "titulo": "Tanda: escritura B · landing /escritura, flujo por pasos, demo y avisos",
   "rama": "fabrica/74-escritura-b-landing-flujo-demo",
-  "etapa": "construccion",
+  "etapa": "gate",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -235,6 +235,12 @@
       "resultado": "rojo",
       "fecha": "2026-12-16T15:38:11.992Z",
       "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T15:41:59.527Z",
+      "sesion": "cse_019NUuk8UGsayoXZNX3m7ifW"
     }
   ],
   "tanda": {
@@ -378,7 +384,7 @@
           "RF-49"
         ],
         "base": false,
-        "etapa": "construccion",
+        "etapa": "gate",
         "resultado": null,
         "vueltas": 1,
         "causa": null,

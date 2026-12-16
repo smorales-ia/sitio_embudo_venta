@@ -13,6 +13,7 @@ import {
   secuenciaDe,
   type RespuestasFlujo,
 } from "@/lib/embudo";
+import { rutaGracias } from "@/lib/calendly";
 import { enviarLead } from "@/lib/enviarLead";
 import type { Contacto, ContactoForm, Oferta, Utm } from "@/lib/lead";
 import { trackPixel } from "@/lib/pixel";
@@ -110,7 +111,7 @@ export function Funnel({ oferta }: Props = {}) {
       void enviarLead(leadDelAgendado(contacto.email, flujoDe(oferta).oferta), trampa);
     }
     if (!trampa) trackPixel("Schedule");
-    router.push("/gracias");
+    router.push(rutaGracias(oferta));
   }, [contacto, trampa, router, oferta]);
 
   const atras = () => {

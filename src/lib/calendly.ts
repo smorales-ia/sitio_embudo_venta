@@ -67,6 +67,11 @@ export interface AgendaOferta {
  * Agenda de la oferta (Spec RF-47): `escritura` usa solo su propio enlace, nunca el del Diagnóstico; sin enlace
  * válido, `url` es `null` y el paso muestra «La agenda está en configuración» (RF-07). Sin oferta, lo de siempre.
  */
+/** Página de gracias tras reservar (Spec RF-08, RF-49): `escritura` va a la suya; sin oferta, la del Diagnóstico. */
+export function rutaGracias(oferta?: Oferta): string {
+  return oferta === "escritura" ? "/escritura/gracias" : "/gracias";
+}
+
 export function agendaDeOferta(oferta: Oferta | undefined, urls: UrlsAgenda): AgendaOferta {
   const enlace = oferta === "escritura" ? urls.escritura : urls.diagnostico;
   const { titulo, texto } = flujoDe(oferta).agenda;

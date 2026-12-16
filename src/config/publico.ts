@@ -15,6 +15,11 @@ export const publico = {
   calendlyUrlEscritura: "",
   /** ID de YouTube (11 caracteres) del video de /gracias. Vacío = sin video. */
   videoGraciasYoutubeId: "",
+  /**
+   * ID de YouTube (11 caracteres) del video «Cómo funciona» de /escritura/gracias (Spec RF-49). Vacío = sin la
+   * sección del video. NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID tiene prioridad.
+   */
+  videoComoFuncionaYoutubeId: "",
   /** ID de YouTube (11 caracteres) del video demo de /documentos. Vacío = sin la sección del video. */
   videoDocumentosYoutubeId: "",
   /**

@@ -145,6 +145,23 @@ export const flujo = {
   },
 } as const;
 
+/**
+ * /escritura/gracias (Spec RF-49, diseño §12.5; «Cómo funciona» de §12.1 y «Ver el video» de §10). El 3.er paso nombra
+ * el video: sin video, `armarGracias` lo quita (como /gracias, RF-10). `metaTitulo` es el título de la pestaña.
+ */
+export const gracias = {
+  metaTitulo: "Listo, tu demo está agendada",
+  titulo: "Listo, tu demo está agendada",
+  pasos: [
+    "Revisa tu correo: ahí está la invitación con el enlace de la videollamada.",
+    "Ten a mano una operación tuya: la ODE, la hoja resumen y la resolución. Si quieres, también tu matriz en Word.",
+    "Mientras tanto, mira cómo funciona en 3 minutos.",
+  ],
+  videoTitulo: "Cómo funciona",
+  videoBoton: "Ver el video",
+  boton: "Probar gratis 14 días mientras esperas",
+} as const;
+
 /** Las 4 preguntas de la oferta (Spec RF-46, diseño §12.3). Los `value` son los de `src/lib/lead.ts`. */
 export const preguntas = {
   rol: {
