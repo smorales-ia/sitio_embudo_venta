@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T14:15:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "RF-45 · C1..C15", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": "src/app/escritura/page.tsx", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      { "pregunta": "¿Hay captura del robot a 375 px de /escritura para cerrar la parte visual de RF-45 · C11?", "donde_busco": [".fabrica/tareas/74/"] }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 1 listo en la vuelta 1: gate verde en 758e7c4, sin código posterior, 4 revisores aprobados con solo bajas, C1-C15 con test o comando.",
+      "firma": "factory/aprobacion-bloque-sin-pendientes",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "git diff --stat 758e7c4 HEAD -- ':(exclude).fabrica'", "extracto": "(sin salida: el código probado por el gate es el final)" },
+        { "comando": "git diff --stat 861c0c3 758e7c4 -- src/lib/escritura.test.ts src/lib/sitio.test.ts", "extracto": "(sin salida: el constructor no tocó los tests del candado)" },
+        { "comando": "grep -nE \"pruebaSocial|PruebaSocial\" src/app/escritura/page.tsx src/components/escritura/BotonPruebaEscritura.tsx src/content/escritura.ts", "extracto": "exit=1 (C14)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "La parte visual de C11 (botón sobre el pliegue a 375 px con el menú de 6 ítems) queda como deuda baja hasta la captura del PR; SiteHeader está fuera del bloque.",
+      "firma": "ui/captura-375-pendiente",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": ".fabrica/tareas/74/05-rev-ui.json" }, { "ruta": "src/app/escritura/page.tsx", "linea": 50 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

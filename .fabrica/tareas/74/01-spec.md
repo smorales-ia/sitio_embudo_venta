@@ -1,246 +1,196 @@
-# Spec · bloque 1/7 · textos y landing (tarea 74)
+# Spec · bloque 2/7 · calificación de la oferta (tarea 74)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-45 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RN-17 · C1». -->
 
-- **Bloque:** 1/7 · **RF:** RF-45 · **Base:** sí
+- **Bloque:** 2/7 · **RF:** RN-17 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-45.md -->
-# Spec · tarea 74 · RF-45 · Landing de venta `/escritura` con sus textos literales y el menú del sitio
+<!-- 01-spec-RN-17.md -->
+# Spec · tarea 74 · RN-17 · calificación y descarte de la oferta escritura
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 (tanda B, bloque 1 «textos y landing», base)
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 (tanda B, bloque 2 de 7)
 
 ## 1. Objetivo
-Nace la página `/escritura`, la landing de venta de «Escritura en un clic» para el estudio escriturador que llega
-desde las redes o desde el sitio: titular, los dos botones de decisión (agendar la demo o probar gratis), los
-entregables, cómo funciona, para quién es, resguardos, precio, preguntas y cierre, con los textos literales en
-`src/content/escritura.ts`. El menú del sitio suma «Escritura en un clic» para llegar a ella.
+La oferta `escritura` decide en el navegador, con sus propias 4 respuestas, si la persona califica para la demo o es
+descartada («no es para ti» o «todavía no es el momento»), y deja listas sus dos pantallas de descarte, que ofrecen los
+videos y la prueba gratis en vez de Instagram. Lo usa el flujo `/escritura/empezar` (bloque 3, RF-46); el Diagnóstico
+(`/empezar`) no cambia.
 
 ## 2. Contexto (fuentes)
-- Spec RF-45 (§6.4, leída por el mapa: línea 294, sin ⚠): estructura de la landing del diseño §7, textos literales de
-  `src/content/escritura.ts` (diseño §12.1); botón de demo → `/escritura/empezar` con los `utm_*` de la visita o
-  `utm_source=sitio_web&utm_medium=referral&utm_content=escritura`; botón de prueba gratis → enlace del SaaS de RF-54;
-  precio desde con botón a `/precios` del SaaS; prueba social oculta hasta TBD-21; metadatos propios; el menú del
-  sitio suma «Escritura en un clic»; nunca «IA que redacta» ni nombres de proveedores de IA. Criterio de la Spec:
-  `src/lib/escritura.test.ts` («cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md §12»,
-  «el botón de la demo conserva los UTM»); `GET /escritura` responde 200; a 375 px el primer botón se ve sin desplazarse.
-- Spec §6.2 (línea 263): `/escritura` vive en `src/app/escritura/page.tsx` y `src/components/escritura/`.
-- Spec §6.1 (línea 250): posicionamiento fijo («el software del estudio escriturador»; nunca «IA que redacta», nunca
-  proveedores de IA, nunca cifras sin validar) y las dos puertas (demo primaria, prueba gratis secundaria).
-- Spec RF-54 (§6.7, línea 333): formato del enlace de entrada al SaaS
-  `<saasEscrituraUrl>/crear-cuenta?origen=embudo&l=<token>&utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…`;
-  «sin lead (visita anónima) va sin `l`»; `saasEscrituraUrl` vive en `src/config/publico.ts` con
-  `https://juridico.iapro.cl` y `NEXT_PUBLIC_SAAS_ESCRITURA_URL` tiene prioridad. La landing es una visita anónima.
-- Diseño `docs/embudo-escritura/01-diseno-construccion.md` §7 (líneas 175–199): orden de las 10 partes de la landing
-  (encabezado del sitio con el menú de `sitio.ts`, titular, dos botones, entregables «hoy → con el sistema», cómo
-  funciona, para quién es / no es, resguardos, precio, prueba social oculta, preguntas, cierre con los dos botones otra
-  vez y el pie del sitio). §9 punto 1 (línea 219): el enlace de entrada al SaaS. §12.1 (líneas 280–305): textos.
-- Plan `docs/embudo-escritura/02-plan-construccion-tandas.md` §4 «Tanda B» (líneas 85–95).
-- Fuente visual (solo DETALLE, sin lo simulado): `docs/embudo-escritura/v0/landing/` — `components/escritura/landing-escritura.tsx`
-  (orden de secciones, botones en hero y cierre), `content/escritura.ts` línea 8 (el ítem «Escritura en un clic» va
-  después de «Documentos»). Su README dice que nada de esa carpeta se importa desde `src/`.
-- Código medido (FA-48): `/escritura` no existe; `src/content/escritura.ts`, `src/components/escritura/` y
-  `src/lib/enlaces-saas.ts` no existen; `src/config/publico.ts` no tiene ninguna clave de escritura. El patrón a
-  reutilizar ya está: `src/app/page.tsx` y `src/app/documentos/page.tsx` (landing del sitio con
-  `src/components/sitio/ui.tsx` y `BotonAgendar`), `src/lib/sitio.ts` (`enlaceAgendar`, `utmSitio`, `RUTAS_SITIO`),
-  `src/lib/utm.ts` (`parseUtm`, `utmToParams`), `SiteHeader.tsx` y `SiteFooter.tsx` (menú y pie del sitio en las rutas de
-  `RUTAS_SITIO`), y la prueba «tal cual» de `src/lib/sitio.test.ts` (líneas 87–108).
-- Skills de proyecto: `reglas-proyecto` (textos literales en `src/content/`, tuteo, posicionamiento de la oferta) ·
-  `stack-app` (tokens, móvil a 375 px, tests `src/lib/*.test.ts` en ambiente node, `NEXT_PUBLIC_*` fijo al compilar).
-- Sin ADR de la oferta (`docs/brain/decisiones/` solo trae `README.md`) y sin `CLAUDE.md` bajo `src/`.
+- Spec §6.4 · **RN-17** (mapa: línea 303, §6.4; sin ⚠): reglas de descarte, «el descartado igual queda en Supabase y
+  en el CRM con `paso = preguntas` y el motivo», pantallas de descarte con los videos y la prueba gratis, no Instagram;
+  criterio de la Spec: `src/lib/ofertas/escritura.test.ts` («otro gana», «no hago escrituras descarta», «ninguna o
+  mirando es no es momento», «lo demás califica»).
+- Spec §6.4 · RF-46 (contexto): `Funnel` recibe textos, preguntas y calificación por oferta; `/empezar` no cambia.
+- Spec §6.7 · RF-54 (contexto, tanda D): `saasEscrituraUrl` vive en `src/config/publico.ts` con
+  `https://juridico.iapro.cl` (`NEXT_PUBLIC_SAAS_ESCRITURA_URL` tiene prioridad); el enlace de entrada al SaaS es
+  `<saasEscrituraUrl>/crear-cuenta?…` con token y UTM, y «lo usan la landing, el descarte, …».
+- Spec §6.2: la ruta `/escritura/videos` es de RF-56 (tanda D).
+- Spec §1.3 · RN-01, RN-02, RN-03: las reglas del Diagnóstico (`src/lib/calificacion.ts`), que no cambian.
+- Spec §6.1 «Posicionamiento fijo»: nunca «IA que redacta».
+- Textos: `docs/embudo-escritura/01-diseno-construccion.md` §12.3 (valores internos y regla, líneas 312 a 322) y §12.4
+  (textos de descarte, líneas 324 a 327). Variable pública: el mismo documento §14 (línea 399).
+- Código ya existente (tanda A, medido): `src/lib/lead.ts` (`ROLES_ESCRITURA`, `OPERACIONES_ESCRITURA`,
+  `MUTUARIAS_ESCRITURA`, `PLAZOS_ESCRITURA`, `RespuestasEscritura`, `leadSchema` con `oferta` y `respuestasEscritura`),
+  `src/lib/supabase.ts` (`toLeadRow` escribe `oferta`, `rol`, `operaciones_mes`, `mutuarias`, `plazo`, `paso_embudo` y
+  `calificacion`), `src/lib/hubspot.ts` (`toHubSpotProperties` manda `iapro_paso_embudo` e `iapro_calificacion` y nunca
+  las respuestas de la oferta), `src/lib/calificacion.ts` (`Resultado`, `pasoTrasPreguntas`) y
+  `src/components/funnel/DiscardScreen.tsx` (recibe `titulo`, `texto`, `boton` y `href`).
+- Skills de proyecto: `reglas-proyecto` §Reglas de descarte (RN-17 vive en `src/lib/ofertas/escritura.ts` y se calcula
+  en el navegador; su descarte ofrece los videos y la prueba gratis, no Instagram) · `plataforma-datos` (HubSpot sin
+  propiedades nuevas, D3) · `stack-app` (textos en `src/content/`, valores públicos en `src/config/publico.ts`).
+- Sin ADR ni RO del tema (contexto.md). Sin adjuntos. El issue no trae «Respuestas».
 
 ## 3. Alcance
 **SÍ**
-- `src/content/escritura.ts` con el objeto `landing` (las claves de §12.1: `metaTitulo`, `metaDescripcion`, `titulo`,
-  `subtitulo`, `botonDemo`, `botonPrueba`, `notaPrueba`, `entregablesTitulo`, `entregables[{ titulo, texto, tiempo }]`,
-  `comoFuncionaTitulo`, `pasos[{ titulo, texto }]`, `paraQuienTitulo`, `paraQuien[]`, `paraQuienNoTitulo`,
-  `paraQuienNo[]`, `resguardosTitulo`, `resguardos[]`, `preciosTitulo`, `preciosTexto`, `preciosBoton`, `faqTitulo`,
-  `faq[{ pregunta, respuesta }]`, `cierreTitulo`, `cierreTexto`) y `menuEscritura = { label: "Escritura en un clic",
-  href: "/escritura" }`, todo literal del diseño §12.
-- Página `/escritura` (`src/app/escritura/page.tsx`) con metadatos propios (`metaTitulo`, `metaDescripcion`) y las
-  partes del diseño §7 en su orden: hero (titular, subtítulo, dos botones y nota), entregables con su «hoy → con el
-  sistema», cómo funciona, para quién es / no es, resguardos, precio con botón a `/precios` del SaaS, preguntas
-  frecuentes y cierre con los dos botones otra vez. Piezas de `src/components/sitio/ui.tsx` y colores de los tokens.
-- Botón de demo: `BotonAgendar` con `pagina="escritura"`; `enlaceAgendar(search, "escritura")` lleva a
-  `/escritura/empezar` con los `utm_*` de la visita o, sin ellos, `utm_source=sitio_web&utm_medium=referral&utm_content=escritura`.
-- Botón de prueba gratis (componente cliente nuevo `src/components/escritura/BotonPruebaEscritura.tsx`): el enlace de
-  RF-54 para una visita anónima, `<saasEscrituraUrl>/crear-cuenta?origen=embudo&<utm_*>`, sin `l`, con los mismos
-  `utm_*` que el botón de demo; nunca otro parámetro de la URL de la visita.
-- `src/lib/enlaces-saas.ts` (nuevo) con `urlSaasEscritura`, `enlacePruebaEscritura` y `enlacePreciosEscritura`;
-  `src/config/publico.ts` suma `saasEscrituraUrl: "https://juridico.iapro.cl"` (RF-54), con prioridad de
-  `NEXT_PUBLIC_SAAS_ESCRITURA_URL`.
-- `/escritura` entra a `RUTAS_SITIO`: lleva el encabezado con logo y menú y el pie del sitio.
-- El menú del sitio (`menuSitio.items`, que usan el encabezado y el pie) suma «Escritura en un clic» → `/escritura`,
-  después de «Documentos IA».
-- `src/lib/sitio.test.ts`: la prueba «tal cual» del copy v3 deja fuera solo el ítem del menú con `href` `/escritura`
-  (su texto lo cubre la prueba de `escritura.ts`).
-- Prueba co-ubicada `src/lib/escritura.test.ts` con los casos «RF-45 · C1» a «RF-45 · C12».
+- `calificarEscritura(respuestas: RespuestasEscritura): Resultado` en `src/lib/ofertas/escritura.ts`, con las reglas
+  de RN-17: `rol = otro` → `no_es_para_ti` (gana sobre todo); `mutuarias = no` → `no_es_para_ti`;
+  `operaciones = ninguna` o `plazo = explorando` → `no_es_momento`; lo demás → `califica`.
+- El descartado de la oferta queda en Supabase y en el CRM con `paso = preguntas` y su motivo: el cuerpo que arma el
+  flujo con `pasoTrasPreguntas` (de `src/lib/calificacion.ts`, reutilizado) y `calificarEscritura` pasa por
+  `leadSchema`, `toLeadRow` y `toHubSpotProperties` con esos valores (se prueba; no se cambia ninguno de los tres).
+- Textos de descarte de la oferta en `src/content/escritura.ts` como `descarte.noEsParaTi` y `descarte.noEsMomento`
+  (misma forma `{ titulo, texto, boton }` que `descarte` de `src/content/landing.ts`), literales del diseño §12.4. Si
+  el bloque 1 (RF-45) ya los dejó así, este bloque no los reescribe.
+- `descarteEscritura(resultado, saasUrl)` en `src/lib/ofertas/escritura.ts`: devuelve las props de `DiscardScreen`
+  (`titulo`, `texto`, `boton`, `href`); «no es para ti» → `href = "/escritura/videos"`; «todavía no es el momento» →
+  `href = <saasUrl sin «/» final>/crear-cuenta`. Ninguna de las dos lleva a Instagram.
+- `saasEscrituraUrl: "https://juridico.iapro.cl"` en `src/config/publico.ts` (Spec RF-54), si el bloque 1 no la agregó.
+- `src/lib/ofertas/escritura.ts` es lógica pura que corre en el navegador: no importa nada del servidor ni lee
+  variables de entorno (la URL del SaaS la resuelve quien llama, con `valorPublico`).
 
 **NO**
-- `/escritura/empezar`, `Funnel` por oferta y los textos §12.2–§12.3 (→ #74 · RF-46 · Spec §6.4; bloque 3 de esta
-  tanda, pedido en `issue.md:14`; su spec aún no existe).
-- Calificación y pantallas de descarte, textos §12.4 (→ #74 · RN-17 · Spec §6.4; bloque 2, `issue.md:14`).
-- `calendlyUrlEscritura`, agenda, `citas` y webhook de Calendly (→ #74 · RF-47 · Spec §6.4; bloque 4, `issue.md:14`).
-- Avisos de la cita y `src/content/email-escritura.ts` (→ #74 · RF-48 · Spec §6.4; bloque 5, `issue.md:14`).
-- `/escritura/gracias`, `videoComoFuncionaYoutubeId`, textos §12.5 y la ruta de gracias de Calendly (→ #74 · RF-49 ·
-  Spec §6.4; bloque 6, `issue.md:14`). Esta spec no decide si `/escritura/gracias` es ruta del sitio.
-- El token `l` del enlace al SaaS: no aplica a esta pantalla (visita anónima, Spec RF-54 «sin lead va sin `l`»). Esta
-  spec no arma enlaces con token ni los verifica.
-- La sección de prueba social (Spec RF-45, oculta hasta TBD-21): no se construye, ni oculta ni vacía.
-- Copiar componentes de `docs/embudo-escritura/v0/` tal cual o importarlos (usan su propio `ui.tsx` y variables CSS
-  que no son los tokens del proyecto); ningún archivo de `docs/embudo-escritura/` cambia.
-- Cambiar `SiteHeader.tsx`, `SiteFooter.tsx`, `BotonAgendar.tsx`, `src/app/layout.tsx`, `next.config.ts`,
-  `src/content/landing.ts` o los textos de la Home y de `/documentos`.
-- Un evento nuevo del Pixel, una dependencia nueva o un test de componentes con DOM.
-- Cambiar el estado de RF-45 en la Spec (`docs/_md/`, riesgo alto; el issue no lo pide).
+- Conectar `calificarEscritura` y `descarteEscritura` a `Funnel` y a `/escritura/empezar`, resolver
+  `NEXT_PUBLIC_SAAS_ESCRITURA_URL` con `valorPublico`, las 4 preguntas en pantalla y su prueba «cada pregunta usa
+  exactamente los valores de la tabla» (→ #74 RF-46, bloque 3 de esta tanda · Spec §6.4 RF-46: «`Funnel` recibe
+  textos, preguntas y calificación por oferta»).
+- El token, `origen=embudo` y los UTM del enlace a la prueba gratis, y `src/lib/enlaces-saas.ts` (tanda D, sin número
+  de issue aún · Spec §6.7 RF-54; recepción «Pedidos hermanos»). Aquí el botón va a `<saasEscrituraUrl>/crear-cuenta`
+  sin token.
+- La página `/escritura/videos` (tanda D · Spec §6.8 RF-56). Aquí solo se enlaza.
+- Cambiar `src/lib/calificacion.ts`, `src/lib/calificacion.test.ts`, `src/content/landing.ts`,
+  `src/components/funnel/DiscardScreen.tsx`, `src/lib/lead.ts`, `src/lib/supabase.ts`, `src/lib/hubspot.ts` o
+  `src/lib/registroLead.ts`: las reglas del Diagnóstico (RN-01, RN-02) y el registro del lead (tanda A) quedan igual.
+- Poner `etapa_venta = calificado` al calificar (ninguna RF lo pide; ver §8 y P1).
+- Crear una propiedad u opción nueva en HubSpot (skill `plataforma-datos`, D3): las respuestas de la oferta no van a
+  HubSpot.
+- Una dependencia nueva.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/content/escritura.ts` | crear | `landing` (§12.1) y `menuEscritura`; los bloques 2, 3 y 6 de la tanda le suman sus textos |
-| `src/content/sitio.ts` | modificar | `menuSitio.items` suma `menuEscritura` después de «Documentos IA» |
-| `src/lib/sitio.ts` | modificar | `PaginaSitio` suma `"escritura"`; `enlaceAgendar` lleva a `/escritura/empezar` para esa página; `RUTAS_SITIO` suma `/escritura` |
-| `src/lib/sitio.test.ts` | modificar | la prueba «tal cual» del copy v3 excluye el ítem con `href` `/escritura`; nada más cambia |
-| `src/lib/enlaces-saas.ts` | crear | `urlSaasEscritura`, `enlacePruebaEscritura`, `enlacePreciosEscritura` (visita anónima) |
-| `src/config/publico.ts` | modificar | `saasEscrituraUrl: "https://juridico.iapro.cl"` con su comentario |
-| `src/app/escritura/page.tsx` | crear | landing `/escritura` con `metadata` y las secciones del diseño §7 |
-| `src/components/escritura/BotonPruebaEscritura.tsx` | crear | botón cliente «Probar gratis 14 días» con los `utm_*` de la visita |
-| `src/lib/escritura.test.ts` | crear | casos «RF-45 · C1» a «RF-45 · C12» (lo comparte RF-49) |
+| `src/lib/ofertas/escritura.ts` | crear | `calificarEscritura` y `descarteEscritura` (C1 a C4, C7 a C9, C11) |
+| `src/lib/ofertas/escritura.test.ts` | crear | pruebas de C1 a C10 (el bloque 3, RF-46, le suma después la suya) |
+| `src/content/escritura.ts` | modificar | `descarte.noEsParaTi` y `descarte.noEsMomento` del diseño §12.4 (el archivo lo crea el bloque 1; si aún no existe, se crea con solo este `descarte`) (C6) |
+| `src/config/publico.ts` | modificar | `saasEscrituraUrl: "https://juridico.iapro.cl"` si no está (C10) |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 74`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto · CE3
-`brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
+CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/74/` · CE2 ninguna línea agregada con un
+secreto · CE3 `brain:check` sin errores · CE4 (si toca una plantilla copia de producción) parte de la vigente
+en la rama de integración y no borra elementos que esta spec no nombra (DF-066).
 
-**Del cambio.** «El tramo §12» = el texto de `docs/embudo-escritura/01-diseno-construccion.md` desde la línea que
-empieza con `## 12. Textos literales` hasta la que empieza con `## 13.`, con `\r\n` cambiado a `\n`. «Los textos» de un
-objeto = todos sus valores `string`, recorridos en objetos y arreglos, salvo los de la clave `href` (como
-`textos()` de `src/lib/sitio.test.ts`). «La página» = `src/app/escritura/page.tsx` leído como texto con `readFileSync`;
-«el botón» = `src/components/escritura/BotonPruebaEscritura.tsx` leído igual.
-- **C1** · Dado `src/content/escritura.ts` y el tramo §12 · Cuando la prueba recorre los textos de todos los exports de
-  `@/content/escritura` · Entonces encuentra al menos 50 textos y la lista de los que no están tal cual (subcadena
-  exacta) en el tramo §12 es `[]`
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md §12»
-- **C2** · Dado el export `landing` · Cuando la prueba lo revisa · Entonces `entregables` tiene 3 elementos, cada uno con
-  `titulo`, `texto` y `tiempo`; `pasos` tiene 3; `paraQuien` 3; `paraQuienNo` 2; `resguardos` 4; `faq` 5; y
-  `landing.titulo` es «Tu escritura, con tu matriz, en menos de 5 minutos», `landing.botonDemo` es «Agendar una demo
-  de 30 minutos», `landing.botonPrueba` es «Probar gratis 14 días» y `landing.preciosTitulo` es «Planes desde $49.900 +
-  IVA al mes»
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C2 · la landing trae las partes y cantidades del diseño §12.1»
-- **C3** · Dado una visita con `?utm_source=fb&utm_medium=social&utm_campaign=dic&utm_content=post-1` · Cuando se llama
-  `enlaceAgendar(search, "escritura")` · Entonces devuelve
-  `/escritura/empezar?utm_source=fb&utm_medium=social&utm_campaign=dic&utm_content=post-1`
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C3 · el botón de la demo conserva los UTM»
-- **C4** · Dado una visita sin UTM (`""`) o con solo `?fbclid=abc&email=a%40b.cl` · Cuando se llama
-  `enlaceAgendar(search, "escritura")` · Entonces devuelve
-  `/escritura/empezar?utm_source=sitio_web&utm_medium=referral&utm_content=escritura` en los dos casos; y
-  `enlaceAgendar("", "home")` sigue devolviendo `/empezar?utm_source=sitio_web&utm_medium=referral&utm_content=home`
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C4 · sin UTM la demo usa los del sitio y la Home no cambia»
-- **C5** · Dado la base `https://juridico.iapro.cl` · Cuando se llama `enlacePruebaEscritura("", base)` y
-  `enlacePruebaEscritura("?utm_source=ig&utm_content=reel-1&email=a%40b.cl&l=x", "https://saas.ejemplo.cl/")` ·
-  Entonces devuelven, en ese orden,
-  `https://juridico.iapro.cl/crear-cuenta?origen=embudo&utm_source=sitio_web&utm_medium=referral&utm_content=escritura`
-  y `https://saas.ejemplo.cl/crear-cuenta?origen=embudo&utm_source=ig&utm_content=reel-1` (sin `l`, sin `email`)
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C5 · la prueba gratis va al SaaS sin token y con los UTM»
-- **C6** · Dado las bases `https://juridico.iapro.cl` y `https://saas.ejemplo.cl/` · Cuando se llama
-  `enlacePreciosEscritura(base)` · Entonces devuelve `https://juridico.iapro.cl/precios` y
-  `https://saas.ejemplo.cl/precios`
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C6 · ver planes y precios va a /precios del SaaS»
-- **C7** · Dado `publico.saasEscrituraUrl` · Cuando se llama `urlSaasEscritura(undefined)`, `urlSaasEscritura("  ")` y
-  `urlSaasEscritura("https://otro.ejemplo.cl")` · Entonces devuelven `https://juridico.iapro.cl`,
-  `https://juridico.iapro.cl` y `https://otro.ejemplo.cl`; `publico.saasEscrituraUrl` es `https://juridico.iapro.cl`; y
-  `src/lib/enlaces-saas.ts` leído como texto contiene `process.env.NEXT_PUBLIC_SAAS_ESCRITURA_URL` (Next lo fija al
-  compilar solo si aparece escrito así)
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C7 · la URL del SaaS sale de publico.ts y la variable pública manda»
-- **C8** · Dado `menuSitio` · Cuando la prueba lee las etiquetas de `menuSitio.items` · Entonces son exactamente
-  `["Inicio", "Servicios", "Productos", "Documentos IA", "Escritura en un clic", "Contacto"]` y el ítem «Escritura en un
-  clic» tiene `href` `/escritura`
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C8 · el menú del sitio suma Escritura en un clic»
-- **C9** · Dado `RUTAS_SITIO` · Cuando se llama `esRutaDelSitio("/escritura")` y `esRutaDelSitio("/escritura/")` ·
-  Entonces ambas devuelven `true` (encabezado con menú y pie del sitio), y `esRutaDelSitio("/empezar")` sigue en `false`
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C9 · /escritura lleva el encabezado y el pie del sitio»
-- **C10** · Dado la página · Cuando la prueba la revisa · Entonces contiene `export const metadata`, `absolute`,
-  `metaTitulo` y `metaDescripcion`; cada clave de `landing` (C2) aparece en la página o en el botón; y la primera
-  aparición en la página de `entregablesTitulo`, `comoFuncionaTitulo`, `paraQuienTitulo`, `paraQuienNoTitulo`,
-  `resguardosTitulo`, `preciosTitulo`, `faqTitulo` y `cierreTitulo` va en ese orden (diseño §7)
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C10 · metadatos propios y secciones en el orden del diseño»
-- **C11** · Dado la página · Cuando la prueba busca los botones · Entonces la primera aparición de `<h1`, de
-  `<BotonAgendar` y de `<BotonPruebaEscritura` va antes de la primera de `entregablesTitulo` (los dos botones en la
-  primera sección); hay al menos 2 `<BotonAgendar` y 2 `<BotonPruebaEscritura`, con uno de cada uno después de
-  `cierreTitulo`; la página no contiene `pagina="home"` ni `pagina="documentos"` y contiene `pagina="escritura"` tantas
-  veces como `<BotonAgendar`; y `enlacePreciosEscritura(` aparece después de `preciosTitulo`. Además, a 375 px de ancho,
-  en la captura del robot del PR, el botón «Agendar una demo de 30 minutos» se ve sin desplazarse (lo mira el revisor de UI)
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C11 · los dos botones en el hero y en el cierre» (y la captura a 375 px)
-- **C12** · Dado los textos de `@/content/escritura`, la página y el botón · Cuando la prueba los revisa · Entonces los
-  textos no calzan con `/IA que redacta/i` ni con `/OpenAI|ChatGPT|GPT|Claude|Anthropic|Gemini|Copilot|Llama|Mistral|DeepSeek/`;
-  y ni la página ni el botón tienen un texto de interfaz propio: ninguno calza con
-  `/(?<!=)>\s*[A-Za-zÁÉÍÓÚÑáéíóúñ¿][^<>{}]*</` (texto entre etiquetas que no sale de una expresión `{…}`)
-  · **Verifica:** `src/lib/escritura.test.ts` › «RF-45 · C12 · sin IA que redacta, sin proveedores y sin textos propios»
-- **C13** · Dado `src/lib/sitio.test.ts` modificado · Cuando corre `pnpm vitest run src/lib/sitio.test.ts src/lib/escritura.test.ts` ·
-  Entonces todos los casos pasan, y el caso «cada texto de src/content/sitio.ts está tal cual en
-  docs/contenido/sitio-iapro-v3.md» sigue recorriendo `whatsapp`, `menuSitio`, `pieSitio`, `home` y `documentos`, dejando
-  fuera solo el ítem de `menuSitio.items` con `href` `/escritura`
-  · **Verifica:** el comando, con salida sin fallos; y `git diff origin/dev...HEAD -- src/lib/sitio.test.ts ':(exclude).fabrica'`
-  muestra cambios solo dentro de `describe("sitio · textos literales del copy v3"`
-- **C14** · Dado el repo con este bloque · Cuando se busca la prueba social en los tres archivos de pantalla y texto que
-  crea esta RF · Entonces
-  `grep -nE "pruebaSocial|PruebaSocial" src/app/escritura/page.tsx src/components/escritura/BotonPruebaEscritura.tsx src/content/escritura.ts`
-  no imprime nada (código de salida 1; búsqueda no recursiva, solo esos tres archivos de §4). La `pruebaSocial` de
-  `src/content/landing.ts` y `src/app/gracias/page.tsx` es del Diagnóstico y no cambia
-  · **Verifica:** el comando
-- **C15** · Dado el repo con este bloque · Cuando corre `pnpm build` · Entonces termina con código 0 y su tabla de rutas
-  lista `/escritura` (la página se genera: es la prueba de «`GET /escritura` responde 200» de la Spec sin red)
-  · **Verifica:** el comando `pnpm build` (paso `build` del gate) y la línea `/escritura` de su salida
-
-Sin camino de error ni feedback de progreso: la landing no envía datos ni muta nada (Spec RF-45); sus botones son
-enlaces. Ningún dato personal va en las URL de los botones (C4, C5).
+**Del cambio** (solo lo propio de esta tarea):
+- **C1** · Dado `{ rol: "otro", operaciones: "6-15", mutuarias: "si", plazo: "este_mes" }` y también
+  `{ rol: "otro", operaciones: "ninguna", mutuarias: "no", plazo: "explorando" }` · Cuando se llama
+  `calificarEscritura` con cada uno · Entonces devuelve `"no_es_para_ti"` en los dos (el rol gana sobre las demás
+  reglas).
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C1 · otro gana»
+- **C2** · Dado `{ rol: "titular", operaciones: "6-15", mutuarias: "no", plazo: "este_mes" }` y también
+  `{ rol: "procurador", operaciones: "ninguna", mutuarias: "no", plazo: "explorando" }` · Cuando se llama
+  `calificarEscritura` con cada uno · Entonces devuelve `"no_es_para_ti"` en los dos («no es para ti» gana sobre
+  «todavía no es el momento»).
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C2 · no hago escrituras descarta»
+- **C3** · Dado `{ rol: "titular", operaciones: "ninguna", mutuarias: "si", plazo: "este_mes" }`,
+  `{ rol: "abogado", operaciones: "16-40", mutuarias: "a_veces", plazo: "explorando" }` y
+  `{ rol: "abogado", operaciones: "ninguna", mutuarias: "a_veces", plazo: "explorando" }` · Cuando se llama
+  `calificarEscritura` con cada uno · Entonces devuelve `"no_es_momento"` en los tres.
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C3 · ninguna o mirando es no es momento»
+- **C4** · Dadas las 48 combinaciones de `rol` ∈ {`titular`, `abogado`, `procurador`}, `operaciones` ∈ {`1-5`,
+  `6-15`, `16-40`, `41+`}, `mutuarias` ∈ {`si`, `a_veces`} y `plazo` ∈ {`este_mes`, `1-3_meses`} · Cuando se llama
+  `calificarEscritura` con cada una · Entonces todas devuelven `"califica"`; y recorriendo las 180 combinaciones de
+  `ROLES_ESCRITURA` × `OPERACIONES_ESCRITURA` × `MUTUARIAS_ESCRITURA` × `PLAZOS_ESCRITURA` (de `src/lib/lead.ts`), cada
+  resultado es uno de `"califica"`, `"no_es_para_ti"` o `"no_es_momento"` y `"califica"` sale exactamente 48 veces.
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C4 · lo demás califica»
+- **C5** · Dadas las respuestas `{ rol: "otro", operaciones: "1-5", mutuarias: "si", plazo: "este_mes" }` y el email
+  inventado `prueba@ejemplo.cl` · Cuando el cuerpo `{ email, paso: pasoTrasPreguntas(r), oferta: "escritura",
+  respuestasEscritura: respuestas, calificacion: r }` (con `r = calificarEscritura(respuestas)`) pasa por
+  `leadSchema.parse`, `toLeadRow` y `toHubSpotProperties` · Entonces la fila trae `paso_embudo: "preguntas"`,
+  `calificacion: "no_es_para_ti"`, `oferta: "escritura"`, `rol: "otro"` y `mutuarias: "si"`; las propiedades de
+  HubSpot traen `iapro_paso_embudo: "preguntas"` e `iapro_calificacion: "no_es_para_ti"` y no traen las claves
+  `iapro_rol`, `iapro_plazo`, `iapro_tamano_empresa` ni `iapro_proceso_principal`. Con
+  `{ rol: "titular", operaciones: "ninguna", mutuarias: "si", plazo: "este_mes" }` lo mismo con `"no_es_momento"`.
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C5 · el descartado queda en Supabase y en el CRM con paso
+  preguntas y su motivo»
+- **C6** · Dado `src/content/escritura.ts` · Cuando se importa `descarte` · Entonces `descarte.noEsParaTi.titulo` es
+  «Esto es para estudios que escrituran mutuos hipotecarios», `descarte.noEsParaTi.boton` es «Ver cómo funciona»,
+  `descarte.noEsMomento.titulo` es «Cuando tengas la primera operación, aquí estamos», `descarte.noEsMomento.boton` es
+  «Probar gratis 14 días», y cada uno de los seis textos (`titulo`, `texto` y `boton` de los dos) aparece tal cual en
+  `docs/embudo-escritura/01-diseno-construccion.md` (leído con `readFileSync`; los `texto` son los de la línea 326 y
+  327, §12.4).
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C6 · los textos de descarte están tal cual en §12.4»
+- **C7** · Dado `saasUrl = "https://juridico.iapro.cl"` · Cuando se llama `descarteEscritura("no_es_para_ti", saasUrl)`
+  · Entonces devuelve `{ titulo, texto, boton }` iguales a `descarte.noEsParaTi` de `src/content/escritura.ts` y
+  `href: "/escritura/videos"`.
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C7 · no es para ti lleva a los videos»
+- **C8** · Dado `saasUrl = "https://juridico.iapro.cl/"` (con «/» final) y también `"https://juridico.iapro.cl"` · Cuando
+  se llama `descarteEscritura("no_es_momento", saasUrl)` · Entonces devuelve `{ titulo, texto, boton }` iguales a
+  `descarte.noEsMomento` y `href: "https://juridico.iapro.cl/crear-cuenta"` en los dos casos.
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C8 · no es el momento lleva a la prueba gratis»
+- **C9** · Dados los dos resultados de C7 y C8 · Cuando se revisan sus cuatro campos · Entonces ninguno contiene
+  «instagram» ni «@iapro.cl» (sin distinguir mayúsculas), ningún `href` es `INSTAGRAM_URL` de
+  `src/content/landing.ts`, y ningún texto contiene «IA que redacta».
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C9 · el descarte de la oferta no lleva a Instagram»
+- **C10** · Dado `src/config/publico.ts` · Cuando se importa `publico` · Entonces `publico.saasEscrituraUrl` es
+  `"https://juridico.iapro.cl"` y `publico.calendlyUrl` sigue siendo `"https://calendly.com/sergio-morales-iapro/30min"`.
+  · **Verifica:** `src/lib/ofertas/escritura.test.ts` › «C10 · la URL del SaaS por defecto es la de la Spec»
+- **C11** · Dado `src/lib/ofertas/escritura.ts` · Cuando se corre
+  `grep -nE "lib/(supabase|hubspot|registroLead|proveedores)|process\.env|use client" src/lib/ofertas/escritura.ts`
+  · Entonces la salida es vacía (código de salida 1): la calificación es pura, corre en el navegador y no toca el
+  servidor ni las variables.
+  · **Verifica:** el comando de arriba (es una revisión de dependencias; vitest no la mide).
+- **C12** · Dado el Diagnóstico sin cambios · Cuando se corre `pnpm vitest run src/lib/calificacion.test.ts
+  src/lib/embudo.test.ts src/lib/lead.test.ts src/lib/supabase.test.ts src/lib/hubspot.test.ts` · Entonces todas las
+  pruebas pasan (RN-01, RN-02 y el registro del lead siguen igual).
+  · **Verifica:** el comando de arriba, con «Test Files» y «Tests» sin `failed`.
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** ninguno. El bloque no escribe en Supabase, HubSpot ni n8n, ni encola salidas.
-- **Riesgo de seguridad:** bajo. El enlace al SaaS solo lleva `origen` y `utm_*`; un `email` o un `l` de la URL de la
-  visita no pasan (C5). `NEXT_PUBLIC_SAAS_ESCRITURA_URL` es pública (una URL), no un secreto.
-- **Nivel esperado: medio.** Lo sube `src/config/publico.ts` (`riesgo.reglas_proyecto` de `factory.config.json`:
-  «valores públicos de producción»). El resto (`src/content/**`, `src/lib/**`, `src/components/**`, una página) es bajo.
-  Lo subiría a alto tocar `next.config.ts`, `src/app/layout.tsx` (configuración del framework), `package.json` o
-  `docs/_md/`; quedan en el NO. En la tanda completa, `src/app/api/calendly/route.ts` (RF-47) ya la deja en medio.
-- **Riesgo de pantalla:** con 6 ítems, el menú del encabezado ocupa más alto a 375 px y puede empujar el primer botón
-  bajo el pliegue (criterio de la Spec). El constructor ajusta espacios del hero con los tokens, sin sacar ítems del
-  menú; lo comprueba el revisor de UI en la captura (C11).
-- **S1** · `saasEscrituraUrl` se agrega con `https://juridico.iapro.cl`, no vacío como dice la recepción (Dudas): la Spec
-  RF-54 fija ese valor y la Spec manda. Así el botón de prueba siempre tiene destino. Fuente: Spec RF-54.
-- **S2** · El botón de prueba usa el enlace de RF-54 para una visita anónima (`/crear-cuenta?origen=embudo` + `utm_*`,
-  sin `l`) y sus `utm_*` son los mismos del botón de demo (los de la visita o los del sitio con `utm_content=escritura`):
-  RF-54 escribe `utm_source=…` sin fijar valores y RF-45 fija esos para la demo. Fuente: Spec RF-45, RF-54; diseño §9.1.
-  Ver P1.
-- **S3** · `src/lib/enlaces-saas.ts` nace aquí solo con el caso anónimo, en el archivo que la Spec RF-54 nombra; el
-  enlace con token para un lead conocido lo suma quien construya RF-54 en ese mismo archivo. Fuente: Spec RF-54 y §6.2.
-- **S4** · El ítem del menú va entre «Documentos IA» y «Contacto»: la Spec dice «suma» sin posición y la fuente visual lo
-  pone después de «Documentos» (`v0/landing/content/escritura.ts` línea 8).
-- **S5** · `metadata.title` usa `{ absolute: landing.metaTitulo }`, como la Home y `/documentos`, para que el título sea
-  el literal de §12.1 sin el sufijo de la plantilla del layout. Fuente: `src/app/page.tsx` y `src/app/documentos/page.tsx`.
-- **S6** · Las secciones se leen de `landing` en el JSX en el orden del diseño §7 (C10 lo mide por la primera aparición
-  de cada clave): una desestructuración al inicio de la página debe respetar ese mismo orden.
-- **S7** · `src/content/escritura.ts` y `src/lib/escritura.test.ts` los comparten los bloques 2, 3 y 6 de la tanda: C1
-  revisa también los textos que ellos sumen (todos deben estar en el tramo §12).
-- **S8** · «Escritura en un clic» está en el tramo §12 (línea 309, dentro de «Agenda tu demo de Escritura en un clic»):
-  por eso `menuEscritura` vive en `escritura.ts` y C1 lo cubre; el copy v3 no lo tiene, de ahí el cambio de
-  `sitio.test.ts` (C13).
-- **S9** · Los comandos de C13, C14 y C15 no se corrieron al escribir esta spec (el redactor no tiene consola): los
-  corren el gate y el auditor. Los archivos de C14 aún no existen; se buscó con Grep que `pruebaSocial` hoy solo aparece
-  en `src/content/landing.ts` y `src/app/gracias/page.tsx` (Diagnóstico), por eso C14 nombra solo los tres archivos que
-  crea esta RF, sin búsqueda recursiva (no abarca `.fabrica/`, FA-137). Si otro bloque de la tanda suma archivos a
-  `src/components/escritura/`, C14 no los mira: la prueba social sigue en el NO de esta RF.
+- **Riesgo de datos:** ninguna escritura nueva a la base ni al orquestador: el bloque es lógica pura y textos. El
+  descartado se guarda por el camino que ya existe (`POST /api/lead` → `registrarLead`), que este bloque no cambia.
+- **Riesgo de seguridad:** ninguno nuevo; sin secretos, sin datos personales (el email de C5 es inventado). La URL del
+  SaaS es pública (no es secreto).
+- **Nivel esperado:** `medio` para el bloque, por `src/config/publico.ts` (`riesgo.reglas_proyecto` de
+  `factory.config.json`: «valores públicos de producción»); el resto (`src/lib/ofertas/**`, `src/content/escritura.ts`)
+  es `bajo`. La tanda ya va en `medio` por `src/app/api/calendly/route.ts` (recepción). Lo subiría a `alto`: tocar
+  `content/legal/**`, `package.json` o cualquier archivo de la tabla alta de `scripts/fabrica/riesgo.mjs`.
+- **S1** · El botón «Probar gratis 14 días» del descarte va a `<saasEscrituraUrl>/crear-cuenta` sin token ni UTM hasta
+  la tanda D (Spec RF-54 fija esa ruta de entrada y que el descarte la usa; recepción «Dudas: prueba gratis sin token»).
+- **S2** · «Ver cómo funciona» enlaza a `/escritura/videos`, que no existe hasta la tanda D (Spec RF-56). La oferta no se
+  lanza antes de la última tanda (plan de tandas §4; skill `plataforma-automatizacion`: lo nuevo se activa en la última
+  tanda), así que el enlace roto no llega a un prospecto.
+- **S3** · Los textos de descarte siguen la forma `{ titulo, texto, boton }` de `descarte` en `src/content/landing.ts`
+  para que `Funnel` (RF-46) los intercambie por oferta sin un componente nuevo; `DiscardScreen` ya recibe `href`.
+- **S4** · El descartado de la oferta queda en HubSpot solo con `iapro_paso_embudo` e `iapro_calificacion`, valores
+  que ya existen en el portal (`CALIFICACIONES` y `PASOS` de `src/lib/lead.ts`): no hace falta ninguna opción nueva
+  (skill `plataforma-datos`, D3).
 
 ## 7. Preguntas abiertas
-- P1 · ¿Los `utm_*` del enlace «Probar gratis 14 días» de la landing son los de la visita (o `sitio_web` / `referral` /
-  `escritura` sin ellos), igual que la demo? · **Bloquea:** no · **Se resuelve con:** Spec RF-54 (deja «…» en los
-  valores) y RF-45; mientras, S2.
+- P1 · Al calificar en la oferta `escritura`, ¿la app pone `etapa_venta = calificado`? RN-17 no lo dice y ninguna RF lo
+  asigna; RN-18 solo fija el orden de las etapas y RF-47 vuelve a `calificado` al cancelar. Este bloque no lo hace ·
+  **Bloquea:** no · **Se resuelve con:** Spec §6.4 RN-17 y §6.5 RN-18 (decisión de Sergio; la tanda C, RF-51 y RN-18,
+  es la que mueve etapas).
+- P2 · El botón a la prueba gratis del descarte (C8) y el de la landing (RF-45, bloque 1) deben llevar al mismo destino
+  (`<saasEscrituraUrl>/crear-cuenta`). Si la spec de RF-45 elige otro, el bloque de integración (INT-1) los iguala con
+  la ruta de Spec RF-54 · **Bloquea:** no · **Se resuelve con:** Spec §6.7 RF-54.
 
 ## 8. Fuera de la Spec
-- Nada: el issue pide RF-45 tal como lo trae la Spec. La nota del issue «Móvil a 375 px sin desborde» la cubre el
-  revisor de UI con la captura (C11) y la skill `stack-app`.
+- Que la calificación de la oferta cambie `etapa_venta` (de `lead` a `calificado`): ninguna RF ni RN lo pide (P1).
+- La variante visual del botón por descarte (`variante: 'primario'` y `'acento'` del prototipo
+  `docs/embudo-escritura/v0/flujo/content/escritura.ts`): ni la Spec ni el diseño §12.4 la piden; `DiscardScreen` usa
+  su botón de siempre.
+- La URL fija `https://juridico.iapro.cl/crear-cuenta` del prototipo v0: aquí sale de `saasEscrituraUrl` (Spec RF-54).
