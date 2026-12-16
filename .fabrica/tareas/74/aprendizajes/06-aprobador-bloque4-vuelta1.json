@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T15:12:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "RF-47 · §3, §4, C1..C19, §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-ui.json", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "tipos de leads.oferta, etapa_venta y citas", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 4 (RF-47) listo en la vuelta 1: gate verde en efae377 sin código posterior, tests del candado intactos desde 1f23f8d, CE1 a CE3 CUMPLE, C4 y C18 medidos con sus grep, 40 pruebas de los 4 archivos tocados en verde; los 4 revisores aprobados y solo con hallazgos baja (orden de avisos de Calendly, filtro de etapas duplicado, 202 en cancelación sin uri, texto de agenda sin enlace), que quedan como deuda. La función RPC devuelve uuid/text iguales a las columnas de la migración de la tanda A.",
+      "firma": "factory/bloque-listo-solo-bajas",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat efae377 HEAD -- ':(exclude).fabrica'", "extracto": "(sin salida)" },
+        { "comando": "git diff --stat 1f23f8d HEAD -- src/lib/calendly.test.ts src/lib/calendly-webhook.test.ts src/lib/migracion-lead-por-email.test.ts", "extracto": "(sin salida)" },
+        { "comando": "pnpm exec vitest run src/lib/calendly.test.ts src/lib/calendly-webhook.test.ts src/lib/migracion-lead-por-email.test.ts src/lib/salidas.test.ts", "extracto": "Test Files 4 passed (4) · Tests 40 passed (40)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "En una tanda, la captura del revisor-ux de este bloque quedó como 05-revisor-ux-vuelta1.json, sin «-bloque4»: el próximo bloque con el mismo revisor la pisaría. La plantilla del nombre de captura del revisor debería exigir el sufijo -bloque<k> cuando el prompt dice «bloque k/n».",
+      "firma": "tanda/captura-revisor-sin-sufijo-bloque",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-ux-vuelta1.json" },
+        { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-ux-bloque3-vuelta1.json" }
+      ],
+      "destino_sugerido": ".claude/agents/revisor-ux.md",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

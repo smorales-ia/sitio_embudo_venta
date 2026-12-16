@@ -1,287 +1,293 @@
-# Spec · bloque 4/7 · agenda y citas (tarea 74)
+# Spec · bloque 5/7 · avisos al prospecto y al dueño (tarea 74)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-47 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-48 · C1». -->
 
-- **Bloque:** 4/7 · **RF:** RF-47 · **Base:** no
+- **Bloque:** 5/7 · **RF:** RF-48 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-47.md -->
-# Spec · tarea 74 · RF-47 · agenda de la oferta y cita en Supabase
+<!-- 01-spec-RF-48.md -->
+# Spec · tarea 74 · RF-48 · avisos de la demo al prospecto y al dueño por la cola de salida
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 · **Bloque:** 4/7 (agenda y citas)
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #74 · **Bloque:** 5/7 (avisos al prospecto y al dueño)
 
 ## 1. Objetivo
-Quien califica en `/escritura/empezar` agenda su demo en el evento de Calendly de la oferta (o ve «La agenda está en
-configuración» mientras ese enlace esté vacío). Cuando Calendly avisa la reserva, la app guarda la cita en Supabase con
-su oferta y, si es una demo de Escritura en un clic, deja al lead en `demo_agendada` y encola la creación del negocio en
-el CRM; la cancelación lo devuelve a `calificado`. Así el cerebro (Supabase) sabe de cada demo sin depender de HubSpot.
-El Diagnóstico no cambia: su agenda y lo que el webhook escribe en HubSpot siguen igual.
+Cuando alguien reserva una demo de la oferta `escritura`, la app deja en la cola de salida (`salidas`, destino
+`correo`) dos correos de servicio: uno a la persona («qué traer», enlace y cómo mover la hora) y otro al dueño del
+producto con los datos del lead para preparar la demo; si la persona cancela, el dueño recibe un aviso. Los
+recordatorios de 24 h y 1 h de esa cita salen con los textos de la oferta. n8n los entrega (tanda A); la oferta
+`diagnostico` no cambia.
 
 ## 2. Contexto (fuentes)
-- **Spec RF-47** (§6.4): agenda con `calendlyUrlEscritura` de `src/config/publico.ts`, con prioridad de
-  `NEXT_PUBLIC_CALENDLY_URL_ESCRITURA`; vacío → «La agenda está en configuración» (RF-07). El webhook de Calendly
-  (RF-25, sin cambios para el Diagnóstico) además guarda la cita en `citas` con la oferta según el evento, pone
-  `etapa_venta = demo_agendada` y encola la salida `crm` de tipo `negocio`; la cancelación deja la cita `cancelada` y la
-  etapa en `calificado`. Criterio de la Spec: `src/lib/calendly-webhook.test.ts` («guarda la cita en Supabase con oferta
-  escritura y encola el negocio», «la cancelación vuelve a calificado»); con `calendlyUrlEscritura` vacío el paso de
-  agenda no carga el widget. Sin ⚠ en el mapa.
-- **Spec RF-25** (§2.4, construido): firma `Calendly-Webhook-Signature` con `CALENDLY_WEBHOOK_SECRET` (401), upsert del
-  contacto con `iapro_cita_*`; «una reprogramación deja la cita nueva». **RF-29**: 503 sin secreto. **RF-07** y **RF-06**
-  (§1.2): aviso «La agenda está en configuración» y widget con nombre, email y UTM precargados.
-- **Spec RF-42** (§6.3, tanda A, ya en `dev`): tabla `citas` (`lead_id` not null, `oferta` default `diagnostico`,
-  `proveedor`, `id_externo` unique, `inicio`, `estado` agendada · cancelada · hecha, `enlace`, `reprogramar`,
-  `reservada_en`); `leads.etapa_venta`; el trigger `leads_evento_cambio` registra cada cambio de `etapa_venta` en
-  `lead_eventos`. **RF-44**: `encolarSalida` idempotente por `clave`; las salidas `crm` de tipo `negocio` esperan
-  `pendiente` hasta la tanda C (spec RF-44 de #66, C25; spec INT-1 de #66, S8: «la carga la fija RF-51»).
-- **Spec RN-18** (§6.5): las etapas solo avanzan; «la única vuelta atrás automática es la cancelación de la demo (RF-47:
-  `demo_agendada` → `calificado`)». **RF-51** (§6.5): un negocio por lead en el pipeline «Escritura en un clic», creado
-  «una sola vez» por la salida `crm` de tipo `negocio`. **RN-16** (§6.3): si Supabase falla, la persona sigue y el dato
-  queda en los logs. **RN-05** (§1): sin aceptar la privacidad no se guarda ningún dato de contacto. **§6.1**: el
-  pipeline es solo de la oferta `escritura`; la oferta `diagnostico` no cambia de comportamiento.
-- Diseño (fuente que el issue manda usar): `docs/embudo-escritura/01-diseno-construccion.md` §0 D10 (el evento de
-  Calendly se llama «Demo Escritura en un clic», 30 min, y lo crea Sergio en la última tanda), §3 fila «Agenda»
-  (`publico.ts` y `calendly-webhook.ts`, «cambia (compatible)»), §4.2 fila `citas` («la cita vigente y su historia; hoy
-  solo estaba en HubSpot»), §7 último párrafo y §8 («La oferta de la cita se sabe por el evento»; «salida `crm` de tipo
-  `negocio` (crear el negocio en "Demo agendada")»), §12.5 (agenda: título «Elige la hora de tu demo», texto «Son 30
-  minutos por videollamada. Te llega la invitación a tu correo apenas reserves.», `sinConfigurar` = los de `landing.ts`),
-  §14 (`NEXT_PUBLIC_CALENDLY_URL_ESCRITURA` opcional, su valor vive en `publico.ts`).
-- Issue #74 §Notas (`issue.md:16`): «Con calendlyUrlEscritura vacío la agenda muestra «en configuración» (RF-07)»;
-  «Funnel recibe textos, preguntas y calificación por oferta y por defecto usa los de hoy».
-- Skills: `plataforma-datos` (Supabase primero y HubSpot después; PostgREST con `fetch`; **el email va en el cuerpo,
-  nunca en la URL**; 1 reintento en 429, 5xx y red; migraciones = riesgo alto con sus `grant` a `service_role`; `fetch`
-  simulado siempre), `stack-app` (valores públicos en `publico.ts`, una `NEXT_PUBLIC_*` con valor manda; Route Handler
-  sin export `runtime`; tests co-ubicados en `src/lib/`), `reglas-proyecto` (textos solo desde `src/content/`; la
-  persona nunca queda bloqueada).
-- Medido (FA-48), 16-dic-2026: `src/config/publico.ts` no tiene `calendlyUrlEscritura`; `ScheduleStep.tsx` lee solo
-  `NEXT_PUBLIC_CALENDLY_URL` / `publico.calendlyUrl` y los textos de `pasoAgenda` de `landing.ts`;
-  `src/lib/calendly-webhook.ts` solo escribe en HubSpot (no lee `uri` ni `scheduled_event.name` del aviso, ni conoce
-  Supabase); `src/app/api/calendly/route.ts` no pasa configuración de Supabase; no existe ninguna lectura de `leads` por
-  email ni función RPC en `supabase/migrations/`; `encolarSalida` existe en `src/lib/salidas.ts` y su helper
-  `pedirSupabase` (1 reintento) es privado. `src/content/escritura.ts` lo crea el bloque 1 (RF-45).
+- **Spec RF-48** (§6.4): dos correos transaccionales al reservar (`salidas`, destino `correo`, tipo `aviso_cita`): al
+  prospecto («Tu demo de Escritura en un clic quedó agendada», con qué traer, enlace y reprogramar) y a
+  `EMAIL_AVISOS_DUENO` («Demo agendada · {estudio} · {fecha} {hora}», con nombre, estudio, email, celular, respuestas,
+  origen, enlace y contacto en el CRM); la cancelación avisa a `EMAIL_AVISOS_DUENO`; textos de
+  `src/content/email-escritura.ts` (diseño §12.6); horas en hora de Chile; sin `EMAIL_AVISOS_DUENO` el aviso al dueño
+  no se encola y queda en los logs; los recordatorios de RF-28 salen igual, con los textos de la oferta. Criterio de
+  la Spec: `src/lib/avisos.test.ts` («arma los dos avisos con la hora de Chile», «sin EMAIL_AVISOS_DUENO solo encola
+  el del prospecto», «la cancelación avisa al dueño»). Sin ⚠ en el mapa.
+- **Textos literales:** `docs/embudo-escritura/01-diseno-construccion.md` §12.6 (líneas 335 a 340): asunto y cuerpo
+  del aviso al prospecto, asunto y lista de campos del aviso al dueño, asunto «Demo cancelada · {estudio}» y la regla
+  de los recordatorios («los de `recordatorios.ts` con «demo» en vez de «diagnóstico» y la línea «Ten a mano una
+  operación tuya»»). Etiquetas de las respuestas: §12.3 (línea 312). Rótulos de los campos del aviso al dueño: fuente
+  visual `docs/embudo-escritura/v0/correos/content/escritura.ts` (`avisoDemoDueno.campos`, líneas 26 a 41).
+- **Diseño §8** (líneas 203 a 211): el webhook de Calendly guarda la cita y encola los dos avisos; la cancelación
+  avisa al dueño. **Diseño §3** fila «Avisos de la cita» (`src/lib/avisos.ts` · `src/content/email-escritura.ts`,
+  línea 84). **Diseño §4.2** fila `salidas` (`tipo` `aviso_cita`, `clave` única para la idempotencia). **Diseño §6**
+  (los avisos de cita salen siempre, sin horario hábil: lo resuelve el workflow de la tanda A). **Diseño §15** (el
+  celular no va en `salidas.carga` de correo de marketing ni de redes; estos avisos son de servicio y RF-48 pide el
+  celular en el del dueño).
+- **Spec RN-16** (§6.3): si Supabase o el correo fallan, la persona sigue avanzando y el dato queda en `salidas` o en
+  los logs. **Spec RNF-07** (§4): `EMAIL_AVISOS_DUENO` es variable del servidor, no secreta; ningún test ni log
+  imprime su valor. **Spec RF-25** (§2.4): una reprogramación llega como cancelación con `rescheduled` más una reserva
+  nueva. **Spec RF-26 y §2.4.1**: los recordatorios los arma la app; día y hora en hora de Chile. **RN-08**: los
+  mensajes de servicio no miran el consentimiento de marketing.
+- **Spec RF-44** (tanda A, construido): `encolarSalida` de `src/lib/salidas.ts` (POST a `/rest/v1/salidas?on_conflict=clave`
+  con `Prefer: resolution=ignore-duplicates`); la carga `correo` exige `destinatario`, `asunto`, `html` y `texto`.
+- **RF-47** (bloque 4 de esta tanda, se construye antes): deja en `manejarWebhookCalendly` la lectura del lead en
+  Supabase, la oferta de la reserva y la fila de `citas` (`id_externo`, `inicio`, `enlace`, `reprogramar`). Este
+  bloque usa eso; no lo rehace.
+- Skills: `plataforma-datos` (PostgREST con `fetch`, el email nunca en la URL de Supabase, HubSpot solo por
+  `src/lib/hubspot.ts`, sin propiedades nuevas), `plataforma-automatizacion` (la app decide y arma, n8n transporta),
+  `reglas-proyecto` (textos literales en `src/content/`, tuteo, sin exclamaciones), `stack-app` (Route Handler sin
+  `runtime`; servicios simulados en los tests).
+- **Medido (FA-48), 16-dic-2026:** no existen `src/lib/avisos.ts`, `src/lib/avisos.test.ts` ni
+  `src/content/email-escritura.ts`; `src/lib/calendly-webhook.ts` solo escribe en HubSpot (aún sin Supabase: lo suma
+  RF-47); `src/lib/recordatorios.ts` lee solo HubSpot y arma siempre los textos del Diagnóstico
+  (`src/content/recordatorios.ts`); `encolarSalida`, `leerContactoPorEmail` (`src/lib/hubspot.ts`) y
+  `leerConfigSupabase` (`src/lib/supabase.ts`) existen y se reutilizan (FA-125). `EMAIL_AVISOS_DUENO` no aparece en
+  `src/`.
 
 ## 3. Alcance
 **SÍ**
-- `publico.calendlyUrlEscritura` (vacío hasta que Sergio cree el evento) y la variable opcional
-  `NEXT_PUBLIC_CALENDLY_URL_ESCRITURA`, que manda si tiene valor.
-- Una función pura `agendaDeOferta` en `src/lib/calendly.ts` que, para la oferta, entrega el enlace de Calendly válido
-  (o `null`) y el título y el texto del paso de agenda: para `escritura` usa solo el enlace de la oferta (nunca cae al
-  del Diagnóstico) y los textos de `src/content/escritura.ts` (diseño §12.5); sin oferta o con `diagnostico`, lo de hoy.
-- El paso de agenda (`ScheduleStep`) usa `agendaDeOferta` con la oferta que le pasa `Funnel`: sin enlace válido muestra
-  `AgendaSinConfigurar` con los textos de `landing.ts` y no carga el widget; con enlace, el widget precargado como hoy.
-- El webhook de Calendly, con Supabase configurado, **antes** de escribir en HubSpot:
-  - al reservar: busca el lead por email sin ponerlo en la URL (función `public.lead_por_email`), guarda la cita en
-    `citas` (idempotente por `id_externo`) con la oferta del evento; si la oferta es `escritura`, avanza
-    `etapa_venta` a `demo_agendada` solo desde vacío, `lead` o `calificado`, y encola la salida `crm` tipo `negocio`
-    (clave `negocio:<lead_id>`) cuando la etapa queda en `demo_agendada`;
-  - al cancelar: marca la cita `cancelada` y, si es de la oferta `escritura`, vuelve la etapa a `calificado` solo si
-    estaba en `demo_agendada`; en una reprogramación solo marca `cancelada` la cita vieja.
-- Si el email no está en `leads`, el webhook no crea el lead: registra `cita_sin_lead` y sigue con HubSpot (RN-05).
-- Si Supabase falla, HubSpot igual se intenta, queda una línea `cita_supabase_fallida` en los logs y responde 202; sin
-  configuración de Supabase, HubSpot y el código de respuesta quedan como hoy y se registra `cita_sin_supabase`.
-- La migración nueva con la función `public.lead_por_email(p_email text)`, solo ejecutable por `service_role`.
-- El Route Handler `POST /api/calendly` pasa `leerConfigSupabase(process.env)` al manejador.
+- `src/content/email-escritura.ts` con los textos de §12.6: aviso al prospecto, aviso al dueño (asunto y rótulos de
+  los campos), aviso de cancelación y los recordatorios de 24 h y 1 h de la oferta.
+- `src/lib/avisos.ts`: arma y encola en `salidas` (destino `correo`, tipo `aviso_cita`) el aviso al prospecto y el
+  aviso al dueño al reservar, y el aviso de cancelación al dueño; fecha y hora en `America/Santiago`; texto plano y
+  HTML con los valores escapados; clave idempotente por cita.
+- Sin `EMAIL_AVISOS_DUENO` el aviso al dueño (reserva o cancelación) no se encola y queda en los logs; sin Supabase o
+  con Supabase caído, cada aviso queda en los logs y la función no lanza.
+- El webhook de Calendly encola los avisos solo para una reserva o cancelación que RF-47 reconoce como oferta
+  `escritura`; la reprogramación no avisa cancelación; el enlace al contacto en el CRM sale del `hs_object_id` que
+  devuelve HubSpot.
+- `src/app/api/calendly/route.ts` pasa `EMAIL_AVISOS_DUENO` al webhook.
+- Los recordatorios de 24 h y 1 h de una cita de oferta `escritura` (según `citas` en Supabase) salen con los textos
+  de la oferta; los demás, con los de hoy. `src/app/api/recordatorios/pendientes/route.ts` pasa la configuración de
+  Supabase.
 
 **NO**
-- Los avisos por correo al reservar y al cancelar, y los recordatorios de RF-28 con los textos de la oferta
-  (→ #74 · RF-48, bloque 5 · Spec §6.4 RF-48).
-- Pasar a `/escritura/gracias` al confirmar la reserva (→ #74 · RF-49, bloque 6 · Spec §6.4 RF-49): `onScheduled` no
-  cambia aquí.
-- Parametrizar `Funnel` por oferta, mandar `oferta: "escritura"` en cada `POST /api/lead` y los textos de contacto,
-  preguntas y celular (→ #74 · RF-46, bloque 3 · Spec §6.4 RF-46; `issue.md:16`). Este bloque solo le pasa la oferta
-  a `ScheduleStep`.
-- Crear o mover el negocio en HubSpot, la columna `crm_negocio_id` y qué lleva la carga definitiva de la salida de
-  negocio (Spec §6.5 RF-51; tanda C, aún sin issue: `docs/embudo-escritura/02-plan-construccion-tandas.md` líneas
-  97 a 103). Aquí la salida solo se encola y queda `pendiente`.
-- Cambiar lo que el webhook escribe en HubSpot (propiedades `iapro_cita_*`, sus valores, la llave) o los códigos 401,
-  400 y 503 de RF-25 y RF-29.
-- Cambiar `leads.oferta` desde el webhook, escribir `lead_eventos` desde la app (lo hace el trigger de RF-42) o crear un
-  lead desde una reserva.
-- El adaptador `src/lib/proveedores/calendly-agenda.ts` (`urlReserva`, `leerEvento`; diseño §3): RF-47 no lo pide y
-  la interfaz de RF-43 queda como está; nada de `src/lib/proveedores/**` cambia.
-- `/agendar` (`AgendaCorreo.tsx`, enlaces de la secuencia S1) sigue con el enlace del Diagnóstico.
-- Modificar la migración `20261214120000_embudo_escritura.sql` de la tanda A.
-- Crear el evento «Demo Escritura en un clic» en Calendly, cargar su enlace en `publico.ts` o en Railway, suscribir el
-  webhook o aplicar las migraciones en producción: pasos de Sergio en la última tanda (diseño §0 D10 y §17).
-- Dependencias nuevas.
+- Cambiar los textos o el comportamiento del Diagnóstico: `src/content/recordatorios.ts`, `src/content/landing.ts` y
+  la reserva de la oferta `diagnostico` en el webhook quedan iguales.
+- Guardar la cita en `citas`, poner `etapa_venta` o encolar el negocio `crm` (RF-47, bloque 4 de esta tanda).
+- Los textos de `src/content/escritura.ts` y la tabla de las 4 preguntas (RF-45 y RN-17/RF-46, bloques 1 a 3): este
+  bloque solo las importa para mostrar las etiquetas.
+- Tocar `src/lib/salidas.ts`, `src/lib/hubspot.ts`, `src/lib/proveedores/**`, la migración o los workflows de
+  `n8n/workflows/` (la entrega por Brevo es de la tanda A, Spec RF-44).
+- Crear una propiedad de HubSpot o escribir una nueva en el contacto (skill `plataforma-datos` §Cupo).
+- Adaptar los componentes React de `docs/embudo-escritura/v0/correos/` (el HTML de estos avisos es simple: párrafos y
+  enlaces).
+- La secuencia SE (RF-53, tanda C) y los avisos de LinkedIn (RF-58 y RF-59, tandas siguientes), que también usan
+  `EMAIL_AVISOS_DUENO`.
+- Documentar `EMAIL_AVISOS_DUENO` en el `README.md` (ver §8).
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/config/publico.ts` | modificar | clave `calendlyUrlEscritura: ""` con su comentario (C1) |
-| `src/lib/calendly.ts` | modificar | `agendaDeOferta(oferta, { diagnostico, escritura })` (C2, C3) |
-| `src/lib/calendly.test.ts` | modificar | casos «RF-47 · C1» a «RF-47 · C3»; los casos de hoy no cambian |
-| `src/content/escritura.ts` | modificar | solo si el bloque 1 no dejó el título y el texto de la agenda de diseño §12.5; nada más |
-| `src/components/funnel/ScheduleStep.tsx` | modificar | prop `oferta` opcional; lee `NEXT_PUBLIC_CALENDLY_URL_ESCRITURA` y `publico.calendlyUrlEscritura`; usa `agendaDeOferta` (C4) |
-| `src/components/funnel/Funnel.tsx` | modificar | solo pasar la oferta a `<ScheduleStep>` (C4) |
-| `src/lib/calendly-webhook.ts` | modificar | dep `supabase?: SupabaseConfig \| null`; lee `uri` y `scheduled_event.name` (opcionales); constante `EVENTO_DEMO_ESCRITURA = "Demo Escritura en un clic"`; escrituras de C5 a C17 |
-| `src/lib/calendly-webhook.test.ts` | modificar | casos «RF-47 · C5» a «RF-47 · C17»; los casos C1 a C8 de RF-25 no se tocan |
-| `src/lib/salidas.ts` | modificar | solo exportar `pedirSupabase` (y su tipo de resultado) para reutilizarlo; sin cambiar su comportamiento |
-| `src/app/api/calendly/route.ts` | modificar | pasa `supabase: leerConfigSupabase(process.env)` (C18) |
-| `supabase/migrations/20261216120000_lead_por_email.sql` | crear | función `public.lead_por_email(p_email text)` y sus permisos (C19) |
-| `src/lib/migracion-lead-por-email.test.ts` | crear | prueba de texto de la migración (C19) |
+| `src/content/email-escritura.ts` | crear | textos de §12.6 y funciones que los arman (asunto, texto y HTML) para los avisos y los recordatorios de la oferta |
+| `src/lib/avisos.ts` | crear | `encolarAvisosReserva` y `encolarAvisoCancelacion` (forma en §5, preámbulo); usan `encolarSalida` |
+| `src/lib/avisos.test.ts` | crear | C1 a C11 |
+| `src/lib/calendly-webhook.ts` | modificar | llama a los avisos para la oferta `escritura`; lee `hs_object_id`; nueva dependencia `emailDueno` |
+| `src/lib/calendly-webhook.test.ts` | modificar | C12 a C15 (los casos de hoy siguen en verde) |
+| `src/app/api/calendly/route.ts` | modificar | pasa `emailDueno: process.env.EMAIL_AVISOS_DUENO` |
+| `src/lib/recordatorios.ts` | modificar | `manejarPendientes` recibe `supabase` opcional y elige los textos por oferta |
+| `src/lib/recordatorios.test.ts` | modificar | C17 a C20 (los casos de hoy siguen en verde) |
+| `src/app/api/recordatorios/pendientes/route.ts` | modificar | pasa `supabase: leerConfigSupabase(process.env)` |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 74`; no se repiten abajo):
 CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/74/` · CE2 ninguna línea agregada con un
-secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas).
+secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producción).
 
-**Del cambio.** Valores comunes de las pruebas del webhook (inventados): los de hoy en `calendly-webhook.test.ts`
-(secreto, `TOKEN`, `AHORA`, firma con `firmar`, email `ana@empresa-prueba.cl`); Supabase
-`{ url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" }`; lead `L1 =
-"00000000-0000-4000-8000-000000000001"`; invitado `INV1 = "https://api.calendly.com/scheduled_events/EV1/invitees/INV1"`;
-reserva = la de hoy (`reserva()`) más `uri: INV1` y `scheduled_event.name`; `fetch` simulado que responde por URL:
-`…/rest/v1/rpc/lead_por_email` → 200 con un arreglo JSON, `…/rest/v1/citas…` → 201 (o 200 con arreglo si el método es
-`PATCH`), `…/rest/v1/leads…` → 204, `…/rest/v1/salidas…` → 201, HubSpot → 200; `sleep` y `logger` simulados.
-«Llamadas a Supabase» = las que empiezan con `https://abcdefghijklmnopqrst.supabase.co/rest/v1/`.
+**Del cambio.** Preámbulo común de C2 a C11 (datos inventados):
+- `encolarAvisosReserva(entrada, deps)` y `encolarAvisoCancelacion(entrada, deps)` en `src/lib/avisos.ts` devuelven
+  `Promise<void>` y nunca lanzan. `entrada = { lead, cita, contactoCrmUrl? }` (la cancelación sin `contactoCrmUrl`);
+  `deps = { supabase: SupabaseConfig | null, emailDueno: string | undefined, fetchImpl?, sleep?, logger? }`.
+- **Lead L:** `{ id: "00000000-0000-4000-8000-000000000001", email: "cliente.prueba@ejemplo.cl", nombre: "Cliente
+  Prueba", empresa: "Estudio Prueba", telefono: "+56911111111", rol: "titular", operaciones_mes: "6-15", mutuarias:
+  "si", plazo: "este_mes", utm_source: "ig", utm_content: "e01", consentimiento_marketing: false }`.
+- **Cita K:** `{ idExterno: "inv-1", inicio: "2026-12-02T12:00:00.000Z", enlace: "https://meet.google.com/aaa-bbbb-ccc",
+  reprogramar: "https://calendly.com/reschedulings/AAAA" }` (campos de `Cita`, `src/lib/proveedores/agenda.ts`).
+- **D:** `supabase = { url: "https://proyecto-prueba.supabase.co", key: "clave-prueba" }`, `emailDueno:
+  "dueno@ejemplo.cl"`, `fetch` simulado que responde 201 a todo POST de `salidas`, `sleep` y `logger` simulados.
+- «POST de salidas» = llamada a `https://proyecto-prueba.supabase.co/rest/v1/salidas?on_conflict=clave` con método
+  `POST`; su cuerpo JSON es la fila (`destino`, `tipo`, `clave`, `lead_id`, `carga`).
 
-- **C1** · Dado `src/config/publico.ts` · Cuando la prueba lee `publico.calendlyUrlEscritura` · Entonces existe y es
-  `""`, y `publico.calendlyUrl` sigue siendo `"https://calendly.com/sergio-morales-iapro/30min"`
-  · **Verifica:** `src/lib/calendly.test.ts` › «RF-47 · C1 · la clave calendlyUrlEscritura existe y viene vacía»
-- **C2** · Dado `{ diagnostico: "https://calendly.com/ejemplo/30min" }` con `escritura` ausente, `""` o
-  `"https://ejemplo.cl/agenda"` · Cuando se llama `agendaDeOferta("escritura", urls)` · Entonces `url` es `null` en los
-  tres casos (nunca la del Diagnóstico), `titulo` es «Elige la hora de tu demo» y `texto` es «Son 30 minutos por
-  videollamada. Te llega la invitación a tu correo apenas reserves.»
-  · **Verifica:** `src/lib/calendly.test.ts` › «RF-47 · C2 · escritura sin enlace válido no tiene agenda»
-- **C3** · Dado `{ diagnostico: "https://calendly.com/ejemplo/30min", escritura: "https://calendly.com/ejemplo/demo-escritura" }`
-  · Cuando se llama `agendaDeOferta` con `"escritura"`, con `"diagnostico"` y sin oferta · Entonces con `"escritura"`
-  `url` es `"https://calendly.com/ejemplo/demo-escritura"`; en los otros dos `url` es
-  `"https://calendly.com/ejemplo/30min"` y `titulo` y `texto` son `pasoAgenda.titulo` y `pasoAgenda.texto` de
-  `src/content/landing.ts` («Elige la hora de tu diagnóstico»)
-  · **Verifica:** `src/lib/calendly.test.ts` › «RF-47 · C3 · cada oferta usa su enlace y el Diagnóstico no cambia»
-- **C4** · Dado el código del paso de agenda · Cuando se corre `grep -c "process.env.NEXT_PUBLIC_CALENDLY_URL_ESCRITURA" src/components/funnel/ScheduleStep.tsx`,
-  `grep -c "agendaDeOferta" src/components/funnel/ScheduleStep.tsx`, `grep -c "AgendaSinConfigurar" src/components/funnel/ScheduleStep.tsx`
-  y `grep -A8 "<ScheduleStep" src/components/funnel/Funnel.tsx` · Entonces los tres conteos son ≥ 1 y el último muestra
-  una línea con `oferta=` (el widget solo se monta con la `url` que devuelve `agendaDeOferta`; con `null` se muestra
-  `AgendaSinConfigurar`, RF-07). Grep porque vitest corre en node y no monta componentes (skill `stack-app` §Tests)
-  · **Verifica:** los cuatro comandos y su salida
-- **C5** · Dado `lead_por_email` que responde `[{ "id": L1, "oferta": "escritura", "etapa_venta": "calificado" }]` y
-  una reserva con `uri: INV1` y `scheduled_event.name: "Demo Escritura en un clic"` · Cuando se llama
-  `manejarWebhookCalendly` con `supabase` configurado · Entonces, en este orden: (a) `POST …/rest/v1/rpc/lead_por_email`
-  con cuerpo `{ "p_email": "ana@empresa-prueba.cl" }`; (b) `POST` a una URL que empieza con
-  `…/rest/v1/citas?on_conflict=id_externo`, con `Prefer` que contiene `resolution=merge-duplicates` y cuerpo
-  `{ lead_id: L1, oferta: "escritura", proveedor: "calendly", id_externo: INV1, inicio: "2026-12-02T12:00:00.000Z",
-  estado: "agendada", enlace: "https://meet.google.com/aaa-bbbb-ccc", reprogramar: "https://calendly.com/reschedulings/AAAA",
-  reservada_en: "2026-11-30T15:00:00.000Z" }`; (c) `PATCH` a `…/rest/v1/leads?` con `id=eq.<L1>` en la URL y cuerpo
-  `{ "etapa_venta": "demo_agendada" }`; (d) `POST …/rest/v1/salidas?on_conflict=clave` con cuerpo
-  `{ destino: "crm", tipo: "negocio", clave: "negocio:<L1>", lead_id: L1, carga: { etapa: "demo_agendada" } }`; (e) el
-  upsert de HubSpot con las mismas propiedades que el caso C1 de RF-25; cada llamada a Supabase lleva el header
-  `apikey: "sb_secret_x"`; la respuesta es 200 `{ ok: true }`
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C5 · guarda la cita en Supabase con oferta escritura y encola el negocio»
-- **C6** · Dado los escenarios de C5, C10, C13 y C14 · Cuando se recorren todas las llamadas de `fetch` y las líneas de
-  `logger` · Entonces ninguna URL contiene `ana@empresa-prueba.cl` ni `ana%40empresa-prueba.cl`, y ninguna línea de log
-  con evento `cita_sin_lead`, `cita_supabase_fallida` o `cita_sin_supabase` contiene el email
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C6 · el email nunca va en una URL de Supabase ni en esos logs»
-- **C7** · Dado `lead_por_email` con `[{ "id": L1, "oferta": "diagnostico", "etapa_venta": null }]` y una reserva con
-  `uri: INV1` y `scheduled_event.name` igual a `"Diagnóstico Gratuito iapro"` (y, en un segundo caso, sin `name`) ·
-  Cuando se llama el manejador · Entonces el `POST` a `citas` lleva `oferta: "diagnostico"`, no hay ningún `PATCH` a
-  `leads` ni `POST` a `salidas`, el upsert de HubSpot es igual al de C1 de RF-25 y responde 200. Con `name` igual a
-  `"  Demo Escritura en un clic  "` (espacios alrededor) la cita lleva `oferta: "escritura"`
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C7 · una reserva del Diagnóstico solo guarda la cita»
-- **C8** · Dado una reserva de escritura (C5) y `lead_por_email` con `etapa_venta` igual a `demo_hecha`, `prueba`,
-  `cliente` o `perdido` (cuatro casos) y, en un quinto caso, `demo_agendada` · Cuando se llama el manejador · Entonces
-  en los cinco la cita se guarda (C5 b) y no hay ningún `PATCH` a `leads` (RN-18: no retrocede); en los cuatro primeros
-  no hay `POST` a `salidas`; con `demo_agendada` sí hay el `POST` a `salidas` de C5 (d), con la misma clave
-  `negocio:<L1>`. Con `etapa_venta` `null` o `lead`, el `PATCH` de C5 (c) y el `POST` de C5 (d) sí ocurren
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C8 · la etapa solo avanza hasta demo agendada»
-- **C9** · Dado el escenario de C5 · Cuando el mismo cuerpo firmado llega dos veces · Entonces las dos respuestas son
-  200, los dos `POST` a `citas` llevan `on_conflict=id_externo` y el mismo `id_externo: INV1`, y los dos `POST` a
-  `salidas` llevan la misma `clave: "negocio:<L1>"` (la base no crea una segunda fila)
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C9 · el mismo aviso dos veces no duplica la cita ni el negocio»
-- **C10** · Dado un aviso `invitee.canceled` con `{ email, uri: INV1, rescheduled: false }` y el `PATCH` a `citas` que
-  responde 200 `[{ "lead_id": L1, "oferta": "escritura" }]` · Cuando se llama el manejador · Entonces hay un `PATCH` a
-  `…/rest/v1/citas?` con `id_externo=eq.` seguido de `encodeURIComponent(INV1)` en la URL, `Prefer` con
-  `return=representation` y cuerpo `{ "estado": "cancelada" }`; después un `PATCH` a `…/rest/v1/leads?` con `id=eq.<L1>`
-  y `etapa_venta=eq.demo_agendada` en la URL y cuerpo `{ "etapa_venta": "calificado" }`; no hay `POST` a `salidas`; el
-  upsert de HubSpot es `{ email, iapro_cita_estado: "cancelada" }` como hoy; responde 200
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C10 · la cancelación vuelve a calificado»
-- **C11** · Dado el aviso de C10 y el `PATCH` a `citas` que responde `[{ "lead_id": L1, "oferta": "diagnostico" }]` (y,
-  en un segundo caso, `[]`: la cita no estaba en Supabase) · Cuando se llama el manejador · Entonces hay el `PATCH` a
-  `citas` de C10 y ningún `PATCH` a `leads`; HubSpot recibe la cancelación como hoy; responde 200
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C11 · cancelar una cita del Diagnóstico o desconocida no toca la etapa»
-- **C12** · Dado un aviso `invitee.canceled` con `{ email, uri: INV1, rescheduled: true }` y el `PATCH` a `citas` que
-  responde `[{ "lead_id": L1, "oferta": "escritura" }]` · Cuando se llama el manejador · Entonces hay el `PATCH` a
-  `citas` de C10 (la cita vieja queda `cancelada`), ningún `PATCH` a `leads`, ninguna llamada a HubSpot (como hoy en
-  una reprogramación) y responde 200
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C12 · la reprogramación cancela solo la cita vieja»
-- **C13** · Dado `lead_por_email` que responde `[]` y la reserva de C5 · Cuando se llama el manejador · Entonces no hay
-  `POST` a `citas`, `PATCH` a `leads`, `POST` a `salidas` ni ningún `POST` a `…/rest/v1/leads`; queda una línea de log
-  con `"evento":"cita_sin_lead"`; HubSpot recibe la reserva como hoy y responde 200
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C13 · sin lead en Supabase no se crea nada»
-- **C14** · Dado `lead_por_email` que responde 503 las dos veces · Cuando se llama el manejador con la reserva de C5 ·
-  Entonces hay exactamente 2 llamadas a `rpc/lead_por_email` (1 reintento) y ninguna otra a Supabase; el upsert de
-  HubSpot igual se hace; queda una línea de log con `"evento":"cita_supabase_fallida"` y `"status":503`; responde 202
-  `{ ok: true }`. Lo mismo si el `POST` a `citas` responde 500 dos veces: no siguen el `PATCH` a `leads` ni el `POST` a
-  `salidas`, hay HubSpot, la misma línea de log (con `"status":500`) y 202
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C14 · si Supabase falla HubSpot igual se intenta»
-- **C15** · Dado el manejador sin `supabase` (ausente o `null`) · Cuando llega la reserva de C5 · Entonces no hay
-  ninguna llamada a Supabase, el upsert de HubSpot es el de hoy, queda una línea con `"evento":"cita_sin_supabase"` y
-  responde 200; y los casos «C1 · reserva» a «C8 · sin secreto responde 503» de RF-25 que ya existen en el archivo
-  siguen en verde sin cambios
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C15 · sin Supabase el webhook es el de hoy» y
-  `pnpm vitest run src/lib/calendly-webhook.test.ts` sin fallos
-- **C16** · Dado `supabase` configurado · Cuando llega la reserva de C5 con firma inválida, sin secreto, o un cuerpo que
-  no es JSON · Entonces responde 401, 503 y 400 como hoy y no hay ninguna llamada a Supabase
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C16 · sin firma válida no se toca Supabase»
-- **C17** · Dado `supabase` configurado y una reserva sin `uri` · Cuando se llama el manejador · Entonces no hay
-  ninguna llamada a Supabase, queda una línea de log con `"evento":"cita_supabase_fallida"`, HubSpot recibe la reserva
-  como hoy y responde 202
-  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-47 · C17 · una reserva sin id no se guarda a medias»
-- **C18** · Dado el Route Handler · Cuando se corre `grep -c "leerConfigSupabase(process.env)" src/app/api/calendly/route.ts`
-  y `grep -c "export const runtime" src/app/api/calendly/route.ts` · Entonces el primero es 1 y el segundo 0
-  · **Verifica:** los dos comandos y su salida
-- **C19** · Dado `supabase/migrations/20261216120000_lead_por_email.sql` · Cuando la prueba lee su texto · Entonces
-  contiene `create or replace function public.lead_por_email(p_email text)`, `public.leads`, `lower(`,
-  `set search_path = ''`, `revoke execute on function public.lead_por_email(text) from public, anon, authenticated` y
-  `grant execute on function public.lead_por_email(text) to service_role`; y, sin distinguir mayúsculas, no contiene
-  `security definer`, `create policy`, `insert into`, `update public.`, `delete from`, `drop ` ni `alter table`
-  · **Verifica:** `src/lib/migracion-lead-por-email.test.ts` › «RF-47 · C19 · la función solo lee leads y solo la usa el servidor»
+- **C1** · Dado `src/content/email-escritura.ts` · Cuando el test lee `docs/embudo-escritura/01-diseno-construccion.md`
+  · Entonces cada plantilla exportada del aviso al prospecto (asunto y cada frase del cuerpo, con sus marcadores
+  `{nombre}`, `{fecha}`, `{hora}`, `{enlace}`, `{reprogramar}` sin rellenar), el asunto «Demo agendada · {estudio} ·
+  {fecha} {hora}», el asunto «Demo cancelada · {estudio}» y la línea «Ten a mano una operación tuya» son subcadenas
+  del documento; y los textos armados de C2, C3, C6, C17 y C18 no contienen `!`, `¡`, `{`, `}` ni «IA que redacta»
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C1 · los textos de email-escritura.ts están tal cual en el diseño §12.6»
+- **C2** · Dado L, K y D · Cuando se llama `encolarAvisosReserva({ lead: L, cita: K, contactoCrmUrl:
+  "https://app.hubspot.com/contacts/52065410/record/0-1/123" }, D)` · Entonces hay un POST de salidas con `destino:
+  "correo"`, `tipo: "aviso_cita"`, `clave: "aviso_cita:prospecto:inv-1"`, `lead_id` = L.id, `carga.destinatario:
+  "cliente.prueba@ejemplo.cl"`, `carga.asunto: "Tu demo de Escritura en un clic quedó agendada"` y `carga.texto` que
+  contiene, en este orden, «Hola Cliente Prueba.», «Nos vemos el miércoles 2 de diciembre a las 09:00 (hora de
+  Chile).», «Para que la demo sea con tu caso, ten a mano una operación: la ODE, la hoja resumen y la resolución del
+  subsidio.», «Si quieres ver tu propia matriz funcionando, tenla en Word.», «Enlace de la videollamada:
+  https://meet.google.com/aaa-bbbb-ccc» y «Si necesitas mover la hora: https://calendly.com/reschedulings/AAAA»;
+  `carga.html` contiene `href="https://meet.google.com/aaa-bbbb-ccc"`
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C2 · arma los dos avisos con la hora de Chile: prospecto»
+- **C3** · Dado lo mismo que C2 · Cuando se llama igual · Entonces hay un segundo POST de salidas con `clave:
+  "aviso_cita:dueno:inv-1"`, `tipo: "aviso_cita"`, `carga.destinatario: "dueno@ejemplo.cl"`, `carga.asunto: "Demo
+  agendada · Estudio Prueba · miércoles 2 de diciembre 09:00"` y `carga.texto` con una línea por campo, en este orden:
+  «Nombre: Cliente Prueba», «Estudio: Estudio Prueba», «Email: cliente.prueba@ejemplo.cl», «Celular: +56911111111»,
+  «Rol: Abogado/a titular o socio/a», «Operaciones al mes: 6 a 15», «Mutuarias: Sí, escrituramos para mutuarias o
+  bancos», «Plazo: Este mes», «Origen: ig / e01», «Videollamada: https://meet.google.com/aaa-bbbb-ccc» y «Contacto en
+  el CRM: https://app.hubspot.com/contacts/52065410/record/0-1/123» (etiquetas de §12.3 tomadas de las preguntas de
+  la oferta, sin copiar la tabla; un valor que no está en la tabla se muestra tal cual)
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C3 · arma los dos avisos con la hora de Chile: dueño»
+- **C4** · Dado L, D y K con `inicio: "2026-07-01T14:00:00.000Z"` · Cuando se llama `encolarAvisosReserva` · Entonces
+  el texto del prospecto contiene «Nos vemos el miércoles 1 de julio a las 10:00 (hora de Chile).» y el asunto del
+  dueño es «Demo agendada · Estudio Prueba · miércoles 1 de julio 10:00» (horario de invierno, UTC−4; C2 es de
+  verano, UTC−3)
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C4 · la hora de Chile cambia con el horario de invierno»
+- **C5** · Dado L, K y D con `emailDueno` `undefined` (y otra vez con `""`) · Cuando se llama `encolarAvisosReserva`
+  · Entonces hay un solo POST de salidas (`clave: "aviso_cita:prospecto:inv-1"`) y el `logger` registra una línea JSON
+  con `evento: "aviso_dueno_sin_destinatario"`, `clave: "aviso_cita:dueno:inv-1"`, `asunto` y `texto` del aviso al
+  dueño
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C5 · sin EMAIL_AVISOS_DUENO solo encola el del prospecto»
+- **C6** · Dado L, K y D · Cuando se llama `encolarAvisoCancelacion({ lead: L, cita: K }, D)` · Entonces hay un solo
+  POST de salidas, con `tipo: "aviso_cita"`, `clave: "aviso_cita:cancelada:inv-1"`, `carga.destinatario:
+  "dueno@ejemplo.cl"`, `carga.asunto: "Demo cancelada · Estudio Prueba"` y `carga.texto` con «Nombre: Cliente
+  Prueba», «Estudio: Estudio Prueba», «Email: cliente.prueba@ejemplo.cl» y «Celular: +56911111111»; con `emailDueno`
+  `undefined` no hay POST y el `logger` registra `evento: "aviso_dueno_sin_destinatario"` con `clave:
+  "aviso_cita:cancelada:inv-1"`
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C6 · la cancelación avisa al dueño»
+- **C7** · Dado L (con `consentimiento_marketing: false`), K y D · Cuando se llama `encolarAvisosReserva` · Entonces
+  se encolan los dos avisos (son de servicio, RN-08) y ninguna `carga` trae `cabeceras` con `List-Unsubscribe`
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C7 · los avisos no dependen del consentimiento de marketing»
+- **C8** · Dado L con `nombre: "Cliente <b>Prueba</b>"` y `empresa: "Estudio & Cía"`, K y D · Cuando se llama
+  `encolarAvisosReserva` · Entonces el `carga.html` de cada aviso contiene `Cliente &lt;b&gt;Prueba&lt;/b&gt;` (el del
+  dueño, además, `Estudio &amp; Cía`) y no contiene `<b>Prueba</b>`
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C8 · el HTML escapa los datos de la persona»
+- **C9** · Dado L, K y D con el `fetch` de `salidas` respondiendo 500 a todo (y otra vez con `supabase: null`) ·
+  Cuando se llama `encolarAvisosReserva` · Entonces la promesa se resuelve sin lanzar, el `logger` registra una línea
+  JSON `evento: "aviso_no_encolado"` por cada aviso (con su `clave`, `asunto` y `texto`) y ninguna línea del `logger`
+  contiene `dueno@ejemplo.cl` (RNF-07)
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C9 · sin Supabase el aviso queda en los logs y no lanza»
+- **C10** · Dado L, K y D · Cuando se llama `encolarAvisosReserva` dos veces con los mismos datos · Entonces los
+  cuatro POST de salidas llevan las mismas dos claves (`aviso_cita:prospecto:inv-1` y `aviso_cita:dueno:inv-1`) y el
+  encabezado `Prefer` contiene `resolution=ignore-duplicates`
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C10 · la misma cita no crea avisos nuevos»
+- **C11** · Dado L sin `utm_source` ni `utm_content`, K sin `enlace` ni `reprogramar` y sin `contactoCrmUrl` ·
+  Cuando se llama `encolarAvisosReserva` · Entonces el texto del prospecto no contiene «Enlace de la videollamada:» ni
+  «Si necesitas mover la hora:», el del dueño no tiene las líneas «Origen:», «Videollamada:» ni «Contacto en el CRM:», y
+  ningún texto contiene `undefined`, `null`, `{` ni `}`
+  · **Verifica:** `src/lib/avisos.test.ts` › «RF-48 · C11 · sin enlaces ni UTM omite esas líneas»
+- **C12** · Dado un webhook `invitee.created` firmado que RF-47 reconoce como oferta `escritura` para el lead L (con
+  sus dependencias de Supabase simuladas), `token: "pat-prueba"`, `emailDueno: "dueno@ejemplo.cl"` y HubSpot simulado
+  que a `GET https://api.hubapi.com/crm/v3/objects/contacts/cliente.prueba%40ejemplo.cl?idProperty=email&properties=hs_object_id`
+  responde `{ "properties": { "hs_object_id": "123" } }` · Cuando se llama `manejarWebhookCalendly` · Entonces responde
+  200, hay POST de salidas con `clave` `aviso_cita:prospecto:<id_externo de la cita>` y `aviso_cita:dueno:<id_externo>`,
+  y el texto del aviso al dueño contiene «Contacto en el CRM: https://app.hubspot.com/contacts/52065410/record/0-1/123»
+  (si HubSpot no responde, falta el token o no hay `hs_object_id`, esa línea se omite y los avisos igual se encolan)
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C12 · la reserva de escritura encola los dos avisos»
+- **C13** · Dado un webhook `invitee.created` firmado de la oferta `diagnostico` · Cuando se llama
+  `manejarWebhookCalendly` · Entonces ningún POST de salidas lleva `tipo: "aviso_cita"` y el upsert de HubSpot lleva
+  las mismas propiedades que hoy (los casos C1 a C8 de ese archivo siguen en verde)
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C13 · el Diagnóstico no encola avisos»
+- **C14** · Dado un webhook `invitee.canceled` firmado de la oferta `escritura` para L con `rescheduled: false` (y
+  otro con `rescheduled: true`) · Cuando se llama `manejarWebhookCalendly` · Entonces el primero produce un POST de
+  salidas con `clave` `aviso_cita:cancelada:<id_externo>` al dueño y el segundo no produce ningún POST con `tipo:
+  "aviso_cita"` (la reserva nueva llega con su propio `invitee.created`, RF-25)
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C14 · la cancelación avisa y la reprogramación no»
+- **C15** · Dado el webhook de C12 con el `fetch` de `salidas` respondiendo 500 a todo · Cuando se llama
+  `manejarWebhookCalendly` · Entonces responde 200 o 202 (nunca 4xx ni 5xx por los avisos) y el `logger` registra
+  `evento: "aviso_no_encolado"` (RN-16)
+  · **Verifica:** `src/lib/calendly-webhook.test.ts` › «RF-48 · C15 · si la cola falla Calendly recibe 2xx»
+- **C16** · Dado el código del cambio · Cuando se busca `Grep "EMAIL_AVISOS_DUENO" src/app/api/calendly/route.ts` y
+  `Grep "leerConfigSupabase" src/app/api/recordatorios/pendientes/route.ts` · Entonces cada búsqueda da 1 línea; y
+  `Grep "process\.env" src/lib/avisos.ts src/content/email-escritura.ts` da 0 líneas (solo el Route Handler lee las
+  variables)
+  · **Verifica:** los tres Grep (sin vitest: es cableado de Route Handler, sin lógica que probar)
+- **C17** · Dado `AHORA = 2026-12-01T16:00:00Z`, un contacto de HubSpot con cita `agendada` que empieza
+  `2026-12-02T12:00:00.000Z` (reservada `2026-11-30T15:00:00.000Z`, le toca el de 24 h), `supabase` configurado y
+  Supabase simulado que al GET de `citas` responde `[{ "leads": { "email": "<email del contacto>" } }]` · Cuando se
+  llama `manejarPendientes` · Entonces su recordatorio trae `asunto: "Mañana es tu demo con iapro (09:00 hrs)"` y un
+  `cuerpo` igual al de `recordatorio24h` del Diagnóstico con cada «diagnóstico» cambiado por «demo» y el párrafo «Ten a
+  mano una operación tuya.» inmediatamente antes del párrafo «¿No puedes? Elige otra hora aquí: …» (antes de «Equipo
+  iapro» si no hay enlace para reprogramar); el cuerpo no contiene «diagnóstico»
+  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C17 · el recordatorio de 24 h de escritura usa sus textos»
+- **C18** · Dado lo mismo que C17 con un contacto cuya cita empieza `2026-12-01T16:30:00.000Z` (le toca el de 1 h) ·
+  Cuando se llama `manejarPendientes` · Entonces su recordatorio trae `asunto: "En 1 hora: tu demo con iapro"` y un
+  `cuerpo` igual al de `recordatorio1h` con la misma regla de C17 (contiene «Te esperamos a las 13:30 hrs (hora de
+  Chile) para tu demo de automatización con IA.» y «Ten a mano una operación tuya.»)
+  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C18 · el recordatorio de 1 h de escritura usa sus textos»
+- **C19** · Dado lo mismo que C17 pero Supabase responde `[]` (y otra vez sin `supabase` en las dependencias) ·
+  Cuando se llama `manejarPendientes` · Entonces el recordatorio trae `asunto: "Mañana es tu diagnóstico con iapro
+  (09:00 hrs)"` y el cuerpo de hoy; sin `supabase` no hay ninguna llamada a `*.supabase.co` (los casos de hoy de ese
+  archivo siguen en verde)
+  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C19 · sin cita de escritura salen los textos de hoy»
+- **C20** · Dado lo mismo que C17 · Cuando se llama `manejarPendientes` · Entonces la URL del GET a Supabase tiene la
+  ruta `/rest/v1/citas`, contiene `oferta=eq.escritura` y `estado=eq.agendada` y no contiene `@` ni `%40` (el email
+  nunca va en la URL de Supabase); y con Supabase respondiendo 500 a todo, la respuesta es 502 y el `logger` registra
+  `evento: "recordatorios_supabase_fallido"`
+  · **Verifica:** `src/lib/recordatorios.test.ts` › «RF-48 · C20 · la oferta se lee de citas sin el email en la URL»
+- **C21** · Dado el cambio terminado · Cuando se corre
+  `git diff origin/dev...HEAD -- src/content/recordatorios.ts src/content/landing.ts ':(exclude).fabrica'` · Entonces
+  la salida está vacía (los textos del Diagnóstico no cambian)
+  · **Verifica:** ese comando, salida vacía
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** en producción, cada reserva escribe en `citas`, `leads.etapa_venta` (y por trigger en
-  `lead_eventos` y una salida `crm` `upsert_contacto`) y `salidas`. Las escrituras son idempotentes (`id_externo` y
-  `clave`) y condicionadas (la etapa solo avanza; la vuelta a `calificado` exige `demo_agendada`). La fábrica nunca
-  habla con Supabase ni con HubSpot: todo `fetch` simulado.
-- **Riesgo de seguridad:** el email no va en ninguna URL (C6); la función RPC solo lee y solo la ejecuta `service_role`
-  (C19); el webhook sigue verificando la firma antes de leer el cuerpo (C16).
-- **Nivel esperado: alto** por la migración nueva (`supabase/migrations/`, skill `plataforma-datos`: «riesgo alto: se
-  aplican en el proyecto de producción»); sin ella sería **medio** por `src/app/api/calendly/route.ts`
-  (`src/app/api/**`) y `src/config/publico.ts` (`riesgo.reglas_proyecto`). La tanda entera sale alta: Sergio revisa el PR.
-- **Paso de Sergio (última tanda):** aplicar `20261216120000_lead_por_email.sql` junto con la de la tanda A; crear el
-  evento con el nombre exacto «Demo Escritura en un clic» (si se llama distinto, sus citas quedan como `diagnostico` y
-  no avanzan la etapa) y pegar su enlace en `publico.calendlyUrlEscritura`.
-- **S1** · La oferta de la cita sale del nombre del evento del aviso (`scheduled_event.name`, sin espacios alrededor,
-  igual a «Demo Escritura en un clic» → `escritura`; otro o ausente → `diagnostico`). Fuente: Spec RF-47 «según el
-  evento»; diseño §8 y §0 D10. La recepción proponía tomarla de la fila de `leads`; la Spec manda.
-- **S2** · La cita se guarda en `citas` para las dos ofertas; etapa y negocio solo para `escritura`. Fuente: RF-47 «con
-  la oferta según el evento»; migración RF-42 (`citas.oferta` default `diagnostico`); diseño §4.2; RF-51 y §6.1 (el
-  pipeline es solo de la oferta).
-- **S3** · El lead se busca con una función RPC porque PostgREST solo filtra por la URL y el email no puede ir ahí
-  (skill `plataforma-datos`), y un upsert por email crearía un lead sin privacidad aceptada (RN-05). Fuente: medición
-  FA-48 (no existe otra lectura de `leads` por email) y las dos reglas citadas.
-- **S4** · `id_externo` = `payload.uri` de Calendly (el URI del invitado; una reprogramación trae uno nuevo). Fuente:
-  RF-25 «una reprogramación deja la cita nueva»; `citas.id_externo` unique (RF-42).
-- **S5** · La salida de negocio va con clave `negocio:<lead_id>` y carga `{ etapa: "demo_agendada" }`: un negocio por
-  lead (RF-51 «una sola vez»); la carga definitiva la fija la tanda C (spec INT-1 de #66, S8).
-- **S6** · Supabase va antes que HubSpot y un fallo de uno no impide el otro (skill `plataforma-datos`, orden de
-  `registrarLead`); un fallo de Supabase responde 202 como `registrarLead` y no frena a nadie (RN-16; el aviso es de
-  Calendly, la persona ya reservó).
-- **S7** · El historial del cambio de etapa (`lead_eventos`) lo escribe el trigger de RF-42; la app no lo escribe.
-- **Choque reportado:** ninguno con las skills. La recepción sugería la oferta desde `leads` (su sección «Dudas»); se
-  siguió la Spec (S1).
+- **Riesgo de datos (irreversible):** en producción cada reserva de `escritura` deja filas `aviso_cita` en `salidas`
+  de Supabase y n8n las envía por Brevo a una persona real y al dueño; un correo enviado no se deshace. La clave por
+  cita (C10) evita duplicados si Calendly reintenta el webhook. Este bloque no escribe nada nuevo en HubSpot: solo lee
+  `hs_object_id` (C12). Ningún test habla con Supabase, HubSpot ni Brevo reales (todo `fetch` simulado).
+- **Seguridad:** el HTML escapa los datos de la persona (C8); el valor de `EMAIL_AVISOS_DUENO` nunca va a un log ni a
+  un test con un correo real (C9, RNF-07); el email nunca en la URL de Supabase (C20).
+- **Nivel esperado: medio**, por `src/app/api/calendly/route.ts` y `src/app/api/recordatorios/pendientes/route.ts`
+  (`src/app/api/**`). Lo subiría a alto tocar la migración, `src/lib/hubspot.ts` para escribir algo nuevo, un workflow
+  de `n8n/workflows/` o crear una propiedad de HubSpot (skills `plataforma-datos` y `plataforma-automatizacion`).
+- **Paso del responsable** (no bloquea la construcción): cargar `EMAIL_AVISOS_DUENO` en las variables de Railway
+  production (Variables → New Variable). Sin ella, el aviso al dueño queda solo en los logs (C5).
+- **S1** · RF-47 (bloque 4) entrega en `manejarWebhookCalendly` la configuración de Supabase, el lead de la reserva
+  (con `id`, `nombre`, `empresa`, `telefono`, las 4 respuestas y los UTM) y la cita con su `id_externo`; si su
+  lectura del lead no trae alguna de esas columnas, este bloque la suma a esa misma lectura. Fuente: Spec RF-47 y
+  diseño §8.
+- **S2** · La regla de los recordatorios de la oferta se aplica al pie de la letra (C17, C18): «diagnóstico» → «demo»
+  en asunto y cuerpo, y «Ten a mano una operación tuya.» como párrafo nuevo; el resto queda igual (incluida «de
+  automatización con IA» y la línea «Para aprovechar los 30 minutos…» en el de 24 h). Fuente: diseño §12.6, última
+  viñeta. Ver P1.
+- **S3** · El aviso de cancelación lleva en el cuerpo Nombre, Estudio, Email y Celular (los rótulos de
+  `avisoDemoDueno.campos` de la fuente visual v0); §12.6 solo fija su asunto. Ver P2.
+- **S4** · `{fecha}` es el día en hora de Chile con el formato de los recordatorios de hoy («miércoles 2 de
+  diciembre») y `{hora}` es `HH:MM` en 24 h (Spec §2.4.1 y `src/lib/recordatorios.ts`). El rótulo y su valor van
+  separados por «: ».
+- **S5** · El enlace al contacto del CRM es `https://app.hubspot.com/contacts/52065410/record/0-1/<hs_object_id>`
+  (portal de la skill `plataforma-datos`), leído con `leerContactoPorEmail` después del upsert de RF-25. Es un detalle
+  técnico del CRM de hoy, no una propiedad nueva.
+- **S6** · Si Supabase falla al buscar las citas de `escritura`, `GET /api/recordatorios/pendientes` responde 502 como
+  cuando falla HubSpot (C20): n8n reintenta a los 10 minutos y nadie recibe un recordatorio con el producto
+  equivocado. Fuente: el patrón de `hubspotNoDisponible` en `src/lib/recordatorios.ts`.
 
 ## 7. Preguntas abiertas
-- P1 · Si alguien reserva en Calendly sin haber dejado sus datos en el formulario (su email no está en Supabase), ¿su
-  cita queda solo en HubSpot, como hoy, o también se guarda en Supabase creando el lead? · **Bloquea:** no · **Se
-  resuelve con:** Spec RN-05 («sin aceptar la política de privacidad no se guarda ningún dato de contacto»); supuesto
-  de C13 (solo HubSpot y una línea en los logs).
+- P1 · ¿Los recordatorios de la demo quedan al pie de la letra de §12.6 (S2: «Te recordamos tu demo de automatización
+  con IA…», más «Ten a mano una operación tuya.» y manteniendo «Para aprovechar los 30 minutos, piensa en 1 o 2 tareas
+  repetitivas…»), o prefieres que digan «tu demo de Escritura en un clic» y que «Ten a mano una operación tuya.»
+  reemplace la línea de las tareas repetitivas? · **Bloquea:** no · **Se resuelve con:** respuesta de Sergio en el
+  issue (`docs/embudo-escritura/01-diseno-construccion.md` §12.6, última viñeta)
+- P2 · ¿El correo «Demo cancelada · {estudio}» lleva en el cuerpo nombre, estudio, email y celular (S3), o algo más
+  (la fecha y hora de la demo cancelada)? · **Bloquea:** no · **Se resuelve con:** respuesta de Sergio en el issue
+  (§12.6 solo fija el asunto)
 
 ## 8. Fuera de la Spec
-- Mover el negocio del CRM cuando se cancela la demo: RF-47 solo vuelve la etapa a `calificado` y RF-51 mueve el
-  negocio solo por `prueba`, `cliente` y `perdido`. No entra.
-- Avisar en pantalla o por otro medio cuando la cita no se pudo guardar en Supabase: la Spec solo pide la línea en los
-  logs (RN-16).
+- Documentar `EMAIL_AVISOS_DUENO` en la tabla de variables del `README.md`: la Spec (RNF-07) y el diseño §14 la
+  nombran, pero ninguna RF de esta tanda pide tocar el `README.md`.
+- Un horario hábil o una demora para los avisos: el diseño §6 dice que los avisos de cita salen siempre; no se agrega
+  ninguna regla.
