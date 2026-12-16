@@ -1,0 +1,84 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "issue": 82,
+  "fecha": "2026-12-16T20:50:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea · Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-42, RF-46, §6.3, §6.4", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "líneas 1-21, 82, 244-304", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-46.md", "seccion": "§6 S6 y §7 P1", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "seccion": "Respuestas", "util": "no" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/lib/lead.test.ts", "seccion": "RF-46 · C7 a C9", "util": "si" },
+      { "ruta": "src/lib/supabase.test.ts", "seccion": "toLeadRow con oferta", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "triggers de leads", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está escrita la respuesta de Sergio a RF-46 · P1 de #74?",
+        "donde_busco": [".fabrica/tareas/74/issue.md", ".fabrica/tareas/74/01-spec-RF-46.md"],
+        "respuesta_hallada_en": "solo en el cuerpo del issue #82 (línea «Decisión de Sergio»); la copia local del issue #74 trae «Respuestas» vacía"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RF-46 dice «/empezar no cambia» y RF-42 «solo si vienen»; la decisión de Sergio (oferta diagnostico explícita) aún no está en la Spec: esta tarea la escribe.",
+      "sintoma": "Quien pasa por /escritura/empezar y luego por /empezar queda con oferta = escritura para siempre.",
+      "causa_raiz": "La Spec 0.4.0 no previó la regla «la oferta más reciente manda» (respuesta de #66) para el flujo sin oferta.",
+      "solucion": "La spec de #82 aclara la fila de RF-46 en su lugar (C7) y deja como P1 si además va una línea «Agregado a 0.4.0» en el historial.",
+      "firma": "spec/oferta-diagnostico-explicita",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-46", "RF-42", "RO-01"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 295, "extracto": "usa los de `landing.ts`: `/empezar` no cambia" },
+        { "ruta": ".fabrica/tareas/74/01-spec-RF-46.md", "linea": 252, "extracto": "P1 · ¿Debe `/empezar` mandar `oferta: \"diagnostico\"`?" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -cF 'suyo lleva `oferta: \"diagnostico\"`' docs/_md/Embudo_iapro_Especificacion_v0_4_0.md → 1",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El issue #82 cita «issue #74, Respuestas, RF-46 · P1», pero la copia de .fabrica/tareas/74/issue.md tiene la sección Respuestas vacía.",
+      "sintoma": "No se pudo leer la respuesta original de Sergio en el repo; la spec confía en la cita del issue #82.",
+      "causa_raiz": "issue.md se escribió antes de que llegaran las respuestas y no se refrescó.",
+      "firma": "factory/respuestas-issue-sin-refrescar",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/issue.md", "linea": 18, "extracto": "## Respuestas (vacía)" },
+        { "ruta": ".fabrica/tareas/82/issue.md", "linea": 18, "extracto": "Decisión de Sergio (issue #74, «Respuestas», RF-46 · P1)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_aplicada",
+      "resumen": "criteriosCiegos solo revisa rutas con .fabrica y comandos entre backticks; se sacó igual issue.md de los criterios por la regla FA-137.",
+      "firma": "factory/criterios-sin-archivos-ciegos",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 217, "extracto": "export function criteriosCiegos(texto, raiz = process.cwd())" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
