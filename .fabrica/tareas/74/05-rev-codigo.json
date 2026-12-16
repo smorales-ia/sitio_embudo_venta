@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/ofertas/escritura.ts",
+      "linea": 42,
+      "detalle": "El recorte de la «/» final repite lo que ya hace urlSaasEscritura en src/lib/enlaces-saas.ts (dos fuentes de la misma regla). El constructor lo declaró: la spec exige que este archivo no lea variables.",
+      "sugerencia": "En INT-1 (P2), que quien llama pase a descarteEscritura la base ya resuelta con urlSaasEscritura, y dejar aquí solo la concatenación."
+    }
+  ]
+}

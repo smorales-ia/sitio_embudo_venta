@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 74,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T15:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · diff contra origin/<integración>", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "§3 Alcance · §5 C5, C9, C11", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Archivos · Desvíos (nota sobre enlaces-saas.ts)", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 4", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Qué mira cada agente", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un criterio con grep de dependencias (C11) le da al revisor de seguridad una prueba medible de que un módulo de navegador no toca servidor ni variables.",
+      "causa_raiz": "La spec de RN-17 exigió que src/lib/ofertas/escritura.ts fuera puro y lo fijó con un comando verificable en vez de con una frase.",
+      "prevencion": "En una spec que cree lógica que corre en el navegador, incluir siempre un Cn con el grep de módulos de servidor y `process.env`; el revisor lo corre tal cual y no infiere.",
+      "firma": "spec/criterio-grep-pureza-navegador",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 152 },
+        { "comando": "grep -nE \"lib/(supabase|hubspot|registroLead|proveedores)|process\\.env|use client\" src/lib/ofertas/escritura.ts", "extracto": "(sin salida) codigo de salida: 1" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El mismo grep del criterio, sobre cada archivo nuevo de src/lib/ que la spec declare «corre en el navegador».",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Importar toLeadRow y toHubSpotProperties en un test no es llamar a Supabase ni HubSpot: son puras y sus módulos no leen env ni abren red al cargar.",
+      "causa_raiz": "La skill plataforma-datos exige fetch simulado; el test de C5 solo usa los mapeadores puros, así que no hay nada que simular.",
+      "prevencion": "Al revisar un test que importa src/lib/supabase.ts o src/lib/hubspot.ts, confirmar con grep que no hay `process.env` ni `fetch` a nivel de módulo antes de pedir un mock.",
+      "firma": "tests/mapeadores-puros-sin-mock",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.test.ts", "linea": 96 },
+        { "comando": "grep -nE \"process\\.env\" src/lib/supabase.ts src/lib/hubspot.ts", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE \"process\\.env\" src/lib/supabase.ts src/lib/hubspot.ts debe salir vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "descarteEscritura con saasUrl vacío devuelve href `/crear-cuenta` (ruta relativa inexistente); no es de seguridad porque el valor no viene del usuario.",
+      "solucion": "Que el llamador (bloque 3) resuelva la base con urlSaasEscritura de src/lib/enlaces-saas.ts, que siempre cae en publico.saasEscrituraUrl.",
+      "firma": "ui/href-base-vacia",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 42 },
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 14 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test en el bloque 3: el href de «no_es_momento» siempre empieza con https:// aunque la variable pública esté vacía.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
