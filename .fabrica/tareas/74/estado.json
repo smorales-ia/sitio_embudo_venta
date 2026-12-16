@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue bloque 4/7 «agenda y citas»",
+    "desde": "2026-12-16T14:48:05.172Z",
+    "ultima": "2026-12-16T14:48:05.172Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -145,6 +149,12 @@
       "resultado": "bloque 4/7 «agenda y citas»: empieza",
       "fecha": "2026-12-16T14:47:56.055Z",
       "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/7 «agenda y citas»",
+      "fecha": "2026-12-16T14:48:05.172Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
     }
   ],
   "tanda": {
@@ -214,7 +224,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "ac9b8bb6bdfda2a9a46bccdd4da7748cbca2918c",
         "archivos": [
           "src/app/escritura/empezar/page.tsx",
           "src/components/funnel/ContactStep.tsx",
