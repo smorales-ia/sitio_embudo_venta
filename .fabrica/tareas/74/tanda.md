@@ -2,15 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** specs · **Etapa:** pruebas
+- **Fase:** construccion · **Etapa:** pruebas · **Bloque en curso:** 1/7 «textos y landing»
 - **Bloques:** 7 · listos 0 · parciales 0 · bloqueados 0 · por hacer 7
-- **Detenida:** terminó la fase «solo specs». La construcción empieza cuando Sergio responde las preguntas de abajo.
-- **Cómo responder:** edita el texto del issue y agrega al final una sección `## Respuestas` con una línea por pregunta («RF-53 · P2: solo horas»; la factory no lee comentarios); después quita la etiqueta «revision-responsable» de este PR. Cada respuesta manda sobre lo que la spec suponía: la factory rehace todas las specs con ellas antes de construir.
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | textos y landing | RF-45 | sí | spec | — | 0 | — |
+| 1 | textos y landing | RF-45 | sí | pruebas | — | 0 | — |
 | 2 | calificación de la oferta | RN-17 | no | spec | — | 0 | — |
 | 3 | flujo y preguntas | RF-46 | sí | spec | — | 0 | — |
 | 4 | agenda y citas | RF-47 | no | spec | — | 0 | — |

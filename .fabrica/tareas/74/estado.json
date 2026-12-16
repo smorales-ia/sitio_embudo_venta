@@ -25,10 +25,22 @@
       "resultado": "ok",
       "fecha": "2026-12-16T03:00:16.897Z",
       "sesion": "cse_019NUukB7ZkvAxMiKmS7Z73f"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (7 bloques)",
+      "fecha": "2026-12-16T13:53:10.692Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/7 «textos y landing»: empieza",
+      "fecha": "2026-12-16T13:53:10.693Z",
+      "sesion": "cse_019NUukALenKNXoDEpdNgjCC"
     }
   ],
   "tanda": {
-    "fase": "specs",
+    "fase": "construccion",
     "rfs": [
       "RF-45",
       "RN-17",
@@ -47,12 +59,22 @@
           "RF-45"
         ],
         "base": true,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/app/escritura/page.tsx",
+          "src/components/escritura/BotonPruebaEscritura.tsx",
+          "src/config/publico.ts",
+          "src/content/escritura.ts",
+          "src/content/sitio.ts",
+          "src/lib/enlaces-saas.ts",
+          "src/lib/escritura.test.ts",
+          "src/lib/sitio.test.ts",
+          "src/lib/sitio.ts"
+        ]
       },
       {
         "k": 2,
