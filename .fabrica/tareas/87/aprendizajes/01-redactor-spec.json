@@ -1,0 +1,143 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-17T02:10:00Z",
+  "paso": "spec",
+  "issue": 87,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/00-recepcion.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/87/contexto.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "línea 18; §4; §5; §6.1 a §6.10", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera y filas RF-42 a RN-23", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "si" },
+      { "ruta": "scripts/brain/spec-mapa.mjs", "seccion": "ESTADO, render, --check", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/08-auditoria.md", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué estado lleva en la Spec un requisito construido y mezclado en dev que aún no pasa a main?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md línea 18", "docs/brain/reglas/spec.md", "CLAUDE.md"],
+        "respuesta_hallada_en": "En ninguna parte: la Spec solo define construido (en main) y pendiente (aún no existe). Se usó el supuesto «construido en dev (fecha)»."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no tiene estado para lo construido en dev que aún no llega a main: «construido» exige main y «pendiente» dice que no existe.",
+      "sintoma": "El issue pide marcar construido lo mezclado en dev; la nota metodológica define construido como en main.",
+      "causa_raiz": "La nota metodológica de la Spec tiene solo dos estados y la fábrica integra en dev, no en main.",
+      "solucion": "Supuesto S2 de la spec: «construido en dev (17-dic-2026)» cuando el archivo de integración de la tanda no está en origin/main; P1 para Sergio.",
+      "prevencion": "Que Sergio decida si la nota metodológica suma el estado «construido en dev» o cambia la definición.",
+      "firma": "spec/estado-construido-dev-main",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-01"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 18, "extracto": "«construido» = está en `main` con su prueba o su criterio comprobable en el código; «pendiente» = aún no existe." },
+        { "ruta": ".fabrica/tareas/87/issue.md", "linea": 18, "extracto": "construidos, probados, mezclados en `dev` y aplicados en la base de producción" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "Las skills de proyecto y CLAUDE.md dicen «aún no existe» de src/lib/proveedores/, src/lib/ofertas/ y src/content/escritura.ts, que ya existen en dev.",
+      "sintoma": "El issue afirma que las skills ya describen el repo real; no es así.",
+      "causa_raiz": "Las tandas #66 y #74 cerraron sin actualizar las skills (RO-01 solo obliga al subir versión o cambiar una RF).",
+      "prevencion": "Al cerrar una tanda de §6, el mismo PR (o uno de la sesión del PC) quita los «aún no existe» de las skills y de CLAUDE.md.",
+      "firma": "brain/skills-aun-no-existe-desfasado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-01"],
+      "evidencia": [
+        { "ruta": ".claude/skills/stack-app/SKILL.md", "linea": 25, "extracto": "`src/lib/proveedores/` (aún no existe: lo crea la tanda A; …)" },
+        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "linea": 49, "extracto": "en `src/lib/ofertas/escritura.ts`, que aún no existe" },
+        { "ruta": "CLAUDE.md", "linea": 11, "extracto": "Desde la Spec 0.4.0 (§6, pendiente de construir)" },
+        { "comando": "Glob src/lib/proveedores/* src/lib/ofertas/*", "extracto": "agenda.ts, correo.ts, crm.ts, elegir.ts, hubspot-crm.ts, social.ts; ofertas/escritura.ts y su prueba" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'aún no existe' .claude/skills y comprobar con test -e cada ruta nombrada",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-45 pide que cada texto de escritura.ts esté en el §12 del diseño, pero «Ver el video» solo está en §10 y la prueba compara el documento entero.",
+      "firma": "spec/rf45-tramo-12-ver-el-video",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-45"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/08-auditoria.md", "linea": 25, "extracto": "fuera del tramo queda `gracias.videoBoton` = «Ver el video» (solo está en la línea 240 del diseño, §10)" },
+        { "ruta": "src/lib/escritura.test.ts", "linea": 41, "extracto": "RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Comparar los textos de @/content/escritura contra el tramo «## 12.» a «## 13.» del diseño",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-17 manda el descarte «no es para ti» a /escritura/videos, que no existe hasta RF-56: hoy da 404.",
+      "firma": "spec/rn17-enlace-videos-404",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-17", "RF-56"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/08-auditoria.md", "linea": 106, "extracto": "`curl … /escritura/videos` → **404**" },
+        { "comando": "Glob src/app/escritura/videos/**", "extracto": "No files found" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "dato_brain_falso",
+      "resumen": "La recepción dio la tarea 74 como «en curso» y src/lib/escritura.test.ts como inexistente: la tarea está cerrada (PR #78) y la prueba existe.",
+      "causa_raiz": "La recepción no midió el estado.json de #74 ni hizo Glob de la prueba antes de afirmarlo.",
+      "prevencion": "FA-48 y FA-51: medir con Glob y con el estado.json antes de escribir «no existe» o «en curso».",
+      "firma": "factory/recepcion-premisa-sin-medir",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/87/00-recepcion.md", "linea": 38, "extracto": "pero no `src/lib/escritura.test.ts`" },
+        { "ruta": ".fabrica/tareas/74/estado.json", "linea": 5, "extracto": "\"etapa\": \"cerrada\"" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "leccion",
+      "resumen": "Sin Bash, el redactor no puede saber qué está en origin/main: la spec deja la medición como condición de C1/C2 con git ls-tree.",
+      "solucion": "Criterio condicional verificable: el archivo de integración de la tanda en origin/main decide el texto del estado.",
+      "firma": "spec/medicion-rama-sin-git",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "ruta": ".git/refs/remotes/origin/main", "extracto": "90d4c0d… (distinto de origin/dev 9670ed5…)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
