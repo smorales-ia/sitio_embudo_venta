@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-17T01:45:00Z",
+  "paso": "recepcion",
+  "issue": 86,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "tabla completa", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de la tarea; Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "si" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 Hosting y Supabase", "util": "si" },
+      { "ruta": "docs/brain/puesta-en-marcha.md", "seccion": "§A Llevar la fábrica a dev y a main", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-51, RN-23, §6", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "commits.tipos; interfaces[APP]", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "schema", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Producto; Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase es la fuente principal", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde se registra qué migraciones de Supabase están aplicadas en producción?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/infra-y-cuentas.md §3", "skill plataforma-datos"]
+      },
+      {
+        "pregunta": "¿Hay un paso escrito de revisión de migraciones en la promoción dev → main?",
+        "donde_busco": ["docs/brain/puesta-en-marcha.md §A", "docs/brain/reglas/"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "leccion",
+      "resumen": "Las migraciones de Supabase no se aplican solas: el repo no tiene paso que lo garantice ni lo compruebe.",
+      "sintoma": "Una migración quedó mezclada en dev y sin existir en la base; se descubrió por un error al crear una función.",
+      "causa_raiz": "No hay ningún paso automático entre supabase/migrations/ y la base de producción.",
+      "solucion": "Registro escrito de migraciones aplicadas y regla de revisión antes de cada promoción (tarea #86).",
+      "prevencion": "Toda tanda que agregue una migración anota su línea en el registro.",
+      "firma": "supabase/migraciones-sin-aplicar",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/86/issue.md", "linea": 18, "extracto": "Las migraciones de supabase/migrations/ no se aplican solas." }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/migraciones-aplicadas.md",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RO-01"]
+    }
+  ]
+}
