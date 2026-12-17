@@ -34,6 +34,10 @@ const lineaReprogramar = (reprogramar: string) =>
 
 const firma = ["Equipo iapro"];
 
+/** Línea del recordatorio de 24 h del Diagnóstico; la demo de `escritura` la reemplaza (diseño §12.6). */
+export const lineaTareasRepetitivas =
+  "Para aprovechar los 30 minutos, piensa en 1 o 2 tareas repetitivas que hoy te quitan tiempo.";
+
 /** Une los bloques con una línea en blanco entre cada uno. */
 const unir = (bloques: string[][]) =>
   bloques
@@ -51,7 +55,7 @@ export function recordatorio24h(d: DatosRecordatorio): CorreoRecordatorio {
         `Te recordamos tu diagnóstico de automatización con IA: el ${d.dia} a las ${d.hora} hrs (hora de Chile), por videollamada.`,
       ],
       bloqueEnlace(d.enlace),
-      ["Para aprovechar los 30 minutos, piensa en 1 o 2 tareas repetitivas que hoy te quitan tiempo."],
+      [lineaTareasRepetitivas],
       lineaReprogramar(d.reprogramar),
       firma,
     ]),

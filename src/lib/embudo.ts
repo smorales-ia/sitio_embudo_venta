@@ -41,7 +41,13 @@ export interface FlujoOferta {
   readonly preguntas: readonly Pregunta<string>[];
   calificar(respuestas: RespuestasFlujo): Resultado;
   readonly descarte: { readonly noEsParaTi: PantallaDescarte; readonly noEsMomento: PantallaDescarte };
-  readonly agenda: { readonly titulo: string; readonly texto: string };
+  readonly agenda: {
+    readonly titulo: string;
+    readonly texto: string;
+    /** Aviso de RF-07 cuando no hay enlace de Calendly; sin textos propios, los del Diagnóstico. */
+    readonly sinConfigurarTitulo?: string;
+    readonly sinConfigurarTexto?: string;
+  };
 }
 
 /** El Diagnóstico de /empezar, idéntico a antes de RF-46. */

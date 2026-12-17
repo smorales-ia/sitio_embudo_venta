@@ -416,10 +416,18 @@ const urlsSupabase = (f: ReturnType<typeof fetchOferta>) =>
 const contactoEscritura = (inicio: string) => contacto("a", inicio, "2026-11-30T15:00:00.000Z");
 const citaDe = (email: string) => [{ leads: { email } }];
 
-/** Los textos de hoy cambiados a la regla del diseño §12.6: «demo» por «diagnóstico» y la línea nueva. */
+/**
+ * Los textos de hoy cambiados a la regla del diseño §12.6: «demo» por «diagnóstico», el nombre de la oferta en vez
+ * de «de automatización con IA», y «Ten a mano una operación tuya.» en reemplazo de la línea de las tareas
+ * repetitivas (si no está, como en el de 1 h, antes del enlace para reprogramar o de la firma).
+ */
 function esperadoEscritura(cuerpoHoy: string) {
-  const demo = cuerpoHoy.replaceAll("diagnóstico", "demo");
+  const demo = cuerpoHoy
+    .replaceAll("diagnóstico", "demo")
+    .replaceAll("de automatización con IA", "de Escritura en un clic");
   const linea = "Ten a mano una operación tuya.";
+  const repetitivas = "Para aprovechar los 30 minutos, piensa en 1 o 2 tareas repetitivas que hoy te quitan tiempo.";
+  if (demo.includes(repetitivas)) return demo.replace(repetitivas, linea);
   const ancla = demo.includes("¿No puedes?") ? "¿No puedes?" : "Equipo iapro";
   const i = demo.indexOf(ancla);
   return `${demo.slice(0, i)}${linea}\n\n${demo.slice(i)}`;
@@ -442,7 +450,10 @@ describe("RF-48 · recordatorios de la oferta escritura", () => {
     const [recHoy] = (rh.body as { recordatorios: Array<{ cuerpo: string }> }).recordatorios;
     expect(rec.cuerpo).toBe(esperadoEscritura(recHoy.cuerpo));
     expect(rec.cuerpo).not.toContain("diagnóstico");
+    expect(rec.cuerpo).toContain("Te recordamos tu demo de Escritura en un clic");
     expect(rec.cuerpo).toContain("Ten a mano una operación tuya.");
+    expect(rec.cuerpo).not.toContain("tareas repetitivas");
+    expect(rec.cuerpo).not.toContain("automatización con IA");
     expect(rec.cuerpo).not.toMatch(/[!¡{}]/);
     const i = rec.cuerpo.indexOf("Ten a mano una operación tuya.");
     expect(i).toBeLessThan(rec.cuerpo.indexOf("¿No puedes? Elige otra hora aquí:"));
@@ -467,7 +478,7 @@ describe("RF-48 · recordatorios de la oferta escritura", () => {
     const [rec] = (r.body as { recordatorios: Array<{ tipo: string; asunto: string; cuerpo: string }> }).recordatorios;
     expect(rec.tipo).toBe("1h");
     expect(rec.asunto).toBe("En 1 hora: tu demo con iapro");
-    expect(rec.cuerpo).toContain("Te esperamos a las 13:30 hrs (hora de Chile) para tu demo de automatización con IA.");
+    expect(rec.cuerpo).toContain("Te esperamos a las 13:30 hrs (hora de Chile) para tu demo de Escritura en un clic.");
     expect(rec.cuerpo).toContain("Ten a mano una operación tuya.");
     expect(rec.cuerpo).not.toContain("diagnóstico");
     expect(rec.cuerpo).not.toMatch(/[!¡{}]/);

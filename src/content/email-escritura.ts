@@ -4,6 +4,7 @@
  * Las horas llegan ya en hora de Chile. n8n los recibe armados por la cola de salida: no cambia ni decide nada del texto.
  */
 import {
+  lineaTareasRepetitivas,
   recordatorio1h,
   recordatorio24h,
   type CorreoRecordatorio,
@@ -43,10 +44,14 @@ export const avisoDueno = {
 /** Aviso al dueño al cancelar (diseño §12.6, «A Sergio, al cancelar»). */
 export const avisoCancelacion = {
   asunto: "Demo cancelada · {estudio}",
+  cita: "La demo del {fecha} a las {hora} (hora de Chile) quedó cancelada.",
 } as const;
 
-/** Línea que suman los recordatorios de la demo (diseño §12.6, «Recordatorios 24 h y 1 h»). */
+/** Línea propia de los recordatorios de la demo (diseño §12.6, «Recordatorios 24 h y 1 h»). */
 export const recordatorioOperacion = "Ten a mano una operación tuya";
+
+/** Nombre de la oferta en los recordatorios, en vez del «de automatización con IA» del Diagnóstico. */
+export const recordatorioOferta = { del: "de automatización con IA", a: "de Escritura en un clic" } as const;
 
 // ---------------------------------------------------------------------------------------------
 // Armado en texto y en HTML (párrafos y enlaces; los datos de la persona van escapados)
@@ -177,22 +182,37 @@ export function avisoReservaDueno(d: DatosDueno & { fecha: string; hora: string 
   return { ...cuerpo, asunto: rellenar(avisoDueno.asunto, { estudio: estudioDe(d), fecha: d.fecha, hora: d.hora }) };
 }
 
-/** Correo al dueño cuando la persona cancela la demo. */
-export function avisoCancelacionDueno(d: DatosDueno): CorreoAviso {
+/** Correo al dueño cuando la persona cancela la demo; con la hora de la demo que se cayó, si se sabe. */
+export function avisoCancelacionDueno(d: DatosDueno & { fecha?: string; hora?: string }): CorreoAviso {
   const cuerpo = lineasDueno(d, CAMPOS_CANCELACION);
-  return { ...cuerpo, asunto: rellenar(avisoCancelacion.asunto, { estudio: estudioDe(d) }) };
+  const cita = d.fecha && d.hora ? rellenar(avisoCancelacion.cita, { fecha: d.fecha, hora: d.hora }) : "";
+  return {
+    asunto: rellenar(avisoCancelacion.asunto, { estudio: estudioDe(d) }),
+    texto: cita ? `${cita}\n\n${cuerpo.texto}` : cuerpo.texto,
+    html: cita ? `<p>${escapar(cita)}</p>\n${cuerpo.html}` : cuerpo.html,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
-// Recordatorios de la demo: los de `recordatorios.ts` con «demo» en vez de «diagnóstico» y la línea
-// «Ten a mano una operación tuya.» antes del enlace para reprogramar (o antes de la firma si no hay)
+// Recordatorios de la demo (diseño §12.6): los de `recordatorios.ts` con «demo» en vez de «diagnóstico», el nombre
+// de la oferta en vez de «de automatización con IA», y «Ten a mano una operación tuya.» en reemplazo de la línea de
+// las tareas repetitivas (si no está, como en el de 1 h, antes del enlace para reprogramar o de la firma)
 // ---------------------------------------------------------------------------------------------
 
 function deLaDemo(correo: CorreoRecordatorio, d: DatosRecordatorio): CorreoRecordatorio {
-  const parrafos = correo.cuerpo.replaceAll("diagnóstico", "demo").split("\n\n");
-  // Las dos plantillas terminan con [reprogramar (si hay enlace), firma].
-  const antesDe = parrafos.length - (d.reprogramar ? 2 : 1);
-  parrafos.splice(Math.max(antesDe, 0), 0, `${recordatorioOperacion}.`);
+  const linea = `${recordatorioOperacion}.`;
+  const parrafos = correo.cuerpo
+    .replaceAll("diagnóstico", "demo")
+    .replaceAll(recordatorioOferta.del, recordatorioOferta.a)
+    .split("\n\n");
+  const repetitivas = parrafos.indexOf(lineaTareasRepetitivas);
+  if (repetitivas >= 0) {
+    parrafos[repetitivas] = linea;
+  } else {
+    // Las dos plantillas terminan con [reprogramar (si hay enlace), firma].
+    const antesDe = parrafos.length - (d.reprogramar ? 2 : 1);
+    parrafos.splice(Math.max(antesDe, 0), 0, linea);
+  }
   return { asunto: correo.asunto.replaceAll("diagnóstico", "demo"), cuerpo: parrafos.join("\n\n") };
 }
 
