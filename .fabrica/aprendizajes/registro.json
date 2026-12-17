@@ -2,7 +2,7 @@
   "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
   "version": 1,
   "semilla": "2026-12-07",
-  "actualizado": "2026-12-16",
+  "actualizado": "2026-12-17",
   "tareas_procesadas": [
     4,
     8,
@@ -13,10 +13,10 @@
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.15",
-    "ultimo": "2026-12-16",
-    "ultimo_completo": "2026-12-16",
-    "tipo": "ligero",
-    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (bateria.mjs preguntas sale con ENOENT); sin puntaje en esta corrida"
+    "ultimo": "2026-12-17",
+    "ultimo_completo": "2026-12-17",
+    "tipo": "completo",
+    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev ni en origin/main (bateria.mjs preguntas sale con ENOENT); sin puntaje en esta corrida"
   },
   "firmas": {
     "api/get-dinamico-cache-components": {
@@ -1709,7 +1709,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "cambio de skill pendiente (plataforma-automatizacion: la salida crm la manda la app): el guardia de la nube negó editar .claude/skills el 2026-12-16; va como Duda en el PR «Aprendizajes · reglas» · la letra de la Spec RF-44 va en el issue pedido de spec/respuestas-fuera-de-la-spec",
+      "destino_actual": "resuelto: la skill plataforma-automatizacion dice que las salidas crm las manda la app y n8n solo entrega correo y social (commit 494d4a3, en dev el 2026-12-17) · la letra de la Spec RF-44 sigue en el issue pedido de spec/respuestas-fuera-de-la-spec",
       "origen": "barrido",
       "alias": [
         "spec/cola-salida-quien-manda-crm",
@@ -4302,7 +4302,7 @@
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-16",
+    "fecha": "2026-12-17",
     "ventana_tareas": 5,
     "vueltas_promedio_aprobador": 1,
     "vueltas_extra_promedio": 0,
@@ -4319,19 +4319,19 @@
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-15",
-      "ventana_tareas": 3,
+      "fecha": "2026-12-16",
+      "ventana_tareas": 5,
       "vueltas_promedio_aprobador": 1,
       "vueltas_extra_promedio": 0,
       "gates_rojos_por_tarea": 0,
-      "auditorias_falla": 0,
+      "auditorias_falla": 1,
       "fugas_30d": 1,
-      "no_encontrado_por_tarea": 9.33,
+      "no_encontrado_por_tarea": 11.4,
       "firmas_sin_canonizar": 0,
       "bateria_ciega": null,
-      "fugas": 1,
+      "fugas": 3,
       "fabrica": {
-        "enviadas": 9,
+        "enviadas": 17,
         "respondidas": 0,
         "fugas_fa": 0
       }
@@ -4340,7 +4340,7 @@
       "vueltas_extra_promedio": "=",
       "gates_rojos_por_tarea": "=",
       "fugas_30d": "=",
-      "no_encontrado_por_tarea": "↑ peor",
+      "no_encontrado_por_tarea": "=",
       "bateria_ciega": "·"
     },
     "historial": [
@@ -4413,6 +4413,24 @@
         "fugas": 1,
         "fabrica": {
           "enviadas": 9,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
+      },
+      {
+        "fecha": "2026-12-16",
+        "ventana_tareas": 5,
+        "vueltas_promedio_aprobador": 1,
+        "vueltas_extra_promedio": 0,
+        "gates_rojos_por_tarea": 0,
+        "auditorias_falla": 1,
+        "fugas_30d": 1,
+        "no_encontrado_por_tarea": 11.4,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 3,
+        "fabrica": {
+          "enviadas": 17,
           "respondidas": 0,
           "fugas_fa": 0
         }
