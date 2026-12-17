@@ -2,10 +2,14 @@
   "id": "87",
   "titulo": "docs: la Spec marca «pendiente» lo que ya está construido y aplicado (RF-42, RF-43, RF-44, RF-50)",
   "rama": "fabrica/87-spec-marca-pendiente-construido",
-  "etapa": "construccion",
+  "etapa": "bloqueada",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "construccion",
+    "motivo": "construccion: el candado del constructor niega editar docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (ruta fija de la Spec, sin llave de tanda); la spec 87 exige cambiar 12 celdas «Estado» de §6",
+    "fecha": "2026-12-17T01:39:16.848Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -30,6 +34,12 @@
       "etapa": "pruebas",
       "resultado": "omitida",
       "fecha": "2026-12-17T01:38:14.213Z",
+      "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: el candado del constructor niega editar docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (ruta fija de la Spec, sin llave de tanda); la spec 87 exige cambiar 12 celdas «Estado» de §6",
+      "fecha": "2026-12-17T01:39:16.848Z",
       "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3"
     }
   ],
