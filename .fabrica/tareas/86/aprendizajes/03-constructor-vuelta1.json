@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-17T03:00:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "issue": 86,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01 (formato)", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "tabla", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "La spec manda crear una regla RO en docs/brain/reglas/, ruta que el candado del constructor cierra (solo el bibliotecario); la tarea no puede cerrar sin esa ruta.",
+      "sintoma": "Write sobre docs/brain/reglas/migraciones.md bloqueado por candado.mjs; sin ese archivo el INDICE y el registro enlazan a una ruta inexistente y brain:check da 3 ERROR (enlace roto y cita RO-02 inexistente).",
+      "causa_raiz": "El redactor-spec puso en la tabla de archivos una ruta que la tabla FIJAS del candado niega al constructor.",
+      "solucion": "El redactor debe cruzar la tabla de archivos de la spec con la tabla FIJAS del candado y mandar las RO nuevas al bibliotecario o declarar la tarea BLOQUEADA desde la spec.",
+      "prevencion": "Chequeo en la skill spec-factory: ninguna ruta de la tabla de archivos puede caer en FIJAS salvo con llave de tanda.",
+      "firma": "fabrica/spec-ruta-bajo-candado-reglas-ro",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 110, "extracto": "['docs/brain/reglas/**', 'reglas RO: solo el bibliotecario']," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

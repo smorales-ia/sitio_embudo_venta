@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 86,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk7xbS8it43drs3K7DX",
+  "fecha": "2026-12-17T01:40:00Z",
+  "paso": "construccion",
+  "operacion": {
+    "minutos": 10,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "El redactor-spec puso en «Archivos a tocar» una ruta de docs/brain/reglas/**, que el candado reserva al bibliotecario; el constructor no pudo crearla y la tarea se bloqueó. El redactor (o alcance.mjs al cerrar la spec) debería detectar rutas que el candado cierra para el constructor y dejarlas como propuesta para el bibliotecario o bloquear ya en la spec.",
+      "firma": "spec/ruta-cerrada-por-candado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-023"],
+      "fuga": false,
+      "evidencia": [{ "comando": "Write docs/brain/reglas/migraciones.md (constructor)", "extracto": "candado: reglas RO: solo el bibliotecario" }],
+      "destino_sugerido": "issue-fabrica",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

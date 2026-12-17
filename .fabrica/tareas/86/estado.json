@@ -2,10 +2,14 @@
   "id": "86",
   "titulo": "chore: registro de qué migraciones de Supabase están aplicadas en producción",
   "rama": "fabrica/86-registro-migraciones-supabase-produccion",
-  "etapa": "construccion",
+  "etapa": "bloqueada",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "construccion",
+    "motivo": "construccion: la spec pide crear docs/brain/reglas/migraciones.md (RO-02) y el candado solo deja escribir docs/brain/reglas/** al bibliotecario; sin ese archivo brain:check da 3 errores de enlace y cita",
+    "fecha": "2026-12-17T01:38:33.939Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -30,6 +34,12 @@
       "etapa": "pruebas",
       "resultado": "omitida",
       "fecha": "2026-12-17T01:37:24.568Z",
+      "sesion": "cse_019NUuk7xbS8it43drs3K7DX"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: la spec pide crear docs/brain/reglas/migraciones.md (RO-02) y el candado solo deja escribir docs/brain/reglas/** al bibliotecario; sin ese archivo brain:check da 3 errores de enlace y cita",
+      "fecha": "2026-12-17T01:38:33.939Z",
       "sesion": "cse_019NUuk7xbS8it43drs3K7DX"
     }
   ],
