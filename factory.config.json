@@ -201,7 +201,7 @@
       {
         "nivel": "alto",
         "patron": "supabase/migrations/**",
-        "motivo": "migración de Supabase: se aplica a mano en la base de producción y no se deshace (RO-02)",
+        "motivo": "migración de Supabase: se aplica a mano en la base de producción y no se deshace",
         "excepto_tests": false
       },
       {

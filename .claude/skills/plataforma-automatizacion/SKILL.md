@@ -17,7 +17,7 @@ de salida, los workflows, los webhooks y las firmas. Lo que la cola escribe en H
 ## La regla de oro: la app decide, Supabase recuerda, n8n transporta
 
 - Ninguna regla de negocio vive en n8n. La calificación está en `src/lib/calificacion.ts` y, cuando se construya la
-  oferta `escritura`, en `src/lib/ofertas/` (aún no existe); el estado del lead, en Supabase, con HubSpot como copia de
+  oferta `escritura`, en `src/lib/ofertas/`; el estado del lead, en Supabase, con HubSpot como copia de
   trabajo.
 - Un flujo que necesite «decidir» algo se lo **pregunta a una ruta firmada de la app**. Nunca lo resuelve él.
 - Lo vigila la prueba guardiana `src/lib/n8n-sin-negocio.test.ts` (RN-15), que corre en el gate y revisa, archivo por

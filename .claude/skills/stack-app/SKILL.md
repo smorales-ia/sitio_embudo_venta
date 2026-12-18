@@ -19,8 +19,8 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 ## Dónde vive cada cosa
 | Qué | Dónde |
 |---|---|
-| Textos de la interfaz | `src/content/landing.ts` (literales, skill `reglas-proyecto`); los de la oferta `escritura` (Spec §6) irán en `src/content/escritura.ts`, que aún no existe |
-| Textos de los correos: recordatorios de la cita, secuencia S1 y, desde §6, avisos de la demo y secuencia SE | `src/content/recordatorios.ts` (Spec §2.4.1), `src/content/email-s1.ts` y, cuando exista (aún no existe), `src/content/email-escritura.ts` |
+| Textos de la interfaz | `src/content/landing.ts` (literales, skill `reglas-proyecto`); los de la oferta `escritura` (Spec §6), en `src/content/escritura.ts` |
+| Textos de los correos: recordatorios de la cita, secuencia S1 y, desde §6, avisos de la demo y secuencia SE | `src/content/recordatorios.ts` (Spec §2.4.1), `src/content/email-s1.ts` y `src/content/email-escritura.ts` |
 | Textos de las respuestas automáticas en redes (Spec RF-59) | `src/content/social.ts` (aún no existe: lo crea la tanda E) |
 | Adaptadores de las herramientas externas (Spec §6, RNF-08) | `src/lib/proveedores/` (ya existe, de la tanda A: interfaces, un archivo por herramienta y la batería de contrato) |
 | Colores y tipografía | `src/styles/tokens.css` (nunca un color suelto en un componente) |
@@ -33,8 +33,8 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 - **Pantalla:** `src/app/**` salvo `src/app/api/**`, `src/components/**`, `src/content/**`, `src/styles/**` y `*.tsx`/`*.css`.
 - **Servidor:** `src/app/api/**/route.ts` y `src/lib/` sin `"use client"`. Rutas: `POST /api/lead` (Spec §2.1) y, desde
   la Spec 0.2.0 §2.4, `POST /api/calendly` (webhook de Calendly), `GET /api/recordatorios/pendientes` y
-  `POST /api/recordatorios/enviado` (para n8n); §2.6, `POST /api/email/*`; y, desde la Spec 0.4.0 §6 (pendientes),
-  `POST /api/salidas/*`, `POST /api/crm/etapas`, `POST /api/publicaciones/*` (para n8n), `POST /api/conversion`
+  `POST /api/recordatorios/enviado` (para n8n); §2.6, `POST /api/email/*`; y, desde la Spec 0.4.0 §6,
+  `POST /api/salidas/*` (ya construida) y, pendientes, `POST /api/crm/etapas`, `POST /api/publicaciones/*`, `POST /api/conversion`
   (para el SaaS) y `GET|POST /api/social/meta` (webhook de Meta). Las pantallas nuevas de §6 son `/escritura`,
   `/escritura/empezar`, `/escritura/gracias` y `/escritura/videos`.
 - **Sin sesión de usuario:** la landing es pública y no hay sesión ni middleware. Por eso cada Route Handler valida todo
