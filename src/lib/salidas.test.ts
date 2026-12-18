@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { ProveedorCrm } from "@/lib/proveedores/crm";
+import { crearProveedorCrm } from "@/lib/proveedores/elegir";
 import { encolarSalida, manejarPendientesSalidas } from "@/lib/salidas";
 
 // RF-44 · la cola de salida: lo que `pendientes` entrega a n8n (correo, social) y lo que la propia app manda al CRM.
@@ -269,9 +270,9 @@ describe("RF-44 · cola de salida", () => {
     expect(JSON.stringify(r.body.salidas)).not.toContain(id(4));
   });
 
-  it("C3 · con el CRM sin token (adaptador null) la salida espera pendiente: ni un PATCH ni intentos de más", async () => {
+  it("C6 · de punta a punta con el CRM sin token: crearProveedorCrm({}) deja la salida pendiente, sin PATCH ni intentos", async () => {
     const f = supabaseSimulado({ crm: [filaCrm(4, 2, leadPendiente)] });
-    const { r } = await pasada(f, { crm: null });
+    const { r } = await pasada(f, { crm: crearProveedorCrm({}) });
 
     expect(r.status).toBe(200);
     expect(lecturas(f).some((u) => u.includes("tipo=eq.upsert_contacto"))).toBe(true);

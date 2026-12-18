@@ -35,18 +35,27 @@ export function elegirProveedor(tipo: TipoProveedor, env: Entorno): string {
 export interface DependenciasCrm {
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+  /** Para dejar rastro de una configuración rota (herramienta con adaptador y sin su token). Sin logger no se registra nada. */
+  logger?: Pick<Console, "error">;
 }
 
 /**
  * Adaptador del CRM elegido, o `null` si no hay que mandarle nada: con `ninguno`, con un nombre que todavía no tiene
  * adaptador y también con `hubspot` sin su token configurado (la salida queda en la cola sin perderse, en vez de
  * gastar sus intentos por una configuración ausente; Supabase sigue siendo la fuente principal).
+ *
+ * Con `ninguno` el silencio es una decisión y no se registra nada; con la herramienta elegida sin su token sí queda el
+ * log `crm_sin_token`, que nombra solo la herramienta: nunca el token ni un dato de la persona.
  */
 export function crearProveedorCrm(env: Entorno, deps: DependenciasCrm = {}): ProveedorCrm | null {
   const nombre = elegirProveedor("crm", env);
   if (nombre === "hubspot") {
     const token = env.HUBSPOT_TOKEN?.trim() ?? "";
-    if (!token) return null; // Mismo criterio que un nombre sin adaptador: sin token no se le manda nada al CRM.
+    if (!token) {
+      // Mismo criterio que un nombre sin adaptador: sin token no se le manda nada al CRM, pero queda constancia.
+      deps.logger?.error(JSON.stringify({ evento: "crm_sin_token", proveedor: nombre }));
+      return null;
+    }
     return crearProveedorCrmHubspot({
       token,
       fetchImpl: deps.fetchImpl,

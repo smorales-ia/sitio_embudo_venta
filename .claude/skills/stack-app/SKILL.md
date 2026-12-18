@@ -22,7 +22,7 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 | Textos de la interfaz | `src/content/landing.ts` (literales, skill `reglas-proyecto`); los de la oferta `escritura` (Spec §6) irán en `src/content/escritura.ts`, que aún no existe |
 | Textos de los correos: recordatorios de la cita, secuencia S1 y, desde §6, avisos de la demo y secuencia SE | `src/content/recordatorios.ts` (Spec §2.4.1), `src/content/email-s1.ts` y, cuando exista (aún no existe), `src/content/email-escritura.ts` |
 | Textos de las respuestas automáticas en redes (Spec RF-59) | `src/content/social.ts` (aún no existe: lo crea la tanda E) |
-| Adaptadores de las herramientas externas (Spec §6, RNF-08) | `src/lib/proveedores/` (aún no existe: lo crea la tanda A; interfaces, un archivo por herramienta y la batería de contrato) |
+| Adaptadores de las herramientas externas (Spec §6, RNF-08) | `src/lib/proveedores/` (ya existe, de la tanda A: interfaces, un archivo por herramienta y la batería de contrato) |
 | Colores y tipografía | `src/styles/tokens.css` (nunca un color suelto en un componente) |
 | Valores públicos: Pixel, enlace de Calendly, video | `src/config/publico.ts` (una `NEXT_PUBLIC_*` con valor tiene prioridad; queda fija al compilar) |
 | Datos legales de la empresa | `src/config/empresa.ts` → tokens de `content/legal/*.md` |

@@ -27,10 +27,10 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 - Tests: `fetch` simulado siempre (`src/lib/supabase.test.ts`, `src/lib/registroLead.test.ts`). La fábrica nunca habla
   con el proyecto de producción (`<ref>.supabase.co`).
 
-## Supabase es el cerebro del embudo (Spec 0.4.0 §6, pendiente de construir)
+## Supabase es el cerebro del embudo (Spec 0.4.0 §6; RF-42 a RF-44 y RF-50 construidas, RF-51 en adelante pendientes)
 - Decisión del 14-dic-2026 (RF8 de la orden de Sergio): toda decisión del embudo se calcula en la app leyendo
-  Supabase; HubSpot, Calendly, Brevo, Meta y n8n son reemplazables, detrás de un adaptador (aún no existe `src/lib/proveedores/`:
-  la crea la tanda A; RF-43, RNF-08) y una variable (`CRM_PROVEEDOR`…). Lo que sale hacia ellos pasa por la tabla `salidas` (cola de salida,
+  Supabase; HubSpot, Calendly, Brevo, Meta y n8n son reemplazables, detrás de un adaptador (`src/lib/proveedores/`, que
+  ya existe: lo creó la tanda A; RF-43, RNF-08) y una variable (`CRM_PROVEEDOR`…). Lo que sale hacia ellos pasa por la tabla `salidas` (cola de salida,
   RF-44) que n8n transporta y confirma. La llamada directa a HubSpot de RF-15 sigue igual; la cola la complementa y
   reintenta lo que quedó en `hubspot_sincronizado = false` (TBD-14 cerrado).
 - Columnas y tablas de la oferta `escritura` (RF-42): `leads.oferta` (default `diagnostico`), `etapa_venta`,
