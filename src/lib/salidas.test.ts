@@ -269,6 +269,16 @@ describe("RF-44 · cola de salida", () => {
     expect(JSON.stringify(r.body.salidas)).not.toContain(id(4));
   });
 
+  it("C3 · con el CRM sin token (adaptador null) la salida espera pendiente: ni un PATCH ni intentos de más", async () => {
+    const f = supabaseSimulado({ crm: [filaCrm(4, 2, leadPendiente)] });
+    const { r } = await pasada(f, { crm: null });
+
+    expect(r.status).toBe(200);
+    expect(lecturas(f).some((u) => u.includes("tipo=eq.upsert_contacto"))).toBe(true);
+    expect(parches(f)).toHaveLength(0);
+    expect(parcheDe(f, 4)).toHaveLength(0);
+  });
+
   it("C12 · no entrega más de 5 intentos: el quinto la deja fallida", async () => {
     const f = supabaseSimulado({ crm: [filaCrm(4, 4, leadPendiente)] });
     const crm = crmSimulado(async () => {

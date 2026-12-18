@@ -46,4 +46,25 @@ describe("crearProveedorCrm", () => {
     expect(typeof con?.moverNegocio).toBe("function");
     expect(typeof con?.negociosModificadosDesde).toBe("function");
   });
+
+  it("C1 · con hubspot y sin token (falta, vacío o solo espacios) no hay adaptador y no se llama a fetch", () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    const sleep = vi.fn(async () => {});
+    const entornos = [{}, { HUBSPOT_TOKEN: "" }, { HUBSPOT_TOKEN: "   " }, { CRM_PROVEEDOR: "hubspot", HUBSPOT_TOKEN: " \t " }];
+    for (const env of entornos) {
+      expect(crearProveedorCrm(env, { fetchImpl, sleep })).toBeNull();
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("C2 · con token presente sigue devolviendo el adaptador completo", () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    const con = crearProveedorCrm({ CRM_PROVEEDOR: "hubspot", HUBSPOT_TOKEN: " pat-123 " }, { fetchImpl });
+    expect(con).not.toBeNull();
+    expect(typeof con?.upsertContacto).toBe("function");
+    expect(typeof con?.crearNegocio).toBe("function");
+    expect(typeof con?.moverNegocio).toBe("function");
+    expect(typeof con?.negociosModificadosDesde).toBe("function");
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
 });

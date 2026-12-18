@@ -202,4 +202,6 @@ servidor pero no son secretas.
 - **revisor-riesgo (juicio):** un cambio que el gate no puede verificar en n8n, Meta, Brevo o Calendly → `alto`; tocar
   `infra/n8n/prd/**` → `alto`; un Route Handler nuevo que reciba webhooks → al menos `medio` (ya sube por
   `src/app/api/**`); cambiar la clave, el estado o los límites de `salidas`, o lo que un trigger de `leads` encola →
-  al menos `medio`, porque se puede mandar dos veces o dejar de mandar.
+  al menos `medio`, porque se puede mandar dos veces o dejar de mandar. Ya suben solos por
+  `riesgo.reglas_proyecto` de `factory.config.json`: `n8n/workflows/**` y `n8n/codigo/**` (alto) y `src/lib/salidas.ts`
+  (medio) — el juicio solo puede subirlos (issue #80).

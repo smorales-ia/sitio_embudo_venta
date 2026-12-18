@@ -38,14 +38,17 @@ export interface DependenciasCrm {
 }
 
 /**
- * Adaptador del CRM elegido, o `null` si no hay que mandarle nada: con `ninguno` y también con un nombre que todavía
- * no tiene adaptador (la salida queda en la cola sin perderse; Supabase sigue siendo la fuente principal).
+ * Adaptador del CRM elegido, o `null` si no hay que mandarle nada: con `ninguno`, con un nombre que todavía no tiene
+ * adaptador y también con `hubspot` sin su token configurado (la salida queda en la cola sin perderse, en vez de
+ * gastar sus intentos por una configuración ausente; Supabase sigue siendo la fuente principal).
  */
 export function crearProveedorCrm(env: Entorno, deps: DependenciasCrm = {}): ProveedorCrm | null {
   const nombre = elegirProveedor("crm", env);
   if (nombre === "hubspot") {
+    const token = env.HUBSPOT_TOKEN?.trim() ?? "";
+    if (!token) return null; // Mismo criterio que un nombre sin adaptador: sin token no se le manda nada al CRM.
     return crearProveedorCrmHubspot({
-      token: env.HUBSPOT_TOKEN?.trim() ?? "",
+      token,
       fetchImpl: deps.fetchImpl,
       sleep: deps.sleep,
     });
