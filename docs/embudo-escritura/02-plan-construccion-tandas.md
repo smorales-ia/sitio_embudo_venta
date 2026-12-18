@@ -49,11 +49,18 @@ siempre** (n8n, Meta, Calendly y privacidad no los verifica el gate): nunca entr
 |---|---|---|
 | Hoy | Mezclar el PR de la Spec 0.4.0 (este) | 1 clic |
 | Al empezar cada tanda | Crear el issue (copiar y pegar de §5) y ponerle la etiqueta `fabrica` | 2 minutos |
+| Apenas pongas la etiqueta `fabrica` | Contestar en el issue las preguntas de la tanda (bloque `## Respuestas` de §5) | 10 minutos, y van con plazo: ver abajo |
 | Cuando la fábrica deje el PR borrador con `revision-responsable` | Leer las specs y quitar la etiqueta | 10 minutos |
 | Al cerrar cada tanda | Mezclar el PR (riesgo alto) | 1 clic |
 | Entre la A y la B | Nada: una sesión local tuya corre v0 (§7) | 0 |
 | Antes de la última tanda | Grabar los videos de 06 §1 y abrir las sesiones de 06 §2 | Tu tiempo de grabación |
 | Última tanda | Pegar lo que te marque en rojo | 10 minutos |
+
+**Las respuestas tienen plazo.** La fábrica lee el bloque `## Respuestas` del issue solo cuando escribe la spec de
+cada bloque, y una tanda cierra todos sus bloques en menos de una hora. Una respuesta publicada después de que el
+bloque pasó a construcción **no se aplica**: hay que arreglarlo en un PR aparte. Pasó en la tanda B (16-dic-2026):
+de 6 respuestas, 4 llegaron tarde. Por eso la sesión que acompaña una tanda lee el `tanda.md` de la tarea apenas
+arranca y te muestra **todas** las preguntas de una vez, no de a poco.
 
 ---
 
