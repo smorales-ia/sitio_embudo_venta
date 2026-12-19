@@ -2,10 +2,14 @@
   "id": "87",
   "titulo": "docs: la Spec marca «pendiente» lo que ya está construido y aplicado (RF-42, RF-43, RF-44, RF-50)",
   "rama": "fabrica/87-spec-marca-pendiente-construido",
-  "etapa": "construccion",
+  "etapa": "bloqueada",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "construccion",
+    "motivo": "construccion: el candado del constructor niega editar la Spec; C2 sigue sin cumplirse (RF-45..RF-49 y RN-17 dicen «construido en dev (17-dic-2026)» y, con la tanda B ya en main, deben decir «construido (17-dic-2026)»), más pnpm spec:mapa",
+    "fecha": "2026-12-19T03:23:48.999Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -48,6 +52,12 @@
       "etapa": "construccion",
       "resultado": "reanudada",
       "fecha": "2026-12-19T03:22:33.698Z",
+      "sesion": "cse_012gisQMS5Qs5ZQAJ4T8GnGj"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: el candado del constructor niega editar la Spec; C2 sigue sin cumplirse (RF-45..RF-49 y RN-17 dicen «construido en dev (17-dic-2026)» y, con la tanda B ya en main, deben decir «construido (17-dic-2026)»), más pnpm spec:mapa",
+      "fecha": "2026-12-19T03:23:48.999Z",
       "sesion": "cse_012gisQMS5Qs5ZQAJ4T8GnGj"
     }
   ],

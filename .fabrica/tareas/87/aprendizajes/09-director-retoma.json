@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "issue": 87,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_012gisQMS5Qs5ZQAJ4T8GnGj",
+  "fecha": "2026-12-19T03:30:00Z",
+  "paso": "bloqueo",
+  "operacion": {
+    "minutos": 8,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "El desbloqueo devolvió la tarea al reanudador verificando solo C3, C4 y C6; C2 seguía sin cumplirse y el constructor volvió a chocar con el candado de la Spec.",
+      "firma": "desbloqueo/verificar-todos-los-criterios",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "constructor vuelta 1 tras desbloqueo",
+          "extracto": "C2 NO se cumple: RF-45..RF-49 y RN-17 dicen construido en dev (17-dic-2026)"
+        }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "sintoma": "Tras «desbloqueada · diff vacío», el constructor de la vuelta 1 declaró BLOQUEADO otra vez por el candado de la Spec.",
+      "causa_raiz": "El desbloqueo (DF-108) verificó una parte de los criterios de 01-spec.md; C2 (6 celdas «construido en dev» → «construido» tras la promoción a main) quedó fuera.",
+      "prevencion": "estado.mjs desbloquear o el procedimiento de Desbloqueo exige verificar todos los criterios Cn de 01-spec.md antes de dejar la tarea en relevo.",
+      "solucion": "Una sesión con permiso sobre la Spec cambia las 6 celdas y corre pnpm spec:mapa."
+    }
+  ]
+}
