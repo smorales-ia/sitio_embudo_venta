@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-19T02:50:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/01-spec.md", "seccion": "C1..C10 y §6 Riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/05-rev-ui.json", "util": "si" },
+      { "ruta": "next.config.ts", "seccion": "redirects()", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "seccion": "desvío provisorio de /escritura/videos", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "tramo12 y C1", "util": "si" },
+      { "ruta": "src/app/escritura/page.tsx", "seccion": "secciones e ids", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde escribe sus informes el aprobador cuando la tarea es una sesión de reparación con subcarpeta reparacion/?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/hooks/candado.mjs"],
+        "respuesta_hallada_en": "No está escrito: el candado solo admite .fabrica/tareas/<id>/06-… y bloqueó el Write en reparacion/. El JSON se entregó en el mensaje final, como ya habían hecho probador-rojo, constructor, probador-gate y los cuatro revisores."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-rep-01",
+      "tipo": "leccion",
+      "resumen": "Cuarto agente seguido al que el candado le impide escribir su informe: la excepción no admite la subcarpeta reparacion/. Siete de nueve informes los guardó el director a mano.",
+      "sintoma": "Write a .fabrica/tareas/74/reparacion/06-aprobacion.json bloqueado por el candado de aprobador.",
+      "causa_raiz": "Las excepciones del candado son rutas planas (.fabrica/tareas/<id>/06-…): una sesión de reparación vive en una subcarpeta que ninguna de ellas contempla.",
+      "prevencion": "En una sesión de reparación, el agente entrega su informe en el mensaje final y el director lo guarda; nadie rodea el candado. La corrección de fondo toca el núcleo y necesita su propio issue y el OK del responsable.",
+      "firma": "factory/informe-de-reparacion-en-subcarpeta",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 117 },
+        { "comando": "Write .fabrica/tareas/74/reparacion/06-aprobacion.json", "extracto": "Bloqueado por el candado de aprobador: «.fabrica/tareas/74/reparacion/06-aprobacion.json» está fuera de lo que aprobador puede escribir (solo .fabrica/tareas/<id>/06-…, aprendizajes/06-aprobador…)." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/hooks/candado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Admitir ^\\.fabrica/tareas/[^/]+/(reparacion/)?(0[0-9]-[^/]+|aprendizajes/[^/]+)$ y cubrirlo en pnpm test:hooks con un caso por agente de la etapa 2 a la 6",
+      "severidad": "media",
+      "confianza": "medida",
+      "candidata_fabrica": true,
+      "fuga": false
+    },
+    {
+      "id": "aprobador-rep-02",
+      "tipo": "decision_tomada",
+      "resumen": "Dos revisores levantaron la misma baja sobre la prueba del desvío. Queda como deuda del PR y no gasta una vuelta: la prueba cumple el criterio literal y arreglarla exige relanzar la etapa 2.",
+      "causa_raiz": "Que dos revisores coincidan sube la confianza en el hallazgo, no su severidad: ambos lo dejaron en baja y uno lo cerró él mismo («la spec de la tanda D fija page.tsx, así que no bloquea»).",
+      "solucion": "listo con la deuda escrita en descartes y en «Pendientes» del PR, y el pendiente de retirar el desvío anotado para el issue de la tanda D.",
+      "prevencion": "Antes de gastar una vuelta por una baja, medir el costo (¿está bajo candado? ¿hay que relanzar una etapa?) contra las redes que ya cubren el riesgo.",
+      "firma": "metodo/baja-repetida-no-es-media",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/reparacion/05-rev-seguridad.json", "linea": 9 },
+        { "ruta": ".fabrica/tareas/74/reparacion/05-rev-codigo.json", "linea": 16 },
+        { "ruta": "src/lib/sitio.test.ts", "linea": 90 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "costo": { "vueltas_aprobador": 0 }
+    },
+    {
+      "id": "aprobador-rep-03",
+      "tipo": "leccion",
+      "resumen": "Una prueba que mira existsSync de un archivo fijo hereda ese nombre como supuesto. Mirar la carpeta (cualquier page.*) cuesta lo mismo y no depende de cómo la tanda siguiente nombre su entrada.",
+      "prevencion": "Cuando una prueba decide si una mitigación sigue vigente por la existencia de un archivo futuro, que mire la carpeta o un patrón, no un nombre exacto; y que el criterio de la spec lo pida así.",
+      "firma": "tests/existssync-de-carpeta-no-de-archivo",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "src/lib/sitio.test.ts", "linea": 90 },
+        { "ruta": ".fabrica/tareas/74/reparacion/01-spec.md", "linea": 77 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "existsSync de src/app/<ruta>/ o readdirSync con /^page\\./ en vez de un nombre fijo",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-rep-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111: el gate traía el sha a668ea8 y HEAD es b8c535b; se comprobó con git diff entre ambos, sin .fabrica, que ninguna línea de código cambió después del gate.",
+      "causa_raiz": "Un archivo de código que cambia entre el sha del gate y el final del PR sube el riesgo a medio (#409): el gate no lo probó así.",
+      "firma": "git/gate-sha-contra-head",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff a668ea8e3c37002efddeca20e3d9a54aa8e289b0..HEAD --stat -- . ':(exclude).fabrica'", "extracto": "(salida vacía)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff <sha de 04-gate.json>..HEAD --stat -- . ':(exclude).fabrica' → vacío",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-rep-05",
+      "tipo": "leccion",
+      "resumen": "Una sugerencia de UX que pide un ancla se verifica antes de pedirla: ninguna sección de src/app/escritura/page.tsx tiene id, así que el ancla obligaba a tocar pantalla, fuera de la tabla §4.",
+      "prevencion": "Cada descarte se escribe con la medición que lo sostiene (grep, diff, ruta:línea), no con una opinión: así el revisor de riesgo lo puede comprobar.",
+      "firma": "metodo/descarte-con-medicion",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "grep -n 'id=' src/app/escritura/page.tsx", "extracto": "(sin coincidencias)" },
+        { "ruta": ".fabrica/tareas/74/reparacion/05-rev-ux.json", "linea": 10 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'id=' src/app/escritura/page.tsx",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

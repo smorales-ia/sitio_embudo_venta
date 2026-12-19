@@ -1,0 +1,53 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/sitio.test.ts:90 — la prueba C5/C6 detecta la página de la tanda D solo por src/app/escritura/videos/page.tsx; con otro nombre de entrada el desvío seguiría tapando la pantalla (RG1)",
+      "razon": "baja: queda como deuda anotada en el PR, no se gasta una vuelta. La prueba cumple el criterio al pie de la letra (C5 y C6 de 01-spec.md nombran ese archivo exacto), así que no hay ningún Cn incumplido. En este repo toda pantalla es page.tsx (TypeScript estricto, sin @next/mdx ni JSX suelto), así que la desviación supuesta no es alcanzable hoy. RG1 además tiene dos redes más: el comentario de next.config.ts:25-27 nombra RF-56, la tanda D, el archivo y la prueba, y la propia tanda D medirá que /escritura/videos responde 200 con su contenido (el mismo tipo de criterio que C10 aquí), lo que delata el desvío al instante. Cambiarlo ahora exige relanzar la etapa 2 (el archivo está bajo candado del probador) con el gate ya verde: el costo supera al riesgo. Lo correcto es que el issue de la tanda D traiga el pendiente de retirar el desvío."
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/sitio.test.ts:88 — mismo hallazgo: la detección por un solo nombre de archivo (page.tsx) no cubre page.ts, page.jsx ni un grupo de rutas",
+      "razon": "idéntico al de rev-seguridad y con la misma razón; el propio revisor lo cierra con «la spec de la tanda D fija page.tsx, así que no bloquea». Que dos revisores coincidan sube la confianza en el hallazgo, no su severidad: ambos lo dejaron en baja. Se registra como una sola deuda del PR."
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "next.config.ts:25 — el comentario del desvío cita el rótulo «Ver cómo funciona», que vive en src/content/escritura.ts y puede cambiar sin que el comentario lo note",
+      "razon": "baja y opcional: el comentario ya nombra RF-56, la tanda D, el archivo de la página y la prueba que lo retira, que es lo que hace falta para que alguien lo borre. Un rótulo desactualizado en un comentario no cambia comportamiento ni rompe ningún Cn. No se toca por una vuelta."
+    },
+    {
+      "origen": "rev-ux",
+      "hallazgo": "next.config.ts:28 — el desvío aterriza arriba de /escritura y la sección «Cómo funciona», que es lo que promete el botón, queda varias secciones más abajo; sugiere apuntar a un ancla",
+      "razon": "fuera del alcance SÍ: la tabla §4 de la spec no incluye src/app/escritura/page.tsx ni el componente Seccion, y hoy ninguna sección de esa página tiene id (grep -n 'id=' src/app/escritura/page.tsx → sin coincidencias), así que el ancla obliga a tocar pantalla. El propio revisor cierra con «si no, dejarlo como está hasta RF-56 (tanda D)»: la pantalla definitiva es la de la tanda D. Pasa de 404 a página útil, que es lo que pedía la clase «navegación» de INT-1."
+    },
+    {
+      "origen": "rev-ux",
+      "hallazgo": "src/content/escritura.ts:121 — el texto del descarte dice «igual puedes ver cómo funciona» (sin video por ahora)",
+      "razon": "no es un hallazgo accionable: el propio revisor concluye «sin cambio». El texto es literal del diseño §12.4 y el alcance NO de la spec prohíbe tocar textos de la interfaz; /escritura cumple la promesa con los pasos escritos."
+    }
+  ],
+  "verificado": {
+    "gate": "04-gate.json ok: true, sha a668ea8e3c37002efddeca20e3d9a54aa8e289b0; 9 pasos en verde, incluido build. Ningún archivo de código cambió entre ese sha y HEAD (b8c535b): git diff a668ea8..HEAD --stat -- . ':(exclude).fabrica' → vacío, así que el gate probó el código que entra (#409 no aplica).",
+    "revisores": "los cuatro en aprobado (seguridad, codigo, ux, ui); ningún bloqueante, ninguna alta, ninguna media. Los 5 hallazgos son bajas y están en descartes.",
+    "C1": "docs/embudo-escritura/01-diseno-construccion.md:333 suma «con fachada y botón **gracias.videoBoton:** «Ver el video»» dentro del tramo §12.5, y calza con videoBoton de src/content/escritura.ts:164; el caso nuevo de src/lib/escritura.test.ts:41 lo exige. Visible en el diff.",
+    "C2": "src/lib/escritura.test.ts:49 compara contra tramo12 (líneas 21-25: desde «## 12. Textos literales» hasta «## 13.») en vez de contra el documento entero, que es lo que C1 pedía literalmente. Visible en el diff.",
+    "C3": "grep -c 'describe(\"sitio · menú con Escritura en un clic' src/lib/sitio.test.ts → 0; C11 y C12 quedaron dentro de describe(\"sitio · textos literales del copy v3\"). Visible en el diff.",
+    "C4": "src/lib/sitio.test.ts:145 filtra menuSitio.items por href !== \"/escritura\" (antes por label); sigue cotejando whatsapp, menuSitio, pieSitio, home y documentos con > 100 textos y faltan = []. Visible en el diff.",
+    "C5": "next.config.ts:28 { source: \"/escritura/videos\", destination: \"/escritura\", permanent: false }, una sola regla; src/app/escritura/ solo tiene empezar, gracias y page.tsx (no existe videos/). Visible en el diff.",
+    "C6": "la rama else de src/lib/sitio.test.ts:96 exige desvios = [] cuando exista la página: el gate de la tanda D falla si no lo retira. Hoy no se puede ejercitar (la página no existe); es la deuda del primer descarte.",
+    "C7": "los casos de RF-41 no se tocaron y el gate los corrió en verde; el desvío nuevo quedó entre /abogados y /ig, con source de coincidencia exacta, sin solapar /empezar, /documentos ni /api/*.",
+    "C8": "git diff origin/dev...HEAD -- src/lib/ofertas/escritura.ts src/lib/ofertas/escritura.test.ts ':(exclude).fabrica' | wc -l → 0; el href /escritura/videos del descarte (src/lib/ofertas/escritura.ts:49) sigue intacto.",
+    "C9": "04-gate.json → build en verde y la tabla de rutas trae /escritura, /escritura/empezar y /escritura/gracias, sin /escritura/videos.",
+    "C10": "04-gate.json criterios.C10: con PORT=3100 pnpm start, /escritura/videos 307 → /escritura y las otras cuatro rutas 200.",
+    "alcance": "el diff son exactamente los 4 archivos de la tabla §4 (docs/embudo-escritura/01-diseno-construccion.md, next.config.ts, src/lib/escritura.test.ts, src/lib/sitio.test.ts), +34/−14. No toca /empezar, src/lib/embudo.ts, src/lib/lead.test.ts ni src/lib/embudo-oferta.test.ts (issue #82), ni la Spec, content/legal/**, docs/decisiones-equipo.md o src/content/landing.ts.",
+    "tests_del_candado": "src/lib/escritura.test.ts y src/lib/sitio.test.ts los escribió el probador en c508526 y el constructor no los tocó; el constructor no declaró ningún test mal."
+  },
+  "notas": [
+    "Informe guardado por el director: el candado de aprobador solo admite .fabrica/tareas/<id>/06-… y esta reparación vive en la subcarpeta reparacion/. El agente no lo rodeó ni sobrescribió .fabrica/tareas/74/06-aprobacion.json (el de la tanda).",
+    "Para «Pendientes» del PR: 1) la prueba C5/C6 detecta la página de la tanda D solo por src/app/escritura/videos/page.tsx — el issue de la tanda D debe traer «retirar el desvío /escritura/videos de next.config.ts» y, si nombra su entrada de otra forma, ampliar la prueba a la carpeta src/app/escritura/videos/. 2) Deuda baja previa, no de esta reparación: urlSaasEscritura de src/lib/enlaces-saas.ts no comprueba https.",
+    "next.config.ts es configuración del framework: riesgo alto por contrato, así que este PR lo mergea el responsable aunque el juicio no suba el nivel. Lo fija revisor-riesgo en 07-riesgo.json, no el aprobador."
+  ]
+}
