@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { agendaDeOferta, buildCalendlyUrl, esOrigenCalendly, esReservaCalendly, rutaGracias } from "@/lib/calendly";
+import {
+  agendaDeOferta,
+  buildCalendlyUrl,
+  esOrigenCalendly,
+  esReservaCalendly,
+  esUrlCalendlyValida,
+  rutaGracias,
+} from "@/lib/calendly";
 import { publico } from "@/config/publico";
 import { pasoAgenda } from "@/content/landing";
 
@@ -36,8 +43,8 @@ describe("Calendly", () => {
     expect(esReservaCalendly({ origin: "https://calendly.com", data: { event: "calendly.page_height" } })).toBe(false);
   });
 
-  it("RF-47 · C1 · la clave calendlyUrlEscritura existe y viene vacía", () => {
-    expect((publico as Record<string, unknown>).calendlyUrlEscritura).toBe("");
+  it("RF-47 · C1 · calendlyUrlEscritura es un enlace válido y el del Diagnóstico no cambia", () => {
+    expect(esUrlCalendlyValida(publico.calendlyUrlEscritura)).toBe(true);
     expect(publico.calendlyUrl).toBe("https://calendly.com/sergio-morales-iapro/30min");
   });
 
