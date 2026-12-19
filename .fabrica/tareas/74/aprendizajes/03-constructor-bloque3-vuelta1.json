@@ -1,0 +1,89 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T14:45:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/74/bloques/2/01-spec.md", "seccion": "Alcance SÍ y C11", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.2 a §12.5", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111: contrastar con el disco la captura del bloque 2 mostró que RN-17 · C11 (un grep, no vitest) prohíbe process.env en ofertas/escritura.ts; saqué esa lectura antes de cerrar.",
+      "solucion": "La URL del SaaS de flujoEscritura sale de publico.saasEscrituraUrl; la variable pública queda como nota para INT-1.",
+      "firma": "metodo/tanda-criterios-de-bloques-previos",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/bloques/2/01-spec.md" },
+        { "comando": "grep -nE \"lib/(supabase|hubspot|registroLead|proveedores)|process\\.env|use client\" src/lib/ofertas/escritura.ts", "extracto": "salida vacía, código 1" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En una tanda, correr los criterios-comando (no vitest) de los bloques cerrados que tocan los mismos archivos",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: reutilicé Pregunta<V>, pasoTrasPreguntas, descarteEscritura, QuestionStep y DiscardScreen sin cambios; Funnel muestra una sola QuestionStep para la pregunta en curso.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/components/funnel/Funnel.tsx" },
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 33 passed (33) · Tests 340 passed (340)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "eslint-config-next (React Compiler): una dependencia de useCallback derivada en el render da preserve-manual-memoization; depender de la prop y recalcular dentro lo evita.",
+      "firma": "plataforma/nextjs-react-compiler-usecallback-deps",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "src/components/funnel/Funnel.tsx" },
+        { "comando": "pnpm exec eslint src/components/funnel", "extracto": "react-hooks/preserve-manual-memoization → 0 problemas tras el cambio" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm lint",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Los id y value de las preguntas en src/content/escritura.ts también los recorre la prueba de RF-45 contra §12 del diseño; pasan porque la tabla §12.3 los nombra.",
+      "firma": "ui/textos-oferta-literal-diseno",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/content/escritura.ts" },
+        { "comando": "pnpm exec vitest run src/lib/escritura.test.ts", "extracto": "RF-45 · C1 verde" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

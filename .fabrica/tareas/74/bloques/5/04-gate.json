@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "552385c3f9d32f87f53a09526c80275bafd2a456",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen + tsc --noEmit sin errores; tipos de rutas generados." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 19 avisos (deuda conocida de stack-app; no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "35/35 archivos, 379/379 pruebas (TZ=UTC de gate.entorno)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pasan, 0 fallan, 28 omitidas." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); AVISOS (42), solo de tamaño de archivos de agente, no cuentan." },
+    { "nombre": "spec:check", "ok": true, "resumen": "112 archivos revisados · 0 errores · 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; rutas estáticas y dinámicas generadas." }
+  ],
+  "fecha": "2026-12-16T15:30:27Z"
+}

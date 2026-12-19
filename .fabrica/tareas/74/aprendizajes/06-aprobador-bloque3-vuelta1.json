@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T14:50:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "RF-46 · §3, §4, C1..C13, §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "seccion": "§4 y C15, P2", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 3 (RF-46) listo en la vuelta 1: gate verde en 2477f59 sin código posterior, tests del candado intactos, diff solo con archivos de §4, C12 vacío, 77 pruebas del bloque en verde; la única media (URL del SaaS en el descarte sin pasar por enlaces-saas.ts) se descarta porque enlaces-saas.ts está fuera del §4 de RF-46 y la spec INT-1 · C15 ya la cubre.",
+      "firma": "factory/media-descartada-porque-int1-la-cubre",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat 2477f59 HEAD -- ':(exclude).fabrica'", "extracto": "(sin salida)" },
+        { "comando": "git diff --stat dee385b 2477f59 -- 'src/**/*.test.ts'", "extracto": "(sin salida)" },
+        { "comando": "pnpm exec vitest run src/lib/embudo-oferta.test.ts src/lib/lead.test.ts src/lib/ofertas/escritura.test.ts src/lib/embudo.test.ts src/lib/calificacion.test.ts", "extracto": "Test Files 5 passed (5) · Tests 77 passed (77)" },
+        { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "linea": 286 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "En una tanda, un hallazgo media que exige tocar un archivo fuera del §4 del bloque no se manda a otra vuelta (rompería CE1): se descarta si la spec de INT-1 tiene un criterio que lo prueba y el archivo en su §4; si no lo tiene, el pendiente es para INT-1, no para el constructor del bloque.",
+      "firma": "tanda/media-fuera-del-bloque-va-a-int1",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/05-rev-codigo.json" },
+        { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "linea": 92 }
+      ],
+      "destino_sugerido": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

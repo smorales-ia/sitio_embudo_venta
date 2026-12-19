@@ -1,0 +1,71 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T14:12:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.3 y §12.4", "util": "si" },
+      { "ruta": "src/lib/calificacion.ts", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La premisa se mide antes de construir (FA-48): saasEscrituraUrl ya estaba en publico.ts por el bloque 1, así que C10 se cumplió sin tocar ese archivo de riesgo medio.",
+      "firma": "metodo/medir-premisa-antes-de-construir",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/config/publico.ts" },
+        { "comando": "pnpm exec vitest run src/lib/ofertas/escritura.test.ts", "extracto": "C10 verde sin cambio en publico.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar antes de crear (FA-125): Resultado y pasoTrasPreguntas de calificacion.ts y RespuestasEscritura de lead.ts; no se reutilizó urlSaasEscritura porque su módulo lee process.env y la spec pide lógica pura.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.ts" },
+        { "comando": "grep -nE \"lib/(supabase|hubspot|registroLead|proveedores)|process\\.env|use client\" src/lib/ofertas/escritura.ts", "extracto": "salida vacía, código 1" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de process.env en src/lib/ofertas/*.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "En una tanda, los textos que agrega un bloque posterior a src/content/escritura.ts deben salir de §12 del diseño: la prueba de RF-45 (bloque 1) compara todo el archivo contra ese documento.",
+      "firma": "ui/textos-oferta-literal-diseno",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/content/escritura.ts" },
+        { "comando": "pnpm exec vitest run src/lib/escritura.test.ts src/lib/ofertas/escritura.test.ts", "extracto": "Test Files passed" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

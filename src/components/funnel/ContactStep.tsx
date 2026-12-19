@@ -15,9 +15,18 @@ interface Props {
   trampa: string;
   onTrampa: (valor: string) => void;
   onSubmit: (contacto: Contacto) => void;
+  /** Etiqueta del campo empresa de la oferta (Spec RF-46); por defecto, la de landing.ts. */
+  etiquetaEmpresa?: string;
 }
 
-export function ContactStep({ valores, onChange, trampa, onTrampa, onSubmit }: Props) {
+export function ContactStep({
+  valores,
+  onChange,
+  trampa,
+  onTrampa,
+  onSubmit,
+  etiquetaEmpresa = pasoContacto.campos.empresa.label,
+}: Props) {
   const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const uid = useId();
@@ -54,7 +63,7 @@ export function ContactStep({ valores, onChange, trampa, onTrampa, onSubmit }: P
     return (
       <div>
         <label htmlFor={id(campo)} className="block font-semibold text-ink">
-          {t.campos[campo].label}
+          {campo === "empresa" ? etiquetaEmpresa : t.campos[campo].label}
         </label>
         <input
           id={id(campo)}

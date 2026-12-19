@@ -46,7 +46,7 @@ del 25-nov-2026), `docs/arquitectura-peldanos.md` y `docs/roadmap-80-20.md`.
 - Viven solo en `src/lib/calificacion.ts` y se calculan en el navegador: rol «Estudiante…» → «no es para ti» (gana);
   tamaño «Solo yo» o plazo «Solo estoy explorando» → «todavía no es el momento»; el proceso principal nunca descarta.
 - Quien es descartado **igual queda en Supabase y en HubSpot** con el motivo. Cambiar una regla es decisión de Sergio.
-- La oferta `escritura` tiene las suyas (Spec RN-17, en `src/lib/ofertas/escritura.ts`, que aún no existe): rol «Estudiante u otro» o
+- La oferta `escritura` tiene las suyas (Spec RN-17, en `src/lib/ofertas/escritura.ts`): rol «Estudiante u otro» o
   «No hago escrituras con mutuo hipotecario» → «no es para ti»; «Ninguna todavía» o «Solo estoy mirando» → «todavía no
   es el momento». Su descarte ofrece los videos y la prueba gratis, no Instagram.
 

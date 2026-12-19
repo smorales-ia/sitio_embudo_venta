@@ -57,20 +57,25 @@ export interface OpcionesSalidas {
   sleep?: (ms: number) => Promise<void>;
 }
 
-type ResultadoSupabase =
+export type ResultadoSupabase =
   | { ok: true; status: number; attempts: number; datos: unknown }
   | { ok: false; status?: number; attempts: number; error: string };
 
 const esperaPorDefecto = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const ESPERA_REINTENTO_MS = 300;
 
-async function pedirSupabase(
+/**
+ * Una llamada a PostgREST con 1 reintento en 429, 5xx y error de red. `leerDatos` (por defecto, solo en GET) lee el
+ * JSON de la respuesta en `datos`: lo usan una función RPC o un PATCH con `return=representation` (Spec RF-47).
+ */
+export async function pedirSupabase(
   url: string,
   metodo: "GET" | "POST" | "PATCH",
   config: SupabaseConfig,
   opciones: OpcionesSalidas,
   cuerpo?: unknown,
   prefer?: string,
+  leerDatos: boolean = metodo === "GET",
 ): Promise<ResultadoSupabase> {
   const fetchImpl = opciones.fetchImpl ?? fetch;
   const sleep = opciones.sleep ?? esperaPorDefecto;
@@ -88,7 +93,7 @@ async function pedirSupabase(
         signal: AbortSignal.timeout(8_000),
       });
       if (res.ok) {
-        const datos = metodo === "GET" ? ((await res.json().catch(() => null)) as unknown) : null;
+        const datos = leerDatos ? ((await res.json().catch(() => null)) as unknown) : null;
         return { ok: true, status: res.status, attempts: intento + 1, datos };
       }
       ultimo = { ok: false, status: res.status, attempts: intento + 1, error: `Supabase respondió ${res.status}` };
@@ -297,7 +302,7 @@ async function pasadaCrm(
     if (leads && naceHecha(leads, creado_en)) {
       r = await marcarHecha(id, ahora, undefined, config, op);
     } else if (!crm) {
-      continue; // CRM en `ninguno`: nadie más lo manda, la salida espera pendiente.
+      continue; // CRM en `ninguno` o sin su token: nadie más lo manda, la salida espera pendiente sin gastar intentos.
     } else {
       let error: string | null = null;
       let idExterno = "";
@@ -340,7 +345,7 @@ export interface RutaSalidasDeps extends OpcionesSalidas {
 }
 
 export interface PendientesSalidasDeps extends RutaSalidasDeps {
-  /** Adaptador del CRM elegido (`crearProveedorCrm`), o `null` si el CRM está en `ninguno`. */
+  /** Adaptador del CRM elegido (`crearProveedorCrm`), o `null` si el CRM está en `ninguno` o le falta su token. */
   crm: ProveedorCrm | null;
 }
 

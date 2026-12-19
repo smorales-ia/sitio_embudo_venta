@@ -1,0 +1,107 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 74,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T16:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · diff contra origin/dev", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "§3 Alcance · §4 filas condicionales · §5 C4, C5, C9, C14, C15 · §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Archivos · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "seccion": "Notas sobre el doble en memoria", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "seccion": "cabecera (sin adjuntos)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "seccion": "un script mal apuntado escribe datos reales sin error", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila «Capa de servidor: no tiene RO propia»", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Qué mira revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira revisor-seguridad · la fábrica nunca habla con el proyecto de producción", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "webhook verificado sobre el cuerpo crudo", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "seccion": "importaciones transitivas hacia el navegador", "util": "si" },
+      { "ruta": "src/lib/utm.ts", "seccion": "importaciones transitivas hacia el navegador", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio lee process.env.SITIO_URL/RAILWAY_PUBLIC_DOMAIN (no secretos, preexistente)", "util": "si" },
+      { "ruta": "src/app/api/calendly/route.ts", "util": "si" },
+      { "ruta": "src/app/api/recordatorios/pendientes/route.ts", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json", "seccion": "para no repetir lo ya cubierto en el bloque 6", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un test con dobles en memoria protege a producción solo si el fetch simulado hace fallar el caso ante un host o ruta no modelada, en vez de responder 404 y seguir.",
+      "causa_raiz": "DF-004: un script mal apuntado escribe datos reales sin error. Un doble que responde 404 a lo desconocido oculta justo esa señal; el de este bloque acumula `fallosDelModelo` y lo afirma vacío en afterEach.",
+      "prevencion": "Pedir en la spec de toda prueba con fetch simulado que la llamada a un host o ruta no modelada falle con su nombre (no que se ignore), y que el revisor-seguridad compruebe esa rama del doble.",
+      "firma": "test/fetch-simulado-falla-ante-host-no-modelado",
+      "alcance": "plataforma:vitest",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-47", "RF-48"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-escritura.test.ts", "linea": 238 },
+        { "ruta": "src/lib/integracion-escritura.test.ts", "linea": 258 },
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 143 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep en el test de integración: un arreglo de fallos del doble (`fallosDelModelo` o equivalente) afirmado vacío en afterEach, y una rama «host no simulado» que lo alimenta.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una URL que viene de una variable pública de compilación se interpola como base de un href sin comprobar esquema https; el bloque 7 la lleva ahora también al descarte del flujo.",
+      "sintoma": "enlaces-saas.ts:15 devuelve `env.trim() || publico.saasEscrituraUrl` sin `new URL` ni chequeo de protocol; la línea 19 la fija al compilar y ofertas/escritura.ts:62-63 la pone en el href del descarte.",
+      "causa_raiz": "Las specs RF-45 y RN-17 fijan la prioridad de la variable (Spec RF-54) pero ninguna pide validar su forma; es configuración del responsable, no entrada de la persona, así que quedó como baja.",
+      "solucion": "En urlSaasEscritura, caer a publico.saasEscrituraUrl cuando el valor no parsea o su protocol no es https:, con un caso de variable inválida en escritura.test.ts.",
+      "prevencion": "Cuando una variable pública termina en un href o src, la spec pide validar esquema y forma en la función que arma la URL, no confiar en el panel de Railway.",
+      "firma": "ui/href-desde-variable-publica-sin-validar-esquema",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RF-45", "RN-17"],
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 15 },
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 19 },
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 62 }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest: expect(urlSaasEscritura('javascript:alert(1)')).toBe(publico.saasEscrituraUrl) y expect(urlSaasEscritura('saas.ejemplo.cl')).toBe(publico.saasEscrituraUrl).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Si un bloque cambia solo un import de un módulo que corre en el navegador, la revisión de seguridad sigue el grafo transitivo nuevo hasta las hojas, no solo el archivo del diff.",
+      "causa_raiz": "El test C5 solo mira el texto de una lista fija de archivos; una importación nueva puede arrastrar un módulo que no está en la lista. Aquí la cadena (enlaces-saas → publico, sitio, utm) resultó limpia, pero la lista de C5 no habría detectado un módulo del servidor dos saltos más allá.",
+      "prevencion": "Para el criterio de frontera navegador/servidor, preferir una prueba que siga los imports (grafo) o que incluya en la lista cada módulo nuevo que el bloque importa; el revisor-seguridad hace el grep de `from \"@/lib/...\"` sobre el módulo recién importado.",
+      "firma": "revision/frontera-cliente-sigue-el-grafo-de-imports",
+      "alcance": "plataforma:nextjs",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-46", "RN-17"],
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 19 },
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 6 },
+        { "ruta": "src/lib/integracion-escritura.test.ts", "linea": 413 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest: a partir de src/components/funnel/Funnel.tsx, resolver recursivamente los `from \"@/...\"` y afirmar que ninguno cae en la lista de módulos del servidor.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

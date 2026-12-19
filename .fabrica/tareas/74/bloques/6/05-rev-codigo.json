@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly.ts",
+      "linea": 69,
+      "detalle": "rutaGracias quedó insertada entre el JSDoc de agendaDeOferta (líneas 67-69) y su función: el comentario de la agenda (RF-47) ahora encabeza a rutaGracias y agendaDeOferta se queda con el de gracias. Dos comentarios apilados que no dicen la verdad.",
+      "sugerencia": "Mover rutaGracias con su JSDoc (una línea) antes del bloque «Agenda de la oferta (Spec RF-47)…», o después de agendaDeOferta, para que cada comentario quede pegado a su función."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/escritura.ts",
+      "linea": 153,
+      "detalle": "gracias.metaTitulo repite literal gracias.titulo (dos fuentes del mismo texto, FA-05/FA-55). Nace del test C3 del candado, que exige 8 textos aunque la spec enumera 7; la spec S6 decía title = gracias.titulo.",
+      "sugerencia": "Si el aprobador acepta, bajar el conteo del test a 7 en una etapa de pruebas y que page.tsx use gracias.titulo; mientras tanto, dejarlo como está (el patrón de landing.ts también lo tiene)."
+    }
+  ]
+}

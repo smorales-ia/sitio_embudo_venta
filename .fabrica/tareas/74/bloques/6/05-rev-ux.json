@@ -1,0 +1,27 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/gracias/page.tsx",
+      "linea": 52,
+      "detalle": "El botón «Probar gratis 14 días mientras esperas» lleva hoy a la raíz del SaaS, mientras el de la landing lleva al alta con origen y UTM: dos botones iguales con destinos distintos. Ya está anotado en 03-construccion.md y la spec lo deja para RF-54.",
+      "sugerencia": "Unificar el destino cuando se construya RF-54 (INT-1 o tanda D). Sin cambio de texto."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/VideoYoutube.tsx",
+      "linea": 37,
+      "detalle": "El botón de la fachada solo dice «Ver el video»; el título de la sección ya da el contexto, así que se entiende. Sin un nombre accesible propio, un lector de pantalla anuncia solo «Ver el video».",
+      "sugerencia": "Opcional: aria-describedby apuntando al h2 «Cómo funciona». Sin cambio de texto visible."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/gracias/page.tsx",
+      "linea": 25,
+      "detalle": "El encabezado del sitio en esta ruta sigue enlazando a /empezar (Diagnóstico), no a /escritura. Es el punto de la spec §8, que lo deja fuera del alcance.",
+      "sugerencia": "Decidirlo en INT-1 o con Sergio."
+    }
+  ]
+}

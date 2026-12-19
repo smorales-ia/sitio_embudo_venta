@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-webhook.ts",
+      "linea": 234,
+      "detalle": "Una cancelacion o reprogramacion sin `uri`, con Supabase configurado, responde 202 aunque HubSpot guarde bien. La spec solo fija ese comportamiento para la reserva (C17). Para el Diagnostico cambia el 200 de hoy; Calendly siempre manda `uri`, asi que el riesgo es bajo. Ya figura en Desvios de 03-construccion.md.",
+      "sugerencia": "Dejarlo asi, o registrar `cita_supabase_fallida` sin forzar el 202 cuando la cancelacion no trae `uri`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-webhook.ts",
+      "linea": 206,
+      "detalle": "La condicion de etapas previas a la demo vive en dos sitios: el set ETAPAS_ANTES_DE_LA_DEMO (linea 128) y el filtro `or=(...)` escrito a mano en la URL. Si una cambia, la otra puede quedar desfasada.",
+      "sugerencia": "Armar el filtro `etapa_venta.in.(...)` a partir del mismo set, o anotar en el comentario de la constante que el filtro de la URL debe coincidir."
+    }
+  ]
+}

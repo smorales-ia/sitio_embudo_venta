@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 79,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-18T22:15:00.000Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Candado por agente", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "testsDeEtapa2 · FIJAS", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§La cola de salida", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "§Token y ambientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/79/03-construccion.md", "seccion": "vuelta 1", "util": "si" },
+      { "ruta": "scripts/brain/verificar-brain.mjs", "seccion": "revisarTamanos", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo construye una vuelta 2 los tests que pide el aprobador cuando la tarea nunca tuvo etapa 2 y por eso no hay 02-pruebas.md?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/hooks/candado.mjs", ".fabrica/brain/reglas.md"],
+        "respuesta_hallada_en": "candado.mjs: testsDeEtapa2 devuelve todos:true cuando falta 02-pruebas.md, así que ningún test se puede escribir; no hay salida documentada para el caso"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Sin 02-pruebas.md el candado cierra TODOS los tests: una vuelta que deba escribir tests queda sin salida",
+      "sintoma": "Edit sobre src/lib/proveedores/elegir.test.ts bloqueado con «la tarea 79 no tiene una lista de tests legible en 02-pruebas.md»",
+      "causa_raiz": "testsDeEtapa2 marca todos:true cuando una tarea activa no tiene 02-pruebas.md; esta tarea nació sin probador-rojo, así que la lista nunca existió y el candado cierra cualquier *.test.ts",
+      "solucion": "No se rodeó: el código se construyó y los dos tests quedaron anotados como pendiente BLOQUEADO en 03-construccion.md, con su texto propuesto en el informe",
+      "prevencion": "Cuando el aprobador pida tests nuevos en una tarea sin 02-pruebas.md, el director escribe esa lista antes de lanzar la vuelta (o escribe él los tests)",
+      "firma": "factory/candado-sin-lista-de-tests",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 190, "extracto": "if (rutas.length === 0) { info.todos = true; info.motivo = `la tarea ${id} no tiene una lista de tests legible en 02-pruebas.md` }" },
+        { "comando": "Edit src/lib/proveedores/elegir.test.ts", "extracto": "Bloqueado por el candado del constructor: «src/lib/proveedores/elegir.test.ts» es un test de la etapa 2 (bajo candado: la tarea 79 no tiene una lista de tests legible en 02-pruebas.md)" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "destino_ruta": "docs/aprendizajes.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node --test .claude/hooks/candado.check.mjs con una tarea activa sin 02-pruebas.md y un test fuera de toda lista",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Lo que el candado niega no se rodea: se anota y se sigue con lo que sí se puede construir",
+      "solucion": "Dos pendientes (tests y las tres skills de .claude/**) quedaron BLOQUEADOS en el informe; no se usó sed, heredoc ni script para escribirlos",
+      "prevencion": "Antes de prometer un archivo, probar un Edit: el hook contesta al tiro y el informe sale con el motivo literal",
+      "firma": "factory/no-se-rodea-el-candado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["ADR-107"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "Edit .claude/skills/stack-app/SKILL.md", "extracto": "Bloqueado por el candado del constructor: «.claude/skills/stack-app/SKILL.md» está bajo candado (agentes, skills, hooks y permisos)" },
+        { "comando": "ls .fabrica/llave.json", "extracto": "ls: cannot access '.fabrica/llave.json': No such file or directory" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El log de una configuración rota nombra la variable o la herramienta, nunca su valor",
+      "solucion": "crm_sin_token lleva solo { evento, proveedor }, igual que salidas_sin_config y salidas_supabase_fallido de src/lib/salidas.ts",
+      "prevencion": "Copiar la forma del log vecino del mismo archivo antes de inventar campos",
+      "firma": "secretos/log-nombra-la-variable",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/elegir.ts", "linea": 52, "extracto": "deps.logger?.error(JSON.stringify({ evento: \"crm_sin_token\", proveedor: nombre }))" },
+        { "ruta": "src/lib/salidas.ts", "linea": 355, "extracto": "logger.error(JSON.stringify({ evento: \"salidas_sin_config\", ruta, falta }))" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de HUBSPOT_TOKEN y de env.HUBSPOT_TOKEN dentro de un JSON.stringify en src/lib/proveedores/",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Un logger inyectado por defecto undefined, no console: quien llama decide si hay rastro",
+      "solucion": "DependenciasCrm.logger es opcional (Pick<Console,\"error\">) y la ruta POST /api/salidas/pendientes inyecta console; sin logger no se registra y no se rompe",
+      "prevencion": "En src/lib nunca se toma console directo: lo inyecta el Route Handler, como ya hace manejarPendientesSalidas",
+      "firma": "tests/logger-inyectado",
+      "alcance": "plataforma:nextjs",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/app/api/salidas/pendientes/route.ts", "linea": 19, "extracto": "crm: crearProveedorCrm(process.env, { logger: console })" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

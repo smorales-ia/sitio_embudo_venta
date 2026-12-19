@@ -8,8 +8,24 @@ export const publico = {
   metaPixelId: "1647056123539279",
   /** Enlace del evento "Diagnóstico Gratuito iapro". Vacío = agenda en configuración. */
   calendlyUrl: "https://calendly.com/sergio-morales-iapro/30min",
+  /**
+   * Enlace del evento de la demo de la oferta (Spec RF-47). Vacío = agenda de la oferta en configuración.
+   * NEXT_PUBLIC_CALENDLY_URL_ESCRITURA tiene prioridad. Nunca cae al enlace del Diagnóstico: lo que apunta hoy al
+   * mismo evento es esta decisión de producto, no un respaldo del código.
+   *
+   * Hoy las dos ofertas comparten el evento "Reunión con iapro - 30 min" (de ahí su nombre y su descripción
+   * genéricos, sin nombrar el Diagnóstico): el plan gratuito de Calendly deja un solo tipo de evento encendido.
+   * Cuál es la oferta lo sabe la app por el lead en Supabase, no Calendly, así que los avisos y los recordatorios
+   * siguen siendo los de cada oferta. Con un plan pago, acá va el enlace del evento propio de la demo.
+   */
+  calendlyUrlEscritura: "https://calendly.com/sergio-morales-iapro/30min",
   /** ID de YouTube (11 caracteres) del video de /gracias. Vacío = sin video. */
   videoGraciasYoutubeId: "",
+  /**
+   * ID de YouTube (11 caracteres) del video «Cómo funciona» de /escritura/gracias (Spec RF-49). Vacío = sin la
+   * sección del video. NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID tiene prioridad.
+   */
+  videoComoFuncionaYoutubeId: "",
   /** ID de YouTube (11 caracteres) del video demo de /documentos. Vacío = sin la sección del video. */
   videoDocumentosYoutubeId: "",
   /**
@@ -18,6 +34,11 @@ export const publico = {
    * Se llena cuando el dominio propio apunte a la app.
    */
   sitioUrl: "",
+  /**
+   * Dirección del SaaS «Escritura en un clic» (sin «/» final): destino de «Probar gratis 14 días» y de
+   * «Ver planes y precios» (Spec RF-45 y RF-54). NEXT_PUBLIC_SAAS_ESCRITURA_URL tiene prioridad.
+   */
+  saasEscrituraUrl: "https://juridico.iapro.cl",
 } as const;
 
 /** Dirección pública del sitio, sin «/» final; undefined si no hay ninguna configurada. */

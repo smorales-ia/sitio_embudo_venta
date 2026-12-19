@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T16:10:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/74/tanda.md", "util": "parcial" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "C15", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.test.ts", "util": "si" },
+      { "ruta": "src/app/escritura/gracias/page.tsx", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: antes de tocar las filas condicionales de §4 corrí la prueba de integración y medí que solo C15 estaba en rojo; la migración, calendly-webhook.ts y la página de gracias (que ya usaba urlSaasEscritura) quedaron sin cambios.",
+      "firma": "tanda/filas-condicionales-solo-si-rojo",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 101 },
+        { "ruta": "src/app/escritura/gracias/page.tsx", "linea": 22 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/integracion-escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el descarte toma la URL del SaaS de una constante exportada por enlaces-saas.ts, construida con urlSaasEscritura y la lectura de NEXT_PUBLIC_SAAS_ESCRITURA_URL que ya existían; no se repitió la prioridad de la variable pública ni se agregó process.env en ofertas/escritura.ts (RN-17 · C11).",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts" },
+        { "ruta": "src/lib/ofertas/escritura.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/ofertas/escritura.test.ts src/lib/integracion-escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Con Next.js, una NEXT_PUBLIC_* leída en una constante de módulo de src/lib/ se fija al compilar y también vale en el navegador; un módulo puro que no debe leer variables puede importar esa constante ya resuelta de otro módulo del navegador sin romper la frontera cliente/servidor.",
+      "firma": "next/variable-publica-resuelta-en-modulo",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 11 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm build",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

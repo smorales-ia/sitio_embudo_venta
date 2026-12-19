@@ -3,6 +3,7 @@
  * Fuente literal: docs/contenido/sitio-iapro-v3.md (copy v3.0). Las decisiones del equipo donde el copy choca con el
  * embudo (agendar va a /empezar, sin widget de Calendly, sin boletín ni /seguridad) están al inicio de ese documento.
  */
+import { menuEscritura } from "@/content/escritura";
 import { INSTAGRAM_URL } from "@/content/landing";
 
 /** Enlaces de WhatsApp con su texto precargado (copy §5). */
@@ -16,7 +17,10 @@ export const whatsapp = {
     "https://wa.me/56926858947?text=Buen%20d%C3%ADa%2C%20me%20interesa%20iapro%20Documentos%20para%20mi%20industria%20y%20prefiero%20conversar%20antes%20de%20agendar.",
 } as const;
 
-/** Menú de navegación (copy §2.0). «Productos» y «Servicios» anclan a la bifurcación de la Home. */
+/**
+ * Menú de navegación (copy §2.0). «Productos» y «Servicios» anclan a la bifurcación de la Home.
+ * «Escritura en un clic» viene de escritura.ts (Spec RF-45, diseño §12), no del copy v3.
+ */
 export const menuSitio = {
   etiqueta: "Menú de navegación",
   items: [
@@ -24,6 +28,7 @@ export const menuSitio = {
     { label: "Servicios", href: "/#servicios" },
     { label: "Productos", href: "/#productos" },
     { label: "Documentos IA", href: "/documentos" },
+    menuEscritura,
     { label: "Contacto", href: "#contacto" },
   ],
 } as const;

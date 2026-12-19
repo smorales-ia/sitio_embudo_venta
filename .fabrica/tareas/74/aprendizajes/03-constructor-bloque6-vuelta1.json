@@ -1,0 +1,88 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T15:45:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": "src/lib/escritura.test.ts", "util": "si" },
+      { "ruta": "src/lib/calendly.test.ts", "util": "si" },
+      { "ruta": "src/app/gracias/page.tsx", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/content/escritura.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.5", "util": "si" },
+      { "ruta": "docs/embudo-escritura/v0/gracias/content/escritura.ts", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: antes de tocar el menú medí que el bloque 1 ya había dejado «Escritura en un clic» en menuSitio y que C11 y C12 estaban en verde; sitio.ts y sitio.test.ts quedaron sin cambios aunque la spec los listaba en §4.",
+      "firma": "tanda/premisa-ya-construida-por-bloque-anterior",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/content/escritura.ts", "linea": 11 },
+        { "ruta": ".fabrica/tareas/74/02-pruebas.md" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/sitio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la URL del SaaS de la página sale de urlSaasEscritura (bloque 1) y la forma de la página copia la de /gracias con Tarjeta y botonPrimario de funnel/ui.tsx; no se repitió la lógica de prioridad de la variable pública ni el quitado de la «/» final.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/app/escritura/gracias/page.tsx" },
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 14 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Una prueba del candado que cuenta los textos de un objeto de contenido (toBe(8)) puede no calzar con los campos que enumera la spec (7). El constructor no la toca: completa con un texto literal ya presente en el documento (metaTitulo = titulo, patrón del Diagnóstico) y lo deja en «Tests que creo mal» para el aprobador.",
+      "firma": "tests/conteo-de-textos-distinto-a-la-spec",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/escritura.test.ts", "linea": 192 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Una fachada de YouTube probada con renderToStaticMarkup no debe nombrar «youtube» en el HTML inicial (ni en clases ni en atributos): la URL del iframe se arma solo en la rama abierta del componente.",
+      "firma": "ui/fachada-video-sin-rastro-en-html-inicial",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

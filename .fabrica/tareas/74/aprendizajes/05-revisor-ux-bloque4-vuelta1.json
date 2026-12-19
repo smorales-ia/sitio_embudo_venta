@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T18:00:00-03:00",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": "src/components/funnel/ScheduleStep.tsx", "util": "si" },
+      { "ruta": "src/content/escritura.ts", "seccion": "flujo.agenda", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El texto de la agenda promete una invitación aunque la agenda aún esté en configuración.",
+      "firma": "ui/texto-agenda-sin-configurar",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/components/funnel/ScheduleStep.tsx", "linea": 33 }
+      ]
+    }
+  ]
+}

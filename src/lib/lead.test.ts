@@ -13,6 +13,7 @@ import {
   telefonoSchema,
 } from "@/lib/lead";
 import { toHubSpotProperties } from "@/lib/hubspot";
+import { leadDeLasPreguntas, leadDelAgendado, leadDelCelular, leadDelContacto } from "@/lib/embudo";
 
 const contactoValido = {
   email: "Ana@Empresa.cl ",
@@ -315,5 +316,101 @@ describe("oferta escritura en leadSchema (RF-42)", () => {
     const buena = leadSchema.safeParse({ email: "ana@empresa.cl", paso: "agendado", oferta: "diagnostico" });
     expect(buena.success).toBe(true);
     if (buena.success) expect(buena.data.oferta).toBe("diagnostico");
+  });
+});
+
+describe("RF-46 · cuerpos de POST /api/lead por oferta", () => {
+  const email = "cliente.prueba@estudio-prueba.cl";
+  const fecha = "2026-12-16T12:00:00.000Z";
+  const utm = { source: "instagram", content: "video-01" };
+  const contacto = {
+    nombre: "Cliente Prueba",
+    email,
+    empresa: "Estudio Prueba",
+    aceptaPrivacidad: true,
+    consentimientoMarketing: false,
+  };
+  const respuestas = { rol: "titular", operaciones: "6-15", mutuarias: "si", plazo: "este_mes" } as const;
+
+  it("RF-46 · C7 · el flujo de escritura manda oferta en las 4 llamadas", () => {
+    const c1 = leadDelContacto(contacto, fecha, utm, "escritura");
+    const c2 = leadDeLasPreguntas(email, respuestas, "califica", "escritura");
+    const c3 = leadDelCelular(email, "+56911111111", "escritura");
+    const c4 = leadDelAgendado(email, "escritura");
+    expect(c1).toEqual({
+      email,
+      paso: "contacto",
+      nombre: "Cliente Prueba",
+      empresa: "Estudio Prueba",
+      aceptaPrivacidad: true,
+      consentimientoMarketing: false,
+      fechaConsentimiento: fecha,
+      calificacion: "pendiente",
+      utm,
+      oferta: "escritura",
+    });
+    expect(c2).toEqual({
+      email,
+      paso: "agenda",
+      respuestasEscritura: respuestas,
+      calificacion: "califica",
+      oferta: "escritura",
+    });
+    expect("respuestas" in c2).toBe(false);
+    expect(c3).toEqual({ email, paso: "agenda", telefono: "+56911111111", oferta: "escritura" });
+    expect(c4).toEqual({ email, paso: "agendado", calificacion: "califica", oferta: "escritura" });
+    for (const c of [c1, c2, c3, c4]) {
+      const r = leadSchema.safeParse(c);
+      expect(r.success).toBe(true);
+      if (r.success) expect(r.data.oferta).toBe("escritura");
+    }
+    const parseado = leadSchema.parse(c2);
+    const props = toHubSpotProperties(parseado);
+    for (const clave of ["iapro_rol", "iapro_plazo", "iapro_tamano_empresa", "iapro_proceso_principal"]) {
+      expect(Object.keys(props)).not.toContain(clave);
+    }
+  });
+
+  it("RF-46 · C8 · el descartado de la oferta queda en preguntas con su motivo", () => {
+    const malas = { ...respuestas, rol: "otro" } as const;
+    const c = leadDeLasPreguntas(email, malas, "no_es_para_ti", "escritura");
+    expect(c).toEqual({
+      email,
+      paso: "preguntas",
+      respuestasEscritura: malas,
+      calificacion: "no_es_para_ti",
+      oferta: "escritura",
+    });
+    expect(leadSchema.safeParse(c).success).toBe(true);
+    const m = leadDeLasPreguntas(email, malas, "no_es_momento", "escritura");
+    expect(m.paso).toBe("preguntas");
+    expect(m.calificacion).toBe("no_es_momento");
+  });
+
+  it("RF-46 · C9 · sin oferta los 4 cuerpos son los de hoy", () => {
+    const resp = { rol: "gerente", tamano: "51-200", proceso: "documentos", plazo: "1-3_meses" } as const;
+    const c1 = leadDelContacto(contacto, fecha, utm);
+    const c2 = leadDeLasPreguntas(email, resp, "califica");
+    const c3 = leadDelCelular(email, "+56911111111");
+    const c4 = leadDelAgendado(email);
+    expect(c1).toEqual({
+      email,
+      paso: "contacto",
+      nombre: "Cliente Prueba",
+      empresa: "Estudio Prueba",
+      aceptaPrivacidad: true,
+      consentimientoMarketing: false,
+      fechaConsentimiento: fecha,
+      calificacion: "pendiente",
+      utm,
+    });
+    expect(c2).toEqual({ email, paso: "agenda", respuestas: resp, calificacion: "califica" });
+    expect(c3).toEqual({ email, paso: "agenda", telefono: "+56911111111" });
+    expect(c4).toEqual({ email, paso: "agendado", calificacion: "califica" });
+    for (const c of [c1, c2, c3, c4]) {
+      expect("oferta" in c).toBe(false);
+      expect("respuestasEscritura" in c).toBe(false);
+    }
+    expect(leadDelContacto(contacto, fecha, null).utm ?? null).toBeNull();
   });
 });

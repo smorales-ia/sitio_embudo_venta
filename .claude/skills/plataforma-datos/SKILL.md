@@ -27,10 +27,10 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 - Tests: `fetch` simulado siempre (`src/lib/supabase.test.ts`, `src/lib/registroLead.test.ts`). La fábrica nunca habla
   con el proyecto de producción (`<ref>.supabase.co`).
 
-## Supabase es el cerebro del embudo (Spec 0.4.0 §6, pendiente de construir)
+## Supabase es el cerebro del embudo (Spec 0.4.0 §6; qué está construido y qué no lo dice la columna «Estado» de la Spec)
 - Decisión del 14-dic-2026 (RF8 de la orden de Sergio): toda decisión del embudo se calcula en la app leyendo
-  Supabase; HubSpot, Calendly, Brevo, Meta y n8n son reemplazables, detrás de un adaptador (aún no existe `src/lib/proveedores/`:
-  la crea la tanda A; RF-43, RNF-08) y una variable (`CRM_PROVEEDOR`…). Lo que sale hacia ellos pasa por la tabla `salidas` (cola de salida,
+  Supabase; HubSpot, Calendly, Brevo, Meta y n8n son reemplazables, detrás de un adaptador (`src/lib/proveedores/`, que
+  ya existe: lo creó la tanda A; RF-43, RNF-08) y una variable (`CRM_PROVEEDOR`…). Lo que sale hacia ellos pasa por la tabla `salidas` (cola de salida,
   RF-44) que n8n transporta y confirma. La llamada directa a HubSpot de RF-15 sigue igual; la cola la complementa y
   reintenta lo que quedó en `hubspot_sincronizado = false` (TBD-14 cerrado).
 - Columnas y tablas de la oferta `escritura` (RF-42): `leads.oferta` (default `diagnostico`), `etapa_venta`,
@@ -46,8 +46,9 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   RF-51); el pipeline lo crea el responsable en la última tanda.
 - Cada lead es un **contacto** de HubSpot (portal `52065410`, cuenta de iapro), escrito después de Supabase. Si
   HubSpot falla, el lead queda en Supabase con `hubspot_sincronizado = false` y completo en los logs de Railway.
-- Las puertas a HubSpot son solo de servidor y todas pasan por `src/lib/hubspot.ts`. El navegador nunca habla con
-  HubSpot.
+- Las puertas a HubSpot son solo de servidor y pasan por `src/lib/hubspot.ts` (contactos) y por el adaptador
+  `src/lib/proveedores/hubspot-crm.ts`, que envuelve a `hubspot.ts` para el contacto y llama a la API para el negocio
+  (Spec RF-43, RNF-08). El navegador nunca habla con HubSpot.
   - `POST /api/lead` (`src/app/api/lead/route.ts`), que llama a `registrarLead` y este a `processLead`: el lead y sus
     respuestas (Spec §2.1).
   - Desde la Spec 0.2.0 §2.4: `POST /api/calendly` escribe la cita (`iapro_cita_*`) y `POST /api/recordatorios/enviado`
@@ -88,7 +89,8 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   `SUPABASE_SECRET_KEY` (arriba) y los de Calendly, n8n y Brevo (skill `plataforma-automatizacion`). Nunca `NEXT_PUBLIC_HUBSPOT_*`, nunca en el repo, un test o un informe.
 - **No hay portal de pruebas** (`base_pruebas` de la config es un marcador): dev y producción escriben en el mismo
   portal si tienen token. Por eso el ambiente dev de Railway va **sin** `HUBSPOT_TOKEN` (sus leads quedan en los logs)
-  salvo que Sergio decida otra cosa.
+  salvo que Sergio decida otra cosa. Sin token, `crearProveedorCrm` devuelve `null` y la salida `crm` espera
+  `pendiente` en la cola: no gasta intentos ni termina `fallida` por una configuración ausente (issue #79).
 
 ## Nunca en tests ni en la fábrica
 - Nunca una llamada real a HubSpot: los tests inyectan `fetchImpl` y `sleep` simulados (ver `src/lib/hubspot.test.ts`).
@@ -96,12 +98,13 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   trabajo de Sergio o de una sesión suya con el conector.
 
 ## Qué mira cada agente aquí
-- **revisor-codigo:** escritura solo por `src/lib/hubspot.ts` desde las rutas de arriba; propiedades y valores iguales a la Spec §2.1.1; el usuario nunca
-  queda bloqueado por HubSpot.
+- **revisor-codigo:** escritura solo por `src/lib/hubspot.ts` y su adaptador `proveedores/hubspot-crm.ts`, desde las
+  rutas de arriba; propiedades y valores iguales a la Spec §2.1.1; el usuario nunca queda bloqueado por HubSpot.
 - **revisor-seguridad:** token o clave de Supabase fuera del servidor, en el código o en un log; un componente
   `"use client"` que importe `src/lib/hubspot.ts`, `src/lib/supabase.ts` o `src/lib/registroLead.ts`; una política RLS
   que abra `leads` a una clave pública; datos personales en una URL o en un log que no sea el respaldo del lead. Token expuesto = bloqueante.
 - **revisor-riesgo (juicio):** cambiar qué se escribe en HubSpot (otra propiedad, otro valor, otra llave) es al menos
-  `medio` aunque el archivo sea «bajo»; `src/lib/*hubspot*` y `src/app/api/**` ya suben solos por `herramientas[]` de
-  `factory.config.json`.
+  `medio` aunque el archivo sea «bajo». Ya suben solos por `factory.config.json`: `src/lib/**/*hubspot*` y
+  `src/app/api/**` por `herramientas[]`; `supabase/migrations/**` (alto) y `src/lib/supabase.ts`,
+  `src/lib/registroLead.ts` y `src/lib/salidas.ts` (medio) por `riesgo.reglas_proyecto` (issue #80).
 - **probador · constructor:** `fetch` simulado siempre; afirmar la URL, el método, el Bearer y las propiedades enviadas.

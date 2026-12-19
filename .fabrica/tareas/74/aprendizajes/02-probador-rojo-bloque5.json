@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T15:20:00-03:00",
+  "paso": "pruebas-bloque-5",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.test.ts", "seccion": "simuladores de RF-47", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "encolarSalida", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "La función lead_por_email solo devuelve id, oferta y etapa: los avisos necesitan el lead completo",
+      "sintoma": "La spec (S1) supone que RF-47 entrega el lead con nombre, empresa y respuestas, pero la migración devuelve 3 columnas",
+      "causa_raiz": "La spec de RF-48 depende de una lectura de RF-47 que hoy no trae esas columnas",
+      "solucion": "Los tests simulan el lead completo por la función y por un GET a leads; el constructor elige la lectura (la migración es riesgo alto)",
+      "firma": "spec/lectura-lead-avisos",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 8, "extracto": "returns table (id uuid, oferta text, etapa_venta text)" },
+        { "comando": "pnpm exec vitest run src/lib/avisos.test.ts src/lib/calendly-webhook.test.ts src/lib/recordatorios.test.ts", "extracto": "Tests 8 failed | 37 passed (45); avisos.test.ts: Cannot find package '@/lib/avisos'" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T14:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.4", "util": "si" },
+      { "ruta": "src/content/escritura.ts", "seccion": "descarte", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Textos de descarte de la oferta coinciden literal con el diseno 12.4, sin Instagram ni exclamaciones.",
+      "firma": "ui/textos-literales-del-diseno",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/content/escritura.ts", "linea": 113 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba C6 compara con readFileSync el documento de diseno.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

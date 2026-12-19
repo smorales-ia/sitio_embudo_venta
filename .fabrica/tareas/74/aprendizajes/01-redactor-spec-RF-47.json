@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-16T12:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.5, RF-25 a RF-29, RF-04 a RF-09", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-07, RF-08, RF-25, RF-51, RN-16", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§3, §5 a §8, §12.2 a §12.6", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 tandas A a D", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "§2 y §3", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/components/funnel/ScheduleStep.tsx", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/lib/proveedores/agenda.ts", "util": "parcial" },
+      { "ruta": "src/lib/proveedores/crm.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cómo lee el servidor una fila de leads por email sin poner el email en la URL de Supabase",
+        "donde_busco": [".claude/skills/plataforma-datos (Supabase es la fuente principal)", "src/lib/supabase.ts", "src/lib/salidas.ts", "supabase/migrations/"],
+        "respuesta_hallada_en": "no existe: solo hay upsert por email en el cuerpo (que crea la fila si no existe); la spec RF-47 agrega una función RPC lead_por_email"
+      },
+      {
+        "pregunta": "Cómo sabe el webhook de Calendly a qué oferta pertenece una cita",
+        "donde_busco": ["Spec RF-47", "docs/embudo-escritura/01-diseno-construccion.md §8"],
+        "respuesta_hallada_en": "diseño §8 y §0 D10: por el evento «Demo Escritura en un clic»; se usa scheduled_event.name del aviso"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no dice qué pasa con una reserva de Calendly cuyo email no está en Supabase (¿se crea el lead sin privacidad?)",
+      "sintoma": "RF-47 pide guardar la cita en citas (lead_id obligatorio) y RN-05 prohíbe guardar datos sin aceptar la privacidad; RF-25 ya crea el contacto en HubSpot en ese caso",
+      "causa_raiz": "RF-47 asume que toda reserva viene de un lead del formulario",
+      "solucion": "Supuesto de la spec: no se crea el lead, queda una línea cita_sin_lead en los logs (P1, no bloquea)",
+      "firma": "spec/reserva-sin-lead",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47", "RN-05", "RF-25"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 296, "extracto": "RF-47 · además guarda la cita en citas con la oferta según el evento" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 73, "extracto": "RN-05 · Sin aceptar la política de privacidad no se guarda ningún dato de contacto" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/calendly-webhook.test.ts › «RF-47 · C13 · sin lead en Supabase no se crea nada»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no dice si cancelar la demo mueve el negocio del CRM (RF-47 vuelve la etapa a calificado; RF-51 solo mueve por prueba, cliente y perdido)",
+      "firma": "spec/cancelacion-negocio-crm",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47", "RF-51", "RN-18"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 309, "extracto": "RF-51 · los cambios posteriores de etapa_venta que hace la app (prueba, cliente, perdido por RF-55) mueven el negocio" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Leer leads por email exige una función RPC: PostgREST filtra solo por la URL y la regla prohíbe el email en la URL; un upsert crearía la fila",
+      "sintoma": "Cualquier webhook que deba encontrar un lead por email (Calendly, conversión del SaaS) choca con la regla «el email va en el cuerpo, nunca en la URL»",
+      "causa_raiz": "La skill plataforma-datos solo describe el upsert; no dice cómo leer una fila por email",
+      "solucion": "Función public.lead_por_email(p_email text) ejecutable solo por service_role, llamada con POST /rest/v1/rpc/lead_por_email",
+      "prevencion": "Sumar a la skill plataforma-datos cómo se lee un lead por email sin ponerlo en la URL",
+      "firma": "spec/leer-lead-por-email",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "upsert con on_conflict=email y Prefer: resolution=merge-duplicates; el email va en el cuerpo, nunca en la URL" },
+        { "ruta": "src/lib/salidas.ts", "linea": 461, "extracto": "lecturas solo por id=eq.<id>; ninguna por email" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de 'email=eq' en src/lib/ sin resultados",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "La oferta de la cita sale del nombre del evento de Calendly (Spec «según el evento», diseño §8), no de la fila de leads como proponía la recepción",
+      "firma": "spec/oferta-de-la-cita",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 210, "extracto": "La oferta de la cita se sabe por el evento (event_type del webhook = evento «Demo Escritura en un clic»)." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/calendly-webhook.test.ts › «RF-47 · C7»",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

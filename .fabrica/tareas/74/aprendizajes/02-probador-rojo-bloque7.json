@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T16:10:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "doble de Supabase en memoria", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "filtros PostgREST que usa (or=, in.)", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "seccion": "filtros gte/lte de emailsConDemo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "El doble de Supabase de una spec de integración debe entender los filtros que el código real manda (or=(…), gte., lte.) aunque la spec no los liste, y registrar los que no entiende en una lista que un afterEach exija vacía: si no, pedirSupabase se traga el error como fallo de red y el caso pasa o falla por la razón equivocada.",
+      "firma": "tests/doble-supabase-filtros-no-modelados",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-escritura.test.ts",
+          "extracto": "Tests 1 failed | 13 passed (14) · C15: expected 'https://juridico.iapro.cl/crear-cuenta' to match /^https:\\/\\/saas\\.ejemplo\\.cl\\/crear-cuenta/"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

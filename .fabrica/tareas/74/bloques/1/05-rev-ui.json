@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/page.tsx",
+      "linea": 44,
+      "detalle": "No hay capturas del robot a 375 px (C11): el botón «Agendar una demo de 30 minutos» sobre el pliegue con el menú de 6 ítems (hasta 3 filas de 44 px) se juzga solo por el código. Hero compacto (py-8, h1 text-3xl, botones min-h-12 a ancho completo) lo hace plausible.",
+      "sugerencia": "Confirmar en la captura del PR a 375 px que el primer botón se ve sin desplazarse; si no, ajustar el hero o el encabezado."
+    }
+  ]
+}

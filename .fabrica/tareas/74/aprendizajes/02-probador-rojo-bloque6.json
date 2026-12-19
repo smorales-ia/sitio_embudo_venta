@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T15:40:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "RF-45 C1 compara solo contra §12", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un bloque posterior que suma un texto de otra sección del diseño (§10) rompe la prueba «tal cual» del bloque 1 si compara solo contra §12; el probador la ajusta a todo el documento en el mismo test.",
+      "firma": "tests/tal-cual-contra-documento-entero",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/calendly.test.ts src/lib/escritura.test.ts src/lib/sitio.test.ts",
+          "extracto": "FAIL escritura.test.ts: Cannot find package '@/components/escritura/VideoYoutube' · calendly C1: rutaGracias is not a function · Tests 1 failed | 20 passed"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

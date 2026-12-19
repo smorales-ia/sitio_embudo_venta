@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T14:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": "src/app/escritura/page.tsx", "util": "si" },
+      { "ruta": "src/components/escritura/BotonPruebaEscritura.tsx", "util": "si" },
+      { "ruta": "src/components/sitio/ui.tsx", "seccion": "botones", "util": "si" },
+      { "ruta": "src/components/SiteHeader.tsx", "util": "si" }
+    ],
+    "no_encontrado": [
+      { "pregunta": "¿Hay capturas a 375 px de /escritura para este bloque?", "donde_busco": ".fabrica/tareas/74/" }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-ui-01",
+      "tipo": "leccion",
+      "resumen": "Sin capturas del robot, el criterio de primer botón sobre el pliegue a 375 px solo se juzga por el código; queda como baja para confirmar en el PR.",
+      "firma": "ui/captura-375-pendiente",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/app/escritura/page.tsx" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

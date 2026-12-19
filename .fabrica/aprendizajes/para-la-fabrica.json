@@ -292,6 +292,46 @@
       ],
       "tarea": 66,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tanda/choque-entre-specs-hermanas",
+      "alcance": "factory",
+      "resumen": "Un choque entre dos specs de la misma tanda, anunciado por la spec de integración como pregunta que «no bloquea», llegó sin resolver hasta la auditoría y la hizo FALLA.",
+      "sintoma": "La spec RF-45 fija su criterio C1 contra un tramo del documento de diseño y la spec RF-49 manda cambiar esa misma prueba para comparar con el documento entero; el bloque 6 lo hizo y RF-45 · C1 quedó incumplido.",
+      "causa_raiz": "Dos specs de la misma tanda fijan criterios incompatibles sobre un mismo archivo de prueba; la spec de integración lo anunció como pregunta sin bloqueo y nadie lo resolvió antes de construir el bloque afectado.",
+      "prevencion": "Cuando la spec de integración detecta un choque entre specs hermanas, ese bloque se frena hasta resolverlo con un supuesto único antes de construir (no basta con preguntar).",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego.json",
+          "linea": 36
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/09-director.json",
+          "linea": 34
+        }
+      ],
+      "tarea": 74,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "supabase/lectura-por-email-rpc",
+      "alcance": "plataforma:supabase",
+      "resumen": "Leer una fila por un dato personal (el email) sin ponerlo en la URL de PostgREST exige una función RPC con el dato en el cuerpo; la ficha no dice cómo.",
+      "sintoma": "Un webhook que debe encontrar un lead por email choca con la regla «el email va en el cuerpo, nunca en la URL»: PostgREST filtra solo por la URL y un upsert crearía la fila.",
+      "causa_raiz": "La guía de Supabase solo describe el upsert por email; no dice cómo leer una fila por email.",
+      "prevencion": "Sumar a la ficha: función RPC stable, security invoker, search_path vacío, execute revocado a public, anon y authenticated y dado solo a service_role, llamada con POST y el dato en el cuerpo.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/01-redactor-spec-RF-47.json",
+          "linea": 86
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 42
+        }
+      ],
+      "tarea": 74,
+      "version_fabrica": "1.1.15"
     }
   ]
 }
