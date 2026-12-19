@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "issue": 82,
+  "fecha": "2026-12-19T03:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/01-spec.md", "seccion": "§3 Alcance · §6 Riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/lib/embudo-oferta.test.ts", "util": "si" },
+      { "ruta": "src/lib/lead.test.ts", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "leadSchema · oferta", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un valor que el navegador declara (oferta del flujo) solo es seguro porque el servidor lo valida con z.enum; la revisión lo confirmó en lead.ts antes de aprobar, sin fiarse de la spec.",
+      "firma": "api/valor-cliente-validado-servidor",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42", "RF-46"],
+      "evidencia": [
+        { "ruta": "src/lib/embudo.ts", "linea": 58, "extracto": "oferta: \"diagnostico\"," },
+        { "ruta": "src/lib/lead.ts", "linea": 128, "extracto": "oferta: z.enum(OFERTAS).optional()," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/lead.test.ts › «C4 · oferta acepta solo diagnostico y escritura» ya lo cubre",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Al tocar un módulo de src/lib que importa un componente \"use client\" (embudo.ts ← Funnel.tsx), la revisión de seguridad comprueba con grep su cadena de imports: sin supabase, hubspot ni registroLead.",
+      "firma": "ui/lib-compartida-sin-cliente-servidor",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "grep -n '^import' src/lib/embudo.ts src/lib/ofertas/escritura.ts src/lib/calendly.ts", "extracto": "solo @/content/*, @/lib/calificacion, tipos de @/lib/lead, @/lib/ofertas/escritura, @/lib/enlaces-saas, @/lib/utm" },
+        { "ruta": "src/lib/embudo-oferta.test.ts", "linea": 159, "extracto": "for (const prohibido of [\"@/lib/supabase\", \"@/lib/hubspot\", \"@/lib/registroLead\"])" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/embudo-oferta.test.ts › «RF-46 · C11» ya vigila los componentes; falta que vigile src/lib/embudo.ts y src/lib/calendly.ts como módulos compartidos",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

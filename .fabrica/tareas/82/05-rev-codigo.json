@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/lead.test.ts",
+      "linea": 420,
+      "detalle": "El lint avisa de '_oferta' sin usar (desestructuración para quitar la clave). Es un test del candado, solo lo toca la etapa 2.",
+      "sugerencia": "Sin acción en esta vuelta; si molesta, en una tarea de pruebas usar un clon con delete."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "linea": 295,
+      "detalle": "C7 lo aplicó el PR #93 en dev y también cambió la columna Estado de RF-46, que C7 no pedía. No es de esta rama.",
+      "sugerencia": "Sergio lo ve en la revisión; el diff de la rama no toca la Spec."
+    }
+  ]
+}
