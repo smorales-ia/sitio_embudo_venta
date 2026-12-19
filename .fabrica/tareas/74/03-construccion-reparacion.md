@@ -52,10 +52,16 @@ Ninguno. Los dos archivos del candado (`src/lib/escritura.test.ts`, `src/lib/sit
 tocaron y describen bien lo que piden C1 a C7.
 
 ## Notas para el director (fuera del alcance SÍ: no se construyeron)
-1. **Fricción de la fábrica, igual que la del probador:** una sesión de reparación no puede dejar sus informes donde
-   corresponde. La corrección natural es ampliar la excepción del candado a
-   `^\.fabrica/tareas/[^/]+/(reparacion/)?(03-[^/]+|aprendizajes/[^/]+)$`, con su caso en `pnpm test:hooks`. Toca
-   `.claude/hooks/**` (núcleo): necesita el OK de Sergio y su propio issue.
+1. ~~**Fricción de la fábrica, igual que la del probador:** una sesión de reparación no puede dejar sus informes donde
+   corresponde. La corrección natural es ampliar la excepción del candado…~~
+   **CORREGIDO POR EL DIRECTOR (19-dic-2026, después de la primera auditoría):** el diagnóstico era falso y el hook no
+   se toca. El candado no rechaza las sesiones de reparación: rechaza **subcarpetas**
+   (`if (!dentro.includes('/'))`, `.claude/hooks/candado.mjs:88`), y como compara el prefijo con `startsWith`, un
+   informe llamado `03-construccion-reparacion.md` **directo** bajo `.fabrica/tareas/<id>/` sí lo puede escribir el
+   agente. Comprobado con `motivoZona()` para los 6 agentes: todos pueden. La fricción la causó el director al pedir
+   los informes en `.fabrica/tareas/74/reparacion/`; los archivos se movieron a la carpeta de la tarea con el sufijo
+   `-reparacion`. **Regla para la próxima reparación:** los informes van directos bajo la carpeta de la tarea, con el
+   prefijo de etapa intacto (`0N-…`) y el sufijo que los distinga.
 2. **RG1 queda cubierto por dos lados:** la prueba C5/C6 (falla si la tanda D deja el desvío) y el comentario del
    `next.config.ts`, que nombra la RF, el archivo y la prueba. Vale la pena que el issue de la tanda D lo cite.
 3. `next.config.ts` no está en la tabla `FIJAS`, pero cambia el despliegue: el revisor de riesgo lo verá como cambio

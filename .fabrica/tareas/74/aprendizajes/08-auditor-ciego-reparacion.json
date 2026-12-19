@@ -1,0 +1,108 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-19T00:00:00Z",
+  "paso": "auditoria-reparacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente · Dónde se compila", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "VISIBLES / clasificar", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/08-auditoria.md", "seccion": "Cada FAIL con su causa", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "seccion": "C1, C13, Alcance NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "seccion": "C7, S2", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "seccion": "Navegación C1–C3", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate.completo", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo lee el auditor ciego la spec de una reparación guardada en .fabrica/tareas/<id>/reparacion/01-spec.md?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/hooks/ceguera.mjs"],
+        "respuesta_hallada_en": "No se puede: VISIBLES de ceguera.mjs solo admite 01-* directo bajo la carpeta de la tarea; el hook bloqueó el Read."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "La ceguera bloquea la spec de una reparación en reparacion/01-spec.md: los C1–C10 quedaron NO VERIFICABLES y el veredicto fue FALLA sin defecto medido.",
+      "sintoma": "Read de .fabrica/tareas/74/reparacion/01-spec.md → «Bloqueado por la ceguera del auditor»; el prompt del director decía que esa spec era lo único que debía leer.",
+      "causa_raiz": "VISIBLES = /^(01-[^/]*|08-[^/]*|aprendizajes\\/08-[^/]*)$/ no contempla una subcarpeta de reparación; el flujo de reparación (DF-041/DF-043) guarda la spec ahí.",
+      "solucion": "Relanzar al auditor con los Cn y la tabla §4 pegados en el prompt, o guardar la spec de la reparación en una ruta visible (p. ej. 01-spec-reparacion.md) y que el candado del auditor admita reparacion/08-*.",
+      "prevencion": "Que la skill fabrica fije la ruta de los informes de una reparación y que ceguera.mjs y candado.mjs la reconozcan, con su caso de prueba.",
+      "firma": "factory/ceguera-subcarpeta-reparacion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 28, "extracto": "const VISIBLES = /^(01-[^/]*|08-[^/]*|aprendizajes\\/08-[^/]*)$/i" },
+        { "comando": "Read .fabrica/tareas/74/reparacion/01-spec.md", "extracto": "Bloqueado por la ceguera del auditor (.claude/hooks/ceguera.mjs): «…/reparacion/01-spec.md» es parte de lo que el auditor ciego no lee" }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": ".claude/hooks/ceguera.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en ceguera.check.mjs: clasificar('.fabrica/tareas/74/reparacion/01-spec.md') === null",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "hallazgo_auditor",
+      "resumen": "alcance.mjs verificar <id> compara con las specs de la tanda y no con la de la reparación: CE1 FALLA aunque el §4 de la reparación nombre los archivos.",
+      "sintoma": "CE1 FALLA · archivos fuera de la tabla (de las 8 specs de la tanda): docs/embudo-escritura/01-diseno-construccion.md, next.config.ts",
+      "causa_raiz": "El script no sabe que existe reparacion/01-spec.md; en una reparación el alcance vigente es el de esa spec.",
+      "solucion": "Que alcance.mjs acepte la spec de la reparación (o un parámetro --spec) cuando la carpeta reparacion/ existe.",
+      "firma": "factory/alcance-sin-spec-reparacion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "CE1 FALLA · archivos fuera de la tabla «Archivos a tocar» (de las 8 specs de la tanda): docs/embudo-escritura/01-diseno-construccion.md, next.config.ts · Criterios estándar: FALLA" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en alcance.check.mjs con una carpeta reparacion/01-spec.md cuyo §4 nombra un archivo que las specs de la tanda no traen → CE1 OK",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "hallazgo_auditor",
+      "resumen": "RF-45 · C13 («cambios de sitio.test.ts solo dentro de un describe») sigue sin cumplirse a la letra: la reparación suma otro describe fuera para el desvío de /escritura/videos.",
+      "sintoma": "git diff 8955c7c HEAD -- src/lib/sitio.test.ts muestra el import existsSync y describe('sitio · desvío provisorio de /escritura/videos…') fuera de describe('sitio · textos literales del copy v3'.",
+      "causa_raiz": "Un criterio que fija «cambios solo dentro de X» en un archivo compartido se rompe en cuanto otra spec necesita un test en el mismo archivo; el hallazgo original (casos de RF-49 fuera) sí quedó cerrado.",
+      "solucion": "Que la spec de la reparación redefina C13 explícitamente o que el test del desvío viva en otro archivo (p. ej. src/lib/redirecciones.test.ts).",
+      "prevencion": "En spec-factory: un criterio de ubicación dentro de un archivo de prueba compartido nombra los describe permitidos, no «solo uno».",
+      "firma": "spec/criterio-ubicacion-fragil",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/sitio.test.ts", "linea": 87, "extracto": "describe(\"sitio · desvío provisorio de /escritura/videos (RF-56, tanda D)\", async () => {" },
+        { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "linea": 177, "extracto": "muestra cambios solo dentro de `describe(\"sitio · textos literales del copy v3\"`" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-04",
+      "tipo": "leccion",
+      "resumen": "Para apagar `pnpm start` de Next 16 hay que matar por PID: el proceso se llama next-server y `pkill -f \"next start\"` no lo alcanza.",
+      "solucion": "pgrep -af \"next-server|next start\" y kill <pid del next-server> <pid del sh -c next start>; comprobar con /dev/tcp que el puerto quedó libre.",
+      "firma": "entorno/next-start-kill-por-pid",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "comando": "pgrep -af \"next-server|next start\"", "extracto": "20854 sh -c next start · 20855 next-server (v16.4.6)" },
+        { "comando": "kill 20855 20854; pgrep -af next-server", "extracto": "servidor detenido: ningún proceso next-server · 3100 libre" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

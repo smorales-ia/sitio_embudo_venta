@@ -45,12 +45,12 @@ comportamiento del Diagnóstico ni construir ninguna RF pendiente.
   comportamiento ante una variable mal puesta y no lo pide ningún criterio.
 
 ## 4. Archivos a tocar
-| Archivo | Qué | R |
+| Ruta | Acción | Qué |
 |---|---|---|
-| `docs/embudo-escritura/01-diseno-construccion.md` | §12.5: suma «Ver el video» a la viñeta de `gracias` | R1 |
-| `src/lib/escritura.test.ts` | C1 compara contra `tramo12` (ya calculado y hoy sin usar) | R1 |
-| `src/lib/sitio.test.ts` | mueve C11 y C12 adentro del `describe` del copy v3; filtra por `href` | R2 |
-| `next.config.ts` | desvío provisorio `/escritura/videos` → `/escritura` (temporal) | R3 |
+| `docs/embudo-escritura/01-diseno-construccion.md` | modificar | §12.5: suma «Ver el video» a la viñeta de `gracias` (R1) |
+| `src/lib/escritura.test.ts` | modificar | C1 compara contra `tramo12` (ya calculado y hoy sin usar) (R1) |
+| `src/lib/sitio.test.ts` | modificar | mueve C11 y C12 adentro del `describe` del copy v3; filtra por `href` (R2) |
+| `next.config.ts` | modificar | desvío provisorio `/escritura/videos` → `/escritura` (temporal, R3) |
 
 ## 5. Criterios (Dado / Cuando / Entonces)
 - **C1** · Dado `docs/embudo-escritura/01-diseno-construccion.md` · Cuando se lee el tramo §12 (desde la línea
@@ -119,6 +119,20 @@ comportamiento del Diagnóstico ni construir ninguna RF pendiente.
   así que el 404 es alcanzable hoy por una visita real.
 - **S3** · La redirección es temporal (`permanent: false`, 307) para que ningún navegador ni buscador la guarde
   cuando la tanda D la retire.
+- **S4** · **Qué alcanza la letra de RF-45 · C13.** Ese criterio dice que
+  `git diff origin/dev...HEAD -- src/lib/sitio.test.ts` «muestra cambios solo dentro de
+  `describe("sitio · textos literales del copy v3"`». Se lee como lo que era cuando se escribió: una regla sobre **el
+  diff de la tanda B**, para que los casos C11 y C12 de RF-49 no quedaran en un `describe` suelto. No se lee como una
+  prohibición permanente de volver a tocar ese archivo, porque entonces ninguna tarea futura podría agregarle una
+  prueba. Esta reparación sí agrega fuera de ese `describe` el import `existsSync` y el `describe` del desvío
+  provisorio (C5 y C6): es deliberado y queda dicho aquí. El hallazgo original de C13 —los casos de RF-49 fuera de su
+  `describe`— sí queda cerrado, y el cotejo «tal cual» pasa a filtrar por `href`.
+- **S5** · **Dónde viven los informes de esta reparación.** Van directos bajo `.fabrica/tareas/74/`, con el prefijo de
+  etapa intacto y el sufijo `-reparacion` (`01-spec-reparacion.md`, `02-pruebas-reparacion.md`, …). En el primer
+  intento fueron a una subcarpeta `reparacion/`, y eso rompió dos cosas: el candado de los 12 agentes rechaza toda
+  subcarpeta dentro de la carpeta de la tarea (`.claude/hooks/candado.mjs:88`), así que ninguno pudo escribir su
+  informe; y la ceguera del auditor (`.claude/hooks/ceguera.mjs:28`, `VISIBLES`) solo admite `01-*` y `08-*` directos,
+  así que auditó sin poder leer esta spec. Con los nombres de ahora, los dos hooks funcionan sin cambiarlos.
 
 ## 8. Preguntas abiertas
 - Ninguna que bloquee. Las que la tanda B dejó para `<responsable>` siguen en el PR #78 y no son de esta
