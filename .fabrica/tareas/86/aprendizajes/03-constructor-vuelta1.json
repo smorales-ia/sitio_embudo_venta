@@ -2,7 +2,7 @@
   "version": 3,
   "agente": "constructor",
   "modelo": "claude-sonnet-5-5",
-  "fecha": "2026-12-17T03:00:00Z",
+  "fecha": "2026-12-19T02:40:00Z",
   "paso": "construccion",
   "vuelta": 1,
   "issue": 86,
@@ -10,8 +10,8 @@
     "archivos": [
       { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" },
-      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01 (formato)", "util": "si" },
-      { "ruta": "docs/brain/INDICE.md", "seccion": "tabla", "util": "si" }
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "seccion": "tabla", "util": "si" }
     ],
     "no_encontrado": []
   },
@@ -19,19 +19,33 @@
     {
       "id": "constructor-01",
       "tipo": "leccion",
-      "resumen": "La spec manda crear una regla RO en docs/brain/reglas/, ruta que el candado del constructor cierra (solo el bibliotecario); la tarea no puede cerrar sin esa ruta.",
-      "sintoma": "Write sobre docs/brain/reglas/migraciones.md bloqueado por candado.mjs; sin ese archivo el INDICE y el registro enlazan a una ruta inexistente y brain:check da 3 ERROR (enlace roto y cita RO-02 inexistente).",
-      "causa_raiz": "El redactor-spec puso en la tabla de archivos una ruta que la tabla FIJAS del candado niega al constructor.",
-      "solucion": "El redactor debe cruzar la tabla de archivos de la spec con la tabla FIJAS del candado y mandar las RO nuevas al bibliotecario o declarar la tarea BLOQUEADA desde la spec.",
-      "prevencion": "Chequeo en la skill spec-factory: ninguna ruta de la tabla de archivos puede caer en FIJAS salvo con llave de tanda.",
-      "firma": "fabrica/spec-ruta-bajo-candado-reglas-ro",
+      "resumen": "Un criterio que busca una frase literal con grep -F no la encuentra si el texto Markdown se partió en dos líneas; al redactar una regla se reacomoda para que cada frase exigida quede en una sola línea.",
+      "sintoma": "El comando de C6 (grep -cF 'de `dev` a `main`') imprime 0 aunque la frase está en la regla, porque el salto de línea cae entre «a» y «`main`».",
+      "causa_raiz": "El texto de RO-02 se envolvió a ~120 columnas sin cuidar que los literales de los criterios queden enteros en una línea.",
+      "solucion": "Reacomodar los saltos de línea del párrafo (mismo texto) para que 'de `dev` a `main`' quede en una sola línea; como la ruta es de reglas RO, lo aplica el bibliotecario o el responsable.",
+      "prevencion": "Al escribir un archivo cuyos criterios usan grep -F, correr cada comando de la spec contra el archivo antes de cerrar y revisar los literales cerca de los saltos de línea.",
+      "firma": "proyecto/literal-de-criterio-partido-por-salto-de-linea",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/brain/reglas/migraciones.md", "linea": 9, "extracto": "el PR de `dev` a" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125/FA-48: antes de construir se midió la premisa y los tres archivos de la spec ya estaban en dev por el PR #93, así que no se duplicó nada.",
+      "firma": "fabrica/medir-premisa-antes-de-construir",
       "alcance": "factory",
       "evidencia": [
-        { "ruta": ".claude/hooks/candado.mjs", "linea": 110, "extracto": "['docs/brain/reglas/**', 'reglas RO: solo el bibliotecario']," }
+        { "ruta": ".fabrica/tareas/86/estado.json", "linea": 43, "extracto": "el diff propio de esta rama contra dev queda vacio" }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": false,
-      "severidad": "media",
+      "severidad": "baja",
       "confianza": "medida"
     }
   ]

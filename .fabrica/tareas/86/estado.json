@@ -2,10 +2,14 @@
   "id": "86",
   "titulo": "chore: registro de qué migraciones de Supabase están aplicadas en producción",
   "rama": "fabrica/86-registro-migraciones-supabase-produccion",
-  "etapa": "construccion",
+  "etapa": "bloqueada",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "construccion",
+    "motivo": "construccion: C6 falla porque la frase literal «de `dev` a `main`» de RO-02 en docs/brain/reglas/migraciones.md quedó partida en dos líneas (PR #93); el arreglo es solo reacomodar el salto de línea y el candado deja ese archivo solo al bibliotecario",
+    "fecha": "2026-12-19T02:24:01.208Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -48,6 +52,12 @@
       "etapa": "construccion",
       "resultado": "reanudada",
       "fecha": "2026-12-19T02:22:49.068Z",
+      "sesion": "cse_012gisQMxXVS8tHsjbp8cgHa"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: C6 falla porque la frase literal «de `dev` a `main`» de RO-02 en docs/brain/reglas/migraciones.md quedó partida en dos líneas (PR #93); el arreglo es solo reacomodar el salto de línea y el candado deja ese archivo solo al bibliotecario",
+      "fecha": "2026-12-19T02:24:01.208Z",
       "sesion": "cse_012gisQMxXVS8tHsjbp8cgHa"
     }
   ],
