@@ -3,83 +3,80 @@
   "issue": 74,
   "agente": "auditor-ciego",
   "modelo": "claude-fable-5-1",
-  "fecha": "2026-12-19T00:00:00Z",
-  "paso": "auditoria-reparacion-vuelta-1",
+  "fecha": "2026-12-19T03:30:00Z",
+  "paso": "auditoria-reparacion-vuelta-1-pasada-2",
   "vuelta": 1,
   "lecturas": {
     "archivos": [
-      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente · Dónde se compila", "util": "si" },
-      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "VISIBLES / clasificar", "util": "si" },
-      { "ruta": ".fabrica/tareas/74/08-auditoria.md", "seccion": "Cada FAIL con su causa", "util": "si" },
-      { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "seccion": "C1, C13, Alcance NO", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA que todo agente cumple · Candado por agente · Dónde se compila", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-reparacion.md", "seccion": "C1–C10, S4, S5", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/08-auditoria.md", "seccion": "Cada FAIL con su causa y archivo", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "seccion": "C1, C13, §4", "util": "si" },
       { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "seccion": "C7, S2", "util": "si" },
-      { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "seccion": "Navegación C1–C3", "util": "si" },
-      { "ruta": "factory.config.json", "seccion": "gate.completo", "util": "si" }
+      { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "seccion": "Navegación C1–C3, S4", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate.completo · gate.entorno", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
     ],
-    "no_encontrado": [
-      {
-        "pregunta": "¿Cómo lee el auditor ciego la spec de una reparación guardada en .fabrica/tareas/<id>/reparacion/01-spec.md?",
-        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/hooks/ceguera.mjs"],
-        "respuesta_hallada_en": "No se puede: VISIBLES de ceguera.mjs solo admite 01-* directo bajo la carpeta de la tarea; el hook bloqueó el Read."
-      }
-    ]
+    "no_encontrado": []
   },
   "items": [
     {
       "id": "auditor-01",
-      "tipo": "hallazgo_auditor",
-      "resumen": "La ceguera bloquea la spec de una reparación en reparacion/01-spec.md: los C1–C10 quedaron NO VERIFICABLES y el veredicto fue FALLA sin defecto medido.",
-      "sintoma": "Read de .fabrica/tareas/74/reparacion/01-spec.md → «Bloqueado por la ceguera del auditor»; el prompt del director decía que esa spec era lo único que debía leer.",
-      "causa_raiz": "VISIBLES = /^(01-[^/]*|08-[^/]*|aprendizajes\\/08-[^/]*)$/ no contempla una subcarpeta de reparación; el flujo de reparación (DF-041/DF-043) guarda la spec ahí.",
-      "solucion": "Relanzar al auditor con los Cn y la tabla §4 pegados en el prompt, o guardar la spec de la reparación en una ruta visible (p. ej. 01-spec-reparacion.md) y que el candado del auditor admita reparacion/08-*.",
-      "prevencion": "Que la skill fabrica fije la ruta de los informes de una reparación y que ceguera.mjs y candado.mjs la reconozcan, con su caso de prueba.",
-      "firma": "factory/ceguera-subcarpeta-reparacion",
+      "tipo": "leccion",
+      "resumen": "Mover los informes de una reparación a la carpeta de la tarea con sufijo -reparacion bastó: la ceguera dejó leer la spec y alcance.mjs midió CE1 OK sin tocar ningún hook.",
+      "sintoma": "Primera pasada: spec en reparacion/01-spec.md ilegible y CE1 FALLA. Segunda pasada, mismo diff de código: Read de 01-spec-reparacion.md OK y «CE1 OK · 20 archivos, todos en la spec o en .fabrica/tareas/74/».",
+      "causa_raiz": "VISIBLES de ceguera.mjs admite 01-* y 08-* directos; alcance.mjs junta las tablas §4 de todas las 01-spec-*.md de la carpeta. Un sufijo en vez de una subcarpeta encaja en los dos sin cambiarlos.",
+      "solucion": "Que la skill fabrica §Autoreparación fije la convención: informes de una reparación en <T>/<NN>-<etapa>-reparacion.<ext>, nunca en una subcarpeta.",
+      "prevencion": "Un caso en ceguera.check.mjs y otro en alcance.check.mjs que cubran 01-spec-reparacion.md y 08-auditoria-reparacion.md.",
+      "firma": "factory/informes-reparacion-con-sufijo",
       "alcance": "factory",
       "candidata_fabrica": true,
       "evidencia": [
-        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 28, "extracto": "const VISIBLES = /^(01-[^/]*|08-[^/]*|aprendizajes\\/08-[^/]*)$/i" },
-        { "comando": "Read .fabrica/tareas/74/reparacion/01-spec.md", "extracto": "Bloqueado por la ceguera del auditor (.claude/hooks/ceguera.mjs): «…/reparacion/01-spec.md» es parte de lo que el auditor ciego no lee" }
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "CE1 OK · 20 archivos, todos en la spec o en .fabrica/tareas/74/ · CE2 OK · CE3 OK · Carril según el diff: sin-ui · Criterios estándar: CUMPLE" },
+        { "ruta": ".fabrica/tareas/74/01-spec-reparacion.md", "linea": 130, "extracto": "S5 · Dónde viven los informes de esta reparación. Van directos bajo .fabrica/tareas/74/, con el prefijo de etapa intacto y el sufijo -reparacion" }
       ],
-      "destino_sugerido": "hook",
-      "destino_ruta": ".claude/hooks/ceguera.mjs",
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/fabrica/SKILL.md",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "Caso en ceguera.check.mjs: clasificar('.fabrica/tareas/74/reparacion/01-spec.md') === null",
-      "severidad": "alta",
-      "confianza": "medida"
-    },
-    {
-      "id": "auditor-02",
-      "tipo": "hallazgo_auditor",
-      "resumen": "alcance.mjs verificar <id> compara con las specs de la tanda y no con la de la reparación: CE1 FALLA aunque el §4 de la reparación nombre los archivos.",
-      "sintoma": "CE1 FALLA · archivos fuera de la tabla (de las 8 specs de la tanda): docs/embudo-escritura/01-diseno-construccion.md, next.config.ts",
-      "causa_raiz": "El script no sabe que existe reparacion/01-spec.md; en una reparación el alcance vigente es el de esa spec.",
-      "solucion": "Que alcance.mjs acepte la spec de la reparación (o un parámetro --spec) cuando la carpeta reparacion/ existe.",
-      "firma": "factory/alcance-sin-spec-reparacion",
-      "alcance": "factory",
-      "candidata_fabrica": true,
-      "evidencia": [
-        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "CE1 FALLA · archivos fuera de la tabla «Archivos a tocar» (de las 8 specs de la tanda): docs/embudo-escritura/01-diseno-construccion.md, next.config.ts · Criterios estándar: FALLA" }
-      ],
-      "destino_sugerido": "check_ci",
-      "destino_ruta": "scripts/fabrica/alcance.mjs",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "Caso en alcance.check.mjs con una carpeta reparacion/01-spec.md cuyo §4 nombra un archivo que las specs de la tanda no traen → CE1 OK",
+      "propuesta_verificacion": "Caso en ceguera.check.mjs: clasificar('.fabrica/tareas/74/01-spec-reparacion.md') visible y clasificar('.fabrica/tareas/74/02-pruebas-reparacion.md') bloqueado.",
       "severidad": "media",
       "confianza": "medida"
     },
     {
+      "id": "auditor-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "La «Verifica» de C3 de la spec de reparación repite la letra de RF-45 · C13 («cambios solo dentro de ese describe») y su propio S4 declara que el diff deja cosas fuera: el auditor tuvo que elegir.",
+      "sintoma": "C3 Verifica: «git diff … sitio.test.ts muestra cambios solo dentro de ese describe». El diff trae import existsSync (línea 1) y describe('sitio · desvío provisorio…') (87-99) fuera; S4: «es deliberado y queda dicho aquí».",
+      "causa_raiz": "Al redactar la reparación se copió la Verifica del criterio original sin ajustarla al alcance nuevo (C5/C6 exigen una prueba en el mismo archivo que no cabe en ese describe).",
+      "solucion": "Resolví por el Entonces de C3 y por S4 (OK). La Verifica debió decir: «fuera de ese describe solo el import existsSync y el describe del desvío (C5/C6)».",
+      "prevencion": "spec-factory: cuando un supuesto (S) excepciona un criterio, la Verifica de ese criterio nombra la excepción; una Verifica nunca contradice un S del mismo documento.",
+      "firma": "spec/verifica-contradice-supuesto",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/01-spec-reparacion.md", "linea": 70, "extracto": "Verifica: git diff origin/dev...HEAD -- src/lib/sitio.test.ts ':(exclude).fabrica' muestra cambios solo dentro de ese describe" },
+        { "ruta": ".fabrica/tareas/74/01-spec-reparacion.md", "linea": 127, "extracto": "Esta reparación sí agrega fuera de ese describe el import existsSync y el describe del desvío provisorio (C5 y C6): es deliberado y queda dicho aquí." },
+        { "ruta": "src/lib/sitio.test.ts", "linea": 87, "extracto": "describe(\"sitio · desvío provisorio de /escritura/videos (RF-56, tanda D)\", async () => {" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
       "id": "auditor-03",
-      "tipo": "hallazgo_auditor",
-      "resumen": "RF-45 · C13 («cambios de sitio.test.ts solo dentro de un describe») sigue sin cumplirse a la letra: la reparación suma otro describe fuera para el desvío de /escritura/videos.",
-      "sintoma": "git diff 8955c7c HEAD -- src/lib/sitio.test.ts muestra el import existsSync y describe('sitio · desvío provisorio de /escritura/videos…') fuera de describe('sitio · textos literales del copy v3'.",
-      "causa_raiz": "Un criterio que fija «cambios solo dentro de X» en un archivo compartido se rompe en cuanto otra spec necesita un test en el mismo archivo; el hallazgo original (casos de RF-49 fuera) sí quedó cerrado.",
-      "solucion": "Que la spec de la reparación redefina C13 explícitamente o que el test del desvío viva en otro archivo (p. ej. src/lib/redirecciones.test.ts).",
-      "prevencion": "En spec-factory: un criterio de ubicación dentro de un archivo de prueba compartido nombra los describe permitidos, no «solo uno».",
+      "tipo": "leccion",
+      "resumen": "Un criterio de ubicación («cambios solo dentro de X» en un archivo de prueba compartido) hay que leerlo como regla sobre el diff de su propia tarea; aplicado a una reparación posterior frenaría cualquier prueba nueva en ese archivo.",
+      "causa_raiz": "RF-45 · C13 fijaba el alcance del cambio de la tanda B a sitio.test.ts; la reparación necesita en ese mismo archivo una prueba sobre redirects() (C5/C6) que por tema no cabe en el describe de textos del copy v3.",
+      "solucion": "Aceptado S4: el hallazgo original (casos de RF-49 en un describe suelto) está cerrado y el filtro es por href; lo nuevo fuera del describe es el arreglo de otra clase (navegación).",
+      "prevencion": "spec-factory: un criterio de ubicación dentro de un archivo compartido nombra los describe permitidos o se limita al diff de esa RF; no se escribe como prohibición abierta.",
       "firma": "spec/criterio-ubicacion-fragil",
       "alcance": "factory",
       "evidencia": [
-        { "ruta": "src/lib/sitio.test.ts", "linea": 87, "extracto": "describe(\"sitio · desvío provisorio de /escritura/videos (RF-56, tanda D)\", async () => {" },
-        { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "linea": 177, "extracto": "muestra cambios solo dentro de `describe(\"sitio · textos literales del copy v3\"`" }
+        { "ruta": ".fabrica/tareas/74/01-spec-RF-45.md", "linea": 177, "extracto": "muestra cambios solo dentro de describe(\"sitio · textos literales del copy v3\"" },
+        { "comando": "grep -c 'describe(\"sitio · menú con Escritura en un clic' src/lib/sitio.test.ts", "extracto": "0" },
+        { "ruta": "src/lib/sitio.test.ts", "linea": 146, "extracto": "items: menuSitio.items.filter((i: { href: string }) => i.href !== \"/escritura\")" }
       ],
       "destino_sugerido": "ampliar_regla",
       "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
@@ -90,13 +87,31 @@
     {
       "id": "auditor-04",
       "tipo": "leccion",
-      "resumen": "Para apagar `pnpm start` de Next 16 hay que matar por PID: el proceso se llama next-server y `pkill -f \"next start\"` no lo alcanza.",
-      "solucion": "pgrep -af \"next-server|next start\" y kill <pid del next-server> <pid del sh -c next start>; comprobar con /dev/tcp que el puerto quedó libre.",
+      "resumen": "El carril que calcula alcance.mjs (sin-ui) no coincidió con el que la spec esperaba (completo): tocar next.config.ts y tests no es pantalla, aunque el cambio afecte la navegación.",
+      "sintoma": "01-spec-reparacion.md: «Carril esperado: completo (toca next.config.ts y pruebas de pantalla)». alcance.mjs: «Carril según el diff: sin-ui (revisores: seguridad, codigo)».",
+      "causa_raiz": "«Pantalla» es la lista de stack-app (src/app/** salvo api, components, content, styles, *.tsx/*.css); una redirección y un *.test.ts no entran. El redactor estimó a ojo.",
+      "prevencion": "El redactor estima el carril con la tabla de stack-app §Pantalla y servidor, no con el efecto del cambio; el director confía en alcance.mjs ver.",
+      "firma": "factory/carril-estimado-vs-medido",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 74", "extracto": "Carril según el diff: sin-ui (revisores: seguridad, codigo)" },
+        { "ruta": ".fabrica/tareas/74/01-spec-reparacion.md", "linea": 6, "extracto": "Carril esperado: completo (toca next.config.ts y pruebas de pantalla)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Apagar pnpm start de Next 16 por PID del proceso next-server funcionó a la primera; elegir el puerto con net.createServer(0) evita chocar con otro servidor.",
+      "solucion": "PUERTO=$(node -e 'const s=require(\"net\").createServer();s.listen(0,()=>{console.log(s.address().port);s.close()})'); PORT=$PUERTO setsid nohup pnpm start &; al final kill $(pgrep -f next-server) y el PID padre; comprobar con pgrep y curl que el puerto cerró.",
       "firma": "entorno/next-start-kill-por-pid",
       "alcance": "plataforma:nextjs",
       "evidencia": [
-        { "comando": "pgrep -af \"next-server|next start\"", "extracto": "20854 sh -c next start · 20855 next-server (v16.4.6)" },
-        { "comando": "kill 20855 20854; pgrep -af next-server", "extracto": "servidor detenido: ningún proceso next-server · 3100 libre" }
+        { "comando": "pgrep -af next-server", "extracto": "8150 next-server (v16.4.6)" },
+        { "comando": "kill 8150; kill 7620; pgrep -af 'next-server|next start' | wc -l", "extracto": "0 · puerto 43803 cerrado" }
       ],
       "destino_sugerido": "claude_carpeta",
       "destino_ruta": ".claude/skills/stack-app/SKILL.md",
