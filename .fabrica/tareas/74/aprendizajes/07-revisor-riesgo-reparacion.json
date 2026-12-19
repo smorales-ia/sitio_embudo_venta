@@ -1,0 +1,121 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-19T03:05:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Railway · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Qué mira cada agente aquí", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "revisor-riesgo (juicio)", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "revisor-riesgo (juicio)", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "scripts/fabrica/riesgo.mjs", "seccion": "RE_GATE_TAREA (#409) y confirmacion (#472)", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "ZONAS y RE_CARPETA_TAREA", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/06-aprobacion.json", "seccion": "descartes", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde escribe sus informes un agente de la factory en una sesión de reparación (subcarpeta reparacion/), si su candado solo admite .fabrica/tareas/<id>/<NN>-…?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".fabrica/brain/decisiones/", ".claude/hooks/candado.mjs"],
+        "respuesta_hallada_en": "No hay regla: el candado lo bloquea y el director guarda el informe desde el mensaje del agente (lo hicieron los 7 informes anteriores de esta misma reparación)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "leccion",
+      "resumen": "El chequeo #409 de riesgo.mjs no ve el 04-gate.json de una reparación: su regex no admite la subcarpeta reparacion/.",
+      "sintoma": "riesgo.mjs origin/dev HEAD devolvió un solo motivo (next.config.ts) y no miró si el código cambió entre el sha del gate y HEAD, aunque el cambio trae .fabrica/tareas/74/reparacion/04-gate.json con sha.",
+      "causa_raiz": "RE_GATE_TAREA = /^\\.fabrica\\/tareas\\/[^/]+\\/04-gate\\.json$/i solo acepta el informe en la carpeta de la tarea, no en una subcarpeta. En una sesión de reparación el gate vive en reparacion/, así que la red de #409 (subir a medio si un archivo de código cambió después del gate) queda apagada sin avisar.",
+      "solucion": "Comprobación a mano en esta revisión: git diff a668ea8..HEAD -- . ':(exclude).fabrica' salió vacío, así que el gate sí probó el código que entra y no había nivel que sumar.",
+      "prevencion": "Ampliar la regex a la subcarpeta de reparación, o hacer que el script avise cuando el cambio trae un 04-gate.json que su regex no reconoce (un silencio no se distingue de «no hay gate»).",
+      "firma": "factory/riesgo-gate-subcarpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "{ \"nivel\": \"alto\", \"motivos\": [{ \"archivo\": \"next.config.ts\", \"nivel\": \"alto\", \"regla\": \"configuración de Next (next.config.*)\" }], \"lineas\": 6, \"archivos\": 17, \"confirmacion\": null }" },
+        { "ruta": "scripts/fabrica/riesgo.mjs", "linea": 65, "extracto": "export const RE_GATE_TAREA = /^\\.fabrica\\/tareas\\/[^/]+\\/04-gate\\.json$/i" },
+        { "comando": "git diff a668ea8..HEAD --stat -- . ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Cambiar RE_GATE_TAREA a /^\\.fabrica\\/tareas\\/[^/]+\\/(reparacion\\/)?04-gate\\.json$/i y sumar un caso a scripts/fabrica/riesgo.check.mjs: un cambio con .fabrica/tareas/300/reparacion/04-gate.json con sha y un archivo de código tocado después de ese sha tiene que dar nivel medio con el motivo de #409.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "leccion",
+      "resumen": "Octavo informe seguido que su autor no puede escribir: ningún candado de agente admite la subcarpeta reparacion/.",
+      "sintoma": "Write de .fabrica/tareas/74/reparacion/07-riesgo.json bloqueado: «está fuera de lo que revisor-riesgo puede escribir (solo .fabrica/tareas/<id>/07-…, aprendizajes/07-revisor-riesgo…)». Lo mismo les pasó al probador-rojo, al constructor, al probador-gate, a los cuatro revisores y al aprobador: los 7 informes de esta reparación los guardó el director desde el mensaje del agente.",
+      "causa_raiz": "motivoZona de .claude/hooks/candado.mjs exige que la ruta dentro de .fabrica/tareas/<id>/ no tenga «/» (if (!dentro.includes('/') && …)), así que toda subcarpeta queda fuera para los 12 agentes.",
+      "solucion": "No se rodeó el candado ni se sobrescribió .fabrica/tareas/74/07-riesgo.json (el informe de la tanda): el JSON se entregó en el mensaje final para que lo guarde el director.",
+      "prevencion": "Admitir «reparacion/» en la zona de cada agente, igual que la carpeta aprendizajes/, o decidir que una reparación va en su propia tarea con su propio <id>.",
+      "firma": "factory/candado-subcarpeta-reparacion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 88, "extracto": "if (!dentro.includes('/') && z.informes.some((p) => dentro.toLowerCase().startsWith(p.toLowerCase()))) return null" },
+        { "ruta": ".fabrica/tareas/74/reparacion/04-gate.json", "linea": 20, "extracto": "Informe de probador-gate guardado por el director: su candado solo admite .fabrica/tareas/<id>/04-… y esta reparación vive en la subcarpeta reparacion/." }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": ".claude/hooks/candado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En motivoZona, aceptar un prefijo opcional «reparacion/» antes del nombre del informe (p. ej. dentro.replace(/^reparacion\\//, '') y exigir que lo que queda no tenga «/»), con su caso en pnpm test:hooks: revisor-riesgo escribe .fabrica/tareas/74/reparacion/07-riesgo.json y no escribe .fabrica/tareas/74/reparacion/otra/07-riesgo.json. Toca el núcleo: necesita el OK del responsable y su propio issue (FA-03).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "regla_aplicada",
+      "resumen": "next.config.ts es alto por contrato y el script lo marca solo: el juicio solo lo confirma, no hay nivel que subir.",
+      "sintoma": "El revisor de seguridad y el aprobador anticiparon riesgo alto por contrato y lo dejaron escrito para el revisor de riesgo; el script coincidió sin ayuda.",
+      "causa_raiz": "La tabla de scripts/fabrica/riesgo.mjs trae «configuración de Next (next.config.*)» como alto, igual que la skill stack-app §Railway («cualquier archivo de configuración del despliegue es alto»).",
+      "prevencion": "Cuando dos informes anteriores anticipan el nivel, el revisor igual corre el script y lo contrasta: aquí confirmó, pero el nivel no se copia de un informe (FA-111).",
+      "firma": "factory/riesgo-config-framework",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-56"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "next.config.ts", "linea": 28, "extracto": "{ source: \"/escritura/videos\", destination: \"/escritura\", permanent: false }" },
+        { "ruta": ".fabrica/tareas/74/reparacion/06-aprobacion.json", "linea": 51, "extracto": "next.config.ts es configuración del framework: riesgo alto por contrato … Lo fija revisor-riesgo en 07-riesgo.json, no el aprobador." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya está verificado: scripts/fabrica/riesgo.mjs marca next.config.* como alto y riesgo.check.mjs lo cubre.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-04",
+      "tipo": "leccion",
+      "resumen": "En Next.js una redirección de next.config gana sobre la página del mismo source: un desvío provisorio puede tapar la pantalla que llegue después.",
+      "sintoma": "El desvío /escritura/videos → /escritura tapa la pantalla de RF-56 si la tanda D la construye y nadie retira el desvío (RG1 de la spec).",
+      "causa_raiz": "Las redirecciones de next.config.ts se evalúan antes que el enrutado por sistema de archivos, así que la página nueva nunca se vería y nada en el build lo delata.",
+      "solucion": "La reparación dejó la prueba C5/C6 de src/lib/sitio.test.ts, que exige que no quede ningún desvío con ese source cuando exista src/app/escritura/videos/page.tsx: el gate de la tanda D falla hasta que alguien lo retire.",
+      "prevencion": "Todo desvío provisorio hacia una ruta que una tarea futura va a construir nace con su prueba de retiro y con el nombre de la RF y del archivo en el comentario. La prueba conviene que mire la carpeta (src/app/escritura/videos/), no un solo nombre de archivo: así la señal no depende de cómo la tarea futura nombre su entrada (es el único hallazgo que los cuatro revisores dejaron abierto, como baja).",
+      "firma": "nextjs/redirect-tapa-pagina",
+      "alcance": "plataforma:nextjs",
+      "candidata_fabrica": false,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/sitio.test.ts", "linea": 90, "extracto": "const paginaVideos = existsSync(new URL(\"../app/escritura/videos/page.tsx\", import.meta.url));" },
+        { "ruta": "next.config.ts", "linea": 25, "extracto": "// Provisorio hasta que la tanda D construya RF-56 (src/app/escritura/videos/page.tsx) … La prueba C5/C6 de src/lib/sitio.test.ts exige retirar este desvío cuando la página exista." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Cambiar existsSync del archivo por la carpeta (existsSync(new URL(\"../app/escritura/videos/\", import.meta.url))) o por cualquier page.* dentro de ella, y dejar el pendiente «retirar el desvío /escritura/videos de next.config.ts» en el issue de la tanda D.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
