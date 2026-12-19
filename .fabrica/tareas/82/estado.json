@@ -2,9 +2,9 @@
   "id": "82",
   "titulo": "fix: /empezar declara oferta «diagnostico» (RF-46 · P1)",
   "rama": "fabrica/82-empezar-declara-oferta-diagnostico",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "medio",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -72,6 +72,12 @@
       "etapa": "aprobacion",
       "resultado": "listo",
       "fecha": "2026-12-19T01:59:43.746Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "medio",
+      "fecha": "2026-12-19T02:00:54.527Z",
       "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
     }
   ],

@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "issue": 82,
+  "fecha": "2026-12-19T02:10:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/01-spec.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "leads_evento_cambio y leads_crm_cambio", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "leadRpcSchema", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "alcance": "proyecto",
+      "resumen": "src/lib/embudo.ts decide qué lleva cada POST /api/lead (y por tanto qué se escribe en Supabase), pero el script lo ve bajo; subí a medio por juicio.",
+      "sintoma": "El script dio bajo para un cambio que escribe un valor nuevo en leads.oferta de producción y cambia la oferta de leads que estaban en escritura.",
+      "causa_raiz": "riesgo.reglas_proyecto marca medio src/lib/lead.ts y src/lib/calificacion.ts, pero no src/lib/embudo.ts, donde viven flujoDiagnostico, conOferta y las funciones leadDel* que arman los cuerpos.",
+      "solucion": "Juicio del revisor-riesgo: medio, con auto-merge a dev.",
+      "prevencion": "Sumar src/lib/embudo.ts (y src/lib/ofertas/**) a riesgo.reglas_proyecto como medio, con excepto_tests true.",
+      "firma": "factory/riesgo-cuerpo-del-lead",
+      "reglas_relacionadas": ["RF-46", "RF-42"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "{ \"nivel\": \"bajo\", \"auto_merge\": true, \"motivos\": [], \"lineas\": 13 }" },
+        { "ruta": "src/lib/embudo.ts", "linea": 58, "extracto": "oferta: \"diagnostico\"," },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "extracto": "leads_evento_cambio ... or old.oferta is distinct from new.oferta" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En factory.config.json, riesgo.reglas_proyecto: { \"nivel\": \"medio\", \"patron\": \"src/lib/embudo.ts\", \"motivo\": \"arma los cuerpos de POST /api/lead: qué se escribe en Supabase y HubSpot\", \"excepto_tests\": true } y lo mismo para src/lib/ofertas/** (cambio de config, riesgo alto: con el OK de Sergio).",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
