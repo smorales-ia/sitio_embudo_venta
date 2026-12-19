@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
 import { documentos, home, menuSitio, pieSitio, whatsapp } from "@/content/sitio";
@@ -84,7 +84,25 @@ describe("sitio · redirecciones de next.config.ts (RF-41)", async () => {
   });
 });
 
-describe("sitio · menú con Escritura en un clic (RF-49)", () => {
+describe("sitio · desvío provisorio de /escritura/videos (RF-56, tanda D)", async () => {
+  const reglas = (await nextConfig.redirects?.()) ?? [];
+  const desvios = reglas.filter((r) => r.source === "/escritura/videos");
+  const paginaVideos = existsSync(new URL("../app/escritura/videos/page.tsx", import.meta.url));
+
+  it("C5/C6 · el desvío existe mientras no haya página y se retira cuando la hay", () => {
+    if (!paginaVideos) {
+      expect(desvios).toEqual([{ source: "/escritura/videos", destination: "/escritura", permanent: false }]);
+    } else {
+      expect(desvios).toEqual([]);
+    }
+  });
+});
+
+describe("sitio · textos literales del copy v3", () => {
+  const doc = readFileSync(new URL("../../docs/contenido/sitio-iapro-v3.md", import.meta.url), "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
   const diseno = readFileSync(
     new URL("../../docs/embudo-escritura/01-diseno-construccion.md", import.meta.url),
     "utf8",
@@ -112,13 +130,6 @@ describe("sitio · menú con Escritura en un clic (RF-49)", () => {
     expect(etiqueta).toBe("Escritura en un clic");
     expect(diseno.includes(etiqueta ?? "\0")).toBe(true);
   });
-});
-
-describe("sitio · textos literales del copy v3", () => {
-  const doc = readFileSync(new URL("../../docs/contenido/sitio-iapro-v3.md", import.meta.url), "utf8").replace(
-    /\r\n/g,
-    "\n",
-  );
 
   /** Recorre los textos de un objeto de contenido; `href` son destinos, no textos. */
   function textos(valor: unknown, ruta: string, salida: [string, string][] = []): [string, string][] {
@@ -131,8 +142,8 @@ describe("sitio · textos literales del copy v3", () => {
   }
 
   it("cada texto de src/content/sitio.ts está tal cual en docs/contenido/sitio-iapro-v3.md", () => {
-    // Solo la etiqueta «Escritura en un clic» sale de este cotejo: su texto se compara con el diseño (C12).
-    const menuCopy = { ...menuSitio, items: menuSitio.items.filter((i: { label: string }) => i.label !== "Escritura en un clic") };
+    // Solo el ítem que enlaza a /escritura sale de este cotejo: su etiqueta se compara con el diseño (C12).
+    const menuCopy = { ...menuSitio, items: menuSitio.items.filter((i: { href: string }) => i.href !== "/escritura") };
     const todos = textos({ whatsapp, menuSitio: menuCopy, pieSitio, home, documentos }, "sitio");
     expect(todos.length).toBeGreaterThan(100);
     const faltan = todos.filter(([, texto]) => !doc.includes(texto)).map(([ruta, texto]) => `${ruta}: ${texto}`);
