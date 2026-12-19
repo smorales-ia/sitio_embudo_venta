@@ -2,24 +2,39 @@
   "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
   "version": 1,
   "semilla": "2026-12-07",
-  "actualizado": "2026-12-17",
+  "actualizado": "2026-12-19",
   "tareas_procesadas": [
     4,
     8,
     9,
     66,
-    74
+    74,
+    79
   ],
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.15",
-    "ultimo": "2026-12-17",
-    "ultimo_completo": "2026-12-17",
+    "ultimo": "2026-12-19",
+    "ultimo_completo": "2026-12-19",
     "tipo": "completo",
-    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev ni en origin/main (bateria.mjs preguntas sale con ENOENT); sin puntaje en esta corrida"
+    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe (bateria.mjs preguntas sale con ENOENT); sin puntaje en esta corrida"
   },
   "firmas": {
-    "migraciones/ro-02": { "ro": "RO-02", "alcance": "proyecto", "critica": false, "escalon": "regla", "destino_actual": "RO-02 (docs/brain/reglas/migraciones.md)", "origen": "siembra", "sembrada": "2026-12-18", "ultima_cita": null, "guarda": null, "alias": [], "ocurrencias": [], "fugas": 0, "carpetas": [] },
+    "migraciones/ro-02": {
+      "ro": "RO-02",
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "regla",
+      "destino_actual": "RO-02 (docs/brain/reglas/migraciones.md)",
+      "origen": "siembra",
+      "sembrada": "2026-12-18",
+      "ultima_cita": null,
+      "guarda": null,
+      "alias": [],
+      "ocurrencias": [],
+      "fugas": 0,
+      "carpetas": []
+    },
     "api/get-dinamico-cache-components": {
       "alcance": "plataforma:nextjs",
       "critica": false,
@@ -189,11 +204,12 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135)",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135) · fuga 2026-12-19 (#79: el revisor-seguridad corrió un cp -r de scripts/fabrica; FA-135)",
       "origen": "barrido",
       "alias": [
         "factory/candado-grep-carpeta",
-        "comandos/candado-grep-carpeta-src"
+        "comandos/candado-grep-carpeta-src",
+        "factory/candado-cp-carpeta"
       ],
       "ocurrencias": [
         {
@@ -219,10 +235,18 @@
           "tipo": "leccion",
           "fuga": true,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:88"
+        },
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": true,
+          "captura": ".fabrica/tareas/79/aprendizajes/05-revisor-seguridad-vuelta1.json:87"
         }
       ],
-      "fugas": 2,
-      "ultima_cita": "2026-12-16",
+      "fugas": 3,
+      "ultima_cita": "2026-12-18",
       "guarda": null,
       "enviada": "2026-12-07"
     },
@@ -672,7 +696,8 @@
       "origen": "barrido",
       "alias": [
         "metodo/tanda-criterios-de-bloques-previos",
-        "metodo/tanda-hallazgos-cruzados-entre-bloques"
+        "metodo/tanda-hallazgos-cruzados-entre-bloques",
+        "metodo/informe-se-contrasta-con-disco"
       ],
       "ocurrencias": [
         {
@@ -698,10 +723,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:76"
+        },
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta1.json:64"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-18",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -1094,7 +1127,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "secretos/diff-limpio-y-cliente-sin-servidor"
+      ],
       "ocurrencias": [
         {
           "issue": 8,
@@ -1103,10 +1138,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/8/aprendizajes/05-revisor-seguridad-vuelta1.json:38"
+        },
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/05-revisor-seguridad-vuelta1.json:109"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-11-28",
+      "ultima_cita": "2026-12-18",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -2047,8 +2090,8 @@
     "factory/riesgo-escritura-supabase": {
       "alcance": "proyecto",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) · reglas de riesgo en factory.config.json (migraciones, n8n, adaptador de HubSpot en subcarpeta, escrituras a Supabase)",
+      "escalon": "codigo",
+      "destino_actual": "código (2026-12-19) · lo verifica scripts/fabrica/riesgo.mjs con riesgo.reglas_proyecto de factory.config.json · issue #80, arreglado por el PR #95 y ya en main (PR #91)",
       "origen": "barrido",
       "alias": [
         "factory/patron-riesgo-subcarpeta",
@@ -2100,7 +2143,7 @@
       ],
       "fugas": 0,
       "ultima_cita": "2026-12-16",
-      "guarda": null,
+      "guarda": "factory.config.json (riesgo.reglas_proyecto) · lo aplica scripts/fabrica/riesgo.mjs",
       "verificable_con_codigo": true
     },
     "spec/salidas-sin-id-externo": {
@@ -3011,12 +3054,13 @@
     "api/cola-intentos-por-config-ausente": {
       "alcance": "proyecto",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) · prueba en src/lib/proveedores/elegir.test.ts o salidas.test.ts; el dato de hoy quedó en docs/brain/INDICE.md (PR de reglas)",
+      "escalon": "codigo",
+      "destino_actual": "código (2026-12-19) · lo verifica src/lib/proveedores/elegir.test.ts · issue #79, arreglado por el PR #95 y ya en main (PR #91)",
       "origen": "barrido",
       "alias": [
         "api/crm-sin-token-gasta-intentos",
-        "entorno/cola-crm-sin-token"
+        "entorno/cola-crm-sin-token",
+        "entorno/proveedor-sin-secreto"
       ],
       "ocurrencias": [
         {
@@ -3042,11 +3086,19 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/08-auditor-ciego.json:87"
+        },
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta1.json:22"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
-      "guarda": null,
+      "ultima_cita": "2026-12-18",
+      "guarda": "src/lib/proveedores/elegir.test.ts (C1 y C5) · src/lib/salidas.test.ts (C3)",
       "verificable_con_codigo": true
     },
     "factory/aprobacion-primera-vuelta": {
@@ -4299,11 +4351,157 @@
       "ultima_cita": "2026-12-16",
       "guarda": null,
       "verificable_con_codigo": true
+    },
+    "entorno/secreto-ausente-sin-log": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "codigo",
+      "destino_actual": "bitácora (2026-12-19) y código · lo verifica src/lib/proveedores/elegir.test.ts (C5)",
+      "origen": "barrido",
+      "alias": [
+        "secretos/log-nombra-la-variable"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/05-revisor-seguridad-vuelta1.json:39"
+        },
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta2.json:72"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-18",
+      "guarda": "src/lib/proveedores/elegir.test.ts (C5: log crm_sin_token una vez, sin el valor del token)",
+      "verificable_con_codigo": true
+    },
+    "factory/candado-sin-lista-de-tests": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-19)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta2.json:29",
+          "costo": {
+            "vueltas_aprobador": 1
+          }
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-18",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-19"
+    },
+    "metodo/guardia-en-quien-elige": {
+      "alcance": "plataforma:hubspot",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta1.json:44"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-18",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "factory/no-se-rodea-el-candado": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta2.json:53"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-18",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "tests/logger-inyectado": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta2.json:92"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-18",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "factory/reglas-riesgo-no-bajan": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 79,
+          "fecha": "2026-12-18",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/79/aprendizajes/05-revisor-seguridad-vuelta1.json:64"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-18",
+      "guarda": null,
+      "verificable_con_codigo": true
     }
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-17",
+    "fecha": "2026-12-19",
     "ventana_tareas": 5,
     "vueltas_promedio_aprobador": 1,
     "vueltas_extra_promedio": 0,
@@ -4313,14 +4511,14 @@
     "no_encontrado_por_tarea": 11.4,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 3,
+    "fugas": 4,
     "fabrica": {
-      "enviadas": 17,
+      "enviadas": 18,
       "respondidas": 0,
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-16",
+      "fecha": "2026-12-17",
       "ventana_tareas": 5,
       "vueltas_promedio_aprobador": 1,
       "vueltas_extra_promedio": 0,
@@ -4435,6 +4633,24 @@
           "respondidas": 0,
           "fugas_fa": 0
         }
+      },
+      {
+        "fecha": "2026-12-17",
+        "ventana_tareas": 5,
+        "vueltas_promedio_aprobador": 1,
+        "vueltas_extra_promedio": 0,
+        "gates_rojos_por_tarea": 0,
+        "auditorias_falla": 1,
+        "fugas_30d": 1,
+        "no_encontrado_por_tarea": 11.4,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 3,
+        "fabrica": {
+          "enviadas": 17,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
       }
     ]
   },
@@ -4482,7 +4698,8 @@
       "firma": "api/cola-intentos-por-config-ausente",
       "titulo": "Que una salida al CRM espere, y no gaste intentos, cuando falta el token de HubSpot",
       "cuerpo": "Qué pasó: en la tanda #66 tres revisores vieron lo mismo: con CRM_PROVEEDOR en hubspot y sin HUBSPOT_TOKEN (así va el ambiente dev), cada pasada de la cola suma un intento a la salida crm y a las 5 pasadas queda «fallida» sin reintento; con CRM_PROVEEDOR=ninguno espera (src/lib/proveedores/elegir.ts:48, src/lib/proveedores/hubspot-crm.ts:115, src/lib/salidas.ts:316; capturas 05-revisor-seguridad-bloque4-vuelta1.json, 06-aprobador-bloque4-vuelta1.json y 08-auditor-ciego.json de .fabrica/tareas/66/aprendizajes/).\n\nQué check: una prueba en src/lib/proveedores/elegir.test.ts (token vacío → crearProveedorCrm devuelve null) o en src/lib/salidas.test.ts (manejarPendientesSalidas sin HUBSPOT_TOKEN no hace PATCH con intentos+1), y el cambio que la haga pasar. Riesgo medio: toca src/lib/salidas.ts.",
-      "pedido": "2026-12-16"
+      "pedido": "2026-12-16",
+      "bajada": "2026-12-19"
     },
     {
       "clave": "factory/riesgo-escritura-supabase",
@@ -4490,7 +4707,8 @@
       "firma": "factory/riesgo-escritura-supabase",
       "titulo": "Reglas de riesgo para migraciones, workflows de n8n y escrituras a Supabase",
       "cuerpo": "Qué pasó: en la tanda #66 el script de riesgo no marcó la migración de Supabase (se aplica en la base de producción), los workflows de n8n, el adaptador src/lib/proveedores/hubspot-crm.ts (el patrón src/lib/*hubspot* no entra en subcarpetas) ni src/lib/supabase.ts y src/lib/salidas.ts; el revisor de riesgo los subió a mano (.fabrica/tareas/66/aprendizajes/07-revisor-riesgo.json, cuatro hallazgos; 01-redactor-spec-RF-50.json y 01-redactor-spec-RF-43.json). La skill plataforma-datos ya dice que las migraciones son riesgo alto, pero solo en texto.\n\nQué check: en factory.config.json, riesgo.reglas_proyecto suma supabase/migrations/** (alto), n8n/workflows/** y n8n/codigo/** (alto) y src/lib/supabase.ts, src/lib/registroLead.ts y src/lib/salidas.ts (medio, excepto tests); y en herramientas[hubspot].riesgo el patrón pasa a src/lib/**/*hubspot*. Se prueba con node scripts/fabrica/riesgo.mjs sobre un diff que solo toque cada archivo. factory.config.json es riesgo alto: lo aprueba el responsable.",
-      "pedido": "2026-12-16"
+      "pedido": "2026-12-16",
+      "bajada": "2026-12-19"
     },
     {
       "clave": "spec/decisiones-tanda-b-escritura",
