@@ -1,0 +1,84 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 79,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-18T22:05:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Candado por agente · FA-135", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§La cola de salida salidas", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "§Token y ambientes", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una herramienta elegida pero sin su secreto se trata como ausente: devolver null deja la salida pendiente en vez de gastar sus 5 intentos.",
+      "causa_raiz": "El adaptador se construia igual con token vacio, asi que cada pasada sumaba un intento y la salida moria fallida por una configuracion ausente, no por un error real.",
+      "solucion": "En crearProveedorCrm, si la herramienta es hubspot y HUBSPOT_TOKEN falta, esta vacio o es solo espacios, se devuelve null antes de crear el adaptador.",
+      "prevencion": "Al elegir un proveedor por variable, validar tambien que su secreto exista: sin secreto, no hay adaptador.",
+      "firma": "entorno/proveedor-sin-secreto",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-43", "RF-44", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/elegir.ts", "linea": 47, "extracto": "if (!token) return null; // Mismo criterio que un nombre sin adaptador: sin token no se le manda nada al CRM." },
+        { "comando": "pnpm exec vitest run src/lib/proveedores src/lib/salidas.test.ts", "extracto": "Test Files  4 passed (4) · Tests  38 passed (38)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/proveedores/elegir.test.ts · «C1 · con hubspot y sin token (falta, vacio o solo espacios) no hay adaptador y no se llama a fetch»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El token siguio sin salir del servidor: el adaptador de HubSpot no se toco y crearProveedorCrmHubspot({ token: \"\" }) sigue existiendo y rechazando sin llamar a la API.",
+      "solucion": "La guardia se puso en quien elige (elegir.ts), no en el adaptador, para no romper el contrato probado en la tarea 66.",
+      "prevencion": "Un cambio de configuracion se resuelve en la capa que elige la herramienta; el adaptador conserva su contrato.",
+      "firma": "metodo/guardia-en-quien-elige",
+      "alcance": "plataforma:hubspot",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-43", "RNF-08"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "pnpm test", "extracto": "Test Files  36 passed (36) · Tests  405 passed (405)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/proveedores/hubspot-crm.test.ts sigue en verde sin cambios",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "El prompt ubicaba el comentario de `crm` en OpcionesSalidas, pero vive en PendientesSalidasDeps: se verifico en el archivo antes de editar.",
+      "causa_raiz": "El informe de otra etapa nombra la interfaz de memoria; el disco manda (FA-111).",
+      "solucion": "Grep del campo `crm:` en src/lib/salidas.ts antes de editar, y se dejo anotado el desvio en 03-construccion.md.",
+      "prevencion": "Localizar con grep el simbolo exacto que un prompt pide tocar antes de buscarlo por nombre de interfaz.",
+      "firma": "metodo/informe-se-contrasta-con-disco",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 348, "extracto": "/** Adaptador del CRM elegido (`crearProveedorCrm`), o `null` si el CRM esta en `ninguno` o le falta su token. */" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
