@@ -9,10 +9,16 @@ export const publico = {
   /** Enlace del evento "Diagnóstico Gratuito iapro". Vacío = agenda en configuración. */
   calendlyUrl: "https://calendly.com/sergio-morales-iapro/30min",
   /**
-   * Enlace del evento "Demo Escritura en un clic" (Spec RF-47). Vacío = agenda de la oferta en configuración.
-   * NEXT_PUBLIC_CALENDLY_URL_ESCRITURA tiene prioridad. Nunca cae al enlace del Diagnóstico.
+   * Enlace del evento de la demo de la oferta (Spec RF-47). Vacío = agenda de la oferta en configuración.
+   * NEXT_PUBLIC_CALENDLY_URL_ESCRITURA tiene prioridad. Nunca cae al enlace del Diagnóstico: lo que apunta hoy al
+   * mismo evento es esta decisión de producto, no un respaldo del código.
+   *
+   * Hoy las dos ofertas comparten el evento "Reunión con iapro - 30 min" (de ahí su nombre y su descripción
+   * genéricos, sin nombrar el Diagnóstico): el plan gratuito de Calendly deja un solo tipo de evento encendido.
+   * Cuál es la oferta lo sabe la app por el lead en Supabase, no Calendly, así que los avisos y los recordatorios
+   * siguen siendo los de cada oferta. Con un plan pago, acá va el enlace del evento propio de la demo.
    */
-  calendlyUrlEscritura: "",
+  calendlyUrlEscritura: "https://calendly.com/sergio-morales-iapro/30min",
   /** ID de YouTube (11 caracteres) del video de /gracias. Vacío = sin video. */
   videoGraciasYoutubeId: "",
   /**
