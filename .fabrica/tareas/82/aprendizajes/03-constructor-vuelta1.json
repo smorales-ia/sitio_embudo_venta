@@ -68,6 +68,43 @@
       "verificable_con_codigo": true,
       "severidad": "baja",
       "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Cuando el desbloqueo aplica fuera de la rama una línea bajo candado, un criterio que mide el diff de la rama (git diff origin/dev...HEAD -- docs/_md → «1 1») ya no se cumple tal como está escrito.",
+      "sintoma": "Tras mezclar dev con el PR #93, los dos grep de C7 dan 1 y spec:check sale 0, pero el numstat de docs/_md contra origin/dev sale vacío.",
+      "causa_raiz": "El criterio C7 supuso que la tarea escribiría la Spec en su propia rama; el desbloqueo movió el cambio a dev.",
+      "solucion": "Se verificó C7 por lo que mide (texto exacto una vez y mapa al día) y se anotó el desvío del tercer comando en 03-construccion.md para el aprobador.",
+      "prevencion": "Al desbloquear aplicando en la integración, el director reescribe o marca como cumplido-por-base el comando de diff del criterio; o el redactor mide el texto y no el diff de la rama.",
+      "firma": "factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-46"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/82/01-spec.md", "linea": 135, "extracto": "git diff --numstat origin/dev...HEAD -- docs/_md ':(exclude).fabrica'" },
+        { "comando": "git diff --numstat origin/dev...HEAD -- docs/_md ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs, al desbloquear por un PR a la integración, avisa si un criterio de 01-spec.md cita `git diff … origin/<integración>...HEAD` sobre una ruta que ese PR tocó.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Al retomar tras un desbloqueo se reverificó todo en la rama (los grep de C7, spec:check, vitest, typecheck, base-vigente y alcance) en vez de confiar en el informe del primer intento.",
+      "firma": "metodo/reverificar-al-retomar",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 36 passed (36) · Tests 408 passed (408)" },
+        { "comando": "pnpm spec:check", "extracto": "spec-mapa.md al día (sha a1b6220e65a4803e) · 0 errores" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
     }
   ]
 }
