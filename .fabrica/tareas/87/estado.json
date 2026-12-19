@@ -6,11 +6,7 @@
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · desbloqueada: PR #93 (mezclado en dev el 19-dic-2026) aplicó las 12 celdas «Estado» de §6 que pedía esta tarea; tras mezclar dev su diff propio quedó vacío. Criterios verificados contra el árbol: C3=0 filas «pendiente» entre RF-42..RF-50 y RN-15..RN-17, C4=15 filas «pendiente» entre RF-51..RN-23, C6 spec:check al día con 0 errores.",
-    "desde": "2026-12-19T01:24:19.415Z",
-    "ultima": "2026-12-19T01:24:19.415Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -47,6 +43,12 @@
       "resultado": "desbloqueada: PR #93 (mezclado en dev el 19-dic-2026) aplicó las 12 celdas «Estado» de §6 que pedía esta tarea; tras mezclar dev su diff propio quedó vacío. Criterios verificados contra el árbol: C3=0 filas «pendiente» entre RF-42..RF-50 y RN-15..RN-17, C4=15 filas «pendiente» entre RF-51..RN-23, C6 spec:check al día con 0 errores.",
       "fecha": "2026-12-19T01:24:19.415Z",
       "sesion": "cse_012gisQQAA3jqZ7fiPFNRnoi"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-19T03:22:33.698Z",
+      "sesion": "cse_012gisQMS5Qs5ZQAJ4T8GnGj"
     }
   ],
   "issue_huella": "5a69c478e2d5e2ec",
