@@ -2,7 +2,7 @@
   "id": "82",
   "titulo": "fix: /empezar declara oferta «diagnostico» (RF-46 · P1)",
   "rama": "fabrica/82-empezar-declara-oferta-diagnostico",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "medio",
   "bloqueo": null,
@@ -84,6 +84,12 @@
       "etapa": "auditoria",
       "resultado": "PASA",
       "fecha": "2026-12-19T02:42:54.477Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/83",
+      "fecha": "2026-12-19T02:45:19.762Z",
       "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
     }
   ],
