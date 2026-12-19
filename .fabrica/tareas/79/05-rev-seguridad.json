@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 305,
+      "detalle": "Con este cambio, la rama `else if (!crm) continue;` cubre también la configuración ausente (CRM en `hubspot` y `HUBSPOT_TOKEN` vacío, solo espacios o sin definir) y no deja ninguna constancia: ni un log ni la columna `error` de la salida. En `origin/dev` ese caso sí dejaba rastro: el adaptador se creaba con token vacío, `upsertContacto` lanzaba «Falta el token de HubSpot: no se llama al CRM» (src/lib/proveedores/hubspot-crm.ts:115) y la pasada escribía el log `salida_fallida` (src/lib/salidas.ts:322) y el motivo en la fila. Los demás módulos de servidor sí avisan cuando falta el token (src/lib/hubspot.ts:277 `lead_sin_hubspot`, src/lib/recordatorios.ts:257, src/lib/email/rutas.ts:158, src/lib/calendly-webhook.ts:114). Efecto en producción: un token mal pegado o borrado al rotarlo deja las salidas `crm` acumulándose `pendiente` sin tope (ya no gastan los 5 intentos) y sin que la cola lo diga; la única señal que queda es `lead_sin_hubspot` en `POST /api/lead` por cada lead nuevo, que no nombra la cola. Además `crm: null` ya no distingue `CRM_PROVEEDOR=ninguno` (apagado a propósito) de «hubspot sin token» (configuración rota). Un token revocado pero presente sigue dando 401 y `salida_fallida`: ese caso no se pierde.",
+      "sugerencia": "Dejar una señal sin el valor del secreto, en una de dos partes: (a) en src/lib/proveedores/elegir.ts:49, aceptar un `logger` opcional en `DependenciasCrm` y antes del `return null` escribir `logger.error(JSON.stringify({ evento: \"crm_sin_token\", proveedor: \"hubspot\" }))` (la ruta le pasa `console`); o (b) en src/lib/salidas.ts:304-305, contar las filas que quedan esperando y, al terminar el bucle, escribir una sola vez por pasada `{ evento: \"salidas_crm_sin_proveedor\", ruta, pendientes: n }`, con la misma forma que `salidas_sin_config` (línea 355). Con (a) se distingue `ninguno` de «sin token»; con (b) se ve que la cola se está acumulando. Sumar la aserción al test C1 de elegir.test.ts o al C3 de salidas.test.ts: que el log exista y que no contenga el valor del token."
+    }
+  ]
+}

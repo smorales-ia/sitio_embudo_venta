@@ -197,6 +197,42 @@
         "patron": "src/lib/calificacion.ts",
         "motivo": "reglas de descarte del embudo (decisión de producto)",
         "excepto_tests": true
+      },
+      {
+        "nivel": "alto",
+        "patron": "supabase/migrations/**",
+        "motivo": "migración de Supabase: se aplica a mano en la base de producción y no se deshace",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "alto",
+        "patron": "n8n/workflows/**",
+        "motivo": "workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "alto",
+        "patron": "n8n/codigo/**",
+        "motivo": "bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real",
+        "excepto_tests": false
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/lib/supabase.ts",
+        "motivo": "escritura en la fuente principal de leads (tabla leads de producción)",
+        "excepto_tests": true
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/lib/registroLead.ts",
+        "motivo": "orden de escritura del lead: Supabase primero y HubSpot después (RN-16)",
+        "excepto_tests": true
+      },
+      {
+        "nivel": "medio",
+        "patron": "src/lib/salidas.ts",
+        "motivo": "cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción",
+        "excepto_tests": true
       }
     ]
   },
@@ -275,7 +311,7 @@
       "riesgo": [
         {
           "nivel": "medio",
-          "patron": "src/lib/*hubspot*",
+          "patron": "src/lib/**/*hubspot*",
           "motivo": "cliente de HubSpot: escribe contactos en el portal de producción",
           "excepto_tests": true
         },
