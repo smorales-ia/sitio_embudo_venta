@@ -2,15 +2,15 @@
   "id": "86",
   "titulo": "chore: registro de qué migraciones de Supabase están aplicadas en producción",
   "rama": "fabrica/86-registro-migraciones-supabase-produccion",
-  "etapa": "bloqueada",
+  "etapa": "construccion",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": {
-    "etapa": "construccion",
-    "motivo": "construccion: la spec pide crear docs/brain/reglas/migraciones.md (RO-02) y el candado solo deja escribir docs/brain/reglas/** al bibliotecario; sin ese archivo brain:check da 3 errores de enlace y cita",
-    "fecha": "2026-12-17T01:38:33.939Z"
+  "bloqueo": null,
+  "espera": {
+    "motivo": "relevo de sesión · desbloqueada: el PR #93 aplicó todo lo que pedía la spec (migraciones.md con RO-02, el registro migraciones-aplicadas.md y las dos filas del INDICE) y ya está en dev; comprobado C1-C2 (3 filas, aplicada/16-dic-2026), C5 (una sola RO), C7 (los dos enlaces del INDICE) y C8 (brain:check 0 errores). Tras mezclar dev, el diff propio de esta rama contra dev queda vacio: no queda nada que construir",
+    "desde": "2026-12-19T01:21:32.707Z",
+    "ultima": "2026-12-19T01:21:32.707Z"
   },
-  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -41,7 +41,24 @@
       "resultado": "BLOQUEADO: construccion: la spec pide crear docs/brain/reglas/migraciones.md (RO-02) y el candado solo deja escribir docs/brain/reglas/** al bibliotecario; sin ese archivo brain:check da 3 errores de enlace y cita",
       "fecha": "2026-12-17T01:38:33.939Z",
       "sesion": "cse_019NUuk7xbS8it43drs3K7DX"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "desbloqueada: el PR #93 aplicó todo lo que pedía la spec (migraciones.md con RO-02, el registro migraciones-aplicadas.md y las dos filas del INDICE) y ya está en dev; comprobado C1-C2 (3 filas, aplicada/16-dic-2026), C5 (una sola RO), C7 (los dos enlaces del INDICE) y C8 (brain:check 0 errores). Tras mezclar dev, el diff propio de esta rama contra dev queda vacio: no queda nada que construir",
+      "fecha": "2026-12-19T01:21:32.707Z",
+      "sesion": "cse_012gisQQAA3jqZ7fiPFNRnoi"
     }
   ],
-  "issue_huella": "7fda953f74b49af4"
+  "issue_huella": "7fda953f74b49af4",
+  "desbloqueos": [
+    {
+      "fecha": "2026-12-19T01:21:32.707Z",
+      "arreglo": "el PR #93 aplicó todo lo que pedía la spec (migraciones.md con RO-02, el registro migraciones-aplicadas.md y las dos filas del INDICE) y ya está en dev; comprobado C1-C2 (3 filas, aplicada/16-dic-2026), C5 (una sola RO), C7 (los dos enlaces del INDICE) y C8 (brain:check 0 errores). Tras mezclar dev, el diff propio de esta rama contra dev queda vacio: no queda nada que construir",
+      "bloqueo": {
+        "etapa": "construccion",
+        "motivo": "construccion: la spec pide crear docs/brain/reglas/migraciones.md (RO-02) y el candado solo deja escribir docs/brain/reglas/** al bibliotecario; sin ese archivo brain:check da 3 errores de enlace y cita",
+        "fecha": "2026-12-17T01:38:33.939Z"
+      }
+    }
+  ]
 }
