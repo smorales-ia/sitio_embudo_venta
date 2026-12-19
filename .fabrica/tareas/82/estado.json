@@ -2,15 +2,15 @@
   "id": "82",
   "titulo": "fix: /empezar declara oferta «diagnostico» (RF-46 · P1)",
   "rama": "fabrica/82-empezar-declara-oferta-diagnostico",
-  "etapa": "bloqueada",
+  "etapa": "construccion",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": {
-    "etapa": "construccion",
-    "motivo": "construccion: C7 pide editar la Spec (docs/_md/**) y su mapa, bajo candado del constructor (FIJAS de candado.mjs); C1–C6 en verde (408/408)",
-    "fecha": "2026-12-16T20:39:49.797Z"
+  "bloqueo": null,
+  "espera": {
+    "motivo": "relevo de sesión · desbloqueada: la Spec y su mapa los aplicó el PR #93 (RF-46 ya dice que cada POST /api/lead de /empezar lleva oferta: diagnostico); mezclado dev en la rama",
+    "desde": "2026-12-19T01:21:02.649Z",
+    "ultima": "2026-12-19T01:21:02.649Z"
   },
-  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -41,7 +41,24 @@
       "resultado": "BLOQUEADO: construccion: C7 pide editar la Spec (docs/_md/**) y su mapa, bajo candado del constructor (FIJAS de candado.mjs); C1–C6 en verde (408/408)",
       "fecha": "2026-12-16T20:39:49.797Z",
       "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "desbloqueada: la Spec y su mapa los aplicó el PR #93 (RF-46 ya dice que cada POST /api/lead de /empezar lleva oferta: diagnostico); mezclado dev en la rama",
+      "fecha": "2026-12-19T01:21:02.649Z",
+      "sesion": "cse_012gisQQAA3jqZ7fiPFNRnoi"
     }
   ],
-  "issue_huella": "3c9db6f77f44f952"
+  "issue_huella": "3c9db6f77f44f952",
+  "desbloqueos": [
+    {
+      "fecha": "2026-12-19T01:21:02.649Z",
+      "arreglo": "la Spec y su mapa los aplicó el PR #93 (RF-46 ya dice que cada POST /api/lead de /empezar lleva oferta: diagnostico); mezclado dev en la rama",
+      "bloqueo": {
+        "etapa": "construccion",
+        "motivo": "construccion: C7 pide editar la Spec (docs/_md/**) y su mapa, bajo candado del constructor (FIJAS de candado.mjs); C1–C6 en verde (408/408)",
+        "fecha": "2026-12-16T20:39:49.797Z"
+      }
+    }
+  ]
 }
