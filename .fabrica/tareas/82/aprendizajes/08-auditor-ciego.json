@@ -1,0 +1,90 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 82,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-19T02:40:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA, carpeta de la tarea, carril, candado, DF-108", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/01-spec.md", "seccion": "§3 alcance, §4 archivos, §5 C1-C7", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-108-desbloquear-sin-perder-lo-hecho.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo, gate, rutas, riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": "scripts/fabrica/entorno.check.mjs", "seccion": "F1 (por qué tarda)", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cuando un cambio de la spec (docs/_md) lo aplica el responsable en dev por DF-108, ¿cómo debe medir el auditor un criterio cuyo comando espera ese archivo en el diff del PR?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".fabrica/brain/decisiones/DF-108-desbloquear-sin-perder-lo-hecho.md"],
+        "respuesta_hallada_en": "git log origin/dev -- docs/_md (commit 70ffdd7) + lectura de DF-108: se mide el estado final en HEAD y se anota que el numstat del PR queda vacío"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio de la spec que mide la Spec con `git diff --numstat` del PR queda falso cuando el cambio entra por dev vía DF-108: el estado final sí se cumple.",
+      "sintoma": "C7 pedía `git diff --numstat origin/dev...HEAD -- docs/_md` → una fila 1/1; la salida fue vacía, aunque los dos grep dan 1 y spec:check está al día.",
+      "causa_raiz": "El candado no deja al constructor escribir docs/_md/**; la tarea se bloqueó y el responsable aplicó el texto en dev (70ffdd7) y lo mezcló a la rama. La spec presuponía que el cambio viajaría en el PR.",
+      "solucion": "Juzgar el estado final en HEAD (grep del texto exacto + spec:check) y anotar en 08-auditoria.md de dónde vino el cambio.",
+      "prevencion": "Cuando §4 incluya docs/_md/** o docs/brain/reglas/**, el redactor-spec escribe el criterio sobre el estado final (grep en HEAD + spec:check) y no sobre el diff del PR, y anota que ese archivo lo aplica el responsable en dev (DF-108).",
+      "firma": "spec/criterio-sobre-archivo-que-el-candado-niega",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev...HEAD -- docs/_md ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "grep -cF '«el Diagnóstico manda oferta diagnostico en las 4 llamadas»' docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "extracto": "1" },
+        { "comando": "git log --oneline -3 origin/dev -- docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "extracto": "70ffdd7 docs(embudo-iapro): aplica lo que el candado le niega a la fábrica (#82, #86, #87)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un check de la spec: si §4 trae docs/_md/** y algún criterio nombra `git diff --numstat … docs/_md`, avisar.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "En la nube del auditor `pnpm test:hooks` no termina: `scripts/fabrica/entorno.check.mjs` relanza 3 veces las pruebas sensibles al entorno y supera los 10 min del Bash.",
+      "sintoma": "Dos corridas de `pnpm test:hooks` se detienen tras 514 subtests (0 not ok); con --test-timeout=20000: 1007 tests, 977 pass, 0 fail, 3 cancelled por tiempo.",
+      "causa_raiz": "entorno.check.mjs hace spawnSync de `node --test` con todas las pruebas sensibles al entorno, una vez por cada uno de 3 entornos; en el sandbox del agente eso excede el tope de 600 s por comando.",
+      "solucion": "Correr el resto con `node --test --test-timeout=20000` para tener el total, y apoyar ese paso en el check-run `gate` del CI (gh api …/check-runs → success) cuando el diff no toca .claude/** ni scripts/fabrica/**.",
+      "prevencion": "Si el diff no toca la fábrica, el auditor puede citar el `gate` del CI para test:hooks en vez de esperar 10 min; si la toca, correr los check.mjs por archivo con timeout propio.",
+      "firma": "entorno/test-hooks-excede-tope-bash",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "timeout 580 pnpm test:hooks", "extracto": "EXIT=124 tras 514 subtests ok, 0 not ok" },
+        { "comando": "timeout 560 node --test --test-timeout=20000 \".claude/hooks/*.check.mjs\" \"scripts/fabrica/*.check.mjs\"", "extracto": "# tests 1007 · # pass 977 · # fail 0 · # cancelled 3 · # skipped 27 · not ok 43 scripts/fabrica/entorno.check.mjs (testTimeoutFailure)" },
+        { "comando": "gh api repos/smorales-ia/sitio_embudo_venta/commits/<HEAD>/check-runs", "extracto": "gate · completed · success · 2026-12-19T02:19:40Z" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/auditor-ciego.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "El desestructurado `const { oferta: _oferta, ...resto } = c` deja un warning de no-unused-vars en lint; el gate pasa igual pero suma ruido.",
+      "firma": "tests/rest-con-alias-sin-usar",
+      "alcance": "plataforma:eslint",
+      "evidencia": [
+        { "ruta": "src/lib/lead.test.ts", "linea": 420, "comando": "pnpm lint", "extracto": "420:23  warning  '_oferta' is assigned a value but never used  @typescript-eslint/no-unused-vars" }
+      ],
+      "prevencion": "Copiar y borrar la clave, o activar `ignoreRestSiblings` en la regla del proyecto.",
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm lint sin warnings nuevos respecto de origin/dev",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
