@@ -2,8 +2,8 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -157,6 +157,12 @@
       "resultado": "bloque 3/6 «secuencia SE: entrada, mínimos y armado de 5 correos»: empieza",
       "fecha": "2026-12-21T20:34:01.694Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-21T20:38:10.407Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
@@ -208,7 +214,7 @@
         "resultado": "listo",
         "vueltas": 2,
         "causa": null,
-        "commit": null,
+        "commit": "6ae9f0d4d10735c470cdf33d5be40bb82029b38a",
         "archivos": [
           "n8n/codigo/crm-etapas.d.mts",
           "n8n/codigo/crm-etapas.mjs",
@@ -230,9 +236,9 @@
           "RF-53"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [

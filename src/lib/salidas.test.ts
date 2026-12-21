@@ -63,7 +63,7 @@ const textoLogs = (l: ReturnType<typeof loggerSimulado>) =>
 const eventos = (l: ReturnType<typeof loggerSimulado>) =>
   l.error.mock.calls.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>);
 
-async function pasada(fetchImpl: F, extra: { crm?: ProveedorCrm | null } = {}) {
+async function pasada(fetchImpl: F, extra: { crm?: ProveedorCrm | null; sitio?: string } = {}) {
   const logger = loggerSimulado();
   const r = await manejarPendientesSalidas({
     cuerpo: "",
@@ -71,6 +71,7 @@ async function pasada(fetchImpl: F, extra: { crm?: ProveedorCrm | null } = {}) {
     secreto: SECRETO,
     supabase: SB,
     crm: null,
+    sitio: "https://sitio-prueba.cl",
     ahora: AHORA,
     fetchImpl,
     sleep: sinEspera,
@@ -537,5 +538,89 @@ describe("RF-44 · alta de salidas y migración", () => {
     const bloque = sql.match(/create table if not exists public\.salidas \(([\s\S]*?)\n\);/i);
     expect(bloque).not.toBeNull();
     expect(bloque![1]).toMatch(/^\s*id_externo text\b/m);
+  });
+});
+
+// RF-53 · la secuencia SE corre dentro de la pasada de n8n (cada 10 minutos), igual que la pasada `crm`.
+describe("RF-53 · la pasada de la cola corre la secuencia SE", () => {
+  const leadSe = {
+    id: id(7),
+    email: EMAIL,
+    nombre: "Cliente Prueba",
+    empresa: "Estudio Prueba",
+    oferta: "escritura",
+    calificacion: "califica",
+    consentimiento_marketing: true,
+    etapa_venta: "calificado",
+    operaciones_mes: "6-15",
+    correo_secuencia: null,
+    correo_paso: null,
+    correo_estado: null,
+    correo_ultimo_envio: null,
+    creado_en: "2026-12-15T10:00:00.000Z",
+    citas: [],
+    lead_eventos: [],
+  };
+  const claveE1 = `secuencia:${id(7)}:se-e1`;
+
+  /** Supabase simulado con la lectura de `leads`; `salidasPost` fija el estado de toda escritura en `salidas`. */
+  function conSecuencia(o: { correoSocial?: unknown[]; salidasPost?: number } = {}) {
+    return vi.fn<typeof fetch>(async (url, init) => {
+      const u = String(url);
+      const metodo = init?.method ?? "GET";
+      if (metodo === "PATCH") return new Response(null, { status: 204 });
+      if (metodo === "POST") {
+        return new Response(o.salidasPost && u.includes("/rest/v1/salidas") ? "{}" : null, { status: o.salidasPost ?? 201 });
+      }
+      if (u.includes("destino=in.(correo,social)")) return responder(o.correoSocial ?? []);
+      if (u.includes("/rest/v1/leads?")) return responder([leadSe]);
+      return responder([]);
+    });
+  }
+  const escrituras = (f: ReturnType<typeof conSecuencia>, metodo: string, ruta: string) =>
+    f.mock.calls
+      .filter(([url, init]) => init?.method === metodo && String(url).includes(ruta))
+      .map(([url, init]) => ({ url: String(url), body: JSON.parse(String(init?.body)) as Record<string, unknown> }));
+
+  it("C1 · la pasada de n8n encola se-e1 y marca el lead", async () => {
+    const f = conSecuencia();
+    const { r } = await pasada(f);
+
+    expect(r.status).toBe(200);
+    const encoladas = escrituras(f, "POST", "/rest/v1/salidas");
+    expect(encoladas).toHaveLength(1);
+    expect(encoladas[0].body).toMatchObject({ destino: "correo", tipo: "secuencia", clave: claveE1, lead_id: id(7) });
+    const marcas = escrituras(f, "PATCH", "/rest/v1/leads?");
+    expect(marcas).toHaveLength(1);
+    expect(marcas[0].url).toContain(`id=eq.${id(7)}`);
+    expect(marcas[0].body).toMatchObject({ correo_secuencia: "se", correo_paso: 1 });
+  });
+
+  it("C14 · si Supabase falla la pasada sigue y el lead no avanza", async () => {
+    const f = conSecuencia({ correoSocial: [filaCorreo(1, cargaCorreo)], salidasPost: 500 });
+    const { r, logger } = await pasada(f);
+
+    expect(r.status).toBe(200);
+    expect((r.body.salidas as unknown[]).length).toBe(1);
+    expect((r.body.salidas as Array<{ id: string }>)[0].id).toBe(id(1));
+    expect(escrituras(f, "PATCH", "/rest/v1/leads?")).toHaveLength(0);
+    expect(escrituras(f, "POST", "/rest/v1/correo_eventos")).toHaveLength(0);
+    const logs = textoLogs(logger);
+    expect(logs).toContain(
+      `{"evento":"secuencia_no_encolada","clave":"${claveE1}","lead_id":"${id(7)}","codigo":"se-e1","status":500}`,
+    );
+    expect(logs).not.toContain(EMAIL);
+    expect(logs).not.toContain("Cliente Prueba");
+  });
+
+  it("C15 · sin sitio la cola sigue funcionando", async () => {
+    const f = conSecuencia({ correoSocial: [filaCorreo(1, cargaCorreo)] });
+    const { r, logger } = await pasada(f, { sitio: undefined });
+
+    expect(r.status).toBe(200);
+    expect((r.body.salidas as unknown[]).length).toBe(1);
+    expect(escrituras(f, "POST", "/rest/v1/salidas")).toHaveLength(0);
+    expect(escrituras(f, "PATCH", "/rest/v1/leads?")).toHaveLength(0);
+    expect(textoLogs(logger)).toContain('{"evento":"secuencia_sin_config","falta":"sitio"}');
   });
 });
