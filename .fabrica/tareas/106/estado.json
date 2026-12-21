@@ -2,7 +2,7 @@
   "id": "106",
   "titulo": "escritura · página /escritura/videos con fachada de YouTube (RF-56, RN-22)",
   "rama": "fabrica/106-escritura-videos-fachada-youtube",
-  "etapa": "aprobacion",
+  "etapa": "riesgo",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -48,6 +48,12 @@
       "etapa": "revision",
       "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-21T20:46:57.935Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-21T20:48:12.578Z",
       "sesion": "cse_019NUukBaR3h1uXxem94yxht"
     }
   ],

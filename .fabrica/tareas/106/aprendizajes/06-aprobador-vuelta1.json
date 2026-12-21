@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 106,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-21T21:00:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-56, RN-22, RF-60", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.8 y §3 (RF-60)", "util": "si" },
+      { "ruta": "content/legal/privacidad.md", "seccion": "tabla de proveedores", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "YouTube se usa en /gracias, /documentos y /escritura/* y no figura en la política de privacidad; la miniatura de RF-56 lo hace visible antes del clic.",
+      "sintoma": "rev-seguridad marcó media por el innegociable 1 (proveedor nuevo en privacidad.md antes de usarlo).",
+      "causa_raiz": "La Spec pide la miniatura de i.ytimg.com (RF-56) y RF-60 solo suma a Meta a la política; nadie agregó YouTube cuando entraron los videos de /gracias y /documentos.",
+      "solucion": "Descartada la media con razón (ya existía en dev, la Spec la pide, content/legal fuera de alcance) y llevada al PR como paso de Sergio antes de cargar un ID.",
+      "prevencion": "Una tarea que agregue un video de YouTube debería preguntar en su spec por la fila de la política, o la Spec debería sumarlo a RF-60.",
+      "firma": "spec/youtube-en-politica-privacidad",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RN-22", "RF-60"],
+      "evidencia": [
+        { "ruta": "content/legal/privacidad.md", "linea": 46, "extracto": "| Google (Calendar y Meet) | Invitación y videollamada | Estados Unidos |" },
+        { "comando": "git grep -n -i -E \"ytimg|youtube\" origin/dev -- src/app src/components", "extracto": "src/app/gracias/page.tsx:48 y src/app/documentos/page.tsx:79 usan youtube-nocookie.com/embed" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -i youtube content/legal/privacidad.md devuelve la fila del proveedor",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
