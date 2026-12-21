@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 106,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-21T20:44:18Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§10", "util": "si" },
+      { "ruta": "docs/embudo-escritura/v0/videos/components/escritura/pantalla-videos.tsx", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde están las secciones «Innegociables» y «Móvil» (qué interfaces son de teléfono) de la skill stack-app que cita el revisor de UI?",
+        "donde_busco": [".claude/skills/stack-app/SKILL.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-ui-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "El revisor de UI cita §Innegociables y §Móvil de la skill stack-app, y esas secciones no existen en la skill del proyecto.",
+      "firma": "factory/secciones-skill-ui",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/skills/stack-app/SKILL.md", "extracto": "Títulos: Base, Dónde vive cada cosa, Pantalla y servidor, Calendly, Meta Pixel, Hosting, Tests y gate, Qué mira cada agente aquí, Railway." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Comprobar que cada sección de skill de proyecto que citan los agentes exista como título.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-ui-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Al poner una imagen dentro de un bloque `fondo-oscuro`, el anillo de foco naranjo queda sobre la imagen y puede perder contraste.",
+      "firma": "ui/foco-sobre-imagen",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 49 },
+        { "ruta": "src/app/globals.css", "extracto": ".fondo-oscuro :where(a, button, summary, [tabindex]):focus-visible { outline-color: var(--brand-focus-dark); }" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

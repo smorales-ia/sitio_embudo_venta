@@ -1,0 +1,79 @@
+{
+  "id": "106",
+  "titulo": "escritura · página /escritura/videos con fachada de YouTube (RF-56, RN-22)",
+  "rama": "fabrica/106-escritura-videos-fachada-youtube",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-21T20:22:17.855Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-21T20:24:10.180Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-21T20:30:14.170Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-21T20:32:17.761Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-21T20:36:41.623Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-21T20:43:32.097Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-21T20:46:57.935Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-21T20:48:12.578Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-21T20:49:12.767Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-21T21:01:32.000Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/107",
+      "fecha": "2026-12-21T21:03:14.435Z",
+      "sesion": "cse_019NUukBaR3h1uXxem94yxht"
+    }
+  ],
+  "issue_huella": "f47848f293dbe2b5"
+}

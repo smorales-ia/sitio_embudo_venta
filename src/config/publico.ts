@@ -26,6 +26,12 @@ export const publico = {
    * sección del video. NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID tiene prioridad.
    */
   videoComoFuncionaYoutubeId: "",
+  /**
+   * ID de YouTube (11 caracteres) del video «Cómo hacer una escritura, de principio a fin» de /escritura/videos
+   * (Spec RF-56; allá también va el de «Cómo funciona»). Vacío = sin esa tarjeta.
+   * NEXT_PUBLIC_VIDEO_COMO_HACER_ESCRITURA_YOUTUBE_ID tiene prioridad.
+   */
+  videoComoHacerEscrituraYoutubeId: "",
   /** ID de YouTube (11 caracteres) del video demo de /documentos. Vacío = sin la sección del video. */
   videoDocumentosYoutubeId: "",
   /**

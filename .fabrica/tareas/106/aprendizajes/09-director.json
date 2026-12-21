@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 106,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukBaR3h1uXxem94yxht",
+  "fecha": "2026-12-21T21:02:20Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 40,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "El redactor-spec debe cruzar todo host externo nuevo (aquí i.ytimg.com, RF-56) con content/legal/privacidad.md y llevarlo a Preguntas abiertas.",
+      "firma": "spec/host-externo-vs-privacidad",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [{ "comando": "lectura de 05-rev-seguridad.json y 07-riesgo.json", "extracto": "miniatura de i.ytimg.com antes del clic; privacidad.md:46 solo nombra Google por Calendar y Meet" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

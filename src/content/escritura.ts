@@ -165,6 +165,31 @@ export const gracias = {
   boton: "Probar gratis 14 días mientras esperas",
 } as const;
 
+/**
+ * /escritura/videos (Spec RF-56). Fuente literal distinta del resto del archivo: docs/embudo-escritura/04-prompts-v0.md
+ * §5 (objeto `videos`); el botón de la fachada, «Ver el video», es el del diseño §10. Los botones de decisión usan
+ * `landing.botonDemo` y `landing.botonPrueba`.
+ */
+export const videos = {
+  titulo: "Mira Escritura en un clic funcionando",
+  texto: "Dos videos con la pantalla real del sistema. Sin registro.",
+  boton: "Ver el video",
+  videos: [
+    {
+      titulo: "Cómo funciona Escritura en un clic",
+      queVes:
+        "Crear la operación, subir los documentos, revisar campo a campo y descargar la escritura en Word con tu matriz. Al final, el visto bueno de notaría y el informe final.",
+      duracion: "3 minutos",
+    },
+    {
+      titulo: "Cómo hacer una escritura, de principio a fin",
+      queVes:
+        "Una operación completa con la ODE, la hoja resumen y la resolución del subsidio, incluida la carga de tu matriz en Word y el cambio de un párrafo del mantenedor.",
+      duracion: "7 minutos",
+    },
+  ],
+} as const;
+
 /** Las 4 preguntas de la oferta (Spec RF-46, diseño §12.3). Los `value` son los de `src/lib/lead.ts`. */
 export const preguntas = {
   rol: {
