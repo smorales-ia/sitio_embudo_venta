@@ -1,0 +1,10 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "resumen": "El diff no crea ni cambia componentes ni pantallas: son dos pruebas, una línea del documento de diseño y un desvío en next.config.ts (/escritura/videos a /escritura, provisorio hasta la tanda D). No hay interfaz que revisar. /escritura existe como página (src/app/escritura/page.tsx) y es el destino del desvío.",
+  "hallazgos": [],
+  "notas": [
+    "Informe guardado por el director: el candado de revisor-ui solo admite .fabrica/tareas/<id>/05-rev-ui.json y esta reparación vive en la subcarpeta reparacion/. El agente no lo rodeó ni sobrescribió el informe de la tanda.",
+    "El revisor no pidió capturas (no corresponden a este diff) y no evaluó /escritura a 375 px."
+  ]
+}
