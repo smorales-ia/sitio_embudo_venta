@@ -302,7 +302,7 @@ async function pasadaCrm(
     if (leads && naceHecha(leads, creado_en)) {
       r = await marcarHecha(id, ahora, undefined, config, op);
     } else if (!crm) {
-      continue; // CRM en `ninguno`: nadie más lo manda, la salida espera pendiente.
+      continue; // CRM en `ninguno` o sin su token: nadie más lo manda, la salida espera pendiente sin gastar intentos.
     } else {
       let error: string | null = null;
       let idExterno = "";
@@ -345,7 +345,7 @@ export interface RutaSalidasDeps extends OpcionesSalidas {
 }
 
 export interface PendientesSalidasDeps extends RutaSalidasDeps {
-  /** Adaptador del CRM elegido (`crearProveedorCrm`), o `null` si el CRM está en `ninguno`. */
+  /** Adaptador del CRM elegido (`crearProveedorCrm`), o `null` si el CRM está en `ninguno` o le falta su token. */
   crm: ProveedorCrm | null;
 }
 

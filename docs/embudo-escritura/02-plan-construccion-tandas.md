@@ -49,11 +49,18 @@ siempre** (n8n, Meta, Calendly y privacidad no los verifica el gate): nunca entr
 |---|---|---|
 | Hoy | Mezclar el PR de la Spec 0.4.0 (este) | 1 clic |
 | Al empezar cada tanda | Crear el issue (copiar y pegar de §5) y ponerle la etiqueta `fabrica` | 2 minutos |
+| Apenas pongas la etiqueta `fabrica` | Contestar en el issue las preguntas de la tanda (bloque `## Respuestas` de §5) | 10 minutos, y van con plazo: ver abajo |
 | Cuando la fábrica deje el PR borrador con `revision-responsable` | Leer las specs y quitar la etiqueta | 10 minutos |
 | Al cerrar cada tanda | Mezclar el PR (riesgo alto) | 1 clic |
 | Entre la A y la B | Nada: una sesión local tuya corre v0 (§7) | 0 |
 | Antes de la última tanda | Grabar los videos de 06 §1 y abrir las sesiones de 06 §2 | Tu tiempo de grabación |
 | Última tanda | Pegar lo que te marque en rojo | 10 minutos |
+
+**Las respuestas tienen plazo.** La fábrica lee el bloque `## Respuestas` del issue solo cuando escribe la spec de
+cada bloque, y una tanda cierra todos sus bloques en menos de una hora. Una respuesta publicada después de que el
+bloque pasó a construcción **no se aplica**: hay que arreglarlo en un PR aparte. Pasó en la tanda B (16-dic-2026):
+de 6 respuestas, 4 llegaron tarde. Por eso la sesión que acompaña una tanda lee el `tanda.md` de la tarea apenas
+arranca y te muestra **todas** las preguntas de una vez, no de a poco.
 
 ---
 
@@ -110,6 +117,11 @@ Lo hace esta sesión local, en un solo PR a `dev`:
 - **Qué deja:** `enlaces-saas.ts` (enlace con token y UTM en landing, gracias, correos y respuestas); `POST
   /api/conversion` idempotente con su prueba; `/escritura/videos` con la fachada de YouTube (fuente visual
   `v0/videos/`); `publico.ts` con los dos IDs vacíos y la URL del SaaS.
+- **Pendiente que deja la tanda B:** al construir RF-56 hay que **retirar el desvío provisorio** de
+  `/escritura/videos` → `/escritura` de `next.config.ts` (lo puso la reparación de la tanda B, #74, para que el botón
+  «Ver cómo funciona» del descarte no cayera en un 404 mientras la página no existe). No hay que acordarse: la prueba
+  C5/C6 de `src/lib/sitio.test.ts` **falla** en cuanto exista `src/app/escritura/videos/page.tsx` con el desvío todavía
+  puesto. El desvío y la prueba se van en el mismo commit que crea la página.
 - **Bloques estimados:** 4. Una sesión.
 - **Lo que tú haces:** crear el issue del lado del SaaS en `smorales-ia/SASS` (§5, último issue) cuando esta tanda
   esté en construcción.
@@ -187,7 +199,7 @@ Tanda: escritura D · cierre en línea (contrato embudo → SaaS) y página de v
 ```markdown
 Requisitos: RF-54, RF-55, RN-21, RF-56, RN-22
 Orden sugerido (opcional): 1 enlaces-saas.ts con token y UTM, usado en landing, gracias, correos y respuestas (RF-54) · 2 POST /api/conversion firmado, idempotente, con etapas y salida al CRM (RF-55, RN-21) · 3 /escritura/videos con fachada de YouTube y IDs en publico.ts (RF-56, RN-22) · integración
-Notas (opcional): Diseño en docs/embudo-escritura/01-diseno-construccion.md §9 y §10. El embudo nunca cobra ni crea cuentas: solo el enlace de entrada y el webhook de conversión. CONVERSION_HMAC_SECRET es un secreto nuevo (RNF-07): solo variables del servidor, nunca en el repo ni en tests (usar un valor de prueba generado en el test). El token del enlace deriva de N8N_HMAC_SECRET con propósito «saas» (como RN-13) y nunca lleva email ni nombre. Fuente visual de la página de videos: docs/embudo-escritura/v0/videos/. El iframe de youtube-nocookie.com se carga solo al apretar; con un ID vacío la tarjeta no aparece. La etiqueta de Google Ads NO se construye (TBD-19). El lado del SaaS se construye en smorales-ia/SASS con su propio issue.
+Notas (opcional): Diseño en docs/embudo-escritura/01-diseno-construccion.md §9 y §10. El embudo nunca cobra ni crea cuentas: solo el enlace de entrada y el webhook de conversión. CONVERSION_HMAC_SECRET es un secreto nuevo (RNF-07): solo variables del servidor, nunca en el repo ni en tests (usar un valor de prueba generado en el test). El token del enlace deriva de N8N_HMAC_SECRET con propósito «saas» (como RN-13) y nunca lleva email ni nombre. Fuente visual de la página de videos: docs/embudo-escritura/v0/videos/. Al crear src/app/escritura/videos/page.tsx hay que retirar en el mismo commit el desvío provisorio de /escritura/videos de next.config.ts y su prueba C5/C6 de src/lib/sitio.test.ts (los puso la reparación de la tanda B, #74); esa prueba falla sola si se olvida. El iframe de youtube-nocookie.com se carga solo al apretar; con un ID vacío la tarjeta no aparece. La etiqueta de Google Ads NO se construye (TBD-19). El lado del SaaS se construye en smorales-ia/SASS con su propio issue.
 
 ## Respuestas
 ```

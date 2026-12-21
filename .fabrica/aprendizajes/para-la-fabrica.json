@@ -332,6 +332,26 @@
       ],
       "tarea": 74,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/candado-sin-lista-de-tests",
+      "alcance": "factory",
+      "resumen": "Sin 02-pruebas.md el candado cierra todos los tests: una vuelta del constructor que debe escribir los tests que pidió el aprobador queda sin salida.",
+      "sintoma": "Un Edit sobre un archivo de test quedó bloqueado con «la tarea no tiene una lista de tests legible en 02-pruebas.md», en una vuelta 2 que el aprobador abrió justamente para sumar tests.",
+      "causa_raiz": "testsDeEtapa2 marca todos:true cuando una tarea activa no tiene 02-pruebas.md; una tarea que nació sin probador-rojo nunca tuvo esa lista, así que el candado cierra cualquier *.test.ts.",
+      "prevencion": "Cuando el aprobador pida tests nuevos en una tarea sin 02-pruebas.md, el director escribe esa lista antes de lanzar la vuelta (o escribe él los tests); documentar esa salida en la referencia del candado.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta2.json",
+          "linea": 29
+        },
+        {
+          "ruta": ".fabrica/tareas/79/03-construccion.md",
+          "linea": 4
+        }
+      ],
+      "tarea": 79,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

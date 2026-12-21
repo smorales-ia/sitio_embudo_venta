@@ -330,7 +330,7 @@ Descarte (RN-17): `rol = otro` → «no es para ti» (gana); `mutuarias = no` �
 
 - **celular:** textos de `pasoCelular` de `landing.ts` (misma pantalla).
 - **agenda.titulo:** «Elige la hora de tu demo» · **agenda.texto:** «Son 30 minutos por videollamada. Te llega la invitación a tu correo apenas reserves.» · **sinConfigurar.titulo:** «La agenda está en configuración» · **sinConfigurar.texto:** «Estamos terminando de configurar el calendario. Ya recibimos tus datos y te escribiremos para coordinar la hora de tu demo.» (propio de la oferta: no dice «diagnóstico»).
-- **gracias.titulo:** «Listo, tu demo está agendada» · pasos: «Revisa tu correo: ahí está la invitación con el enlace de la videollamada.» · «Ten a mano una operación tuya: la ODE, la hoja resumen y la resolución. Si quieres, también tu matriz en Word.» · «Mientras tanto, mira cómo funciona en 3 minutos.» (video `videoComoFuncionaYoutubeId`) · **gracias.boton:** «Probar gratis 14 días mientras esperas» → SaaS
+- **gracias.titulo:** «Listo, tu demo está agendada» · pasos: «Revisa tu correo: ahí está la invitación con el enlace de la videollamada.» · «Ten a mano una operación tuya: la ODE, la hoja resumen y la resolución. Si quieres, también tu matriz en Word.» · «Mientras tanto, mira cómo funciona en 3 minutos.» (video `videoComoFuncionaYoutubeId`, con fachada y botón **gracias.videoBoton:** «Ver el video») · **gracias.boton:** «Probar gratis 14 días mientras esperas» → SaaS
 
 ### 12.6 Correos de la cita (transaccionales, sin casilla de marketing)
 
