@@ -512,6 +512,66 @@
       ],
       "tarea": 74,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/premisa-ya-cumplida-en-integracion",
+      "alcance": "factory",
+      "resumen": "Una tarea cuyo cambio ya entró a la integración por otro PR siguió las 7 etapas con un diff vacío y la auditoría dio FALLA en los criterios que miden el diff.",
+      "sintoma": "git diff --numstat origin/dev...HEAD fuera de .fabrica salió vacío; gate, revisores, aprobador y riesgo corrieron igual y el auditor marcó C5 y C6(b) en FALLA.",
+      "causa_raiz": "La premisa de la tarea dejó de ser cierta en la integración antes de construir (PR #93 y #101 aplicaron el cambio a mano) y nada detiene el flujo cuando la construcción no deja cambio propio.",
+      "prevencion": "Antes de pasar de construcción a gate, si el diff de la rama fuera de .fabrica es vacío, el director marca la tarea «ya hecho en la integración» y la cierra en vez de correr gate, revisores y auditoría.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/87/aprendizajes/08-auditor-ciego.json",
+          "linea": 36
+        },
+        {
+          "ruta": ".fabrica/tareas/87/aprendizajes/09-director-cierre.json",
+          "linea": 20
+        },
+        {
+          "ruta": ".fabrica/tareas/87/aprendizajes/07-revisor-riesgo.json",
+          "linea": 28
+        }
+      ],
+      "tarea": 87,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "desbloqueo/verificar-todos-los-criterios",
+      "alcance": "factory",
+      "resumen": "El desbloqueo devolvió la tarea verificando solo parte de sus criterios; el constructor volvió a chocar con el candado por el criterio que faltaba.",
+      "sintoma": "Tras «desbloqueada · diff vacío», el constructor de la vuelta 1 declaró BLOQUEADO otra vez por el candado de la Spec.",
+      "causa_raiz": "El desbloqueo (DF-108) verificó C3, C4 y C6 de 01-spec.md; C2 quedó fuera y seguía sin cumplirse.",
+      "prevencion": "estado.mjs desbloquear o el procedimiento de desbloqueo exige verificar todos los criterios Cn de 01-spec.md antes de dejar la tarea en relevo.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/87/aprendizajes/09-director-retoma.json",
+          "linea": 23
+        }
+      ],
+      "tarea": 87,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/gate-fecha-redondeada",
+      "alcance": "factory",
+      "resumen": "El informe del gate trajo una hora redondeada, anterior al commit que dice haber probado.",
+      "sintoma": "04-gate.json con fecha 12:00:00Z, mientras estado.json registra la construcción a las 19:01Z y el gate verde a las 19:08Z.",
+      "causa_raiz": "El probador del gate escribió una hora a ojo en vez de la del reloj de la corrida.",
+      "prevencion": "La plantilla o el agente del gate exigen la hora real (date -u) y estado.mjs avisa si la fecha del gate es anterior al commit probado.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/87/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 66
+        },
+        {
+          "ruta": ".fabrica/tareas/87/04-gate.json",
+          "linea": 9
+        }
+      ],
+      "tarea": 87,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

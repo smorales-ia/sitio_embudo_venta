@@ -136,3 +136,22 @@ diseño (§12.5) y `next.config.ts`. Sus capturas llegaron después del barrido 
   `factory/carril-estimado-vs-medido` (enviadas a la fábrica).
 - El guardia volvió a bloquear un `grep` de barrido de secretos por una palabra del patrón. Firma
   `comandos/guardia-nombre-cli-en-patron` (ya enviada).
+
+### 2026-12-21 — Tarea #87 · la Spec marca «pendiente» lo que ya está construido (RF-42 a RF-50)
+**Contexto:** tarea solo de la Spec, riesgo bajo, 1 vuelta del aprobador y gate verde, pero ~4,7 días de punta a punta:
+la construcción quedó bloqueada dos veces por el candado de la Spec y Sergio aplicó los cambios a mano en `dev` (PR #93
+y #101). Al retomarla, la rama ya no tenía nada propio y la auditoría dio FALLA en los criterios que medían el diff (PR #90).
+- **La tarea siguió las 7 etapas con un diff vacío:** el cambio ya estaba en `dev` y nada detuvo el flujo; gate,
+  revisores, riesgo y auditoría trabajaron sobre solo informes. Firma `factory/premisa-ya-cumplida-en-integracion`
+  (enviada a la fábrica).
+- **Los criterios que miden cuántas líneas cambia la rama no se podían cumplir** porque el cambio entró por `dev`: la
+  misma lección de #82. Firma `factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base` (ya enviada; 2.ª tarea).
+- **El candado no deja a la fábrica editar la Spec**, así que la tarea entera dependió de Sergio. Firma
+  `factory/spec-en-ruta-fija-del-candado` (ya enviada; 2.ª tarea).
+- El primer desbloqueo comprobó solo parte de los criterios y la tarea se volvió a bloquear por el que faltaba. Firma
+  `desbloqueo/verificar-todos-los-criterios` (enviada a la fábrica).
+- La Spec no dice qué estado lleva lo construido en `dev` que aún no llega a `main`; se usó «construido en dev (fecha)»
+  como supuesto y después pasó a «construido». Firma `spec/estado-rf-al-construir` (decisión pendiente, issue #51).
+- La recepción afirmó sin medir que #74 seguía en curso y que una prueba no existía (fuga de la regla de medir la
+  premisa); el informe del gate trajo una hora redondeada, anterior al commit probado. Firmas `metodo/premisa-medida` y
+  `factory/gate-fecha-redondeada` (enviada).
