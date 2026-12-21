@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-21T20:45:00Z",
+  "paso": "revision",
+  "issue": 106,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/01-spec.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.8", "util": "si" },
+      { "ruta": "docs/embudo-escritura/04-prompts-v0.md", "seccion": "§5", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§10", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Al poner una imagen detrás de un botón en un bloque fondo-oscuro, el anillo de foco naranjo puede quedar sobre zonas claras y verse poco.",
+      "causa_raiz": "La clase fondo-oscuro supone un fondo azul marino; con una miniatura encima ese supuesto deja de cumplirse.",
+      "solucion": "Velo con el token primary sobre la imagen, o borde oscuro alrededor del anillo.",
+      "firma": "ui/foco-sobre-imagen",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 49 },
+        { "ruta": "src/app/globals.css", "extracto": ".fondo-oscuro :where(a, button, summary, [tabindex]):focus-visible { outline-color: var(--brand-focus-dark); }" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
