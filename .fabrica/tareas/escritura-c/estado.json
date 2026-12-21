@@ -25,10 +25,22 @@
       "resultado": "ok",
       "fecha": "2026-12-21T18:55:21.458Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (6 bloques)",
+      "fecha": "2026-12-21T18:56:17.292Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/6 «negocio en «Demo agendada» y movimientos»: empieza",
+      "fecha": "2026-12-21T18:56:17.293Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
-    "fase": "specs",
+    "fase": "construccion",
     "rfs": [
       "RF-51",
       "RF-52",
@@ -47,12 +59,22 @@
           "RF-51"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "docs/brain/migraciones-aplicadas.md",
+          "src/lib/integracion-cerebro.test.ts",
+          "src/lib/migracion-crm-negocio.test.ts",
+          "src/lib/proveedores/crm.ts",
+          "src/lib/proveedores/hubspot-crm.test.ts",
+          "src/lib/proveedores/hubspot-crm.ts",
+          "src/lib/salidas.test.ts",
+          "src/lib/salidas.ts",
+          "supabase/migrations/20261221120000_crm_negocio_id.sql"
+        ]
       },
       {
         "k": 2,
