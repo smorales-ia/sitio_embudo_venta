@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "28817ca257a1a319916d705bc4409859d509ea47",
+  "sha": "2af2dde5065e04ae392542cf11dba7e79f344120",
   "pasos": [
     { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
     { "nombre": "lint", "ok": true, "resumen": "0 errores, 20 avisos (deuda conocida: no cuentan)" },
     { "nombre": "test", "ok": true, "resumen": "445/445 tests en 40 archivos (TZ=UTC)" },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pass, 0 fail, 28 skipped" },
-    { "nombre": "brain:check", "ok": true, "resumen": "114 archivos revisados · 0 errores · avisos de tamaño en .claude/agents (no bloquean)" },
-    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día (sha a1b6220e65a4803e)" },
-    { "nombre": "build", "ok": true, "resumen": "next build sin errores (NEXT_TELEMETRY_DISABLED=1)" }
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pass, 0 fail, 28 skipped (tarda ~6 min)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "114 archivos revisados · 0 errores · 42 avisos de tamaño (no bloquean)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día (sha a1b6220e65a4803e); 114 archivos, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; no requiere variables (gate.entorno solo trae TZ para test)" }
   ],
-  "fecha": "2026-12-21T20:06:00Z"
+  "fecha": "2026-12-21T20:30:00Z"
 }
