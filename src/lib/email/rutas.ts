@@ -6,7 +6,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { armarCorreoS1, primerNombre } from "@/content/email-s1";
-import { codigoSeDelEvento, medirEventoSe } from "@/lib/correos/secuencia-escritura";
+import { bajaSeDelLead, codigoSeDelEvento, medirEventoSe } from "@/lib/correos/secuencia-escritura";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
 import {
   buscarContactos,
@@ -17,7 +17,8 @@ import {
   type PropiedadesContacto,
   type UpsertOptions,
 } from "@/lib/hubspot";
-import { emailSchema } from "@/lib/lead";
+import { emailSchema, OFERTAS, type Oferta } from "@/lib/lead";
+import { pedirSupabase } from "@/lib/salidas";
 import { firmarToken, leerToken } from "@/lib/email/token";
 import {
   ENTRADA_DESDE_MS,
@@ -87,6 +88,16 @@ function sinConfig(ruta: string, logger: Logger, falta: string): RespuestaRuta {
   return fallo(503);
 }
 
+/** Qué falta cuando Supabase no está configurado: se nombran las variables, nunca sus valores. */
+const FALTA_SUPABASE = "SUPABASE_URL o SUPABASE_SECRET_KEY";
+
+/**
+ * Qué secuencia resuelve un token (RN-13): el id numérico es el contacto de HubSpot (secuencia S1, §2.6) y el uuid es
+ * el lead de Supabase (secuencia SE de la oferta `escritura`, cuyo estado vive solo ahí · RF-53). El camino de los ids
+ * numéricos no cambia en nada.
+ */
+const esContactoHubspot = (id: string) => /^\d+$/.test(id);
+
 // ---------------------------------------------------------------------------------------------
 // RF-34 · POST /api/email/pendientes (n8n, firmado)
 // ---------------------------------------------------------------------------------------------
@@ -108,6 +119,45 @@ export interface PendientesEmailDeps extends RutaEmailDeps {
   secreto: string | undefined;
   /** Dirección pública del sitio (`urlSitio()`), para los enlaces de los correos. */
   sitio: string | undefined;
+  /** `SUPABASE_URL` y `SUPABASE_SECRET_KEY`: dicen qué leads son de la oferta `escritura` (RN-19). */
+  supabase?: SupabaseConfig | null;
+}
+
+/**
+ * Los emails de los leads de la oferta `escritura`, que no entran a la S1 del Diagnóstico (RN-19: un lead está en una
+ * sola secuencia a la vez). Una sola lectura por pasada, con los emails en el cuerpo de la respuesta y nunca en la URL
+ * (skill `plataforma-datos`). Si Supabase no está configurado o no responde, la S1 se comporta como hoy y queda su
+ * log: nadie se queda sin avanzar (RN-16).
+ */
+async function emailsDeOtraOferta(deps: PendientesEmailDeps, logger: Logger): Promise<Set<string>> {
+  const fuera = new Set<string>();
+  if (!deps.supabase) {
+    logger.log(JSON.stringify({ evento: "email_sin_supabase", ruta: RUTA_PENDIENTES_EMAIL }));
+    return fuera;
+  }
+  const lectura = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/leads?oferta=eq.escritura&select=email`,
+    "GET",
+    deps.supabase,
+    { fetchImpl: deps.fetchImpl, sleep: deps.sleep },
+  );
+  if (!lectura.ok) {
+    logger.error(
+      JSON.stringify({
+        evento: "email_supabase_fallido",
+        ruta: RUTA_PENDIENTES_EMAIL,
+        status: lectura.status ?? null,
+        intentos: lectura.attempts,
+      }),
+    );
+    return fuera;
+  }
+  const filaSchema = z.object({ email: z.string() });
+  for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
+    const fila = filaSchema.safeParse(cruda);
+    if (fila.success) fuera.add(fila.data.email.trim().toLowerCase());
+  }
+  return fuera;
 }
 
 const utmCorreo = (numero: number) =>
@@ -215,12 +265,15 @@ export async function manejarPendientesEmail(deps: PendientesEmailDeps): Promise
 
   if (!enHorarioHabil(ahora)) return { status: 200, body: { correos: [] } };
 
+  const deOtraOferta = await emailsDeOtraOferta(deps, logger);
   const correos: CorreoPendiente[] = [];
   const vistos = new Set<string>();
   for (const c of [...nuevos.contactos, ...enSecuencia.contactos]) {
     if (correos.length >= MAX_CORREOS_POR_PASADA) break;
     const email = c.email ?? "";
     if (!email || vistos.has(email) || salieron.has(email)) continue;
+    // RN-19: quien es lead de la oferta `escritura` recibe la secuencia SE, nunca además la S1 del Diagnóstico.
+    if (deOtraOferta.has(email.trim().toLowerCase())) continue;
     vistos.add(email);
     const numero = siguienteCorreo(c, ahora);
     if (numero === null) continue;
@@ -397,9 +450,17 @@ export interface BajaDeps extends RutaEmailDeps {
   /** Token del enlace (`t`), del query string o del formulario. */
   tokenEnlace: string | null | undefined;
   secreto: string | undefined;
+  /** `SUPABASE_URL` y `SUPABASE_SECRET_KEY`: la baja de la secuencia SE se escribe ahí (RN-19). */
+  supabase?: SupabaseConfig | null;
 }
 
-/** Da de baja al contacto del token: deja de recibir correos y su consentimiento queda en false. */
+/**
+ * Da de baja al contacto o al lead del token: deja de recibir correos y su consentimiento queda en false.
+ *
+ * Dos caminos, uno por secuencia (RN-19): el token con el uuid de un lead de Supabase es de la secuencia SE y se
+ * escribe solo ahí, sin tocar el CRM (la copia la encola el trigger `leads_crm_cambio` de la base); el token con el id
+ * numérico de un contacto es de la S1 y sigue exactamente igual, en HubSpot.
+ */
 export async function manejarBaja(deps: BajaDeps): Promise<RespuestaRuta> {
   const logger = deps.logger ?? console;
   const ruta = RUTA_BAJA;
@@ -407,6 +468,20 @@ export async function manejarBaja(deps: BajaDeps): Promise<RespuestaRuta> {
   if (!deps.secreto) return sinConfig(ruta, logger, "N8N_HMAC_SECRET");
   const id = leerToken(deps.tokenEnlace, "baja", deps.secreto);
   if (!id) return fallo(400);
+
+  if (!esContactoHubspot(id)) {
+    if (!deps.supabase) return sinConfig(ruta, logger, FALTA_SUPABASE);
+    const r = await bajaSeDelLead({
+      supabase: deps.supabase,
+      leadId: id,
+      fetchImpl: deps.fetchImpl,
+      sleep: deps.sleep,
+    });
+    if (!r.ok) return supabaseNoDisponible(ruta, logger, { status: r.status, intentos: r.intentos });
+    logger.log(JSON.stringify({ evento: "email_baja", ruta }));
+    return ok();
+  }
+
   if (!deps.token) return hubspotNoDisponible(ruta, logger, { motivo: "Falta HUBSPOT_TOKEN" });
   const opciones = opcionesHubSpot(deps, deps.token);
 
@@ -429,17 +504,63 @@ export async function manejarBaja(deps: BajaDeps): Promise<RespuestaRuta> {
 // RF-38 · /agendar: el lead del token, para precargar el calendario
 // ---------------------------------------------------------------------------------------------
 
-export type LeadAgenda = { ok: true; nombre: string; email: string } | { ok: false };
+export type LeadAgenda =
+  | { ok: true; nombre: string; email: string; oferta?: Oferta }
+  | { ok: false };
 
-/** Nombre y email del contacto de un token de agenda; `{ ok: false }` ante cualquier problema. */
+/** La fila de `leads` que precarga el calendario; solo lo que la agenda necesita (RN-13: nada viaja en la URL). */
+const leadAgendaSchema = z.object({
+  email: emailSchema,
+  nombre: z.string().nullable().optional(),
+  oferta: z.string().nullable().optional(),
+});
+
+/** La oferta del lead si es una de las que existen (Spec RF-42); cualquier otro valor se ignora. */
+const ofertaDe = (valor: string | null | undefined): Oferta | undefined =>
+  (OFERTAS as readonly string[]).includes(valor ?? "") ? (valor as Oferta) : undefined;
+
+/**
+ * Nombre, email y oferta del lead de un token de agenda; `{ ok: false }` ante cualquier problema.
+ *
+ * Un token con uuid es de la secuencia SE y se resuelve en Supabase, que es el cerebro de la oferta `escritura`
+ * (RF-53); el id numérico sigue siendo el contacto de HubSpot de la S1. El email viaja solo en la respuesta, nunca en
+ * la URL (skill `plataforma-datos`).
+ */
 export async function leadDelToken(
   tokenEnlace: string | null | undefined,
-  deps: RutaEmailDeps & { secreto: string | undefined },
+  deps: RutaEmailDeps & { secreto: string | undefined; supabase?: SupabaseConfig | null },
 ): Promise<LeadAgenda> {
   const logger = deps.logger ?? console;
-  if (!deps.secreto || !deps.token) return { ok: false };
+  if (!deps.secreto) return { ok: false };
   const id = leerToken(tokenEnlace, "agendar", deps.secreto);
   if (!id) return { ok: false };
+
+  if (!esContactoHubspot(id)) {
+    if (!deps.supabase) return { ok: false };
+    const lectura = await pedirSupabase(
+      `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(id)}&select=nombre,email,oferta&limit=1`,
+      "GET",
+      deps.supabase,
+      { fetchImpl: deps.fetchImpl, sleep: deps.sleep },
+    );
+    if (!lectura.ok) {
+      logger.error(
+        JSON.stringify({ evento: "email_supabase_fallido", ruta: "/agendar", status: lectura.status ?? null }),
+      );
+      return { ok: false };
+    }
+    const filas = Array.isArray(lectura.datos) ? lectura.datos : [];
+    const fila = leadAgendaSchema.safeParse(filas[0]);
+    if (!fila.success) return { ok: false };
+    return {
+      ok: true,
+      nombre: fila.data.nombre?.trim() ?? "",
+      email: fila.data.email,
+      oferta: ofertaDe(fila.data.oferta),
+    };
+  }
+
+  if (!deps.token) return { ok: false };
   const lectura = await leerContactoPorId(id, ["firstname", "email"], opcionesHubSpot(deps, deps.token));
   if (!lectura.ok) {
     logger.error(JSON.stringify({ evento: "email_hubspot_fallido", ruta: "/agendar", status: lectura.status }));

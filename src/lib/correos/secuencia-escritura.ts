@@ -8,6 +8,10 @@
  * `correo_eventos` y, si el clic cuenta, mueve los clics y el interés del lead. Las reglas son las de RN-12, reusadas
  * de la S1 (`src/lib/email/secuencia.ts`).
  *
+ * Y la salida de la secuencia (RN-19): un lead está en una sola secuencia a la vez y sale quien agenda, convierte, se
+ * da de baja, rebota o marca spam. De esos estados nadie vuelve, y la baja y la queja dejan el consentimiento de
+ * marketing en `false` (ley 21.719). El CRM se entera por la cola de salida, no por la app.
+ *
  * Nadie se queda sin avanzar (RN-16): si Supabase o la red fallan, el lead no avanza de paso y la pasada siguiente
  * reintenta con la misma clave (`secuencia:<lead>:se-e<n>`), que hace la salida idempotente (RF-44).
  * Sin dependencias de Next.js: fetch, reloj y logger se inyectan para probarla sin red.
@@ -46,7 +50,7 @@ export const MINIMO_ENTRE_CORREOS_MS = 2 * DIA;
 /** Leads por pasada (Spec RF-44: el mismo tope de la cola). */
 export const MAX_LEADS_POR_PASADA = 50;
 
-/** De estos estados nadie vuelve (RN-19); la salida de la secuencia la escribe su propio bloque. */
+/** De estos estados nadie vuelve (RN-19); quién sale y con qué estado lo deciden `transicionSe` y `salidaSe`. */
 const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "convertido"]);
 
 /** Una cita en estos estados significa que la persona ya agendó: no entra a la secuencia (RF-53). */
@@ -197,6 +201,9 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
 
   // Entrada: sin secuencia todavía, sin cita y dentro de la ventana de 2 horas a 7 días desde que calificó.
   if (!estado) {
+    // RN-19: un lead está en una sola secuencia a la vez, así que quien ya anda en otra (la S1 del Diagnóstico,
+    // que vive en HubSpot hasta TBD-20) no entra a SE. Quien ya está activo allá termina sus correos (P1).
+    if (lead.correo_secuencia && lead.correo_secuencia !== "se") return null;
     if (yaAgendo(lead.citas)) return null;
     const creado = aMs(lead.creado_en);
     if (Number.isNaN(creado)) return null;
@@ -228,6 +235,132 @@ export function marcaDelEnvio(lead: FilaLeadSe, numero: number, ahora: Date): Re
     cuerpo.interes = "frio";
   }
   return cuerpo;
+}
+
+// ---------------------------------------------------------------------------------------------
+// RN-19 · la salida de la secuencia: quien agenda, convierte, se da de baja, rebota o marca spam
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Lo que se escribe en `leads` cuando el lead sale de la secuencia, o null si sigue dentro (RN-19). Solo sale quien
+ * está `activo` en SE: de un estado de salida nadie vuelve, así que un lead que ya salió nunca se vuelve a tocar.
+ *
+ * Aquí viven las dos causas que la app puede ver en Supabase: agendar (una fila de `citas` que ocupa) y convertir
+ * (`etapa_venta` en `prueba` o `cliente`, que dispara `POST /api/conversion` en la Tanda D · RF-55). La baja, el
+ * rebote y la queja llegan por el aviso de Brevo y las resuelve `salidaSe`.
+ *
+ * `ahora` no se usa todavía: la firma lo recibe porque toda regla de la secuencia se evalúa con el reloj inyectado,
+ * nunca con `Date.now()`, y así sumar un plazo no cambia a quien la llama.
+ */
+export function transicionSe(lead: FilaLeadSe, _ahora: Date): Record<string, unknown> | null {
+  if (lead.correo_secuencia !== "se" || lead.correo_estado !== "activo") return null;
+  // Convertir manda sobre agendar: a `prueba` o `cliente` se llega después de la demo, y quien convirtió no recibe
+  // ningún correo de prospección (RF-53).
+  if (ETAPAS_CONVERTIDAS.has(lead.etapa_venta ?? "")) return { correo_estado: "convertido" };
+  if (!yaAgendo(lead.citas)) return null;
+  const enCurso = paso(lead.correo_paso);
+  // El último correo que recibió queda en `correo_agendo_desde`: es la métrica de qué correo trajo la demo.
+  return { correo_estado: "agendo", correo_agendo_desde: enCurso > 0 ? codigoCorreoSe(enCurso) : "se" };
+}
+
+/**
+ * Lo que deja en `leads` el aviso de Brevo que saca al lead de SE, o null si ese tipo no lo saca (RN-19).
+ *
+ * El rebote duro solo cuenta mientras la secuencia sigue activa, así que su `PATCH` lleva la condición en el filtro;
+ * la baja y la queja retiran el consentimiento de marketing sin condición de estado, porque ahí manda la ley 21.719
+ * y no el estado de la secuencia (S2). Ninguno de los tres vuelve a poner `activo`: nadie revive.
+ */
+export function salidaSe(tipo: string): { cuerpo: Record<string, unknown>; soloActivo: boolean } | null {
+  if (tipo === "rebote") return { cuerpo: { correo_estado: "rebote" }, soloActivo: true };
+  if (tipo === "queja" || tipo === "baja") {
+    return { cuerpo: { correo_estado: tipo, consentimiento_marketing: false }, soloActivo: false };
+  }
+  return null;
+}
+
+/** Una fila de `correo_eventos`; `enlace` y `en` solo van cuando el aviso los trae (RN-23: nada más se guarda). */
+function escribirEventoCorreo(
+  supabase: SupabaseConfig,
+  op: OpcionesSalidas,
+  datos: { leadId: string; codigo: string; tipo: string; enlace?: string; en?: Date },
+) {
+  return pedirSupabase(
+    `${supabase.url}/rest/v1/correo_eventos`,
+    "POST",
+    supabase,
+    op,
+    {
+      lead_id: datos.leadId,
+      codigo: datos.codigo,
+      tipo: datos.tipo,
+      ...(datos.enlace ? { enlace: datos.enlace } : {}),
+      ...(datos.en ? { en: datos.en.toISOString() } : {}),
+    },
+    "return=minimal",
+  );
+}
+
+/** El `correo_paso` que la fila tenía antes del `PATCH` (lo devuelve `Prefer: return=representation`). */
+function pasoDeLaFila(datos: unknown): number | null {
+  const fila = Array.isArray(datos) ? datos[0] : datos;
+  const r = z.object({ correo_paso: z.number().int().nullable().optional() }).safeParse(fila);
+  return r.success && typeof r.data.correo_paso === "number" ? r.data.correo_paso : null;
+}
+
+export interface SalidaSeDeps extends OpcionesSalidas {
+  supabase: SupabaseConfig;
+  /** Uuid del lead en Supabase. */
+  leadId: string;
+  /** Tipo del evento que lo saca: `rebote`, `queja` o `baja`. */
+  tipo: string;
+}
+
+/** `paso` es el `correo_paso` que el lead tenía: con él se nombra el código de su fila de `correo_eventos`. */
+export type ResultadoSalidaSe =
+  | { ok: true; paso: number | null }
+  | { ok: false; status?: number; intentos: number };
+
+/**
+ * Escribe en `leads` la salida de la secuencia (RN-19). Nada se encola hacia el CRM: la copia la encola el trigger
+ * `leads_crm_cambio` de la base cuando cambia el consentimiento (RF-44, skill `plataforma-automatizacion`).
+ */
+export async function aplicarSalidaSe(deps: SalidaSeDeps): Promise<ResultadoSalidaSe> {
+  const salida = salidaSe(deps.tipo);
+  if (!salida) return { ok: true, paso: null };
+  const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
+  const condicion = salida.soloActivo ? "&correo_secuencia=eq.se&correo_estado=eq.activo" : "";
+  const r = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(deps.leadId)}${condicion}`,
+    "PATCH",
+    deps.supabase,
+    op,
+    salida.cuerpo,
+    "return=representation",
+    true,
+  );
+  if (!r.ok) return { ok: false, status: r.status, intentos: r.attempts };
+  return { ok: true, paso: pasoDeLaFila(r.datos) };
+}
+
+/**
+ * Baja global desde el enlace de un correo de SE (RN-19 · RF-37): deja `correo_estado = baja` y
+ * `consentimiento_marketing = false` en Supabase y guarda la fila de `correo_eventos` con el código del último correo
+ * que el lead recibió (S3: sin paso, `se`). Nunca lanza; si Supabase no responde, quien llama avisa y la persona
+ * puede reintentar (RN-16).
+ */
+export async function bajaSeDelLead(
+  deps: OpcionesSalidas & { supabase: SupabaseConfig; leadId: string },
+): Promise<{ ok: true } | { ok: false; status?: number; intentos: number }> {
+  const marca = await aplicarSalidaSe({ ...deps, tipo: "baja" });
+  if (!marca.ok) return marca;
+  const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
+  const evento = await escribirEventoCorreo(deps.supabase, op, {
+    leadId: deps.leadId,
+    codigo: marca.paso === null ? "se" : codigoCorreoSe(marca.paso),
+    tipo: "baja",
+  });
+  if (!evento.ok) return { ok: false, status: evento.status, intentos: evento.attempts };
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -408,6 +541,31 @@ async function guardarInteresDecaido(
 }
 
 /**
+ * Saca de la secuencia al lead que ya agendó o convirtió (RN-19) y avisa si lo hizo, para que esta pasada no le mande
+ * ningún correo. El filtro de la URL repite la condición, así que dos pasadas seguidas no se pisan y, si el `PATCH`
+ * falla, la pasada siguiente lo vuelve a intentar desde el mismo estado.
+ */
+async function aplicarTransicion(
+  lead: FilaLeadSe,
+  ahora: Date,
+  deps: PasadaSecuenciaDeps,
+  op: OpcionesSalidas,
+  logger: Logger,
+): Promise<boolean> {
+  const cambios = transicionSe(lead, ahora);
+  if (!cambios) return false;
+  const r = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}&correo_secuencia=eq.se&correo_estado=eq.activo`,
+    "PATCH",
+    deps.supabase,
+    op,
+    cambios,
+  );
+  if (!r.ok) aLosLogs(logger, "secuencia_salida_no_marcada", { lead_id: lead.id, status: r.status ?? null });
+  return true;
+}
+
+/**
  * Una pasada de la secuencia: lee los leads de la oferta, decide qué correo le toca a cada uno y lo encola. Fuera del
  * horario hábil de Chile (RN-11) no hace nada. Nunca lanza: lo que falle queda en los logs y se reintenta.
  */
@@ -426,6 +584,8 @@ export async function pasadaSecuenciaEscritura(deps: PasadaSecuenciaDeps): Promi
   for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
     const fila = filaLeadSchema.safeParse(cruda);
     if (!fila.success) continue;
+    // RN-19: la salida de la secuencia se aplica **antes** de elegir el correo; quien sale hoy no recibe ninguno.
+    if (await aplicarTransicion(fila.data, ahora, deps, op, logger)) continue;
     // RN-20: el interés también baja solo con el tiempo, así que se revisa aunque hoy no le toque ningún correo.
     await guardarInteresDecaido(fila.data, ahora, deps, op, logger);
     const numero = siguienteCorreoSe(fila.data, ahora);
@@ -570,21 +730,29 @@ export async function medirEventoSe(deps: MedirEventoSeDeps): Promise<ResultadoM
     clicNoCuenta({ iapro_email_ultimo_envio: lead.correo_ultimo_envio }, deps.fecha, deps.enlace);
   if (noCuenta) return { ok: true };
 
-  const evento = await pedirSupabase(
-    `${deps.supabase.url}/rest/v1/correo_eventos`,
-    "POST",
-    deps.supabase,
-    op,
-    {
-      lead_id: lead.id,
-      codigo: deps.codigo,
-      tipo,
-      ...(deps.enlace ? { enlace: deps.enlace } : {}),
-      en: deps.fecha.toISOString(),
-    },
-    "return=minimal",
-  );
+  const evento = await escribirEventoCorreo(deps.supabase, op, {
+    leadId: lead.id,
+    codigo: deps.codigo,
+    tipo,
+    enlace: deps.enlace,
+    en: deps.fecha,
+  });
   if (!evento.ok) return { ok: false, status: evento.status, intentos: evento.attempts };
+
+  // RN-19: el rebote duro, la queja y la baja sacan al lead de la secuencia (las dos últimas, además, le retiran el
+  // consentimiento de marketing). Va después de la fila del evento: si el `PATCH` falla, la ruta responde 502, Brevo
+  // reintenta y a lo más se repite la fila, pero el consentimiento nunca se queda sin escribir.
+  if (salidaSe(tipo)) {
+    const salida = await aplicarSalidaSe({
+      supabase: deps.supabase,
+      leadId: lead.id,
+      tipo,
+      fetchImpl: deps.fetchImpl,
+      sleep: deps.sleep,
+    });
+    if (!salida.ok) return { ok: false, status: salida.status, intentos: salida.intentos };
+    return { ok: true };
+  }
   if (tipo !== "clic") return { ok: true };
 
   const clics = (lead.correo_clics ?? 0) + 1;
