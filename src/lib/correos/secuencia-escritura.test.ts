@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { empresa } from "@/config/empresa";
 import { armarCorreoSe } from "@/content/email-escritura";
 import { firmarToken, leerToken } from "@/lib/email/token";
-import { armarSalidaSecuencia, pasadaSecuenciaEscritura } from "@/lib/correos/secuencia-escritura";
+import {
+  armarSalidaSecuencia,
+  codigoSeDelEvento,
+  interesDecaidoSe,
+  medirEventoSe,
+  pasadaSecuenciaEscritura,
+} from "@/lib/correos/secuencia-escritura";
 
 // RF-53 · secuencia SE de la oferta `escritura`: la app decide leyendo Supabase, arma 5 correos y los deja en la cola de
 // salida. Todo con fetch, sleep, reloj y logger simulados: nunca red real ni la base de producción.
@@ -412,5 +418,161 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
       expect(correo.html).toContain("&lt;script&gt;");
       expect(correo.html).not.toContain("<script>");
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// RN-20 · medición por clic de la secuencia SE: eventos de Brevo → `correo_eventos` e `interes` de `leads`
+// ---------------------------------------------------------------------------------------------------------------------
+const EN_MEDICION = new Date("2026-12-15T15:00:00.000Z");
+const ENLACE_VIDEOS = "https://embudo.example.cl/escritura/videos";
+const ENLACE_AGENDA = "https://embudo.example.cl/agendar?t=1.x";
+const URL_RPC = `${SB.url}/rest/v1/rpc/lead_correo_por_email`;
+
+/** La fila que devuelve `lead_correo_por_email`: un lead de SE con 3 horas desde su último correo. */
+const filaCorreo = (o: Record<string, unknown> = {}) => ({
+  id: UUID,
+  email: EMAIL,
+  correo_secuencia: "se",
+  correo_estado: "activo",
+  correo_ultimo_envio: hace(EN_MEDICION, 3 * H),
+  correo_ultimo_clic: null,
+  correo_clics: 0,
+  interes: "frio",
+  ...o,
+});
+
+/** Supabase simulado para la medición: la función RPC devuelve las filas dadas; las escrituras se registran. */
+function supabaseMedicion(filas: unknown[]) {
+  return vi.fn<typeof fetch>(async (url, init) => {
+    const metodo = init?.method ?? "GET";
+    if (String(url) === URL_RPC) return new Response(JSON.stringify(filas), { status: 200 });
+    return new Response(null, { status: metodo === "POST" ? 201 : 204 });
+  });
+}
+
+async function medir(fila: Record<string, unknown> | null, evento: string, enlace?: string, codigo = "se-e2") {
+  const f = supabaseMedicion(fila ? [fila] : []);
+  const logger = loggerSimulado();
+  const r = await medirEventoSe({
+    supabase: SB,
+    evento,
+    codigo,
+    email: EMAIL,
+    fecha: EN_MEDICION,
+    enlace,
+    fetchImpl: f,
+    sleep: sinEspera,
+    logger,
+  });
+  return { f, r, logger };
+}
+
+describe("RN-20 · medición por clic de la secuencia SE", () => {
+  it("RN-20 · C1 · el código sale de tags o de tag", () => {
+    expect(codigoSeDelEvento({ tags: ["se-e3"] })).toBe("se-e3");
+    expect(codigoSeDelEvento({ tag: '["se-e3"]' })).toBe("se-e3");
+    expect(codigoSeDelEvento({ tags: ["s1-e3"] })).toBeNull();
+    expect(codigoSeDelEvento({ event: "click" })).toBeNull();
+    // `tag` también puede venir como texto simple, y solo existen se-e1 a se-e5.
+    expect(codigoSeDelEvento({ tag: "se-e5" })).toBe("se-e5");
+    expect(codigoSeDelEvento({ tags: ["se-e6"] })).toBeNull();
+  });
+
+  it("RN-20 · C3 · el primer clic en otro enlace deja tibio", async () => {
+    const { f, r } = await medir(filaCorreo(), "click", ENLACE_VIDEOS);
+    expect(r.ok).toBe(true);
+    const parches = parchesLeads(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toBe(`${SB.url}/rest/v1/leads?id=eq.${UUID}`);
+    expect(parches[0].body).toEqual({
+      correo_clics: 1,
+      correo_ultimo_clic: EN_MEDICION.toISOString(),
+      interes: "tibio",
+    });
+    expect(eventosCorreo(f)).toHaveLength(1);
+  });
+
+  it("RN-20 · C4 · dos clics dejan caliente", async () => {
+    const { f } = await medir(filaCorreo({ correo_clics: 1, interes: "tibio" }), "click", ENLACE_VIDEOS);
+    const parches = parchesLeads(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].body).toMatchObject({ correo_clics: 2, interes: "caliente" });
+  });
+
+  it("RN-20 · C5 · un clic en el enlace del SaaS deja caliente", async () => {
+    const { f } = await medir(
+      filaCorreo(),
+      "click",
+      "https://juridico.iapro.cl/crear-cuenta?origen=embudo&utm_source=email",
+    );
+    const parches = parchesLeads(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].body).toMatchObject({ correo_clics: 1, interes: "caliente" });
+  });
+
+  it("RN-20 · C6 · el clic que no cuenta no escribe nada", async () => {
+    // Gemelo de presencia: el mismo clic, 3 horas después del envío, sí escribe.
+    const cuenta = await medir(filaCorreo(), "click", ENLACE_VIDEOS);
+    expect(eventosCorreo(cuenta.f)).toHaveLength(1);
+    expect(parchesLeads(cuenta.f)).toHaveLength(1);
+
+    const casos: [Record<string, unknown>, string][] = [
+      [filaCorreo({ correo_ultimo_envio: hace(EN_MEDICION, 90_000) }), ENLACE_VIDEOS],
+      [filaCorreo(), "https://embudo.example.cl/email/baja?t=1.x"],
+      [filaCorreo(), "https://embudo.example.cl/legal/privacidad"],
+    ];
+    for (const [fila, enlace] of casos) {
+      const { f, r } = await medir(fila, "click", enlace);
+      expect(r.ok).toBe(true);
+      expect(eventosCorreo(f)).toHaveLength(0);
+      expect(parchesLeads(f)).toHaveLength(0);
+    }
+  });
+
+  it("RN-20 · C7 · la apertura solo se guarda", async () => {
+    const { f, r } = await medir(filaCorreo({ interes: "tibio" }), "unique_opened");
+    expect(r.ok).toBe(true);
+    const eventos = eventosCorreo(f);
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0].body).toMatchObject({ lead_id: UUID, codigo: "se-e2", tipo: "apertura" });
+    expect(parchesLeads(f)).toHaveLength(0);
+  });
+
+  it("RN-20 · C8 · rebote y queja quedan como evento", async () => {
+    for (const [evento, tipo] of [
+      ["hard_bounce", "rebote"],
+      ["spam", "queja"],
+      ["unsubscribed", "baja"],
+    ] as const) {
+      const { f } = await medir(filaCorreo(), evento);
+      const eventos = eventosCorreo(f);
+      expect(eventos).toHaveLength(1);
+      expect(eventos[0].body).toMatchObject({ lead_id: UUID, codigo: "se-e2", tipo });
+      // Quién sale de la secuencia lo decide el bloque 5 (RN-19): aquí solo se mide.
+      expect(parchesLeads(f)).toHaveLength(0);
+    }
+  });
+
+  it("RN-20 · C9 · el decaimiento es a 7 y 30 días", () => {
+    const ahora = EN_MEDICION;
+    expect(interesDecaidoSe({ interes: "caliente", correo_ultimo_clic: hace(ahora, 8 * D) }, ahora)).toBe("tibio");
+    expect(interesDecaidoSe({ interes: "tibio", correo_ultimo_clic: hace(ahora, 31 * D) }, ahora)).toBe("frio");
+    expect(interesDecaidoSe({ interes: "caliente", correo_ultimo_clic: hace(ahora, 6 * D) }, ahora)).toBeUndefined();
+  });
+
+  it("RN-20 · C10 · la pasada guarda el interés decaído", async () => {
+    const reciente = hace(MARTES_10, D); // no toca ningún correo: se-e2 pide 3 días
+    const leads = [
+      enSe(MARTES_10, uid(1), { correo_paso: 1, correo_ultimo_envio: reciente, interes: "caliente", correo_ultimo_clic: hace(MARTES_10, 8 * D) }),
+      enSe(MARTES_10, uid(2), { correo_paso: 1, correo_ultimo_envio: reciente, interes: "tibio", correo_ultimo_clic: hace(MARTES_10, 31 * D) }),
+      enSe(MARTES_10, uid(3), { correo_paso: 1, correo_ultimo_envio: reciente, interes: "caliente", correo_ultimo_clic: hace(MARTES_10, 6 * D) }),
+    ];
+    const { f } = await correr(leads, MARTES_10);
+    expect(parchesDe(f, uid(1)).map((p) => p.body)).toEqual([{ interes: "tibio" }]);
+    expect(parchesDe(f, uid(1))[0].url).toBe(`${SB.url}/rest/v1/leads?id=eq.${uid(1)}`);
+    expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ interes: "frio" }]);
+    // Gemelo de presencia: quien aún no cumple los 7 días queda como estaba.
+    expect(parchesDe(f, uid(3))).toHaveLength(0);
   });
 });

@@ -338,3 +338,171 @@ describe("RF-38 · lead de /agendar", () => {
     ).toEqual({ ok: false });
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// RN-20 · los eventos de Brevo con etiqueta `se-e<n>` se miden en Supabase, no en HubSpot
+// ---------------------------------------------------------------------------------------------
+describe("RN-20 · POST /api/email/brevo con etiqueta de la secuencia SE", () => {
+  const SB = { url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" };
+  const LEAD_ID = "11111111-1111-4111-8111-111111111111";
+  const EMAIL = "ana@empresa-prueba.cl";
+  const URL_RPC = `${SB.url}/rest/v1/rpc/lead_correo_por_email`;
+  const ENLACE = "https://embudo.example.cl/agendar?t=1.x";
+
+  const fila = () => ({
+    id: LEAD_ID,
+    email: EMAIL,
+    correo_secuencia: "se",
+    correo_estado: "activo",
+    correo_ultimo_envio: new Date(AHORA.getTime() - 3 * HORA).toISOString(),
+    correo_ultimo_clic: null,
+    correo_clics: 0,
+    interes: "frio",
+  });
+
+  /** Supabase simulado: la función RPC responde `filas` (o el estado dado); las escrituras responden bien. */
+  function supabaseSe(filas: unknown[] | number = [fila()]) {
+    return vi.fn<typeof fetch>(async (url, init) => {
+      if (String(url) === URL_RPC) {
+        return typeof filas === "number" ? new Response("{}", { status: filas }) : json(filas);
+      }
+      return new Response(null, { status: init?.method === "POST" ? 201 : 204 });
+    });
+  }
+
+  const evento = (extra: Record<string, unknown>) =>
+    JSON.stringify({ email: EMAIL, ts_event: AHORA.getTime() / 1000, ...extra });
+  const clicSe = () => evento({ event: "click", tags: ["se-e1"], link: ENLACE });
+  const base = (fetchImpl: typeof fetch, cuerpo: string, extra: Record<string, unknown> = {}) => ({
+    ...entorno(),
+    cuerpo,
+    autorizacion: `Bearer ${TOKEN_BREVO}`,
+    tokenWebhook: TOKEN_BREVO,
+    token: TOKEN,
+    supabase: SB,
+    ahora: AHORA,
+    fetchImpl,
+    ...extra,
+  });
+
+  const urls = (f: ReturnType<typeof vi.fn<typeof fetch>>) => f.mock.calls.map(([u]) => String(u));
+  const escrituras = (f: ReturnType<typeof vi.fn<typeof fetch>>, metodo: string, ruta: string) =>
+    f.mock.calls
+      .filter(([u, init]) => init?.method === metodo && String(u).startsWith(ruta))
+      .map(([u, init]) => ({
+        url: String(u),
+        headers: (init?.headers ?? {}) as Record<string, string>,
+        body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+      }));
+  const aHubSpot = (f: ReturnType<typeof vi.fn<typeof fetch>>) => urls(f).filter((u) => u.includes("api.hubapi.com"));
+
+  it("RN-20 · C2 · un clic en la agenda con etiqueta se-e1 queda en Supabase", async () => {
+    const f = supabaseSe();
+    const r = await manejarEventoBrevo(base(f, clicSe()));
+    expect(r.status).toBe(200);
+
+    const eventos = escrituras(f, "POST", `${SB.url}/rest/v1/correo_eventos`);
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0].body).toEqual({
+      lead_id: LEAD_ID,
+      codigo: "se-e1",
+      tipo: "clic",
+      enlace: ENLACE,
+      en: AHORA.toISOString(),
+    });
+    const parches = escrituras(f, "PATCH", `${SB.url}/rest/v1/leads`);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toBe(`${SB.url}/rest/v1/leads?id=eq.${LEAD_ID}`);
+    expect(parches[0].body).toEqual({
+      correo_clics: 1,
+      correo_ultimo_clic: AHORA.toISOString(),
+      interes: "caliente",
+    });
+    expect(aHubSpot(f)).toHaveLength(0);
+  });
+
+  it("RN-20 · C11 · un evento de la S1 sigue midiéndose en HubSpot", async () => {
+    const contacto: Props = {
+      ...nuevo(),
+      iapro_email_secuencia: "s1",
+      iapro_email_estado: "activo",
+      iapro_email_paso: "2",
+      iapro_email_ultimo_envio: "2026-12-01T12:00:00.000Z",
+      iapro_email_clics: "0",
+    };
+    const f = hubspotLectura(contacto);
+    const cuerpo = evento({ event: "click", tags: ["s1-e2"], link: ENLACE });
+    const r = await manejarEventoBrevo(base(f, cuerpo));
+    expect(r.status).toBe(200);
+    expect(upserts(f)).toHaveLength(1);
+    expect(upserts(f)[0]).toMatchObject({ iapro_email_clics: "1", iapro_interes: "caliente" });
+    expect(urls(f).filter((u) => u.startsWith(SB.url))).toHaveLength(0);
+  });
+
+  it("RN-20 · C12 · la medición de SE no necesita HUBSPOT_TOKEN", async () => {
+    const f = supabaseSe();
+    const r = await manejarEventoBrevo(base(f, clicSe(), { token: undefined }));
+    expect(r.status).toBe(200);
+    expect(escrituras(f, "POST", `${SB.url}/rest/v1/correo_eventos`)).toHaveLength(1);
+    expect(escrituras(f, "PATCH", `${SB.url}/rest/v1/leads`)).toHaveLength(1);
+    expect(aHubSpot(f)).toHaveLength(0);
+  });
+
+  it("RN-20 · C13 · sin configuración de Supabase responde 503", async () => {
+    const f = supabaseSe();
+    const deps = base(f, clicSe(), { supabase: null });
+    const r = await manejarEventoBrevo(deps);
+    expect(r.status).toBe(503);
+    const logs = deps.logger.error.mock.calls.map(([m]) => String(m));
+    expect(logs).toContain('{"evento":"email_sin_config","ruta":"/api/email/brevo","falta":"supabase"}');
+    for (const log of logs) expect(log).not.toContain(EMAIL);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("RN-20 · C14 · Supabase caído responde 502 sin datos personales", async () => {
+    const f = supabaseSe(500);
+    const deps = base(f, clicSe());
+    const r = await manejarEventoBrevo(deps);
+    expect(r.status).toBe(502);
+    const logs = deps.logger.error.mock.calls.map(([m]) => String(m));
+    const fallido = logs.map((l) => JSON.parse(l) as Record<string, unknown>).find((l) => l.evento === "email_supabase_fallido");
+    expect(fallido).toMatchObject({ evento: "email_supabase_fallido", status: 500, intentos: 2 });
+    for (const log of logs) {
+      expect(log).not.toContain(EMAIL);
+      expect(log).not.toContain(SB.key);
+    }
+    expect(escrituras(f, "POST", `${SB.url}/rest/v1/correo_eventos`)).toHaveLength(0);
+  });
+
+  it("RN-20 · C15 · un email que no está en leads se acusa sin escribir", async () => {
+    const f = supabaseSe([]);
+    const r = await manejarEventoBrevo(base(f, clicSe()));
+    expect(r.status).toBe(200);
+    // Gemelo de presencia: la búsqueda sí se hizo.
+    expect(escrituras(f, "POST", URL_RPC)).toHaveLength(1);
+    expect(escrituras(f, "POST", `${SB.url}/rest/v1/correo_eventos`)).toHaveLength(0);
+    expect(escrituras(f, "PATCH", `${SB.url}/rest/v1/leads`)).toHaveLength(0);
+  });
+
+  it("RN-20 · C16 · el email va en el cuerpo, nunca en la URL", async () => {
+    const f = supabaseSe();
+    await manejarEventoBrevo(base(f, clicSe()));
+    const busqueda = escrituras(f, "POST", URL_RPC);
+    expect(busqueda).toHaveLength(1);
+    expect(busqueda[0].url).toBe(URL_RPC);
+    expect(busqueda[0].body).toEqual({ p_email: EMAIL });
+    expect(busqueda[0].headers.apikey).toBe(SB.key);
+    expect(urls(f).length).toBeGreaterThanOrEqual(3);
+    for (const u of urls(f)) {
+      expect(u).not.toContain("@");
+      expect(u).not.toContain("%40");
+      expect(u).not.toContain("ana");
+    }
+    // La clave viaja solo en `apikey`: ni en una URL ni en otro encabezado.
+    for (const [u, init] of f.mock.calls) {
+      expect(String(u)).not.toContain(SB.key);
+      const h = (init?.headers ?? {}) as Record<string, string>;
+      expect(Object.entries(h).filter(([k, v]) => v.includes(SB.key) && k.toLowerCase() !== "apikey")).toEqual([]);
+    }
+  });
+});
