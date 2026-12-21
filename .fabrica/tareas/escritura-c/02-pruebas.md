@@ -21,7 +21,15 @@ La spec crea los módulos pero no nombra las formas de sus funciones; los tests 
 | RF-53 · C15 | `src/lib/salidas.test.ts` | «C15 · sin sitio la cola sigue funcionando» | `AssertionError: expected '' to contain '{"evento":"secuencia_sin_config","falta":"sitio"}'` |
 | RF-53 · enganche (C1/C3 por la ruta) | `src/lib/salidas.test.ts` | «C1 · la pasada de n8n encola se-e1 y marca el lead» | `AssertionError: expected [] to have a length of 1 but got +0` |
 
-## Comando y resumen
+## Vuelta 2 · pendiente 3 del aprobador (cabecera de baja)
+| Cn | Archivo de test | Caso | Falla con |
+|---|---|---|---|
+| RF-53 · C11 (cabecera) | `src/lib/correos/secuencia-escritura.test.ts` | «C11 · enlaces con token y UTM, sin datos personales» | `expected '<https://ejemplo.cl/email/baja?t=1111…' to be '<https://ejemplo.cl/api/email/baja?t=…'` |
+
+`List-Unsubscribe` debe ser exactamente `<${SITIO}/api/email/baja?t=<token de baja>>` (ruta de API que recibe el POST de un clic, RFC 8058); el cuerpo HTML y el texto siguen con la página `${SITIO}/email/baja?t=` y no nombran `/api/email/baja`. Esta aserción corrige el C11 de `01-spec.md`.
+Comando: `pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts` → 1 fallido (C11) · 12 pasados (13). `pnpm typecheck`: sin errores.
+
+## Comando y resumen (vuelta 1)
 `pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts src/lib/email/token.test.ts src/lib/salidas.test.ts`
 → Test Files 3 failed (3) · Tests 4 failed | 24 passed (28). El archivo nuevo no carga (módulo que la spec crea); en `token.test.ts` y `salidas.test.ts` fallan solo los 4 casos nuevos y los demás siguen verdes (el ayudante `pasada` de `salidas.test.ts` ahora pasa `sitio`, sin cambiar sus casos).
 

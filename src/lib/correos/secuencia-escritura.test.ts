@@ -342,7 +342,11 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
     expect(salida.html.includes(enlaceAgenda) || salida.html.includes(enlaceAgenda.replaceAll("&", "&amp;"))).toBe(true);
     expect(salida.texto).toContain(enlaceBaja);
     expect(salida.html).toContain(enlaceBaja);
-    expect(salida.cabeceras["List-Unsubscribe"]).toContain(enlaceBaja);
+    // La cabecera de un clic apunta a la ruta de API (recibe el POST del lector de correo, RFC 8058), no a la página.
+    expect(salida.cabeceras["List-Unsubscribe"]).toBe(`<${SITIO}/api/email/baja?t=${tokenBaja}>`);
+    expect(salida.cabeceras["List-Unsubscribe"]).not.toContain(enlaceBaja);
+    expect(salida.texto).not.toContain(`${SITIO}/api/email/baja`);
+    expect(salida.html).not.toContain(`${SITIO}/api/email/baja`);
     expect(salida.cabeceras["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
     expect(salida.etiqueta).toBe("se-e1");
     expect(salida.destinatario).toBe(EMAIL);
