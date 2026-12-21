@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T21:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.7", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "PLANTILLAS_SE", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Correos de marketing SE salen con baja que aun no funciona de punta a punta (token uuid, resolucion en HubSpot).",
+      "firma": "api/baja-token-uuid-sin-lectura",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 245 }],
+      "destino_sugerido": "docs/embudo-escritura/02-plan-construccion-tandas.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "alta"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "revisor": "ux",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 245,
+      "detalle": "El enlace de baja de los correos SE (pie y cabecera List-Unsubscribe) lleva un token con el uuid del lead, pero /email/baja y POST /api/email/baja resuelven el contacto en HubSpot: quien toque «darse de baja» verá la pagina de error y seguirá recibiendo correos de marketing. Ademas la cabecera apunta a la pagina (/email/baja) y no a la ruta de API (/api/email/baja) que la S1 usa para el POST de un clic (RFC 8058). Esta fuera del alcance de este bloque (bloque 5, RN-19), por eso no es bloqueante, pero la SE no debe activarse antes.",
+      "sugerencia": "Mantener el pie con la pagina y poner en List-Unsubscribe `<${sitio}/api/email/baja?t=<token de baja>>` como la S1; cerrar la lectura del token uuid en el bloque 5 antes de encender SE en produccion."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-escritura.ts",
+      "linea": 1,
+      "detalle": "se-e1: el diseno §12.7 pide el video «Como funciona» y el correo solo tiene texto y boton. Es un valor (un boton) y no esta pedido como criterio, asi que no bloquea.",
+      "sugerencia": "Sumar el enlace al video cuando exista `videoComoFuncionaYoutubeId` en la tanda que lo cablee, o confirmar con Sergio que va sin video."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-escritura.ts",
+      "linea": 1,
+      "detalle": "se-e3 ofrece «responde este correo y coordinamos la demo»: solo sirve si el remitente de marketing recibe respuestas; si es un no-reply la persona queda sin camino.",
+      "sugerencia": "Confirmar que EMAIL_REMITENTE_MARKETING admite respuestas; si no, cambiar por: «Si prefieres que lo veamos juntos, agenda una demo desde nuestra pagina.»"
+    }
+  ]
+}
