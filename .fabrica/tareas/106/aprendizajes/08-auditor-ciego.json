@@ -1,0 +1,78 @@
+{
+  "version": 3,
+  "issue": 106,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T21:00:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carpeta de una tarea · §Carril · §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · §5 C1..C16", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-56 · RN-22 · §6.8", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.8 (líneas 340-349)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/04-prompts-v0.md", "seccion": "§5 Pantalla videos", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§10 Página de videos · §12", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "Con google-chrome en la nube, el auditor puede medir C16 (375 px) y RN-22 (peticiones de red) por CDP sin puppeteer, usando el WebSocket nativo de Node 22.",
+      "sintoma": "La spec dejaba C16 y la parte de red de RN-22 a revisor-ui y al robot de capturas porque vitest corre sin navegador.",
+      "solucion": "Script de ~60 líneas en el scratchpad: lanza `google-chrome --headless=new --remote-debugging-port`, abre el WebSocket de /json, `Emulation.setDeviceMetricsOverride` 375×800, `Network.enable` y `Runtime.evaluate` de scrollWidth, alturas de botones y hrefs; lista las peticiones externas.",
+      "prevencion": "Matar el `next-server` que deja `pnpm start` antes de arrancar otro: `kill` del pid de pnpm no basta (EADDRINUSE y la medición cae sobre el build viejo).",
+      "firma": "tests/medicion-375-cdp",
+      "alcance": "plataforma:nextjs",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node medir375.mjs http://127.0.0.1:3106/escritura/videos", "extracto": "{\"scrollWidth\":375,\"innerWidth\":375,\"h1\":1,\"imgs\":[\"https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg\",\"https://i.ytimg.com/vi/ABCDEFGHIJ_/hqdefault.jpg\"],\"iframes\":0,\"botones\":[{\"texto\":\"Ver el video\",\"alto\":48},…]} · peticiones externas: solo las dos miniaturas" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/agents/auditor-ciego.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "which google-chrome && node --version (>= 22 trae WebSocket global)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "og:image relativo depende de metadataBase: sin SITIO_URL ni RAILWAY_PUBLIC_DOMAIN al compilar, Next lo resuelve a http://localhost:3000; el layout raíz tampoco lo fija.",
+      "sintoma": "HTML compilado sin variables: property=\"og:image\" content=\"http://localhost:3000/iapro-logo.png\".",
+      "causa_raiz": "`urlSitio()` devuelve undefined sin esas variables y `publico.sitioUrl` está vacío; Next usa su respaldo local.",
+      "prevencion": "Si se quiere og:image correcto también fuera de Railway, fijar `publico.sitioUrl` cuando llegue iapro.cl (TBD-03) o `metadataBase` en el layout raíz; no es un FAIL de esta tarea porque el resto del sitio se comporta igual.",
+      "firma": "ui/og-image-metadatabase",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/app/escritura/videos/page.tsx", "linea": 12, "extracto": "metadataBase: sitioUrl ? new URL(sitioUrl) : null" },
+        { "comando": "grep -oE 'property=\"og:image\" content=\"[^\"]*\"' .next/server/app/escritura/videos.html", "extracto": "property=\"og:image\" content=\"http://localhost:3000/iapro-logo.png\"" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn metadataBase src/app/layout.tsx",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El gate medido por mí (typecheck, lint, test, test:hooks, brain:check, spec:check, build) coincidió en verde con los 15 casos RF-56 listados por nombre; alcance.mjs CUMPLE.",
+      "firma": "factory/auditor-mide-gate",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm test", "extracto": "Test Files  36 passed (36) · Tests  429 passed (429)" },
+        { "comando": "pnpm build", "extracto": "✓ Compiled successfully · ○ /escritura/videos" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 106", "extracto": "CE1 OK · CE2 OK · CE3 OK · Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
