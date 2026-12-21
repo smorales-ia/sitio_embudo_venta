@@ -2,7 +2,7 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "recepcion",
+  "etapa": "spec",
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
@@ -13,12 +13,112 @@
       "resultado": "iniciada (tanda)",
       "fecha": "2026-12-21T18:26:35.814Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-21T18:28:20.372Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
     "fase": "specs",
-    "rfs": [],
+    "rfs": [
+      "RF-51",
+      "RF-52",
+      "RN-18",
+      "RF-53",
+      "RN-20",
+      "RN-19",
+      "INT-1"
+    ],
     "bloque_actual": 1,
-    "bloques": []
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "negocio en «Demo agendada» y movimientos",
+        "rfs": [
+          "RF-51"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 2,
+        "nombre": "etapas desde el CRM y orden de avance",
+        "rfs": [
+          "RF-52",
+          "RN-18"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 3,
+        "nombre": "secuencia SE: entrada, mínimos y armado de 5 correos",
+        "rfs": [
+          "RF-53"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 4,
+        "nombre": "medición por clic de la secuencia",
+        "rfs": [
+          "RN-20"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 5,
+        "nombre": "baja global y salida de la secuencia",
+        "rfs": [
+          "RN-19"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 6,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      }
+    ]
   }
 }
