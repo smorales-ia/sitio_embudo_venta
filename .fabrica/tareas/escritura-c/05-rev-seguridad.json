@@ -1,0 +1,27 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "cambios",
+  "bloque": "1/6",
+  "vuelta": 1,
+  "sha_revisado": "911fbe1b74167a3938f060b33cd0980b4c192eb3",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 339,
+      "detalle": "Escritura irreversible en producción sin rastro en un camino de fallo doble. En `entregarNegocio`, tipo `negocio`: `crm.crearNegocio` ya creó el negocio en el portal 52065410 de HubSpot (producción, no hay portal de pruebas) y después (1) el PATCH a `leads` con `crm_negocio_id` (líneas 339-346) y (2) `marcarHecha` (línea 409, cuyo fallo solo se registra en la línea 429) pueden fallar los dos, por ejemplo con Supabase caído un par de segundos (cada uno tiene un solo reintento). En ese caso el log `salidas_supabase_fallido` (línea 126) no lleva el id del negocio, la salida sigue `pendiente` con `intentos: 0` y el lead sin `crm_negocio_id`: la pasada siguiente vuelve a entrar por la línea 333 y crea un segundo negocio en producción, que no se borra solo (riesgo que la spec §6 declara contenido por la clave única y por C4, y que este camino rodea). La decisión 1 de «Desvíos» de 03-construccion.md cubre solo el fallo del primer PATCH (el id queda en `id_externo`), no el de los dos.",
+      "sugerencia": "Dejar rastro del id del negocio antes de que pueda perderse: cuando `guardado.ok` es falso (línea 346), registrar un evento propio, p. ej. `{\"evento\":\"crm_negocio_sin_guardar\",\"id\":<id de la salida>,\"id_externo\":<id del negocio>}` (el id de un negocio de HubSpot no es dato personal; el email no va). Opcional y más robusto: si `marcarHecha` tampoco responde, no hay forma de evitar el duplicado sin una lectura previa al CRM; al menos con el log el responsable puede conciliar a mano. Si el aprobador lo descarta por fuera de alcance, que quede escrito como pendiente del PR junto con P2 de la spec."
+    }
+  ],
+  "revisado_sin_hallazgo": [
+    "Secretos: ninguna clave, token, Bearer con valor ni URL de webhook en las líneas agregadas (código, tests, specs, capturas). Los valores de prueba son inventados y obvios: `pat-123`, `sb_secret_x`, `abcdefghijklmnopqrst.supabase.co`, `cliente.prueba@ejemplo.cl`, `prueba@estudio.cl`. Ningún `.env*` agregado. La única mención de `NEXT_PUBLIC_` en el diff es `NEXT_PUBLIC_CALENDLY_URL` (valor público ya existente) citada en una captura de aprendizaje.",
+    "Cliente: el diff no toca `src/components/**` ni `src/app/**`; ningún componente `\"use client\"` importa `lib/hubspot`, `lib/supabase`, `lib/registroLead`, `lib/salidas` ni `lib/proveedores` (Grep sobre `src/components`, sin coincidencias). `encolarMoverNegocio` todavía no lo llama nadie fuera de los tests (alcance NO de la spec: lo llama RF-55 en la tanda D).",
+    "Capa de servidor: `POST /api/salidas/pendientes` no cambia; sigue verificando `N8N_HMAC_SECRET` y la firma sobre el cuerpo crudo antes de leer (`verificarEntrada`, salidas.ts:461-466) con `verificarFirma` de `src/lib/firma.ts` (no tocado). La fila de la cola se valida con zod (`filaCrmSchema`, `cargaEtapaSchema`); una carga sin etapa válida suma un intento con un mensaje fijo, sin el valor.",
+    "Logs: `crm_sin_pipeline` (salidas.ts:404) lleva solo `id` y `tipo`; `salida_fallida` (387) solo `id`, `intentos`, `estado`. Los mensajes que van a `salidas.error` (de `hubspot-crm.ts`: 101, 108, 133, 135, 139, 150, 180, 187, 190, 216, 230) no contienen el token ni el email. Lo afirman las pruebas RF-51 · C6 y C10 (`textoLogs(logger)` sin el email ni `pat-123`).",
+    "Inyección: `lead_id` va con `encodeURIComponent` en el filtro PostgREST (salidas.ts:340) y además viene de la propia base, no del usuario; el id de etapa y de pipeline los devuelve HubSpot y se usan como valores de `properties`, no en una ruta. `moverNegocio` exige `^\\d+$` antes de interpolar el id en la URL (hubspot-crm.ts:195). El test `migracion-crm-negocio.test.ts:129` ejecuta `git` con `execFileSync` y argumentos fijos (sin texto externo).",
+    "Datos y ambientes: la migración `20261221120000_crm_negocio_id.sql` solo agrega una columna (`add column if not exists`, sin drop/alter/truncate/delete), RLS sigue activo y sin políticas, y `crm_negocio_id` no entra en la condición del trigger `leads_crm_cambio` (migración 20261214120000, líneas 177-194), así que guardar el id no encola otra salida al CRM. Ningún test habla con `ymoppdobhtffxoojkskt.supabase.co` ni con HubSpot real: `fetch` simulado en los cuatro archivos de prueba. No hay IDs de base fijos que salten el ambiente.",
+    "n8n y adaptadores: el diff no toca `n8n/**`; `salidas.ts` importa solo la interfaz `@/lib/proveedores/crm` (C7 y C8 de la guardia); `api.hubapi.com` sigue solo en `hubspot.ts`, `proveedores/hubspot-crm.ts` y sus tests. El token del CRM sigue en el servidor dentro del `ProveedorCrm` inyectado.",
+    "Permisos de la factory: el diff no toca `.claude/`, `.github/`, hooks ni el guardia. Entre el sha del gate (5462fc6) y HEAD (911fbe1) solo cambian archivos de `.fabrica/tareas/escritura-c/`.",
+    "Adjuntos (FA-147): el pedido no trae adjuntos (no existe `<T>/adjuntos/` ni `00-adjuntos.md`); en el diff no hay datos de clientes reales (solo `contacto@iapro.cl`, correo público de la empresa, en textos literales de las specs)."
+  ]
+}
