@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-21T19:20:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "issue": 86,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/86/03-construccion.md", "seccion": "Estado de partida", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/06-aprobacion.json", "seccion": "descartes", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "leccion",
+      "resumen": "La spec esperaba riesgo alto, pero los archivos del producto ya llegaron a dev por otro camino y el PR de la tarea solo lleva informes: queda bajo.",
+      "sintoma": "01-spec.md §6 dice «Nivel esperado: alto» por docs/brain/INDICE.md y docs/brain/reglas/**, y el script da bajo con 0 líneas de código.",
+      "causa_raiz": "El responsable aplicó en dev los tres archivos del brain (commits 70ffdd7 y 686f7e6) que el candado le niega a la fábrica; la rama de la tarea ya no los cambia frente a origin/dev.",
+      "solucion": "Nivel bajo, sin subir: el diff solo trae .fabrica/tareas/86/ y no hay nada que el juicio pueda subir.",
+      "prevencion": "Cuando la construcción dice «sin cambio (ya en dev)», el revisor de riesgo mide el diff real antes de copiar el nivel esperado de la spec.",
+      "firma": "factory/riesgo-esperado-vs-diff-real",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "{ \"nivel\": \"bajo\", \"auto_merge\": true, \"motivos\": [], \"lineas\": 0, \"lineas_fabrica\": 915, \"archivos\": 19 }" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs o el director podría avisar cuando 01-spec.md §6 declara «Nivel esperado: alto» y riesgo.mjs devuelve bajo con lineas = 0, para que el informe del PR explique que el cambio ya entró por otro PR.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "nivel": "bajo",
+  "motivos": [
+    "juicio: (sin subir) — bajo — el diff frente a origin/dev solo trae .fabrica/tareas/86/ (19 archivos, 0 líneas de código); docs/brain/migraciones-aplicadas.md, docs/brain/reglas/migraciones.md y docs/brain/INDICE.md ya están en dev (commits 70ffdd7 y 686f7e6, puestos por el responsable), así que el «alto» que esperaba la spec §6 por INDICE.md y reglas/** no viaja en este PR",
+    "juicio: .fabrica/tareas/86/01-spec.md — bajo — cita el ref público del proyecto de producción como patrón de grep (hallazgo baja de seguridad); no es secreto y ya está en la skill plataforma-datos y en el repo; sin secretos en las líneas agregadas (búsqueda de patrones de clave: 0)",
+    "juicio: (sin subir) — bajo — no hay escrituras a la base, al orquestador, autenticación ni permisos de la factory; el aprobador no descartó ningún hallazgo (descartes vacío) y no hay lógica nueva que pida test"
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "bajo",
+    "auto_merge": true,
+    "motivos": [],
+    "lineas": 0,
+    "lineas_fabrica": 915,
+    "lineas_tests": 0,
+    "archivos": 19,
+    "confirmacion": null
+  }
+}
