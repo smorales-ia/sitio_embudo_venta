@@ -1,34 +1,27 @@
 {
   "revisor": "codigo",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "hallazgos": [
     {
-      "severidad": "media",
-      "archivo": "src/lib/salidas.ts",
-      "linea": 346,
-      "detalle": "Si el PATCH que guarda crm_negocio_id falla, la salida negocio se cierra hecha con el id solo en salidas.id_externo y leads.crm_negocio_id queda null. Desde ese momento cada mover_negocio de ese lead cae en «El lead no tiene negocio en el CRM», suma 5 intentos y queda fallida, y el negocio ya creado en HubSpot de produccion nunca se mueve. El constructor evito bien el negocio duplicado, pero el dato queda irrecuperable sin trabajo manual.",
-      "sugerencia": "En entregarNegocio, cuando el lead no tiene crm_negocio_id y la salida es mover_negocio, buscar la salida negocio del mismo lead con id_externo (clave negocio:<lead_id>, estado hecha) y usar ese id; o, al fallar el PATCH, dejar la salida pendiente sin llamar de nuevo a crearNegocio solo si no se creo (no aplica) y por tanto preferir el respaldo por id_externo. Agregar un caso de prueba en un commit test(embudo-iapro) de la etapa 2 si el aprobador lo pide."
-    },
-    {
-      "severidad": "media",
+      "severidad": "baja",
       "archivo": "src/lib/salidas.ts",
       "linea": 320,
-      "detalle": "mover_negocio sin crm_negocio_id gasta un intento por pasada aunque la causa sea que la salida negocio anterior todavia espera pendiente (pipeline aun no creado, sin token o contacto aun sin crear). Con pasadas cada 10 min, en 50 min el movimiento queda fallida para siempre aunque el responsable cree el pipeline despues; RN-16 pide que el dato no se pierda. Hoy ningun codigo llama encolarMoverNegocio (RF-55 es tanda D), por eso no es alta.",
-      "sugerencia": "Cuando falta crm_negocio_id, antes de sumar el intento comprobar si existe una salida negocio pendiente del mismo lead; si existe, tratar como espera (continue con log) sin gastar intentos. Alternativa minima: documentar el limite en 03-construccion.md y dejarlo como pendiente de la tanda D."
+      "detalle": "mover_negocio sin crm_negocio_id gasta un intento por pasada aunque la salida negocio del lead siga pendiente (pipeline sin crear). El aprobador lo descarto con razon: lo manda el criterio C6 de la spec y nadie llama a encolarMoverNegocio hasta RF-55 (tanda D). No es hallazgo de esta vuelta; se deja anotado para el PR.",
+      "sugerencia": "En la tanda D, reabrir C6 para que mover_negocio espere (sin gastar intentos) mientras exista una salida negocio pendiente del mismo lead."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 349,
+      "detalle": "Si el PATCH de crm_negocio_id falla, el id queda en salidas.id_externo y en el log crm_negocio_sin_guardar (solo ids, sin email ni token; atendido en esta vuelta). Los mover_negocio de ese lead no recuperan el id solos; el aprobador dejo el respaldo por id_externo fuera del alcance.",
+      "sugerencia": "Pendiente del PR junto a P2: respaldo que lea salidas.id_externo (clave negocio:<lead_id>) en la tanda D."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/salidas.ts",
       "linea": 280,
-      "detalle": "cargaEtapaSchema acepta calificado (ETAPAS_VENTA lo incluye) aunque no tiene etiqueta de pipeline; una carga asi llegaria a moverNegocio/crearNegocio, lanzaria un Error normal y gastaria los 5 intentos.",
-      "sugerencia": "Rechazar en el schema las etapas con ETIQUETA_ETAPA[etapa] === null (refine) para que caiga en «La salida no trae una etapa de venta»."
-    },
-    {
-      "severidad": "baja",
-      "archivo": "src/lib/proveedores/hubspot-crm.ts",
-      "linea": 216,
-      "detalle": "Si el contacto aun no existe en HubSpot, idContactoPorEmail lanza Error comun y gasta un intento; la spec lo resuelve con el reintento de la pasada siguiente (P1), pero el limite de 5 intentos puede agotarse si upsert_contacto tarda. Coherente con la spec, solo se deja anotado.",
-      "sugerencia": "Sin accion obligatoria; mencionarlo en los pendientes del PR junto a P2 de la spec."
+      "detalle": "cargaEtapaSchema acepta calificado, que no tiene etiqueta de pipeline. Inalcanzable hoy porque encolarMoverNegocio no encola calificado (C8).",
+      "sugerencia": "Agregar un refine con ETIQUETA_ETAPA[etapa] !== null cuando la tanda D agregue otro encolador."
     }
   ]
 }
