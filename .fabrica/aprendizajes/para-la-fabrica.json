@@ -408,6 +408,110 @@
       ],
       "tarea": 82,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/informe-de-reparacion-en-subcarpeta",
+      "alcance": "factory",
+      "resumen": "En una reparación, ningún candado de agente admite la subcarpeta reparacion/: 8 de 9 informes los guardó el director a mano; con el sufijo -reparacion en la carpeta de la tarea sí funciona.",
+      "sintoma": "Write a .fabrica/tareas/74/reparacion/06-aprobacion.json bloqueado por el candado de aprobador.",
+      "causa_raiz": "Las excepciones del candado son rutas planas (.fabrica/tareas/<id>/06-…): una sesión de reparación vive en una subcarpeta que ninguna de ellas contempla.",
+      "prevencion": "En una sesión de reparación, el agente entrega su informe en el mensaje final y el director lo guarda; nadie rodea el candado. La corrección de fondo toca el núcleo y necesita su propio issue y el OK del responsable.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json",
+          "linea": 34
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json",
+          "linea": 60
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json",
+          "linea": 41
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/07-revisor-riesgo-reparacion.json",
+          "linea": 62
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json",
+          "linea": 31
+        }
+      ],
+      "tarea": 74,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/riesgo-gate-subcarpeta",
+      "alcance": "factory",
+      "resumen": "El chequeo de riesgo.mjs que lee 04-gate.json no ve el de una reparación: su expresión no admite la subcarpeta reparacion/.",
+      "sintoma": "riesgo.mjs origin/dev HEAD devolvió un solo motivo (next.config.ts) y no miró si el código cambió entre el sha del gate y HEAD, aunque el cambio trae .fabrica/tareas/74/reparacion/04-gate.json con sha.",
+      "causa_raiz": "RE_GATE_TAREA = /^\\.fabrica\\/tareas\\/[^/]+\\/04-gate\\.json$/i solo acepta el informe en la carpeta de la tarea, no en una subcarpeta. En una sesión de reparación el gate vive en reparacion/, así que la red de #409 (subir a medio si un archivo de código cambió después del gate) queda apagada sin avisar.",
+      "prevencion": "Ampliar la regex a la subcarpeta de reparación, o hacer que el script avise cuando el cambio trae un 04-gate.json que su regex no reconoce (un silencio no se distingue de «no hay gate»).",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/07-revisor-riesgo-reparacion.json",
+          "linea": 38
+        }
+      ],
+      "tarea": 74,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "nextjs/redirect-tapa-pagina",
+      "alcance": "plataforma:nextjs",
+      "resumen": "En Next.js una redirección de next.config gana sobre la página del mismo path: un desvío provisorio puede tapar la pantalla que llegue después.",
+      "sintoma": "El desvío /escritura/videos → /escritura tapa la pantalla de RF-56 si la tanda D la construye y nadie retira el desvío (RG1 de la spec).",
+      "causa_raiz": "Las redirecciones de next.config.ts se evalúan antes que el enrutado por sistema de archivos, así que la página nueva nunca se vería y nada en el build lo delata.",
+      "prevencion": "Todo desvío provisorio hacia una ruta que una tarea futura va a construir nace con su prueba de retiro y con el nombre de la RF y del archivo en el comentario. La prueba conviene que mire la carpeta (src/app/escritura/videos/), no un solo nombre de archivo: así la señal no depende de cómo la tarea futura nombre su entrada (es el único hallazgo que los cuatro revisores dejaron abierto, como baja).",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/07-revisor-riesgo-reparacion.json",
+          "linea": 106
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json",
+          "linea": 80
+        }
+      ],
+      "tarea": 74,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "spec/verifica-contradice-supuesto",
+      "alcance": "factory",
+      "resumen": "La «Verifica» de un criterio de la spec de reparación repitió la letra de un criterio anterior y contradijo un supuesto de la misma spec: el auditor tuvo que elegir.",
+      "sintoma": "C3 Verifica: «git diff … sitio.test.ts muestra cambios solo dentro de ese describe». El diff trae import existsSync (línea 1) y describe('sitio · desvío provisorio…') (87-99) fuera; S4: «es deliberado y queda dicho aquí».",
+      "causa_raiz": "Al redactar la reparación se copió la Verifica del criterio original sin ajustarla al alcance nuevo (C5/C6 exigen una prueba en el mismo archivo que no cabe en ese describe).",
+      "prevencion": "spec-factory: cuando un supuesto (S) excepciona un criterio, la Verifica de ese criterio nombra la excepción; una Verifica nunca contradice un S del mismo documento.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json",
+          "linea": 53
+        },
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json",
+          "linea": 74
+        }
+      ],
+      "tarea": 74,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/carril-estimado-vs-medido",
+      "alcance": "factory",
+      "resumen": "El carril que calcula alcance.mjs (sin-ui) no coincidió con el que esperaba la spec (completo): tocar next.config.ts y tests no cuenta como pantalla.",
+      "sintoma": "01-spec-reparacion.md: «Carril esperado: completo (toca next.config.ts y pruebas de pantalla)». alcance.mjs: «Carril según el diff: sin-ui (revisores: seguridad, codigo)».",
+      "causa_raiz": "«Pantalla» es la lista de stack-app (src/app/** salvo api, components, content, styles, *.tsx/*.css); una redirección y un *.test.ts no entran. El redactor estimó a ojo.",
+      "prevencion": "El redactor estima el carril con la tabla de stack-app §Pantalla y servidor, no con el efecto del cambio; el director confía en alcance.mjs ver.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json",
+          "linea": 94
+        }
+      ],
+      "tarea": 74,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

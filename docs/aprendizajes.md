@@ -119,3 +119,20 @@ bloqueada ~3 días en la construcción solo porque la spec le pedía al construc
   en esa sola prueba aunque el cambio no tocaba la fábrica. Firma `tests/test-hooks-duracion` (ya enviada a la fábrica).
 - La copia local del issue #74 tenía «Respuestas» vacía: la decisión de Sergio solo se leía en el issue #82. Firma
   `factory/respuestas-issue-sin-refrescar`.
+
+### 2026-12-19 — Tarea #74 · reparación de la auditoría de la tanda B (desvío provisorio de /escritura/videos)
+**Contexto:** sesión de reparación de los tres puntos que la auditoría de #74 dejó en FALLA; tocó solo el documento de
+diseño (§12.5) y `next.config.ts`. Sus capturas llegaron después del barrido de #74, así que este barrido las suma.
+- **Ningún agente pudo escribir su informe donde el director lo pedía** (la subcarpeta `reparacion/`): el candado no
+  la admite y 8 de 9 informes los guardó el director a mano. Ponerlos en la carpeta de la tarea con el sufijo
+  `-reparacion` sí funcionó. Firma `factory/informe-de-reparacion-en-subcarpeta` (enviada a la fábrica); el script de
+  riesgo tampoco ve el gate de esa subcarpeta: `factory/riesgo-gate-subcarpeta` (enviada).
+- **Una redirección de `next.config.ts` gana sobre la página del mismo camino:** el desvío provisorio podría tapar la
+  pantalla de videos cuando llegue. Se dejó con una prueba que lo exige mientras la página no existe y lo prohíbe
+  cuando aparece; esa prueba mira un solo nombre de archivo. Firmas `nextjs/redirect-tapa-pagina` (enviada),
+  `tests/prueba-que-se-retira` y `tests/senal-de-retiro-por-un-solo-archivo` (issue pedido).
+- La spec de reparación copió la letra de un criterio viejo que chocaba con su propio supuesto, y el carril que midió
+  `alcance.mjs` no fue el que la spec esperaba. Firmas `spec/verifica-contradice-supuesto` y
+  `factory/carril-estimado-vs-medido` (enviadas a la fábrica).
+- El guardia volvió a bloquear un `grep` de barrido de secretos por una palabra del patrón. Firma
+  `comandos/guardia-nombre-cli-en-patron` (ya enviada).

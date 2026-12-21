@@ -319,7 +319,8 @@
       "destino_actual": "buzón de salida a la fábrica (2026-12-07)",
       "origen": "barrido",
       "alias": [
-        "comandos/guardia-palabra-en-regex-de-grep"
+        "comandos/guardia-palabra-en-regex-de-grep",
+        "factory/guardia-falso-positivo-barrido-secretos"
       ],
       "ocurrencias": [
         {
@@ -337,10 +338,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque5-vuelta1.json:108"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json:43"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-19",
       "guarda": null,
       "enviada": "2026-12-07"
     },
@@ -831,7 +840,8 @@
         "metodo/medir-premisa-antes-de-construir",
         "tanda/bloque-respeta-conteos-de-tests-anteriores",
         "tanda/premisa-ya-construida-por-bloque-anterior",
-        "tanda/filas-condicionales-solo-si-rojo"
+        "tanda/filas-condicionales-solo-si-rojo",
+        "metodo/descarte-con-medicion"
       ],
       "ocurrencias": [
         {
@@ -889,10 +899,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-bloque7-vuelta1.json:29"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json:114"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-19",
       "guarda": null
     },
     "metodo/reutilizar-antes-de-crear": {
@@ -3729,7 +3747,8 @@
         "tests/tal-cual-contra-documento-entero",
         "ui/textos-oferta-literal-diseno",
         "tests/conteo-de-textos-distinto-a-la-spec",
-        "probador/conteo-exacto-en-prueba-de-literales"
+        "probador/conteo-exacto-en-prueba-de-literales",
+        "producto/texto-de-pieza-secundaria-en-el-documento"
       ],
       "ocurrencias": [
         {
@@ -3787,10 +3806,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-bloque6-vuelta1.json:49"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json:96"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-19",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -4805,6 +4832,385 @@
       "ultima_cita": "2026-12-19",
       "guarda": null,
       "verificable_con_codigo": true
+    },
+    "factory/informe-de-reparacion-en-subcarpeta": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [
+        "candado/informe-de-reparacion-en-subcarpeta",
+        "factory/candado-subcarpeta-reparacion",
+        "factory/informes-reparacion-con-sufijo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json:34"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json:60"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json:41"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-riesgo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/07-revisor-riesgo-reparacion.json:62"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json:31"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "factory/riesgo-gate-subcarpeta": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-riesgo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/07-revisor-riesgo-reparacion.json:38"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "factory/riesgo-config-framework": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-riesgo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/07-revisor-riesgo-reparacion.json:84"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "nextjs/redirect-tapa-pagina": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-riesgo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/07-revisor-riesgo-reparacion.json:106"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "tests/senal-de-retiro-por-un-solo-archivo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "issue pedido (AA7) · que la prueba del desvío de /escritura/videos mire la carpeta (cualquier page.*) y no un solo nombre de archivo",
+      "origen": "barrido",
+      "alias": [
+        "tests/existssync-de-carpeta-no-de-archivo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json:96"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json:81"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/prueba-que-se-retira": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · bitácora (2026-12-21)",
+      "origen": "barrido",
+      "alias": [
+        "next/desvio-provisorio-con-prueba-que-lo-retira"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/02-probador-rojo-reparacion.json:33"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json:80"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "next/revisar-redirect-de-next-config": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json:79"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "metodo/solo-edit-y-write": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json:50"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "metodo/alcance-minimo-de-la-reparacion": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json:65"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "metodo/baja-repetida-no-es-media": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json:63"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "git/gate-sha-contra-head": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json:98"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/verifica-contradice-supuesto": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [
+        "spec/criterio-ubicacion-fragil"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "auditor-ciego",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json:53"
+        },
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json:74"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "factory/carril-estimado-vs-medido": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json:94"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "entorno/next-start-kill-por-pid": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 74,
+          "fecha": "2026-12-19",
+          "agente": "auditor-ciego",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego-reparacion.json:110"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": false
     }
   },
   "lapidas": {},
@@ -5048,6 +5454,14 @@
       "firma": "factory/riesgo-cuerpo-del-lead",
       "titulo": "Que un cambio en lo que se guarda de cada lead (embudo.ts y ofertas) suba solo a riesgo medio",
       "cuerpo": "Qué pasó: en #82 el cambio de src/lib/embudo.ts (que arma cada POST /api/lead y por eso decide qué se escribe en leads.oferta de producción) salió «bajo» en scripts/fabrica/riesgo.mjs; el revisor de riesgo lo subió a medio a mano (.fabrica/tareas/82/aprendizajes/07-revisor-riesgo.json:31). El issue #80 sumó lead.ts y calificacion.ts, pero no embudo.ts ni src/lib/ofertas/**.\n\nQué check: en factory.config.json, riesgo.reglas_proyecto, dos reglas nivel medio con excepto_tests true: src/lib/embudo.ts y src/lib/ofertas/**, con un caso en la prueba de riesgo.mjs que lo compruebe. Cambiar la config es riesgo alto: va con tu OK.",
+      "pedido": "2026-12-21"
+    },
+    {
+      "clave": "tests/senal-de-retiro-por-un-solo-archivo",
+      "tipo": "aprendizaje-a-codigo",
+      "firma": "tests/senal-de-retiro-por-un-solo-archivo",
+      "titulo": "Que la prueba del desvío provisorio de /escritura/videos no dependa de un solo nombre de archivo",
+      "cuerpo": "Qué pasó: en la reparación de #74 se dejó una redirección provisoria de /escritura/videos en next.config.ts y una prueba que la exige mientras no exista la página y la prohíbe cuando aparezca. La prueba mira un único archivo (src/app/escritura/videos/page.tsx): si la tanda de RF-56 crea la página con otro nombre (page.mdx o un grupo de rutas), la redirección taparía la página nueva sin que falle ninguna prueba. Lo levantaron el revisor de seguridad y el aprobador (.fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json:96 y 06-aprobador-vuelta1-reparacion.json:81).\n\nQué check: que esa prueba mire la carpeta src/app/escritura/videos/ (cualquier page.*) en vez de un solo archivo, con un caso que lo compruebe. Riesgo bajo.",
       "pedido": "2026-12-21"
     }
   ]
