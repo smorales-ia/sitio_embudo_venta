@@ -572,6 +572,74 @@
       ],
       "tarea": 87,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "ui/og-image-metadatabase-railway",
+      "alcance": "plataforma:nextjs",
+      "resumen": "La guía de Next 16 dice que una og:image relativa sin metadataBase rompe el build, pero el build solo avisa y la resuelve a localhost fuera de Vercel.",
+      "sintoma": "La guía de metadata anuncia «build error»; el build terminó bien con el aviso de metadataBase no definido y el HTML compilado trae og:image apuntando a localhost.",
+      "causa_raiz": "La guía y el resolvedor de Next 16.4.6 no dicen lo mismo; el resolvedor cae a localhost fuera de Vercel.",
+      "prevencion": "Para una og:image en Railway, resolver metadataBase con la URL propia del sitio y verificar la URL en el HTML prerenderizado.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/106/aprendizajes/03-constructor-vuelta1.json",
+          "linea": 30
+        },
+        {
+          "ruta": ".fabrica/tareas/106/aprendizajes/08-auditor-ciego.json",
+          "linea": 43
+        },
+        {
+          "ruta": "src/app/escritura/videos/page.tsx",
+          "linea": 12
+        }
+      ],
+      "tarea": 106,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "entorno/url-env-en-build",
+      "alcance": "plataforma:nextjs",
+      "resumen": "Convertir una variable de entorno en URL a nivel de módulo de una página rompe el build si el valor llega sin esquema.",
+      "sintoma": "Una página evalúa new URL(variable) al cargar el módulo y la función que lee la variable no valida el esquema.",
+      "causa_raiz": "La función nació para tiempo de ejecución (con try/catch arriba); esta es la primera página que la usa en tiempo de compilación.",
+      "prevencion": "Toda variable de entorno que se convierte en URL en tiempo de build se valida o se envuelve: el build no debe depender de cómo se tipeó un valor.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/106/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 61
+        },
+        {
+          "ruta": "src/app/escritura/videos/page.tsx",
+          "linea": 12
+        },
+        {
+          "ruta": "src/config/publico.ts",
+          "linea": 52
+        }
+      ],
+      "tarea": 106,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/riesgo-variable-al-compilar",
+      "alcance": "plataforma:railway",
+      "resumen": "Una página que lee una variable del servidor al compilar no la verifica el gate, que compila sin variables; el contrato de riesgo no lo distingue.",
+      "sintoma": "El gate dio build verde con un aviso; en Railway el resultado depende de las variables al compilar y un valor sin esquema rompe el build.",
+      "causa_raiz": "El contrato de riesgo no distingue código que corre en tiempo de compilación con variables de entorno (nivel de módulo en page.tsx o layout.tsx).",
+      "prevencion": "Subir a medio un page.tsx o layout.tsx que llame funciones de configuración de entorno a nivel de módulo, fuera del componente.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/106/aprendizajes/07-revisor-riesgo.json",
+          "linea": 46
+        },
+        {
+          "ruta": "src/app/escritura/videos/page.tsx",
+          "linea": 9
+        }
+      ],
+      "tarea": 106,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

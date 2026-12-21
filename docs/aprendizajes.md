@@ -155,3 +155,28 @@ y #101). Al retomarla, la rama ya no tenía nada propio y la auditoría dio FALL
 - La recepción afirmó sin medir que #74 seguía en curso y que una prueba no existía (fuga de la regla de medir la
   premisa); el informe del gate trajo una hora redondeada, anterior al commit probado. Firmas `metodo/premisa-medida` y
   `factory/gate-fecha-redondeada` (enviada).
+
+### 2026-12-21 — Tarea #106 · página /escritura/videos con la fachada de YouTube (RF-56, RN-22)
+**Contexto:** riesgo alto, 1 vuelta del aprobador, gate verde a la primera y auditoría PASA en ~41 min (PR de la rama
+`fabrica/106-escritura-videos-fachada-youtube`). Lo que más se repitió: la miniatura de YouTube y la `og:image`.
+- **La miniatura de YouTube se pide antes del clic** (RF-56) y RN-22 dice que antes de apretar no hay peticiones a
+  Google; además YouTube no figura en `content/legal/privacidad.md` (línea 46 solo nombra Google por Calendar y Meet).
+  Lo vieron el redactor, seguridad, el aprobador y riesgo; queda como supuesto y suma a la pregunta 7 del issue #100.
+  El `CLAUDE.md` raíz (Innegociable 1) ya pide el proveedor en la política antes de usarlo. Firma
+  `spec/host-externo-vs-privacidad`; la decisión sigue en `spec/decisiones-tanda-b-escritura`.
+- **Los textos de /escritura/videos no están en el diseño §12** sino en `docs/embudo-escritura/04-prompts-v0.md` §5, y
+  la prueba «RF-45 · C1» y la skill `reglas-proyecto` solo nombraban §12: la prueba tuvo que excluir `videos`. Es la
+  2.ª tarea con el mismo choque (antes #74). Firma `tests/textos-tal-cual-dos-fuentes` (propuesta RO-03).
+- **`og:image` relativa sin `metadataBase`:** la guía de Next 16 dice que el build falla, pero solo avisa y la resuelve
+  a `localhost`; la página fijó `metadataBase` con `urlSitio()`, que se evalúa al compilar, sin validar el esquema y sin
+  que el gate lo pueda ver (compila sin variables). Firmas `ui/og-image-metadatabase-railway`,
+  `entorno/url-env-en-build` y `factory/riesgo-variable-al-compilar` (las tres enviadas a la fábrica). El `openGraph`
+  de una página reemplaza entero el del layout: `ui/opengraph-se-reemplaza-entero`.
+- Una prueba fija en vacío el ID del video de `src/config/publico.ts`: el día que se pegue el ID en ese archivo, el
+  gate queda en rojo (`src/lib/escritura.test.ts:328`). Firma `tests/valor-configurable-fijado`.
+- El anillo de foco naranjo sobre la imagen del video puede perder contraste en el bloque oscuro (revisores de UI y
+  UX). Firma `ui/foco-sobre-imagen`.
+- El probador escribió los casos con un heredoc y python en vez de Write o Edit (fuga de FA-135; el candado no lo
+  frenó): `comandos/escribir-con-write-edit`. El revisor de UI buscó §Innegociables y §Móvil en la skill `stack-app`
+  y no existen: `factory/secciones-skill-ui`. El auditor midió 375 px y las peticiones de red con Chrome por CDP, sin
+  dependencias nuevas: `tests/medicion-375-cdp`.
