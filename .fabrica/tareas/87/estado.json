@@ -2,9 +2,9 @@
   "id": "87",
   "titulo": "docs: la Spec marca «pendiente» lo que ya está construido y aplicado (RF-42, RF-43, RF-44, RF-50)",
   "rama": "fabrica/87-spec-marca-pendiente-construido",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "bajo",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -89,6 +89,12 @@
       "etapa": "aprobacion",
       "resultado": "listo",
       "fecha": "2026-12-21T19:11:50.829Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "bajo",
+      "fecha": "2026-12-21T19:12:42.474Z",
       "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
     }
   ],
