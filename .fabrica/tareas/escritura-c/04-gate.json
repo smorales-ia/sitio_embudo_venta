@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "62e4cacf7878b46ef23c7d00bd517398700e0f47",
+  "sha": "8a1dfda2034849cdfbddd9c1d09c783562e429e5",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (bloque 3/6, vuelta 2)" },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores; 20 avisos de deuda conocida (no-unused-vars en scripts/fabrica y src/lib tests)" },
-    { "nombre": "test", "ok": true, "resumen": "TZ=UTC · 41/41 archivos, 462/462 pruebas" },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 ok, 0 fallos, 28 omitidas" },
-    { "nombre": "brain:check", "ok": true, "resumen": "114 archivos revisados · 0 errores · 11 avisos de tamaño (agentes de .claude/agents, máximo 60 líneas)" },
-    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 114 archivos revisados · 0 errores" },
-    { "nombre": "build", "ok": true, "resumen": "next build sin errores; rutas /escritura, /escritura/empezar, /escritura/gracias generadas" }
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores; tipos generados" },
+    { "nombre": "lint", "ok": true, "resumen": "20 problemas: 0 errores, 20 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "41/41 archivos y 462/462 pruebas en verde (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pass, 0 fail, 28 skipped" },
+    { "nombre": "brain:check", "ok": true, "resumen": "114 archivos revisados: 0 errores, 42 avisos (tamano de agentes y similares)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "mapa de la Spec vigente y referencias correctas; 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build terminó con rc 0; rutas estáticas y dinámicas generadas" }
   ],
-  "fecha": "2026-12-21T21:33:00Z"
+  "fecha": "2026-12-21T21:53:47Z"
 }
