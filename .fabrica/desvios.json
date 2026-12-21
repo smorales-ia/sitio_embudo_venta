@@ -1,3 +1,0 @@
-{
-  ".github/workflows/gate.yml": "DF-144 (fábrica 1.1.18): los jobs «gate» y «secretos» publican ${{ github.event_name == 'push' && '<job> (push)' || '<job>' }} para que el gate de un push no trabe una promoción. La fábrica trae la prueba que lo exige (scripts/fabrica/config.check.mjs) pero su instalador no escribe workflows (FA-140): el cambio es de este proyecto y queda declarado aquí para que el manifiesto no lo tape."
-}
