@@ -3737,10 +3737,11 @@
       "verificable_con_codigo": false
     },
     "tests/textos-tal-cual-dos-fuentes": {
+      "ro": "RO-03",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "bitácora (2026-12-16) · 7 capturas en una sola tarea: si se repite en otra, propuesta RO (tests)",
+      "destino_actual": "bitácora (2026-12-16) · 7 capturas en una sola tarea: si se repite en otra, propuesta RO (tests) · #87 la vio el 17-dic: es el mismo caso de #74, ya resuelto en la reparación (§12.5 nombra gracias.videoBoton y la prueba usa tramo12); no cuenta como repetición · #106 (21-dic): se repite en otra tarea (los textos de /escritura/videos salen de 04-prompts-v0.md §5 y la skill solo nombra el diseño §12) ⇒ propuesta RO-03 (docs/brain/reglas/tests.md) y corrección de reglas-proyecto §Textos en el PR «Aprendizajes · reglas»",
       "origen": "barrido",
       "alias": [
         "spec/texto-nuevo-en-contenido-con-prueba-tal-cual",

@@ -14,6 +14,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Al cambiar la Spec: qué más se revisa en el mismo PR (RO-01) | [reglas/spec.md](reglas/spec.md) |
 | Migraciones de Supabase: cuáles están aplicadas en producción (registro) | [migraciones-aplicadas.md](migraciones-aplicadas.md) |
 | Al agregar una migración o promover `dev` → `main`: anotarla y revisar el registro (RO-02) | [reglas/migraciones.md](reglas/migraciones.md) |
+| Al agregar textos a `src/content/` con su prueba «tal cual»: de qué documento sale cada pantalla (RO-03) | [reglas/tests.md](reglas/tests.md) |
 | Bitácora de aprendizajes (historia, nunca fuente de un dato actual) | [../aprendizajes.md](../aprendizajes.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
 | Decisiones del equipo del Peldaño 1: cliente ideal, descarte, textos, propiedades de HubSpot, medición, recorte del stack | [../decisiones-equipo.md](../decisiones-equipo.md) |
