@@ -10,6 +10,7 @@ import { menuSitio } from "@/content/sitio";
 import { publico } from "@/config/publico";
 import { enlacePreciosEscritura, enlacePruebaEscritura, urlSaasEscritura } from "@/lib/enlaces-saas";
 import { enlaceAgendar, esRutaDelSitio } from "@/lib/sitio";
+import nextConfig from "../../next.config";
 
 const raiz = new URL("../../", import.meta.url);
 const leer = (ruta: string): string => (existsSync(new URL(ruta, raiz)) ? readFileSync(new URL(ruta, raiz), "utf8") : "");
@@ -44,7 +45,9 @@ describe("escritura · landing (RF-45)", () => {
   });
 
   it("RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md §12", () => {
-    const todos = textos({ ...contenido }, "escritura");
+    // `videos` queda fuera: su fuente es 04-prompts-v0.md §5 (Spec RF-56), lo prueba «RF-56 · C1».
+    const delDiseno = Object.fromEntries(Object.entries(contenido).filter(([k]) => k !== "videos"));
+    const todos = textos(delDiseno, "escritura");
     expect(todos.length).toBeGreaterThanOrEqual(50);
     const faltan = todos.filter(([, t]) => !tramo12.includes(t)).map(([r, t]) => `${r}: ${t}`);
     expect(faltan).toEqual([]);
@@ -236,5 +239,260 @@ describe("escritura · gracias (RF-49)", () => {
     expect(html).not.toContain("<iframe");
     expect(html).not.toMatch(/youtube/i);
     expect(html).not.toContain("ytimg");
+  });
+});
+
+describe("escritura · página de videos (RF-56, RN-22)", () => {
+  interface Tarjeta {
+    id: string;
+    titulo: string;
+    queVes: string;
+    duracion: string;
+    boton: string;
+    miniatura: string;
+  }
+  interface ModuloVideos {
+    armarVideos: (ids: { idComoFunciona?: string; idComoHacer?: string }) => {
+      titulo: string;
+      texto: string;
+      tarjetas: Tarjeta[];
+    };
+    enlacesVideos: (search: string, base?: string) => { demo: string; prueba: string };
+  }
+  interface TextosVideos {
+    titulo: string;
+    texto: string;
+    boton: string;
+    videos: readonly { titulo: string; queVes: string; duracion: string }[];
+  }
+
+  /** El módulo se carga dentro de cada caso: mientras no exista, fallan estos casos y no el archivo entero. */
+  const cargarVideos = async (): Promise<ModuloVideos> => {
+    expect(leer("src/lib/escritura-videos.ts"), "falta src/lib/escritura-videos.ts").not.toBe("");
+    const ruta = "./escritura-videos";
+    return (await import(/* @vite-ignore */ ruta)) as ModuloVideos;
+  };
+  const textosVideos = (): TextosVideos => {
+    const v = (contenido as Record<string, unknown>).videos as TextosVideos | undefined;
+    expect(v, "falta el objeto videos en src/content/escritura.ts").toBeDefined();
+    return v as TextosVideos;
+  };
+
+  const paginaVideos = leer("src/app/escritura/videos/page.tsx");
+  const botones = leer("src/components/escritura/BotonesVideos.tsx");
+  /** Opcional (Spec §4): vacío si la tarjeta vive dentro de la página. */
+  const tarjetaVideo = leer("src/components/escritura/TarjetaVideo.tsx");
+
+  const saas = "https://saas.ejemplo.cl";
+  const idUno = "abcdefghijk";
+  const idDos = "ABCDEFGHIJ_";
+  const tituloUno = "Cómo funciona Escritura en un clic";
+  const tituloDos = "Cómo hacer una escritura, de principio a fin";
+
+  const fachada = (props: Record<string, string>): string =>
+    renderToStaticMarkup(
+      createElement(videoModulo.VideoYoutube as never, {
+        id: idUno,
+        titulo: tituloUno,
+        boton: "Ver el video",
+        ...props,
+      }),
+    );
+  const miniaturaUno = `https://i.ytimg.com/vi/${idUno}/hqdefault.jpg`;
+
+  it("RF-56 · C1 · los textos de videos están tal cual en 04-prompts-v0.md §5", () => {
+    const prompts = leer("docs/embudo-escritura/04-prompts-v0.md").replace(/\r\n/g, "\n");
+    const tramo5 = prompts.slice(prompts.search(/^## 5\. /m), prompts.search(/^## 6\. /m));
+    const tramo10 = diseno.slice(diseno.search(/^## 10\. /m), diseno.search(/^## 11\. /m));
+    expect(tramo5.length).toBeGreaterThan(0);
+    expect(tramo10.length).toBeGreaterThan(0);
+
+    const v = textosVideos();
+    expect(v.titulo).toBe("Mira Escritura en un clic funcionando");
+    expect(v.texto).toBe("Dos videos con la pantalla real del sistema. Sin registro.");
+    expect(v.boton).toBe("Ver el video");
+    expect(v.videos).toHaveLength(2);
+    expect(v.videos.map((x) => x.titulo)).toEqual([tituloUno, tituloDos]);
+    expect(v.videos.map((x) => x.duracion)).toEqual(["3 minutos", "7 minutos"]);
+    const queVes = [...tramo5.matchAll(/queVes «([^»]+)»/g)].map((m) => m[1]);
+    expect(queVes).toHaveLength(2);
+    expect(v.videos.map((x) => x.queVes)).toEqual(queVes);
+    const faltan = textos(v, "videos")
+      .filter(([, t]) => !tramo5.includes(t) && !tramo10.includes(t))
+      .map(([r, t]) => `${r}: ${t}`);
+    expect(faltan).toEqual([]);
+  });
+
+  it("RF-56 · C2 · los IDs salen de publico.ts y la variable pública manda", () => {
+    const valores = publico as Record<string, unknown>;
+    expect(valores.videoComoHacerEscrituraYoutubeId).toBe("");
+    expect(valores.videoComoFuncionaYoutubeId).toBe("");
+    expect(paginaVideos).toContain("process.env.NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID");
+    expect(paginaVideos).toContain("process.env.NEXT_PUBLIC_VIDEO_COMO_HACER_ESCRITURA_YOUTUBE_ID");
+    expect(paginaVideos).toContain("valorPublico");
+  });
+
+  it("RF-56 · C3 · sin IDs no hay iframes ni miniaturas", async () => {
+    const { armarVideos } = await cargarVideos();
+    const v = textosVideos();
+    for (const ids of [
+      { idComoFunciona: undefined, idComoHacer: undefined },
+      { idComoFunciona: "", idComoHacer: "  " },
+      { idComoFunciona: "abc", idComoHacer: "abc def ghij" },
+    ]) {
+      const r = armarVideos(ids);
+      expect(r.tarjetas).toEqual([]);
+      expect(r.titulo).toBe(v.titulo);
+      expect(r.texto).toBe(v.texto);
+    }
+  });
+
+  it("RF-56 · C4 · con un ID aparece una tarjeta", async () => {
+    const { armarVideos } = await cargarVideos();
+    const v = textosVideos();
+    const uno = armarVideos({ idComoFunciona: idUno }).tarjetas;
+    expect(uno).toHaveLength(1);
+    expect(uno[0]).toMatchObject({
+      id: idUno,
+      titulo: tituloUno,
+      queVes: v.videos[0].queVes,
+      duracion: "3 minutos",
+      boton: "Ver el video",
+      miniatura: miniaturaUno,
+    });
+    const dos = armarVideos({ idComoHacer: idDos }).tarjetas;
+    expect(dos).toHaveLength(1);
+    expect(dos[0]).toMatchObject({
+      id: idDos,
+      titulo: tituloDos,
+      duracion: "7 minutos",
+      miniatura: `https://i.ytimg.com/vi/${idDos}/hqdefault.jpg`,
+    });
+  });
+
+  it("RF-56 · C5 · con los dos IDs aparecen las dos tarjetas en orden", async () => {
+    const { armarVideos } = await cargarVideos();
+    const { tarjetas } = armarVideos({ idComoFunciona: idUno, idComoHacer: idDos });
+    expect(tarjetas.map((t) => [t.id, t.titulo])).toEqual([
+      [idUno, tituloUno],
+      [idDos, tituloDos],
+    ]);
+  });
+
+  it("RF-56 · C6 · con miniatura, antes del clic solo hay la imagen y el botón", () => {
+    const html = fachada({ miniatura: miniaturaUno });
+    expect(html).toContain("<img");
+    expect(html).toContain(`src="${miniaturaUno}"`);
+    expect(html).toContain('alt=""');
+    expect(html).toContain("Ver el video");
+    expect(html).not.toContain("<iframe");
+    expect(html).not.toMatch(/youtube/i);
+    expect(html).not.toMatch(/google/i);
+  });
+
+  it("RF-56 · C7 · sin miniatura la fachada y /escritura/gracias no cambian", () => {
+    const sin = fachada({});
+    expect(sin).toContain("Ver el video");
+    expect(sin).not.toContain("<img");
+    expect(sin).not.toContain("ytimg");
+    const gemelo = fachada({ miniatura: miniaturaUno });
+    expect(gemelo).toContain("<img");
+    const paginaGracias = leer("src/app/escritura/gracias/page.tsx");
+    expect(paginaGracias).toContain("<VideoYoutube");
+    expect(paginaGracias).not.toContain("miniatura");
+  });
+
+  it("RF-56 · C8 · el iframe es de youtube-nocookie y solo tras el clic", () => {
+    const fuente = leer("src/components/escritura/VideoYoutube.tsx");
+    const rama = fuente.indexOf("if (abierto) {");
+    expect(rama).toBeGreaterThan(-1);
+    expect(fuente.split("<iframe").length - 1).toBe(1);
+    const src = fuente.indexOf("src={urlEmbedYoutube(id)}");
+    expect(src).toBeGreaterThan(rama);
+    // Dentro de la rama `abierto`: antes del cierre de ese `if`.
+    expect(src).toBeLessThan(fuente.indexOf("\n  }\n", rama));
+    expect(fuente.indexOf("<iframe")).toBeGreaterThan(rama);
+  });
+
+  it("RF-56 · C9 · los dos botones llevan utm_content=videos sobre el de la visita", async () => {
+    const { enlacesVideos } = await cargarVideos();
+    const visita = "?utm_source=google&utm_medium=cpc&utm_campaign=escritura&utm_content=anuncio-1";
+    expect(enlacesVideos(visita, saas)).toEqual({
+      demo: "/escritura/empezar?utm_source=google&utm_medium=cpc&utm_campaign=escritura&utm_content=videos",
+      prueba:
+        "https://saas.ejemplo.cl/crear-cuenta?origen=embudo&utm_source=google&utm_medium=cpc&utm_campaign=escritura&utm_content=videos",
+    });
+  });
+
+  it("RF-56 · C10 · sin UTM los botones usan los del sitio y nunca un dato personal", async () => {
+    const { enlacesVideos } = await cargarVideos();
+    for (const search of ["", "?fbclid=abc&email=a%40b.cl"]) {
+      const enlaces = enlacesVideos(search, saas);
+      expect(enlaces).toEqual({
+        demo: "/escritura/empezar?utm_source=sitio_web&utm_medium=referral&utm_content=videos",
+        prueba:
+          "https://saas.ejemplo.cl/crear-cuenta?origen=embudo&utm_source=sitio_web&utm_medium=referral&utm_content=videos",
+      });
+      for (const href of [enlaces.demo, enlaces.prueba]) {
+        expect(href).not.toMatch(/email|fbclid|@|%40|[?&]l=/);
+      }
+    }
+  });
+
+  it("RF-56 · C11 · la página: un h1, tarjetas y al final los dos botones, sin textos propios", () => {
+    expect(paginaVideos, "falta src/app/escritura/videos/page.tsx").not.toBe("");
+    expect(botones, "falta src/components/escritura/BotonesVideos.tsx").not.toBe("");
+    expect(paginaVideos.split("<h1").length - 1).toBe(1);
+    const orden = ["videos.titulo", "videos.texto", "armarVideos(", "<BotonesVideos"].map((s) =>
+      paginaVideos.indexOf(s),
+    );
+    expect(orden.every((i) => i >= 0)).toBe(true);
+    expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+
+    const tarjetas = paginaVideos + "\n" + tarjetaVideo;
+    for (const s of ["<VideoYoutube", "miniatura", "queVes", "duracion"]) expect(tarjetas).toContain(s);
+
+    expect(botones).toContain('"use client"');
+    for (const s of ["landing.botonDemo", "landing.botonPrueba", "enlacesVideos(", "window.location.search"]) {
+      expect(botones).toContain(s);
+    }
+    const propios = /(?<!=)>\s*[A-Za-zÁÉÍÓÚÑáéíóúñ¿][^<>{}]*</;
+    for (const fuente of [paginaVideos, botones, tarjetaVideo]) expect(fuente).not.toMatch(propios);
+  });
+
+  it("RF-56 · C12 · metadatos propios con og:image", () => {
+    for (const s of ["export const metadata", "videos.titulo", "videos.texto", "openGraph", "iapro-logo.png"]) {
+      expect(paginaVideos).toContain(s);
+    }
+    expect(existsSync(new URL("public/iapro-logo.png", raiz))).toBe(true);
+  });
+
+  it("RF-56 · C13 · RN-22 · la página no carga nada de Google antes del clic", () => {
+    expect(paginaVideos, "falta src/app/escritura/videos/page.tsx").not.toBe("");
+    expect(botones, "falta src/components/escritura/BotonesVideos.tsx").not.toBe("");
+    const prohibido = /<script|<iframe|next\/script|google|gtag|youtube\.com|youtube-nocookie/i;
+    for (const fuente of [paginaVideos, botones, tarjetaVideo]) {
+      expect(fuente).not.toMatch(prohibido);
+      expect(fuente).not.toContain("iapro_consent");
+    }
+  });
+
+  it("RF-56 · C14 · con la página creada se retira el desvío provisorio y las demás reglas siguen", async () => {
+    expect(paginaVideos, "falta src/app/escritura/videos/page.tsx").not.toBe("");
+    const reglas = (await nextConfig.redirects?.()) ?? [];
+    expect(reglas.map((r) => [r.source, r.destination])).toEqual([
+      ["/about/:resto*", "/"],
+      ["/services/:resto*", "/"],
+      ["/contact/:resto*", "/"],
+      ["/blog/:resto*", "/"],
+      ["/abogados/:resto*", "/documentos"],
+      ["/ig", "/empezar?utm_source=ig_bio&utm_medium=social"],
+    ]);
+  });
+
+  it("RF-56 · C15 · /escritura/videos usa el encabezado mínimo del embudo", () => {
+    expect(esRutaDelSitio("/escritura/videos")).toBe(false);
+    expect(esRutaDelSitio("/escritura/videos/")).toBe(false);
+    expect(esRutaDelSitio("/escritura")).toBe(true);
   });
 });
