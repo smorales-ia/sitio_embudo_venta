@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T20:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "src/lib/etapas.ts", "seccion": "completo", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.ts", "seccion": "completo", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "diff", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-crm-etapas.json", "seccion": "completo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La regla de avance (etapaAAplicar) permite salir de perdido desde el CRM, pero el filtro PostgREST que la repite en la base no lo permite: el PATCH no toca filas y el resumen cuenta aplicado.",
+      "sintoma": "Un negocio reabierto en el CRM desde Perdido no cambia etapa_venta y aplicados sube igual.",
+      "causa_raiz": "Dos formulaciones de la misma regla (funcion y filtro) sin prueba cruzada.",
+      "solucion": "Alinear el filtro con etapaAAplicar o quitar la salida de perdido; probar el par.",
+      "prevencion": "Cuando una regla se repite como filtro de base, probar que cada transicion que la funcion acepta cumple el filtro.",
+      "firma": "datos/regla-y-filtro-divergen",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-18"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/etapas.ts", "linea": 83, "extracto": "if (nueva === \"perdido\") return \"etapa_venta=not.eq.perdido\";" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

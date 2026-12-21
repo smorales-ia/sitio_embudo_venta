@@ -1,0 +1,39 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": "2/6",
+  "vuelta": 1,
+  "sha_revisado": "3c669ac949433f4630e773fd2e7ab46abac83e2e",
+  "sha_gate": "28817ca257a1a319916d705bc4409859d509ea47",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/api/crm/etapas/route.ts",
+      "linea": 20,
+      "detalle": "`crearProveedorCrm(process.env, { logger: console })` corre al armar las dependencias, es decir ANTES de que `manejarEtapasCrm` verifique la firma HMAC (src/lib/crm-etapas.ts:114). No hace red ni expone nada, pero cuando `CRM_PROVEEDOR` es `hubspot` sin `HUBSPOT_TOKEN` (el ambiente dev de Railway, skill plataforma-datos) `elegir.ts:56` escribe el log de error `crm_sin_token` por cada petición, también las anónimas sin firma. Una ruta pública sin sesión deja así que cualquiera llene los logs con una línea de error por llamada. No es fuga de secreto ni de dato personal.",
+      "sugerencia": "Crear el adaptador después de la firma: que `EtapasCrmDeps.crm` admita también `() => ProveedorCrm | null` y `manejarEtapasCrm` lo invoque recién tras `verificarFirma`; o, más simple, pasar `crearProveedorCrm(process.env)` sin `logger` (la pasada ya deja `crm_etapas_sin_crm` tras la firma, crm-etapas.ts:138). Opcional: puede quedar para el PR o para INT-1."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/crm-etapas.ts",
+      "linea": 134,
+      "detalle": "Cuando el cuerpo firmado trae la lista `[{ idExterno, etapa, email }]`, la pasada la aplica sin preguntarle nada al CRM: quien tenga `N8N_HMAC_SECRET` (compartido con el n8n iapro · PRODUCCIÓN) puede poner `perdido` o cualquier avance a cualquier lead por su email. Es el contrato que fija la Spec RF-52 y el criterio C9, la firma es obligatoria (C2) y RN-18 acota el daño (nunca retrocede salvo `perdido`), así que no es un hallazgo de cambio; se anota porque amplía lo que ese secreto permite hacer (hasta hoy solo disparaba pasadas) y conviene que quede dicho.",
+      "sugerencia": "Mejora opcional: anotar en el log de la pasada de dónde salió la lista (`origen: \"cuerpo\"` o `\"crm\"`) para que en los logs de Railway se distinga una etapa aplicada desde una lista firmada de una leída del pipeline; y dejar el alcance del secreto escrito en la tabla de secretos de la skill plataforma-automatizacion cuando se cierre la tanda."
+    }
+  ],
+  "reporte_spec_vs_skill": "S1 de la spec RF-52: la Spec y el diseño §6 dicen que n8n «pide a HubSpot los negocios modificados»; la skill plataforma-automatizacion (C10: n8n no habla con el CRM) gana y así se construyó: el workflow solo firma y llama a la ruta (`embudo-crm-etapas.json` sin `api.hubapi.com` ni `HUBSPOT_TOKEN`, grep sin coincidencias) y la app arma la lista con `negociosModificadosDesde`. Se confirma el choque ya reportado por el redactor-spec; el código cumple la skill.",
+  "revisado_sin_hallazgo": [
+    "Secretos: en las líneas agregadas del diff del bloque (`git diff 247ab57..HEAD`) y del completo (`git diff origin/dev...HEAD`) no hay clave, token, `Bearer` con valor, `x-api-key`, URL de webhook ni `NEXT_PUBLIC_*`. Los valores de prueba son inventados y obvios: `prueba-prueba-prueba` (crm-etapas.test.ts:18, crm-etapas-n8n.test.ts:35), `sb_secret_x` y `abcdefghijklmnopqrst.supabase.co` (crm-etapas.test.ts:19), `cliente.prueba@ejemplo.cl` y `otra.persona@ejemplo.cl` (21-22), UUID `00000000-0000-4000-8000-00000000000{1,2}`. Ningún `.env*` agregado (`--diff-filter=A` sin coincidencias). El ref del proyecto de producción (`ymoppdobhtffxoojkskt`) no aparece en ningún test.",
+    "Webhook entrante: `route.ts:14` lee `request.text()` (cuerpo crudo) y `crm-etapas.ts:110-118` verifica en orden secreto → firma → Supabase antes de `JSON.parse` (línea 125); la firma usa `verificarFirma` de `src/lib/firma.ts` (no tocado): HMAC-SHA256 sobre `<t>.<cuerpo>`, tolerancia 180 s y `timingSafeEqual` (firma.ts:47-56). 503 sin secreto, 401 sin firma, 400 con cuerpo inválido, todos con `{ ok: false }` sin detalle (C1-C3 lo afirman).",
+    "Validación: zod en todo el cuerpo (`cuerpoSchema` 61: `{ desde? }` o lista con `idExterno` ≤64, `etapa` ≤120 y `emailSchema` de lead.ts:59 con trim/lowercase/max 254); la respuesta de Supabase también pasa por zod (`filaLeadSchema` 70). `MAX_NEGOCIOS_POR_PASADA = 200` acota la pasada.",
+    "Inyección: `etapa` del cuerpo solo se usa como llave de un `Map` (43-47), nunca en una URL ni en una consulta; el email viaja en el cuerpo del `POST` a `rpc/lead_por_email` (166-174), nunca en la URL (C6 lo afirma recorriendo todas las URL del fetch simulado); `lead.id` viene de la base validado por zod y va con `encodeURIComponent` (193); el fragmento del filtro sale de `filtroEtapasAnteriores` sobre constantes de `ORDEN_ETAPAS` (etapas.ts:83-89), sin texto externo. Sin HTML, rutas de archivo ni comandos.",
+    "Logs sin datos personales ni detalle de la herramienta: `anotar` (93-97) solo escribe `evento`, `ruta`, `falta`, `id_externo` (id del negocio en el CRM, no es dato de la persona), `paso`, `status`, `intentos`; el error del CRM se descarta con `catch {}` (146-149). Lo afirman C11, C12 y C13 (`textoLogs(logger)` sin el email, sin «HubSpot» ni el mensaje).",
+    "Datos y producción: la ruta escribe `leads.etapa_venta` solo por `PATCH` con la condición de RN-18 repetida en el filtro PostgREST (192-199; `etapas.ts:83-89`), con `Prefer: return=minimal`; no escribe `lead_eventos` ni `salidas` (grep sin líneas, C10) y no escribe nada en el CRM (`negociosModificadosDesde` es la única llamada al adaptador, 145). `pedirSupabase` (salidas.ts:84-120, no tocado) manda la clave solo en el header `apikey` (supabase.ts:70-74). Ningún test habla con `*.supabase.co` real ni con HubSpot: `fetchImpl`, `sleep`, reloj, logger y `ProveedorCrm` simulados. Sin migración en este bloque.",
+    "`src/lib/calendly-webhook.ts`: el diff (247ab57..HEAD) solo reemplaza el `Set` y los dos filtros literales por los ayudantes de `etapas.ts`; C8 de RN-18 fija el texto exacto del filtro (`etapas.test.ts:84-94`) y la suite de regresión C11 pasó en el gate. Mismas URL, mismos cuerpos y el email sigue en el cuerpo del RPC (223).",
+    "`src/lib/etapas.ts` es lógica pura: sin `fetch(`, sin `process.env`, sin `\"use client\"`, sin importar Supabase, HubSpot, salidas ni registroLead (C10 de RN-18 lo afirma leyendo el archivo); importa solo la interfaz `@/lib/proveedores/crm` (permitido por la guardia C7).",
+    "Cliente: ningún archivo de `src/components/` ni ningún `\"use client\"` de `src/app/` importa `lib/hubspot`, `lib/supabase`, `lib/registroLead`, `lib/salidas`, `lib/proveedores`, `lib/crm-etapas`, `lib/etapas` ni `lib/firma` (Grep sin coincidencias). El bloque no toca pantalla.",
+    "n8n: `embudo-crm-etapas.json` no contiene `credentials`, `api.hubapi.com` ni `HUBSPOT_TOKEN` (grep sin coincidencias); lee `$env.APP_URL` y `$env.N8N_HMAC_SECRET`; el `catch` del nodo registra solo el estado HTTP, nunca el cuerpo de la respuesta; `active: false`; sin `IF`, `Switch` ni `Filter`; `require(\"crypto\")` igual que los otros tres workflows firmados. El bloque puro es copia idéntica (C15) y firma igual que la app (C16). La guardia `n8n-sin-negocio.test.ts` solo suma el nombre del workflow a la lista de C1 (líneas 90-96), sin aflojar ninguna comprobación.",
+    "Permisos de la factory: el diff no toca `.claude/`, `.github/`, hooks ni el guardia (`git diff --name-only` sobre esas rutas sin coincidencias). Entre el `sha` del gate (28817ca) y HEAD (3c669ac) solo cambian archivos de `.fabrica/tareas/escritura-c/`.",
+    "Adjuntos (FA-147): el pedido no trae adjuntos (no existe `<T>/adjuntos/` ni `00-adjuntos.md`); en las líneas agregadas de código, tests, specs e informes no hay nombre, RUT, dirección, correo, teléfono ni monto de un cliente o caso real (solo correos `@ejemplo.cl` de prueba)."
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T20:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Candado por agente, §FA que todo agente cumple", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-52 §3, §5 (C1-C14), §6 (S1, riesgo de seguridad); RN-18 §5 C8, C10", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Archivos y Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "seccion": "verificarFirma (tiempo constante, tolerancia 180 s)", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "seccion": "crearProveedorCrm y su log crm_sin_token", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (84-120)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/bloques/1/05-rev-seguridad.json", "seccion": "formato y lo ya revisado del bloque 1", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "En un Route Handler firmado, armar las dependencias con efectos (un adaptador que loguea si falta su token) antes de verificar la firma deja que cualquier anónimo llene los logs.",
+      "sintoma": "`route.ts:20` llama `crearProveedorCrm(process.env, { logger: console })` al construir `deps`; la firma se verifica recién en `manejarEtapasCrm` (crm-etapas.ts:114). Sin `HUBSPOT_TOKEN` (ambiente dev) cada petición anónima deja un `crm_sin_token`.",
+      "causa_raiz": "El patrón «Route Handler delgado que inyecta todo» evalúa las dependencias con avidez; el criterio C14 solo exige que las variables se lean en la ruta, no cuándo se crea el adaptador.",
+      "solucion": "Hallazgo `baja`: pasar una fábrica (`() => crearProveedorCrm(...)`) y crear el adaptador tras la firma, o no pasar `logger` (la pasada ya deja `crm_etapas_sin_crm` después de la firma).",
+      "prevencion": "En rutas firmadas, toda dependencia que haga algo observable (log, red, lectura de secreto con rastro) se crea después de la firma o se inyecta como fábrica perezosa. Vale para `/api/salidas/*`, `/api/recordatorios/*` y las rutas que vengan.",
+      "firma": "api/dependencias-antes-de-la-firma",
+      "alcance": "plataforma:nextjs",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-52", "RN-16"],
+      "evidencia": [
+        { "ruta": "src/app/api/crm/etapas/route.ts", "linea": 20, "extracto": "crm: crearProveedorCrm(process.env, { logger: console })," },
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 114, "extracto": "if (!verificarFirma({ cuerpo: deps.cuerpo, firma: deps.firma, secreto: deps.secreto, ahora })) return fallo(401);" },
+        { "ruta": "src/lib/proveedores/elegir.ts", "linea": 56, "extracto": "deps.logger?.error(JSON.stringify({ evento: \"crm_sin_token\", proveedor: nombre }));" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test de ruta: con `HUBSPOT_TOKEN` ausente y sin firma, el logger inyectado no recibe ninguna llamada antes del 401.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Cuando una ruta firmada acepta en el cuerpo la lista que normalmente lee de la herramienta, el secreto de la firma pasa a permitir escribir ese dato directo: hay que dejarlo dicho en la tabla de secretos.",
+      "sintoma": "`N8N_HMAC_SECRET` hasta hoy solo disparaba pasadas (salidas, recordatorios, correos); con RF-52 C9 también permite poner `perdido` o un avance a cualquier lead por email (crm-etapas.ts:134-135), sin consultar al CRM.",
+      "causa_raiz": "La Spec fija el contrato `[{ idExterno, etapa, email }]` y la skill obliga a que la app lea el CRM; para cumplir las dos, la ruta acepta ambos caminos y el cuerpo firmado queda como fuente de verdad alternativa.",
+      "solucion": "No es un cambio (está en la Spec y RN-18 acota el daño); hallazgo `baja` con dos sugerencias: `origen` en el log de la pasada y el alcance del secreto escrito en la skill.",
+      "prevencion": "Al revisar una ruta firmada nueva, preguntar «¿qué más puede hacer quien tenga este secreto que antes no podía?» y, si se amplía, anotarlo en la tabla de secretos de la skill plataforma-automatizacion.",
+      "firma": "secretos/alcance-del-secreto-de-firma",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-52", "RN-18"],
+      "evidencia": [
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 134, "extracto": "if (Array.isArray(entrada.data)) { negocios = entrada.data; }" },
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "| `N8N_HMAC_SECRET` | Servidor **y** n8n (firma las dos puntas) |" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El choque Spec ↔ skill de RF-52 (n8n pide los negocios al CRM vs. n8n no habla con el CRM) se resolvió a favor de la skill y el código lo prueba: el workflow no nombra `api.hubapi.com` ni `HUBSPOT_TOKEN`.",
+      "firma": "spec/skill-gana-a-la-spec",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-52", "RN-15"],
+      "evidencia": [
+        { "comando": "grep -n \"hubapi\\|HUBSPOT_TOKEN\\|credentials\" n8n/workflows/pruebas/embudo-crm-etapas.json n8n/codigo/crm-etapas.mjs", "extracto": "(sin coincidencias)" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "linea": 204, "extracto": "S1 · Choque Spec ↔ skill, gana la skill (se reporta)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts (C10)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado del revisor bloquea un `grep -rl … src | xargs grep` porque nombra la carpeta `src`; la herramienta Grep con `path` exacto hace lo mismo sin chocar con el candado.",
+      "sintoma": "Hook PreToolUse: «src es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos», en un comando de solo lectura.",
+      "solucion": "Se repitió la búsqueda con Grep (`pattern` + `path` a `src/components` y `src/app`) y los greps de archivo con su ruta exacta.",
+      "prevencion": "Un revisor busca en carpetas con la herramienta Grep, y con Bash solo sobre archivos nombrados uno a uno (FA-135).",
+      "firma": "factory/candado-grep-carpeta",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "grep -rl '\"use client\"' src | xargs grep -ln \"lib/hubspot…\"", "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
