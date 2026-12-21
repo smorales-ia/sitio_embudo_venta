@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T23:16:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes (1) de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "seccion": "paso test (492/493)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "vuelta 1 · Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "§Vuelta 2 y §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-19 · alcance, C1..C14", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente · §Vueltas", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "RF-53 · C7 (línea 274)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/estado.json", "seccion": "tanda.bloques[4] · historial", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El pendiente del aprobador pedía cambiar un test del candado: lo atendió el probador-rojo, no el constructor.",
+      "solucion": "Verifiqué que la línea 274 de src/lib/correos/secuencia-escritura.test.ts ya trae la aserción que pidió el aprobador (commit 4c3a654) y no toqué el archivo; la vuelta 2 cerró sin un solo cambio de código.",
+      "prevencion": "Antes de aplicar un pendiente, mirar si la ruta está en la lista «Candado» de 02-pruebas.md: si está, el trabajo es de quien manda en ese archivo y el constructor solo verifica.",
+      "firma": "factory/pendiente-sobre-archivo-del-candado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 88, "extracto": "## Candado (archivos de test creados o tocados; el constructor no puede editarlos)\n- `src/lib/correos/secuencia-escritura.test.ts`" },
+        { "comando": "git log --oneline -1", "extracto": "4c3a654 test(embudo-iapro): corrige prueba de #escritura-c en la vuelta 2 · bloque 5/6" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff de la vuelta: ningún archivo de la lista Candado cambiado por el commit del constructor",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111 y FA-172: el rojo del gate de la vuelta 1 ya no existía; se midió en este turno antes de informar.",
+      "sintoma": "04-gate.json decía «492/493, falla RF-53 · C7», pero en el disco la rama ya traía la corrección del probador-rojo.",
+      "solucion": "Corrí pnpm exec vitest run de los dos archivos (62/62), pnpm test (493/493), pnpm typecheck y alcance.mjs verificar antes de escribir 03-construccion.md.",
+      "prevencion": "Un informe de otra etapa orienta pero no es el estado: el constructor de la vuelta K vuelve a medir la suite en su propio turno.",
+      "firma": "factory/informe-viejo-vs-disco",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-19"],
+      "evidencia": [
+        { "comando": "pnpm test", "extracto": "Test Files  42 passed (42) · Tests  493 passed (493)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar escritura-c", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm test en el turno del constructor, con su salida citada en 03-construccion.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Un test de un bloque anterior de la tanda envejece cuando un bloque posterior agrega la regla que le faltaba.",
+      "sintoma": "«RF-53 · C7» (bloque 3) afirmaba cero PATCH para un lead con etapa_venta=prueba; RN-19 · C4 (bloque 5) manda escribirle {correo_estado:\"convertido\"}.",
+      "causa_raiz": "Los bloques se prueban por separado y el candado del bloque 3 fijó una aserción colateral («no pasa nada más») que el bloque 5 convierte en falsa.",
+      "solucion": "Lo anoté en §Tests que creo mal de la vuelta 1 con la línea exacta y el reemplazo propuesto; el aprobador lo dictaminó y el probador-rojo lo aplicó en la vuelta 2.",
+      "prevencion": "En una tanda, una aserción de «no se escribe nada más» para un caso que otro bloque gobierna conviene dejarla solo sobre lo que ese bloque decide, no sobre todo el efecto de la pasada.",
+      "firma": "tests/asercion-colateral-entre-bloques",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 274, "extracto": "expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ correo_estado: \"convertido\" }]);" }
+      ],
+      "costo": { "vueltas_aprobador": 1, "reintentos_gate": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".fabrica/brain/reglas.md",
+      "verificable_con_codigo": false,
+      "propuesta_verificacion": "no hay grep que lo detecte: es juicio del probador al escribir el caso",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
