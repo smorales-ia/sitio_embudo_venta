@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "sha": "6fae84ce1a8068653534e2a05245cd85178e2b8d",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 22 avisos (deuda conocida: no cuentan)." },
+    { "nombre": "test", "ok": false, "resumen": "492/493 pruebas; falla RF-53 · C7 en src/lib/correos/secuencia-escritura.test.ts:274: se espera 0 parches para uid(2) y llega 1 (expected [ …(3) ] to have a length of +0 but got 1)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pasan, 0 fallan, 28 omitidas." },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 42 avisos (tamaño de archivos de .claude/agents, no cuentan)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "114 archivos revisados, 0 errores, 0 avisos; mapa de la Spec al día." },
+    { "nombre": "build", "ok": true, "resumen": "next build compila; rutas /escritura, /escritura/empezar, /escritura/gracias generadas." }
+  ],
+  "fecha": "2026-12-21T23:06:00Z"
+}
