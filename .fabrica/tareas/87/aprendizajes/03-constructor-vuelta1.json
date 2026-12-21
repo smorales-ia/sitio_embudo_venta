@@ -2,47 +2,47 @@
   "version": 3,
   "agente": "constructor",
   "modelo": "claude-sonnet-5-5",
-  "fecha": "2026-12-19T12:00:00Z",
+  "fecha": "2026-12-21T19:10:00Z",
   "paso": "construccion",
   "issue": 87,
   "vuelta": 1,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" },
-      { "ruta": ".fabrica/tareas/87/01-spec.md", "util": "si" }
+      { "ruta": ".fabrica/tareas/87/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/estado.json", "util": "si" }
     ],
     "no_encontrado": []
   },
   "items": [
     {
       "id": "constructor-01",
-      "tipo": "leccion",
-      "resumen": "Una spec cuyo único archivo es la Spec normativa no la puede construir el constructor: el candado la protege.",
-      "sintoma": "12 Edit sobre docs/_md/Embudo_iapro_Especificacion_v0_4_0.md rechazados por candado.mjs («la Spec y las fuentes canónicas»).",
-      "causa_raiz": "La spec de la tarea pone la Spec en §4 «Archivos a tocar», pero la ruta está en la tabla FIJAS del candado del constructor; la tarea no es una tanda con llave.",
-      "solucion": "Marcar BLOQUEADO en 03-construccion.md y reportar al director, con lo medido para que otro lo aplique.",
-      "prevencion": "El redactor-spec o recepción deberían marcar BLOQUEADO (o carril de responsable) cuando §4 lista una ruta de FIJAS sin llave de tanda.",
-      "firma": "factory/spec-bajo-candado",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: se midió la premisa antes de construir; las 12 celdas de la Spec ya estaban aplicadas por los PR #93 y #101, así que no se editó nada.",
+      "firma": "factory/medir-premisa-antes-de-construir",
       "alcance": "factory",
-      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-48"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "extracto": "Bloqueado por el candado del constructor (.claude/hooks/candado.mjs): está bajo candado (la Spec y las fuentes canónicas)." }
+        { "comando": "grep -cE de C1 a C4 sobre la Spec → 6, 6, 0, 15; pnpm spec:check → al día, 0 errores" }
       ],
-      "destino_sugerido": "ampliar_regla",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "alcance.mjs verificar: rechazar una spec cuya tabla §4 incluya rutas de FIJAS sin llave de tanda.",
-      "severidad": "media",
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
       "confianza": "medida"
     },
     {
       "id": "constructor-02",
-      "tipo": "regla_aplicada",
-      "resumen": "FA-135: no se rodeó el candado con sed -i ni scripts aunque el entorno lo sugería como atajo.",
-      "firma": "comandos/no-rodear-candado",
+      "tipo": "leccion",
+      "resumen": "Una spec que mide su cambio con git diff contra la rama de integración no es medible cuando la integración ya trae el cambio.",
+      "sintoma": "C5 y la parte numstat de C6 piden 12 líneas y 1 línea frente a origin/dev, pero el diff sale vacío porque dev ya tiene las celdas.",
+      "causa_raiz": "Un trabajo bloqueado por el candado se aplicó a mano en dev (PR #93 y #101); la spec original asumía que la rama lo traería.",
+      "solucion": "Medir los criterios contra el árbol (grep y spec:check) y avisar en 03-construccion.md que C5 y C6 no tienen diff que medir.",
+      "prevencion": "Al desbloquear una tarea por un arreglo aplicado a mano, el director podría anotar qué criterios por diff dejan de ser medibles.",
+      "firma": "factory/criterio-por-diff-con-base-ya-cambiada",
       "alcance": "factory",
-      "reglas_relacionadas": [],
+      "candidata_fabrica": false,
       "evidencia": [
-        { "comando": "Edit sobre la Spec rechazado; no se intentó sed -i ni cat >" }
+        { "comando": "git diff --stat origin/dev...HEAD -- docs ':(exclude).fabrica' → vacío" }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": false,

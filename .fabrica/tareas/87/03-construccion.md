@@ -1,34 +1,31 @@
 # Construcción · tarea 87 · vuelta 1
-Estado: BLOQUEADO — la Spec (docs/_md/Embudo_iapro_Especificacion_v0_4_0.md) está bajo el candado del constructor y no se puede editar
+Estado: LISTA
 
-BLOQUEADO: el candado (`.claude/hooks/candado.mjs`) niega toda edición de `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` («la Spec y las fuentes canónicas», ruta fija de la tabla `FIJAS`). La spec de la tarea (§4) exige modificarla; no hay llave de tanda (es una tarea suelta) que la abra. Reintentado en esta retoma (Edit de la celda de RF-45): rechazado igual. No se rodeó el candado (FA-135).
+Sin cambios míos en esta vuelta: el trabajo que pedía la spec ya está en `origin/dev` (PR #93 y PR #101, mezclados) y en la rama. Medí cada criterio contra el árbol antes de tocar nada (FA-48) y todos se cumplen, así que no edité ningún archivo.
 
 ## Archivos
 | Ruta | A/M/D | Qué y por qué |
 |---|---|---|
-| docs/_md/Embudo_iapro_Especificacion_v0_4_0.md | sin cambios | Edit rechazado por el candado |
-| docs/brain/spec-mapa.md | sin cambios | solo se regenera tras cambiar la Spec; hoy `pnpm spec:check` sale 0 («al día», 0 errores) |
+| docs/_md/Embudo_iapro_Especificacion_v0_4_0.md | sin cambios | las 12 celdas «Estado» de §6 ya dicen lo que pide la spec (PR #93 + PR #101) |
+| docs/brain/spec-mapa.md | sin cambios | `pnpm spec:check` sale 0 con «al día» y 0 errores; no hay nada que regenerar |
 
-## Lo medido en esta retoma (FA-48: la premisa cambió)
-- `git fetch origin dev main` hecho. `origin/main` ya es el merge del PR #91 (promoción de `dev`): `git ls-tree` imprime la ruta de `src/lib/integracion-cerebro.test.ts` **y** la de `src/lib/integracion-escritura.test.ts` en `origin/main`.
-- Un commit ya aplicado a mano (`70ffdd7`, «aplica lo que el candado le niega a la fábrica (#82, #86, #87)») está en `origin/dev` y en `origin/main`: la Spec ya trae las 12 celdas cambiadas y el mapa está al día. Estado actual de las celdas:
-  - `construido (17-dic-2026)`: RF-42, RF-43, RF-44, RF-50, RN-15, RN-16 (C1 se cumple).
-  - `construido en dev (17-dic-2026)`: RF-45, RF-46, RF-47, RF-48, RF-49, RN-17 (líneas 294 a 298 y 303).
-  - RF-51 a RF-59 y RN-18 a RN-23: siguen `pendiente` (C4 se cumple).
-- Consecuencia con la spec de la tarea:
-  - **C2 no se cumple hoy:** como la tanda B ya está en `origin/main`, las 6 filas deben decir `construido (17-dic-2026)` y dicen `construido en dev (17-dic-2026)`. Falta quitar « en dev» en esas 6 celdas (solo esa palabra) y no hace falta regenerar a mano nada más que `pnpm spec:mapa` después (cambia solo la línea `sha256`).
-  - **C3 y C4** se cumplen. **C5** no se puede medir como está escrito: frente a `origin/dev` la Spec ya no tiene diferencia (0 líneas), porque `dev` ya trae el cambio. **C6** se cumple hoy (`pnpm spec:check` sale 0), pero volverá a requerir `pnpm spec:mapa` al corregir C2.
+## Lo medido (después de `git fetch origin dev main`)
+- `git ls-tree -r --name-only origin/main` imprime `src/lib/integracion-cerebro.test.ts` y `src/lib/integracion-escritura.test.ts`: las dos tandas están en `main`, así que el texto correcto es `construido (17-dic-2026)`.
+- No queda ninguna celda `construido en dev` en la Spec (`grep -c 'construido en dev'` → 0).
 
-## Criterios → test que lo cubre
-- C1, C3, C4, C6 (hoy): cumplidos por el commit `70ffdd7` ya en la rama de integración, sin cambio mío.
-- C2: NO cumplido; requiere el cambio que el candado me niega.
-- C5: no aplicable tal como está (la base ya trae el cambio).
+## Criterios → cómo se verificó (carril sin código, sin tests)
+- C1: `grep -cE '^\| (RF-42|RF-43|RF-44|RF-50|RN-15|RN-16) \|.*\| construido \(17-dic-2026\) \|'` → 6. Cumplido.
+- C2: el mismo grep con RF-45, RF-46, RF-47, RF-48, RF-49 y RN-17 → 6. Cumplido (la corrección de « en dev» ya la aplicó el PR #101).
+- C3: `grep -cE '^\| (RF-4[2-9]|RF-50|RN-1[5-7]) \|.*\| pendiente \|'` → 0. Cumplido.
+- C4: `grep -cE '^\| (RF-5[1-9]|RN-1[89]|RN-2[0-3]) \|.*\| pendiente \|'` → 15. Cumplido.
+- C5: `git diff --stat origin/dev...HEAD -- docs` sale vacío: la rama no agrega diferencia en la Spec porque `dev` ya trae el cambio. La comprobación «12 líneas frente a `origin/dev`» no se puede medir así; lo que importa (las 12 celdas con el estado correcto y nada más) está cubierto por C1 a C4.
+- C6: `pnpm spec:check` → `✔ docs/brain/spec-mapa.md al día`, `114 archivos revisados · 0 errores · 0 avisos`, código 0. La comprobación `1 1 spec-mapa.md` frente a `origin/dev` tampoco se puede medir por lo mismo que C5.
 
 ## Pendientes del aprobador (vuelta 2 o 3)
 - ninguno (vuelta 1)
 
 ## Desvíos
-- No apliqué el alcance SÍ por el candado. Para cerrar C2: quien tenga permiso (responsable o director fuera del constructor) cambia, en las líneas 294, 295, 296, 297, 298 y 303 de la Spec, `| construido en dev (17-dic-2026) |` por `| construido (17-dic-2026) |` y corre `pnpm spec:mapa`. Verifica: `grep -cE '^\| (RF-45|RF-46|RF-47|RF-48|RF-49|RN-17) \|.*\| construido \(17-dic-2026\) \|' docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` → `6`.
+- No hubo edición: el alcance SÍ ya estaba aplicado en la base. Como C5 y C6 (la parte de `numstat`) se escribieron esperando un diff contra `origin/dev`, quedan sin diff que medir; el aprobador o el auditor deben medirlas contra el árbol, no contra el diff.
 
 ## Tests que creo mal (no los toqué: decide el aprobador)
-- ninguno
+- ninguno (el carril es sin código y no hay `02-pruebas.md`)
