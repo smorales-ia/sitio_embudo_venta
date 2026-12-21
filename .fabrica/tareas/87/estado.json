@@ -6,11 +6,7 @@
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · desbloqueada: el PR #101 aplicó en dev las 6 celdas de §6 que la fábrica no podía tocar (RF-45, RF-46, RF-47, RF-48, RF-49 y RN-17 pasan de «construido en dev (17-dic-2026)» a «construido (17-dic-2026)») y regeneró el mapa; tras mezclar dev no queda ninguna celda «construido en dev». El ✖ local de spec:check es el artefacto CRLF de Windows: en el gate de Linux pasó verde",
-    "desde": "2026-12-21T18:59:46.571Z",
-    "ultima": "2026-12-21T18:59:46.571Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -64,6 +60,12 @@
       "etapa": "construccion",
       "resultado": "desbloqueada: el PR #101 aplicó en dev las 6 celdas de §6 que la fábrica no podía tocar (RF-45, RF-46, RF-47, RF-48, RF-49 y RN-17 pasan de «construido en dev (17-dic-2026)» a «construido (17-dic-2026)») y regeneró el mapa; tras mezclar dev no queda ninguna celda «construido en dev». El ✖ local de spec:check es el artefacto CRLF de Windows: en el gate de Linux pasó verde",
       "fecha": "2026-12-21T18:59:46.571Z"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-21T19:00:57.382Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
     }
   ],
   "issue_huella": "5a69c478e2d5e2ec",
