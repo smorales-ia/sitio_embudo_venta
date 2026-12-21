@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "18d3664fa2c83ce84e36db28594b234ce037970d",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 20 avisos (deuda conocida de no-unused-vars en scripts/fabrica y src/lib tests)" },
+    { "nombre": "test", "ok": true, "resumen": "462/462 tests en 41 archivos; TZ=UTC" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 ok, 0 fallos, 28 omitidas" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; avisos de tamaño y ADR citados en núcleo exceptuado (no bloquean)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "mapa de la Spec al día; 114 archivos revisados, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; rutas /escritura, /escritura/empezar, /escritura/gracias generadas" }
+  ],
+  "fecha": "2026-12-21T21:05:00Z"
+}
