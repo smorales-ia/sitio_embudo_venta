@@ -1,0 +1,368 @@
+/**
+ * Secuencia de correo SE de la oferta `escritura` (Spec RF-53 · §6.6): la app decide leyendo Supabase, arma el correo
+ * con sus textos literales (`src/content/email-escritura.ts`, diseño §12.7) y lo deja en la cola de salida; n8n solo lo
+ * transporta con Brevo (RN-15). El estado de la secuencia vive **solo** en Supabase (`leads.correo_*`, `correo_eventos`):
+ * la S1 del Diagnóstico sigue en HubSpot hasta TBD-20 y esta pieza no la toca.
+ *
+ * Nadie se queda sin avanzar (RN-16): si Supabase o la red fallan, el lead no avanza de paso y la pasada siguiente
+ * reintenta con la misma clave (`secuencia:<lead>:se-e<n>`), que hace la salida idempotente (RF-44).
+ * Sin dependencias de Next.js: fetch, reloj y logger se inyectan para probarla sin red.
+ */
+import { z } from "zod";
+import { preguntas } from "@/content/escritura";
+import { armarCorreoSe, codigoCorreoSe, TOTAL_CORREOS_SE } from "@/content/email-escritura";
+import { primerNombre } from "@/content/email-s1";
+import { SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
+import { enHorarioHabil } from "@/lib/email/secuencia";
+import { firmarToken } from "@/lib/email/token";
+import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
+import type { SupabaseConfig } from "@/lib/supabase";
+
+type Logger = Pick<Console, "log" | "error">;
+
+const HORA = 3_600_000;
+const DIA = 24 * HORA;
+
+/** RF-53: entra quien calificó hace más de 2 horas y menos de 7 días. */
+export const ENTRADA_HASTA_MS = 2 * HORA;
+export const ENTRADA_DESDE_MS = 7 * DIA;
+
+/** RF-53: días desde el correo anterior para cada correo de la secuencia. */
+export const ESPERA_DIAS_SE: Readonly<Record<number, number>> = { 2: 3, 3: 7, 4: 2, 5: 7 };
+
+/** RF-53: nunca dos correos con menos de 2 días entre medio, en ninguna rama. */
+export const MINIMO_ENTRE_CORREOS_MS = 2 * DIA;
+
+/** Leads por pasada (Spec RF-44: el mismo tope de la cola). */
+export const MAX_LEADS_POR_PASADA = 50;
+
+/** De estos estados nadie vuelve (RN-19); la salida de la secuencia la escribe su propio bloque. */
+const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "convertido"]);
+
+/** Una cita en estos estados significa que la persona ya agendó: no entra a la secuencia (RF-53). */
+const CITA_OCUPA: ReadonlySet<string> = new Set(["agendada", "hecha"]);
+
+// ---------------------------------------------------------------------------------------------
+// Lectura de `leads` con sus `citas` y sus `lead_eventos` (PostgREST, una sola petición)
+// ---------------------------------------------------------------------------------------------
+
+const COLUMNAS_LEAD = [
+  "id",
+  "email",
+  "nombre",
+  "empresa",
+  "operaciones_mes",
+  "oferta",
+  "calificacion",
+  "consentimiento_marketing",
+  "etapa_venta",
+  "correo_secuencia",
+  "correo_paso",
+  "correo_estado",
+  "correo_ultimo_envio",
+  "creado_en",
+].join(",");
+
+const citaSchema = z.object({ estado: z.string().nullable().optional() });
+const eventoSchema = z.object({
+  etapa_venta: z.string().nullable().optional(),
+  creado_en: z.string().nullable().optional(),
+});
+
+const filaLeadSchema = z.object({
+  id: z.string().min(1),
+  email: z.string().min(1),
+  nombre: z.string().nullable().optional(),
+  empresa: z.string().nullable().optional(),
+  operaciones_mes: z.string().nullable().optional(),
+  oferta: z.string().nullable().optional(),
+  calificacion: z.string().nullable().optional(),
+  consentimiento_marketing: z.boolean().nullable().optional(),
+  etapa_venta: z.string().nullable().optional(),
+  correo_secuencia: z.string().nullable().optional(),
+  correo_paso: z.number().int().nullable().optional(),
+  correo_estado: z.string().nullable().optional(),
+  correo_ultimo_envio: z.string().nullable().optional(),
+  creado_en: z.string().nullable().optional(),
+  citas: z.array(citaSchema).nullable().optional(),
+  lead_eventos: z.array(eventoSchema).nullable().optional(),
+});
+
+/** Una fila de `leads` con lo que la secuencia necesita, como la devuelve PostgREST. */
+export type FilaLeadSe = z.infer<typeof filaLeadSchema>;
+
+/**
+ * Los leads de la oferta que podrían recibir un correo. Los filtros del servidor son los que nunca cambian de
+ * respuesta (oferta, calificación y consentimiento); el resto se decide en la app, que es quien decide (RN-15).
+ */
+function urlLeads(config: SupabaseConfig): string {
+  const filtros = [
+    `select=${COLUMNAS_LEAD},citas(estado),lead_eventos(etapa_venta,creado_en)`,
+    "oferta=eq.escritura",
+    "calificacion=eq.califica",
+    "consentimiento_marketing=is.true",
+    "order=creado_en.asc",
+    `limit=${MAX_LEADS_POR_PASADA}`,
+  ].join("&");
+  return `${config.url}/rest/v1/leads?${filtros}`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// La decisión (pura): qué correo le toca a un lead ahora
+// ---------------------------------------------------------------------------------------------
+
+/** Milisegundos de una fecha ISO de Supabase; NaN si no sirve. */
+const aMs = (valor: string | null | undefined): number => (valor ? Date.parse(valor) : Number.NaN);
+
+/** El paso en que va la secuencia; 0 si todavía no empezó. */
+const paso = (valor: number | null | undefined): number =>
+  typeof valor === "number" && Number.isInteger(valor) && valor > 0 ? valor : 0;
+
+const yaAgendo = (citas: FilaLeadSe["citas"]) => (citas ?? []).some((c) => CITA_OCUPA.has(c.estado ?? ""));
+
+/** Momento de la fila más reciente de `lead_eventos` que dejó al lead en `demo_hecha` (S5); NaN si no hay ninguna. */
+function momentoDemoHecha(eventos: FilaLeadSe["lead_eventos"]): number {
+  const momentos = (eventos ?? [])
+    .filter((e) => e.etapa_venta === "demo_hecha")
+    .map((e) => aMs(e.creado_en))
+    .filter((m) => !Number.isNaN(m));
+  return momentos.length > 0 ? Math.max(...momentos) : Number.NaN;
+}
+
+/**
+ * El número del correo de SE que le toca al lead ahora, o null. No mira el horario hábil: eso lo aplica la pasada.
+ * Tres ramas: la entrada (`se-e1`), la de quien no agendó (`se-e2` y `se-e3`, que cierra) y la de quien ya tuvo su
+ * demo (`se-e4` y `se-e5`). Quien está en `prueba` o `cliente` no recibe nada más.
+ */
+export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null {
+  if (!lead.email || lead.oferta !== "escritura") return null;
+  if (lead.calificacion !== "califica" || lead.consentimiento_marketing !== true) return null;
+  const estado = lead.correo_estado ?? "";
+  if (ESTADOS_FUERA.has(estado)) return null;
+
+  const ahoraMs = ahora.getTime();
+  const enCurso = paso(lead.correo_paso);
+  const ultimo = aMs(lead.correo_ultimo_envio);
+  const esperoElMinimo = Number.isNaN(ultimo) || ahoraMs - ultimo >= MINIMO_ENTRE_CORREOS_MS;
+
+  // Rama «demo hecha»: a `demo_hecha` solo se llega habiendo agendado, así que admite también a quien salió de la
+  // secuencia por agendar o terminó la rama anterior (S4).
+  if (lead.etapa_venta === "demo_hecha") {
+    if (enCurso >= TOTAL_CORREOS_SE) return null;
+    if (enCurso >= 4) {
+      return !Number.isNaN(ultimo) && ahoraMs - ultimo >= ESPERA_DIAS_SE[5] * DIA ? 5 : null;
+    }
+    const demo = momentoDemoHecha(lead.lead_eventos);
+    if (Number.isNaN(demo) || ahoraMs - demo < ESPERA_DIAS_SE[4] * DIA) return null;
+    return esperoElMinimo ? 4 : null;
+  }
+
+  // Entrada: sin secuencia todavía, sin cita y dentro de la ventana de 2 horas a 7 días desde que calificó.
+  if (!estado) {
+    if (yaAgendo(lead.citas)) return null;
+    const creado = aMs(lead.creado_en);
+    if (Number.isNaN(creado)) return null;
+    const edad = ahoraMs - creado;
+    return edad >= ENTRADA_HASTA_MS && edad <= ENTRADA_DESDE_MS ? 1 : null;
+  }
+
+  // Rama «no agendó»: solo mientras la secuencia sigue activa y antes de `se-e3`, que la cierra.
+  if (estado !== "activo" || lead.correo_secuencia !== "se") return null;
+  if (enCurso < 1 || enCurso >= 3) return null;
+  if (yaAgendo(lead.citas) || Number.isNaN(ultimo)) return null;
+  const siguiente = enCurso + 1;
+  if (ahoraMs - ultimo < ESPERA_DIAS_SE[siguiente] * DIA) return null;
+  return esperoElMinimo ? siguiente : null;
+}
+
+/** Lo que queda en `leads` al encolar el correo `numero` (el estado de SE vive solo en Supabase). */
+export function marcaDelEnvio(lead: FilaLeadSe, numero: number, ahora: Date): Record<string, unknown> {
+  const cierra = numero === 3 || numero >= TOTAL_CORREOS_SE;
+  const cuerpo: Record<string, unknown> = {
+    correo_secuencia: "se",
+    correo_paso: numero,
+    correo_estado: cierra ? "terminado" : "activo",
+    correo_ultimo_envio: ahora.toISOString(),
+  };
+  // El primer correo de SE de este lead estrena su medición (RN-20 la usa; su conteo es del bloque siguiente).
+  if (lead.correo_secuencia !== "se") {
+    cuerpo.correo_clics = 0;
+    cuerpo.interes = "frio";
+  }
+  return cuerpo;
+}
+
+// ---------------------------------------------------------------------------------------------
+// El armado: el correo que n8n va a enviar, con sus enlaces firmados (RN-13) y sus UTM
+// ---------------------------------------------------------------------------------------------
+
+/** Lo que el correo usa del lead; lo que falta se omite. */
+export interface LeadSecuencia {
+  id: string;
+  email: string;
+  nombre?: string | null;
+  empresa?: string | null;
+  operaciones_mes?: string | null;
+}
+
+/** La carga de la salida `correo` de tipo `secuencia`, tal como la recibe n8n ya armada. */
+export interface CorreoSecuencia {
+  destinatario: string;
+  asunto: string;
+  html: string;
+  texto: string;
+  cabeceras: Record<string, string>;
+  etiqueta: string;
+}
+
+/** Los UTM de cada correo: la métrica se separa por `utm_content` (skill `plataforma-automatizacion`). */
+const utmSe = (codigo: string) =>
+  new URLSearchParams({
+    utm_source: "email",
+    utm_medium: "se",
+    utm_campaign: "secuencia-se",
+    utm_content: codigo,
+  }).toString();
+
+/** Etiqueta de «¿Cuántas escrituras hacen al mes?»; un valor que no está en la tabla no se muestra. */
+const etiquetaOperaciones = (valor: string | null | undefined) =>
+  preguntas.operaciones.opciones.find((o) => o.value === (valor ?? "").trim())?.label ?? "";
+
+/**
+ * Arma el correo `numero` de SE para un lead. Los enlaces llevan token `<id>.<firma>` (RN-13, con el uuid del lead de
+ * Supabase, S7) y ninguna URL lleva el email ni el nombre. El botón al SaaS va sin el `l=` de RF-54 (S6).
+ */
+export function armarSalidaSecuencia(entrada: {
+  lead: LeadSecuencia;
+  numero: number;
+  sitio: string;
+  secreto: string;
+}): CorreoSecuencia {
+  const { lead, numero, sitio, secreto } = entrada;
+  const codigo = codigoCorreoSe(numero);
+  const utm = utmSe(codigo);
+  // La misma página de baja que la S1 (`/email/baja`), también en la cabecera de un clic (Spec RF-53 · C11).
+  const enlaceBaja = `${sitio}/email/baja?t=${firmarToken(lead.id, "baja", secreto)}`;
+
+  const correo = armarCorreoSe(numero, {
+    nombre: primerNombre(lead.nombre),
+    operaciones: etiquetaOperaciones(lead.operaciones_mes),
+    enlaceAgenda: `${sitio}/agendar?t=${firmarToken(lead.id, "agendar", secreto)}&${utm}`,
+    enlaceBaja,
+    enlacePrivacidad: `${sitio}/legal/privacidad`,
+    enlaceSaas: `${SAAS_ESCRITURA_URL}/crear-cuenta?origen=embudo&${utm}`,
+  });
+
+  return {
+    destinatario: lead.email,
+    asunto: correo.asunto,
+    html: correo.html,
+    texto: correo.texto,
+    // Baja en un clic desde el lector de correo (RFC 8058), igual que en la S1.
+    cabeceras: {
+      "List-Unsubscribe": `<${enlaceBaja}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+    etiqueta: codigo,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// La pasada: corre dentro de POST /api/salidas/pendientes, cada 10 minutos (S2)
+// ---------------------------------------------------------------------------------------------
+
+export interface PasadaSecuenciaDeps extends OpcionesSalidas {
+  supabase: SupabaseConfig;
+  /** Dirección pública del sitio (`urlSitio()`), para los enlaces de los correos. */
+  sitio: string;
+  /** `N8N_HMAC_SECRET`: clave de la que se derivan los tokens de los enlaces. */
+  secreto: string;
+  ahora?: Date;
+  logger?: Logger;
+}
+
+/** Deja el tropiezo en los logs con la clave, el lead y el código; nunca el email, el nombre ni el cuerpo. */
+const aLosLogs = (logger: Logger, evento: string, datos: Record<string, unknown>) =>
+  logger.error(JSON.stringify({ evento, ...datos }));
+
+/**
+ * Encola el correo y, solo si quedó encolado, marca el lead y registra el evento (S3): si el `PATCH` falla, la pasada
+ * siguiente vuelve con la misma clave y la salida no se duplica.
+ */
+async function entregar(
+  lead: FilaLeadSe,
+  numero: number,
+  ahora: Date,
+  deps: PasadaSecuenciaDeps,
+  op: OpcionesSalidas,
+  logger: Logger,
+): Promise<void> {
+  const codigo = codigoCorreoSe(numero);
+  const clave = `secuencia:${lead.id}:${codigo}`;
+  const comun = { clave, lead_id: lead.id, codigo };
+
+  let carga: CorreoSecuencia;
+  try {
+    carga = armarSalidaSecuencia({ lead, numero, sitio: deps.sitio, secreto: deps.secreto });
+  } catch {
+    aLosLogs(logger, "secuencia_no_armada", comun);
+    return;
+  }
+
+  const encolada = await encolarSalida(
+    { destino: "correo", tipo: "secuencia", clave, carga: { ...carga }, leadId: lead.id },
+    deps.supabase,
+    op,
+  );
+  if (!encolada.ok) {
+    aLosLogs(logger, "secuencia_no_encolada", { ...comun, status: encolada.status ?? null });
+    return;
+  }
+
+  const marca = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}`,
+    "PATCH",
+    deps.supabase,
+    op,
+    marcaDelEnvio(lead, numero, ahora),
+  );
+  if (!marca.ok) {
+    aLosLogs(logger, "secuencia_no_marcada", { ...comun, status: marca.status ?? null });
+    return;
+  }
+
+  const evento = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/correo_eventos`,
+    "POST",
+    deps.supabase,
+    op,
+    { lead_id: lead.id, codigo, tipo: "enviado", en: ahora.toISOString() },
+    "return=minimal",
+  );
+  if (!evento.ok) aLosLogs(logger, "secuencia_sin_evento", { ...comun, status: evento.status ?? null });
+}
+
+/**
+ * Una pasada de la secuencia: lee los leads de la oferta, decide qué correo le toca a cada uno y lo encola. Fuera del
+ * horario hábil de Chile (RN-11) no hace nada. Nunca lanza: lo que falle queda en los logs y se reintenta.
+ */
+export async function pasadaSecuenciaEscritura(deps: PasadaSecuenciaDeps): Promise<void> {
+  const logger = deps.logger ?? console;
+  const ahora = deps.ahora ?? new Date();
+  if (!enHorarioHabil(ahora)) return;
+
+  const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
+  const lectura = await pedirSupabase(urlLeads(deps.supabase), "GET", deps.supabase, op);
+  if (!lectura.ok) {
+    aLosLogs(logger, "secuencia_supabase_fallido", { status: lectura.status ?? null, intentos: lectura.attempts });
+    return;
+  }
+
+  for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
+    const fila = filaLeadSchema.safeParse(cruda);
+    if (!fila.success) continue;
+    const numero = siguienteCorreoSe(fila.data, ahora);
+    if (numero === null) continue;
+    await entregar(fila.data, numero, ahora, deps, op, logger);
+  }
+}

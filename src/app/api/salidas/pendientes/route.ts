@@ -5,6 +5,7 @@
  *
  * Corre en Node.js: con `cacheComponents` activo Next.js 16 no admite el export `runtime`.
  */
+import { urlSitio } from "@/config/publico";
 import { crearProveedorCrm } from "@/lib/proveedores/elegir";
 import { manejarPendientesSalidas } from "@/lib/salidas";
 import { leerConfigSupabase } from "@/lib/supabase";
@@ -17,6 +18,8 @@ export async function POST(request: Request): Promise<Response> {
     secreto: process.env.N8N_HMAC_SECRET,
     supabase: leerConfigSupabase(process.env),
     crm: crearProveedorCrm(process.env, { logger: console }),
+    // Para los enlaces firmados de la secuencia SE (Spec RF-53); sin ella la cola sigue y la secuencia espera.
+    sitio: urlSitio(),
   });
   return Response.json(r.body, { status: r.status, headers: { "Cache-Control": "no-store" } });
 }

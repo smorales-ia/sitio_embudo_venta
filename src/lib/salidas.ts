@@ -9,6 +9,7 @@
  * Sin dependencias de Next.js ni de una herramienta concreta, para probarla con fetch, reloj y logger simulados.
  */
 import { z } from "zod";
+import { pasadaSecuenciaEscritura } from "@/lib/correos/secuencia-escritura";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
 import { emailSchema } from "@/lib/lead";
 import {
@@ -452,6 +453,11 @@ export interface RutaSalidasDeps extends OpcionesSalidas {
 export interface PendientesSalidasDeps extends RutaSalidasDeps {
   /** Adaptador del CRM elegido (`crearProveedorCrm`), o `null` si el CRM está en `ninguno` o le falta su token. */
   crm: ProveedorCrm | null;
+  /**
+   * Dirección pública del sitio (`urlSitio()`), para los enlaces de los correos de la secuencia SE (Spec RF-53).
+   * Sin ella la cola sigue igual y la secuencia espera a la pasada siguiente.
+   */
+  sitio?: string;
 }
 
 const fallo = (status: number): RespuestaRuta => ({ status, body: { ok: false } });
@@ -522,6 +528,22 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
   }
 
   await pasadaCrm(config, deps.crm, ahora, op, logger);
+
+  // Secuencia SE de la oferta `escritura` (Spec RF-53): la app decide y arma, y el correo sale por esta misma cola en
+  // la pasada siguiente. Sin la dirección del sitio no se pueden firmar los enlaces: la cola sigue, la secuencia espera.
+  if (deps.sitio && deps.secreto) {
+    await pasadaSecuenciaEscritura({
+      supabase: config,
+      sitio: deps.sitio,
+      secreto: deps.secreto,
+      ahora,
+      fetchImpl: deps.fetchImpl,
+      sleep: deps.sleep,
+      logger,
+    });
+  } else {
+    logger.error(JSON.stringify({ evento: "secuencia_sin_config", falta: "sitio" }));
+  }
 
   return { status: 200, body: { salidas } };
 }
