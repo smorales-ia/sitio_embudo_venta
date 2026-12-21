@@ -77,6 +77,12 @@ spec, así que se resuelve al construir.
   el 303 de la ruta, el literal del texto y el log; C7 afirma por lectura de fuente que el componente usa `agendaDeOferta(` y
   `rutaGracias(`. El reconocimiento visual queda al revisor-ui.
 
+## Vuelta 2 (pendiente del aprobador)
+
+Corregida una aserción vieja en `src/lib/correos/secuencia-escritura.test.ts` («RF-53 · C7 · se-e5 a los 7 días y nunca con prueba»):
+el lead con `etapa_venta="prueba"` y `correo_estado="activo"` ahora afirma el PATCH `[{ correo_estado: "convertido" }]` (RN-19 · C4) en lugar de cero parches.
+Comando: `pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts` → 26 pasados / 0 fallidos. `pnpm typecheck` sin errores.
+
 ## Candado (archivos de test creados o tocados; el constructor no puede editarlos)
 
 - `src/lib/correos/secuencia-escritura.test.ts`

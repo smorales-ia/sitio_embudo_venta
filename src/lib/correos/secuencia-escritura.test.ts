@@ -271,7 +271,7 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
 
     expect(claves(f)).toEqual([`secuencia:${uid(1)}:se-e5`]);
     expect(parchesDe(f, uid(1))[0].body).toMatchObject({ correo_paso: 5, correo_estado: "terminado" });
-    expect(parchesDe(f, uid(2))).toHaveLength(0);
+    expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ correo_estado: "convertido" }]);
   });
 
   it("C8 · nunca dos correos con menos de 2 días", async () => {
