@@ -2,7 +2,7 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** revision · **Bloque en curso:** 4/6 «medición por clic de la secuencia»
+- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 4/6 «medición por clic de la secuencia»
 - **Bloques:** 6 · listos 3 · parciales 0 · bloqueados 0 · por hacer 3
 
 ## Bloques
@@ -11,7 +11,7 @@
 | 1 | negocio en «Demo agendada» y movimientos | RF-51 | no | cerrada | listo | 2 | — |
 | 2 | etapas desde el CRM y orden de avance | RF-52, RN-18 | no | cerrada | listo | 2 | — |
 | 3 | secuencia SE: entrada, mínimos y armado de 5 correos | RF-53 | no | cerrada | listo | 3 | — |
-| 4 | medición por clic de la secuencia | RN-20 | no | revision | — | 1 | — |
+| 4 | medición por clic de la secuencia | RN-20 | no | aprobacion | — | 1 | — |
 | 5 | baja global y salida de la secuencia | RN-19 | no | spec | — | 0 | — |
 | 6 | integración | INT-1 | no | spec | — | 0 | — |
 

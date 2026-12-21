@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "supabase/migrations/20261221120000_lead_correo_por_email.sql",
+      "linea": 1,
+      "detalle": "La version 20261221120000 ya la usa supabase/migrations/20261221120000_crm_negocio_id.sql (bloque 2). El CLI de Supabase exige versiones unicas por archivo, asi que al aplicar las migraciones pendientes una de las dos falla o se salta. 02-pruebas.md y 03-construccion.md ya lo avisaron y nadie lo resolvio; el nombre lo fija la spec y lo lee el test C17.",
+      "sugerencia": "Renombrar a 20261221130000_lead_correo_por_email.sql y ajustar en el mismo cambio la ruta en src/lib/migracion-lead-correo.test.ts (C17), en la fila de docs/brain/migraciones-aplicadas.md y en la spec. Como el test es del candado, lo decide el aprobador: que autorice un commit test(embudo-iapro) de la etapa 2 con el nuevo nombre."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 535,
+      "detalle": "medirEventoSe lee correo_clics y luego escribe correo_clics + 1: dos clics casi simultaneos (Brevo manda eventos en paralelo) pueden perder uno y dejar el interes en tibio en vez de caliente.",
+      "sugerencia": "Dejarlo anotado como riesgo conocido de RN-20; si importa, una funcion SQL que incremente de forma atomica (otra migracion, otro issue)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 520,
+      "detalle": "Si el INSERT en correo_eventos funciona y el PATCH de leads falla, la ruta responde 502 y Brevo reintenta: el reintento inserta una segunda fila del mismo clic (correo_eventos no tiene clave unica). Lo mismo con aperturas repetidas.",
+      "sugerencia": "Aceptable y ya anotado por el constructor; si molesta a la metrica, dedupe por (lead_id, codigo, tipo, enlace, en) en embudo_metrica."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 487,
+      "detalle": "La prueba 'enlace.includes(\"/agendar\")' ya existe en src/lib/email/secuencia.ts:243 y ahora se repite en clicQueCalienta; son dos fuentes de la misma regla (FA-05).",
+      "sugerencia": "Exportar una funcion esAgenda(enlace) desde src/lib/email/secuencia.ts y usarla en ambos sitios cuando se toque la S1 (hoy fuera de alcance)."
+    }
+  ]
+}
