@@ -16,7 +16,7 @@ export async function POST(request: Request): Promise<Response> {
     firma: request.headers.get("x-iapro-firma"),
     secreto: process.env.N8N_HMAC_SECRET,
     supabase: leerConfigSupabase(process.env),
-    crm: crearProveedorCrm(process.env),
+    crm: crearProveedorCrm(process.env, { logger: console }),
   });
   return Response.json(r.body, { status: r.status, headers: { "Cache-Control": "no-store" } });
 }

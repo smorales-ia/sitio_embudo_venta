@@ -17,7 +17,7 @@ de salida, los workflows, los webhooks y las firmas. Lo que la cola escribe en H
 ## La regla de oro: la app decide, Supabase recuerda, n8n transporta
 
 - Ninguna regla de negocio vive en n8n. La calificación está en `src/lib/calificacion.ts` y, cuando se construya la
-  oferta `escritura`, en `src/lib/ofertas/` (aún no existe); el estado del lead, en Supabase, con HubSpot como copia de
+  oferta `escritura`, en `src/lib/ofertas/`; el estado del lead, en Supabase, con HubSpot como copia de
   trabajo.
 - Un flujo que necesite «decidir» algo se lo **pregunta a una ruta firmada de la app**. Nunca lo resuelve él.
 - Lo vigila la prueba guardiana `src/lib/n8n-sin-negocio.test.ts` (RN-15), que corre en el gate y revisa, archivo por
@@ -59,7 +59,7 @@ Todo lo que sale del embudo hacia una herramienta pasa por la tabla `salidas` de
 
 | Destino | Quién lo entrega | Cómo |
 |---|---|---|
-| `crm` | **La propia app**, en la misma pasada de `POST /api/salidas/pendientes` | Con el `ProveedorCrm` inyectado (`src/lib/proveedores/hubspot-crm.ts`): el token del CRM nunca sale del servidor. Una salida de un lead que HubSpot ya recibió por RF-15 **nace `hecha`** (`naceHecha`: `hubspot_sincronizado = true` y `hubspot_intento_en` ≥ `creado_en`); la de uno en `false` se reintenta, y así cierra TBD-14. Con `CRM_PROVEEDOR=ninguno` la salida espera `pendiente`. Los tipos `negocio` y `mover_negocio` (RF-51) esperan hasta que su tanda los construya |
+| `crm` | **La propia app**, en la misma pasada de `POST /api/salidas/pendientes` | Con el `ProveedorCrm` inyectado (`src/lib/proveedores/hubspot-crm.ts`): el token del CRM nunca sale del servidor. Una salida de un lead que HubSpot ya recibió por RF-15 **nace `hecha`** (`naceHecha`: `hubspot_sincronizado = true` y `hubspot_intento_en` ≥ `creado_en`); la de uno en `false` se reintenta, y así cierra TBD-14. Con `CRM_PROVEEDOR=ninguno` —o con `hubspot` sin `HUBSPOT_TOKEN`, que además deja el log `crm_sin_token`— la salida espera `pendiente`. Los tipos `negocio` y `mover_negocio` (RF-51) esperan hasta que su tanda los construya |
 | `correo` | **n8n** (`embudo-salidas`) | La app devuelve el correo **ya armado** (destinatario, nombre, asunto, HTML, texto, cabeceras de baja, etiqueta); n8n lo manda con la API transaccional de Brevo (`BREVO_API_KEY`, solo en n8n) y confirma |
 | `social` | **n8n** (`embudo-salidas`) | La app devuelve `red` (`instagram` o `facebook`), `objetivo` (id del comentario o del usuario, solo dígitos y `_`) y `texto`; n8n llama a la API Graph con `META_PAGE_TOKEN` (solo en n8n): `tipo = dm` → `/me/messages`; `tipo = respuesta_comentario` → `/<objetivo>/replies` en Instagram o `/<objetivo>/comments` en Facebook |
 
@@ -202,4 +202,6 @@ servidor pero no son secretas.
 - **revisor-riesgo (juicio):** un cambio que el gate no puede verificar en n8n, Meta, Brevo o Calendly → `alto`; tocar
   `infra/n8n/prd/**` → `alto`; un Route Handler nuevo que reciba webhooks → al menos `medio` (ya sube por
   `src/app/api/**`); cambiar la clave, el estado o los límites de `salidas`, o lo que un trigger de `leads` encola →
-  al menos `medio`, porque se puede mandar dos veces o dejar de mandar.
+  al menos `medio`, porque se puede mandar dos veces o dejar de mandar. Ya suben solos por
+  `riesgo.reglas_proyecto` de `factory.config.json`: `n8n/workflows/**` y `n8n/codigo/**` (alto) y `src/lib/salidas.ts`
+  (medio) — el juicio solo puede subirlos (issue #80).

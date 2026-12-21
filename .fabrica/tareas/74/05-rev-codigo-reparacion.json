@@ -1,0 +1,33 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "next.config.ts",
+      "linea": 25,
+      "detalle": "El comentario del desvío cita el rótulo «Ver cómo funciona» del botón del descarte. El texto real vive en src/content/escritura.ts y puede cambiar sin que el comentario lo note.",
+      "sugerencia": "Opcional: decir «el botón del descarte» sin citar el rótulo, o citar RN-17 C7."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/sitio.test.ts",
+      "linea": 88,
+      "detalle": "La prueba C5/C6 detecta la página solo por src/app/escritura/videos/page.tsx. Si la tanda D la crea como page.ts, page.jsx o dentro de un grupo de rutas, no se exigiría retirar el desvío.",
+      "sugerencia": "Opcional: aceptar también page.ts y page.jsx. La spec de la tanda D fija page.tsx, así que no bloquea."
+    }
+  ],
+  "revisado": [
+    "Alcance: el diff son exactamente los 4 archivos de la spec (R1, R2 y R3). No toca /empezar, embudo.ts, la Spec, el contenido legal ni landing.ts. No se construye RF-56.",
+    "R1: «Ver el video» se suma a la viñeta de gracias del diseño §12.5 y coincide con videoBoton de src/content/escritura.ts. C1 ahora compara contra tramo12, que ya existía y no se usaba, y una prueba nueva exige que ese tramo contenga el texto.",
+    "R2: C11 y C12 pasaron al describe del copy v3 y el cotejo filtra por href !== \"/escritura\" en vez de por label. Es más robusto.",
+    "R3: redirects() con permanent: false (no se cachea). El único enlace en src/ a esa ruta es src/lib/ofertas/escritura.ts:49 (el descarte «no es para ti»), que ya no cae en 404. El destino /escritura existe y no hay bucle. Un redirect de next.config se aplica antes que las páginas del sistema de archivos: sin la prueba, el desvío taparía la página de la tanda D.",
+    "Candado C5/C6: sin la página exige exactamente un desvío {source, destination: \"/escritura\", permanent: false}; con la página exige que no quede ninguno, así que el gate de la tanda D falla hasta que alguien lo retire. Usa existsSync con un URL relativo a import.meta.url, que funciona en vitest.",
+    "Reutilización y calidad: sin constantes duplicadas, sin dependencias nuevas, sin mocks de red. El comentario de next.config.ts explica por qué existe el desvío y cómo se retira.",
+    "Pruebas del candado: solo se tocaron escritura.test.ts y sitio.test.ts, que es lo que pide la spec (R1 y R2)."
+  ],
+  "notas": [
+    "Informe guardado por el director: el candado de revisor-codigo solo admite .fabrica/tareas/<id>/05-rev-codigo.json y esta reparación vive en la subcarpeta reparacion/. El agente no lo rodeó ni sobrescribió el informe de la tanda.",
+    "El revisor no corrió typecheck, lint ni vitest: se apoyó en 04-gate.json."
+  ]
+}

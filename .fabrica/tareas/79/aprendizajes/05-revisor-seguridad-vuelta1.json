@@ -1,0 +1,130 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 79,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-18T22:35:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Contrato de riesgo · §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/79/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta1.json", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "§Token y ambientes · §Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§La cola de salida · §Secretos · §Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Pantalla y servidor", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "exigirToken", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "processLead · lead_sin_hubspot", "util": "si" },
+      { "ruta": "scripts/fabrica/riesgo.mjs", "seccion": "globARegex · tabla de reglas", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "La tarea 79 no es una tanda de la fábrica y no trae 01-spec.md, 04-gate.json ni contexto.md: ¿qué lee el revisor en su lugar?",
+        "donde_busco": [".fabrica/tareas/79/", ".claude/skills/fabrica/referencia.md §Carpeta de una tarea"],
+        "respuesta_hallada_en": "El prompt del coordinador hizo de spec; el gate corre aparte. Se revisó el diff completo y el informe de construcción."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Tratar un secreto ausente como «proveedor apagado» (null) sin dejar un log borra la señal que antes avisaba que faltaba el token: la cola acumula pendientes en silencio.",
+      "sintoma": "Con CRM en hubspot y HUBSPOT_TOKEN vacío, pasadaCrm hace `continue` sin log ni `error`; en origin/dev el adaptador lanzaba «Falta el token de HubSpot» y quedaba `salida_fallida` en los logs.",
+      "causa_raiz": "La guardia se puso en quien elige (elegir.ts) y devuelve el mismo `null` que `CRM_PROVEEDOR=ninguno`, así que la cola no puede distinguir «apagado a propósito» de «configuración rota».",
+      "solucion": "Un log sin el valor del secreto, en elegir.ts (logger opcional, evento `crm_sin_token`) o una vez por pasada en salidas.ts (evento `salidas_crm_sin_proveedor` con el conteo).",
+      "prevencion": "Cuando una ruta deja de intentar por una configuración ausente, deja un log con el nombre de la variable que falta (como `salidas_sin_config`, `lead_sin_hubspot`), nunca su valor.",
+      "firma": "entorno/secreto-ausente-sin-log",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-44", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 305, "extracto": "continue; // CRM en `ninguno` o sin su token: nadie más lo manda, la salida espera pendiente sin gastar intentos." },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 115, "extracto": "if (!token) throw new Error(\"Falta el token de HubSpot: no se llama al CRM\");" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 277, "extracto": "evento: \"lead_sin_hubspot\", motivo: \"Falta HUBSPOT_TOKEN\"" },
+        { "comando": "grep -rn \"Falta HUBSPOT_TOKEN\" src/lib --include=*.ts | grep -v test", "extracto": "calendly-webhook.ts:115 · recordatorios.ts:257 · recordatorios.ts:369 · email/rutas.ts:158,254,323,368 · hubspot.ts:278 (salidas.ts no aparece)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test en src/lib/salidas.test.ts o elegir.test.ts: con hubspot y token vacío, el logger recibe un evento que nombra HUBSPOT_TOKEN y el texto de los logs no contiene el valor.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Las reglas de riesgo nuevas no bajan la vara: la única línea quitada de factory.config.json es el patrón de HubSpot y `**/` en globARegex admite cero carpetas, así que src/lib/hubspot.ts sigue medio.",
+      "solucion": "Correr riesgo.mjs --archivos con la lista de rutas afectadas y comparar los patrones viejo y nuevo con globARegex importado por su ruta exacta.",
+      "prevencion": "Al revisar un cambio en riesgo.reglas_proyecto o herramientas[].riesgo, listar las líneas quitadas del diff (deben ser cero o un patrón que el nuevo englobe) y probar los patrones contra rutas reales.",
+      "firma": "factory/reglas-riesgo-no-bajan",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- factory.config.json | grep -E \"^-[^-]\"", "extracto": "-          \"patron\": \"src/lib/*hubspot*\"," },
+        { "comando": "node -e 'import(\"…/scripts/fabrica/riesgo.mjs\").then(m => …globARegex(\"src/lib/*hubspot*\") vs globARegex(\"src/lib/**/*hubspot*\"))'", "extracto": "src/lib/hubspot.ts viejo: true nuevo: true · src/lib/proveedores/hubspot-crm.ts viejo: false nuevo: true · src/lib/salidas.ts viejo: false nuevo: false" },
+        { "comando": "node scripts/fabrica/riesgo.mjs --archivos <18 rutas>", "extracto": "alto: supabase/migrations/**, n8n/workflows/**, n8n/codigo/**, factory.config.json, .claude/** · medio: src/lib/hubspot.ts, proveedores/hubspot-crm.ts, salidas.ts, supabase.ts, registroLead.ts, app/api/salidas/pendientes/route.ts" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un check de la fábrica que, ante un diff de factory.config.json, falle si una línea `patron` quitada no está cubierta por un patrón nuevo del mismo nivel o mayor.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "El candado bloquea un `cp -r scripts/fabrica …` aunque sea solo lectura hacia el scratchpad: nombra la carpeta entera; la salida es importar el archivo exacto con node -e y su ruta absoluta.",
+      "sintoma": "«Bloqueado por el candado de revisor-seguridad: scripts/fabrica es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos».",
+      "causa_raiz": "El candado lee las rutas del comando sin distinguir origen de destino de un cp; una carpeta con archivos vedados se bloquea entera (FA-135).",
+      "solucion": "Para comparar la config vieja con la nueva sin git stash: `node -e 'import(\"<ruta absoluta>/scripts/fabrica/riesgo.mjs\")'` y probar `globARegex` con los patrones; no hizo falta copiar nada.",
+      "prevencion": "Un revisor que necesite el script de riesgo con otra config lo importa por su archivo exacto; nunca copia carpetas de la fábrica ni usa git stash.",
+      "firma": "factory/candado-cp-carpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "cp -r scripts/fabrica <scratchpad>/scripts/", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «scripts/fabrica» es una carpeta con archivos que revisor-seguridad no puede escribir" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Sin secretos ni tokens en el cliente: ninguna línea agregada trae un valor con forma de token, ningún componente use client importa lib/proveedores, salidas, hubspot, supabase ni registroLead (grep con control positivo), y las skills solo cambian texto descriptivo.",
+      "firma": "secretos/diff-limpio-y-cliente-sin-servidor",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-43", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep -E \"^\\+\" | grep -Ei \"bearer|x-api-key|sb_secret|eyJ…|[A-Za-z0-9_-]{32,}\"", "extracto": "(sin resultados)" },
+        { "comando": "grep -rln \"lib/proveedores|lib/salidas|lib/hubspot|lib/supabase|lib/registroLead\" src/app src/components | xargs grep -l \"use client\"", "extracto": "(sin resultados; el control positivo listó 6 route.ts de src/app/api)" },
+        { "comando": "git diff origin/dev...HEAD -- .claude/ | grep -E \"^@@\"", "extracto": "plataforma-automatizacion/SKILL.md @@ -202,4 · plataforma-datos/SKILL.md @@ -46,8 · -88,7 · -96,12 (cuerpo; el frontmatter es idéntico al de origin/dev)" },
+        { "ruta": "src/lib/proveedores/elegir.test.ts", "linea": 62, "extracto": "HUBSPOT_TOKEN: \" pat-123 \" (valor de prueba evidente, mismo que la línea 38 ya existente)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El mismo grep de use client contra las cinco libs de servidor, con control positivo en src/app/api.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
