@@ -87,3 +87,17 @@ llegaron con los bloques ya construidos y las aplica el PR #81.
   `comandos/guardia-nombre-cli-en-patron` y `comandos/candado-y-codigo-de-salida`.
 - Nueve preguntas de producto quedaron con supuesto (logo del encabezado, destino de la prueba gratis, YouTube en la
   política de privacidad, entre otras). Firma `spec/decisiones-tanda-b-escritura` (issue pedido para Sergio).
+
+### 2026-12-18 — Tarea #79 · la salida al CRM espera, sin gastar intentos, cuando falta el token de HubSpot
+**Contexto:** lección a código del 16-dic (firma `api/cola-intentos-por-config-ausente`), hecha fuera del flujo de
+tanda (sin `estado.json`, `01-spec.md` ni `02-pruebas.md`): 2 vueltas del constructor por un hallazgo del revisor de
+seguridad. PR #95, ya en `main` con la promoción #91; cierra también el #80.
+- **El primer arreglo dejó de gastar intentos, pero también dejó de avisar:** con `CRM_PROVEEDOR=hubspot` y sin
+  `HUBSPOT_TOKEN`, la cola esperaba en silencio, igual que con `ninguno`; un token borrado en producción habría
+  acumulado salidas sin que nadie lo viera. En la vuelta 2 quedó el log `crm_sin_token`, que nombra la herramienta y
+  nunca el valor. Lo verifica `src/lib/proveedores/elegir.test.ts` (C5). Firma `entorno/secreto-ausente-sin-log`.
+- **El constructor no pudo escribir los tests que pidió el aprobador:** sin `02-pruebas.md` el candado cierra todos
+  los tests; no lo rodeó y lo dejó bloqueado con su texto, y los tests entraron después. Firma
+  `factory/candado-sin-lista-de-tests` (enviada a la fábrica).
+- El candado volvió a bloquear un comando que nombraba una carpeta entera (un `cp -r` de los scripts de la fábrica,
+  fuga de FA-135); se resolvió importando el archivo exacto. Firma `comandos/candado-grep-carpeta`.

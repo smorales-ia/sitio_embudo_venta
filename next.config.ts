@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
         permanent: false,
       })),
       { source: "/abogados/:resto*", destination: "/documentos", permanent: false },
+      // Provisorio hasta que la tanda D construya RF-56 (src/app/escritura/videos/page.tsx): mientras esa página no
+      // exista, el botón «Ver cómo funciona» del descarte lleva a /escritura, que explica cómo funciona, en vez de a
+      // un 404. La prueba C5/C6 de src/lib/sitio.test.ts exige retirar este desvío cuando la página exista.
+      { source: "/escritura/videos", destination: "/escritura", permanent: false },
       // Enlace corto de la bio de Instagram (iapro.cl/ig): llega al embudo ya marcado con sus UTM.
       {
         source: "/ig",

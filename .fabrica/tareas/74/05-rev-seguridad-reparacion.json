@@ -1,0 +1,25 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/sitio.test.ts",
+      "linea": 90,
+      "detalle": "La prueba que obliga a retirar el desvío solo mira si existe src/app/escritura/videos/page.tsx. Si la tanda D construye RF-56 con otro archivo de entrada (page.mdx, un route group, un route.ts), el desvío de next.config.ts:28 seguiría tapando la página sin que ninguna prueba falle (RG1 de la spec). No es una fuga ni un secreto: es disponibilidad de una pantalla futura.",
+      "sugerencia": "Comprobar la existencia de la carpeta src/app/escritura/videos/ (o cualquier page.* dentro) en vez de un único nombre de archivo, para que la señal de retiro no dependa de cómo la tanda D nombre su entrada."
+    }
+  ],
+  "revisado": {
+    "diff": "git diff origin/dev...HEAD -- . ':(exclude).fabrica' · rama ccr-849a9bab-dkwhwd · 4 archivos",
+    "secretos": "sin claves, tokens, Bearer, x-api-key, URLs de webhook, hosts de Supabase o Railway ni .env* en las líneas agregadas; la única coincidencia del documento de diseño (línea 164, solo nombres de variables) es anterior al diff",
+    "desvio_next_config": "source literal /escritura/videos, destination fija /escritura, permanent false; sin :param ni has que copien entrada del visitante (no es redirect abierto); no solapa /empezar, /escritura/empezar, /escritura/gracias ni /api/* (coincidencia exacta); no existe src/app/escritura/videos/ ni middleware/proxy; el href de origen (src/components/funnel/DiscardScreen.tsx:20 con src/lib/ofertas/escritura.ts:49) va sin query, así que la query que Next conserva al redirigir no lleva datos personales puestos por la app",
+    "cliente_y_servidor": "el diff no toca componentes, Route Handlers, src/lib de servidor ni variables NEXT_PUBLIC_; los tests leen solo archivos del repo (docs y src) con fs, sin red ni variables",
+    "fabrica": "sin cambios en .claude/, .github/, hooks, llave ni factory.config.json; bajo .fabrica/ solo informes y capturas de la reparación, sin datos de clientes (adjuntos: no hay INDICE.md ni 00-adjuntos.md)",
+    "nota_riesgo": "next.config.ts es configuración del framework (riesgo alto por contrato): lo decide el revisor de riesgo, no es hallazgo de seguridad"
+  },
+  "notas": [
+    "Informe guardado por el director: el candado de revisor-seguridad solo admite .fabrica/tareas/<id>/05-rev-seguridad.json y esta reparación vive en la subcarpeta reparacion/. El agente no lo rodeó ni sobrescribió el informe de la tanda.",
+    "El guardia de comandos bloqueó el grep de barrido de secretos sobre el diff («una sesión no lanza otra sesión de Claude», falso positivo de patrón). El revisor no reintentó por otra vía: hizo el barrido con la herramienta Grep."
+  ]
+}
