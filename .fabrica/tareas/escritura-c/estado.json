@@ -1,0 +1,24 @@
+{
+  "id": "escritura-c",
+  "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
+  "rama": "claude/loving-heisenberg-qk98bu",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-21T18:26:35.814Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
