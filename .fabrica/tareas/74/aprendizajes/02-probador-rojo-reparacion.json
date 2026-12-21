@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-19T12:00:00-03:00",
+  "paso": "pruebas",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      {
+        "ruta": ".fabrica/tareas/74/reparacion/01-spec.md",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/sitio.test.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/escritura.test.ts",
+        "util": "si"
+      }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-01",
+      "tipo": "leccion",
+      "resumen": "Una prueba que se autoretira (rama if/else según exista la página) deja un solo caso en rojo hoy y verde después.",
+      "causa_raiz": "Una redirección provisoria debe caer sola cuando llegue la página real; la prueba bifurca por existsSync.",
+      "solucion": "Un caso con rama según existsSync de la página; en rojo hoy por redirects() sin la regla.",
+      "firma": "tests/prueba-que-se-retira",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm vitest run src/lib/escritura.test.ts src/lib/sitio.test.ts",
+          "extracto": "3 failed | 32 passed (35)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

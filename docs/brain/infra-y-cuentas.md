@@ -35,7 +35,7 @@ WordPress. Si el certificado de un dominio nuevo falla, suele bastar «Try Again
 |---|---|
 | Proyecto del hosting | `embudo-iapro` (`77f79c27-4108-4c66-867b-ad33d64bf168`), en la cuenta de la fábrica |
 | `production` | Desde `main` → https://sitioembudoventa-production.up.railway.app y `iapro.cl` (puerto 8080) |
-| `dev` | Desde `dev` → https://sitioembudoventa-dev.up.railway.app |
+| `dev` | Desde `dev` → https://sitioembudoventa-dev.up.railway.app. **No tiene las variables de Supabase** (16-dic-2026): su `GET /api/salud` responde `{"ok":true,"supabase":"sin_configurar"}`, así que en `dev` el lead se va solo a HubSpot y el embudo no se puede probar de punta a punta. Se arregla pegando `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en el servicio `dev` |
 | Supabase del embudo | Cuenta con el correo **@iapro.cl** (no la de Gmail: esa es del trading y está en el tope de 2 proyectos gratis) → organización `iapro-embudo` → proyecto `embudo-iapro`, región sa-east-1 (São Paulo) |
 | Tabla y migración | `leads`, en [supabase/migrations/20261128200000_leads.sql](../../supabase/migrations/20261128200000_leads.sql). RLS activo y sin políticas: solo el servidor escribe |
 | Que no se pause | El plan gratis se pausa a los 7 días sin uso; el servicio cron `supabase-despierto` (production) llama a `GET /api/salud` todos los días a las 00:00 UTC |

@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "sha": "a668ea8e3c37002efddeca20e3d9a54aa8e289b0",
+  "pasos": [
+    { "nombre": "install", "ok": true, "resumen": "no hizo falta: node_modules presente y package.json y pnpm-lock.yaml sin cambios frente a origin/dev" },
+    { "nombre": "typegen", "ok": true, "resumen": "next typegen ok (corre dentro de pnpm typecheck): Types generated successfully" },
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 19 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "TZ=UTC · 408/408 pruebas en 36 archivos" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pasan, 0 fallan, 0 cancelan (exit 0)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 3 avisos de tamaño (.claude/agents/revisor-seguridad.md, revisor-ui.md, revisor-ux.md: 61 líneas, máximo 60)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "mapa al día (sha a1b6220e65a4803e); 114 archivos revisados, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build 16.4.6 compila; tabla de rutas incluye /escritura, /escritura/empezar, /escritura/gracias y no /escritura/videos" }
+  ],
+  "criterios": {
+    "C9": { "ok": true, "resumen": "tras pnpm build la tabla de rutas trae /escritura, /escritura/empezar y /escritura/gracias; no trae /escritura/videos" },
+    "C10": { "ok": true, "resumen": "PORT=3100 pnpm start: /escritura/videos 307 -> /escritura; /escritura 200; /escritura/empezar 200; /escritura/gracias 200; /empezar 200. Servidor apagado por PID (proceso next-server)" }
+  },
+  "notas": [
+    "Informe de probador-gate guardado por el director: su candado solo admite .fabrica/tareas/<id>/04-… y esta reparación vive en la subcarpeta reparacion/. El agente no lo rodeó ni sobrescribió el 04-gate.json de la tanda.",
+    "Rama medida: ccr-849a9bab-dkwhwd (no es una rama de tarea de la fábrica).",
+    "Ningún paso rojo, así que no hay error_gate que capturar en aprendizajes/.",
+    "pkill -f \"next start\" no mata el servidor: su nombre de proceso es next-server (v16.4.6). Se mató por PID."
+  ],
+  "fecha": "2026-12-19T02:38:46Z"
+}

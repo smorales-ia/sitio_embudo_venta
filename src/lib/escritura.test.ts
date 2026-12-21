@@ -38,10 +38,15 @@ function textos(valor: unknown, ruta: string, salida: [string, string][] = []): 
 }
 
 describe("escritura · landing (RF-45)", () => {
-  it("RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md", () => {
+  it("C1 · el tramo §12 del diseño trae «Ver el video» (botón de la fachada de gracias)", () => {
+    expect(tramo12.length).toBeGreaterThan(0);
+    expect(tramo12).toContain("Ver el video");
+  });
+
+  it("RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md §12", () => {
     const todos = textos({ ...contenido }, "escritura");
     expect(todos.length).toBeGreaterThanOrEqual(50);
-    const faltan = todos.filter(([, t]) => !diseno.includes(t)).map(([r, t]) => `${r}: ${t}`);
+    const faltan = todos.filter(([, t]) => !tramo12.includes(t)).map(([r, t]) => `${r}: ${t}`);
     expect(faltan).toEqual([]);
   });
 
