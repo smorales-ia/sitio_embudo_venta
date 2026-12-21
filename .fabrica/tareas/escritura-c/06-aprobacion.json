@@ -1,0 +1,8 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "pendientes": [
+    "[probador-rojo] src/lib/correos/secuencia-escritura.test.ts:274 — en «RF-53 · C7 · se-e5 a los 7 días y nunca con prueba», reemplazar `expect(parchesDe(f, uid(2))).toHaveLength(0)` por `expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ correo_estado: \"convertido\" }])`: ese lead es `correo_secuencia=\"se\"`, `correo_estado=\"activo\"` y `etapa_venta=\"prueba\"`, el caso exacto que RN-19 · C4 de 01-spec.md manda marcar con ese PATCH (Spec §6.6, RN-19: «sale quien crea la cuenta o contrata»); el código está bien y el test quedó viejo desde el bloque 3. Lo que C7 prueba de verdad (que no se manda `se-e5` a quien tiene prueba) lo sigue afirmando `expect(claves(f)).toEqual([`secuencia:${uid(1)}:se-e5`])`, que está verde. No tocar ninguna otra aserción ni el código — verifica: `pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts` queda 26/26 y `pnpm test` 493/493, con el paso `test` del gate en verde"
+  ],
+  "descartes": []
+}
