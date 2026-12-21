@@ -1,0 +1,155 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T23:10:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables, Cómo trabajar", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda (DF-041, DF-043), Carril, Criterios estándar", "util": "si" },
+      { "ruta": ".claude/skills/spec-factory/SKILL.md", "seccion": "Tanda (las cuatro clases), Criterios, Bloquear", "util": "si" },
+      { "ruta": ".fabrica/plantillas/01-spec.md", "seccion": "las 9 secciones", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-51.md", "seccion": "§3, §4, §5 (C3 a C11), §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-52.md", "seccion": "§3 NO, §5 (C1 a C17), §6 S1 y S2", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-18.md", "seccion": "§5 (C1 a C11), §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-53.md", "seccion": "§3, §5 (C1 a C16), §6 S2 a S10", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-20.md", "seccion": "§3, §4, §5 (C1 a C17), §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-19.md", "seccion": "§3, §4, §5 (C1 a C14), §6 S1 a S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/tanda.md", "seccion": "bloques y specs de la fase", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera y §6.4 a §6.7", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.4 a §6.7 (líneas 290-339)", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "modelo en memoria de Supabase y HubSpot, cabecera INT-1 de la tanda A", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "bloque puro: firmar y mensajeBrevoSalida", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "exports: manejarPendientesSalidas, armarSalida, naceHecha, encolarSalida", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "exports: manejarEventoBrevo, manejarBaja, leadDelToken, RUTA_BREVO", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "agendaCorreo y bajaCorreo (textos literales de las dos pantallas)", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.check.mjs", "seccion": "#408 · criteriosCiegos (qué criterio rechaza el estado)", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "versión 3 y alcance", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Un lead que salió de SE por agendar (`correo_estado = agendo`) puede volver a recibir correos cuando llega a `demo_hecha`, si RN-19 dice «nadie revive»?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.6 (RF-53 línea 320 y RN-19 línea 324)",
+          "docs/embudo-escritura/01-diseno-construccion.md §12.7",
+          ".fabrica/tareas/escritura-c/01-spec-RF-53.md (S4) y 01-spec-RN-19.md (§3 SÍ)"
+        ],
+        "respuesta_hallada_en": "Solo por inferencia de las dos specs hermanas (RF-53 S4): la Spec no resuelve el choque entre «nadie revive» y la rama demo_hecha. Queda como S4 de esta spec y como ítem de producto."
+      },
+      {
+        "pregunta": "¿Dónde se declara qué puede tocar la spec de integración de una tanda además de sus tests?",
+        "donde_busco": [
+          ".claude/skills/fabrica/referencia.md §Tanda",
+          ".claude/skills/spec-factory/SKILL.md §Tanda"
+        ],
+        "respuesta_hallada_en": "spec-factory §Tanda («los tests de integración y lo mínimo para unir»): en esta tanda no hizo falta nada más, porque la navegación entre pantallas ya la construye el bloque 5."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "Dos bloques de la misma tanda tocan la misma función (manejarEventoBrevo) y cada uno escribe en correo_eventos: sin un criterio de integración que exija «exactamente una fila», el evento de baja quedaba dos veces.",
+      "sintoma": "01-spec-RN-20.md mapea `unsubscribed` → fila `baja` en correo_eventos y 01-spec-RN-19.md escribe esa misma fila más el PATCH del consentimiento; las dos specs dicen «si el otro bloque ya lo hizo, este solo suma lo suyo», sin fijar quién escribe la fila.",
+      "causa_raiz": "En una tanda las specs de cada bloque se escriben sin ver el código del otro, así que una escritura compartida puede quedar declarada dos veces y nadie lo nota hasta producción.",
+      "solucion": "El criterio C7 de la spec de integración cuenta las filas y los PATCH («exactamente una fila», «un solo PATCH») y el supuesto S2 fija qué camino atiende cada tipo de evento.",
+      "prevencion": "En la spec INT-1 de una tanda, por cada archivo o tabla que aparezca en la §4 de dos bloques, escribir un criterio que cuente las escrituras (una sola fila, una sola llamada), no solo que verifique que ocurrieron.",
+      "firma": "metodo/tanda-escritura-declarada-dos-veces",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-19", "RN-20", "RF-36"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-20.md", "linea": 61, "extracto": "`unsubscribed` → `baja`" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-19.md", "linea": 157, "extracto": "{\"correo_estado\":\"baja\",\"consentimiento_marketing\":false} e inserta `correo_eventos` con `tipo = \"baja\"`" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-seguimiento.test.ts › «INT-1 · C7 · el clic se mide, la baja saca al lead y nada se escribe dos veces»",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec se contradice a medias: RN-19 dice «nadie revive» y RF-53 manda `se-e4` a quien llega a `demo_hecha`, estado al que solo se llega habiendo agendado (y por tanto habiendo salido con `correo_estado = agendo`).",
+      "sintoma": "El recorrido de C1 deja al mismo lead en `agendo` (paso 3) y otra vez `activo` con `correo_paso = 4` (paso 5).",
+      "solucion": "Se sigue RF-53, que es explícito sobre la rama `demo_hecha`, y se escribe el supuesto S4; «nadie revive» se aplica a `baja`, `rebote`, `queja` y `convertido`. No bloquea porque ninguna de las dos lecturas deja el comportamiento sin definir.",
+      "prevencion": "Cuando dos IDs de la misma § se rozan, decirlo en el supuesto de la spec de integración con las dos líneas citadas, para que Sergio lo vea en «Pendientes» del PR en vez de descubrirlo con un correo enviado.",
+      "firma": "spec/rn19-nadie-revive-vs-rama-demo-hecha",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 320, "extracto": "quien llega a `demo_hecha` sin `prueba` recibe `se-e4` a los 2 días y `se-e5` a los 7" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 324, "extracto": "Sale de SE quien agenda (`agendo`, con el último correo en `correo_agendo_desde`) … Nadie revive" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-seguimiento.test.ts › «INT-1 · C1 · el lead recorre las etapas y los correos de la tanda»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "La tanda C deja construida `encolarMoverNegocio` (RF-51) y nadie la llama: RF-52 no devuelve al CRM lo que vino del CRM y el disparo real llega con RF-55 en la tanda D.",
+      "sintoma": "El recorrido completo de la tanda (C1 y C2) no produce ninguna salida de tipo `mover_negocio`, aunque `etapa_venta` llegue a `cliente`.",
+      "causa_raiz": "El reparto por tandas corta la RF por la mitad: la pieza que escribe queda en una tanda y quien la dispara, en la siguiente.",
+      "prevencion": "En la spec de integración, afirmar explícitamente qué salidas NO se producen (no solo cuáles sí): así el auditor no lee la ausencia como un bug y el constructor no la encola «de paso».",
+      "firma": "metodo/pieza-sin-quien-la-dispare-hasta-la-tanda-siguiente",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-51", "RF-52", "RF-55"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-51.md", "linea": 61, "extracto": "Quién lleva `etapa_venta` a `prueba`, `cliente` o `perdido` y llama a `encolarMoverNegocio`: el webhook de conversión (RF-55 · tanda D)" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-52.md", "linea": 63, "extracto": "Esta ruta **no encola ninguna salida**: lo que vino del CRM no se le devuelve al CRM." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-seguimiento.test.ts › «INT-1 · C2 · lo que vuelve del CRM avanza pero nunca retrocede ni rebota al CRM»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La clase «permisos» de una tanda no tiene roles en este producto: la landing es pública y sin sesión, así que se verifica como la credencial de cada puerta (firma HMAC, Bearer y uso del token).",
+      "prevencion": "Antes de escribir «No aplica: permisos», mirar qué protege de verdad cada entrada de la tanda; en un producto sin sesión siguen existiendo puertas que probar, y dejarlas sin criterio es lo que el auditor ciego marca FAIL.",
+      "firma": "metodo/permisos-sin-roles-son-credenciales",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-52", "RF-36"],
+      "evidencia": [
+        { "ruta": ".claude/skills/spec-factory/SKILL.md", "extracto": "`permisos` — por cada rol que la Spec nombra para la interfaz" },
+        { "ruta": ".claude/skills/stack-app/SKILL.md", "extracto": "Sin sesión de usuario: la landing es pública y no hay sesión ni middleware" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-seguimiento.test.ts › «INT-1 · C6 · cada puerta exige su credencial y cada token su uso»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Los criterios de una spec no pueden nombrar archivos de la carpeta de la tarea fuera de 01-* y 08-*, ni un git diff sin ':(exclude).fabrica': el hook de ceguera y el estado los rechazan (FA-137, #408).",
+      "prevencion": "Al citar specs hermanas de una tanda, hacerlo en §2, §3 y §6 (donde el chequeo no mira) y en los criterios citar «RF-xx · Cn», nunca la ruta de un informe.",
+      "firma": "factory/criterio-ciego-y-git-diff-con-exclude",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/hooks/ceguera.check.mjs", "linea": 191, "extracto": "C1: nombra «.fabrica/tareas/7/03-construccion.md»" },
+        { "ruta": ".claude/hooks/ceguera.check.mjs", "linea": 187, "extracto": "avisa('- **C1** · Dado …\\n  · **Verifica:** `git diff origin/dev...HEAD` no trae nada más')" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/estado.mjs avanzar escritura-c spec (rechaza la spec si un criterio nombra un informe ciego)",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

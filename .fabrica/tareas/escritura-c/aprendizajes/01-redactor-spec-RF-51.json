@@ -1,0 +1,176 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T20:10:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar (6, 7), Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/plantillas/01-spec.md", "seccion": "todo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/00-recepcion.md", "seccion": "Requisitos, Archivos probables, Dudas", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "todo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera, §6.x, RF-51", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 a §6.7 (líneas 277-339)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4.1, §4.2, §5, §6 (líneas 100-172)", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "seccion": "tabla", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm, COLUMNAS_LEAD_CRM, encolarSalida", "util": "si" },
+      { "ruta": "src/lib/salidas.test.ts", "seccion": "simulado de Supabase y C25", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETAPAS_VENTA, ETIQUETA_ETAPA, ProveedorCrm", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "crearNegocio, moverNegocio, obtenerPipeline", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.test.ts", "seccion": "crearFetch, C9 a C13", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "fetchSimulado y C13", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "guardia de columnas contra las migraciones (líneas 670-701)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "columnas de leads, tabla salidas, triggers", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "seccion": "todo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-18.md", "seccion": "Alcance NO y Archivos a tocar", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto, repo", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué pasa con una salida `negocio` mientras el pipeline «Escritura en un clic» no existe todavía en HubSpot (lo crea el responsable en la última tanda)?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.3 (RF-44, RN-16) y §6.5 (RF-51)",
+          "docs/embudo-escritura/01-diseno-construccion.md §5 y §6",
+          "docs/embudo-escritura/06-videos-y-sesiones.md",
+          ".claude/skills/plataforma-datos/SKILL.md",
+          ".claude/skills/plataforma-automatizacion/SKILL.md"
+        ],
+        "respuesta_hallada_en": "Ninguna fuente lo dice. Se resolvió por analogía con la falta de token (issue #79, skill plataforma-datos): supuesto S2 de la spec, la salida espera pendiente sin gastar intentos."
+      },
+      {
+        "pregunta": "¿El negocio se crea igual si el contacto todavía no está en HubSpot, o espera a que llegue su upsert?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.5 (RF-51 «asociado a su contacto») y §6.3 (RF-44)",
+          "docs/embudo-escritura/01-diseno-construccion.md §5",
+          "src/lib/proveedores/hubspot-crm.ts"
+        ],
+        "respuesta_hallada_en": "No está escrito; queda como P1 de la spec, resuelta esperando (la lectura de la cola va por creado_en.asc, así que el upsert_contacto corre antes en la misma pasada)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Ninguna fuente dice qué pasa con una salida de negocio mientras el pipeline del CRM no está creado: hoy quemaría sus 5 intentos.",
+      "sintoma": "El pipeline «Escritura en un clic» lo crea el responsable en la última tanda, pero la cola empieza a entregar negocios apenas se despliegue RF-51.",
+      "solucion": "Supuesto S2: un error de configuración del CRM (sin pipeline o sin la etapa) deja la salida pendiente sin sumar intentos, como la falta de token del issue #79.",
+      "firma": "spec/cola-crm-sin-pipeline",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-44", "RN-16"],
+      "evidencia": [
+        {
+          "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "linea": 309,
+          "extracto": "creado por la cola (salida crm, tipo negocio) en la etapa «Demo agendada»"
+        },
+        {
+          "ruta": "src/lib/proveedores/hubspot-crm.ts",
+          "linea": 145,
+          "extracto": "throw new Error(`No existe el pipeline «${PIPELINE_ESCRITURA}» en HubSpot`)"
+        },
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 126,
+          "extracto": "...(siguiente >= MAX_INTENTOS ? { estado: \"fallida\" } : {})"
+        }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/salidas.test.ts › «RF-51 · C10 · sin el pipeline la salida espera pendiente sin gastar intentos»",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-51 pide leads.crm_negocio_id, pero el diseño §4.1 no la lista: la columna no existe en ninguna migración.",
+      "sintoma": "La tabla de columnas nuevas del diseño (§4.1) enumera oferta, etapa_venta, correo_*, saas_* y no crm_negocio_id.",
+      "solucion": "La spec agrega la migración 20261221120000_crm_negocio_id.sql y su fila pendiente en el registro de RO-02.",
+      "firma": "spec/columna-de-la-spec-sin-diseno",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-42", "RO-02"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 309, "extracto": "El id del negocio queda en leads (crm_negocio_id)" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 106, "extracto": "4.1 leads (columnas nuevas): oferta, etapa_venta, operaciones_mes, mutuarias, correo_*, saas_* (sin crm_negocio_id)" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 6, "extracto": "alter table public.leads add column if not exists oferta … saas_plan text;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "destino_ruta": "docs/embudo-escritura/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/migracion-crm-negocio.test.ts › «RF-51 · C1 · la migración solo agrega crm_negocio_id y no cambia las anteriores»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Construir RF-51 vuelve falsas dos pruebas de la tanda A que afirmaban que las salidas de negocio esperan sin entregarse.",
+      "causa_raiz": "La tanda A dejó escrita como criterio la espera provisoria (salidas.test.ts C25 e integracion-cerebro.test.ts C13) en vez de marcarla como provisoria en un comentario.",
+      "prevencion": "Medir la premisa (FA-48) buscando con Grep el tipo de dato que la RF activa: una prueba verde puede estar afirmando justamente lo que esta RF cambia.",
+      "firma": "tests/criterio-provisorio-de-otra-tanda",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-44", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.test.ts", "linea": 313, "extracto": "C25 · las salidas de negocio esperan pendientes sin sumar intentos" },
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 640, "extracto": "C13 · una salida de negocio espera pendiente sin tocar el CRM" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".fabrica/brain/reglas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/salidas.test.ts src/lib/integracion-cerebro.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La guardia de columnas de integracion-escritura.test.ts exige que toda columna de leads usada por la app exista con «add column if not exists» en alguna migración.",
+      "prevencion": "Antes de nombrar una columna nueva en una spec, comprobar que la migración la declara con esa forma exacta: el guardia la busca literalmente.",
+      "firma": "spec/columna-nueva-con-su-migracion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42", "RO-02"],
+      "evidencia": [
+        {
+          "ruta": "src/lib/integracion-escritura.test.ts",
+          "linea": 699,
+          "extracto": "const existe = palabra(sqlLeads, columna) || new RegExp(`add column if not exists ${columna}\\b`).test(migraciones);"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/integracion-escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "El webhook de Calendly ya encola la salida negocio desde la tanda B: RF-51 solo tiene que entregarla, no encolarla.",
+      "causa_raiz": "RF-47 (tanda B) construyó la mitad de RF-51 sin que la Spec lo dijera en la fila de RF-51.",
+      "prevencion": "Buscar con Grep el tipo de la salida en src/ antes de escribir el alcance: la mitad del trabajo puede estar hecha en otra RF.",
+      "firma": "metodo/premisa-medida-en-otra-rf",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-47", "RF-51"],
+      "evidencia": [
+        {
+          "ruta": "src/lib/calendly-webhook.ts",
+          "linea": 287,
+          "extracto": "{ destino: \"crm\", tipo: \"negocio\", clave: `negocio:${lead.id}`, carga: { etapa: \"demo_agendada\" }, leadId: lead.id }"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn \"tipo: \\\"negocio\\\"\" src/lib --include=*.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

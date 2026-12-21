@@ -1,0 +1,134 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:30:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas §6.6, RN-20, RN-12, RF-53", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 (170-195) y §6.5-§6.7 (300-339)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "líneas 87, 109, 118 y §12.7", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda C (104-112)", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "seccion": "tabla", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "clicNoCuenta, interesTrasClic, interesDecaido", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase, armarSalida", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reservaEnSupabase (RPC lead_por_email)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "columnas correo_* y tabla correo_eventos", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "seccion": "retorno de la función", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "exportaciones", "util": "parcial" },
+      { "ruta": "src/lib/migracion-lead-por-email.test.ts", "seccion": "prueba del texto del SQL", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C8, C9, C10", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué pasada aplica el decaimiento del interés (7 y 30 días) en la secuencia SE?",
+        "donde_busco": ["Spec §6.6 RN-20", "Spec §6.6 RF-53", "docs/embudo-escritura/01-diseno-construccion.md §12.7"],
+        "respuesta_hallada_en": "Nadie lo dice: en la S1 lo hace manejarPendientesEmail (src/lib/email/rutas.ts). La spec lo deja en la pasada de RF-53 con su supuesto."
+      },
+      {
+        "pregunta": "¿Un clic que no cuenta (RN-12) deja igual su fila en correo_eventos?",
+        "donde_busco": ["Spec §2.6 RN-12", "Spec §6.6 RN-20", "docs/embudo-escritura/01-diseno-construccion.md línea 118"],
+        "respuesta_hallada_en": "No está escrito; la spec aplica el criterio de la S1 (propiedadesEvento devuelve null y no escribe nada)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-20 no dice si el clic que no cuenta (robot, baja o política) deja igual su fila en correo_eventos.",
+      "firma": "spec/clic-que-no-cuenta",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 325, "extracto": "Se mide por el clic con las reglas de RN-12, pero el estado vive en Supabase: interes en leads y los eventos en correo_eventos" },
+        { "ruta": "src/lib/email/secuencia.ts", "linea": 217, "extracto": "clicNoCuenta: un clic que no cuenta hace que propiedadesEvento devuelva null y no se escriba nada" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/secuencia-escritura.test.ts («RN-20 · C6 · el clic que no cuenta no escribe nada»)",
+      "severidad": "baja",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RN-20", "RN-12"],
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-20 pide el decaimiento a 7 y 30 días pero ninguna RF nombra la pasada que lo aplica en la oferta escritura.",
+      "firma": "spec/decaimiento-sin-pasada",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 325, "extracto": "decaimiento a 7 y 30 días" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 192, "extracto": "Transiciones: se guardan antes de decidir los envíos (así lo hace la S1)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/secuencia-escritura.test.ts («RN-20 · C10 · la pasada guarda el interés decaído»)",
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RN-20", "RF-53"],
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "La función lead_por_email no devuelve las columnas correo_* ni interes: medir RN-20 exige una migración nueva que la recepción no previó.",
+      "sintoma": "La recepción solo dudaba de leads.crm_negocio_id; el bloque de medición necesita leer correo_clics, correo_ultimo_envio e interes por email, y el email no puede ir en la URL.",
+      "causa_raiz": "La función RPC de RF-47 se escribió con las columnas de la cita y sus avisos, no con las de la secuencia de correo.",
+      "solucion": "Migración nueva con una segunda función de solo lectura (lead_correo_por_email), sin tocar la de RF-47 para no cambiarle el tipo de retorno.",
+      "prevencion": "Antes de dar por disponible un dato en Supabase, abrir la función RPC que lo leería y comparar sus columnas (FA-51).",
+      "firma": "api/rpc-sin-columnas-de-correo",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 28, "extracto": "select l.id, l.oferta, l.etapa_venta, l.email, l.nombre, l.empresa, l.telefono, l.rol, l.operaciones_mes, l.mutuarias, l.plazo, l.utm_source, l.utm_content" },
+        { "ruta": ".fabrica/tareas/escritura-c/00-recepcion.md", "linea": 42, "extracto": "las columnas correo_*, interes y correo_eventos vienen de 20261214120000_embudo_escritura.sql" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/migracion-lead-correo.test.ts («RN-20 · C17»)",
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RO-02", "RF-47"],
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "correo_eventos no tiene clave única: un evento repetido de Brevo sumaría otro clic, igual que hoy en la S1.",
+      "sintoma": "Brevo puede reenviar el mismo evento y correo_clics se incrementa de nuevo; la medición queda inflada.",
+      "causa_raiz": "La tabla se diseñó como bitácora de eventos, sin una clave recalculable como la de salidas.",
+      "prevencion": "Si la métrica por clic se usa para decidir a quién llamar, agregar una clave única (lead + código + tipo + momento) en una migración propia.",
+      "firma": "api/correo-eventos-sin-clave",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 55, "extracto": "create table if not exists public.correo_eventos (… sin unique)" },
+        { "ruta": "src/lib/email/secuencia.ts", "linea": 238, "extracto": "const clics = entero(c.iapro_email_clics) + 1" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RN-20"],
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "regla_aplicada",
+      "resumen": "El ambiente dev va sin HUBSPOT_TOKEN, así que la medición de SE no puede exigirlo: hoy el webhook de Brevo responde 502 sin token.",
+      "firma": "entorno/dev-sin-hubspot-token",
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 323, "extracto": "if (!deps.token) return hubspotNoDisponible(ruta, logger, { motivo: \"Falta HUBSPOT_TOKEN\" })" },
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "el ambiente dev de Railway va sin HUBSPOT_TOKEN (sus leads quedan en los logs)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/email/rutas.test.ts («RN-20 · C12 · la medición de SE no necesita HUBSPOT_TOKEN»)",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}
