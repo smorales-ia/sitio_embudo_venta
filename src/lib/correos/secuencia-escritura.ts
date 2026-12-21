@@ -13,6 +13,7 @@ import { preguntas } from "@/content/escritura";
 import { armarCorreoSe, codigoCorreoSe, TOTAL_CORREOS_SE } from "@/content/email-escritura";
 import { primerNombre } from "@/content/email-s1";
 import { SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
+import { RUTA_BAJA } from "@/lib/email/rutas";
 import { enHorarioHabil } from "@/lib/email/secuencia";
 import { firmarToken } from "@/lib/email/token";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
@@ -41,6 +42,9 @@ const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "
 
 /** Una cita en estos estados significa que la persona ya agendó: no entra a la secuencia (RF-53). */
 const CITA_OCUPA: ReadonlySet<string> = new Set(["agendada", "hecha"]);
+
+/** Quien llegó a estas etapas ya convirtió: no recibe ningún correo de prospección (RF-53 · RN-19). */
+const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
 
 // ---------------------------------------------------------------------------------------------
 // Lectura de `leads` con sus `citas` y sus `lead_eventos` (PostgREST, una sola petición)
@@ -93,7 +97,12 @@ export type FilaLeadSe = z.infer<typeof filaLeadSchema>;
 
 /**
  * Los leads de la oferta que podrían recibir un correo. Los filtros del servidor son los que nunca cambian de
- * respuesta (oferta, calificación y consentimiento); el resto se decide en la app, que es quien decide (RN-15).
+ * respuesta (oferta, calificación, consentimiento y los tres estados desde los que todavía sale un correo); el resto
+ * se decide en la app, que es quien decide (RN-15).
+ *
+ * El `or=` y el orden importan: la página son 50 leads, así que sin ellos los que ya terminaron la secuencia —o
+ * quedaron fuera de la ventana de 7 días— ocupan los cupos para siempre y un lead nuevo nunca llega a recibir
+ * `se-e1`. Quien hace más rato que no recibe un correo (o no recibió ninguno) va primero.
  */
 function urlLeads(config: SupabaseConfig): string {
   const filtros = [
@@ -101,7 +110,8 @@ function urlLeads(config: SupabaseConfig): string {
     "oferta=eq.escritura",
     "calificacion=eq.califica",
     "consentimiento_marketing=is.true",
-    "order=creado_en.asc",
+    "or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)",
+    "order=correo_ultimo_envio.asc.nullsfirst,creado_en.asc",
     `limit=${MAX_LEADS_POR_PASADA}`,
   ].join("&");
   return `${config.url}/rest/v1/leads?${filtros}`;
@@ -139,6 +149,9 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
   if (lead.calificacion !== "califica" || lead.consentimiento_marketing !== true) return null;
   const estado = lead.correo_estado ?? "";
   if (ESTADOS_FUERA.has(estado)) return null;
+  // Antes de cualquier rama: quien está en `prueba` o `cliente` no recibe nada más, tenga el estado de correo que
+  // tenga y haya pasado o no por una cita (un correo de prospección a un cliente contradice RF-53 y RN-19).
+  if (ETAPAS_CONVERTIDAS.has(lead.etapa_venta ?? "")) return null;
 
   const ahoraMs = ahora.getTime();
   const enCurso = paso(lead.correo_paso);
@@ -241,8 +254,12 @@ export function armarSalidaSecuencia(entrada: {
   const { lead, numero, sitio, secreto } = entrada;
   const codigo = codigoCorreoSe(numero);
   const utm = utmSe(codigo);
-  // La misma página de baja que la S1 (`/email/baja`), también en la cabecera de un clic (Spec RF-53 · C11).
-  const enlaceBaja = `${sitio}/email/baja?t=${firmarToken(lead.id, "baja", secreto)}`;
+  // Dos direcciones con el mismo token, como en la S1: la **página** `/email/baja` para la persona (cuerpo y pie) y
+  // la **ruta de API** `/api/email/baja` para el lector de correo, que hace un POST a la cabecera (RFC 8058). La
+  // página no atiende POST, así que la baja en un clic solo se registra apuntando la cabecera a la API.
+  const tokenBaja = firmarToken(lead.id, "baja", secreto);
+  const enlaceBaja = `${sitio}/email/baja?t=${tokenBaja}`;
+  const bajaUnClic = `${sitio}${RUTA_BAJA}?t=${tokenBaja}`;
 
   const correo = armarCorreoSe(numero, {
     nombre: primerNombre(lead.nombre),
@@ -258,9 +275,9 @@ export function armarSalidaSecuencia(entrada: {
     asunto: correo.asunto,
     html: correo.html,
     texto: correo.texto,
-    // Baja en un clic desde el lector de correo (RFC 8058), igual que en la S1.
+    // Baja en un clic desde el lector de correo (RFC 8058), igual que en la S1: la ruta de API, que sí recibe el POST.
     cabeceras: {
-      "List-Unsubscribe": `<${enlaceBaja}>`,
+      "List-Unsubscribe": `<${bajaUnClic}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
     etiqueta: codigo,
