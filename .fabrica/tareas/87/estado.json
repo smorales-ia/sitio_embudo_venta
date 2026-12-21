@@ -2,7 +2,7 @@
   "id": "87",
   "titulo": "docs: la Spec marca «pendiente» lo que ya está construido y aplicado (RF-42, RF-43, RF-44, RF-50)",
   "rama": "fabrica/87-spec-marca-pendiente-construido",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "bajo",
   "bloqueo": null,
@@ -101,6 +101,12 @@
       "etapa": "auditoria",
       "resultado": "FALLA",
       "fecha": "2026-12-21T19:23:29.013Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/90",
+      "fecha": "2026-12-21T19:24:45.335Z",
       "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
     }
   ],
