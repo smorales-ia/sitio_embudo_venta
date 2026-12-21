@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-21T20:43:00Z",
+  "paso": "gate",
+  "issue": 106,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril de la tarea y gate", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/01-spec.md", "seccion": "§5 C12", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate y gate.entorno", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Tests y gate", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "Next 16 avisa en el build que metadataBase no está definido cuando una página usa og:image relativa; es aviso, no error, y el gate pasa.",
+      "sintoma": "El build imprime: metadataBase property in metadata export is not set for resolving social open graph or twitter images, using http://localhost:3000.",
+      "causa_raiz": "La metadata de la página usa openGraph con images relativas (iapro-logo.png) y no hay metadataBase en el layout.",
+      "solucion": "Aviso conocido; la tarea 106 no lo trata. Si se quiere quitar, definir metadataBase en el layout o usar URL absoluta de og:image, en una tarea aparte.",
+      "prevencion": "Antes de dar por cerrado un build con og:image, mirar si el aviso de metadataBase aparece y decidir si cuenta.",
+      "firma": "ui/metadatabase-sin-definir",
+      "alcance": "plataforma:nextjs",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "pnpm run build",
+          "extracto": "⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using \"http://localhost:3000\". Build exit 0."
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
