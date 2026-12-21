@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 82,
+  "fecha": "2026-12-19T02:05:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/estado.json", "seccion": "desbloqueos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio que pide editar la Spec (docs/_md) choca con el candado del constructor: la spec debería preverlo como paso fuera de la rama y verificarlo con grep, no con un diff de la rama.",
+      "sintoma": "C7 pedía que git diff --numstat origin/dev...HEAD -- docs/_md diera 1 1; la Spec la aplicó el PR #93 en dev y el comando quedó vacío en la rama.",
+      "causa_raiz": "El redactor puso en §4 una ruta fija del candado del constructor (docs/_md/**) y la verificación dependía de que el cambio estuviera en el diff de la rama.",
+      "solucion": "Se aceptó C7 por lo que mide (los dos grep -cF dan 1 y spec:check verde) y se dejó el desvío en descartes.",
+      "prevencion": "El redactor, al poner una ruta del candado del constructor en §4, la marca como paso aparte y verifica el estado final del archivo (grep), no su presencia en el diff.",
+      "firma": "spec/criterio-en-ruta-del-candado",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/82/03-construccion.md", "extracto": "git diff --numstat origin/dev...HEAD -- docs/_md ':(exclude).fabrica' → vacío, no la fila 1 1 que pedía la spec" },
+        { "comando": "grep -cF '«el Diagnóstico manda oferta diagnostico en las 4 llamadas»' docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "extracto": "1" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs o alcance.mjs avisan si §4 de 01-spec.md nombra una ruta de FIJAS de candado.mjs",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

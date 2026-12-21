@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "issue": 82,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_012gisQPzStz3BKPRWtNr1M4",
+  "fecha": "2026-12-19T03:05:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 100,
+    "relanzados": [
+      { "agente": "constructor", "motivo": "retoma tras desbloqueo (DF-108): su 03-construccion.md de la sesión anterior estaba BLOQUEADO por C7; se relanzó con «Reintento: ya cambiaste src/lib/embudo.ts… termina desde ahí»" }
+    ],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "El redactor-spec asignó al constructor una edición de la Spec (docs/_md/**), que el candado le prohíbe; la tarea se bloqueó con el código en verde. La spec de tarea debería marcar esas filas como fuera del constructor, o la factory necesita una etapa que aplique cambios de Spec aprobados por el responsable.",
+      "firma": "spec/archivos-bajo-candado-en-paragrafo-4",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs avanzar 82 construccion ok", "extracto": "03-construccion.md declara BLOQUEADO: usa «bloquear» con su motivo" }],
+      "destino_sugerido": "regla",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "test:hooks local tarda ~25 min y supera el tope de 10 min del Bash: el probador-gate y el auditor gastaron 30 y 40 min cada uno en esa sola prueba aunque el diff no tocaba la fábrica. Con el diff fuera de .claude/ y scripts/fabrica/, bastaría citar el gate del CI.",
+      "firma": "gate/test-hooks-lento-en-nube",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [{ "comando": "Agent probador-gate / auditor-ciego · tarea 82", "extracto": "duración 1916 s y 2510 s" }],
+      "destino_sugerido": "issue",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
