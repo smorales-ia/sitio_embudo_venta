@@ -1,0 +1,112 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T23:58:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente, FA-135, FA-141, FA-147", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "INT-1 §3 SÍ/NO, §4 (un solo archivo), §5 C1-C9, §6 riesgo de seguridad y S1", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "cero cambios de código; desvíos 1-3", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Candado: el test lo escribió probador-rojo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "lista SECRETOS (CE2): sb_secret_x no calza con ningún patrón", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "seccion": "crearProveedorCrm (lo que el test simula con vi.mock)", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.ts", "seccion": "type Logger = Pick<Console, 'log' | 'error'>; anotar() registra nombres, no valores", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "bajaCorreo.error (contacto@iapro.cl es literal del producto, no dato de un cliente)", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "asuntos SE («estudio de Valparaíso» es copy del diseño §12.7)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/bloques/5/05-rev-seguridad.json", "seccion": "formato y bajas previas", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué método de console usa el servidor para registrar (si hubiera warn/info, el espía de un test sobre log/error dejaría líneas sin revisar)?",
+        "donde_busco": [".claude/skills/stack-app/SKILL.md", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "El código: los cuatro módulos de la tanda definen `type Logger = Pick<Console, \"log\" | \"error\">` y las rutas pasan `console`; no hay console.warn ni console.info en el servidor tocado."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un test de integración que simula fetch en global, falla el caso ante un host no modelado y afirma al final que nada fue a Brevo, HubSpot ni Meta, hace estructural la regla «nunca servicios reales».",
+      "sintoma": "El bloque 6 es solo un test de 894 líneas que ejercita seis Route Handlers con Supabase, el CRM y tres webhooks; el riesgo era que un camino no modelado saliera a la red real.",
+      "solucion": "`vi.stubGlobal('fetch', …)` + `fallosDelModelo` en `afterEach` + `afterAll` con `not.toMatch(/api\\.brevo\\.com|api\\.hubapi\\.com|graph\\.facebook\\.com/)` + `delete process.env.HUBSPOT_TOKEN` antes de cada caso: no existe camino hacia un host real.",
+      "firma": "tests/sin-red-real-estructural",
+      "alcance": "plataforma:vitest",
+      "reglas_relacionadas": ["RN-16"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 290, "extracto": "fallosDelModelo.push(`llamada a un host no simulado: ${url}`);" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 315, "extracto": "for (const l of llamadas) expect(l.url).not.toMatch(/api\\.brevo\\.com|api\\.hubapi\\.com|graph\\.facebook\\.com/);" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 332, "extracto": "delete process.env.HUBSPOT_TOKEN;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'stubGlobal\\(\"fetch\"|not\\.toMatch\\(/api\\\\.brevo' src/lib/integracion-*.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El guardián «ningún log lleva email, nombre ni clave» de un test de integración debe correr en afterAll sobre todo el archivo y con todas las credenciales que el test stubea, no solo en un caso.",
+      "sintoma": "En INT-1 la afirmación vive dentro de C8 (desde `l0`/`e0`) y lista 4 cadenas; C1-C7, que son los únicos que pasan por Calendly y Brevo, y las constantes `SECRETO_CALENDLY` y `TOKEN_BREVO` quedan fuera.",
+      "causa_raiz": "La spec pidió la verificación de logs solo en C8 y el probador la escribió literal; la red de seguridad quedó más corta que lo que §6 de la spec describe.",
+      "prevencion": "Cuando un test stubea N secretos, el guardián de logs lista los N y se evalúa sobre `logSpy.mock.calls`/`errSpy.mock.calls` completos en `afterAll`.",
+      "firma": "tests/guardian-logs-parcial",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 893, "extracto": "for (const prohibido of [EMAIL, NOMBRE, SECRETO_N8N, \"sb_secret_\"]) expect(logs).not.toContain(prohibido);" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 838, "extracto": "const l0 = logSpy.mock.calls.length;" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/integracion-seguimiento.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'SECRETO_CALENDLY\\|TOKEN_BREVO' en la línea del guardián de logs debe ser ≥ 1",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Una clave inventada con prefijo real (`sb_secret_x`) pasa CE2 y gitleaks porque los patrones exigen largo mínimo; el precedente en dev la hace la forma canónica del proyecto.",
+      "firma": "secretos/clave-falsa-con-prefijo-real",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "scripts/fabrica/alcance.mjs", "linea": 165, "extracto": "export const SECRETOS = [ ['webhook de Make', …], ['clave secreta de Clerk', /\\bsk_(?:live|test)_[A-Za-z0-9]{20,}/], … ]" },
+        { "comando": "git grep -n 'sb_secret_' origin/dev -- 'src/lib/*.test.ts'", "extracto": "origin/dev:src/lib/calendly-webhook.test.ts:235:const SUPA = { url: \"https://abcdefghijklmnopqrst.supabase.co\", key: \"sb_secret_x\" };" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar escritura-c → CE2 ok",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "En un bloque cuyo diff es solo un test, lo que el revisor de seguridad mira es el borde del doble: qué módulo se `vi.mock`ea, qué variables se borran o stubean y si fetch queda simulado en global.",
+      "sintoma": "Sin código de producto que revisar, la tentación es aprobar sin leer; pero un `vi.mock` de la fábrica de adaptadores con fetch real detrás abriría un camino a HubSpot si el entorno trajera token.",
+      "solucion": "Se leyó entero el archivo: `vi.mock('@/lib/proveedores/elegir')` solo reemplaza `crearProveedorCrm`, fetch está stubeado en global y `HUBSPOT_TOKEN` se borra; la frontera está cerrada.",
+      "firma": "metodo/revisar-bordes-del-doble",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 48, "extracto": "vi.mock(\"@/lib/proveedores/elegir\", async (importOriginal) => ({ ...(await importOriginal…()), crearProveedorCrm: () => crm.actual }));" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 305, "extracto": "vi.stubGlobal(\"fetch\", vi.fn(fetchSimulado));" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
