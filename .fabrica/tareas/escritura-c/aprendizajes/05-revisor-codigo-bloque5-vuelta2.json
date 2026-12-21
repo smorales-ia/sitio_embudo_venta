@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T23:40:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-19 C1..C14", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "vuelta 2 y desvios", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "baja, leadDelToken, pendientes", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "RN-19", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo",
+      "resumen": "Lectura sin paginar de los emails de la oferta escritura para excluirlos de la S1: tope de 1000 filas de PostgREST.",
+      "solucion": "Bajo; anotado como hallazgo baja, sin cambio ahora.",
+      "prevencion": "Toda lectura de lista completa desde Supabase debe pensar en el tope de filas por defecto.",
+      "firma": "proyecto/postgrest-lectura-sin-paginar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19"],
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 140, "extracto": "leads?oferta=eq.escritura&select=email" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
