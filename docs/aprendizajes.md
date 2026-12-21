@@ -101,3 +101,21 @@ seguridad. PR #95, ya en `main` con la promoción #91; cierra también el #80.
   `factory/candado-sin-lista-de-tests` (enviada a la fábrica).
 - El candado volvió a bloquear un comando que nombraba una carpeta entera (un `cp -r` de los scripts de la fábrica,
   fuga de FA-135); se resolvió importando el archivo exacto. Firma `comandos/candado-grep-carpeta`.
+
+### 2026-12-19 — Tarea #82 · /empezar declara la oferta «diagnostico» (RF-46 · P1)
+**Contexto:** fix de riesgo medio, gate verde y lista en la primera vuelta del aprobador, auditoría PASA. Quedó
+bloqueada ~3 días en la construcción solo porque la spec le pedía al constructor editar la Spec; Sergio la aplicó en
+`dev` con el PR #93 y la tarea siguió desde ahí (1 relanzamiento del constructor).
+- **La spec de la tarea le asignó al constructor un archivo que el candado le prohíbe** (la Spec, `docs/_md/**`): el
+  código estaba en verde y la tarea igual quedó bloqueada. Firma `factory/spec-en-ruta-fija-del-candado` (enviada a la
+  fábrica).
+- **Después del desbloqueo, el criterio que medía el diff de la rama ya no se podía cumplir** tal como estaba escrito:
+  el cambio de la Spec entró por `dev`, no por el PR. Constructor, aprobador y auditor lo juzgaron por el estado final
+  (el texto está y `spec:check` en verde). Firma `factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base` (enviada
+  a la fábrica).
+- **El script de riesgo vio «bajo» un cambio que decide qué se guarda de cada lead** (`src/lib/embudo.ts`); el revisor
+  de riesgo lo subió a medio a mano. Firma `factory/riesgo-cuerpo-del-lead` (issue pedido).
+- `test:hooks` volvió a pasar del tope de 10 min en la nube: el probador del gate y el auditor gastaron ~30 y ~40 min
+  en esa sola prueba aunque el cambio no tocaba la fábrica. Firma `tests/test-hooks-duracion` (ya enviada a la fábrica).
+- La copia local del issue #74 tenía «Respuestas» vacía: la decisión de Sergio solo se leía en el issue #82. Firma
+  `factory/respuestas-issue-sin-refrescar`.

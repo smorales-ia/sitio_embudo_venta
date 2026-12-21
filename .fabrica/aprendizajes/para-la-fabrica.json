@@ -352,6 +352,62 @@
       ],
       "tarea": 79,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/spec-en-ruta-fija-del-candado",
+      "alcance": "factory",
+      "resumen": "El redactor-spec asignó al constructor una edición de la Spec (docs/_md/**), ruta fija del candado: la tarea quedó bloqueada 3 días con el código en verde.",
+      "sintoma": "El criterio C7 exigía editar la fila de RF-46 de la Spec y regenerar el mapa; el constructor no puede escribir docs/_md/** y la etapa de construcción quedó BLOQUEADA solo por C7, con C1 a C6 en verde.",
+      "causa_raiz": "El redactor-spec no contrasta la tabla de archivos de §4 de 01-spec.md con la tabla FIJAS de candado.mjs al asignar archivos al constructor.",
+      "prevencion": "Que el redactor marque en §4 las filas bajo candado (Spec, mapa) como «las aplica el director o el responsable» o que el director las aplique antes del constructor; un aviso de alcance.mjs o estado.mjs si una fila de §4 calza con FIJAS sin decir quién la aplica.",
+      "evidencia": [
+        {
+          "ruta": ".claude/hooks/candado.mjs",
+          "linea": 107
+        },
+        {
+          "ruta": ".fabrica/tareas/82/01-spec.md",
+          "linea": 65
+        },
+        {
+          "ruta": ".fabrica/tareas/82/aprendizajes/03-constructor-vuelta1.json",
+          "linea": 30
+        },
+        {
+          "ruta": ".fabrica/tareas/82/aprendizajes/09-director.json",
+          "linea": 22
+        }
+      ],
+      "tarea": 82,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base",
+      "alcance": "factory",
+      "resumen": "Cuando el desbloqueo aplica en la integración un cambio bajo candado (DF-108), un criterio que mide el diff de la rama queda falso aunque el estado final se cumpla.",
+      "sintoma": "C7 pedía que git diff --numstat origin/dev...HEAD -- docs/_md diera una fila 1/1; tras mezclar dev con el PR que aplicó la Spec, la salida fue vacía aunque los grep del texto dan 1 y spec:check está al día. Constructor, aprobador y auditor lo anotaron como desvío.",
+      "causa_raiz": "El criterio supuso que la tarea escribiría la Spec en su propia rama; el candado lo impidió y el desbloqueo movió el cambio a dev, fuera del diff del PR.",
+      "prevencion": "Cuando §4 nombra una ruta del candado (docs/_md/**, docs/brain/reglas/**), el redactor escribe el criterio sobre el estado final (grep en HEAD y spec:check), no sobre el diff de la rama; o estado.mjs, al desbloquear, avisa si un criterio cita ese diff.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/82/01-spec.md",
+          "linea": 135
+        },
+        {
+          "ruta": ".fabrica/tareas/82/aprendizajes/03-constructor-vuelta1.json",
+          "linea": 80
+        },
+        {
+          "ruta": ".fabrica/tareas/82/aprendizajes/06-aprobador-vuelta1.json",
+          "linea": 29
+        },
+        {
+          "ruta": ".fabrica/tareas/82/aprendizajes/08-auditor-ciego.json",
+          "linea": 36
+        }
+      ],
+      "tarea": 82,
+      "version_fabrica": "1.1.15"
     }
   ]
 }
