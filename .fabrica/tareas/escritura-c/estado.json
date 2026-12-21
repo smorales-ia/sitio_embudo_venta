@@ -2,8 +2,8 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -277,6 +277,12 @@
       "resultado": "bloque 5/6 «baja global y salida de la secuencia»: empieza",
       "fecha": "2026-12-21T22:37:38.094Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-21T22:43:22.804Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
@@ -378,7 +384,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "ee4d2d6a55385843ba8f74bf7528105bf9cdb312",
         "archivos": [
           "docs/brain/migraciones-aplicadas.md",
           "src/app/api/email/brevo/route.ts",
@@ -397,9 +403,9 @@
           "RN-19"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [

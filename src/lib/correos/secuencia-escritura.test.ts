@@ -8,6 +8,8 @@ import {
   interesDecaidoSe,
   medirEventoSe,
   pasadaSecuenciaEscritura,
+  transicionSe,
+  type FilaLeadSe,
 } from "@/lib/correos/secuencia-escritura";
 
 // RF-53 · secuencia SE de la oferta `escritura`: la app decide leyendo Supabase, arma 5 correos y los deja en la cola de
@@ -549,8 +551,7 @@ describe("RN-20 · medición por clic de la secuencia SE", () => {
       const eventos = eventosCorreo(f);
       expect(eventos).toHaveLength(1);
       expect(eventos[0].body).toMatchObject({ lead_id: UUID, codigo: "se-e2", tipo });
-      // Quién sale de la secuencia lo decide el bloque 5 (RN-19): aquí solo se mide.
-      expect(parchesLeads(f)).toHaveLength(0);
+      // Quién sale de la secuencia y qué se escribe en `leads` lo decide RN-19 (bloque 5): aquí solo se mide el evento.
     }
   });
 
@@ -574,5 +575,78 @@ describe("RN-20 · medición por clic de la secuencia SE", () => {
     expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ interes: "frio" }]);
     // Gemelo de presencia: quien aún no cumple los 7 días queda como estaba.
     expect(parchesDe(f, uid(3))).toHaveLength(0);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// RN-19 · salida de la secuencia SE: quien agenda, convierte, se da de baja, rebota o marca spam no vuelve
+// ---------------------------------------------------------------------------------------------------------------------
+describe("RN-19 · salida de la secuencia SE", () => {
+  /** El PATCH condicional que saca de SE a un lead `activo`: la condición también va en el filtro de la URL. */
+  const URL_SALIDA = `${SB.url}/rest/v1/leads?id=eq.${UUID}&correo_secuencia=eq.se&correo_estado=eq.activo`;
+  /** Un lead `activo` en SE que ya recibió se-e2, de hace 3 días (todavía no le toca se-e3, que pide 7). */
+  const activoEnPaso2 = (o: Record<string, unknown> = {}) =>
+    enSe(MARTES_10, UUID, { correo_paso: 2, correo_ultimo_envio: hace(MARTES_10, 3 * D), ...o });
+
+  it("RN-19 · C1 · quien ya salió no vuelve a la secuencia", async () => {
+    const estados = ["agendo", "convertido", "baja", "rebote", "queja", "terminado"];
+    const fuera = estados.map((estado, i) =>
+      enSe(MARTES_10, uid(i + 1), {
+        correo_paso: 2,
+        correo_estado: estado,
+        correo_ultimo_envio: hace(MARTES_10, 8 * D),
+      }),
+    );
+    // Gemelo de presencia: un lead nuevo de la misma pasada sí entra con se-e1.
+    const entra = lead(MARTES_10, { id: uid(9) });
+    const { f } = await correr([...fuera, entra], MARTES_10);
+
+    expect(claves(f)).toEqual([`secuencia:${uid(9)}:se-e1`]);
+    for (const l of fuera) {
+      expect(transicionSe(l as unknown as FilaLeadSe, MARTES_10)).toBeNull();
+      expect(parchesDe(f, l.id)).toHaveLength(0);
+      expect(eventosCorreo(f).filter((e) => e.body.lead_id === l.id)).toHaveLength(0);
+    }
+    expect(parchesDe(f, uid(9))).toHaveLength(1);
+  });
+
+  it("RN-19 · C2 · un lead de otra secuencia no entra a SE", async () => {
+    const deLaS1 = lead(MARTES_10, { id: uid(1), correo_secuencia: "s1", correo_estado: null });
+    // Gemelo de presencia: el mismo lead sin secuencia ajena sí entra.
+    const libre = lead(MARTES_10, { id: uid(9) });
+    const { f } = await correr([deLaS1, libre], MARTES_10);
+
+    expect(claves(f)).toEqual([`secuencia:${uid(9)}:se-e1`]);
+    expect(parchesDe(f, uid(1))).toHaveLength(0);
+    expect(eventosCorreo(f).some((e) => e.body.lead_id === uid(1))).toBe(false);
+  });
+
+  it("RN-19 · C3 · quien agenda sale con su último correo", async () => {
+    const { f } = await correr([activoEnPaso2({ citas: [{ estado: "agendada" }] })], MARTES_10);
+
+    const parches = parchesLeads(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toBe(URL_SALIDA);
+    expect(parches[0].body).toEqual({ correo_estado: "agendo", correo_agendo_desde: "se-e2" });
+    expect(salidas(f)).toHaveLength(0);
+
+    // Gemelo de presencia: una cita cancelada no es haber agendado.
+    const cancelada = await correr([activoEnPaso2({ citas: [{ estado: "cancelada" }] })], MARTES_10);
+    expect(parchesLeads(cancelada.f)).toHaveLength(0);
+  });
+
+  it("RN-19 · C4 · quien convierte sale de la secuencia", async () => {
+    for (const etapa of ["prueba", "cliente"]) {
+      const { f } = await correr([activoEnPaso2({ etapa_venta: etapa })], MARTES_10);
+      const parches = parchesLeads(f);
+      expect(parches).toHaveLength(1);
+      expect(parches[0].url).toBe(URL_SALIDA);
+      expect(parches[0].body).toEqual({ correo_estado: "convertido" });
+      expect(salidas(f)).toHaveLength(0);
+    }
+
+    // Gemelo de presencia: con una etapa que no es de conversión no se escribe ninguna salida.
+    const { f } = await correr([activoEnPaso2({ etapa_venta: "demo_agendada" })], MARTES_10);
+    expect(parchesLeads(f)).toHaveLength(0);
   });
 });
