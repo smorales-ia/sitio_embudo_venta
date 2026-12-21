@@ -1,0 +1,31 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "next.config.ts",
+      "linea": 28,
+      "detalle": "El desvío deja de ser un 404 y es una salida aceptable: /escritura explica cómo funciona (sección «Cómo funciona» con sus pasos), quién no es el público y ofrece la prueba gratis. No es callejón sin salida. Fricción menor: la persona descartada como «no es para ti» aterriza arriba, donde está el botón de agendar la demo, y la promesa del botón («Ver cómo funciona») queda varias secciones más abajo.",
+      "sugerencia": "Opcional, sin construir páginas nuevas: apuntar el desvío a la sección «Cómo funciona» de la landing (ancla) si la sección tiene id, para que el botón cumpla lo que dice. Si no, dejarlo como está hasta RF-56 (tanda D)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/escritura.ts",
+      "linea": 121,
+      "detalle": "El texto del descarte dice «igual puedes ver cómo funciona» (sin video por ahora). La landing lo cumple con los pasos escritos, así que no hay engaño; el texto no se toca (literal del diseño §12.4).",
+      "sugerencia": "Sin cambio."
+    }
+  ],
+  "revisado": [
+    "/escritura tiene la sección «Cómo funciona» con sus pasos, la lista de «para quién no» y la prueba gratis de 14 días: cumple lo que promete el botón.",
+    "Quien fue descartado vuelve a ver el botón de agendar la demo arriba del todo: fricción menor, no bloqueo, porque la misma página le explica para quién no es y le deja la prueba gratis.",
+    "Pasa de un 404 a una página útil. Sin mensaje técnico ni culpa al usuario; el texto de la pantalla de descarte no cambia.",
+    "permanent: false, así que se puede retirar sin dejar rastro en navegadores ni buscadores.",
+    "La prueba C5/C6 de sitio.test.ts obliga a retirarlo cuando exista la página de la tanda D.",
+    "Los otros 3 archivos del diff no tocan texto de interfaz, salvo la línea de documentación de gracias.videoBoton «Ver el video»."
+  ],
+  "notas": [
+    "Informe guardado por el director: el candado de revisor-ux solo admite .fabrica/tareas/<id>/05-rev-ux.json y esta reparación vive en la subcarpeta reparacion/. El agente no lo rodeó ni sobrescribió el informe de la tanda."
+  ]
+}

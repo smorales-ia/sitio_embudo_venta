@@ -1,0 +1,34 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: next.config.ts — alto — configuración de Next (next.config.*)",
+    "juicio: next.config.ts — alto — el nivel no se sube (el script ya da alto): el juicio lo confirma con causa propia. El desvío /escritura/videos → /escritura es enrutado del framework y viaja a producción con la promoción dev → qa → main; en Next una redirección de next.config gana sobre la página del mismo source, así que tapa la pantalla de RF-56 si la tanda D la construye y nadie retira el desvío (RG1). Revisado: source literal sin :param ni has (no es desvío abierto), destination fija, permanent: false (307, no se cachea), sin bucle, sin solape con /escritura/empezar, /escritura/gracias, /empezar, /documentos ni /api/* — verificado contra las reglas vigentes de next.config.ts",
+    "juicio: src/lib/sitio.test.ts — medio — la única red que obliga a retirar el desvío mira un solo nombre de archivo (existsSync de src/app/escritura/videos/page.tsx, línea 90): si la tanda D nombra su entrada de otra forma, el desvío sigue tapando la pantalla y ninguna prueba falla. No sube el nivel (ya es alto) y los cuatro revisores lo dejaron en «baja»; queda como pendiente del PR y del issue de la tanda D",
+    "juicio: .fabrica/tareas/74/reparacion/04-gate.json — medio — el chequeo #409 del script quedó apagado: RE_GATE_TAREA (scripts/fabrica/riesgo.mjs:65) no acepta la subcarpeta reparacion/, así que el script no miró si algún archivo de código cambió después del sha del gate. Comprobado a mano: git diff a668ea8..HEAD --stat -- . ':(exclude).fabrica' → vacío, así que el gate (ok: true, 9 pasos, build y C10 incluidos) probó exactamente el código que entra y no hay nivel que sumar por #409",
+    "juicio: 06-aprobacion.json descartes — sin efecto — ningún hallazgo «alta» descartado: los 5 descartes son «baja» con razón escrita y los cuatro revisores dieron «aprobado». La lógica nueva tiene prueba que la cubre (C5/C6 de src/lib/sitio.test.ts más la medición C10 del gate: /escritura/videos 307 → /escritura y las otras cuatro rutas 200), así que no corresponde el «al menos medio» por lógica sin test",
+    "juicio: (todo el diff) — bajo — nada de lo que vigilan las skills de proyecto: sin escrituras a Supabase ni a HubSpot, sin propiedades ni valores nuevos, sin migraciones, sin Route Handlers, sin n8n/Meta/Brevo/Calendly, sin secretos ni NEXT_PUBLIC_*, sin autenticación (la landing es pública), sin content/legal/**, sin docs/_md/** y sin tocar .claude/, .github/ ni factory.config.json"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": "next.config.ts",
+        "nivel": "alto",
+        "regla": "configuración de Next (next.config.*)"
+      }
+    ],
+    "lineas": 6,
+    "lineas_fabrica": 796,
+    "lineas_tests": 42,
+    "archivos": 17,
+    "confirmacion": null
+  },
+  "notas": [
+    "Informe entregado en el mensaje del agente y guardado por el director: el candado de revisor-riesgo solo admite .fabrica/tareas/<id>/07-… y esta reparación vive en la subcarpeta reparacion/ (.claude/hooks/candado.mjs:88). El agente no lo rodeó ni sobrescribió .fabrica/tareas/74/07-riesgo.json, que es el informe de la tanda.",
+    "El script sí corrió y sí aplica, pese a que ccr-849a9bab-dkwhwd no es una rama de tarea de la fábrica y la tanda está cerrada: riesgo.mjs compara ramas, no lee el estado de la tanda. La regla T7 (una tanda es alto siempre) no se disparó porque el cambio no trae ningún estado.json de tarea; el nivel sale solo de next.config.ts. «confirmacion: null» es informativo (#472: solo se llena con nivel bajo).",
+    "Este PR no usa auto-merge en ningún caso: lo mergea el responsable. El workflow recalcula el nivel con el script de la rama base y toma el mayor entre ese y este «nivel»: alto se mantiene.",
+    "Pendientes para el PR, heredados de la aprobación: 1) ampliar la prueba C5/C6 a la carpeta src/app/escritura/videos/ y dejar «retirar el desvío /escritura/videos de next.config.ts» en el issue de la tanda D; 2) deuda previa, ajena a esta reparación: urlSaasEscritura de src/lib/enlaces-saas.ts no comprueba https."
+  ]
+}
