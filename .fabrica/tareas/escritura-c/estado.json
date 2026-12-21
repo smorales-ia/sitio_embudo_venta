@@ -2,7 +2,7 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "gate",
+  "etapa": "revision",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -253,6 +253,12 @@
       "resultado": "ok",
       "fecha": "2026-12-21T22:17:53.111Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-21T22:25:58.880Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
@@ -350,7 +356,7 @@
           "RN-20"
         ],
         "base": false,
-        "etapa": "gate",
+        "etapa": "revision",
         "resultado": null,
         "vueltas": 1,
         "causa": null,
