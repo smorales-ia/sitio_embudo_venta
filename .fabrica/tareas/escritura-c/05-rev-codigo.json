@@ -5,44 +5,37 @@
     {
       "severidad": "alta",
       "archivo": "src/lib/correos/secuencia-escritura.ts",
-      "linea": 98,
-      "detalle": "La lectura de leads trae siempre los 50 más antiguos (order=creado_en.asc, limit=50) y solo filtra en el servidor oferta, calificacion y consentimiento. Los leads fuera de ventana (más de 7 días sin secuencia) o con la secuencia terminada nunca salen de esa lista, así que al pasar de 50 leads calificados con consentimiento los nuevos jamás llegan a siguienteCorreoSe: se-e1 deja de enviarse para siempre. Ningún test lo cubre.",
-      "sugerencia": "Acotar la consulta en PostgREST a lo que puede necesitar un correo: or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha) y, para correo_estado nulo, creado_en=gte.<ahora-7d> (con and/or anidado); ordenar por correo_ultimo_envio.asc.nullsfirst o paginar con offset hasta agotar. Pasar `ahora` a urlLeads. Añadir un test con más de 50 filas viejas y un lead nuevo al final."
+      "linea": 113,
+      "detalle": "El or= nuevo deja pasar a todo lead con correo_estado nulo, sin importar su edad, y el orden correo_ultimo_envio.asc.nullsfirst,creado_en.asc pone primero a los más antiguos sin envío. Un lead con estado nulo de más de 7 días (fuera de la ventana de RF-53), o que agendó (cita agendada/hecha, hasta que el bloque 5 escriba agendo), nunca sale de esa lectura y siempre va delante de los nuevos. Con 50 de esos, los leads nuevos no llegan a siguienteCorreoSe y se-e1 deja de salir (el hallazgo alta de la vuelta 1 queda a medias). Lo mismo con leads en demo_hecha y correo_paso >= 5. Ningún test lo cubre (el fetch simulado ignora el filtro).",
+      "sugerencia": "Pasar `ahora` a urlLeads y acotar a lo que aún puede recibir correo: or=(and(correo_estado.is.null,creado_en.gte.<ahora-7d ISO>),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.5))); ordenar por creado_en.desc para que los nuevos no queden detrás. Añadir un test que afirme el filtro en la URL (contiene creado_en=gte o creado_en.gte y correo_paso.lt.5)."
     },
     {
       "severidad": "media",
       "archivo": "src/lib/correos/secuencia-escritura.ts",
-      "linea": 137,
-      "detalle": "El comentario dice «Quien está en prueba o cliente no recibe nada más», pero el código no mira etapa_venta = prueba|cliente fuera de la rama demo_hecha. Un lead que entró por la conversión del SaaS (prueba/cliente, sin fila en citas) y está sin secuencia recibe se-e1, o si va activo recibe se-e2/se-e3. Solo la ausencia de cita lo protege, y esa no existe en ese camino. Va contra RF-53 y contra el texto propio.",
-      "sugerencia": "Al inicio de siguienteCorreoSe: if (lead.etapa_venta === 'prueba' || lead.etapa_venta === 'cliente') return null; con un test para entrada y para rama activa."
+      "linea": 16,
+      "detalle": "Importar RUTA_BAJA de src/lib/email/rutas.ts mete HubSpot en el grafo de la cola: salidas.ts -> secuencia-escritura.ts -> email/rutas.ts -> hubspot.ts. La guardia n8n-sin-negocio.test.ts (C8) solo mira imports directos y no lo ve, pero la regla de plataforma-automatizacion es que salidas.ts no dependa de HubSpot. Además rutas.ts es la S1, que la spec dice no tocar ni acoplar.",
+      "sugerencia": "Mover RUTA_BAJA a un módulo hoja sin dependencias (p. ej. src/lib/email/constantes.ts) y que rutas.ts y secuencia-escritura.ts lo importen de ahí; o definir la ruta una sola vez en secuencia-escritura sin importar rutas.ts."
     },
     {
-      "severidad": "media",
+      "severidad": "baja",
       "archivo": "src/lib/correos/secuencia-escritura.ts",
-      "linea": 245,
-      "detalle": "La baja de SE apunta a /email/baja?t=<uuid>.<firma>, que resuelve el contacto en HubSpot por id numérico: con un uuid la persona ve error y no se da de baja (el propio constructor lo anota). Además List-Unsubscribe con la página (no la ruta POST) incumple RFC 8058 de un clic. Mientras no esté el bloque 5, la secuencia puede encenderse en producción sin baja efectiva (ley 21.719).",
-      "sugerencia": "Dejar la decisión escrita en la spec del bloque 5 y que la activación de SE (cron/variable) no ocurra antes; mínimo, un interruptor explícito (p. ej. CORREO_SE_ACTIVA) o BLOQUEADO en el cierre de la tanda hasta que baja funcione con uuid. Alinear la cabecera con /api/email/baja cuando se haga esa ruta."
+      "linea": 28,
+      "detalle": "ENTRADA_HASTA_MS y ENTRADA_DESDE_MS también existen en src/lib/email/secuencia.ts (S1) con nombres idénticos y se importan en rutas.ts: constantes con dos fuentes y nombre confuso (HASTA=2h es en realidad el mínimo de antigüedad).",
+      "sugerencia": "Renombrar a ENTRADA_SE_MIN_MS / ENTRADA_SE_MAX_MS."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/salidas.ts",
-      "linea": 544,
-      "detalle": "Si falta el secreto N8N_HMAC_SECRET (con sitio presente) el log dice {falta: 'sitio'}, que engaña.",
-      "sugerencia": "Calcular falta = !deps.sitio ? 'sitio' : 'secreto'."
-    },
-    {
-      "severidad": "baja",
-      "archivo": "src/lib/email/token.ts",
-      "linea": 27,
-      "detalle": "El patrón de id (numérico o uuid) está duplicado: constante ID y regex en línea de leerToken.",
-      "sugerencia": "Derivar la regex de lectura de la misma fuente (new RegExp con ID.source) o extraer una constante compartida."
+      "linea": 545,
+      "detalle": "Si falta N8N_HMAC_SECRET con sitio presente, el log dice falta: sitio, que engaña (ya señalado en vuelta 1).",
+      "sugerencia": "falta = !deps.sitio ? 'sitio' : 'secreto'."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/secuencia-escritura.ts",
-      "linea": 334,
-      "detalle": "El evento correo_eventos tipo «enviado» se registra al encolar, no cuando n8n confirma el envío; si Brevo falla 5 veces la métrica cuenta un envío que no existió.",
-      "sugerencia": "Documentarlo en el comentario o moverlo a la confirmación de salidas/hecha en el bloque de medición."
+      "linea": 351,
+      "detalle": "El evento correo_eventos 'enviado' se registra al encolar, no al confirmar n8n; si Brevo falla 5 veces cuenta un envío que no existió. Además la baja de SE con uuid sigue dependiendo del bloque 5 (descartado por el aprobador, a Pendientes del PR).",
+      "sugerencia": "Documentarlo en el comentario del evento; INT-1 debe probar baja de punta a punta."
     }
   ]
 }
