@@ -1,0 +1,36 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "bloque": "2/6",
+  "pendientes": [
+    "[rev-codigo] src/lib/etapas.ts:83 (y su uso en src/lib/crm-etapas.ts:192) — la regla y el filtro se contradicen cuando el lead está en `perdido`: `etapaAAplicar(\"perdido\", <etapa>, \"crm\")` devuelve la etapa (RN-18 · C5), pero `filtroEtapasAnteriores(<etapa>)` solo acepta `etapa_venta.is.null` o las etapas anteriores en línea, así que el PATCH no toca ninguna fila y la ruta igual suma `aplicados += 1`: sacar a un lead de `perdido` desde el CRM no se aplica y el resumen miente. Agrega en `src/lib/etapas.ts` una función nueva `filtroEtapaAplicable(actual, nueva)` que devuelva `filtroEtapaExacta(\"perdido\")` cuando `actual === \"perdido\"` y, en cualquier otro caso, exactamente `filtroEtapasAnteriores(nueva)`, y úsala en el PATCH de `src/lib/crm-etapas.ts` en lugar de `filtroEtapasAnteriores(nueva)`. NO cambies `filtroEtapasAnteriores` (RN-18 · C8 fija su texto literal) ni ningún test del candado de `02-pruebas.md`. — verifica: `pnpm exec vitest run src/lib/etapas.test.ts src/lib/crm-etapas.test.ts src/lib/crm-etapas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts` en verde (RF-52 · C6 sigue viendo el fragmento `or=(etapa_venta.is.null,etapa_venta.in.(lead,calificado,demo_agendada))` para un lead que no está en `perdido`, y RF-52 · C8 sigue con `etapa_venta=not.eq.perdido`) y `grep -n \"filtroEtapaAplicable\" src/lib/etapas.ts src/lib/crm-etapas.ts` devuelve al menos una línea en cada archivo y `grep -n \"filtroEtapasAnteriores(nueva)\" src/lib/crm-etapas.ts` ninguna; anótalo en «Desvíos» de 03-construccion.md indicando que el caso `perdido → <etapa>` no tiene test vitest porque los cuatro archivos de prueba están bajo candado."
+  ],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/crm-etapas.ts:299 — `aplicados` suma cada PATCH con 2xx aunque `Prefer: return=minimal` no diga cuántas filas cambió; ante una carrera el resumen sobrecuenta",
+      "razon": "baja: queda como deuda. El conteo exacto exigiría `return=representation`, que RF-52 · C6 y C8 no piden (afirman `return=minimal` y `aplicados: 1`): cambiarlo rompería dos tests del candado. El caso concreto que hoy sí sobrecuenta (el lead en `perdido`) se arregla con el pendiente de arriba"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/calendly-webhook.ts:329 — `etapaTrasCancelarDemo(ETAPA_DEMO)` recibe una constante, así que la guarda `if (anterior === null) return true` es código muerto",
+      "razon": "baja: queda como deuda. El webhook conserva la conducta que RN-18 · C11 exige (suite de regresión en verde) y cambiar la lectura de la etapa real del lead es trabajo de RF-47, fuera del alcance SÍ de este bloque"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "n8n/workflows/pruebas/embudo-crm-etapas.json:31 — ante un fallo el nodo devuelve `{ ok:false, estado }` sin lanzar, así que n8n marca la ejecución como exitosa",
+      "razon": "baja: ya existía en la rama de integración. Los otros tres workflows firmados (`embudo-salidas`, `embudo-email-envios`, `embudo-recordatorios`) hacen igual; cambiar solo este rompería el patrón. Si se cambia, es para los cuatro y es decisión de arquitectura de n8n"
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/app/api/crm/etapas/route.ts:20 — `crearProveedorCrm(process.env, { logger: console })` corre antes de verificar la firma: con `CRM_PROVEEDOR=hubspot` sin `HUBSPOT_TOKEN` cada petición, también la anónima, deja el log `crm_sin_token`",
+      "razon": "baja: ya existía en la rama de integración — `src/app/api/salidas/pendientes/route.ts:19` de `origin/dev` tiene la misma línea (verificado con `git show origin/dev:src/app/api/salidas/pendientes/route.ts`). No hay fuga de secreto ni de dato personal; arreglar solo esta ruta dejaría las dos inconsistentes. Va al PR como pendiente para INT-1 (bloque 6), que puede cambiar las dos a la vez"
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/crm-etapas.ts:134 — quien tenga `N8N_HMAC_SECRET` puede, con la lista firmada en el cuerpo, poner `perdido` o cualquier avance a cualquier lead por su email",
+      "razon": "baja: es el contrato que fijan RF-52 y los criterios C2 y C9 de la spec, con la firma obligatoria y RN-18 acotando el daño. No es un cambio de este bloque: el ensanche del alcance de ese secreto se anota en la tabla de secretos de la skill `plataforma-automatizacion` al cerrar la tanda"
+    }
+  ],
+  "fecha": "2026-12-21T20:20:00Z"
+}
