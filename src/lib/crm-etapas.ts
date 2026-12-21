@@ -12,7 +12,7 @@
  * Sin dependencias de Next.js, para probarla con fetch, reloj, logger y adaptador del CRM simulados.
  */
 import { z } from "zod";
-import { etapaAAplicar, filtroEtapasAnteriores } from "@/lib/etapas";
+import { etapaAAplicar, filtroEtapaAplicable } from "@/lib/etapas";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
 import { emailSchema } from "@/lib/lead";
 import { ETAPAS_VENTA, ETIQUETA_ETAPA, type EtapaVenta, type ProveedorCrm } from "@/lib/proveedores/crm";
@@ -185,12 +185,13 @@ export async function manejarEtapasCrm(deps: EtapasCrmDeps): Promise<RespuestaRu
       continue;
     }
 
-    const nueva = etapaAAplicar((lead.etapa_venta ?? null) as EtapaVenta | null, etapa, "crm");
+    const actual = (lead.etapa_venta ?? null) as EtapaVenta | null;
+    const nueva = etapaAAplicar(actual, etapa, "crm");
     if (nueva === null) continue; // retroceso o la misma etapa: la app no deshace lo que movió el responsable.
 
     // El filtro repite la condición de RN-18 en la base: nunca retrocede una etapa que cambió entre leer y escribir.
     const avance = await pedirSupabase(
-      `${config.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}&${filtroEtapasAnteriores(nueva)}`,
+      `${config.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}&${filtroEtapaAplicable(actual, nueva)}`,
       "PATCH",
       config,
       op,

@@ -92,3 +92,14 @@ export function filtroEtapasAnteriores(nueva: EtapaVenta): string {
 export function filtroEtapaExacta(etapa: EtapaVenta): string {
   return `etapa_venta=eq.${etapa}`;
 }
+
+/**
+ * El fragmento que acompaña al `PATCH` de la etapa que `etapaAAplicar` ya aprobó, mirando también de dónde sale el
+ * lead: desde `perdido` solo el responsable (o una conversión) lo mueve, y `filtroEtapasAnteriores` no lo deja pasar
+ * porque `perdido` está fuera de la línea del embudo. Así la condición de la base dice lo mismo que la regla y un
+ * avance aprobado nunca se pierde sin que nadie se entere.
+ */
+export function filtroEtapaAplicable(actual: EtapaVenta | null, nueva: EtapaVenta): string {
+  if (actual === "perdido") return filtroEtapaExacta("perdido");
+  return filtroEtapasAnteriores(nueva);
+}

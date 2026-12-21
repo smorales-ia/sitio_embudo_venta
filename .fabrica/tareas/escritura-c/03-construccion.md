@@ -1,9 +1,11 @@
-# Construcción · tarea escritura-c · bloque 2/6 (RF-52, RN-18) · vuelta 1
+# Construcción · tarea escritura-c · bloque 2/6 (RF-52, RN-18) · vuelta 2
 Estado: LISTA
 
 ## Archivos
 | Ruta | A/M/D | Qué y por qué |
 |---|---|---|
+| `src/lib/etapas.ts` | M | **vuelta 2** · suma `filtroEtapaAplicable(actual, nueva)`: `filtroEtapaExacta("perdido")` cuando el lead está en `perdido` y, en cualquier otro caso, exactamente `filtroEtapasAnteriores(nueva)`. `filtroEtapasAnteriores` no cambia (RN-18 · C8 fija su texto) |
+| `src/lib/crm-etapas.ts` | M | **vuelta 2** · el `PATCH` usa `filtroEtapaAplicable(actual, nueva)` en vez de `filtroEtapasAnteriores(nueva)`: sacar a un lead de `perdido` desde el CRM ahora sí toca la fila y `aplicados` deja de mentir |
 | `src/lib/etapas.ts` | A | RN-18 en un solo lugar: `ORDEN_ETAPAS` (las seis en línea, `perdido` fuera), `esAvance`, `etapaAAplicar` (con `origen` app · crm · conversion), `etapaTrasCancelarDemo` y los dos fragmentos de filtro de PostgREST. Lógica pura: sin `fetch`, sin variables, sin datos personales |
 | `src/lib/calendly-webhook.ts` | M | RN-18: salen el `Set` `ETAPAS_ANTES_DE_LA_DEMO` y los dos filtros literales; ahora usa `etapaAAplicar`, `filtroEtapasAnteriores`, `etapaTrasCancelarDemo` y `filtroEtapaExacta`. Mismas URL, mismos cuerpos y mismas respuestas que antes |
 | `src/lib/crm-etapas.ts` | A | RF-52: `manejarEtapasCrm` — 503 sin configuración, 401 sin firma sobre el cuerpo crudo, 400 con un cuerpo que no sirve, la ventana de 65 min, la lista desde `negociosModificadosDesde` o desde el cuerpo, la traducción de las seis etiquetas y el `PATCH` con la condición de RN-18 repetida en la base |
@@ -54,10 +56,36 @@ Ningún archivo del candado se tocó (los cuatro `*.test.ts` de `02-pruebas.md`,
 CE3 OK); CE4 no aplica y `node scripts/fabrica/base-vigente.mjs revisar --spec …` sale 0 («SIN PLANTILLAS»).
 `pnpm typecheck` limpio y `pnpm lint` con 0 errores (20 warnings, todas de archivos que ya estaban así).
 
-## Pendientes del aprobador (vuelta 2 o 3)
-- No aplica: vuelta 1.
+## Pendientes del aprobador (vuelta 2)
+- **[rev-codigo] `src/lib/etapas.ts:83` y su uso en `src/lib/crm-etapas.ts:192` — la regla y el filtro se contradicen
+  cuando el lead está en `perdido`: atendido tal cual lo pidió el aprobador.**
+  - `src/lib/etapas.ts` suma `filtroEtapaAplicable(actual, nueva)`: devuelve `filtroEtapaExacta("perdido")` cuando
+    `actual === "perdido"` y, en cualquier otro caso, exactamente `filtroEtapasAnteriores(nueva)` (una sola llamada, sin
+    copiar su texto).
+  - `src/lib/crm-etapas.ts` guarda la etapa leída en `const actual` y el `PATCH` usa `filtroEtapaAplicable(actual, nueva)`.
+    `filtroEtapasAnteriores(nueva)` ya no aparece en el archivo, y el import cambió a `filtroEtapaAplicable`.
+  - `filtroEtapasAnteriores` **no se tocó** (RN-18 · C8 fija su texto literal) y ningún test del candado se editó.
+  - Verificación pedida: `pnpm exec vitest run src/lib/etapas.test.ts src/lib/crm-etapas.test.ts
+    src/lib/crm-etapas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts` → **Test Files 4 passed (4) · Tests 37 passed (37)**
+    (RF-52 · C6 sigue viendo `or=(etapa_venta.is.null,etapa_venta.in.(lead,calificado,demo_agendada))` y RF-52 · C8
+    sigue con `etapa_venta=not.eq.perdido`); `grep -n "filtroEtapaAplicable" src/lib/etapas.ts src/lib/crm-etapas.ts` →
+    `etapas.ts:102` y `crm-etapas.ts:15` y `crm-etapas.ts:194`; `grep -n "filtroEtapasAnteriores(nueva)"
+    src/lib/crm-etapas.ts` → ninguna línea (salida 1).
+  - Suite completa: **Test Files 40 passed (40) · Tests 445 passed (445)**. `pnpm typecheck` limpio; `pnpm lint` 0
+    errores (20 warnings, las mismas de la vuelta 1).
 
 ## Desvíos
+- **Vuelta 2 · el caso `perdido → <etapa>` no tiene test vitest.** Los cuatro archivos de prueba del bloque
+  (`src/lib/etapas.test.ts`, `src/lib/crm-etapas.test.ts`, `src/lib/crm-etapas-n8n.test.ts`,
+  `src/lib/n8n-sin-negocio.test.ts`) están bajo candado en `02-pruebas.md`, así que `filtroEtapaAplicable` queda
+  cubierta solo de forma indirecta: los 37 casos existentes prueban que el camino de siempre (`actual !== "perdido"`)
+  no cambió, y la rama nueva se verificó por lectura. Propuesta para quien pueda tocar los tests: en
+  `src/lib/etapas.test.ts`, `filtroEtapaAplicable("perdido", "prueba")` → `"etapa_venta=eq.perdido"` y
+  `filtroEtapaAplicable("demo_agendada", "demo_hecha")` → igual a `filtroEtapasAnteriores("demo_hecha")`; en
+  `src/lib/crm-etapas.test.ts`, un lead en `perdido` con el CRM mandando «Prueba» debe producir un `PATCH` cuya URL
+  contenga `etapa_venta=eq.perdido`.
+- **Vuelta 2 · `src/lib/etapas.ts` no estaba en §4 como «modificar»** (lo creó la vuelta 1, misma fila de la tabla);
+  el cambio es el que pidió el aprobador y no agrega conducta fuera del alcance SÍ.
 - **`src/lib/n8n-sin-negocio.test.ts` no se tocó**, aunque §4 de RF-52 lo listaba como «modificar» (C17). Está en la
   tabla «Candado» de `02-pruebas.md` y el probador-rojo ya lo dejó con `embudo-crm-etapas.json` dentro de la lista de
   «C1» (línea 91). El criterio C17 se cumple igual: el test pasa con el workflow nuevo.

@@ -2,14 +2,14 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** construccion · **Bloque en curso:** 2/6 «etapas desde el CRM y orden de avance»
+- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 2/6 «etapas desde el CRM y orden de avance»
 - **Bloques:** 6 · listos 1 · parciales 0 · bloqueados 0 · por hacer 5
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
 | 1 | negocio en «Demo agendada» y movimientos | RF-51 | no | cerrada | listo | 2 | — |
-| 2 | etapas desde el CRM y orden de avance | RF-52, RN-18 | no | construccion | — | 2 | — |
+| 2 | etapas desde el CRM y orden de avance | RF-52, RN-18 | no | gate | — | 2 | — |
 | 3 | secuencia SE: entrada, mínimos y armado de 5 correos | RF-53 | no | spec | — | 0 | — |
 | 4 | medición por clic de la secuencia | RN-20 | no | spec | — | 0 | — |
 | 5 | baja global y salida de la secuencia | RN-19 | no | spec | — | 0 | — |
