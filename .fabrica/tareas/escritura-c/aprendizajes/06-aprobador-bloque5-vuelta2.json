@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T23:30:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril · §Contrato de riesgo (sha del gate)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/estado.json", "seccion": "historial de la vuelta 2 y tanda.bloques[4]", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · RN-19 · C1..C14 · §6 S2/S3/S4", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "§Contrato de nombres · §Vuelta 2 · §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "§Pendientes del aprobador · §Desvíos · §Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "seccion": "ok, sha 29d0fdb y los 7 pasos (test 493/493)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json", "seccion": "veredicto aprobado y las 3 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "veredicto aprobado y las 2 bajas (PATCH sin select, lectura sin paginar)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-ux.json", "seccion": "la baja del pie legal (pregunta abierta P3)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-ui.json", "seccion": "aprobado sin hallazgos", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "líneas 258-275: la aserción de «RF-53 · C7» que el pendiente pedía cambiar", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "transicionSe (255) · salidaSe (273) · aplicarSalidaSe (325) · bajaSeDelLead (348)", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "emailsDeOtraOferta (139) y el reparto por etiqueta del webhook", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El pendiente con prefijo «[probador-rojo]» y el reemplazo exacto escrito cerró la vuelta sin una sola línea de código nueva: el constructor solo verificó y el gate pasó de 492/493 a 493/493.",
+      "sintoma": "La vuelta 1 del bloque 5 cerró con gate rojo y revisión omitida; el único pendiente fue una aserción vieja de «RF-53 · C7» (archivo bajo candado). En la vuelta 2 el probador-rojo la cambió (commit 4c3a654), el constructor no tocó código (03-construccion.md: «Ninguno») y los 4 revisores salieron `aprobado` con solo 6 hallazgos `baja`.",
+      "causa_raiz": "El pendiente traía archivo:línea, el `expect` viejo, el `expect` nuevo literal, el porqué citado contra la Spec (§6.6 · RN-19) y el comando de verificación, así que ni el director ni el probador-rojo tuvieron que reinterpretar nada; además el prefijo mandó el arreglo a quien sí puede escribir ese archivo.",
+      "solucion": "`listo` en la vuelta 2 con `pendientes: []` y `descartes: []`: los 14 criterios de RN-19 quedan verdes, el gate verde en los 7 pasos y las 6 `baja` quedan como deuda anotada para INT-1.",
+      "prevencion": "Cuando el defecto está en un test del candado, el pendiente lleva siempre el prefijo `[probador-rojo]` y el reemplazo literal de la aserción (no «corregir la prueba»): es lo que convierte una vuelta entera en un solo commit de test.",
+      "firma": "flujo/pendiente-probador-rojo-con-reemplazo-literal",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-111", "FA-130"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 274, "extracto": "expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ correo_estado: \"convertido\" }]); — exactamente el reemplazo que pidió el pendiente de la vuelta 1" },
+        { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "extracto": "\"test\": ok · «493/493 pruebas en 42 archivos (TZ=UTC). Antes en rojo: RF-53 · C7 de secuencia-escritura.test.ts; ya pasa.»" },
+        { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "extracto": "tabla de archivos: «— | — | Ninguno. … No hubo ningún cambio de código en esta vuelta»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Con una vuelta que no cambia código, el `sha` del gate queda atrás del HEAD solo por los commits de informes: hay que probar con el diff que nada de `src/` cambió después, o el riesgo sube a `medio` por «el gate no lo probó así».",
+      "sintoma": "`04-gate.json` trae `sha: 29d0fdb` y HEAD es `918a4d2`: dos commits `chore` posteriores (gate y revisión). Sin mirar el diff, la regla del contrato de riesgo (#409) marcaría archivos no probados.",
+      "causa_raiz": "El gate se corre sobre el commit de código y después cada etapa commitea su informe; la referencia pide comparar, pero ningún paso del flujo deja escrito que la diferencia fue solo de `.fabrica/tareas/`.",
+      "solucion": "`git diff --stat 29d0fdb..HEAD` en el mismo turno de la decisión: 12 archivos, todos bajo `.fabrica/tareas/escritura-c/`, así que el gate sí probó el código final.",
+      "prevencion": "El aprobador corre siempre `git diff --stat <sha del gate>..HEAD` antes de decidir `listo` y lo da por evidencia; si aparece algo fuera de `.fabrica/tareas/`, el pendiente es relanzar el gate, no aprobar.",
+      "firma": "flujo/sha-del-gate-contra-head-solo-informes",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-172", "FA-111"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff --stat 29d0fdb..HEAD", "extracto": "12 archivos, todos .fabrica/tareas/escritura-c/ (04-gate.json, los 4 05-rev-*.json, 5 capturas, estado.json, tanda.md); ninguno de src/" },
+        { "comando": "git log --oneline -4", "extracto": "918a4d2 chore(revision) · 69cc4b7 chore(gate) · 29d0fdb fix(vuelta 2) · 4c3a654 test(corrige prueba)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Comparar `04-gate.json.sha` con HEAD y listar los archivos del diff: si alguno cae fuera de `.fabrica/tareas/<id>/`, el gate no probó el código final",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El pie legal de la baja dice «Si tienes un diagnóstico agendado…» también para quien venía de la oferta escritura, que tiene una demo: es la pregunta abierta P3 de la spec, no un incumplimiento.",
+      "sintoma": "El revisor-ux lo levantó como `baja` sobre `src/content/landing.ts:172`; el diseño §12.7 pide «pie legal igual a S1», así que el código cumple la spec y cambiar la frase es decisión de producto.",
+      "causa_raiz": "La SE reutiliza la pantalla de baja de la S1 por diseño (un solo texto), y ese texto nombra el diagnóstico porque nació con la oferta `diagnostico`.",
+      "solucion": "No se abre vuelta ni se bloquea: queda como pregunta junta para el responsable, con la frase alternativa ya redactada por el revisor-ux.",
+      "prevencion": "Cuando una oferta nueva reutiliza una pantalla de la vieja, la spec del bloque dice en «Alcance NO» si el texto compartido se adapta o se deja igual, y con qué literal; así el revisor-ux no tiene que decidir si es hallazgo o pregunta.",
+      "firma": "proyecto/texto-compartido-entre-ofertas-nombra-la-vieja",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-37", "RN-19"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-ux.json", "extracto": "«Es la pregunta abierta P3 de la spec; el diseño §12.7 pide pie legal igual a S1, así que no es un incumplimiento»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

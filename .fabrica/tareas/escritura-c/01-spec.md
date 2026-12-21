@@ -1,247 +1,277 @@
-# Spec · bloque 5/6 · baja global y salida de la secuencia (tarea escritura-c)
+# Spec · bloque 6/6 · integración (tarea escritura-c)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RN-19 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «INT-1 · C1». -->
 
-- **Bloque:** 5/6 · **RF:** RN-19 · **Base:** no
+- **Bloque:** 6/6 · **RF:** INT-1 · **Base:** no
 
 ---
 
-<!-- 01-spec-RN-19.md -->
-# Spec · tarea escritura-c · RN-19 · Salida de la secuencia SE y baja global
+<!-- 01-spec-INT-1.md -->
+# Spec · tarea escritura-c · INT-1 · integración de la tanda C (seguimiento: negocio en el CRM y secuencia SE)
 
 Estado: LISTA
 
-- **Interfaz:** `APP` · **Tipo:** feat · **Scope:** `embudo-iapro` · **Issue:** `escritura-c` (sin número en GitHub: la cabecera de `issue.md` explica por qué)
-- **Tanda:** bloque 5 de 6 («baja global y salida de la secuencia»), solo RN-19.
+- **Interfaz:** `APP` · **Tipo:** feat · **Scope:** `embudo-iapro` · **Issue:** `escritura-c` (tanda C, bloque 6 de 6: integración)
 
 ## 1. Objetivo
 
-Que un estudio que recibe la secuencia SE deje de recibirla en cuanto agenda la demo, contrata o crea su cuenta en el
-SaaS, se da de baja, rebota o marca spam, y que nadie vuelva a entrar después. La baja de un correo de SE deja el
-consentimiento de marketing en `false` en Supabase y el CRM se entera por la cola, como manda la ley 21.719.
+Probar junto lo que los cinco bloques de la tanda construyeron por separado: que un estudio de la oferta `escritura`
+recorra entero el seguimiento —entra a la secuencia SE, agenda la demo, su negocio aparece en el pipeline del CRM, la
+etapa que el responsable mueve a mano vuelve al cerebro, eso dispara el correo que toca, el clic se mide y la baja lo
+saca— sin que ninguna pieza pise a otra ni se mande nada dos veces. No agrega comportamiento: une y verifica.
 
 ## 2. Contexto (fuentes)
 
-- **Spec RN-19** (§6.6): un lead está en una sola secuencia a la vez; sale quien agenda (`agendo`, con el último correo
-  en `correo_agendo_desde`), quien crea cuenta o contrata (`convertido`, RF-55), quien se da de baja (`baja`, con
-  `consentimiento_marketing = false` en Supabase y en el CRM por la cola) y quien rebota o marca spam. Nadie revive.
-- **Spec RF-53** (§6.6): el estado de SE vive solo en Supabase (`leads.correo_*`, `correo_eventos`); los correos llevan
-  enlaces con token a `/agendar` y `/email/baja`; `/api/email/brevo` (RF-36) escribe en `correo_eventos` los eventos de
-  las etiquetas `se-e<n>`.
-- **Spec RF-36 y RF-37** (§2.6): el webhook de Brevo con `Authorization: Bearer <BREVO_WEBHOOK_TOKEN>` (401 si no
-  calza, 200 para lo que no es de la secuencia) y la baja que nunca ocurre con un GET.
-- **Spec RN-13** (§2.6): el token `<id>.<firma>` derivado de `N8N_HMAC_SECRET`, distinto para agendar y para la baja;
-  ninguna URL lleva el email ni el nombre.
-- **Spec RN-14** (§2.6): en la S1, spam y baja ponen el consentimiento en `false` (el equivalente de SE en Supabase).
-- **Spec RF-47** (§6.4): la agenda de la oferta usa `calendlyUrlEscritura` de `src/config/publico.ts`.
-- **Spec RF-55** (§6.7): el webhook de conversión del SaaS dispara la salida de la secuencia; se construye en la Tanda D.
-- **Spec RF-44 y RN-16** (§6.3): la cola `salidas` y que nadie se queda sin avanzar si Supabase, el CRM o la red fallan.
-- **Spec §2.5**: Supabase es la fuente principal; HubSpot es la copia de trabajo.
-- **Diseño** `docs/embudo-escritura/01-diseno-construccion.md` §3 (línea 87: la SE reutiliza `src/lib/email/token.ts`,
-  `/api/email/brevo` y `/email/baja`, con un «cambio compatible» en `src/lib/email/rutas.ts`), §12.7 (línea 352: «Pie
-  legal igual a S1: baja en un clic (`/email/baja?t=`)») y §16 (línea 418: mover el estado de la S1 a Supabase es TBD-20).
-- **Spec hermana de la tanda** `01-spec-RF-53.md` §3 NO (líneas 64-65): «Leer el token de un lead de Supabase en
-  `/agendar` y en `/email/baja` … el camino de lectura va con la baja (→ bloque 5)» y §4 (línea 86: RF-53 deja
-  `firmarToken`/`leerToken` aceptando el uuid del lead) → entra al SÍ de esta spec (DF-063).
-- **Skills de proyecto:** `plataforma-datos` (Supabase primero, PostgREST con `fetch`, el email nunca en la URL, sin
-  propiedades nuevas de HubSpot), `plataforma-automatizacion` (todo lo que sale pasa por `salidas`; los triggers de
-  `leads` encolan solos la copia al CRM; la app no llama a Brevo), `reglas-proyecto` (textos literales de
-  `src/content/`, la persona siempre sigue avanzando), `stack-app` (tests co-ubicados, `fetch` y reloj simulados).
-- **`CLAUDE.md` §Innegociables 1** (ley 21.719): el email marketing solo con la casilla de marketing.
-- **Código medido** (premisa, FA-48): `src/lib/email/rutas.ts` resuelve hoy la baja y `/agendar` **solo** contra HubSpot
-  (`manejarBaja`, `leadDelToken`) y `manejarEventoBrevo` responde 502 antes de mirar el evento si falta `HUBSPOT_TOKEN`;
-  `src/app/email/baja/page.tsx` ya valida el token con `leerToken(t, "baja", …)` y trae los textos de `bajaCorreo`;
-  `src/lib/calendly-webhook.ts` (líneas 270-332) es el precedente de PATCH condicional con la condición repetida en el
-  filtro de la URL; `supabase/migrations/20261216120000_lead_por_email.sql` ya da `rpc/lead_por_email` (devuelve `id` y
-  `oferta`, sin el email en la URL); el trigger `leads_crm_cambio`
-  (`supabase/migrations/20261214120000_embudo_escritura.sql`, línea 182) encola la salida `crm` cuando cambia
-  `consentimiento_marketing`; `correo_eventos.tipo` admite `rebote`, `queja` y `baja` (línea 59); `src/lib/calendly.ts`
-  ya exporta `agendaDeOferta` y `rutaGracias`. **No hace falta migración nueva.**
+- **Specs de la tanda** (`.fabrica/tareas/escritura-c/01-spec-RF-51.md`, `01-spec-RF-52.md`, `01-spec-RN-18.md`,
+  `01-spec-RF-53.md`, `01-spec-RN-20.md`, `01-spec-RN-19.md`), cada una con sus criterios: esta spec los cita por
+  `RF-xx · Cn` y no los redefine.
+- **Spec §6.5 · RF-51** (el negocio en «Demo agendada» por la cola y `leads.crm_negocio_id`), **RF-52**
+  (`POST /api/crm/etapas` firmado, cada hora) y **RN-18** (el orden de las etapas; la app nunca retrocede).
+- **Spec §6.6 · RF-53** (quién entra a SE, los días, el mínimo, el horario hábil, la etiqueta `se-e<n>`, los enlaces con
+  token), **RN-19** (una sola secuencia; sale quien agenda, convierte, se da de baja, rebota o marca spam; nadie revive)
+  y **RN-20** (medición por clic con las reglas de RN-12; `interes` en `leads`, eventos en `correo_eventos`).
+- **Spec §6.3 · RF-42** (las columnas y tablas de la oferta, y los triggers de `leads` que registran el cambio en
+  `lead_eventos` y encolan la copia al CRM), **RF-43 / RNF-08** (toda herramienta por su adaptador), **RF-44** (la cola
+  `salidas`, su clave idempotente, 50 por pasada y 5 intentos), **RN-15** (la app decide, n8n transporta) y **RN-16**
+  (nadie se queda sin avanzar).
+- **Spec §6.4 · RF-47 y RF-48** (ya construidos en `dev`): el webhook de Calendly pone `etapa_venta = demo_agendada`,
+  guarda la cita y encola la salida `negocio`; es la puerta de entrada de todo lo que esta spec recorre.
+- **Spec §2.6 · RN-12** (qué clic cuenta y el decaimiento), **RF-36** (el webhook de Brevo con su Bearer) y **RF-37**
+  (la baja nunca ocurre con un GET). **Spec §2.5**: Supabase es la fuente principal.
+- **Diseño** `docs/embudo-escritura/01-diseno-construccion.md` §12.7 (los cinco correos: código, asunto literal y rótulo
+  del botón) y §6 (la pasada de la cola cada 10 minutos; `embudo-crm-etapas` cada hora).
+- **Skills de proyecto:** `plataforma-datos` (Supabase primero, HubSpot copia; sin propiedades nuevas, D3; el email
+  siempre en el cuerpo), `plataforma-automatizacion` (la cola `salidas`, las firmas, la guardia
+  `src/lib/n8n-sin-negocio.test.ts`, el destino `crm` lo entrega la app), `reglas-proyecto` (textos literales de
+  `src/content/`, la persona siempre sigue avanzando), `stack-app` (sin sesión de usuario; tests co-ubicados en
+  `src/lib/`, `fetch` y reloj simulados).
+- **Código medido** (premisa, FA-48): `src/lib/integracion-cerebro.test.ts` (tanda A) y
+  `src/lib/integracion-escritura.test.ts` (tanda B) ya traen el modelo en memoria de Supabase y de HubSpot que esta
+  spec reutiliza como patrón; `n8n/codigo/salidas.mjs` exporta `firmar` y `mensajeBrevoSalida` (lo que `embudo-salidas`
+  manda a Brevo) y los dos tests de integración ya los importan; `manejarPendientesSalidas`, `manejarEventoBrevo`,
+  `manejarBaja` y `leadDelToken` existen (`src/lib/salidas.ts`, `src/lib/email/rutas.ts`); `agendaDeOferta` y
+  `rutaGracias` existen (`src/lib/calendly.ts`); los textos de las dos pantallas están en `src/content/landing.ts`
+  (`agendaCorreo`, `bajaCorreo`).
+- **Issue de la tanda, sección «Respuestas»:** la única respuesta de Sergio es la autorización a construir la tanda sin
+  la pausa de revisión de las specs; no responde ninguna pregunta de contenido, así que no cambia ningún criterio.
 
 ## 3. Alcance
 
 **SÍ**
 
-- Las reglas puras de salida de SE en `src/lib/correos/secuencia-escritura.ts`: `agendo` (con `correo_agendo_desde`),
-  `convertido`, `baja`, `rebote` y `queja`, y que ningún lead fuera de `activo` vuelva a recibir un correo de SE.
-- Que la pasada de la secuencia (RF-53) aplique esas salidas antes de elegir el correo que toca.
-- La baja global desde un correo de SE: `/email/baja?t=<token del lead>` y `POST /api/email/baja` dejan
-  `correo_estado = baja` y `consentimiento_marketing = false` en Supabase, con su fila en `correo_eventos`.
-- Leer el token con el id uuid del lead en `POST /api/email/baja` y en `/agendar?t=` (lo deja RF-53 · `01-spec-RF-53.md`
-  §3 NO): el camino de los ids numéricos de HubSpot (S1) queda exactamente igual.
-- Que `/agendar?t=` de un lead con `oferta = escritura` muestre el calendario de la oferta y lleve a
-  `/escritura/gracias` (Spec RF-47).
-- Que `POST /api/email/brevo` atienda los eventos con etiqueta `se-e<n>` de rebote duro, spam y baja: `correo_estado`,
-  el consentimiento cuando corresponde y la fila en `correo_eventos`, sin exigir `HUBSPOT_TOKEN`.
-- Que un lead de la oferta `escritura` no entre además a la secuencia S1 («una sola secuencia a la vez»), sin cambiar
-  ningún estado, texto ni propiedad de la S1.
+- Un test de integración nuevo que recorre, con un modelo de Supabase en memoria y el `ProveedorCrm`, el reloj y
+  `fetch` simulados, el camino completo de la tanda: SE → demo agendada → negocio en el CRM → etapa que vuelve del CRM
+  → correo de la rama `demo_hecha` → clic medido → baja.
+- Las cuatro clases de integración (skill `spec-factory` §Tanda): `navegación` (C5), `permisos` (C6), `estados`
+  (C1, C2 y C7) y `documentos` (C3 y C4).
+- Comprobar que la unión no duplica ni pierde: un evento de Brevo deja **una** sola fila en `correo_eventos`, una etapa
+  que vuelve del CRM **no** encola ninguna salida al CRM y una salida ya `hecha` no se vuelve a entregar.
+- Comprobar que las piezas que la tanda no toca siguen igual: la secuencia S1 del Diagnóstico, la guardia de n8n y las
+  pruebas de las tandas A y B.
 
 **NO**
 
-- Armar, encolar o marcar los correos `se-e1..se-e5`, sus días, su mínimo y su horario hábil (→ bloque 3 de la tanda,
-  `01-spec-RF-53.md` · Spec RF-53 · `issue.md:16`), ni volver a escribir `firmarToken`/`leerToken` para el uuid
-  (`01-spec-RF-53.md` §4, línea 86).
-- Medir el clic, mover `interes` a `tibio` o `caliente`, su decaimiento a 7 y 30 días y los eventos de apertura y clic
-  en `correo_eventos` (→ bloque 4 de la tanda, Spec RN-20 · `issue.md:16`).
-- Disparar la salida `convertido` desde el SaaS: `POST /api/conversion` y su firma son de la Tanda D (→ Spec RF-55 ·
-  `00-recepcion.md` §Pedidos hermanos). Aquí solo queda la regla y su prueba con el estado dado.
-- El negocio del CRM y sus movimientos (→ bloque 1, `01-spec-RF-51.md`) y las etapas que vuelven del CRM (→ bloque 2,
-  `01-spec-RF-52.md`).
-- Cambiar los textos de `/email/baja` ni `src/content/landing.ts` (diseño §12.7: «Pie legal igual a S1»).
-- Cambiar las reglas, los estados, las propiedades `iapro_email_*` o los textos de la secuencia S1
-  (`src/lib/email/secuencia.ts`, `src/content/email-s1.ts`): siguen en HubSpot hasta TBD-20 (`issue.md:17`, diseño §16).
-- Cancelar las salidas `correo` de tipo `secuencia` que ya quedaron `pendiente` cuando el lead sale (P2).
-- Propiedades nuevas en HubSpot (D3, skill `plataforma-datos`), migraciones nuevas, workflows nuevos o cambios en
-  `n8n/workflows/**` y `n8n/codigo/**`, y dependencias nuevas.
+- Rehacer o corregir un bloque: si un criterio de un bloque falla, se arregla en ese bloque, no aquí.
+- Cualquier comportamiento nuevo. Si para que dos bloques calcen faltara una regla, va a §7 como pregunta, no a §5
+  como criterio.
+- Tocar `src/lib/salidas.ts`, `src/lib/correos/secuencia-escritura.ts`, `src/lib/crm-etapas.ts`, `src/lib/etapas.ts`,
+  `src/lib/email/rutas.ts`, `src/app/api/**`, `src/content/**`, `supabase/migrations/**`, `n8n/workflows/**` ni
+  `n8n/codigo/**`: son de los bloques 1 a 5 (`01-spec-RF-51.md`, `01-spec-RF-52.md`, `01-spec-RN-18.md`,
+  `01-spec-RF-53.md`, `01-spec-RN-20.md`, `01-spec-RN-19.md`).
+- Modificar `src/lib/integracion-cerebro.test.ts` (lo toca RF-51 con su C11) ni
+  `src/lib/integracion-escritura.test.ts` (tanda B): sirven de red y se corren tal cual.
+- `POST /api/conversion`, el enlace con token al SaaS y el disparo de `convertido` (→ Tanda D, sin número de issue aún ·
+  Spec §6.7 RF-54 y RF-55): aquí `convertido` solo se prueba con el estado dado, como ya hace `01-spec-RN-19.md` (su
+  C4 y su S6).
+- `embudo-publicaciones`, el webhook de Meta y las respuestas en redes (→ Tanda E · Spec §6.8 y §6.9).
+- Llamar de verdad a HubSpot, a Brevo, a Calendly, a Meta o al Supabase de producción, importar o activar un workflow en
+  el n8n **iapro · PRODUCCIÓN**, y crear el pipeline «Escritura en un clic» o sus etapas: son pasos del responsable
+  (`docs/embudo-escritura/06-videos-y-sesiones.md`).
+- Capturas de pantalla como prueba: las fotos del PR ayudan a mirar, no reemplazan al test (skill `spec-factory` §Tanda).
 
 ## 4. Archivos a tocar
 
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/lib/correos/secuencia-escritura.ts` | modificar | Reglas puras de salida (`transicionSe`, `salidaSe`) y su escritura condicional en `leads` + `correo_eventos`; la pasada las aplica antes de elegir correo |
-| `src/lib/correos/secuencia-escritura.test.ts` | modificar | Casos de C1 a C4 |
-| `src/lib/email/rutas.ts` | modificar | `manejarBaja`, `leadDelToken` y `manejarEventoBrevo` atienden también al lead de Supabase (token uuid y etiquetas `se-e<n>`); la S1 excluye a los leads de la oferta `escritura` |
-| `src/lib/email/rutas.test.ts` | modificar | Casos de C5 a C13 |
-| `src/app/api/email/baja/route.ts` | modificar | Pasa `supabase: leerConfigSupabase(process.env)` a `manejarBaja` |
-| `src/app/api/email/brevo/route.ts` | modificar | Pasa `supabase: leerConfigSupabase(process.env)` a `manejarEventoBrevo` |
-| `src/app/agendar/page.tsx` | modificar | Pasa la config de Supabase a `leadDelToken` y la `oferta` del lead a la agenda |
-| `src/components/funnel/AgendaCorreo.tsx` | modificar | Recibe `oferta` y usa `agendaDeOferta` y `rutaGracias` (Spec RF-47) |
+| `src/lib/integracion-seguimiento.test.ts` | crear | tests de C1 a C8: el recorrido completo de la tanda con Supabase en memoria, el `ProveedorCrm`, el reloj, el logger y `fetch` simulados |
 
 ## 5. Criterios de aceptación
 
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar escritura-c`; no se repiten abajo):
 CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto ·
-CE3 `brain:check` sin errores · CE4 no aplica (no se toca ninguna plantilla copia de producción).
+CE3 `brain:check` sin errores · CE4 no aplica (el diff no toca ninguna plantilla copia de producción).
 
-**Del cambio:**
+**Del cambio** (valores inventados: lead `11111111-1111-4111-8111-111111111111`, email `cliente.prueba@ejemplo.cl`,
+nombre «Ana Prueba», estudio «Estudio Prueba», negocio `9001`, Supabase `https://abcdefghijklmnopqrst.supabase.co`,
+secreto `prueba-prueba-prueba`; el reloj arranca el martes `2026-12-15T13:00:00.000Z`, las 10:00 de Chile):
 
-- **RN-19 · C1** · Dado un lead con `oferta = escritura`, `correo_secuencia = "se"`, `correo_paso = 2` y
-  `correo_estado = "agendo"` (y los mismos casos con `"convertido"`, `"baja"`, `"rebote"`, `"queja"` y `"terminado"`) ·
-  Cuando corre la pasada de la secuencia en horario hábil · Entonces no encola ninguna salida para ese lead, no escribe
-  ninguna columna `correo_*` suya y la transición devuelve `null`
-  · **Verifica:** `src/lib/correos/secuencia-escritura.test.ts` › «RN-19 · C1 · quien ya salió no vuelve a la secuencia»
-- **RN-19 · C2** · Dado un lead con `oferta = escritura`, `correo_secuencia = "s1"` y `correo_estado` vacío · Cuando
-  corre la pasada en horario hábil · Entonces no encola ninguna salida para ese lead (está en otra secuencia)
-  · **Verifica:** `src/lib/correos/secuencia-escritura.test.ts` › «RN-19 · C2 · un lead de otra secuencia no entra a SE»
-- **RN-19 · C3** · Dado un lead con `id = 11111111-1111-4111-8111-111111111111`, `correo_secuencia = "se"`,
-  `correo_estado = "activo"`, `correo_paso = 2` y una fila de `citas` en estado `agendada` · Cuando corre la pasada ·
-  Entonces hace `PATCH` a
-  `leads?id=eq.11111111-1111-4111-8111-111111111111&correo_secuencia=eq.se&correo_estado=eq.activo` con el cuerpo
-  `{"correo_estado":"agendo","correo_agendo_desde":"se-e2"}` y no encola ninguna salida para ese lead en esa pasada
-  · **Verifica:** `src/lib/correos/secuencia-escritura.test.ts` › «RN-19 · C3 · quien agenda sale con su último correo»
-- **RN-19 · C4** · Dado el mismo lead `activo` con `etapa_venta = "prueba"` (y el caso `"cliente"`) · Cuando corre la
-  pasada · Entonces el `PATCH` con ese mismo filtro lleva `{"correo_estado":"convertido"}` y no se encola ninguna salida
-  para ese lead
-  · **Verifica:** `src/lib/correos/secuencia-escritura.test.ts` › «RN-19 · C4 · quien convierte sale de la secuencia»
-- **RN-19 · C5** · Dado un lead con ese `id`, `correo_secuencia = "se"`, `correo_estado = "activo"`, `correo_paso = 1`
-  y un token `t` firmado para el uso `baja` con ese uuid · Cuando llega `POST /api/email/baja` con `t` en el formulario ·
-  Entonces hace `PATCH` a `leads?id=eq.11111111-1111-4111-8111-111111111111` con el cuerpo
-  `{"correo_estado":"baja","consentimiento_marketing":false}`, inserta en `correo_eventos`
-  `{"lead_id":"11111111-1111-4111-8111-111111111111","codigo":"se-e1","tipo":"baja"}`, responde 303 a
-  `/email/baja?listo=1` y no hace ninguna llamada a `api.hubapi.com`
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C5 · la baja del correo SE deja el consentimiento en false»
-- **RN-19 · C6** · Dado un token firmado para el uso `baja` con el id numérico `9001` de un contacto de HubSpot · Cuando
-  llega `POST /api/email/baja` · Entonces el upsert a HubSpot lleva `iapro_email_estado = "baja"` e
-  `iapro_consentimiento_marketing = "false"` como hoy, la respuesta es 200 y no se hace ninguna llamada a Supabase
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C6 · la baja de la S1 no cambia»
-- **RN-19 · C7** · Dado un lead con ese `id`, `nombre = "Ana Prueba"`, `oferta = "escritura"` y un token `t` del uso
-  `agendar` con ese uuid · Cuando se abre `/agendar?t=<t>&utm_source=email&utm_content=se-e1` · Entonces la página
-  muestra el calendario con la URL de `publico.calendlyUrlEscritura` y, al reservar, lleva a `/escritura/gracias`; con
-  un token del uso `baja` muestra «Este enlace ya no sirve» y el botón a `/empezar`
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C7 · el token uuid resuelve el lead de la oferta» y
-  `src/components/funnel/AgendaCorreo.tsx` por `agendaDeOferta("escritura", …)` y `rutaGracias("escritura")`
-- **RN-19 · C8** · Dado un lead `activo` en SE y un evento de Brevo `{"event":"hard_bounce","tag":"se-e3","email":…}`
-  con el Bearer correcto · Cuando llega a `POST /api/email/brevo` · Entonces busca el lead con
-  `rpc/lead_por_email` (el email en el cuerpo, nunca en la URL), hace `PATCH` a
-  `leads?id=eq.<id>&correo_secuencia=eq.se&correo_estado=eq.activo` con `{"correo_estado":"rebote"}` sin tocar
-  `consentimiento_marketing`, inserta `correo_eventos` con `codigo = "se-e3"` y `tipo = "rebote"` y responde 200
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C8 · un rebote duro de SE saca al lead»
-- **RN-19 · C9** · Dado ese mismo lead y el evento `{"event":"spam","tag":"se-e3"}`, con `HUBSPOT_TOKEN` ausente ·
-  Cuando llega a `POST /api/email/brevo` · Entonces hace `PATCH` a `leads?id=eq.<id>` con
-  `{"correo_estado":"queja","consentimiento_marketing":false}`, inserta `correo_eventos` con `tipo = "queja"`, responde
-  200 y no hace ninguna llamada a `api.hubapi.com`
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C9 · una marca de spam de SE retira el consentimiento»
-- **RN-19 · C10** · Dado ese mismo lead y el evento `{"event":"unsubscribed","tags":["se-e3"]}` · Cuando llega a
-  `POST /api/email/brevo` · Entonces hace `PATCH` a `leads?id=eq.<id>` con
-  `{"correo_estado":"baja","consentimiento_marketing":false}` e inserta `correo_eventos` con `tipo = "baja"`; con la
-  etiqueta `s1-e3` el camino sigue siendo el de HubSpot y no se llama a Supabase
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C10 · la baja avisada por Brevo separa SE de la S1»
-- **RN-19 · C11** · Dado el `PATCH` de C5 · Cuando termina la petición · Entonces no hay ningún `POST` a
-  `/rest/v1/salidas` ni ninguna llamada a `api.hubapi.com` en las llamadas simuladas (la copia al CRM la encola el
-  trigger `leads_crm_cambio` de la base)
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C11 · el CRM se entera por la cola, no por la app»
-- **RN-19 · C12** · Dado un token válido del uso `baja` con un uuid y `SUPABASE_URL` sin valor · Cuando llega
-  `POST /api/email/baja` desde la página (`origen=pagina`) · Entonces responde 303 a `/email/baja?t=<token>&error=1`, la
-  página muestra «No pudimos completar la baja. Inténtalo de nuevo en unos minutos o escríbenos a contacto@iapro.cl.» y
-  el log trae `{"evento":"email_sin_config","ruta":"/api/email/baja","falta":"SUPABASE_URL o SUPABASE_SECRET_KEY"}` sin
-  el token, el email ni el nombre
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C12 · sin Supabase la baja avisa y no promete nada»
-- **RN-19 · C13** · Dado un contacto de HubSpot con `iapro_calificacion = "califica"`,
-  `iapro_consentimiento_marketing = "true"`, sin `iapro_email_estado`, creado hace 3 horas, cuyo lead en Supabase tiene
-  `oferta = "escritura"` · Cuando corre `POST /api/email/pendientes` con firma válida en horario hábil · Entonces la
-  respuesta no trae ningún correo `s1-e1` para ese email y no se escribe ninguna propiedad suya en HubSpot; con
-  `oferta = "diagnostico"` sí devuelve `s1-e1`, y con Supabase sin configurar la S1 se comporta como hoy y deja el log
-  `{"evento":"email_sin_supabase","ruta":"/api/email/pendientes"}`
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «RN-19 · C13 · un lead de la oferta escritura no entra a la S1»
-- **RN-19 · C14** · Dado el diff de la rama contra `dev` · Cuando se miran las reglas de la S1 · Entonces
-  `git diff origin/dev...HEAD -- 'src/lib/email/secuencia.ts' ':(exclude).fabrica'` no muestra ninguna línea eliminada
-  (ninguna que empiece con `-` fuera de la cabecera del diff) y `pnpm vitest run src/lib/email` queda en verde
-  · **Verifica:** los dos comandos de arriba
+- **C1** · Dado un lead de `leads` con `oferta = "escritura"`, `calificacion = "califica"`,
+  `consentimiento_marketing = true`, `etapa_venta = null`, `correo_estado` vacío, `crm_negocio_id = null`, `creado_en`
+  tres horas antes y sin filas en `citas`, y un `ProveedorCrm` simulado cuyo `crearNegocio` devuelve
+  `{ idExterno: "9001" }` · Cuando corren en este orden, sobre el mismo estado en memoria, (1) `POST /api/salidas/pendientes`
+  firmado a las `2026-12-15T13:00:00.000Z`, (2) `POST /api/calendly` con `invitee.created` de la demo a las
+  `2026-12-15T14:00:00.000Z`, (3) otra pasada de `POST /api/salidas/pendientes` a las `2026-12-15T14:10:00.000Z`,
+  (4) `POST /api/crm/etapas` firmado a las `2026-12-16T13:00:00.000Z` con el negocio `9001` en la etiqueta «Demo hecha»
+  y (5) una última pasada de `POST /api/salidas/pendientes` el viernes `2026-12-18T13:00:00.000Z` · Entonces el lead
+  recorre `etapa_venta`: `null` → `demo_agendada` (paso 2) → `demo_hecha` (paso 4), sus `correo_*` recorren
+  `{ correo_secuencia: "se", correo_paso: 1, correo_estado: "activo", interes: "frio" }` (paso 1) →
+  `{ correo_estado: "agendo", correo_agendo_desde: "se-e1" }` (paso 3) →
+  `{ correo_paso: 4, correo_estado: "activo" }` (paso 5), `crm_negocio_id` queda en `"9001"` (paso 3), `lead_eventos`
+  tiene exactamente dos filas cuyo `etapa_venta` es, en orden, `"demo_agendada"` y `"demo_hecha"`, y las salidas
+  encoladas para ese lead son exactamente las claves `secuencia:<id>:se-e1`, `negocio:<id>` y `secuencia:<id>:se-e4`
+  (ninguna de tipo `mover_negocio`) · **Integración:** estados (une RF-51 · C3 con RF-52 · C6, RF-53 · C1, C3 y C6, y
+  RN-19 · C3) · **Verifica:** `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C1 · el lead recorre las etapas y
+  los correos de la tanda»
+- **C2** · Dado el lead de C1 al final de su recorrido (`etapa_venta = "demo_hecha"`, `crm_negocio_id = "9001"`) ·
+  Cuando llega `POST /api/crm/etapas` firmado con el negocio `9001` en la etiqueta «Demo agendada» y después otro con la
+  etiqueta «Cliente» · Entonces la primera llamada responde `{ status: 200, body: { ok: true, negocios: 1, aplicados: 0 } }`
+  y no deja ningún `PATCH` a `…/rest/v1/leads`; la segunda deja un `PATCH` con `{"etapa_venta":"cliente"}` y responde
+  `{ ok: true, negocios: 1, aplicados: 1 }`; `lead_eventos` suma una sola fila (`"cliente"`), `etapa_venta` nunca vuelve
+  a `demo_agendada` y en ninguna de las dos llamadas hay un `POST` a `…/rest/v1/salidas` de tipo `negocio` o
+  `mover_negocio` ni una llamada a `crearNegocio` o `moverNegocio` · **Integración:** estados (une RN-18 · C3 con
+  RF-52 · C7 y C10) · **Verifica:** `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C2 · lo que vuelve del CRM
+  avanza pero nunca retrocede ni rebota al CRM»
+- **C3** · Dado un lead por cada correo de la secuencia, en el estado que a cada uno le toca (`se-e1` recién entrado;
+  `se-e2` con `correo_paso = 1` y `correo_ultimo_envio` hace 3 días; `se-e3` con `correo_paso = 2` hace 7 días; `se-e4`
+  con `etapa_venta = "demo_hecha"` hace 2 días; `se-e5` con `correo_paso = 4` hace 7 días) · Cuando corre
+  `POST /api/salidas/pendientes` en horario hábil y después se pasa cada salida `correo` armada por
+  `mensajeBrevoSalida` del bloque puro `n8n/codigo/salidas.mjs` · Entonces cada carga trae `destinatario`, `asunto`,
+  `html`, `texto`, `cabeceras` y `etiqueta`, el mensaje para Brevo queda con `tags` igual a `["se-e1"]` … `["se-e5"]`,
+  `subject` igual al asunto literal del diseño §12.7 que fija `src/content/email-escritura.ts` y `headers` con
+  `List-Unsubscribe` y `List-Unsubscribe-Post`; ninguna URL del HTML ni del texto contiene `cliente.prueba@ejemplo.cl`
+  ni «Ana Prueba»; y en toda la prueba no hay ninguna llamada a `api.brevo.com`, `api.hubapi.com` ni
+  `graph.facebook.com` · **Integración:** documentos (une RF-53 · C4 a C7, C10 y C11 con RF-44) · **Verifica:**
+  `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C3 · los cinco correos salen armados y etiquetados para Brevo»
+- **C4** · Dado el estado del paso 3 de C1 (salida `negocio` ya `hecha` con `id_externo: "9001"` y el lead con
+  `crm_negocio_id = "9001"`) · Cuando corren otras dos pasadas de `POST /api/salidas/pendientes` firmadas · Entonces
+  `crearNegocio` sigue con **una** sola llamada en total, su argumento de etapa fue `"demo_agendada"`, el negocio quedó
+  asociado al contacto del email del lead, no hay ningún `PATCH` nuevo a `leads?id=eq.<id>` con `crm_negocio_id`, cada
+  pasada responde `{ status: 200, body: { salidas: [] } }` y ninguna salida de la cola pasa de `hecha` a otro estado
+  · **Integración:** documentos (une RF-51 · C3, C4 y C9 con RF-44) · **Verifica:**
+  `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C4 · el negocio del CRM se crea una sola vez»
+- **C5** · Dado el correo `se-e1` armado en C3 para el lead de C1 · Cuando se toma de su cuerpo el enlace del botón y el
+  enlace de baja del pie, se resuelve el `t` del primero con `leadDelToken` y se manda `POST /api/email/baja` con el `t`
+  del segundo (`origen=pagina`) · Entonces el enlace del botón es
+  `https://ejemplo.cl/agendar?t=<token>&utm_source=email&utm_medium=se&utm_campaign=secuencia-se&utm_content=se-e1`,
+  `leadDelToken` devuelve `{ ok: true }` con `oferta = "escritura"`, `agendaDeOferta("escritura", …)` devuelve la URL de
+  `publico.calendlyUrlEscritura` y `rutaGracias("escritura")` devuelve `"/escritura/gracias"` (lo que la página de la
+  agenda muestra y adonde lleva al reservar), y la baja responde 303 a `/email/baja?listo=1`, la vista que muestra
+  `bajaCorreo.listoTitulo` = «Listo, ya no te escribiremos» · **Integración:** navegación (une RN-19 · C5 y C7 con
+  RF-53 · C11) · **Verifica:** `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C5 · del correo a la agenda y del
+  pie a la baja»
+- **C6** · Dado el secreto `prueba-prueba-prueba` en `N8N_HMAC_SECRET`, el Bearer de Brevo configurado y el lead de C1 ·
+  Cuando se llama `POST /api/crm/etapas` y `POST /api/salidas/pendientes` sin el encabezado `X-Iapro-Firma` y con una
+  firma de hace 600 segundos, `POST /api/email/brevo` sin `Authorization` y con otro Bearer, y `POST /api/email/baja`
+  con un token firmado para el uso `agendar` · Entonces las cuatro primeras responden 401; la de `/api/email/baja` no
+  deja ningún `PATCH` a `…/rest/v1/leads` ni cambia `consentimiento_marketing` de nadie; en ninguno de esos casos hay
+  una llamada a `https://abcdefghijklmnopqrst.supabase.co` ni al `ProveedorCrm`; con `N8N_HMAC_SECRET` sin valor
+  `POST /api/crm/etapas` responde 503; y con el token del uso `baja`, `leadDelToken` devuelve `{ ok: false }`, que es lo
+  que hace a la página mostrar `agendaCorreo.noValidoTitulo` = «Este enlace ya no sirve» con el botón «Ir al
+  diagnóstico» · **Integración:** permisos (une RF-52 · C1 y C2 con RN-19 · C6 y C7 y RF-36; esta interfaz no tiene rol
+  ni sesión, ver §6 S1) · **Verifica:** `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C6 · cada puerta exige su
+  credencial y cada token su uso»
+- **C7** · Dado el lead de C1 con `correo_secuencia = "se"`, `correo_paso = 4`, `correo_estado = "activo"`,
+  `correo_ultimo_envio` el viernes `2026-12-18T13:00:00.000Z`, `correo_clics = 0` e `interes = "frio"` · Cuando llegan a
+  `POST /api/email/brevo`, con el Bearer correcto, el evento
+  `{"event":"click","email":"cliente.prueba@ejemplo.cl","tags":["se-e4"],"link":"https://ejemplo.cl/agendar?t=1.x"}` a
+  las `2026-12-18T15:00:00.000Z` y después el evento `{"event":"unsubscribed","tags":["se-e4"]}`, y más tarde corre
+  `POST /api/salidas/pendientes` el viernes `2026-12-25T13:00:00.000Z` · Entonces tras el clic el lead queda con
+  `{ correo_clics: 1, interes: "caliente" }` y `correo_eventos` suma una fila `{ codigo: "se-e4", tipo: "clic" }`; tras
+  la baja queda con `{ correo_estado: "baja", consentimiento_marketing: false }` y `correo_eventos` suma **exactamente
+  una** fila `{ codigo: "se-e4", tipo: "baja" }` (ninguna repetida) con un solo `PATCH` a `leads`; la pasada del 25 no
+  encola `secuencia:<id>:se-e5` ni ninguna otra salida `correo` para ese lead; y en todo el caso la app no hace ningún
+  `POST` a `…/rest/v1/salidas` con destino `crm` (esa copia la encola el trigger `leads_crm_cambio`)
+  · **Integración:** estados (une RN-20 · C2 con RN-19 · C10 y C11 y RF-53 · C7) · **Verifica:**
+  `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C7 · el clic se mide, la baja saca al lead y nada se escribe dos
+  veces»
+- **C8** · Dado el mismo lead activo en SE y, en escenarios separados, (a) un `ProveedorCrm` cuyo
+  `negociosModificadosDesde` rechaza con `new Error("HubSpot respondió 500 al buscar negocios")`, (b) un Supabase que
+  responde 500 al encolar la salida de `se-e2` y (c) `SUPABASE_URL` sin valor al llegar `POST /api/email/baja` desde la
+  página (`origen=pagina`) · Cuando corren `POST /api/crm/etapas` firmado, la pasada `POST /api/salidas/pendientes`
+  firmada y esa baja · Entonces (a) responde `{ status: 502, body: { ok: false } }` sin tocar `leads`, (b) responde 200
+  con las salidas que sí leyó y el lead sigue con su `correo_paso` anterior, y (c) responde 303 a
+  `/email/baja?t=<token>&error=1`, la vista que muestra `bajaCorreo.error` = «No pudimos completar la baja. Inténtalo de
+  nuevo en unos minutos o escríbenos a contacto@iapro.cl.»; en los tres, ninguna línea que recibió el logger contiene
+  `cliente.prueba@ejemplo.cl`, «Ana Prueba», `prueba-prueba-prueba` ni `sb_secret_` · **Verifica:**
+  `src/lib/integracion-seguimiento.test.ts` › «INT-1 · C8 · con el CRM o Supabase caídos nadie se queda sin avanzar»
+- **C9** · Dado el diff de la rama contra la de integración · Cuando corren
+  `pnpm vitest run src/lib/integracion-seguimiento.test.ts src/lib/integracion-cerebro.test.ts src/lib/integracion-escritura.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/email src/lib/correos src/lib/etapas.test.ts src/lib/crm-etapas.test.ts src/lib/salidas.test.ts src/lib/calendly-webhook.test.ts`
+  y `git diff origin/dev...HEAD -- 'src/lib/email/secuencia.ts' 'src/content/email-s1.ts' ':(exclude).fabrica'` ·
+  Entonces el primero termina sin ningún `failed` y el segundo no muestra ninguna línea eliminada (ninguna que empiece
+  con `-` fuera de la cabecera del diff): la tanda no cambió la secuencia S1 del Diagnóstico ni rompió las tandas A y B
+  · **Verifica:** los dos comandos exactos de arriba
 
 ## 6. Riesgos y supuestos
 
-- **Riesgo de datos (irreversible):** la baja y la marca de spam escriben `consentimiento_marketing = false` en el
-  proyecto real cuando corren en Railway, y de ahí sale una salida `crm` que lo copia a HubSpot; recuperar el
-  consentimiento exige que la persona lo vuelva a dar (ley 21.719). También es irreversible dejar a alguien fuera de la
-  secuencia por error (`correo_estado`): no hay pieza que lo devuelva a `activo` (RN-19, «nadie revive»). En los tests,
-  `fetch`, el reloj y el logger van siempre simulados y nunca se toca el proyecto de producción.
-- **Riesgo de seguridad:** el token no lleva datos personales (RN-13) y los dos usos siguen separados; el email viaja
-  solo en el cuerpo (`rpc/lead_por_email`), nunca en una URL; los logs nombran la ruta y el campo que falta, nunca el
-  token, el email ni el nombre; el webhook de Brevo se sigue verificando con su Bearer en tiempo constante antes de leer
-  el cuerpo.
-- **Nivel esperado: medio.** Ya suben solos `src/app/api/**` (`herramientas[]` de `factory.config.json`) y el juicio de
-  la skill `plataforma-datos` («cambiar qué se escribe en HubSpot o en `leads` es al menos `medio`»). Subiría a **alto**
-  si apareciera una migración (`supabase/migrations/**`) o un cambio en `n8n/workflows/**` o `n8n/codigo/**`: esta spec
-  no los toca.
-- **S1** · El token con el id uuid del lead lo habilita el bloque 3 (`01-spec-RF-53.md` §4 línea 86 y su S7): esta spec
-  solo lo **lee**. Si ese bloque quedara parcial, los criterios C5, C7 y C12 no se pueden construir y el bloque 5 queda
-  bloqueado por dependencia, no por producto.
-- **S2** · La baja y la marca de spam escriben el consentimiento **sin** condición de estado, y el rebote duro sí lleva
-  la condición `correo_estado=eq.activo`: la ley 21.719 manda sobre el estado de la secuencia y ninguno de los tres
-  vuelve a poner `activo`, así que «nadie revive» (RN-19) se mantiene.
-- **S3** · El `codigo` de la fila de `correo_eventos` de la baja por enlace es `se-e<correo_paso>` con el paso que
-  devuelve el propio `PATCH` (`Prefer: return=representation`); sin paso se escribe `se`. La Spec no fija ese valor y la
-  columna es texto libre (`supabase/migrations/20261214120000_embudo_escritura.sql`, línea 58).
-- **S4** · El despacho por etiqueta del webhook de Brevo (`se-e<n>` → Supabase, `s1-e<n>` → HubSpot) acepta `tag`
-  (texto) y `tags` (lista), porque Brevo manda una u otra según el evento; si el bloque 4 (RN-20) ya lo dejó hecho, este
-  bloque solo agrega sus tres tipos. Un evento sin etiqueta conocida sigue el camino de hoy (RF-36: la S1).
-- **S5** · La exclusión de C13 se resuelve con una sola lectura por pasada
-  (`GET leads?oferta=eq.escritura&select=email`): los emails vuelven en el cuerpo de la respuesta, nunca en la URL
-  (skill `plataforma-datos`). Si Supabase no responde o no está configurado, la S1 sigue igual que hoy con su log: nadie
-  se queda sin avanzar (RN-16).
-- **S6** · La salida por `convertido` se construye aquí solo como regla con el estado dado (`etapa_venta = prueba` o
-  `cliente`); quien la dispara es `POST /api/conversion` en la Tanda D (Spec RF-55).
-- **S7** · La cancelación de la demo no devuelve a nadie a la secuencia: RF-47 baja `etapa_venta` a `calificado`
-  (RN-18), pero `correo_estado = agendo` no cambia (RN-19, «nadie revive»).
+- **Riesgo de datos (irreversible):** esta spec no escribe en ninguna parte: su único archivo es un test con `fetch`, el
+  reloj y el logger simulados y un modelo de Supabase **en memoria**; nunca toca el proyecto `embudo-iapro` de
+  producción, el portal `52065410` de HubSpot ni el n8n **iapro · PRODUCCIÓN**. Lo irreversible lo traen los bloques:
+  las migraciones de RF-51 y RN-20 (las aplica el responsable, RO-02), el negocio creado en el CRM y cada correo
+  encolado, que una vez enviado no se retira. Esta spec existe justo para medir que no se manda nada dos veces (C4, C7).
+- **Riesgo de seguridad:** ninguno nuevo. El test no lee variables de entorno reales; los secretos de los casos son
+  inventados (`prueba-prueba-prueba`, `sb_secret_x`) y C8 verifica que ningún log lleve el email, el nombre ni una
+  clave. Las cuatro puertas de la tanda se prueban rechazando sin su credencial (C6).
+- **Nivel esperado: alto**, por la tanda completa: lo fijan `n8n/workflows/**` y `n8n/codigo/**` (RF-52) y
+  `supabase/migrations/**` (RF-51 y RN-20), altos por `riesgo.reglas_proyecto` de `factory.config.json`; también suben
+  `src/app/api/**` y `src/lib/salidas.ts` a medio. Este bloque por sí solo sería `bajo` (un test co-ubicado) y **no
+  baja** el nivel de la tanda: riesgo y auditoría se evalúan una sola vez sobre todo (referencia §Tanda). Sin
+  auto-merge: lo mergea el responsable.
+- **S1 · `permisos` sin roles:** esta interfaz no tiene sesión de usuario ni roles (skill `stack-app` §Pantalla y
+  servidor: «la landing es pública y no hay sesión ni middleware»), así que la clase `permisos` se verifica como lo que
+  sí protege cada puerta: la firma `X-Iapro-Firma` de `/api/crm/etapas` y `/api/salidas/pendientes`, el Bearer de
+  `/api/email/brevo` y la separación de usos del token de los enlaces (C6).
+- **S2 · Una sola búsqueda y una sola fila por evento:** los bloques 4 y 5 tocan los dos `manejarEventoBrevo`
+  (`01-spec-RN-20.md` §4 y `01-spec-RN-19.md` §4) y cada uno declara que, si el otro ya dejó el despacho por etiqueta,
+  él solo suma lo suyo. La integración asume que un mismo evento de Brevo se resuelve con **una** búsqueda del lead y
+  deja **una** fila en `correo_eventos` y un solo `PATCH` (C7): cada tipo de evento tiene un solo camino
+  (`click` y `opened` por el bloque 4, `hard_bounce`, `spam` y `unsubscribed` por el bloque 5), y por eso conviven
+  `rpc/lead_por_email` y `rpc/lead_correo_por_email` sin llamarse las dos para el mismo evento.
+- **S3 · El orden de construcción es el de los bloques** (1 → 5): la pasada de `POST /api/salidas/pendientes` termina
+  haciendo tres cosas en la misma corrida —entregar las salidas `crm` (RF-51), aplicar las salidas de SE (RN-19) y
+  elegir el correo que toca (RF-53)—. C1 prueba ese orden tal como queda: primero las salidas de la secuencia, después
+  el correo nuevo, porque si no un lead que agendó podría recibir otro correo en la misma pasada
+  (`01-spec-RN-19.md` §3 SÍ: «la pasada aplique esas salidas antes de elegir el correo que toca»).
+- **S4 · La rama `demo_hecha` admite a quien ya agendó** (`correo_estado = "agendo"`): lo fija `01-spec-RF-53.md` S4
+  desde Spec RF-53 («quien llega a `demo_hecha` sin `prueba` recibe `se-e4`»), y por eso en C1 el mismo lead que salió
+  por agendar vuelve a `activo` en el paso 5. «Nadie revive» (RN-19) se aplica a `baja`, `rebote`, `queja` y
+  `convertido`, no a `agendo`.
+- **S5 · Las etapas que vuelven del CRM no mueven el negocio:** `01-spec-RF-52.md` §3 NO («lo que vino del CRM no se le
+  devuelve al CRM») y su C10; por eso en C1 y C2 no aparece ninguna salida `mover_negocio`, aunque `etapa_venta` llegue
+  a `cliente`. Quien la encola es `POST /api/conversion` en la Tanda D (Spec §6.7 RF-55).
+- **S6 · El modelo en memoria no es la base:** los triggers `leads_evento_cambio` y `leads_crm_cambio` se simulan en el
+  test (como ya hace `src/lib/integracion-cerebro.test.ts` con `leads_crm_alta`); su texto real se verifica en la
+  migración de RF-42, ya aplicada. Si el modelo y la migración se separaran, manda la migración.
+- **S7 · Las dos migraciones de la tanda (RF-51 y RN-20) todavía no están aplicadas en producción** cuando el PR entra a
+  `dev`: el test no las necesita (el modelo en memoria acepta `crm_negocio_id` y la función de lectura), pero el paso
+  del responsable sigue siendo aplicarlas antes de que esto corra en `main` (RO-02).
+- **S8 · Las fechas de los casos son días hábiles de Chile:** el 15, el 16, el 18 y el 25 de diciembre de 2026 son
+  martes, miércoles, viernes y viernes, y las horas elegidas (`13:00Z` = 10:00 y `15:00Z` = 12:00) caen dentro de las
+  9:00–18:00 de RN-11, para que el horario hábil no sea lo que explique un correo que no salió (Spec RN-11 ·
+  `01-spec-RF-53.md` C9).
 
 ## 7. Preguntas abiertas
 
-- P1 · Un lead de la oferta `escritura` que ya está `activo` en la S1 (entró antes de este cambio) ¿se queda hasta
-  terminar sus 7 correos del Diagnóstico o se pausa? · **Bloquea:** no · **Se resuelve con:** RN-19 no lo nombra y la
-  S1 no se toca hasta TBD-20 (`issue.md:17`, diseño §16): C13 solo evita entradas nuevas y quien ya está activo termina.
-- P2 · Cuando un lead sale de SE, ¿hay que anular la salida `correo` de tipo `secuencia` que quedó `pendiente` en la
-  cola (se puede enviar hasta 10 minutos después)? · **Bloquea:** no · **Se resuelve con:** Spec RF-44 no tiene estado
-  `cancelada` y RN-19 no lo pide; queda fuera del alcance.
-- P3 · El texto de `/email/baja` dice «Si tienes un diagnóstico agendado, igual te llegan los recordatorios de esa
-  reunión»; para la oferta `escritura` sería «demo». ¿Se deja igual? · **Bloquea:** no · **Se resuelve con:** el diseño
-  §12.7 («Pie legal igual a S1») lo deja igual; cambiarlo es decisión de Sergio sobre `docs/decisiones-equipo.md`.
+- P1 · Si un lead sale de SE (`agendo`, `baja`) mientras su salida `correo` de tipo `secuencia` sigue `pendiente` en la
+  cola, ese correo se envía igual hasta 10 minutos después. ¿Hace falta un estado `cancelada` en `salidas`? ·
+  **Bloquea:** no · **Se resuelve con:** Spec RF-44 no tiene ese estado y RN-19 no lo pide (misma pregunta en
+  `01-spec-RN-19.md` P2); queda para el PR como pendiente.
+- P2 · El recorrido de C1 deja al mismo lead con `correo_agendo_desde = "se-e1"` y después activo otra vez en `se-e4`.
+  ¿Sergio quiere ver esos dos momentos separados en alguna parte, o basta con `correo_eventos`? · **Bloquea:** no ·
+  **Se resuelve con:** Spec RN-19 solo exige guardar el último correo al salir; la vista `embudo_metrica` (RF-50) no
+  mira la secuencia.
+- P3 · ¿La pasada de `POST /api/salidas/pendientes` (cada 10 minutos, hasta 50 salidas) aguanta la secuencia SE, las
+  salidas `crm` y los avisos juntos cuando haya volumen? · **Bloquea:** no · **Se resuelve con:** Spec RF-44 fija los
+  límites y no pide medirlos; con el volumen del MVP no se mide hasta tener datos reales.
 
 ## 8. Fuera de la Spec
 
-- Una pantalla para que el responsable vuelva a activar a alguien en la secuencia: RN-19 dice «nadie revive» y la Spec
-  no pide ninguna forma de deshacerlo.
-- Guardar el motivo del rebote o el texto de la queja que manda Brevo: `correo_eventos` solo guarda tipo, código y
-  enlace (RN-23 limita lo que se guarda de terceros).
-- Avisar a Sergio por correo cada vez que alguien se da de baja o marca spam: la Spec no lo pide.
+- Una prueba de extremo a extremo contra las herramientas reales (HubSpot, Brevo, Calendly, Meta) o contra el Supabase
+  de producción: la fábrica nunca habla con producción (skills `plataforma-datos` y `plataforma-automatizacion`) y la
+  Spec no pide ese ambiente.
+- Un panel o informe que muestre el recorrido de un lead por la tanda (la Spec solo pide la vista `embudo_metrica`,
+  RF-50, que no cuenta correos ni clics).
+- Marcar la columna «Estado» de RF-51, RF-52, RN-18, RF-53, RN-19 y RN-20 como construido en `docs/_md/` y regenerar el
+  mapa: el cierre formal de la oferta va en otra tanda (`docs/embudo-escritura/02-plan-construccion-tandas.md` §4,
+  Tanda E) y la Spec no está en §4 de ninguna spec de esta tanda.
