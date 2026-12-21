@@ -2,8 +2,8 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -97,6 +97,12 @@
       "resultado": "bloque 2/6 «etapas desde el CRM y orden de avance»: empieza",
       "fecha": "2026-12-21T19:40:47.696Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-21T19:43:32.187Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
@@ -123,7 +129,7 @@
         "resultado": "listo",
         "vueltas": 2,
         "causa": null,
-        "commit": null,
+        "commit": "247ab578d365e3fe613569e5e520eafb805e5e1c",
         "archivos": [
           "docs/brain/migraciones-aplicadas.md",
           "src/lib/integracion-cerebro.test.ts",
@@ -144,9 +150,9 @@
           "RN-18"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
