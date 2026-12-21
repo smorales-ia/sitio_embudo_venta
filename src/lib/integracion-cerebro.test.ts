@@ -186,6 +186,10 @@ async function fetchSimulado(entrada: RequestInfo | URL, init?: RequestInit): Pr
   if (metodo === "GET" && url.startsWith("https://api.hubapi.com/crm/v3/objects/contacts/")) {
     return Response.json({ id: "501", properties: { hs_object_id: "501", email: EMAIL } });
   }
+  if (metodo === "GET" && url === "https://api.hubapi.com/crm/v3/pipelines/deals") {
+    // RF-51: el portal todavía no tiene el pipeline «Escritura en un clic» (lo crea el responsable en la última tanda)
+    return Response.json({ results: [{ id: "p-ventas", label: "Pipeline de ventas", stages: [] }] });
+  }
   return new Response("no existe", { status: 404 });
 }
 
@@ -637,7 +641,7 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
   // -------------------------------------------------------------------------------------------
   // Estados: una salida de negocio en espera
   // -------------------------------------------------------------------------------------------
-  it("C13 · una salida de negocio espera pendiente sin tocar el CRM", async () => {
+  it("C13 · una salida de negocio con el CRM sin pipeline espera pendiente", async () => {
     entorno();
     hubspot = "arriba";
     vi.setSystemTime(hora("12:30"));
@@ -649,6 +653,7 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
     expect(encolada.ok).toBe(true);
     const negocio = porClave("negocio:prueba:1");
     const base = llamadas.length;
+    const logs0 = logsCola.length;
 
     for (let vez = 0; vez < 2; vez++) {
       const r = await colaPost(pendientes, "");
@@ -659,9 +664,15 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
     expect(
       desde(base).filter((l) => l.metodo === "PATCH" && l.url.includes(`id=eq.${String(negocio.id)}`)),
     ).toHaveLength(0);
-    expect(aHubspot(base)).toHaveLength(0);
-    // gemelo de presencia: la pasada sí corrió y leyó la cola del CRM
-    expect(desde(base).some((l) => l.metodo === "GET" && l.url.includes("destino=eq.crm"))).toBe(true);
+    expect(desde(base).filter((l) => l.metodo === "PATCH" && new URL(l.url).pathname === "/rest/v1/leads")).toHaveLength(0);
+    expect(leads.find((l) => l.id === idLead)?.crm_negocio_id ?? null).toBeNull();
+    // ni un negocio escrito en el CRM
+    expect(aHubspot(base).filter((l) => l.metodo === "POST" || l.metodo === "PATCH")).toHaveLength(0);
+    // gemelos de presencia: la pasada leyó la cola del CRM con el tipo de negocio, el adaptador buscó el pipeline y lo dijo en su log
+    const lectura = desde(base).find((l) => l.metodo === "GET" && l.url.includes("destino=eq.crm"));
+    expect(lectura?.url).toContain("tipo=in.(upsert_contacto,negocio,mover_negocio)");
+    expect(aHubspot(base).some((l) => l.metodo === "GET" && l.url.endsWith("/crm/v3/pipelines/deals"))).toBe(true);
+    expect(logsCola.slice(logs0).filter((t) => t.includes('"evento":"crm_sin_pipeline"')).length).toBeGreaterThanOrEqual(2);
   });
 
   // -------------------------------------------------------------------------------------------
@@ -670,6 +681,13 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
   it("C9 · cada columna que la cola usa existe en las migraciones", () => {
     const nueva = leer("supabase/migrations/20261214120000_embudo_escritura.sql");
     const leadsSql = leer("supabase/migrations/20261128200000_leads.sql");
+    // RF-51: crm_negocio_id llega en su propia migración (la columna que la pasada `crm` lee del lead)
+    let crmNegocioSql = "";
+    try {
+      crmNegocioSql = leer("supabase/migrations/20261221120000_crm_negocio_id.sql").toLowerCase();
+    } catch {
+      // aún no existe: la columna nueva falla por su aserción, no por un error de lectura
+    }
     const bloqueSalidas = /create table if not exists public\.salidas \(([\s\S]*?)\n\);/.exec(nueva)?.[1] ?? "";
     const bloqueLeads = /create table if not exists public\.leads \(([\s\S]*?)\n\);/.exec(leadsSql)?.[1] ?? "";
     expect(bloqueSalidas).not.toBe("");
@@ -705,7 +723,8 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
 
     for (const c of columnasSalidas) expect(bloqueSalidas, `salidas.${c}`).toMatch(new RegExp(`\\b${c}\\b`));
     for (const c of columnasLeads) {
-      const existe = new RegExp(`\\b${c}\\b`).test(bloqueLeads) || new RegExp(`add column if not exists ${c}\\b`).test(nueva);
+      const agregada = new RegExp(`add column if not exists ${c}\\b`);
+      const existe = new RegExp(`\\b${c}\\b`).test(bloqueLeads) || agregada.test(nueva) || agregada.test(crmNegocioSql);
       expect(existe, `leads.${c}`).toBe(true);
     }
   });

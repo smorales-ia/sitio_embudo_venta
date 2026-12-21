@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { ProveedorCrm } from "@/lib/proveedores/crm";
 import { crearProveedorCrm } from "@/lib/proveedores/elegir";
-import { encolarSalida, manejarPendientesSalidas } from "@/lib/salidas";
+import { crearProveedorCrmHubspot } from "@/lib/proveedores/hubspot-crm";
+import { encolarMoverNegocio, encolarSalida, manejarPendientesSalidas } from "@/lib/salidas";
 
 // RF-44 · la cola de salida: lo que `pendientes` entrega a n8n (correo, social) y lo que la propia app manda al CRM.
 // Todo con fetch, sleep, reloj, logger y ProveedorCrm simulados: nunca red real.
@@ -44,7 +45,7 @@ function supabaseSimulado(o: Simulado = {}) {
     const u = String(url);
     if ((init?.method ?? "GET") === "PATCH") return new Response(null, { status: 204 });
     if (u.includes("destino=in.(correo,social)")) return responder(o.correoSocial ?? []);
-    if (u.includes("tipo=eq.upsert_contacto")) return responder(o.crm ?? []);
+    if (u.includes("destino=eq.crm")) return responder(o.crm ?? []);
     return responder(o.otros?.(u) ?? []);
   });
 }
@@ -209,7 +210,7 @@ describe("RF-44 · cola de salida", () => {
     const crm = crmSimulado();
     const { r } = await pasada(f, { crm });
 
-    const lecturaCrm = lecturas(f).find((u) => u.includes("tipo=eq.upsert_contacto"));
+    const lecturaCrm = lecturas(f).find((u) => u.includes("destino=eq.crm"));
     expect(lecturaCrm).toBeDefined();
     for (const trozo of ["destino=eq.crm", "estado=eq.pendiente", "intentos=lt.5", "limit=50", "leads("]) {
       expect(lecturaCrm).toContain(trozo);
@@ -275,7 +276,7 @@ describe("RF-44 · cola de salida", () => {
     const { r } = await pasada(f, { crm: crearProveedorCrm({}) });
 
     expect(r.status).toBe(200);
-    expect(lecturas(f).some((u) => u.includes("tipo=eq.upsert_contacto"))).toBe(true);
+    expect(lecturas(f).some((u) => u.includes("destino=eq.crm"))).toBe(true);
     expect(parches(f)).toHaveLength(0);
     expect(parcheDe(f, 4)).toHaveLength(0);
   });
@@ -310,19 +311,190 @@ describe("RF-44 · cola de salida", () => {
     );
   });
 
-  it("C25 · las salidas de negocio esperan pendientes sin sumar intentos", async () => {
-    const negocio = { id: id(5), destino: "crm", tipo: "negocio", estado: "pendiente", intentos: 0, carga: { etapa: "demo_agendada" } };
-    const mover = { id: id(6), destino: "crm", tipo: "mover_negocio", estado: "pendiente", intentos: 0, carga: { etapa: "cliente" } };
-    const f = supabaseSimulado({ otros: () => [negocio, mover] });
-    const crm = crmSimulado();
+});
+
+// ---------------------------------------------------------------------------------------------
+// RF-51 · negocio en «Demo agendada» y movimientos por la cola
+// ---------------------------------------------------------------------------------------------
+
+const ID_LEAD = id(7);
+const filaNegocio = (n: number, tipo: "negocio" | "mover_negocio", intentos: number, etapa: string, leads: Record<string, unknown>) => ({
+  id: id(n),
+  tipo,
+  intentos,
+  creado_en: "2026-12-15T12:00:00.000Z",
+  lead_id: ID_LEAD,
+  carga: { etapa },
+  leads,
+});
+// Lead ya sincronizado por RF-15 después de nacer la salida: `naceHecha` no debe aplicarse a un negocio.
+const leadSinNegocio = {
+  email: EMAIL,
+  empresa: "Estudio Prueba",
+  hubspot_sincronizado: true,
+  hubspot_intento_en: "2026-12-15T12:00:01.000Z",
+  crm_negocio_id: null,
+};
+const leadConNegocio = { ...leadSinNegocio, crm_negocio_id: "9001" };
+
+const crmNegocios = (crear: () => Promise<{ idExterno: string }> = async () => ({ idExterno: "9001" })) =>
+  ({
+    upsertContacto: vi.fn(async () => ({ idExterno: "501" })),
+    crearNegocio: vi.fn(crear),
+    moverNegocio: vi.fn(async () => {}),
+    negociosModificadosDesde: vi.fn(),
+  }) satisfies ProveedorCrm;
+
+const aLeads = (f: F) => parches(f).filter((p) => new URL(p.url).pathname === "/rest/v1/leads");
+const aSalidas = (f: F) => parches(f).filter((p) => new URL(p.url).pathname === "/rest/v1/salidas");
+
+describe("RF-51 · negocio y movimientos por la cola", () => {
+  it("RF-51 · C3 · la salida de negocio crea el negocio y guarda crm_negocio_id", async () => {
+    const f = supabaseSimulado({ crm: [filaNegocio(5, "negocio", 0, "demo_agendada", leadSinNegocio)] });
+    const crm = crmNegocios();
     const { r } = await pasada(f, { crm });
 
-    expect(r).toEqual({ status: 200, body: { salidas: [] } });
+    const lecturaCrm = lecturas(f).find((u) => u.includes("destino=eq.crm"));
+    expect(lecturaCrm).toBeDefined();
+    for (const trozo of [
+      "tipo=in.(upsert_contacto,negocio,mover_negocio)",
+      "estado=eq.pendiente",
+      "intentos=lt.5",
+      "order=creado_en.asc",
+      "limit=50",
+      "crm_negocio_id",
+      "lead_id",
+    ]) {
+      expect(lecturaCrm).toContain(trozo);
+    }
+    expect(lecturaCrm).not.toContain("tipo=eq.upsert_contacto");
+
+    expect(crm.crearNegocio).toHaveBeenCalledTimes(1);
+    expect(crm.crearNegocio).toHaveBeenCalledWith(leadSinNegocio, "demo_agendada");
+    expect(crm.moverNegocio).not.toHaveBeenCalled();
     expect(crm.upsertContacto).not.toHaveBeenCalled();
+
+    const todos = parches(f);
+    expect(todos).toHaveLength(2);
+    expect(todos[0].url).toContain(`/rest/v1/leads?id=eq.${ID_LEAD}`);
+    expect(todos[0].url).toContain("crm_negocio_id=is.null");
+    expect(todos[0].body).toEqual({ crm_negocio_id: "9001" });
+    expect(todos[1].url).toContain("/rest/v1/salidas");
+    expect(todos[1].url).toContain(`id=eq.${id(5)}`);
+    expect(todos[1].url).toContain("estado=eq.pendiente");
+    expect(todos[1].body).toEqual({ estado: "hecha", hecha_en: "2026-12-15T13:00:00.000Z", id_externo: "9001" });
+    expect(r).toEqual({ status: 200, body: { salidas: [] } });
+  });
+
+  it("RF-51 · C4 · con el negocio ya creado la salida se cierra sin llamar al CRM", async () => {
+    const f = supabaseSimulado({ crm: [filaNegocio(5, "negocio", 0, "demo_agendada", leadConNegocio)] });
+    const crm = crmNegocios();
+    const { r } = await pasada(f, { crm });
+
+    expect(lecturas(f).some((u) => u.includes("destino=eq.crm"))).toBe(true); // la pasada sí corrió
     expect(crm.crearNegocio).not.toHaveBeenCalled();
     expect(crm.moverNegocio).not.toHaveBeenCalled();
-    expect(parcheDe(f, 5)).toHaveLength(0);
-    expect(parcheDe(f, 6)).toHaveLength(0);
+    expect(aLeads(f)).toHaveLength(0);
+    expect(parches(f)).toHaveLength(1);
+    const p = parcheDe(f, 5);
+    expect(p).toHaveLength(1);
+    expect(p[0].body).toEqual({ estado: "hecha", hecha_en: "2026-12-15T13:00:00.000Z", id_externo: "9001" });
+    expect(r).toEqual({ status: 200, body: { salidas: [] } });
+  });
+
+  it("RF-51 · C5 · la salida de mover_negocio mueve el negocio guardado", async () => {
+    const f = supabaseSimulado({ crm: [filaNegocio(6, "mover_negocio", 0, "cliente", leadConNegocio)] });
+    const crm = crmNegocios();
+    await pasada(f, { crm });
+
+    expect(crm.moverNegocio).toHaveBeenCalledTimes(1);
+    expect(crm.moverNegocio).toHaveBeenCalledWith("9001", "cliente");
+    expect(crm.crearNegocio).not.toHaveBeenCalled();
+    expect(aLeads(f)).toHaveLength(0);
+    expect(parches(f)).toHaveLength(1);
+    expect(parcheDe(f, 6)[0].body).toEqual({ estado: "hecha", hecha_en: "2026-12-15T13:00:00.000Z", id_externo: "9001" });
+  });
+
+  it("RF-51 · C6 · mover sin negocio suma un intento y no bloquea la pasada", async () => {
+    const f = supabaseSimulado({ crm: [filaNegocio(6, "mover_negocio", 1, "cliente", leadSinNegocio)] });
+    const crm = crmNegocios();
+    const { r, logger } = await pasada(f, { crm });
+
+    expect(crm.moverNegocio).not.toHaveBeenCalled();
+    expect(crm.crearNegocio).not.toHaveBeenCalled();
+    const p = aSalidas(f);
+    expect(p).toHaveLength(1);
+    expect(p[0].url).toContain(`id=eq.${id(6)}`);
+    expect(p[0].url).toContain("intentos=eq.1");
+    expect(p[0].body).toEqual({ intentos: 2, error: "El lead no tiene negocio en el CRM" });
+    expect(r).toEqual({ status: 200, body: { salidas: [] } });
+    expect(eventos(logger)).toContainEqual(expect.objectContaining({ evento: "salida_fallida", destino: "crm", id: id(6) }));
+    expect(textoLogs(logger)).not.toContain(EMAIL);
+  });
+
+  it("RF-51 · C7 · encolarMoverNegocio es idempotente por clave", async () => {
+    const ok = vi.fn<typeof fetch>(async () => new Response(null, { status: 201 }));
+    const opciones = { fetchImpl: ok, sleep: sinEspera };
+    const lead = "00000000-0000-4000-8000-000000000009";
+    await encolarMoverNegocio({ leadId: lead, etapa: "prueba" }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "prueba" }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "cliente" }, SB, opciones);
+
+    expect(ok).toHaveBeenCalledTimes(3);
+    const cuerpos = ok.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>);
+    for (const [url, init] of ok.mock.calls) {
+      expect(String(url)).toBe("https://abcdefghijklmnopqrst.supabase.co/rest/v1/salidas?on_conflict=clave");
+      expect(init?.method).toBe("POST");
+      expect((init?.headers as Record<string, string>).Prefer).toBe("resolution=ignore-duplicates,return=minimal");
+    }
+    const de = (etapa: string) => ({
+      destino: "crm",
+      tipo: "mover_negocio",
+      clave: `mover_negocio:${lead}:${etapa}`,
+      carga: { etapa },
+      lead_id: lead,
+    });
+    expect(cuerpos[0]).toEqual(de("prueba"));
+    expect(cuerpos[1]).toEqual(de("prueba"));
+    expect(cuerpos[2]).toEqual(de("cliente"));
+    expect(cuerpos[0].clave).toBe(cuerpos[1].clave);
+    expect(cuerpos[2].clave).not.toBe(cuerpos[0].clave);
+  });
+
+  it("RF-51 · C8 · calificado no encola un movimiento", async () => {
+    const ok = vi.fn<typeof fetch>(async () => new Response(null, { status: 201 }));
+    const lead = "00000000-0000-4000-8000-000000000009";
+    await expect(
+      encolarMoverNegocio({ leadId: lead, etapa: "calificado" }, SB, { fetchImpl: ok, sleep: sinEspera }),
+    ).resolves.not.toThrow();
+    expect(ok).not.toHaveBeenCalled();
+
+    // gemelo de presencia: con una etapa del pipeline la misma llamada sí escribe
+    await encolarMoverNegocio({ leadId: lead, etapa: "demo_hecha" }, SB, { fetchImpl: ok, sleep: sinEspera });
+    expect(ok).toHaveBeenCalledTimes(1);
+  });
+
+  it("RF-51 · C10 · sin el pipeline la salida espera pendiente sin gastar intentos", async () => {
+    const hubspot = vi.fn<typeof fetch>(async (url) =>
+      String(url) === "https://api.hubapi.com/crm/v3/pipelines/deals"
+        ? new Response(JSON.stringify({ results: [{ id: "p-ventas", label: "Pipeline de ventas", stages: [] }] }), { status: 200 })
+        : String(url).includes("/crm/v3/objects/contacts/")
+          ? new Response(JSON.stringify({ properties: { hs_object_id: "501" } }), { status: 200 })
+          : new Response("{}", { status: 404 }),
+    );
+    const crm = crearProveedorCrmHubspot({ token: "pat-123", fetchImpl: hubspot, sleep: sinEspera });
+    const f = supabaseSimulado({ crm: [filaNegocio(5, "negocio", 0, "demo_agendada", leadSinNegocio)] });
+    const { r, logger } = await pasada(f, { crm });
+
+    expect(r).toEqual({ status: 200, body: { salidas: [] } });
+    // gemelo de presencia: el adaptador sí buscó el pipeline y la pasada sí leyó la cola
+    expect(hubspot.mock.calls.some(([u]) => String(u) === "https://api.hubapi.com/crm/v3/pipelines/deals")).toBe(true);
+    expect(lecturas(f).some((u) => u.includes("destino=eq.crm"))).toBe(true);
+    expect(hubspot.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
+    expect(parches(f)).toHaveLength(0);
+    expect(textoLogs(logger)).toContain('"evento":"crm_sin_pipeline"');
+    expect(textoLogs(logger)).not.toContain(EMAIL);
+    expect(textoLogs(logger)).not.toContain("pat-123");
   });
 });
 

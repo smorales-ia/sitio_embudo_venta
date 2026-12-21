@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T19:30:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-51 C1..C11", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "C9 y C13", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es la firma de encolarMoverNegocio?",
+        "donde_busco": [".fabrica/tareas/escritura-c/01-spec.md", "src/lib/salidas.ts"],
+        "respuesta_hallada_en": "No está en la spec; se fijó en las pruebas como ({ leadId, etapa }, config, opciones) por analogía con encolarSalida."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio de «la salida queda pendiente» ya pasa en rojo: hace falta un gemelo de presencia que pruebe que la pasada la intentó.",
+      "sintoma": "El C13 de integración (salida negocio pendiente sin gastar intentos) pasaba con el código viejo porque la pasada nunca leía esa salida.",
+      "solucion": "Se exigió además la lectura con tipo=in.(…negocio…), la búsqueda del pipeline y el log crm_sin_pipeline.",
+      "prevencion": "Toda aserción de ausencia lleva su gemelo de presencia (FA-06).",
+      "firma": "tests/ausencia-con-gemelo-de-presencia",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51"],
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-cerebro.test.ts",
+          "extracto": "× C13 · una salida de negocio con el CRM sin pipeline espera pendiente — expected '…salidas?select=…' to contain 'tipo=in.(upsert_contacto,negocio,mover_negocio)'"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Cambiar el filtro de la lectura de la cola rompe los dobles de tests viejos que reconocían la URL por tipo=eq.upsert_contacto.",
+      "sintoma": "El doble de Supabase de salidas.test.ts repartía por tipo=eq.upsert_contacto; con tipo=in.(…) devolvía vacío.",
+      "solucion": "Se reconoce por destino=eq.crm y se actualizaron los dos casos que buscaban la URL vieja.",
+      "firma": "tests/doble-por-filtro-url",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.test.ts", "extracto": "if (u.includes(\"destino=eq.crm\")) return responder(o.crm ?? []);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
