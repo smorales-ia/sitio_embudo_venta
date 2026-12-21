@@ -304,7 +304,7 @@ const fallaDelCrm = (e: unknown, porDefecto: string): ResultadoNegocio =>
  * `leads.crm_negocio_id` la salida se cierra sin llamar al CRM, y el id recién creado se guarda **antes** de cerrarla.
  */
 async function entregarNegocio(
-  salida: { tipo: string; lead_id?: string | null; carga: unknown; leads: LeadRow | null },
+  salida: { id: string; tipo: string; lead_id?: string | null; carga: unknown; leads: LeadRow | null },
   crm: ProveedorCrm,
   config: SupabaseConfig,
   op: OpcionesSalidas,
@@ -343,7 +343,11 @@ async function entregarNegocio(
     op,
     { crm_negocio_id: idExterno },
   );
-  if (!guardado.ok) supabaseFallido(RUTA_PENDIENTES_SALIDAS, logger, guardado);
+  if (!guardado.ok) {
+    supabaseFallido(RUTA_PENDIENTES_SALIDAS, logger, guardado);
+    // Rastro para conciliar a mano: el negocio existe en el CRM pero el lead quedó sin su id. Solo ids, nunca el email.
+    logger.error(JSON.stringify({ evento: "crm_negocio_sin_guardar", id: salida.id, id_externo: idExterno }));
+  }
   return { tipo: "hecha", idExterno };
 }
 
@@ -398,7 +402,7 @@ async function pasadaCrm(
     if (tipo !== "upsert_contacto") {
       // `negocio` y `mover_negocio` (Spec RF-51): nunca nacen hechas, las manda la app con su ProveedorCrm.
       if (!crm) continue; // CRM en `ninguno` o sin su token: la salida espera pendiente sin gastar intentos.
-      const resultado = await entregarNegocio({ tipo, lead_id, carga, leads }, crm, config, op, logger);
+      const resultado = await entregarNegocio({ id, tipo, lead_id, carga, leads }, crm, config, op, logger);
       if (resultado.tipo === "espera") {
         // El pipeline o la etapa todavía no existen en el CRM (los crea el responsable): se reintenta en otra pasada.
         logger.error(JSON.stringify({ evento: "crm_sin_pipeline", destino: "crm", id, tipo }));
