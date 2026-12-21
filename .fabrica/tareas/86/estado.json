@@ -2,7 +2,7 @@
   "id": "86",
   "titulo": "chore: registro de qué migraciones de Supabase están aplicadas en producción",
   "rama": "fabrica/86-registro-migraciones-supabase-produccion",
-  "etapa": "gate",
+  "etapa": "revision",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -71,6 +71,12 @@
       "etapa": "construccion",
       "resultado": "ok",
       "fecha": "2026-12-21T19:00:58.986Z",
+      "sesion": "cse_019NUukAf9H2HDqo3HpB9B7y"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-21T19:09:04.489Z",
       "sesion": "cse_019NUukAf9H2HDqo3HpB9B7y"
     }
   ],
