@@ -6,6 +6,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { armarCorreoS1, primerNombre } from "@/content/email-s1";
+import { codigoSeDelEvento, medirEventoSe } from "@/lib/correos/secuencia-escritura";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
 import {
   buscarContactos,
@@ -33,6 +34,7 @@ import {
   tipoEventoBrevo,
   transicion,
 } from "@/lib/email/secuencia";
+import type { SupabaseConfig } from "@/lib/supabase";
 
 export const RUTA_PENDIENTES_EMAIL = "/api/email/pendientes";
 export const RUTA_ENVIADO_EMAIL = "/api/email/enviado";
@@ -65,6 +67,18 @@ const opcionesHubSpot = (deps: RutaEmailDeps, token: string): UpsertOptions => (
 /** Registra que HubSpot no respondió, sin datos personales, y responde 502 para que se reintente. */
 function hubspotNoDisponible(ruta: string, logger: Logger, detalle: Record<string, unknown>): RespuestaRuta {
   logger.error(JSON.stringify({ evento: "email_hubspot_fallido", ruta, ...detalle }));
+  return fallo(502);
+}
+
+/** Registra que Supabase no respondió, sin el email, el enlace ni la clave, y responde 502 (RN-20 · C14). */
+function supabaseNoDisponible(
+  ruta: string,
+  logger: Logger,
+  r: { status?: number; intentos: number },
+): RespuestaRuta {
+  logger.error(
+    JSON.stringify({ evento: "email_supabase_fallido", ruta, status: r.status ?? null, intentos: r.intentos }),
+  );
   return fallo(502);
 }
 
@@ -275,6 +289,9 @@ const eventoBrevoSchema = z.object({
   ts_event: z.number().optional(),
   date: z.string().optional(),
   link: z.string().optional(),
+  // La etiqueta del correo (`s1-e<n>` o `se-e<n>`): Brevo la manda en `tags` (lista) o en `tag` (texto).
+  tags: z.unknown().optional(),
+  tag: z.unknown().optional(),
 });
 
 /** Compara el Bearer en tiempo constante (se comparan los hash para no filtrar el largo). */
@@ -298,11 +315,17 @@ export interface EventoBrevoDeps extends RutaEmailDeps {
   autorizacion: string | null | undefined;
   /** `BREVO_WEBHOOK_TOKEN`. */
   tokenWebhook: string | undefined;
+  /** `SUPABASE_URL` y `SUPABASE_SECRET_KEY`: los eventos de la secuencia SE se miden ahí (RN-20). */
+  supabase?: SupabaseConfig | null;
 }
 
 /**
  * Atiende un evento de Brevo. Un evento que no es de la secuencia, de un contacto que no existe o
  * de un tipo que no se usa se acusa con 200, para que Brevo no lo reintente.
+ *
+ * Dos secuencias conviven (RN-20): lo que trae etiqueta `se-e<n>` se mide en Supabase, que es el cerebro de la oferta
+ * `escritura` (Spec RF-53); el resto sigue siendo de la S1 y se mide en HubSpot, que es lo único que pide
+ * `HUBSPOT_TOKEN`.
  */
 export async function manejarEventoBrevo(deps: EventoBrevoDeps): Promise<RespuestaRuta> {
   const logger = deps.logger ?? console;
@@ -320,14 +343,33 @@ export async function manejarEventoBrevo(deps: EventoBrevoDeps): Promise<Respues
   }
   const lista = Array.isArray(datos) ? datos : [datos];
 
-  if (!deps.token) return hubspotNoDisponible(ruta, logger, { motivo: "Falta HUBSPOT_TOKEN" });
-  const opciones = opcionesHubSpot(deps, deps.token);
-
   for (const item of lista) {
     const parsed = eventoBrevoSchema.safeParse(item);
     if (!parsed.success) continue;
     const tipo = tipoEventoBrevo(parsed.data.event);
     if (!tipo) continue;
+
+    // RN-20: la secuencia SE se mide en Supabase y no toca HubSpot (su estado vive solo ahí, Spec RF-53).
+    const codigoSe = codigoSeDelEvento(parsed.data);
+    if (codigoSe) {
+      if (!deps.supabase) return sinConfig(ruta, logger, "supabase");
+      const medida = await medirEventoSe({
+        supabase: deps.supabase,
+        evento: parsed.data.event,
+        codigo: codigoSe,
+        email: parsed.data.email,
+        fecha: fechaEvento(parsed.data, ahora),
+        enlace: parsed.data.link,
+        fetchImpl: deps.fetchImpl,
+        sleep: deps.sleep,
+        logger,
+      });
+      if (!medida.ok) return supabaseNoDisponible(ruta, logger, medida);
+      continue;
+    }
+
+    if (!deps.token) return hubspotNoDisponible(ruta, logger, { motivo: "Falta HUBSPOT_TOKEN" });
+    const opciones = opcionesHubSpot(deps, deps.token);
 
     const lectura = await leerContactoPorEmail(parsed.data.email, PROPIEDADES_EMAIL, opciones);
     if (!lectura.ok) return hubspotNoDisponible(ruta, logger, { status: lectura.status, intentos: lectura.attempts });

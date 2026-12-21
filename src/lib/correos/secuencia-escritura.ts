@@ -4,6 +4,10 @@
  * transporta con Brevo (RN-15). El estado de la secuencia vive **solo** en Supabase (`leads.correo_*`, `correo_eventos`):
  * la S1 del Diagnóstico sigue en HubSpot hasta TBD-20 y esta pieza no la toca.
  *
+ * Aquí vive también la medición por clic (RN-20): cada evento que Brevo avisa de un correo `se-e<n>` deja su fila en
+ * `correo_eventos` y, si el clic cuenta, mueve los clics y el interés del lead. Las reglas son las de RN-12, reusadas
+ * de la S1 (`src/lib/email/secuencia.ts`).
+ *
  * Nadie se queda sin avanzar (RN-16): si Supabase o la red fallan, el lead no avanza de paso y la pasada siguiente
  * reintenta con la misma clave (`secuencia:<lead>:se-e<n>`), que hace la salida idempotente (RF-44).
  * Sin dependencias de Next.js: fetch, reloj y logger se inyectan para probarla sin red.
@@ -13,7 +17,13 @@ import { preguntas } from "@/content/escritura";
 import { armarCorreoSe, codigoCorreoSe, TOTAL_CORREOS_SE } from "@/content/email-escritura";
 import { primerNombre } from "@/content/email-s1";
 import { SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
-import { enHorarioHabil } from "@/lib/email/secuencia";
+import {
+  clicNoCuenta,
+  enHorarioHabil,
+  interesDecaido,
+  interesTrasClic,
+  tipoEventoBrevo,
+} from "@/lib/email/secuencia";
 import { firmarToken } from "@/lib/email/token";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
@@ -71,6 +81,9 @@ const COLUMNAS_LEAD = [
   "correo_paso",
   "correo_estado",
   "correo_ultimo_envio",
+  // La medición por clic (RN-20): la pasada aplica el decaimiento del interés con estas dos.
+  "correo_ultimo_clic",
+  "interes",
   "creado_en",
 ].join(",");
 
@@ -94,6 +107,8 @@ const filaLeadSchema = z.object({
   correo_paso: z.number().int().nullable().optional(),
   correo_estado: z.string().nullable().optional(),
   correo_ultimo_envio: z.string().nullable().optional(),
+  correo_ultimo_clic: z.string().nullable().optional(),
+  interes: z.string().nullable().optional(),
   creado_en: z.string().nullable().optional(),
   citas: z.array(citaSchema).nullable().optional(),
   lead_eventos: z.array(eventoSchema).nullable().optional(),
@@ -370,6 +385,29 @@ async function entregar(
 }
 
 /**
+ * Guarda el interés que bajó solo con el tiempo (RN-20 · P2: lo aplica esta misma pasada, como la S1 lo hace en sus
+ * transiciones). Si el PATCH falla, la pasada siguiente lo vuelve a intentar: el cálculo sale del mismo estado.
+ */
+async function guardarInteresDecaido(
+  lead: FilaLeadSe,
+  ahora: Date,
+  deps: PasadaSecuenciaDeps,
+  op: OpcionesSalidas,
+  logger: Logger,
+): Promise<void> {
+  const interes = interesDecaidoSe(lead, ahora);
+  if (!interes) return;
+  const r = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}`,
+    "PATCH",
+    deps.supabase,
+    op,
+    { interes },
+  );
+  if (!r.ok) aLosLogs(logger, "secuencia_interes_no_marcado", { lead_id: lead.id, status: r.status ?? null });
+}
+
+/**
  * Una pasada de la secuencia: lee los leads de la oferta, decide qué correo le toca a cada uno y lo encola. Fuera del
  * horario hábil de Chile (RN-11) no hace nada. Nunca lanza: lo que falle queda en los logs y se reintenta.
  */
@@ -388,8 +426,179 @@ export async function pasadaSecuenciaEscritura(deps: PasadaSecuenciaDeps): Promi
   for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
     const fila = filaLeadSchema.safeParse(cruda);
     if (!fila.success) continue;
+    // RN-20: el interés también baja solo con el tiempo, así que se revisa aunque hoy no le toque ningún correo.
+    await guardarInteresDecaido(fila.data, ahora, deps, op, logger);
     const numero = siguienteCorreoSe(fila.data, ahora);
     if (numero === null) continue;
     await entregar(fila.data, numero, ahora, deps, op, logger);
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// RN-20 · la medición por clic: cada evento de Brevo de un correo `se-e<n>` se mide en Supabase
+// ---------------------------------------------------------------------------------------------
+
+/** Los códigos de la secuencia SE; los pone `embudo-salidas` desde `salida.etiqueta` (S3). */
+const CODIGO_SE = /^se-e[1-5]$/;
+
+/** Un evento de Brevo ya parseado: de todo lo que trae, aquí solo importa su etiqueta. */
+export type EventoConEtiqueta = { tags?: unknown; tag?: unknown; [clave: string]: unknown };
+
+/**
+ * El código `se-e<n>` del evento de Brevo, o null si no es de esta secuencia. Brevo manda la etiqueta en `tags` (lista)
+ * o en `tag` (texto, a veces una lista en JSON): se miran las dos y se acepta solo un código de SE.
+ */
+export function codigoSeDelEvento(evento: EventoConEtiqueta): string | null {
+  const candidatos: unknown[] = Array.isArray(evento.tags) ? [...evento.tags] : [];
+  if (typeof evento.tag === "string") {
+    const texto = evento.tag.trim();
+    let lista: unknown = null;
+    try {
+      lista = JSON.parse(texto);
+    } catch {
+      lista = null;
+    }
+    if (Array.isArray(lista)) candidatos.push(...lista);
+    else candidatos.push(texto);
+  }
+  const codigo = candidatos.find((c) => typeof c === "string" && CODIGO_SE.test(c.trim()));
+  return typeof codigo === "string" ? codigo.trim() : null;
+}
+
+/** Evento de Brevo → `tipo` de `correo_eventos` (Spec §6.3); lo que no está aquí no se mide. */
+function tipoDelEvento(evento: string): string | null {
+  const tipo = tipoEventoBrevo(evento);
+  if (!tipo) return null;
+  // La S1 llama `spam` a la queja; en `correo_eventos` la columna la nombra `queja`.
+  return tipo === "spam" ? "queja" : tipo;
+}
+
+/**
+ * Interés que le queda a un lead de SE por el paso del tiempo (RN-12: `caliente` → `tibio` a los 7 días sin clic y
+ * `tibio` → `frio` a los 30), o undefined si no cambia. Reusa la regla de la S1 con el estado de Supabase.
+ */
+export function interesDecaidoSe(
+  lead: { interes?: string | null; correo_ultimo_clic?: string | null },
+  ahora: Date,
+): "tibio" | "frio" | undefined {
+  const decaido = interesDecaido(
+    { iapro_interes: lead.interes, iapro_email_ultimo_clic: lead.correo_ultimo_clic },
+    ahora,
+  );
+  // `interesDecaido` solo baja el interés: nunca devuelve `caliente`, aunque su tipo lo admita.
+  return decaido === "caliente" ? undefined : decaido;
+}
+
+/** Origen del SaaS (S4): se compara el origen, porque la ruta, el token y los UTM son de la Tanda D (RF-54). */
+const ORIGEN_SAAS = (() => {
+  try {
+    return new URL(SAAS_ESCRITURA_URL).origin;
+  } catch {
+    return "";
+  }
+})();
+
+/** RN-20: un clic en la agenda o en el enlace del SaaS deja `caliente` de inmediato. */
+function clicQueCalienta(enlace: string | undefined): boolean {
+  if (!enlace) return false;
+  if (enlace.includes("/agendar")) return true;
+  try {
+    return ORIGEN_SAAS !== "" && new URL(enlace).origin === ORIGEN_SAAS;
+  } catch {
+    return false;
+  }
+}
+
+/** Lo que `lead_correo_por_email` devuelve de un lead; `enviado` queda fuera: lo escribe la pasada. */
+const filaCorreoSchema = z.object({
+  id: z.string().min(1),
+  correo_ultimo_envio: z.string().nullable().optional(),
+  correo_ultimo_clic: z.string().nullable().optional(),
+  correo_clics: z.number().int().nullable().optional(),
+  interes: z.string().nullable().optional(),
+});
+
+export interface MedirEventoSeDeps extends OpcionesSalidas {
+  supabase: SupabaseConfig;
+  /** Nombre del evento de Brevo: `click`, `opened`, `unique_opened`, `hard_bounce`, `spam` o `unsubscribed`. */
+  evento: string;
+  /** Código del correo de la secuencia (`se-e1` a `se-e5`). */
+  codigo: string;
+  email: string;
+  fecha: Date;
+  enlace?: string;
+  logger?: Logger;
+}
+
+/** `ok: false` solo si Supabase no respondió: la ruta contesta 502 y Brevo reintenta. */
+export type ResultadoMedicion = { ok: true } | { ok: false; status?: number; intentos: number };
+
+/**
+ * Mide un evento de un correo de SE (RN-20): deja su fila en `correo_eventos` y, si el clic cuenta, actualiza los
+ * clics, el último clic y el interés del lead. Las aperturas, los rebotes, las quejas y las bajas solo se guardan:
+ * quién sale de la secuencia lo decide RN-19. El email viaja en el cuerpo de la función RPC, nunca en una URL.
+ */
+export async function medirEventoSe(deps: MedirEventoSeDeps): Promise<ResultadoMedicion> {
+  const logger = deps.logger ?? console;
+  const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
+  const tipo = tipoDelEvento(deps.evento);
+  if (!tipo) return { ok: true };
+
+  const lectura = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/rpc/lead_correo_por_email`,
+    "POST",
+    deps.supabase,
+    op,
+    { p_email: deps.email },
+    undefined,
+    true,
+  );
+  if (!lectura.ok) return { ok: false, status: lectura.status, intentos: lectura.attempts };
+
+  const filas = Array.isArray(lectura.datos) ? lectura.datos : [];
+  const fila = filaCorreoSchema.safeParse(filas[0]);
+  if (!fila.success) {
+    // Un email que ya no está en `leads` se acusa sin escribir; queda el código, nunca el email ni el enlace.
+    logger.log(JSON.stringify({ evento: "medicion_se_sin_lead", codigo: deps.codigo }));
+    return { ok: true };
+  }
+  const lead = fila.data;
+
+  // RN-12 · S2: el clic de un filtro de seguridad y el de la baja o la política no dejan rastro, igual que en la S1.
+  const noCuenta =
+    tipo === "clic" &&
+    clicNoCuenta({ iapro_email_ultimo_envio: lead.correo_ultimo_envio }, deps.fecha, deps.enlace);
+  if (noCuenta) return { ok: true };
+
+  const evento = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/correo_eventos`,
+    "POST",
+    deps.supabase,
+    op,
+    {
+      lead_id: lead.id,
+      codigo: deps.codigo,
+      tipo,
+      ...(deps.enlace ? { enlace: deps.enlace } : {}),
+      en: deps.fecha.toISOString(),
+    },
+    "return=minimal",
+  );
+  if (!evento.ok) return { ok: false, status: evento.status, intentos: evento.attempts };
+  if (tipo !== "clic") return { ok: true };
+
+  const clics = (lead.correo_clics ?? 0) + 1;
+  const marca = await pedirSupabase(
+    `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}`,
+    "PATCH",
+    deps.supabase,
+    op,
+    {
+      correo_clics: clics,
+      correo_ultimo_clic: deps.fecha.toISOString(),
+      interes: interesTrasClic(clics, clicQueCalienta(deps.enlace)),
+    },
+  );
+  if (!marca.ok) return { ok: false, status: marca.status, intentos: marca.attempts };
+  return { ok: true };
 }
