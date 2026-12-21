@@ -2,8 +2,8 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "aprobacion",
-  "vueltas": 2,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -85,6 +85,18 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-21T19:38:25.463Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-21T19:40:47.680Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/6 «etapas desde el CRM y orden de avance»: empieza",
+      "fecha": "2026-12-21T19:40:47.696Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
@@ -98,7 +110,7 @@
       "RN-19",
       "INT-1"
     ],
-    "bloque_actual": 1,
+    "bloque_actual": 2,
     "bloques": [
       {
         "k": 1,
@@ -107,8 +119,8 @@
           "RF-51"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 2,
         "causa": null,
         "commit": null,
@@ -132,12 +144,24 @@
           "RN-18"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "n8n/codigo/crm-etapas.d.mts",
+          "n8n/codigo/crm-etapas.mjs",
+          "n8n/workflows/pruebas/embudo-crm-etapas.json",
+          "src/app/api/crm/etapas/route.ts",
+          "src/lib/calendly-webhook.ts",
+          "src/lib/crm-etapas-n8n.test.ts",
+          "src/lib/crm-etapas.test.ts",
+          "src/lib/crm-etapas.ts",
+          "src/lib/etapas.test.ts",
+          "src/lib/etapas.ts",
+          "src/lib/n8n-sin-negocio.test.ts"
+        ]
       },
       {
         "k": 3,
