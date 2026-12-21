@@ -13,7 +13,6 @@ import { preguntas } from "@/content/escritura";
 import { armarCorreoSe, codigoCorreoSe, TOTAL_CORREOS_SE } from "@/content/email-escritura";
 import { primerNombre } from "@/content/email-s1";
 import { SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
-import { RUTA_BAJA } from "@/lib/email/rutas";
 import { enHorarioHabil } from "@/lib/email/secuencia";
 import { firmarToken } from "@/lib/email/token";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
@@ -45,6 +44,14 @@ const CITA_OCUPA: ReadonlySet<string> = new Set(["agendada", "hecha"]);
 
 /** Quien llegó a estas etapas ya convirtió: no recibe ningún correo de prospección (RF-53 · RN-19). */
 const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
+
+/**
+ * Ruta de API de la baja en un clic (RFC 8058), repetida a propósito: el valor canónico es `RUTA_BAJA` de
+ * `src/lib/email/rutas.ts:40`, pero ese módulo importa `@/lib/hubspot`, así que importarlo metería al CRM en el grafo
+ * de la cola de salida (skill `plataforma-automatizacion`: `src/lib/salidas.ts` no importa HubSpot ni un adaptador).
+ * Duplicar un literal corto es el costo aceptado; `rutas.ts` además está en «Alcance NO» de la spec.
+ */
+const RUTA_BAJA_API = "/api/email/baja";
 
 // ---------------------------------------------------------------------------------------------
 // Lectura de `leads` con sus `citas` y sus `lead_eventos` (PostgREST, una sola petición)
@@ -100,18 +107,21 @@ export type FilaLeadSe = z.infer<typeof filaLeadSchema>;
  * respuesta (oferta, calificación, consentimiento y los tres estados desde los que todavía sale un correo); el resto
  * se decide en la app, que es quien decide (RN-15).
  *
- * El `or=` y el orden importan: la página son 50 leads, así que sin ellos los que ya terminaron la secuencia —o
- * quedaron fuera de la ventana de 7 días— ocupan los cupos para siempre y un lead nuevo nunca llega a recibir
- * `se-e1`. Quien hace más rato que no recibe un correo (o no recibió ninguno) va primero.
+ * El `or=` y el orden importan: la página son 50 leads, así que ninguna fila permanentemente inelegible puede ocupar
+ * un cupo. Por eso cada rama del `or=` lleva su propio tope: quien no empezó la secuencia solo cuenta dentro de la
+ * ventana de 7 días desde `creado_en` (quien agendó conserva `correo_estado` nulo para siempre), y quien está en
+ * `demo_hecha` solo mientras le quede algún correo por recibir (`correo_paso < 5`). El orden es por `creado_en.desc`
+ * para que un lead nuevo entre siempre en la página y `se-e1` nunca deje de salir.
  */
-function urlLeads(config: SupabaseConfig): string {
+function urlLeads(config: SupabaseConfig, ahora: Date): string {
+  const desde = new Date(ahora.getTime() - ENTRADA_DESDE_MS).toISOString();
   const filtros = [
     `select=${COLUMNAS_LEAD},citas(estado),lead_eventos(etapa_venta,creado_en)`,
     "oferta=eq.escritura",
     "calificacion=eq.califica",
     "consentimiento_marketing=is.true",
-    "or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)",
-    "order=correo_ultimo_envio.asc.nullsfirst,creado_en.asc",
+    `or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE})))`,
+    "order=creado_en.desc",
     `limit=${MAX_LEADS_POR_PASADA}`,
   ].join("&");
   return `${config.url}/rest/v1/leads?${filtros}`;
@@ -259,7 +269,7 @@ export function armarSalidaSecuencia(entrada: {
   // página no atiende POST, así que la baja en un clic solo se registra apuntando la cabecera a la API.
   const tokenBaja = firmarToken(lead.id, "baja", secreto);
   const enlaceBaja = `${sitio}/email/baja?t=${tokenBaja}`;
-  const bajaUnClic = `${sitio}${RUTA_BAJA}?t=${tokenBaja}`;
+  const bajaUnClic = `${sitio}${RUTA_BAJA_API}?t=${tokenBaja}`;
 
   const correo = armarCorreoSe(numero, {
     nombre: primerNombre(lead.nombre),
@@ -369,7 +379,7 @@ export async function pasadaSecuenciaEscritura(deps: PasadaSecuenciaDeps): Promi
   if (!enHorarioHabil(ahora)) return;
 
   const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
-  const lectura = await pedirSupabase(urlLeads(deps.supabase), "GET", deps.supabase, op);
+  const lectura = await pedirSupabase(urlLeads(deps.supabase, ahora), "GET", deps.supabase, op);
   if (!lectura.ok) {
     aLosLogs(logger, "secuencia_supabase_fallido", { status: lectura.status ?? null, intentos: lectura.attempts });
     return;

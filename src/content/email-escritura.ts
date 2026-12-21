@@ -283,7 +283,7 @@ const PLANTILLAS_SE: Record<number, PlantillaSe> = {
     boton: "agenda",
     cuerpo: (d) => [
       {
-        p: "Respondiste las preguntas de Escritura en un clic y tu estudio calza con lo que hacemos. Solo te faltó elegir la hora de la demo.",
+        p: "Respondiste las preguntas de Escritura en un clic y tu estudio calza con lo que hacemos. Solo queda elegir la hora de la demo.",
       },
       {
         p: "Así funciona: creas la operación, subes la ODE, la hoja resumen y la resolución del subsidio, y cada dato aparece con la cita de dónde salió. Tú lo confirmas campo a campo con el documento al lado y descargas la escritura en Word, con la matriz de tu estudio.",
