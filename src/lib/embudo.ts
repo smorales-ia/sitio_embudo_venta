@@ -33,7 +33,7 @@ export interface PantallaDescarte {
 
 /** Lo que cambia entre ofertas en el embudo por pasos (Spec RF-46). */
 export interface FlujoOferta {
-  /** Sin oferta, el lead no manda `oferta` (el Diagnóstico de hoy). */
+  /** Oferta que viaja en cada POST /api/lead del flujo (el Diagnóstico declara `diagnostico`, Spec RF-46). */
   readonly oferta?: Oferta;
   /** Sin encabezado propio, `Encabezado` muestra el del Diagnóstico. */
   readonly encabezado?: { readonly titulo: string; readonly texto: string };
@@ -50,8 +50,12 @@ export interface FlujoOferta {
   };
 }
 
-/** El Diagnóstico de /empezar, idéntico a antes de RF-46. */
+/**
+ * El Diagnóstico de /empezar: lo que ve la persona es idéntico a antes de RF-46. Declara `oferta: "diagnostico"` en
+ * sus 4 llamadas a POST /api/lead para que la oferta más reciente mande en Supabase (decisión de Sergio, RF-46 · P1).
+ */
 export const flujoDiagnostico: FlujoOferta = {
+  oferta: "diagnostico",
   etiquetaEmpresa: pasoContacto.campos.empresa.label,
   preguntas: PREGUNTAS.map((id) => preguntas[id]),
   calificar,
@@ -74,7 +78,10 @@ export function pasoTrasPlazo(resultado: Resultado): "celular" | PasoDescarte {
   return resultado === "califica" ? "celular" : resultado;
 }
 
-/** Solo con oferta: sin ella el cuerpo no trae la clave `oferta` (Spec RF-42: se escribe solo si viene). */
+/**
+ * Solo con oferta: sin ella el cuerpo no trae la clave `oferta` (Spec RF-42: se escribe solo si viene). Los flujos de
+ * `Funnel` siempre la pasan (también el Diagnóstico); una llamada sin oferta sigue sin la clave.
+ */
 const conOferta = (oferta: Oferta | undefined) => (oferta === undefined ? {} : { oferta });
 
 /** 1.ª llamada a POST /api/lead (Spec RF-15 y RF-23): el contacto ya validado, con su consentimiento y UTM. */

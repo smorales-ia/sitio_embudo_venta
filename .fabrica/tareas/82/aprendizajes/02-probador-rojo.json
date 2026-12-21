@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "issue": 82,
+  "fecha": "2026-12-16T21:10:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/82/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/lib/lead.test.ts", "seccion": "RF-46 · C7 a C9", "util": "si" },
+      { "ruta": "src/lib/embudo-oferta.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "En un fix, C4, C5 y C6 pasan en verde de entrada: son guardas de no regresión; solo C1, C2 y C3 son el rojo real.",
+      "firma": "tests/guardas-verdes-en-rojo",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/embudo-oferta.test.ts src/lib/lead.test.ts",
+          "extracto": "4 failed (C5 línea 25, P1 C1, P1 C3, P1 C2): expected undefined to be 'diagnostico'"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
