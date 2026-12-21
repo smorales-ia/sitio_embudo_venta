@@ -5,30 +5,23 @@
     {
       "severidad": "media",
       "archivo": "src/lib/email/rutas.ts",
-      "linea": 366,
-      "detalle": "Vuelta 2: la cabecera List-Unsubscribe ya apunta a /api/email/baja (corregido). Sigue abierto lo de fondo: el token de baja de SE lleva el uuid del lead de Supabase y leerToken ahora lo acepta, asi que /email/baja muestra el formulario como valido, pero manejarBaja busca ese id en HubSpot y no lo encuentra (404). La persona toca «darse de baja», ve el error y sigue recibiendo correos de marketing (Ley 21.719). Fuera del alcance de este bloque (bloque 5, RN-19), pero con la pasada de SE ya corriendo dentro de /api/salidas/pendientes, el correo saldria en produccion apenas se mezcle.",
-      "sugerencia": "No dejar salir se-e1 a produccion hasta cerrar la baja del bloque 5 (por ejemplo, que la pasada de SE quede detras de una variable apagada por defecto), o resolver en manejarBaja el uuid contra Supabase y dejar correo_estado = baja y consentimiento_marketing = false."
+      "linea": 361,
+      "detalle": "Vuelta 3, sin cambio: el token de baja de SE lleva el uuid del lead de Supabase, manejarBaja lo busca en HubSpot y no lo encuentra. La persona toca «darse de baja», ve un error y sigue recibiendo correos de marketing (Ley 21.719). El aprobador ya lo descarto con razon (bloque 5, RN-19, e INT-1); se deja registrado porque la pasada de SE ya corre dentro de /api/salidas/pendientes y se-e1 saldria a produccion con la baja rota si se mezcla antes del bloque 5.",
+      "sugerencia": "No encender SE en produccion hasta cerrar la baja del bloque 5; INT-1 debe probar de punta a punta el token uuid de se-e1 contra /email/baja."
     },
     {
       "severidad": "baja",
       "archivo": "src/content/email-escritura.ts",
-      "linea": 292,
-      "detalle": "se-e1: el diseno §12.7 pide el video «Como funciona» y el correo solo trae texto y boton. No esta pedido como criterio.",
-      "sugerencia": "Sumar el enlace al video cuando exista videoComoFuncionaYoutubeId, o confirmar con Sergio que va sin video."
-    },
-    {
-      "severidad": "baja",
-      "archivo": "src/content/email-escritura.ts",
-      "linea": 352,
+      "linea": 342,
       "detalle": "se-e3 dice «responde este correo y coordinamos la demo»: solo sirve si EMAIL_REMITENTE_MARKETING recibe respuestas.",
-      "sugerencia": "Confirmar el remitente; si es no-reply, cambiar por: «Si prefieres que lo veamos juntos, agenda una demo desde nuestra pagina.»"
+      "sugerencia": "Confirmar el remitente; si es no-reply, usar: «Si prefieres que lo veamos juntos, agenda una demo desde nuestra página.»"
     },
     {
       "severidad": "baja",
       "archivo": "src/content/email-escritura.ts",
-      "linea": 288,
-      "detalle": "se-e1 abre con «Solo te faltó elegir la hora de la demo», que suena a reproche leve.",
-      "sugerencia": "Solo queda elegir la hora de la demo."
+      "linea": 283,
+      "detalle": "se-e1: el diseño §12.7 menciona el video «Cómo funciona» y el correo solo trae texto y botón; no está pedido como criterio.",
+      "sugerencia": "Sumar el enlace al video cuando exista videoComoFuncionaYoutubeId, o confirmar con Sergio que va sin video."
     }
   ]
 }
