@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/escritura.test.ts",
+      "linea": 328,
+      "detalle": "«RF-56 · C2» fija videoComoHacerEscrituraYoutubeId y videoComoFuncionaYoutubeId en \"\" (líneas 328 y 329), tal como pide C2. Cuando Sergio pegue un ID en src/config/publico.ts, que es lo que sus comentarios indican, pnpm test y el gate quedan en rojo.",
+      "sugerencia": "El constructor no lo toca (candado) y no pide otra vuelta. Anotarlo en Pendientes del PR: mientras tanto, los IDs se cargan con NEXT_PUBLIC_VIDEO_COMO_FUNCIONA_YOUTUBE_ID y NEXT_PUBLIC_VIDEO_COMO_HACER_ESCRITURA_YOUTUBE_ID en Railway, o quien pegue el ID en publico.ts ajusta esa aserción en la misma tarea (por ejemplo, toMatch(/^([A-Za-z0-9_-]{11})?$/))."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/BotonesVideos.tsx",
+      "linea": 9,
+      "detalle": "sinSuscripcion, busquedaActual y busquedaServidor quedan como tercera copia (ya estaban en BotonAgendar.tsx y BotonPruebaEscritura.tsx). No se exportan, y compartirlos obliga a tocar archivos fuera de §4, por eso no pide cambios.",
+      "sugerencia": "Dejarlo así en esta tarea. En una tarea aparte, un hook useBusqueda() en src/components/ usado por los tres."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/videos/page.tsx",
+      "linea": 15,
+      "detalle": "Next mezcla metadata de forma superficial: este openGraph reemplaza entero el del layout y la página pierde og:type, og:locale (es_CL) y og:site_name. /escritura hace lo mismo hoy.",
+      "sugerencia": "Opcional: agregar a openGraph type: \"website\", locale: \"es_CL\" y siteName: sitio.nombre (de @/content/landing)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/videos/page.tsx",
+      "linea": 51,
+      "detalle": "Si por error se configura el mismo ID en los dos videos, se repiten la key de React y el id del h2 (video-<id> en TarjetaVideo.tsx).",
+      "sugerencia": "Opcional: usar key={tarjeta.titulo} y generar el id del título con useId()."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/escritura.ts",
+      "linea": 3,
+      "detalle": "La cabecera dice que la fuente literal del archivo es el diseño §12; el objeto videos ahora viene de 04-prompts-v0.md §5 (lo aclara su propio comentario, no la cabecera).",
+      "sugerencia": "Agregar en la cabecera «(salvo `videos`: ver su comentario)»."
+    }
+  ]
+}

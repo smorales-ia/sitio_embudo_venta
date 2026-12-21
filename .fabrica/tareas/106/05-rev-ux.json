@@ -1,0 +1,34 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/videos/page.tsx",
+      "linea": 46,
+      "detalle": "Con los IDs vacíos (el estado de hoy en publico.ts) la página dice «Dos videos con la pantalla real del sistema. Sin registro.» y no muestra ninguno; con un solo ID dice «Dos» y muestra uno. Quien llega desde «Ver cómo funciona» del descarte no encuentra cómo funciona, cuando antes el desvío lo llevaba a /escritura. Es lo que fija RF-56 (con los dos vacíos quedan el texto y los botones), así que no es un defecto de la construcción.",
+      "sugerencia": "Sin cambio de código en esta tarea. Dejar en el PR, en simple, como paso de Sergio: cargar los dos IDs de YouTube antes de pasar a producción o de poner anuncios hacia esta página."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/TarjetaVideo.tsx",
+      "linea": 12,
+      "detalle": "Con los dos videos hay dos botones con el mismo nombre, «Ver el video», y cada uno va antes de su título en el orden de lectura. El article con aria-labelledby da contexto, pero en la lista de botones de un lector de pantalla no se distinguen.",
+      "sugerencia": "Pasar a VideoYoutube una prop opcional con el id del título y ponerla como aria-describedby del botón. No agrega texto y /escritura/gracias no cambia."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/VideoYoutube.tsx",
+      "linea": 64,
+      "detalle": "El contenedor es fondo-oscuro, así que el anillo de foco del botón es naranjo (--brand-focus-dark). Ahora, con miniatura, detrás hay una imagen que no es necesariamente oscura; sobre una captura clara el anillo queda cerca de 2,5:1 y se ve poco con teclado.",
+      "sugerencia": "Solo cuando hay miniatura, poner un velo con el token primary (por ejemplo una capa bg-primary/50 entre la imagen y el botón) o un borde oscuro alrededor del anillo."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/SiteHeader.tsx",
+      "linea": 55,
+      "detalle": "Ya existía y la tarea no lo toca (pregunta P2 de la spec): en /escritura/videos, pensada para anuncios, la marca «iapro» lleva a /empezar, que es el embudo de la otra oferta.",
+      "sugerencia": "Otro pedido: que en las rutas /escritura/* la marca lleve a /escritura."
+    }
+  ]
+}
