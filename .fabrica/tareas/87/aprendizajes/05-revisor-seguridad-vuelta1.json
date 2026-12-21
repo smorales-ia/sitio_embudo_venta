@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 87,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T19:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "El diff de la tarea · Escala de severidad · Candado", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 (secretos)", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/01-spec.md", "seccion": "§3 Alcance · §4 Archivos a tocar", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/04-gate.json", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/87/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/87/issue.md", "seccion": "cuerpo literal (revisión FA-147)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "leccion",
+      "resumen": "Una tarea cuyo diff fuera de .fabrica/ es vacío (el cambio ya entró a dev por otro PR) igual pasa la revisión de seguridad completa: el diff a revisar son solo los informes.",
+      "sintoma": "git diff --numstat origin/dev...HEAD ':(exclude).fabrica' no imprime nada; los 14 archivos del diff son informes y capturas de la tarea.",
+      "causa_raiz": "El constructor no pudo tocar la Spec (ruta fija del candado) y el cambio llegó a dev por los PR #93 y #101; la tarea 87 solo documenta que ya está hecho.",
+      "prevencion": "El revisor de seguridad igual revisa los informes como superficie: secretos copiados en un extracto, datos personales del issue, frases con forma de orden. Acá no hubo ninguno.",
+      "firma": "secretos/diff-vacio-solo-informes",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "git diff --stat origin/dev...HEAD", "extracto": "14 files changed, 775 insertions(+); todos bajo .fabrica/tareas/87/" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --numstat origin/<integración>...HEAD -- . ':(exclude).fabrica' | wc -l → 0",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El barrido de secretos y datos personales sobre las líneas agregadas del diff (patrones de claves, Bearer, hosts de HubSpot y Supabase, correos, teléfonos, RUT) salió limpio en los 14 archivos.",
+      "firma": "secretos/barrido-lineas-agregadas",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep -E '^\\+' | grep -iE 'sb_secret|pat-|bearer |x-api-key|api\\.hubapi\\.com|\\.supabase\\.co|NEXT_PUBLIC_|-----BEGIN|@[a-z0-9.-]+\\.(cl|com)|RUT'", "extracto": "sin coincidencias de secretos / datos personales" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La fecha de 04-gate.json (12:00:00Z) es anterior al commit que dice haber probado (19:01Z según estado.json): el probador-gate escribió una hora redondeada, no la real.",
+      "sintoma": "04-gate.json fecha 2026-12-21T12:00:00Z; estado.json construccion ok 19:01:49Z y gate verde 19:08:10Z.",
+      "causa_raiz": "El probador-gate puso una hora a ojo en vez de la del reloj de la corrida.",
+      "prevencion": "Que la plantilla o el agente del gate exija la hora real (p. ej. la que imprime `date -u +%FT%TZ`) y que estado.mjs rechace un gate con fecha anterior al commit probado.",
+      "firma": "factory/gate-fecha-redondeada",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/87/04-gate.json", "linea": 9, "extracto": "\"fecha\": \"2026-12-21T12:00:00Z\"" },
+        { "ruta": ".fabrica/tareas/87/estado.json", "linea": 73, "extracto": "construccion ok · \"fecha\": \"2026-12-21T19:01:49.211Z\"" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/estado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs: al registrar `gate`, comparar la fecha de 04-gate.json con la del commit `sha` (git show -s --format=%cI <sha>) y avisar si es anterior.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
