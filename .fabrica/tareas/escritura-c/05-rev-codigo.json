@@ -1,34 +1,27 @@
 {
   "revisor": "codigo",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "hallazgos": [
-    {
-      "severidad": "media",
-      "archivo": "src/lib/etapas.ts",
-      "linea": 83,
-      "detalle": "etapaAAplicar (linea 66) deja al CRM sacar un lead de `perdido` hacia cualquier etapa (es lo que fija C5 de etapas.test.ts), pero filtroEtapasAnteriores solo acepta `etapa_venta.is.null` o las etapas anteriores en linea: un lead en `perdido` nunca cumple el filtro, asi que el PATCH de crm-etapas.ts (linea 287) no toca ninguna fila y la ruta igual cuenta `aplicados += 1`. La regla en el codigo y la condicion en la base se contradicen: reabrir un negocio perdido desde el CRM no se aplica y el resumen miente.",
-      "sugerencia": "Hacer que el filtro repita lo que permite etapaAAplicar: darle a filtroEtapasAnteriores (o a un filtro nuevo en etapas.ts) un caso para la salida de `perdido`, p. ej. `or=(etapa_venta.is.null,etapa_venta.in.(<anteriores>),etapa_venta.eq.perdido)` solo cuando el origen es crm o conversion. Si esta fuera del alcance de RN-18, quitar de etapaAAplicar la rama `actual === 'perdido'` y su test. Anadir un caso en crm-etapas.test.ts (de un commit test() de la etapa 2, no del constructor) para perdido -> demo_hecha."
-    },
     {
       "severidad": "baja",
       "archivo": "src/lib/crm-etapas.ts",
-      "linea": 299,
-      "detalle": "`aplicados` suma cada PATCH con 2xx aunque `return=minimal` no diga cuantas filas cambio; si el filtro de RN-18 descarto la fila por una carrera, el resumen sobrecuenta.",
-      "sugerencia": "Documentar en el comentario de la funcion que `aplicados` es 'PATCH aceptados' o pedir `return=representation` y contar filas."
+      "linea": 311,
+      "detalle": "`aplicados` suma cada PATCH aceptado (return=minimal no dice cuantas filas cambio); si una carrera hace que el filtro descarte la fila, el resumen sobrecuenta. Es residual: la divergencia regla/filtro de la vuelta 1 quedo cerrada con filtroEtapaAplicable (etapas.ts:102, usado en crm-etapas.ts:299).",
+      "sugerencia": "Aclarar en el comentario de manejarEtapasCrm que `aplicados` es 'PATCH aceptados', o pedir return=representation y contar filas."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/etapas.ts",
+      "linea": 102,
+      "detalle": "La rama nueva `actual === 'perdido'` de filtroEtapaAplicable no tiene test directo (los tests del candado no se pueden tocar en la etapa 3; el constructor lo dejo anotado).",
+      "sugerencia": "Que un commit test(embudo-iapro) de la etapa 2 o del cierre agregue filtroEtapaAplicable('perdido','prueba') === 'etapa_venta=eq.perdido' y el caso perdido -> Prueba en crm-etapas.test.ts."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/calendly-webhook.ts",
       "linea": 329,
-      "detalle": "`etapaTrasCancelarDemo(ETAPA_DEMO)` recibe una constante, asi que siempre devuelve `calificado` y el `if (anterior === null) return true` es codigo muerto; el filtro y la funcion repiten el mismo literal.",
-      "sugerencia": "Dejar la guarda o usar `etapaTrasCancelarDemo(...)` con la etapa leida del lead; si no, quitar el `if` muerto."
-    },
-    {
-      "severidad": "baja",
-      "archivo": "n8n/workflows/pruebas/embudo-crm-etapas.json",
-      "linea": 31,
-      "detalle": "Ante un fallo el nodo devuelve `{ ok:false, estado }` sin lanzar, por lo que n8n marca la ejecucion como exitosa y no hay alerta; otros workflows hacen igual, asi que no rompe el patron.",
-      "sugerencia": "Opcional: relanzar el error tras armar el resumen para que n8n lo registre como fallida."
+      "detalle": "Pendiente de la vuelta 1, sin cambio: `etapaTrasCancelarDemo(ETAPA_DEMO)` recibe una constante y el `if (anterior === null)` es codigo muerto.",
+      "sugerencia": "Quitar el `if` muerto o pasar la etapa leida del lead."
     }
   ]
 }
