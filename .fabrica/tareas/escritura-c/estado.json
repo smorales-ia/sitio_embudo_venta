@@ -2,8 +2,8 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -337,6 +337,12 @@
       "resultado": "bloque 6/6 «integración»: empieza",
       "fecha": "2026-12-21T23:29:02.433Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-21T23:36:06.405Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
@@ -461,7 +467,7 @@
         "resultado": "listo",
         "vueltas": 2,
         "causa": null,
-        "commit": null,
+        "commit": "801ce22df77b3a814b71cfe27a585d5b97c36fcd",
         "archivos": [
           "src/app/agendar/page.tsx",
           "src/app/api/email/baja/route.ts",
@@ -480,9 +486,9 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
