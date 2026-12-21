@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "sha": "8f70f8d00a8cb4391f3afe4f6b7f345a00c380ac",
+  "pasos": [
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 ok, 0 fallidas, 28 omitidas (node --test de .claude/hooks y scripts/fabrica)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 42 avisos (tamaño de agentes y enlaces del núcleo de la llave, no bloqueantes); 38 archivos vivos" },
+    { "nombre": "spec:check", "ok": true, "resumen": "mapa al día (sha ad9d65a48bdde43f), 114 archivos revisados, 0 errores, 0 avisos" }
+  ],
+  "fecha": "2026-12-21T12:00:00Z"
+}
