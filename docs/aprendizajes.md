@@ -231,3 +231,25 @@ verde a la primera y auditoría PASA en ~29 min; la promoción a `main` es el PR
   `alcance.mjs` imprime «CE3 OK · brain:check sin errores:» seguido de un aviso de tamaño (`factory/alcance-ce3-aviso`);
   el guardia bloqueó un `git ls-tree` de solo lectura por nombrar la carpeta de adjuntos
   (`comandos/guardia-adjuntos-solo-lectura`, enviada a la fábrica).
+
+### 2026-12-22 — Tarea #117 · La pasada de etapas del CRM respondía 502 y n8n la daba por exitosa (RF-52)
+**Contexto:** bug de producción, riesgo alto (`n8n/**`), 1 vuelta, gate verde, aprobación «listo» sin otra vuelta y
+auditoría PASA. La tarea estuvo ~7 h en el gate por dos esperas: una de migraciones y otra por `test:hooks`, que no
+estaba colgado (tarda ~6,5 min en la nube y pasó entero al repetirlo con tope de 9 min).
+- **El token de HubSpot nunca tuvo permiso sobre negocios:** la guía de puesta en marcha lo crea solo con los alcances
+  de contactos («Nada más», `docs/guias/tus-pasos.md:23`), y RF-51 y RF-52 leen y escriben negocios. Ninguna prueba
+  podía verlo (el token no entra a los tests). El dato lo corrige el PR #127; la lección va como propuesta RO-05.
+  Firma `brain/hubspot-alcances-token`.
+- **Un 502 que la propia app devuelve se confundió con una caída de Railway:** el log no traía el motivo porque la
+  spec de escritura-c (C13) lo prohibió (`.fabrica/tareas/escritura-c/01-spec-RF-52.md:156`), y n8n descartaba el
+  cuerpo. Ahora el log lleva el motivo recortado a 300; lo verifica `src/lib/crm-etapas.test.ts` C4. Firma
+  `api/log-fallo-sin-motivo`.
+- **El nodo de n8n se tragaba el error:** un `catch` devolvía `{ ok: false }` y la corrida quedaba en verde. Ahora lanza
+  y la prueba de copia lo vigila (`src/lib/crm-etapas-n8n.test.ts:128`). Firma `api/n8n-catch-traga-error` (enviada a
+  la fábrica), igual que `factory/motivo-riesgo-n8n-importar`: importar un JSON sobre un flujo guardado duplica nodos.
+- **Copiar el `message` de un Error del adaptador al log es seguro solo mientras el adaptador arme su texto:** tres
+  agentes lo revisaron a mano y ninguna prueba lo fija para 500 ni para el cuerpo. Firma
+  `secretos/log-copia-mensaje-de-error-externo` (issue pedido).
+- La skill `stack-app` dice que vitest solo toma `src/lib/`, pero el include es `src/**/*.test.ts` (cuatro agentes,
+  `brain/skill-stack-app-vitest-include`); y la skill de automatización aún daba `embudo-crm-etapas` por pendiente,
+  sin su bloque puro ni su prueba de copia (`brain/nombre-del-bloque-puro-de-n8n`). Ambas van como propuestas.

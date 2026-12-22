@@ -14,14 +14,15 @@
     87,
     106,
     "escritura-c",
-    112
+    112,
+    117
   ],
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.15",
     "ultimo": "2026-12-22",
     "ultimo_completo": "2026-12-22",
-    "tipo": "completo",
+    "tipo": "ligero",
     "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida"
   },
   "firmas": {
@@ -320,7 +321,8 @@
         "comandos/escribir-con-edit",
         "factory/edicion-solo-con-edit-y-write",
         "comandos/escribir-solo-con-write-o-edit",
-        "comandos/escritura-por-terminal-vs-candado"
+        "comandos/escritura-por-terminal-vs-candado",
+        "comandos/candado-lee-doble-barra"
       ],
       "ocurrencias": [
         {
@@ -410,10 +412,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque6-vuelta1.json:84"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/03-constructor-vuelta1.json:20"
         }
       ],
       "fugas": 1,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-22",
       "guarda": null
     },
     "comandos/guardia-nombre-cli-en-patron": {
@@ -2017,7 +2027,9 @@
         "gate/test-hooks-lento-timeout",
         "entorno/test-hooks-excede-tope-bash",
         "gate/test-hooks-lento-en-nube",
-        "comandos/test-hooks-duracion"
+        "comandos/test-hooks-duracion",
+        "gate/test-hooks-cuelgue",
+        "gate/test-hooks-lento-no-colgado"
       ],
       "ocurrencias": [
         {
@@ -2075,6 +2087,30 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/112/aprendizajes/08-auditor-ciego.json:64"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "probador-gate",
+          "tipo": "error_gate",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/04-probador-gate-vuelta1.json:22"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/08-auditor-ciego.json:40"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/09-director.json:17"
         }
       ],
       "fugas": 0,
@@ -2745,7 +2781,9 @@
       "escalon": "captura",
       "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "tests/export-nuevo-de-mjs-typecheck"
+      ],
       "ocurrencias": [
         {
           "issue": 66,
@@ -2754,10 +2792,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/02-probador-rojo-bloque1.json:38"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/02-probador-rojo.json:32"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-22",
       "guarda": null
     },
     "tests/rojo-por-modulo-inexistente": {
@@ -3027,7 +3073,8 @@
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
       "alias": [
-        "tests/n8n-sin-campos-de-negocio"
+        "tests/n8n-sin-campos-de-negocio",
+        "tests/guardia-n8n-palabras-sueltas"
       ],
       "ocurrencias": [
         {
@@ -3045,10 +3092,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta1.json:87"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/03-constructor-vuelta1.json:35"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -5411,7 +5466,8 @@
       "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
       "origen": "barrido",
       "alias": [
-        "factory/riesgo-tope-alto"
+        "factory/riesgo-tope-alto",
+        "factory/juicio-riesgo-no-baja-script"
       ],
       "ocurrencias": [
         {
@@ -5429,10 +5485,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json:80"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "revisor-riesgo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/07-revisor-riesgo.json:26"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -6029,7 +6093,8 @@
       "origen": "barrido",
       "alias": [
         "metodo/sha-del-gate-contra-git-log",
-        "flujo/sha-del-gate-contra-head-solo-informes"
+        "flujo/sha-del-gate-contra-head-solo-informes",
+        "factory/gate-sha-vigente-antes-de-listo"
       ],
       "ocurrencias": [
         {
@@ -6055,10 +6120,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta2.json:54"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/06-aprobador-vuelta1.json:25"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -6924,9 +6997,11 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] de una línea en plataforma-automatizacion: el bloque puro se llama como el workflow sin «embudo-» (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas»)",
+      "destino_actual": "propuesta [.claude] + [índice] en el PR «Aprendizajes · reglas» (2026-12-22, #117): la tabla «Los workflows de hoy» de plataforma-automatizacion suma embudo-crm-etapas con su bloque puro (n8n/codigo/crm-etapas.mjs) y su prueba de copia, y el índice gana la fila de n8n/workflows y n8n/codigo",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "brain/puntero-workflow-crm"
+      ],
       "ocurrencias": [
         {
           "issue": "escritura-c",
@@ -6935,10 +7010,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-52.json:96"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "recepcion",
+          "tipo": "puntero_roto",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/00-recepcion.json:37"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -8720,6 +8803,251 @@
       "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
+    },
+    "brain/hubspot-alcances-token": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "propuesta RO-05 (carril reglas, 2026-12-22): costo alto, la pasada de etapas dio 502 en producción. El dato del token (alcances de negocios) lo corrige el PR #127 en tus-pasos.md, 06-videos-y-sesiones.md y la skill plataforma-datos",
+      "origen": "barrido",
+      "alias": [],
+      "verificable_con_codigo": false,
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/01-redactor-spec.json:30"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "brain/skill-stack-app-vitest-include": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "propuesta [.claude] en la skill stack-app §Tests y gate (2026-12-22, #117): el include real de vitest.config.mts es src/**/*.test.ts",
+      "origen": "barrido",
+      "alias": [
+        "brain/vitest-include",
+        "tests/vitest-include-desactualizado",
+        "spec/skill-vitest-include"
+      ],
+      "verificable_con_codigo": true,
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "revisor-seguridad",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/05-revisor-seguridad-vuelta1.json:62"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/01-redactor-spec.json:91"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "probador-rojo",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/02-probador-rojo.json:17"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/08-auditor-ciego.json:54"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "api/n8n-catch-traga-error": {
+      "alcance": "plataforma:n8n",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22); en el proyecto ya lo vigila src/lib/crm-etapas-n8n.test.ts:128 para embudo-crm-etapas",
+      "origen": "barrido",
+      "alias": [
+        "make/n8n-nodo-lanza-en-vez-de-tragar-error"
+      ],
+      "verificable_con_codigo": true,
+      "guarda": "src/lib/crm-etapas-n8n.test.ts (C8, solo para embudo-crm-etapas)",
+      "enviada": "2026-12-22",
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/01-redactor-spec.json:72"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/05-revisor-seguridad-vuelta1.json:81"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22"
+    },
+    "api/log-fallo-sin-motivo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "bitacora",
+      "destino_actual": "bitácora (2026-12-22, #117); lo verifica src/lib/crm-etapas.test.ts C4",
+      "origen": "barrido",
+      "alias": [
+        "spec/crm-etapas-motivo-log"
+      ],
+      "verificable_con_codigo": true,
+      "guarda": "src/lib/crm-etapas.test.ts (#117 C4)",
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/01-redactor-spec.json:52"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/01-redactor-spec.json:107"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22"
+    },
+    "secretos/log-copia-mensaje-de-error-externo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "issue pedido (AA7) aprendizaje-a-codigo (2026-12-22, #117): prueba en src/lib/proveedores/hubspot-crm.test.ts de que el message del Error no trae el cuerpo de HubSpot ni un email",
+      "origen": "barrido",
+      "alias": [
+        "secretos/motivo-de-error-en-log",
+        "tests/log-copia-mensaje-de-adaptador"
+      ],
+      "verificable_con_codigo": true,
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/05-revisor-seguridad-vuelta1.json:41"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/08-auditor-ciego.json:24"
+        },
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "aprobador",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/06-aprobador-vuelta1.json:49"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "api/n8n-helper-con-this": {
+      "alcance": "plataforma:n8n",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: la captura no trae síntoma, causa ni prevención",
+      "origen": "barrido",
+      "alias": [],
+      "verificable_con_codigo": false,
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/03-constructor-vuelta1.json:51"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "metodo/comentario-desactualizado-al-ampliar-log": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (hallazgo baja de #117, sin destino)",
+      "origen": "barrido",
+      "alias": [],
+      "verificable_con_codigo": false,
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/05-revisor-codigo-vuelta1.json:20"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "factory/motivo-riesgo-n8n-importar": {
+      "alcance": "plataforma:n8n",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22): importar un JSON sobre un flujo guardado de n8n duplica nodos. El texto local del motivo (factory.config.json:210, riesgo alto) queda como Duda para Sergio en el PR del registro",
+      "origen": "barrido",
+      "alias": [],
+      "verificable_con_codigo": false,
+      "enviada": "2026-12-22",
+      "ocurrencias": [
+        {
+          "issue": 117,
+          "fecha": "2026-12-22",
+          "agente": "revisor-riesgo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/117/aprendizajes/07-revisor-riesgo.json:49"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
     }
   },
   "lapidas": {},
@@ -8731,12 +9059,12 @@
     "gates_rojos_por_tarea": 0.1,
     "auditorias_falla": 2,
     "fugas_30d": 6,
-    "no_encontrado_por_tarea": 11,
+    "no_encontrado_por_tarea": 10.7,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
     "fugas": 11,
     "fabrica": {
-      "enviadas": 51,
+      "enviadas": 53,
       "respondidas": 0,
       "fugas_fa": 0
     },
@@ -9039,6 +9367,14 @@
       "firma": "ui/fachada-youtube",
       "titulo": "Videos de YouTube y política de privacidad: 2 decisiones que dejó la tarea #112",
       "cuerpo": "Qué pasó: la tarea #112 agregó Google (YouTube) a content/legal/privacidad.md §4 y una fila de video a content/legal/cookies.md, con el texto literal del issue: «el video se carga solo cuando aprietas \"Ver el video\"». Eso es cierto en las páginas de la oferta escritura (fachada en src/components/escritura/VideoYoutube.tsx), pero no en /gracias ni en /documentos, que ponen el reproductor directo al entrar (src/app/gracias/page.tsx:48 y src/app/documentos/page.tsx:79). Hoy sus IDs están vacíos (src/config/publico.ts:23), así que nada se carga todavía; el día que se les ponga un ID en Railway, la frase deja de ser cierta. Lo vieron el redactor, el revisor de seguridad, el revisor de riesgo y el auditor (.fabrica/tareas/112/aprendizajes/01-redactor-spec.json:41, 05-revisor-seguridad-vuelta1.json:30, 07-revisor-riesgo.json:41, 08-auditor-ciego.json:41).\n\n1. ¿Los videos de /gracias y /documentos también se cargan solo al apretar, como los de escritura? Si es sí, la fábrica les pone la misma fachada y una prueba vitest que falle si una página de src/app arma un reproductor de youtube-nocookie.com fuera de la fachada (RN-22). Si es no, hay que cambiar la frase de cookies.md (texto legal: lo apruebas tú).\n2. La política promete publicar cada cambio «con su fecha de actualización» (content/legal/privacidad.md:71), pero la fecha sigue en 28 de noviembre de 2026 (src/config/empresa.ts:11) porque el pedido dejaba fuera ese archivo. ¿Cada cambio de un texto legal mueve también esa fecha? (01-redactor-spec.json:62)\n\nQué cambia: la Spec §3 o §6.8 (RN-22) y, según la respuesta, src/app/gracias, src/app/documentos, content/legal/cookies.md o src/config/empresa.ts. content/legal/** es riesgo alto.",
+      "pedido": "2026-12-22"
+    },
+    {
+      "clave": "secretos/log-copia-mensaje-de-error-externo",
+      "tipo": "aprendizaje-a-codigo",
+      "firma": "secretos/log-copia-mensaje-de-error-externo",
+      "titulo": "Una prueba que asegure que los errores del CRM no copian la respuesta de HubSpot al log",
+      "cuerpo": "Qué pasó: desde la tarea #117 el log crm_etapas_crm_fallido copia el texto del Error que lanza el adaptador del CRM (src/lib/crm-etapas.ts:96, recortado a 300). Hoy es seguro porque cada throw de src/lib/proveedores/hubspot-crm.ts arma su propio texto con el estado y el paso (línea 135), pero ninguna prueba del adaptador lo fija: la única que lo vigila es C1 de src/lib/crm-etapas-ruta.test.ts, y solo para el 403. Lo vieron el revisor de seguridad, el auditor y el aprobador (.fabrica/tareas/117/aprendizajes/05-revisor-seguridad-vuelta1.json:41, 08-auditor-ciego.json:24, 06-aprobador-vuelta1.json:49).\n\nQué check y dónde: en src/lib/proveedores/hubspot-crm.test.ts, con fetch simulado que responde 500 y 403 con un cuerpo que trae un email y un marcador, afirmar que el message del Error rechazado no contiene ninguno de los dos (hoy solo se afirma que no trae el token, líneas 197 y 400).",
       "pedido": "2026-12-22"
     }
   ]
