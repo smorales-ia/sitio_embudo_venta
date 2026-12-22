@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "alta",
+      "archivo": "n8n/workflows/pruebas/supabase-despierto.json",
+      "linea": 65,
+      "detalle": "La expresión de `jsonBody` del nodo «Avisar por correo» no es JavaScript válido: los `\\n` del archivo JSON se convierten en saltos de línea reales dentro de un string entre comillas dobles. Evaluada en Node da `SyntaxError: Invalid or unexpected token`. n8n no se pudo ejecutar aquí; se infiere que el nodo fallará igual («invalid syntax»), así que el correo de aviso, que es el objetivo de la tarea (§1), no saldría. El defecto viene del archivo que ya estaba en dev (nunca publicado), pero esta vuelta reescribió la línea y agregó más saltos.",
+      "sugerencia": "En la línea de `jsonBody`, cambiar cada `\\n` por `\\\\n` (doble barra en el archivo), para que la expresión reciba la secuencia de escape y no un salto real. Con ese cambio la expresión se evalúa bien en Node, el texto del correo queda igual y C7 y C8 no se ven afectadas."
+    },
+    {
+      "severidad": "media",
+      "archivo": "infra/n8n/README.md",
+      "linea": 92,
+      "detalle": "El paso 3 solo prueba el camino de éxito («que no salga correo»). El nodo del correo no se ejecuta nunca antes de publicar y apagar el cron: un aviso roto (expresión, clave de Brevo o remitente) no se notaría hasta la próxima caída.",
+      "sugerencia": "Agregar antes de publicar un paso de prueba del aviso: en `embudo-iapro (app)` cambiar `/api/salud` por `/api/salud-prueba` en la URL, pulsar «Execute workflow», confirmar que llega el correo a `EMAIL_REMITENTE`, devolver la URL a `/api/salud`, guardar y recién entonces activar «Active»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/supabase-despierto.test.ts",
+      "linea": 95,
+      "detalle": "C8 solo busca subcadenas en `jsonBody`, así que pasa en verde con una expresión que no compila (FA-97). Archivo del candado: el constructor no lo toca.",
+      "sugerencia": "Si se relanza el probador, agregar un caso que evalúe el contenido de `={{ … }}` con `new Function` y `$env`, `$prevNode`, `$now` y `$json` simulados, y haga `JSON.parse` del resultado."
+    },
+    {
+      "severidad": "baja",
+      "archivo": ".claude/skills/plataforma-datos/SKILL.md",
+      "linea": 23,
+      "detalle": "Choque skill y spec que se reporta: la skill (y la Spec RF-33 y TBD-15, y `docs/decisiones-equipo.md:67`) dicen que el ping es el servicio cron de Railway. La spec lo mueve a n8n por decisión de Sergio en el issue y los deja fuera del alcance (§7 P1 y P2). No lo corrige el constructor.",
+      "sugerencia": "Sin cambio de código. Llevarlo a «Pendientes» del PR para que se actualicen cuando Sergio publique el flujo (RO-01)."
+    }
+  ]
+}

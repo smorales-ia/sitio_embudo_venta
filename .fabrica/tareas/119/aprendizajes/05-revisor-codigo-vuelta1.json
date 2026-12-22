@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-22T19:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4.1", "util": "si" },
+      { "ruta": "infra/n8n/README.md", "seccion": "Workflow supabase-despierto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cómo escribir un salto de línea dentro de una expresión de n8n guardada en un JSON de workflow",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "infra/n8n/README.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una expresión de n8n con \\n simple en el JSON deja saltos reales dentro de un string: no es JavaScript válido y las pruebas por subcadena no lo ven.",
+      "sintoma": "new Function sobre jsonBody de «Avisar por correo» lanza SyntaxError; las pruebas C5 a C8 pasan.",
+      "causa_raiz": "En el archivo JSON el salto de la expresión necesita doble barra; la prueba del flujo no compila la expresión.",
+      "solucion": "Escribir \\\\n en el archivo JSON.",
+      "prevencion": "Una prueba que compile cada expresión ={{ }} de n8n/workflows/pruebas/.",
+      "firma": "tests/expresion-n8n-sin-compilar",
+      "alcance": "plataforma:n8n",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "linea": 65, "comando": "node -e (new Function sobre jsonBody)", "extracto": "SyntaxError: Invalid or unexpected token" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso vitest que recorra n8n/workflows/pruebas/*.json y compile cada expresión ={{ }} con new Function.",
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}
