@@ -1,0 +1,123 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T23:05:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-19 · alcance, C1..C14, S1..S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Contrato de nombres y candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "punteros", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "PostgREST, el email en el cuerpo, sin propiedades nuevas", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "la cola encola sola la copia al CRM, guardia n8n-sin-negocio", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Ley 21.719, textos literales", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe, medirEventoSe, pasadaSecuenciaEscritura", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarBaja, leadDelToken, manejarPendientesEmail", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (prefer y leerDatos)", "util": "si" },
+      { "ruta": "src/lib/calendly.ts", "seccion": "agendaDeOferta, rutaGracias", "util": "si" },
+      { "ruta": "src/components/funnel/ScheduleStep.tsx", "seccion": "URLS_AGENDA y AgendaSinConfigurar", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7, C8, C9 (qué revisa la guardia)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio nuevo puede contradecir una aserción colateral de un bloque ya cerrado, y el candado la cubre igual.",
+      "sintoma": "Con RN-19 · C4 en verde, «RF-53 · C7 · se-e5 a los 7 días y nunca con prueba» falla en su última línea: esperaba 0 PATCH para un lead activo con etapa_venta = prueba.",
+      "causa_raiz": "El bloque 3 afirmó «no se escribe nada» para ese lead cuando todavía nadie escribía la salida de la secuencia; RN-19 convierte justo ese caso en el PATCH {correo_estado: convertido}. Los dos casos viven en el mismo archivo del candado y no hay señal que los distinga (solo cambian correo_paso y lead_eventos).",
+      "solucion": "Se construyó según RN-19 y la aserción vieja quedó reportada en «Tests que creo mal»; el constructor no toca el archivo del candado.",
+      "prevencion": "Cuando una spec dice que un estado «no escribe nada», conviene afirmar solo lo que la RF decide (no se encola el correo) y dejar las columnas al bloque que las gobierna; el probador del bloque nuevo debe revisar también las aserciones colaterales de los bloques cerrados, no solo los casos que cita.",
+      "firma": "tests/asercion-colateral-de-bloque-cerrado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 274, "extracto": "expect(parchesDe(f, uid(2))).toHaveLength(0); // AssertionError: expected [ { …(3) } ] to have a length of +0 but got 1" },
+        { "comando": "pnpm test", "extracto": "Test Files 1 failed | 41 passed (42) · Tests 1 failed | 492 passed (493)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts: el único rojo es esa línea",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: medir la premisa evitó tocar la ruta de Brevo, que ya pasaba la config de Supabase desde el bloque 4.",
+      "solucion": "src/app/api/email/brevo/route.ts quedó sin cambios: el despacho por etiqueta se-e<n> y la fila de correo_eventos ya existían; este bloque solo agregó el PATCH de salida dentro de medirEventoSe.",
+      "prevencion": "La tabla §4 de una spec de tanda puede listar un archivo que un bloque anterior ya dejó listo: se mide antes de editarlo.",
+      "firma": "metodo/premisa-medida-antes-de-tocar",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-36", "RN-19", "RN-20"],
+      "evidencia": [
+        { "ruta": "src/app/api/email/brevo/route.ts", "linea": 18, "extracto": "supabase: leerConfigSupabase(process.env)," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff origin/dev...HEAD -- src/app/api/email/brevo/route.ts: vacío",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "decision_tomada",
+      "resumen": "La salida por aviso de Brevo se escribe dentro de medirEventoSe para no buscar el lead dos veces.",
+      "causa_raiz": "El rebote, la queja y la baja necesitan el uuid del lead, que solo conoce la función RPC que ya llama medirEventoSe; resolverlo en rutas.ts habría repetido la búsqueda y arriesgado dos filas de correo_eventos por evento.",
+      "solucion": "medirEventoSe guarda la fila del evento y, si salidaSe(tipo) devuelve algo, aplica el PATCH; rutas.ts no cambió en su rama de Brevo.",
+      "prevencion": "El estado de la secuencia vive en su módulo: quien ya resolvió el lead es quien escribe su salida.",
+      "firma": "api/una-sola-busqueda-por-evento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "extracto": "if (salidaSe(tipo)) { const salida = await aplicarSalidaSe({ supabase: deps.supabase, leadId: lead.id, tipo, … }); …" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest src/lib/email/rutas.test.ts (RN-19 · C8, C9, C10): un solo POST a correo_eventos y un solo PATCH por evento",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La copia al CRM no se encoló desde la app: la deja el trigger leads_crm_cambio al cambiar el consentimiento.",
+      "solucion": "La baja y la queja solo escriben en leads y en correo_eventos; ni un POST a /rest/v1/salidas ni una llamada a api.hubapi.com salen de la app (C11 en verde).",
+      "prevencion": "Antes de encolar una salida crm a mano, revisar qué columnas vigila el trigger de la migración.",
+      "firma": "make/trigger-encola-la-copia-al-crm",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RN-19"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 182, "extracto": "leads_crm_cambio: encola la salida crm cuando cambia consentimiento_marketing" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest src/lib/email/rutas.test.ts (RN-19 · C11)",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Reusar agendaDeOferta y rutaGracias dejó la agenda del correo con la oferta sin duplicar ninguna regla.",
+      "solucion": "AgendaCorreo copia el patrón de ScheduleStep (URLS_AGENDA con las dos variables públicas, AgendaSinConfigurar con los textos de la oferta); el camino del Diagnóstico queda igual porque flujoDe(undefined).agenda son los textos de pasoAgenda.",
+      "firma": "ui/reusar-la-regla-de-la-oferta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47", "RF-49"],
+      "evidencia": [
+        { "ruta": "src/components/funnel/AgendaCorreo.tsx", "extracto": "const agenda = agendaDeOferta(oferta, URLS_AGENDA); … onScheduled={() => router.push(rutaGracias(oferta))}" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest src/lib/email/rutas.test.ts (RN-19 · C7 · la agenda del correo usa la oferta del lead)",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

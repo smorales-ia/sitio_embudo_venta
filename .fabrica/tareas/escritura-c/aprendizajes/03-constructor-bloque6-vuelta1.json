@@ -1,0 +1,102 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T23:45:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "INT-1 · §3 Alcance, §4 Archivos, C1..C9, §6 S1..S8", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "§Cn → test, §Observaciones, §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/estado.json", "seccion": "historial · tanda.bloques[5]", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente · §Carpeta de una tarea", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "los 8 casos y el modelo en memoria", "util": "si" },
+      { "ruta": ".fabrica/plantillas/03-construccion.md", "seccion": "plantilla completa", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El bloque de integración de una tanda puede cerrar con cero cambios de código: su único archivo está en el candado.",
+      "sintoma": "La tabla §4 de la spec de INT-1 trae una sola fila, src/lib/integracion-seguimiento.test.ts, y 02-pruebas.md la lista en «Candado».",
+      "causa_raiz": "Un bloque de integración no agrega comportamiento (§3 NO): une y verifica lo que los bloques 1 a 5 ya construyeron, y el archivo que lo mide es del probador-rojo.",
+      "solucion": "No toqué ningún archivo de producto: corrí los 8 casos (8/8), la red de seguridad de C9 (13 archivos, 214/214), typecheck, eslint y base-vigente, y lo dejé todo citado en 03-construccion.md.",
+      "prevencion": "Antes de buscar qué escribir, cruzar §4 de la spec con la lista «Candado» de 02-pruebas.md: si no queda ninguna ruta, el trabajo de la vuelta es medir y reportar, no inventar un cambio para justificar la etapa.",
+      "firma": "factory/bloque-integracion-sin-codigo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-44", "RF-51", "RF-53"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 46, "extracto": "## Candado (el constructor no puede editarlos)\n- `src/lib/integracion-seguimiento.test.ts`" },
+        { "comando": "pnpm exec vitest run src/lib/integracion-seguimiento.test.ts", "extracto": "Test Files  1 passed (1) · Tests  8 passed (8)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".fabrica/brain/reglas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff de la vuelta del constructor en un bloque de integración: ninguna ruta fuera de .fabrica/tareas/<id>/",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111 y FA-172: el verde que informó el probador-rojo se volvió a medir en este turno antes de escribir el informe.",
+      "sintoma": "02-pruebas.md decía «8 pasados / 0 fallidos» y «214 pasados» de una corrida anterior, en un bloque donde el constructor no cambia nada.",
+      "solucion": "Volví a correr los dos comandos de C9 y el del bloque en mi propio turno, más pnpm typecheck y pnpm exec eslint del archivo; los números coinciden y quedaron citados con su salida literal.",
+      "prevencion": "Un informe sin cambios de código tienta a copiar los números de la etapa anterior: la etapa se cierra con la salida medida en el turno que la informa.",
+      "firma": "factory/informe-viejo-vs-disco",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-seguimiento.test.ts src/lib/integracion-cerebro.test.ts src/lib/integracion-escritura.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/email src/lib/correos src/lib/etapas.test.ts src/lib/crm-etapas.test.ts src/lib/salidas.test.ts src/lib/calendly-webhook.test.ts", "extracto": "Test Files  13 passed (13) · Tests  214 passed (214)" },
+        { "comando": "pnpm typecheck", "extracto": "next typegen && tsc --noEmit → ✓ Types generated successfully, sin errores" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "la salida literal de la suite citada en 03-construccion.md de la misma vuelta",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Un criterio que dice «exactamente estas claves» envejece cuando otra tanda encola salidas propias para el mismo lead.",
+      "sintoma": "C1 pide que las salidas del lead sean exactamente tres claves, pero la reserva de la demo también encola aviso_cita:prospecto:<INV> (RF-48, tanda B) y el trigger leads_crm_cambio su copia crm:<id>:<µs> (RF-42).",
+      "causa_raiz": "La spec de integración enumeró las claves de su tanda como si fueran todas las del lead; el código de otras tandas y los triggers de la base agregan las suyas sin que eso sea un error.",
+      "solucion": "El test filtra por prefijo las claves de la tanda y afirma aparte que el aviso existe (gemelo de presencia); lo dejé anotado como lectura del texto para el aprobador en vez de tocar el test del candado.",
+      "prevencion": "Al redactar un criterio de «exactamente N filas» sobre una tabla compartida (salidas, lead_eventos), acotarlo al subconjunto que la tanda gobierna y nombrar el filtro en el propio criterio.",
+      "firma": "spec/exactamente-sobre-tabla-compartida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-42"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 484, "extracto": "const clavesDeLaTanda = () => clavesDelLead().filter((c) => !c.startsWith(\"crm:\") && !c.startsWith(\"aviso_cita:\"));" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "linea": 123, "extracto": "las salidas encoladas para ese lead son exactamente las claves `secuencia:<id>:se-e1`, `negocio:<id>` y `secuencia:<id>:se-e4`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "propuesta_verificacion": "no hay grep: es juicio del redactor al enumerar filas de una tabla que varias tandas escriben",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "El modo auto pedía editar archivos con Bash; mandan FA-135 y el candado, así que escribí con Write.",
+      "causa_raiz": "Las reglas del modo auto de la sesión piden hacer el trabajo por la terminal (sed, heredoc), y eso choca con la regla de la fábrica que obliga a Write/Edit porque el candado y el guardia leen el texto de un heredoc como rutas y secretos.",
+      "solucion": "Escribí 03-construccion.md y esta captura con Write, usé Bash solo para leer (git, ls, cat de schema) y para correr vitest, typecheck, eslint y base-vigente, y avisé el conflicto en una línea.",
+      "prevencion": "Cuando dos fuentes chocan sobre cómo trabajar, gana la más estricta y la del repo (CLAUDE.md y las reglas FA); se dice una vez cuál se siguió y se sigue trabajando.",
+      "firma": "comandos/escritura-por-terminal-vs-candado",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/skills/fabrica/referencia.md", "linea": 145, "extracto": "Todo archivo (test, código, informe) se escribe con Write o Edit, nunca con un heredoc de Bash" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "propuesta_verificacion": "el candado ya bloquea el comando; la señal es que no hay ningún heredoc en el historial de Bash de la vuelta",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

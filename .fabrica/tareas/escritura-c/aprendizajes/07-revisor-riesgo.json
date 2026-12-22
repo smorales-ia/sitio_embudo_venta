@@ -1,0 +1,251 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T00:00:00Z",
+  "paso": "riesgo",
+  "lecturas": {
+    "archivos": [
+      {
+        "ruta": ".claude/skills/fabrica/referencia.md",
+        "seccion": "§Contrato de riesgo · §Tanda · §Escala de severidad",
+        "util": "si"
+      },
+      {
+        "ruta": "CLAUDE.md",
+        "seccion": "§Innegociables 1 (ley 21.719), 2 (secretos) y 5 (n8n no decide)",
+        "util": "si"
+      },
+      {
+        "ruta": "factory.config.json",
+        "seccion": "riesgo.reglas_proyecto · repo.rama_integracion · frenos.limite_lineas_riesgo",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-51.md",
+        "seccion": "§6 Riesgos y supuestos (nivel esperado alto)",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/escritura-c/01-spec-INT-1.md",
+        "seccion": "§6 Riesgos y supuestos (nivel esperado alto de la tanda)",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/escritura-c/bloques/1/06-aprobacion.json",
+        "seccion": "descartes (5, todos baja)",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/escritura-c/bloques/3/06-aprobacion.json",
+        "seccion": "descartes (2 media: filtro sin test y starvation del limit=50)",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/escritura-c/bloques/4/06-aprobacion.json",
+        "seccion": "descartes (migraciones con la misma versión)",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/escritura-c/bloques/6/04-gate.json",
+        "seccion": "ok true · sha f9b54f1 · 7 pasos",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/correos/secuencia-escritura.ts",
+        "seccion": "urlLeads (116-128) · filtro de consentimiento (141, 178)",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/salidas.ts",
+        "seccion": "entregarNegocio · pasadaCrm · encolarMoverNegocio",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/crm-etapas.ts",
+        "seccion": "manejarEtapasCrm (firma antes de parsear · PATCH de etapa_venta)",
+        "util": "si"
+      },
+      {
+        "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql",
+        "seccion": "grant/revoke y search_path",
+        "util": "si"
+      }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El nivel ya salió alto del script: el juicio no lo subió, solo nombró qué mirar antes del merge y qué hace el responsable después.",
+      "firma": "factory/riesgo-tope-alto",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD",
+          "extracto": "nivel alto por estado.json (tanda, DF-043), n8n/codigo/**, n8n/workflows/** y dos supabase/migrations/**; 1990 líneas de código, 178 archivos"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya verificado por el propio script: la tabla alta y riesgo.reglas_proyecto cubren los seis archivos que fijan el nivel.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Dos migraciones de la tanda comparten la versión 20261221120000: el CLI exige versiones únicas y aquí se aplican a mano.",
+      "sintoma": "supabase/migrations/20261221120000_crm_negocio_id.sql y 20261221120000_lead_correo_por_email.sql tienen el mismo prefijo de versión.",
+      "causa_raiz": "Dos bloques de la misma tanda eligieron el nombre por separado y cada nombre quedó fijado por su §4 y por un test bajo candado, así que ninguna vuelta podía renombrar sin romper CE1.",
+      "prevencion": "Un script de la fábrica puede rechazar dos archivos de supabase/migrations/ con el mismo prefijo de versión en un mismo diff, o el redactor-spec de una tanda puede repartir los timestamps al escribir las §4.",
+      "firma": "factory/migraciones-version-repetida",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "RF-51",
+        "RN-20"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql",
+          "linea": 1
+        },
+        {
+          "comando": "git diff --stat origin/dev...HEAD -- supabase/",
+          "extracto": "supabase/migrations/20261221120000_crm_negocio_id.sql | 12 ++ · supabase/migrations/20261221120000_lead_correo_por_email.sql | 34 ++"
+        }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs (o un check del gate): juntar los archivos del diff bajo supabase/migrations/, sacar el prefijo ^[0-9]{14} de cada nombre y, si un prefijo se repite, sumar un motivo alto «dos migraciones con la misma versión».",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Crear el negocio en el CRM es irreversible y el resguardo contra duplicados depende de dos escrituras a Supabase que pueden fallar las dos.",
+      "sintoma": "Si crearNegocio tiene éxito y después fallan el PATCH de leads.crm_negocio_id y el marcarHecha de la misma pasada, la salida sigue pendiente y la pasada siguiente estrena un segundo negocio.",
+      "causa_raiz": "El resguardo de idempotencia vive en la base (crm_negocio_id) y no en la herramienta: no hay búsqueda previa del negocio por su nombre ni lectura de salidas.id_externo por la clave negocio:<lead_id>.",
+      "prevencion": "Antes de crear, leer salidas.id_externo de la clave negocio:<lead_id> cuando crm_negocio_id venga vacío; el log crm_negocio_sin_guardar ya deja el rastro para conciliar a mano.",
+      "firma": "api/negocio-crm-duplicado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [
+        "RF-51",
+        "RF-44",
+        "RN-16"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 349,
+          "extracto": "logger.error(JSON.stringify({ evento: \"crm_negocio_sin_guardar\", id: salida.id, id_externo: idExterno }))"
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/bloques/1/06-aprobacion.json",
+          "extracto": "descarte de rev-codigo: «el respaldo que lee salidas.id_externo por la clave negocio:<lead_id> queda fuera del alcance SÍ»"
+        }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla del revisor-riesgo que el script puede sumar: un diff que agregue una llamada a crearNegocio, crearDeal o similar en src/lib/proveedores/** sube a medio aunque el archivo sea bajo (escritura irreversible en una herramienta externa). Grep: crm\\.(crearNegocio|moverNegocio)\\( fuera de un *.test.*.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El filtro del servidor de la secuencia SE (or=, order=creado_en.desc) no lo cubre ningún test: el fetch simulado no mira la URL.",
+      "sintoma": "Lógica nueva de urlLeads sin test que la cubra; el mismo error de la vuelta 2 del bloque 3 puede volver sin que la suite lo note.",
+      "causa_raiz": "Los tests afirman la URL con toContain solo para los dos trozos que pedía C1 (oferta=eq.escritura y limit=50), y el archivo quedó bajo candado en la última vuelta del bloque.",
+      "prevencion": "Cuando el arreglo de una vuelta vive en una URL de PostgREST, el pendiente del aprobador tiene que pedir también la afirmación toContain de ese trozo, o el probador-rojo del bloque de integración la suma.",
+      "firma": "tests/url-postgrest-sin-afirmar",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": [
+        "RF-53"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.ts",
+          "linea": 124
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/bloques/3/06-aprobacion.json",
+          "extracto": "«el fetch simulado devuelve las filas sin mirar la URL, así que el mismo error de la vuelta 2 puede volver sin que la suite lo note»"
+        }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/correos/secuencia-escritura.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En el test de C1: expect(lectura[0]).toContain(\"creado_en.gte.\"), toContain(\"correo_paso.lt.\") y toContain(\"order=creado_en.desc\").",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-05",
+      "tipo": "hallazgo_revisor",
+      "resumen": "N8N_HMAC_SECRET pasa a poder fijar la etapa de venta de cualquier lead por su email, con la lista firmada en el cuerpo.",
+      "sintoma": "manejarEtapasCrm acepta el cuerpo [{ idExterno, etapa, email }] y lo aplica sin consultar al CRM.",
+      "causa_raiz": "El contrato de RF-52 admite las dos formas del cuerpo; el secreto que antes solo disparaba pasadas ahora también transporta datos que se escriben en leads.",
+      "prevencion": "Anotar el nuevo alcance de N8N_HMAC_SECRET en la tabla de secretos de la skill plataforma-automatizacion al cerrar la tanda; RN-18 acota el daño (solo avances).",
+      "firma": "secretos/alcance-hmac-ampliado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [
+        "RF-52",
+        "RN-18"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "ruta": "src/lib/crm-etapas.ts",
+          "linea": 134
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/bloques/2/06-aprobacion.json",
+          "extracto": "descarte de rev-seguridad: «el ensanche del alcance de ese secreto se anota en la tabla de secretos de la skill plataforma-automatizacion al cerrar la tanda»"
+        }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-06",
+      "tipo": "regla_aplicada",
+      "resumen": "La baja de la secuencia SE quedó cerrada por el bloque 5: sin él, un clic en «darse de baja» no habría parado el marketing (ley 21.719).",
+      "causa_raiz": "El bloque 3 encendió los correos con el token uuid y la lectura de ese token en /api/email/baja era del bloque 5: tres vueltas seguidas lo dejaron escrito como riesgo de la tanda.",
+      "prevencion": "En una tanda, el bloque que enciende un envío de marketing y el que cierra la baja no deberían poder cerrarse por separado sin que el estado lo marque; aquí funcionó porque los revisores lo repitieron hasta el bloque de integración.",
+      "firma": "factory/tanda-baja-en-otro-bloque",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "RN-19",
+        "RF-53"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "ruta": "src/lib/email/rutas.ts",
+          "linea": 474,
+          "extracto": "const r = await bajaSeDelLead({"
+        },
+        {
+          "comando": "grep -n \"bajaSeDelLead\" src/lib/email/rutas.ts",
+          "extracto": "9: import { bajaSeDelLead, codigoSeDelEvento, medirEventoSe } from \"@/lib/correos/secuencia-escritura\";"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla que el script podría sumar: si el diff agrega un correo de marketing nuevo (un código de secuencia en src/content/email-*.ts) y no toca la ruta de baja, sumar un motivo medio «secuencia nueva sin su camino de baja en el mismo diff».",
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}

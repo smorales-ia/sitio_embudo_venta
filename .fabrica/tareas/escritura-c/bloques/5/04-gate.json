@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "29d0fdb17958559965ff56679891aa5568b62476",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 22 avisos (deuda conocida: no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "493/493 pruebas en 42 archivos (TZ=UTC). Antes en rojo: RF-53 · C7 de secuencia-escritura.test.ts; ya pasa." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pasan, 0 fallan, 28 omitidas." },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; sin avisos listados en la salida." },
+    { "nombre": "spec:check", "ok": true, "resumen": "114 archivos revisados, 0 errores, 0 avisos; mapa de la Spec al día." },
+    { "nombre": "build", "ok": true, "resumen": "next build compila; rutas /escritura, /escritura/empezar, /escritura/gracias y /email/baja generadas." }
+  ],
+  "fecha": "2026-12-21T23:21:16Z"
+}

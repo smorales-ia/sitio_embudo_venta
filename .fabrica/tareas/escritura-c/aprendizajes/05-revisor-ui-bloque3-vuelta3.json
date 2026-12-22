@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T23:30:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "completo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "completo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

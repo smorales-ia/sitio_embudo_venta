@@ -1,0 +1,27 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/email/rutas.ts",
+      "linea": 291,
+      "detalle": "`link: z.string().optional()` no tiene tope de largo ni forma de URL y, desde este bloque, se persiste tal cual en `correo_eventos.enlace` (`src/lib/correos/secuencia-escritura.ts:582`, columna `text` sin límite). El origen está autenticado (Bearer de Brevo en tiempo constante, `rutas.ts:336`), así que el alcance es acotado: un webhook mal configurado o un cuerpo manual con el token podría dejar texto arbitrario largo en la base. No es dato personal ni un secreto.",
+      "sugerencia": "Acotar el campo antes de guardarlo: `link: z.string().max(2048).optional()` (o `.url()`), o recortar en `medirEventoSe` antes del POST a `correo_eventos`. Opcional; no bloquea."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/email/rutas.ts",
+      "linea": 367,
+      "detalle": "Una 502 a mitad de un lote repite la medición: si el cuerpo trae varios eventos y el 2.º falla (`!medida.ok` en :367, o `!deps.token` en :371 con un lote mixto SE + S1 sin `HUBSPOT_TOKEN`), la fila de `correo_eventos` y el PATCH de `correo_clics`/`interes` del 1.er evento ya quedaron escritos (`secuencia-escritura.ts:573-602`); Brevo reintenta el lote entero y ese clic se suma otra vez. Es el riesgo de repetición que la spec acepta (§6 «Riesgo de datos (repetición)», P3) y la S1 tiene el mismo comportamiento; afecta una métrica de interés, no un dato personal ni algo irreversible.",
+      "sugerencia": "Para INT-1 o una migración futura: clave única en `correo_eventos` (lead_id, codigo, tipo, en) con `Prefer: resolution=ignore-duplicates`, o derivar `correo_clics` de la tabla en vez de sumarlo. Alternativa sin migración: medir todo el lote y responder 502 solo si ningún evento se pudo escribir."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "supabase/migrations/20261221120000_lead_correo_por_email.sql",
+      "linea": 1,
+      "detalle": "Comparte la versión `20261221120000` con `supabase/migrations/20261221120000_crm_negocio_id.sql` (bloque 1). El CLI de Supabase exige versiones únicas: al aplicar en producción con `db push` una de las dos no entra; a mano en el editor SQL no hay problema (las dos funciones son independientes). El nombre lo fija la spec §4 y lo lee C17, y el constructor ya lo avisó en «Notas para el responsable». Operativo, no de seguridad: la función es `stable`, sin `security definer`, con `set search_path = ''`, `revoke` a `public, anon, authenticated` y `grant execute` solo a `service_role` (líneas 19-34), y RLS de `leads` no cambia.",
+      "sugerencia": "Paso del responsable al aplicar: ejecutar el SQL a mano o renombrar a `20261221130000_…` ajustando C17 (`src/lib/migracion-lead-correo.test.ts:6`) y la fila del registro en el mismo cambio."
+    }
+  ]
+}

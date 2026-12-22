@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T19:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 a §7 (RF-51)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Desvíos (decisión 1)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/escritura-c/issue.md", "seccion": "cabecera (sin adjuntos)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila «Capa de servidor» (remite a stack-app y plataforma-datos; no hay RO propia)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "trigger leads_crm_cambio (líneas 172-194)", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "leerContactoPorEmail (215-230)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué pasa con una salida que ya escribió algo irreversible en una herramienta externa si Supabase no responde al cerrarla? (regla para la cola de salida)",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md §La cola de salida", "docs/embudo-escritura/01-diseno-construccion.md"],
+        "respuesta_hallada_en": "Solo en el código (src/lib/salidas.ts entregarNegocio) y en «Desvíos» de 03-construccion.md; ninguna regla lo fija."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una salida que crea algo irreversible en una herramienta externa debe dejar rastro del id externo antes de que un fallo de Supabase pueda perderlo; si no, la pasada siguiente lo crea dos veces.",
+      "sintoma": "En `entregarNegocio` (tipo `negocio`), si fallan el PATCH a `leads` y `marcarHecha` tras crear el negocio en HubSpot, el id no queda en ningún lado y la salida sigue `pendiente` con `intentos: 0`: la próxima pasada crea otro negocio en el portal de producción.",
+      "causa_raiz": "El patrón «crear afuera → guardar adentro → cerrar la salida» confía en que al menos una de las dos escrituras a Supabase responda; el log de fallo (`salidas_supabase_fallido`) no lleva el id externo.",
+      "solucion": "Registrar el id externo en el log del fallo del PATCH (no es dato personal) y, si se quiere evitar el duplicado del todo, leer en el CRM si el contacto ya tiene negocio antes de crear otro.",
+      "prevencion": "Regla para la cola: toda salida que crea un objeto externo irreversible registra su `id_externo` en el log en cuanto lo recibe, antes de cualquier otra escritura que pueda fallar.",
+      "firma": "api/salida-irreversible-sin-rastro",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-51", "RN-16"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 339, "extracto": "const guardado = await pedirSupabase(`${config.url}/rest/v1/leads?id=eq.…&crm_negocio_id=is.null`, \"PATCH\", …); if (!guardado.ok) supabaseFallido(RUTA_PENDIENTES_SALIDAS, logger, guardado); return { tipo: \"hecha\", idExterno };" },
+        { "ruta": "src/lib/salidas.ts", "linea": 126, "extracto": "logger.error(JSON.stringify({ evento: \"salidas_supabase_fallido\", ruta, status: r.status ?? null, intentos: r.attempts }));" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test en src/lib/salidas.test.ts: con `crearNegocio` que devuelve 9001 y un fetch que responde 503 a todo PATCH, el logger recibe un evento que contiene `\"id_externo\":\"9001\"`.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "La regla «el log nombra el campo, nunca su valor» de plataforma-automatizacion se cumplió en los dos eventos nuevos de la cola y los tests lo afirman con el email y el token de prueba.",
+      "firma": "secretos/log-sin-valores",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 404, "extracto": "logger.error(JSON.stringify({ evento: \"crm_sin_pipeline\", destino: \"crm\", id, tipo }));" },
+        { "ruta": "src/lib/salidas.test.ts", "linea": 584, "extracto": "expect(textoLogs(logger)).toContain('\"evento\":\"crm_sin_pipeline\"'); expect(textoLogs(logger)).not.toContain(EMAIL); expect(textoLogs(logger)).not.toContain(\"pat-123\");" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya lo verifican RF-51 · C6 y C10 de src/lib/salidas.test.ts.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea en Bash todo comando que nombre una carpeta que no puede escribir (p. ej. `grep -rn … src`): para buscar se usa la herramienta Grep, no grep por Bash.",
+      "sintoma": "«Bloqueado por el candado de revisor-seguridad: «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos» al correr un grep de solo lectura sobre src; y «no borra ni mueve carpetas» al correr un `node -e` que solo nombraba `src` dentro de un texto.",
+      "causa_raiz": "El candado no distingue lectura de escritura en un comando de Bash que nombra una carpeta; FA-135 ya lo dice (leer con Read y Grep, escribir con Write o Edit), pero el prompt del revisor dice «Bash solo para leer (git diff, git log, grep)», lo que invita a usar grep por Bash.",
+      "solucion": "Usar Grep (herramienta) para buscar en el código y Write para los informes; Bash solo para `git diff`, `git log` y `cat` de archivos nombrados uno a uno.",
+      "prevencion": "En el prompt de los revisores, cambiar «grep» por «Grep (la herramienta), nunca grep por Bash sobre una carpeta».",
+      "firma": "factory/candado-grep-carpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": true,
+      "evidencia": [
+        { "comando": "grep -rn \"encolarMoverNegocio\" src --include=*.ts", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

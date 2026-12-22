@@ -1,0 +1,106 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: .fabrica/tareas/escritura-c/estado.json — alto — tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 6 bloques",
+    "script: n8n/codigo/crm-etapas.d.mts — alto — bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)",
+    "script: n8n/codigo/crm-etapas.mjs — alto — bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)",
+    "script: n8n/workflows/pruebas/embudo-crm-etapas.json — alto — workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)",
+    "script: supabase/migrations/20261221120000_crm_negocio_id.sql — alto — migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)",
+    "script: supabase/migrations/20261221120000_lead_correo_por_email.sql — alto — migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)",
+    "script: * — medio — más de 400 líneas cambiadas (1990)",
+    "script: src/app/api/crm/etapas/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/email/baja/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/email/brevo/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/salidas/pendientes/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/lib/proveedores/hubspot-crm.ts — medio — cliente de HubSpot: escribe contactos en el portal de producción (src/lib/**/*hubspot*)",
+    "script: src/lib/salidas.ts — medio — cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción (src/lib/salidas.ts)",
+    "juicio: el nivel del script ya es alto y no sube más; estos motivos no cambian el nivel, dicen qué mirar antes de mergear y qué hace el responsable después",
+    "juicio: supabase/migrations/20261221120000_crm_negocio_id.sql + supabase/migrations/20261221120000_lead_correo_por_email.sql — alto — escritura irreversible fuera del repo: las dos se aplican a mano en el proyecto embudo-iapro de producción (ref ymoppdobhtffxoojkskt) y el gate no las corre contra ninguna base. Las dos comparten la versión 20261221120000 (hallazgo media de rev-codigo del bloque 4, descartado con razón escrita: en este proyecto se aplican a mano, no hay supabase db push en el repo). El responsable las ejecuta una por una, empezando por crm_negocio_id.sql. Revisadas línea a línea: solo agregan la columna leads.crm_negocio_id (fuera de la condición de leads_crm_cambio, así que no encola otra salida al CRM) y la función de solo lectura lead_correo_por_email, stable, sin security definer, con search_path = '' y execute revocado a public/anon/authenticated y concedido solo a service_role; el RLS de leads no cambia",
+    "juicio: n8n/workflows/pruebas/embudo-crm-etapas.json y n8n/codigo/crm-etapas.mjs — alto — cambio que el gate no puede verificar: el workflow viaja con active: false y lo importa y publica a mano el responsable en el n8n iapro · PRODUCCIÓN. El bloque puro solo firma el disparo y llama a la ruta de la app (no nombra api.hubapi.com ni HUBSPOT_TOKEN, no decide nada: RN-15 y la guardia n8n-sin-negocio.test.ts siguen verdes, sin excepciones nuevas)",
+    "juicio: src/lib/proveedores/hubspot-crm.ts — medio — crearNegocio estrena un negocio en el pipeline «Escritura en un clic» del portal 52065410, asociado al contacto (associationTypeId 3): escritura irreversible, un negocio repetido no se borra solo. El resguardo es leads.crm_negocio_id (el lead que ya tiene negocio cierra la salida sin llamar al CRM) más la clave única de la salida; queda una ventana estrecha: si el PATCH que guarda crm_negocio_id y el marcarHecha de la misma pasada fallan los dos, la pasada siguiente crea un segundo negocio (rev-codigo lo vio como baja en el bloque 1 y el log crm_negocio_sin_guardar deja el rastro para conciliar a mano, solo con ids). El pipeline no existe todavía: hasta que el responsable lo cree, CrmSinPipeline deja la salida pendiente sin gastar intentos",
+    "juicio: src/lib/correos/secuencia-escritura.ts — medio — lógica nueva que manda correo de marketing a leads reales: cinco correos que, una vez entregados por Brevo, no se retiran. El consentimiento está exigido dos veces (consentimiento_marketing=is.true en el filtro del servidor y de nuevo por lead, línea 178), así que el innegociable 1 de CLAUDE.md se cumple. Dos cosas quedan como deuda escrita de los revisores: la fila correo_eventos de tipo «enviado» y leads.correo_ultimo_envio se escriben al encolar, antes de que n8n confirme (una salida que agote sus 5 intentos deja un «enviado» que nunca salió), y order=creado_en.desc con limit=50 sin paginar puede dejar sin pasada a un lead antiguo si hay más de 50 recientes en la ventana",
+    "juicio: src/lib/correos/secuencia-escritura.ts (urlLeads, líneas 116-128) — medio — lógica nueva sin test que la cubra: el filtro del servidor de la vuelta 3 (or= con creado_en.gte y correo_paso.lt.5, y order=creado_en.desc) no lo afirma ningún test, porque el fetch simulado devuelve las filas sin mirar la URL; el mismo error de la vuelta 2 puede volver sin que la suite lo note. El aprobador del bloque 3 lo descartó con razón escrita (el archivo está bajo candado y era la última vuelta) y lo dejó como pendiente de INT-1, que tampoco lo sumó",
+    "juicio: src/lib/crm-etapas.ts y src/app/api/crm/etapas/route.ts — medio — cambia qué se escribe en la base de producción: traduce la etiqueta del pipeline y hace PATCH de leads.etapa_venta. La firma se verifica sobre el cuerpo crudo antes de parsear nada y los logs llevan solo ids del CRM y estados, nunca el email; el email va en el cuerpo de la función RPC, no en la URL. Lo que ensancha el riesgo: el cuerpo firmado también acepta la lista [{ idExterno, etapa, email }] y se aplica sin consultar al CRM, así que N8N_HMAC_SECRET pasa a poder fijar la etapa de cualquier lead por su email (rev-seguridad del bloque 2 lo marcó baja; el daño lo acota RN-18, que solo deja avanzar). Conviene anotarlo en la tabla de secretos de la skill plataforma-automatizacion al cerrar la tanda",
+    "juicio: src/lib/salidas.ts — medio — la pasada crm pasa de un solo tipo a tres (upsert_contacto, negocio, mover_negocio) y POST /api/salidas/pendientes suma dentro la pasada de la secuencia SE: cambia lo que la cola le manda a producción cada 10 minutos. Las claves siguen siendo recalculables (mover_negocio:<lead>:<etapa>, secuencia:<lead>:se-e<n>) y los límites de 50 por pasada y 5 intentos no se tocan",
+    "juicio: src/lib/email/token.ts y src/lib/email/rutas.ts — medio — el token de los enlaces admite ahora el uuid del lead de Supabase además del id numérico de HubSpot, y la baja de SE se resuelve en Supabase (bajaSeDelLead, rutas.ts:474). Verificado en el disco que el bloque 5 cerró el camino que los revisores del bloque 3 dejaron abierto tres vueltas seguidas: sin él, quien pulsara «darse de baja» en un correo de SE seguiría recibiendo marketing (ley 21.719). El uso sigue separado por firma («agendar» o «baja») y el token no lleva dato personal",
+    "juicio: ningún hallazgo alta quedó descartado — los 10 descartes de los seis bloques son baja o media con razón escrita y contrastada (dos migraciones con la misma versión, el starvation del limit=50, el token uuid de la baja que cerró el bloque 5, el conteo de aplicados y el log sin lead_id); no hay subida de nivel por un descarte débil",
+    "juicio: gate — el sha de bloques/6/04-gate.json (f9b54f1) no tiene código cambiado después (git diff f9b54f1..HEAD fuera de .fabrica sale vacío): lo que el gate probó es lo que entra"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": ".fabrica/tareas/escritura-c/estado.json",
+        "nivel": "alto",
+        "regla": "tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 6 bloques"
+      },
+      {
+        "archivo": "n8n/codigo/crm-etapas.d.mts",
+        "nivel": "alto",
+        "regla": "bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)"
+      },
+      {
+        "archivo": "n8n/codigo/crm-etapas.mjs",
+        "nivel": "alto",
+        "regla": "bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)"
+      },
+      {
+        "archivo": "n8n/workflows/pruebas/embudo-crm-etapas.json",
+        "nivel": "alto",
+        "regla": "workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)"
+      },
+      {
+        "archivo": "supabase/migrations/20261221120000_crm_negocio_id.sql",
+        "nivel": "alto",
+        "regla": "migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)"
+      },
+      {
+        "archivo": "supabase/migrations/20261221120000_lead_correo_por_email.sql",
+        "nivel": "alto",
+        "regla": "migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)"
+      },
+      {
+        "archivo": "*",
+        "nivel": "medio",
+        "regla": "más de 400 líneas cambiadas (1990)"
+      },
+      {
+        "archivo": "src/app/api/crm/etapas/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/email/baja/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/email/brevo/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/salidas/pendientes/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/lib/proveedores/hubspot-crm.ts",
+        "nivel": "medio",
+        "regla": "cliente de HubSpot: escribe contactos en el portal de producción (src/lib/**/*hubspot*)"
+      },
+      {
+        "archivo": "src/lib/salidas.ts",
+        "nivel": "medio",
+        "regla": "cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción (src/lib/salidas.ts)"
+      }
+    ],
+    "lineas": 1990,
+    "lineas_fabrica": 11755,
+    "lineas_tests": 3148,
+    "archivos": 178,
+    "confirmacion": null
+  }
+}

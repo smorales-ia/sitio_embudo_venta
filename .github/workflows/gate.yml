@@ -60,7 +60,7 @@ concurrency:
 
 jobs:
   gate:
-    name: gate
+    name: ${{ github.event_name == 'push' && 'gate (push)' || 'gate' }}
     # Imagen fija (no `ubuntu-latest`): que el entorno del gate no cambie solo.
     runs-on: ubuntu-24.04
     # 45 min: desde la tanda C (#925), test:hooks corre las pruebas de copias instaladas y tarda ~21 min.
@@ -241,7 +241,7 @@ jobs:
           fi
 
   secretos:
-    name: secretos
+    name: ${{ github.event_name == 'push' && 'secretos (push)' || 'secretos' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:

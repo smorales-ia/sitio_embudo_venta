@@ -1,0 +1,27 @@
+{
+  "decision": "listo",
+  "vuelta": 3,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/correos/secuencia-escritura.test.ts:1 — el filtro del servidor de la vuelta 3 (`or=` con `creado_en.gte.<ahora-7d>` y `correo_paso.lt.5`, y `order=creado_en.desc` en `urlLeads`, secuencia-escritura.ts:116-128) no lo cubre ningún test: el `fetch` simulado devuelve las filas sin mirar la URL, así que el mismo error de la vuelta 2 puede volver sin que la suite lo note",
+      "razon": "Media atendida como deuda, no como falta del constructor. Verificado en el disco: el test de C1 afirma exactamente lo que pide el criterio —`expect(lectura[0]).toContain(\"oferta=eq.escritura\")` y `toContain(\"limit=50\")` (secuencia-escritura.test.ts:119-120)—, así que C1 se cumple al pie de la letra; las dos afirmaciones nuevas van más allá de C1 y nacieron de un pendiente mío de la vuelta 2. El archivo está en la lista «Candado» de `02-pruebas.md`: el constructor no lo puede tocar (`03-construccion.md` §«Tests que creo mal» lo deja dicho) y la vuelta 3 es la última, así que no hay vuelta en la que un `[probador-rojo]` se pueda ejecutar dentro de este bloque. Queda como pendiente del bloque de integración: que el probador-rojo de INT-1 sume en «C1 · quién entra a SE recibe se-e1» `expect(lectura[0]).toContain(\"creado_en.gte.\")`, `toContain(\"correo_paso.lt.\")` y `toContain(\"order=creado_en.desc\")`, y que vaya a «Pendientes» del PR"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/correos/secuencia-escritura.ts:124 — `order=creado_en.desc` con `limit=50` y sin paginar: los 50 leads más nuevos de la unión tapan a los más antiguos, así que con más de 50 leads recientes que calcen el `or=` un lead `activo` al que le toca se-e3, o uno en `demo_hecha` (que puede ser de cualquier antigüedad), nunca llega a `siguienteCorreoSe`",
+      "razon": "Media cierta y medida en el código, pero deuda y no incumplimiento de un Cn: C4 a C8 están verdes y cubren la decisión; el agotamiento depende de volumen (hacen falta más de 50 leads de `escritura` que califiquen y consientan dentro de la ventana de ~3 semanas que deja el `or=` acotado), y nadie queda sin avanzar en el embudo (RN-16 se refiere a la persona, que sigue su camino). Las dos salidas que propone el revisor —paginar la lectura dentro de la pasada o partirla en dos lecturas de 50— suben el techo de leads por pasada por encima del tope de 50 que `MAX_LEADS_POR_PASADA` copia a propósito del tope de la cola (`src/lib/correos/secuencia-escritura.ts:35`, Spec RF-44), y `01-spec.md` §3 «Alcance NO» prohíbe justamente «cambiar el límite de 50 salidas por pasada»: es una decisión de diseño de la cola, no un arreglo de este bloque, y la vuelta 3 ya se agotó. Queda escrito para el revisor-riesgo y como pendiente de INT-1 (o del bloque 4, que ya vuelve sobre `correo_eventos`): dos lecturas separadas —entrada (`correo_estado.is.null` + `creado_en.gte`) por `creado_en.desc`, y seguimiento (`activo` o `demo_hecha`) por `correo_ultimo_envio.asc.nullsfirst`— respetando el tope total de 50 salidas por pasada"
+    },
+    {
+      "origen": "rev-ux",
+      "hallazgo": "src/lib/email/rutas.ts:361 — el token de baja de SE lleva el uuid del lead de Supabase y `manejarBaja` lo busca en HubSpot: quien toque «darse de baja» en un correo de SE ve un error y sigue recibiendo correos de marketing (ley 21.719)",
+      "razon": "Fuera del alcance SÍ de este bloque y ya descartado con razón en las vueltas 1 y 2: `01-spec.md` §3 «Alcance NO» manda la lectura del token uuid en `/agendar` y `/email/baja` al bloque 5, y `01-spec-RN-19.md` (C5 y C7) la cubre con sus tests; `src/lib/email/rutas.ts` no está en ninguna §4 de este bloque (FA-128). La cabecera `List-Unsubscribe` ya apunta a `POST /api/email/baja` (secuencia-escritura.ts:272 y :290) y no hay fuga de datos (rev-seguridad: `aprobado`). Queda escrito, por tercera vez, para el revisor-riesgo y para INT-1: **la tanda no se cierra ni SE se enciende en producción sin el bloque 5** (CLAUDE.md innegociable 1, ley 21.719) e INT-1 debe traer el criterio de punta a punta (token uuid de `se-e1` → `/email/baja` registra la baja en Supabase y `/agendar` precarga el lead)"
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/correos/secuencia-escritura.ts:366 — la fila `correo_eventos` de tipo `enviado` y `leads.correo_ultimo_envio` se escriben al encolar, antes de que n8n confirme la entrega: una salida que agote sus 5 intentos deja un lead con `correo_paso` avanzado y un evento «enviado» de un correo que nunca salió (mismo hallazgo en rev-codigo, baja)",
+      "razon": "Severidad baja y es la decisión S3 de la spec (encolar antes de marcar para no mandar dos veces, RF-44): cambiarlo ahora sí podría duplicar envíos, que es el riesgo irreversible de §6. Se repite el descarte de la vuelta 2 porque la vuelta 3 no tocó esas líneas. Deuda para el bloque 4 (que ya escribe los eventos de Brevo en `correo_eventos`) o para INT-1, con el aviso de los dos revisores: nombrar el evento `encolado` o registrarlo al pasar a `hecha`, y que el log `salida_fallida` de una salida `secuencia` deje su `clave` para conciliar a mano"
+    }
+  ]
+}

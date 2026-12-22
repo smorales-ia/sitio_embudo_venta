@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/email/rutas.ts",
+      "linea": 129,
+      "detalle": "emailsDeOtraOferta lee todos los emails de leads con oferta escritura en cada pasada, sin paginar. PostgREST corta en su tope de filas por defecto (1000): con más leads de la oferta, los sobrantes podrian recibir tambien la S1.",
+      "sugerencia": "Cuando el volumen se acerque al tope, filtrar por los emails de los candidatos de la pasada (con POST a rpc, email en el cuerpo) en vez de leer la oferta completa."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 345,
+      "detalle": "bajaSeDelLead inserta una fila en correo_eventos aunque el PATCH no haya tocado ninguna fila (id valido sin lead) y repite la fila si la persona pulsa la baja dos veces. No afecta al consentimiento.",
+      "sugerencia": "Si pasoDeLaFila devuelve datos vacios, no insertar el evento y devolver ok; opcional."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 255,
+      "detalle": "transicionSe recibe _ahora y no lo usa; es desvio conocido de 03-construccion.md porque la firma la fija 02-pruebas.md.",
+      "sugerencia": "Mantener; quitar el parametro cuando el contrato de pruebas lo permita."
+    }
+  ]
+}

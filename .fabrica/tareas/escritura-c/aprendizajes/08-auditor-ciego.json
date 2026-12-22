@@ -1,0 +1,144 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": "escritura-c",
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-22T00:05:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carril · §Candado", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate · riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§6.5 · §6.6", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.5 y §6.6 (líneas 305-326)", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.7 · §6", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase es el cerebro · HubSpot copia · Qué mira el auditor", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "La cola salidas · Firmas y webhooks · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Tests y gate", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Textos y tono · Qué mira el auditor", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué valor lleva «issue» en la captura de una tanda cuyo id es un slug (escritura-c) y no tiene número en GitHub?",
+        "donde_busco": [".fabrica/aprendizajes.schema.json", "scripts/fabrica/recolectar-senales.mjs", "scripts/fabrica/estado.mjs"],
+        "respuesta_hallada_en": "scripts/fabrica/recolectar-senales.mjs:67 solo exige que el campo exista; el schema pide entero ≥ 1. Puse el slug."
+      },
+      {
+        "pregunta": "¿La cabecera List-Unsubscribe de un correo de marketing apunta a la página /email/baja o a la ruta de API /api/email/baja?",
+        "donde_busco": ["docs/brain/INDICE.md", ".claude/skills/plataforma-automatizacion/SKILL.md"],
+        "respuesta_hallada_en": "src/lib/email/rutas.ts:204 (la S1 ya usa RUTA_BAJA = /api/email/baja, RFC 8058)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "Una spec que cita una URL literal para la cabecera List-Unsubscribe choca con el precedente de la S1 (ruta de API, RFC 8058); el constructor siguió el precedente y el test lo deja explícito.",
+      "sintoma": "RF-53 · C11 dice «la cabecera List-Unsubscribe trae https://ejemplo.cl/email/baja?t=…»; el código pone /api/email/baja?t=… y el test afirma justo eso.",
+      "causa_raiz": "La spec copió la URL del pie (página) para la cabecera sin mirar RUTA_BAJA en src/lib/email/rutas.ts:204; la página no acepta POST.",
+      "solucion": "Se auditó como OK con desvío documentado: comportamiento igual a la S1 y correcto según RFC 8058.",
+      "prevencion": "En una spec de correo, citar RUTA_BAJA para la cabecera y la página solo para el pie; el redactor-spec mide el precedente (FA-48) antes de fijar una URL literal.",
+      "firma": "spec/url-literal-vs-precedente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53", "RF-37"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 438, "extracto": "\"List-Unsubscribe\": `<${bajaUnClic}>`  // bajaUnClic = `${sitio}/api/email/baja?t=…`" },
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 354, "extracto": "expect(salida.cabeceras[\"List-Unsubscribe\"]).toBe(`<${SITIO}/api/email/baja?t=${tokenBaja}>`)" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 204, "extracto": "\"List-Unsubscribe\": `<${sitio}${RUTA_BAJA}?t=${tokenBaja}>`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'List-Unsubscribe' src/lib/correos/secuencia-escritura.ts src/lib/email/rutas.ts: las dos cabeceras apuntan a /api/email/baja",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "Dos specs de la misma tanda fijaron migraciones con la misma marca de tiempo (20261221120000_); aplicadas a mano no chocan, con la CLI de Supabase sí.",
+      "sintoma": "supabase/migrations/20261221120000_crm_negocio_id.sql y supabase/migrations/20261221120000_lead_correo_por_email.sql comparten versión.",
+      "causa_raiz": "Cada spec eligió el nombre por su cuenta (RF-51 §4 y RN-20 §4) sin mirar la otra; el redactor-spec de una tanda no ve las specs hermanas al nombrar archivos.",
+      "solucion": "Anotado como pendiente del PR: aplicarlas a mano (RO-02) o renombrar una antes de promover.",
+      "prevencion": "En una tanda, las migraciones nuevas llevan marcas de tiempo distintas (sumar un minuto por bloque) o el estado lo valida al componer las specs.",
+      "firma": "spec/migraciones-misma-version",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-51", "RN-20"],
+      "evidencia": [
+        { "comando": "git diff --name-only origin/dev...HEAD -- supabase/migrations ':(exclude).fabrica'", "extracto": "supabase/migrations/20261221120000_crm_negocio_id.sql\nsupabase/migrations/20261221120000_lead_correo_por_email.sql" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/migraciones.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "ls supabase/migrations | cut -d_ -f1 | sort | uniq -d  → debe salir vacío",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "La captura de aprendizajes exige «issue» entero ≥ 1, pero una tanda puede tener un id slug sin número de GitHub (escritura-c): ninguna captura de esa tarea valida contra el schema.",
+      "sintoma": "El schema (.fabrica/aprendizajes.schema.json) pide integer minimum 1; estado.mjs acepta un slug como id (línea 97); recolectar-senales.mjs:67 solo exige que el campo exista.",
+      "causa_raiz": "El schema nació cuando toda tarea tenía número; el modo tanda con llave o sin issue llegó después.",
+      "solucion": "Puse el slug «escritura-c» en «issue»: pasa el validador ligero del recolector, no el schema estricto.",
+      "prevencion": "Ampliar el schema para admitir «issue» como entero o como el slug de la tarea ([a-z0-9-]), igual que RE_ID de estado.mjs.",
+      "firma": "factory/captura-issue-slug",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/aprendizajes.schema.json", "linea": 19, "extracto": "\"issue\": { \"type\": \"integer\", \"minimum\": 1, … }" },
+        { "ruta": "scripts/fabrica/estado.mjs", "linea": 97, "extracto": "id inválido …: usa el número del issue o un slug corto" },
+        { "ruta": "scripts/fabrica/recolectar-senales.mjs", "linea": 67, "extracto": "if (!('issue' in c)) p.push('falta «issue»')" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": ".fabrica/aprendizajes.schema.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Validar una captura con issue \"escritura-c\" contra el schema: hoy falla por tipo.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La skill plataforma-automatizacion (n8n no habla con el CRM) ganó sobre la Spec RF-52 y el diseño §6: la app arma la lista de negocios y n8n solo manda el disparo firmado; la guardia RN-15 lo verifica.",
+      "firma": "spec/skill-gana-a-spec-n8n-crm",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-52", "RN-15"],
+      "evidencia": [
+        { "ruta": "n8n/workflows/pruebas/embudo-crm-etapas.json", "linea": 25, "extracto": "un solo nodo Code: firma {} y hace POST a $env.APP_URL + \"/api/crm/etapas\"; sin api.hubapi.com ni HUBSPOT_TOKEN" },
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 146, "extracto": "negocios = await deps.crm.negociosModificadosDesde(desde)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts (C10 en verde con embudo-crm-etapas.json en la lista)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-05",
+      "tipo": "leccion",
+      "resumen": "La regla «el email nunca en la URL» de plataforma-datos está escrita para Supabase; el cliente de HubSpot (leerContactoPorEmail) sí pone el email en la ruta y la tanda lo reutiliza para asociar el negocio.",
+      "sintoma": "hubspot-crm.ts idContactoPorEmail → hubspot.ts:222 `${HUBSPOT_CONTACTS_URL}/${encodeURIComponent(email)}?idProperty=email`.",
+      "causa_raiz": "Código previo en dev (upsertContacto y rutas.ts ya lo usan); la skill no dice si la regla alcanza a HubSpot.",
+      "prevencion": "Aclarar en la skill plataforma-datos si la regla del email en la URL vale solo para Supabase o también para HubSpot (y en ese caso usar el endpoint de búsqueda por POST).",
+      "firma": "secretos/email-en-url-hubspot",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 222, "extracto": "const url = `${HUBSPOT_CONTACTS_URL}/${encodeURIComponent(email)}?${params.toString()}`;" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 186, "extracto": "const lectura = await leerContactoPorEmail(email, [\"hs_object_id\"], opcionesHubspot);" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'encodeURIComponent(email)' src/lib/hubspot.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
