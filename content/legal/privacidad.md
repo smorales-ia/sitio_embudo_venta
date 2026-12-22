@@ -44,6 +44,7 @@ Usamos proveedores que tratan los datos por encargo nuestro:
 | HubSpot | Registro de contactos (CRM) | Estados Unidos |
 | Calendly | Agenda de reuniones | Estados Unidos |
 | Google (Calendar y Meet) | Invitación y videollamada | Estados Unidos |
+| Google (YouTube) | Mostrar los videos de la página de videos y de la página de gracias; YouTube recibe tu dirección IP cuando se carga la miniatura o el video | Estados Unidos |
 | Railway | Alojamiento del sitio | Estados Unidos |
 | Brevo | Envío de correos de marketing, solo con tu consentimiento | Francia (Unión Europea) |
 | Meta | Medición de anuncios y contenidos, solo con tu consentimiento | Estados Unidos e Irlanda |
