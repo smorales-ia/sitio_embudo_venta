@@ -6811,7 +6811,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura (cita de una regla que se aplicó) · el choque Spec RF-52 ↔ skill va como pregunta en spec/decisiones-tanda-c-escritura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · el choque Spec RF-52 ↔ skill va como pregunta en spec/decisiones-tanda-c-escritura · la tabla de workflows de plataforma-automatizacion aún da embudo-crm-etapas por pendiente y con n8n leyendo el CRM: corrección [.claude] que no entró (permiso negado en la nube)",
       "origen": "barrido",
       "alias": [
         "factory/skill-gana-a-la-spec-de-tarea",
@@ -6852,7 +6852,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] de una línea en plataforma-automatizacion: el bloque puro se llama como el workflow sin «embudo-»",
+      "destino_actual": "propuesta [.claude] de una línea en plataforma-automatizacion: el bloque puro se llama como el workflow sin «embudo-» (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas»)",
       "origen": "barrido",
       "alias": [],
       "ocurrencias": [
@@ -7133,7 +7133,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "codigo",
-      "destino_actual": "código (2026-12-22) · lo verifican src/lib/correos/secuencia-escritura.test.ts:354 y src/lib/email/rutas.test.ts:151 · bitácora (2026-12-22) · propuesta [.claude] de una línea en plataforma-automatizacion",
+      "destino_actual": "código (2026-12-22) · lo verifican src/lib/correos/secuencia-escritura.test.ts:354 y src/lib/email/rutas.test.ts:151 · bitácora (2026-12-22) · propuesta [.claude] de una línea en plataforma-automatizacion (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas»)",
       "origen": "barrido",
       "alias": [
         "specs/cabecera-baja-un-clic-ruta-api",
@@ -7760,7 +7760,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) · que la guardia C8 de src/lib/n8n-sin-negocio.test.ts siga los imports transitivos de la cola · propuesta [.claude] de una línea en plataforma-automatizacion · bitácora (2026-12-22)",
+      "destino_actual": "issue pedido (AA7) · que la guardia C8 de src/lib/n8n-sin-negocio.test.ts siga los imports transitivos de la cola · propuesta [.claude] de una línea en plataforma-automatizacion (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas») · bitácora (2026-12-22)",
       "origen": "barrido",
       "alias": [
         "api/import-transitivo-cola",
@@ -7905,7 +7905,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "bitácora (2026-12-22) · propuesta [.claude] en la tabla de secretos de plataforma-automatizacion (N8N_HMAC_SECRET ahora fija la etapa de venta)",
+      "destino_actual": "bitácora (2026-12-22) · propuesta [.claude] en la tabla de secretos de plataforma-automatizacion (N8N_HMAC_SECRET ahora fija la etapa de venta) (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas»)",
       "origen": "barrido",
       "alias": [
         "secretos/alcance-del-secreto-de-firma"
