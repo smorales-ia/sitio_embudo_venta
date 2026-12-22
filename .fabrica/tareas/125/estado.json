@@ -1,0 +1,24 @@
+{
+  "id": "125",
+  "titulo": "Tanda: escritura D · cierre en línea (contrato embudo → SaaS)",
+  "rama": "fabrica/125-escritura-cierre-en-linea",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-22T18:35:26.883Z",
+      "sesion": "cse_019NUuk9XrwzENMAb1m7P9Um"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
