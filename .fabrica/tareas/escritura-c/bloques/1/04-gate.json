@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "c63e6b1a439cf618802f76bbf70423fb36f4d776",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores; tipos generados." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 19 avisos (deuda conocida de stack-app: no-unused-vars)." },
+    { "nombre": "test", "ok": true, "resumen": "vitest (TZ=UTC): 37/37 archivos, 419/419 pruebas." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "node --test: 1049 pruebas, 1021 pass, 0 fail, 28 skipped." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); avisos de tamaño en .claude/agents/revisor-*.md y redactor-spec.md (61-62 líneas, máximo 60), no cuentan." },
+    { "nombre": "spec:check", "ok": true, "resumen": "114 archivos revisados · 0 errores · 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; rutas estáticas y dinámicas generadas." }
+  ],
+  "fecha": "2026-12-21T19:35:00Z"
+}

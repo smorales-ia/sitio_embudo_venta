@@ -1,0 +1,108 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "director",
+  "modelo": "claude-opus-5",
+  "sesion": "cse_012gisQPjk7PsbktbdPMKtVG",
+  "fecha": "2026-12-22T02:40:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 495,
+    "relanzados": [
+      { "agente": "constructor", "motivo": "el bloque 5 se cortó por el límite de uso de 5 horas de la cuenta (HTTP 429) sin dejar informe ni cambios; el árbol quedó limpio y se relanzó igual, con el mismo prompt, y terminó bien" },
+      { "agente": "redactor-spec", "motivo": "el de RN-19 llegó a su tope de 60 turnos con la spec escrita pero sin captura ni informe; se le pidió por mensaje solo la captura y el informe" }
+    ],
+    "bloqueos_guardia": [
+      { "motivo": "el candado resuelve el id de esta tarea como «79» y no como «escritura-c», así que niega al constructor cualquier *.test.ts nuevo de la app", "comando": "Write src/lib/<nuevo>.test.ts" },
+      { "motivo": "el candado bloquea también un grep de solo lectura que nombre la carpeta src; los agentes lo rodean con la herramienta Grep", "comando": "grep -r <patron> src" },
+      { "motivo": "la guardia bloquea correr scripts/fabrica/capturas.mjs desde un agente, porque el script contiene las dos escrituras autorizadas de gh api", "comando": "node scripts/fabrica/capturas.mjs <ruta>" }
+    ]
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Una sesión en la nube no puede crear el issue de una tanda: la guardia deja la API de GitHub en solo lectura salvo tres escrituras.",
+      "firma": "tanda/issue-no-se-puede-crear-en-la-nube",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-008", "FA-190"],
+      "fuga": false,
+      "evidencia": [{ "comando": "gh api -X POST repos/<repo>/issues", "extracto": "la guardia solo permite abrir un PR, poner la etiqueta de revisión y editar el cuerpo de un PR" }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "El candado resuelve un id de tarea no numérico como otro número, así que niega al constructor los tests nuevos de la app.",
+      "firma": "candado/id-de-tarea-no-numerico",
+      "alcance": "factory",
+      "reglas_relacionadas": ["ADR-015"],
+      "fuga": false,
+      "evidencia": [{ "comando": "Write src/lib/<nuevo>.test.ts", "extracto": "es un test de la etapa 2 (bajo candado: la tarea 79 no tiene una lista de tests legible en 02-pruebas.md)" }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-03",
+      "tipo": "leccion",
+      "resumen": "El esquema de capturas exige un issue entero, y una tanda con id de texto no tiene ninguno: todas las capturas quedaron con 1.",
+      "firma": "capturas/issue-entero-obligatorio",
+      "alcance": "factory",
+      "reglas_relacionadas": ["AM5"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node -e \"require('./.fabrica/aprendizajes.schema.json')\"", "extracto": "issue: integer, minimum 1" }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-04",
+      "tipo": "leccion",
+      "resumen": "En una tanda, dos specs hermanas eligen la marca de tiempo de su migración sin verse y producen dos versiones iguales.",
+      "firma": "tanda/migraciones-con-la-misma-version",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RO-02"],
+      "fuga": false,
+      "evidencia": [{ "comando": "ls supabase/migrations/", "extracto": "20261221120000_crm_negocio_id.sql y 20261221120000_lead_correo_por_email.sql" }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-05",
+      "tipo": "leccion",
+      "resumen": "Un test de un bloque cerrado puede negar una escritura que un bloque posterior agrega con razón; el rojo queda sin dueño hasta que el aprobador lo manda a la etapa 2.",
+      "firma": "tanda/test-de-bloque-cerrado-niega-escritura-nueva",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041"],
+      "fuga": false,
+      "evidencia": [{ "comando": "pnpm test", "extracto": "RF-53 · C7 falla porque RN-19 manda el PATCH que ese test afirmaba que no existía" }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-06",
+      "tipo": "leccion",
+      "resumen": "Con la revisión omitida por gate rojo, el aprobador decide sin ningún informe de revisor; si creyera ajeno ese rojo, el bloque entraría sin revisar.",
+      "firma": "tanda/revision-omitida-deja-al-aprobador-ciego",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-023"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs avanzar escritura-c revision omitida", "extracto": "el bloque 5 pasó a aprobación sin ningún 05-rev-*.json" }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

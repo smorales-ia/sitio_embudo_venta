@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/crm-etapas.ts",
+      "linea": 311,
+      "detalle": "`aplicados` suma cada PATCH aceptado (return=minimal no dice cuantas filas cambio); si una carrera hace que el filtro descarte la fila, el resumen sobrecuenta. Es residual: la divergencia regla/filtro de la vuelta 1 quedo cerrada con filtroEtapaAplicable (etapas.ts:102, usado en crm-etapas.ts:299).",
+      "sugerencia": "Aclarar en el comentario de manejarEtapasCrm que `aplicados` es 'PATCH aceptados', o pedir return=representation y contar filas."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/etapas.ts",
+      "linea": 102,
+      "detalle": "La rama nueva `actual === 'perdido'` de filtroEtapaAplicable no tiene test directo (los tests del candado no se pueden tocar en la etapa 3; el constructor lo dejo anotado).",
+      "sugerencia": "Que un commit test(embudo-iapro) de la etapa 2 o del cierre agregue filtroEtapaAplicable('perdido','prueba') === 'etapa_venta=eq.perdido' y el caso perdido -> Prueba en crm-etapas.test.ts."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-webhook.ts",
+      "linea": 329,
+      "detalle": "Pendiente de la vuelta 1, sin cambio: `etapaTrasCancelarDemo(ETAPA_DEMO)` recibe una constante y el `if (anterior === null)` es codigo muerto.",
+      "sugerencia": "Quitar el `if` muerto o pasar la etapa leida del lead."
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T21:20:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 Alcance · §5 C1..C16", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-19.md", "seccion": "§3 SÍ · C5 · C7", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-53 · RN-19 · RN-20", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.6 (líneas 316-326)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§La cola de salida · §Reglas", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿A qué dirección debe apuntar la cabecera `List-Unsubscribe` de un correo de marketing del proyecto: la página `/email/baja` o la ruta de API `/api/email/baja`?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", ".claude/skills/reglas-proyecto/SKILL.md", "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.6"],
+        "respuesta_hallada_en": "src/lib/email/rutas.ts:40 (`RUTA_BAJA = \"/api/email/baja\"`) y :140 — la S1 ya lo resolvió; la skill solo dice «cabeceras de baja» y la Spec solo nombra los enlaces del cuerpo"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Una lectura de PostgREST con `limit` y sin filtro por estado deja de ver los leads nuevos: la secuencia se apaga sola.",
+      "sintoma": "`urlLeads` pide los 50 leads más antiguos de la oferta con `order=creado_en.asc&limit=50` y filtra el resto en la app; los leads con la secuencia terminada o fuera de la ventana de 7 días siguen ocupando esa página, así que pasados 50 leads calificados un lead nuevo nunca llega a la decisión y `se-e1` deja de salir.",
+      "causa_raiz": "El criterio C1 solo exigía que la URL llevara `oferta=eq.escritura` y `limit=50`, y el `fetch` simulado devuelve las filas sin mirar el filtro: ningún test del candado puede notar la hambruna, y el contrato de pruebas empujaba a filtrar en la app (RN-15).",
+      "solucion": "Acotar la consulta a lo que puede necesitar un correo (`or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)`) y ordenar por `correo_ultimo_envio.asc.nullsfirst`, o paginar con `offset` hasta agotar.",
+      "prevencion": "Cuando una pasada periódica lea con `limit`, el criterio debe fijar qué filas quedan FUERA de la página, no solo qué filtros lleva la URL: con `fetch` simulado el tope nunca se prueba solo.",
+      "firma": "supabase/limit-sin-filtro-de-estado",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 98, "extracto": "select=…,citas(estado),lead_eventos(etapa_venta,creado_en)&oferta=eq.escritura&calificacion=eq.califica&consentimiento_marketing=is.true&order=creado_en.asc&limit=50" },
+        { "comando": "grep -n \"MAX_LEADS_POR_PASADA\\|offset\" src/lib/correos/secuencia-escritura.ts", "extracto": "37:export const MAX_LEADS_POR_PASADA = 50; · 105: `limit=${MAX_LEADS_POR_PASADA}` (sin offset: no hay paginación)" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/reglas/supabase.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de `limit=` en src/lib/**: toda URL de PostgREST con `limit` dentro de una pasada periódica debe traer también un filtro de estado o un `offset`",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "La cabecera `List-Unsubscribe` de los correos SE copió la página de baja en vez de la ruta de API, y el criterio la dejó fija.",
+      "sintoma": "C11 pedía la página `${sitio}/email/baja?t=` también en la cabecera, con `List-Unsubscribe-Post: One-Click`: el lector de correo hace POST a una página que no atiende POST, así que la baja en un clic de los cinco correos nunca se registra.",
+      "causa_raiz": "La spec del bloque derivó la cabecera del enlace del cuerpo que nombra la Spec RF-53 («enlaces con token a /agendar, /email/baja y al SaaS») sin mirar el precedente del repo, que ya separa las dos direcciones (`src/lib/email/rutas.ts:140`).",
+      "solucion": "Pendiente `[probador-rojo]`: el test del candado pasa a exigir `/api/email/baja` en la cabecera y la página solo en el pie; el constructor separa las dos URL.",
+      "prevencion": "Un criterio que fija una cabecera, una URL o un formato que un módulo del repo ya resuelve, cita ese módulo con ruta y línea en «Código medido» y copia su forma; si se aparta, dice por qué.",
+      "firma": "spec/criterio-sin-precedente-del-repo",
+      "alcance": "proyecto",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-53", "RF-37"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 140, "extracto": "\"List-Unsubscribe\": `<${sitio}${RUTA_BAJA}?t=${tokenBaja}>`  // RUTA_BAJA = \"/api/email/baja\" (línea 40)" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 245, "extracto": "const enlaceBaja = `${sitio}/email/baja?t=${firmarToken(lead.id, \"baja\", secreto)}`  // la misma URL va al pie y a la cabecera" },
+        { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "extracto": "«Tests que creo mal»: el constructor propuso exactamente este cambio y no lo aplicó porque el test está en el candado" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/email.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "test o grep: toda cabecera `List-Unsubscribe` del repo apunta a una ruta de `src/app/api/**` cuando viaja con `List-Unsubscribe-Post`",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "leccion",
+      "resumen": "El aviso del constructor en «Tests que creo mal» coincidió con dos revisores: sirve leerlo antes de decidir los descartes.",
+      "sintoma": "El mismo defecto de la cabecera de baja llegó por tres caminos (constructor, revisor-seguridad y revisor-ux) con tres severidades y tres destinos distintos (vuelta, bloque 5, deuda).",
+      "causa_raiz": "Cada informe mira su parte; solo el aprobador ve que el aviso del constructor era el mismo hallazgo y que el bloque 5, según su propia spec, no lo arregla.",
+      "solucion": "Un único pendiente `[probador-rojo]` para la cabecera y dos descartes con razón escrita para la parte que sí es del bloque 5 (la lectura del token uuid).",
+      "prevencion": "Antes de descartar una `media` por «fuera del alcance», leer la spec del bloque que supuestamente la paga y comprobar que su criterio la cubre; si no la cubre, no es un descarte.",
+      "firma": "metodo/descarte-con-spec-del-bloque-siguiente",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-19.md", "extracto": "§3 SÍ y C5/C7 cubren la lectura del token uuid en POST /api/email/baja y /agendar, pero ninguna línea nombra la cabecera List-Unsubscribe" },
+        { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "extracto": "3 pendientes · 3 descartes con razón" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "aprobador-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La captura del revisor-ux del bloque 3 quedó sin el bloque en el nombre: 05-revisor-ux-vuelta1.json.",
+      "sintoma": "En una tanda las capturas llevan `-bloque<k>`; la de ux de este bloque se llama `05-revisor-ux-vuelta1.json` y puede pisar la de otro bloque o parecer la de la vuelta 1 del bloque 1.",
+      "causa_raiz": "El prompt del revisor trae el bloque, pero el nombre de la captura lo arma el agente a mano.",
+      "solucion": "No frena la vuelta: el contenido (fecha 21:00, hallazgos sobre `secuencia-escritura.ts`) prueba que corrió en este bloque.",
+      "prevencion": "Que el nombre de la captura salga del mismo lugar que el prompt (`-bloque<k>-vuelta<K>`), o que el estado avise cuando falte el bloque en una tanda.",
+      "firma": "factory/captura-sin-bloque-en-el-nombre",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": true,
+      "evidencia": [
+        { "comando": "ls .fabrica/tareas/escritura-c/aprendizajes/", "extracto": "05-revisor-ui-bloque3-vuelta1.json · 05-revisor-ux-vuelta1.json (sin bloque)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/estado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "en modo tanda, estado.mjs rechaza una captura `05-revisor-*` sin `-bloque<k>` en el nombre",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

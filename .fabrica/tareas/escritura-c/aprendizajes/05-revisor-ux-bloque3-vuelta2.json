@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T22:00:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "PLANTILLAS_SE", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarBaja", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La baja de SE sigue sin resolver el uuid del lead (manejarBaja lee HubSpot); la pasada de SE ya corre en la cola, asi que saldria con baja rota.",
+      "firma": "api/baja-token-uuid-sin-lectura",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/lib/email/rutas.ts", "linea": 366 }],
+      "destino_sugerido": "docs/embudo-escritura/02-plan-construccion-tandas.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "alta"
+    }
+  ]
+}

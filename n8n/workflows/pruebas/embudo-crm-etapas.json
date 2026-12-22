@@ -1,0 +1,56 @@
+{
+  "name": "embudo-crm-etapas",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "5c9f7a1b-2d64-4e38-8b07-9f2a1c6d0001",
+      "name": "Cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pasada de etapas del CRM (Spec RF-52): cada hora dispara la ruta firmada de la app y devuelve su resumen.\n// No decide nada y no habla con el CRM: es la app la que le pide al CRM los negocios del pipeline movidos en\n// la ventana de la pasada y la que escribe lo que corresponde (RN-15 y RN-18).\n// Variables del servicio n8n: APP_URL y N8N_HMAC_SECRET.\nconst crypto = require(\"crypto\");\n\n// <bloque-puro crm-etapas>\n/** Encabezado X-Iapro-Firma: `t=<unix>,v1=<hex>` sobre `<t>.<cuerpo>`, igual que src/lib/firma.ts. */\nfunction firmar(crypto, cuerpo, secreto, ahoraMs) {\n  const t = Math.floor(ahoraMs / 1000);\n  const v1 = crypto.createHmac(\"sha256\", secreto).update(`${t}.${cuerpo}`).digest(\"hex\");\n  return `t=${t},v1=${v1}`;\n}\n// </bloque-puro>\n\nconst app = String($env.APP_URL || \"\").replace(/[/]+$/, \"\");\nconst cuerpo = \"{}\";\n\nlet resumen;\ntry {\n  const res = await this.helpers.httpRequest({\n    method: \"POST\",\n    url: app + \"/api/crm/etapas\",\n    headers: {\n      \"Content-Type\": \"application/json\",\n      \"X-Iapro-Firma\": firmar(crypto, cuerpo, $env.N8N_HMAC_SECRET, Date.now()),\n    },\n    body: cuerpo,\n  });\n  resumen = typeof res === \"string\" ? JSON.parse(res || \"{}\") : res;\n} catch (e) {\n  // Solo el estado HTTP, nunca el cuerpo de la respuesta: la pasada siguiente lo reintenta con su solape.\n  const estado = (e && (e.httpCode || (e.response && e.response.status))) || null;\n  resumen = { ok: false, estado: estado };\n}\nreturn [{ json: resumen }];\n"
+      },
+      "id": "5c9f7a1b-2d64-4e38-8b07-9f2a1c6d0002",
+      "name": "Pasada de etapas del CRM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cada hora": {
+      "main": [
+        [
+          {
+            "node": "Pasada de etapas del CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "active": false
+}

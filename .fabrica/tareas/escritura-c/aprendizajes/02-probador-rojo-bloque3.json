@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T20:45:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 C1..C16", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "encolarSalida, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "seccion": "precedente de encolado", "util": "si" },
+      { "ruta": "src/lib/salidas.test.ts", "seccion": "molde de supabaseSimulado y pasada", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.7", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué nombre y qué forma de parámetros tienen pasadaSecuenciaEscritura, armarSalidaSecuencia y armarCorreoSe?",
+        "donde_busco": [".fabrica/tareas/escritura-c/01-spec.md"],
+        "respuesta_hallada_en": "La spec solo da los nombres; las formas se fijaron en las pruebas y en 02-pruebas.md (§Contrato)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio que dice «el nombre del lead va escapado» choca con un armado que corta el primer nombre: la prueba debe ir sobre la capa que escapa, no sobre la que recorta.",
+      "sintoma": "C13 pide `&lt;script&gt;` en el HTML con un nombre `Ana <script>…`, pero primerNombre dejaría solo «Ana».",
+      "solucion": "Se probó armarCorreoSe (la capa de contenido, que escapa lo que recibe) y no armarSalidaSecuencia.",
+      "prevencion": "El redactor de la spec debería decir en qué función se mide un criterio de escape cuando hay un paso que transforma el dato antes.",
+      "firma": "specs/criterio-de-escape-en-que-capa",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts src/lib/email/token.test.ts src/lib/salidas.test.ts",
+          "extracto": "Error: Cannot find package '@/lib/correos/secuencia-escritura' · Test Files 3 failed (3) · Tests 4 failed | 24 passed (28)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

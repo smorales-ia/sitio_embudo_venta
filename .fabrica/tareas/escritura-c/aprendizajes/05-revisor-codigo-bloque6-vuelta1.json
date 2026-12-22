@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T23:55:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "INT-1 C1..C9", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "observaciones y candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "desvios", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "completo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo",
+      "resumen": "Un test de integracion con umbrales arbitrarios de llamadas (> 10, > 3) y el modelo de Supabase copiado por tercera vez en vez de compartido.",
+      "solucion": "Anotados como hallazgos baja; sin cambio ahora porque la spec prohibe tocar los otros dos tests de integracion.",
+      "prevencion": "Cuando la spec de una integracion repita un modelo en memoria, pedir en la tanda siguiente un ayudante de prueba compartido y evitar afirmaciones de conteo sin significado.",
+      "firma": "proyecto/modelo-supabase-en-memoria-duplicado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 643, "extracto": "expect(aSupabase(llamadas).length).toBeGreaterThan(10)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T22:20:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-20 · alcance, C1..C17, S1..S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Contrato de nombres y candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "punteros", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "PostgREST, email en el cuerpo, logs sin datos", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "la app decide, guardia n8n-sin-negocio", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "clicNoCuenta, interesTrasClic, interesDecaido, tipoEventoBrevo", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (leerDatos en POST)", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "cabecerasSupabase, leerConfigSupabase", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "seccion": "función de solo lectura con revoke/grant", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "seccion": "tabla del registro (RO-02)", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7, C8, C9 (qué revisa la guardia)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reusar las funciones de RN-12 de la S1 evitó duplicar las reglas del clic en la secuencia SE.",
+      "solucion": "medirEventoSe llama a clicNoCuenta, interesTrasClic e interesDecaido con el estado de Supabase mapeado a las claves de HubSpot, en vez de reescribir los plazos de 2 minutos, 7 y 30 días.",
+      "firma": "metodo/reusar-lo-que-existe",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-12", "RN-20"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "extracto": "clicNoCuenta({ iapro_email_ultimo_envio: lead.correo_ultimo_envio }, deps.fecha, deps.enlace)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de CALIENTE_DURA_MS / CLIC_ROBOT_MS: deben aparecer solo en src/lib/email/secuencia.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Un parámetro tipado como objeto cerrado rompe el test que lo llama con una propiedad de más (TS2353).",
+      "sintoma": "pnpm typecheck fallaba solo en el test del candado: 'event' does not exist in type '{ tags?: unknown; tag?: unknown; }'.",
+      "causa_raiz": "El contrato de 02-pruebas.md declaraba la firma con dos propiedades opcionales, pero el test pasa el evento completo de Brevo y TypeScript aplica excess property checking al literal.",
+      "solucion": "Tipo exportado EventoConEtiqueta con índice de claves: { tags?: unknown; tag?: unknown; [clave: string]: unknown }.",
+      "prevencion": "Cuando el contrato nombra solo los campos que se leen, el tipo del parámetro admite el resto del objeto (índice o Record), porque el llamador real pasa el dato completo.",
+      "firma": "tests/contrato-tipo-cerrado",
+      "alcance": "plataforma:typescript",
+      "reglas_relacionadas": ["RN-20"],
+      "evidencia": [
+        { "comando": "pnpm typecheck", "extracto": "src/lib/correos/secuencia-escritura.test.ts(476,32): error TS2353: Object literal may only specify known properties, and 'event' does not exist in type '{ tags?: unknown; tag?: unknown; }'." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm typecheck con el test del candado sin tocar",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "decision_tomada",
+      "resumen": "El chequeo de HUBSPOT_TOKEN se movió dentro del lazo de eventos: solo la rama de la S1 lo exige.",
+      "causa_raiz": "Estaba antes del lazo y hacía que un evento de SE respondiera 502 en el ambiente dev, que va sin token (C12).",
+      "solucion": "Cada evento decide su camino por su etiqueta; el token se pide recién en la rama de HubSpot.",
+      "prevencion": "Un chequeo de configuración global en una ruta que atiende dos caminos bloquea el camino que no lo necesita.",
+      "firma": "api/config-global-bloquea-un-camino",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-20", "RF-36", "RF-53"],
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "extracto": "if (!deps.token) return hubspotNoDisponible(ruta, logger, { motivo: \"Falta HUBSPOT_TOKEN\" }); // ahora dentro del lazo, tras descartar el código se-e<n>" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest src/lib/email/rutas.test.ts (RN-20 · C12)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La migración nueva entró al registro con estado pendiente en el mismo cambio (RO-02).",
+      "solucion": "Fila de supabase/migrations/20261221120000_lead_correo_por_email.sql con «pendiente | —» en docs/brain/migraciones-aplicadas.md; nadie la aplica desde la fábrica.",
+      "firma": "brain/registro-de-migraciones",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-2"],
+      "evidencia": [
+        { "ruta": "docs/brain/migraciones-aplicadas.md", "extracto": "| `supabase/migrations/20261221120000_lead_correo_por_email.sql` | pendiente | — |" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest src/lib/migracion-lead-correo.test.ts (RN-20 · C17)",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Dos migraciones comparten el prefijo de versión 20261221120000 y el CLI de Supabase las pide únicas.",
+      "sintoma": "20261221120000_crm_negocio_id.sql ya existe con la misma versión que la migración que pide la spec.",
+      "causa_raiz": "El nombre lo fija la spec §4 y lo lee el test del candado C17, así que el constructor no puede renombrarlo sin tocar un test.",
+      "solucion": "Se construyó con el nombre de la spec y se dejó la nota para el responsable: si se renombra, C17 cambia en el mismo cambio.",
+      "firma": "spec/version-de-migracion-repetida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-2", "RN-20"],
+      "evidencia": [
+        { "comando": "ls supabase/migrations/", "extracto": "20261221120000_crm_negocio_id.sql · 20261221120000_lead_correo_por_email.sql" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "check que compare los prefijos de versión de supabase/migrations/ y falle si se repiten",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

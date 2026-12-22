@@ -1,0 +1,13 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/landing.ts",
+      "linea": 172,
+      "detalle": "Tras la baja de un correo de la secuencia SE, la pantalla «Listo, ya no te escribiremos» dice «Si tienes un diagnóstico agendado…», aunque quien se dio de baja es de la oferta escritura y tiene una demo. Es la pregunta abierta P3 de la spec; el diseño §12.7 pide «pie legal igual a S1», así que no es un incumplimiento.",
+      "sugerencia": "Decisión de Sergio, no de la tarea: si quiere cambiarlo, la frase sería «Si tienes una demo agendada, igual te llegan los recordatorios de esa reunión.»"
+    }
+  ]
+}

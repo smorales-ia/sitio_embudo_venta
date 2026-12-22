@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-seguimiento.test.ts",
+      "linea": 570,
+      "detalle": "C1 de la spec dice que las salidas del lead son «exactamente» tres claves; el test las afirma con el filtro clavesDeLaTanda (excluye crm: y aviso_cita:) y comprueba aparte que el aviso existe (linea 574). Es una lectura correcta del codigo real (RF-48 y el trigger leads_crm_cambio encolan mas filas) y esta documentada en 02-pruebas.md, pero el texto de la spec queda impreciso.",
+      "sugerencia": "Sin cambio en el codigo. Que el aprobador deje constancia (o el responsable corrija la spec) de que C1 cuenta solo las claves de la tanda."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-seguimiento.test.ts",
+      "linea": 643,
+      "detalle": "expect(aSupabase(llamadas).length).toBeGreaterThan(10) no prueba nada del comportamiento: es un umbral arbitrario que se rompe si la implementacion hace menos llamadas sin perder correccion. Lo mismo, con menor peso, en 775 (> 3).",
+      "sugerencia": "Quitar esas dos afirmaciones; lo que importa en C3 y en el gemelo de C6 ya esta cubierto por las afirmaciones de estado de las lineas vecinas."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-seguimiento.test.ts",
+      "linea": 715,
+      "detalle": "Las afirmaciones leer(\"src/app/email/baja/page.tsx\").toContain(\"bajaCorreo.listoTitulo\") (715, 887) y la de agendar/page.tsx (767) prueban que un nombre aparece en el texto del archivo, no que la vista lo muestre. Es la via que pide la spec (no hay pruebas de render en este repo) pero es fragil ante renombres.",
+      "sugerencia": "Dejarlo como esta; si en el futuro se agrega prueba de render para esas paginas, reemplazar estas lecturas."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-seguimiento.test.ts",
+      "linea": 63,
+      "detalle": "El modelo de Supabase en memoria (filtros PostgREST, incrustados, triggers) se copia en vez de compartirse con integracion-cerebro.test.ts e integracion-escritura.test.ts: tercera copia de unas 250 lineas. Es inevitable hoy porque la spec prohibe tocar esos dos archivos y no pide un ayudante comun.",
+      "sugerencia": "Pendiente para una tarea aparte: extraer el modelo a un ayudante de prueba compartido (src/lib/ con sufijo que vitest no recoja como test) cuando se pueda tocar la red de seguridad de las tandas A y B."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-seguimiento.test.ts",
+      "linea": 332,
+      "detalle": "delete process.env.HUBSPOT_TOKEN (y las del 751 y 880 para N8N_HMAC_SECRET y SUPABASE_URL) mutan el entorno fuera de vi.stubEnv; entorno() reinicia con unstubAllEnvs pero un delete directo no se restaura si HUBSPOT_TOKEN existia al correr el archivo. Hoy no afecta a otros archivos porque vitest aisla por archivo.",
+      "sugerencia": "Usar vi.stubEnv(\"HUBSPOT_TOKEN\", \"\") o guardar y restaurar el valor original en afterAll."
+    }
+  ]
+}

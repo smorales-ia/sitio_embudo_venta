@@ -1,0 +1,197 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T21:30:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar (6, 7), Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril de la tarea", "util": "si" },
+      { "ruta": ".fabrica/plantillas/01-spec.md", "seccion": "todo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/00-recepcion.md", "seccion": "Requisitos, Archivos probables, Dudas, Bloques", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "todo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera, §2.6, §6.6, RF-53, RN-19, RN-20", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 (170-195) y §6.1 a §6.7 (245-339)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4.1, §4.2, §6, §12.6, §12.7, §13, §14", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 Tanda C y Tanda D", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "armarSalida, manejarPendientesSalidas, pasadaCrm, encolarSalida", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "seccion": "encolar, aLosLogs, claveAviso", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "enHorarioHabil, siguienteCorreo, propiedadesEnvio", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "armarPendiente, utmCorreo, manejarPendientesEmail", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "USOS_TOKEN, firmarToken, leerToken", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "DatosCorreo, pieTexto, pieHtml, armarCorreoS1", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "todo (solo §12.6: los 5 correos de §12.7 no están)", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "seccion": "urlSaasEscritura, enlacePruebaEscritura", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio, sitioUrl, saasEscrituraUrl", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "columnas correo_*, citas, correo_eventos, triggers, grants", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "tabla leads y grants a service_role", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "seccion": "todo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-51.md", "seccion": "Alcance NO", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "cola de salida, adaptadores, firmas", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase cerebro, estado de SE solo en Supabase", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Con qué id se firma el token (RN-13) de los enlaces de la secuencia SE, si su estado vive solo en Supabase y `leads` no guarda el id del contacto de HubSpot?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.6 (RF-53) y §2.6 (RN-13)",
+          "docs/embudo-escritura/01-diseno-construccion.md §4.1 y §12.7",
+          "src/lib/email/token.ts",
+          "supabase/migrations/20261128200000_leads.sql"
+        ],
+        "respuesta_hallada_en": "Ninguna fuente lo dice. Supuesto S7 de la spec: el token usa el id uuid del lead de Supabase y `token.ts` lo acepta además del id numérico de la S1."
+      },
+      {
+        "pregunta": "¿Quién dispara la pasada que decide y encola los correos de SE? (RF-53 no nombra ninguna ruta y el diseño §13 no crea una nueva)",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.6 y §6.3 (RF-44)",
+          "docs/embudo-escritura/01-diseno-construccion.md §6 y §13",
+          ".claude/skills/plataforma-automatizacion/SKILL.md §Los workflows de hoy"
+        ],
+        "respuesta_hallada_en": "Se resolvió por el código: corre dentro de POST /api/salidas/pendientes, como ya corre la pasada `crm` (src/lib/salidas.ts, pasadaCrm). Supuesto S2."
+      },
+      {
+        "pregunta": "¿Cuál es el texto literal del cuerpo de los 5 correos de SE?",
+        "donde_busco": [
+          "docs/embudo-escritura/01-diseno-construccion.md §12.7",
+          "docs/email/secuencia-s1.md §3 (el equivalente de la S1 sí trae el texto completo)",
+          "src/content/email-escritura.ts"
+        ],
+        "respuesta_hallada_en": "§12.7 solo fija código, cuándo, asunto y rótulo del botón: la «idea del cuerpo» no es texto literal. Supuesto S9 de la spec."
+      },
+      {
+        "pregunta": "¿Puede recibir se-e4 un lead que ya salió de SE por agendar (`correo_estado = agendo`), si a `demo_hecha` solo se llega habiendo agendado?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.6 (RF-53 y RN-19)",
+          "docs/embudo-escritura/01-diseno-construccion.md §12.7"
+        ],
+        "respuesta_hallada_en": "RF-53 y RN-19 se contradicen en la letra; se resolvió con el supuesto S4 (la rama demo_hecha admite `agendo` y `terminado`, nunca `baja`, `rebote`, `queja` ni `convertido`)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-53 pide enlaces con token (RN-13 = id de HubSpot) pero el estado de SE vive solo en Supabase y leads no guarda ese id.",
+      "sintoma": "firmarToken lanza con cualquier id que no sea numérico y leerToken solo acepta `^(\\d{1,20})\\.`; la tabla leads tiene id uuid y ninguna columna con el id del contacto de HubSpot.",
+      "solucion": "Supuesto S7: el token de SE usa el id uuid del lead y token.ts lo acepta además del numérico, manteniendo la forma `<id>.<firma>`, la clave derivada de N8N_HMAC_SECRET y los dos usos separados.",
+      "prevencion": "Antes de dar por reutilizable una pieza («reutilizar token.ts tal cual»), comprobar que acepta la llave del nuevo modelo de datos.",
+      "firma": "spec/token-con-llave-de-otro-almacen",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53", "RN-13"],
+      "evidencia": [
+        { "ruta": "src/lib/email/token.ts", "linea": 26, "extracto": "if (!/^\\d+$/.test(id)) throw new Error(\"El ID de HubSpot debe ser numérico\");" },
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 7, "extracto": "id uuid primary key default gen_random_uuid()," },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 320, "extracto": "enlaces con token (RN-13) a /agendar, /email/baja y al SaaS (RF-54)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/email/token.test.ts › «C11 · firma y lee el id uuid de un lead de Supabase»",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño §12.7 fija asunto y botón de los 5 correos, pero no el texto del cuerpo: la S1 sí lo tiene literal en su documento.",
+      "sintoma": "§12.7 es una tabla con «Idea del cuerpo (un valor, un botón)», mientras que docs/email/secuencia-s1.md §3 trae cada párrafo de la S1.",
+      "solucion": "Supuesto S9: el cuerpo se redacta desde la idea, con el posicionamiento de §6.1, y Sergio corrige en la revisión del PR (autorizó construir sin la pausa).",
+      "prevencion": "Cuando la Spec remite a «los textos literales de <documento> §x» y ese § solo trae ideas, decirlo como supuesto y pregunta en vez de inventar la fuente.",
+      "firma": "spec/texto-literal-que-no-existe",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 344, "extracto": "| Código | Cuándo | Asunto | Idea del cuerpo (un valor, un botón) |" },
+        { "ruta": "src/content/email-s1.ts", "linea": 3, "extracto": "Fuente literal: `docs/email/secuencia-s1.md` §3." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/embudo-escritura/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/secuencia-escritura.test.ts › «C10 · asuntos y botones literales del diseño §12.7»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_contradictoria",
+      "resumen": "RF-53 manda se-e4 a quien llega a demo_hecha, pero RN-19 saca de SE a quien agenda y dice que nadie revive.",
+      "sintoma": "A demo_hecha solo se llega habiendo agendado, así que el lead ya tiene correo_estado = agendo cuando le toca se-e4.",
+      "solucion": "Supuesto S4: la rama demo_hecha admite correo_estado vacío, activo, terminado o agendo, y nunca baja, rebote, queja ni convertido.",
+      "firma": "spec/rama-que-revive-a-quien-salio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53", "RN-19"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 320, "extracto": "quien llega a demo_hecha sin prueba recibe se-e4 a los 2 días y se-e5 a los 7" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 324, "extracto": "Sale de SE quien agenda (agendo, con el último correo en correo_agendo_desde) … Nadie revive" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/secuencia-escritura.test.ts › «C6 · rama demo hecha manda se-e4»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec §2.6 marca RF-34 a RF-39 como «pendiente», pero la secuencia S1 ya está construida en el repo.",
+      "sintoma": "Existen src/app/api/email/{pendientes,enviado,brevo,baja}/route.ts, src/app/agendar/page.tsx, src/app/email/baja/page.tsx y src/lib/email/* con sus pruebas, y la columna Estado de §2.6 dice pendiente en los seis requisitos.",
+      "solucion": "Al medir la premisa se encontró el código; la spec cita el código, no el estado de la Spec.",
+      "prevencion": "La columna «Estado» de la Spec puede estar atrasada: comprobar con Glob las rutas del requisito antes de tratarlo como no construido.",
+      "firma": "spec/estado-atrasado-en-la-spec",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-34", "RF-37", "RF-38"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 176, "extracto": "| RF-34 | POST /api/email/pendientes … | pendiente |" },
+        { "ruta": "src/app/api/email/pendientes/route.ts", "linea": 7, "extracto": "import { urlSitio } from \"@/config/publico\";" },
+        { "ruta": "src/app/email/baja/page.tsx", "linea": 30, "extracto": "const valido = !!secreto && leerToken(t, \"baja\", secreto) !== null;" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/email",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Medir la premisa evitó dar por hechos los 5 correos: email-escritura.ts solo tenía los textos de la cita (§12.6).",
+      "prevencion": "La recepción dijo «verificar que están los cinco»: abrir el archivo con Grep de los códigos (se-e1…) antes de escribir el alcance.",
+      "firma": "metodo/premisa-medida-en-el-codigo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-48", "RF-53"],
+      "evidencia": [
+        { "comando": "rg -n \"se-e[1-5]|export (const|function)\" src/content/email-escritura.ts", "extracto": "ningún se-e<n>: solo avisoProspecto, avisoDueno, avisoCancelacion, recordatorio*" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c \"se-e\" src/content/email-escritura.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "decision_tomada",
+      "resumen": "La pasada de SE va dentro de POST /api/salidas/pendientes porque ni la Spec ni el diseño §13 crean una ruta nueva para la secuencia.",
+      "solucion": "Supuesto S2: corre como ya corre pasadaCrm en la misma pasada de n8n, así no hay workflow nuevo (riesgo alto) ni cambio en embudo-salidas.",
+      "prevencion": "Antes de proponer una ruta o un workflow nuevo, revisar la tabla de API del diseño: lo que no está ahí viaja en una pasada existente.",
+      "firma": "spec/pasada-sin-ruta-nueva",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53", "RF-44", "RN-15"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 378, "extracto": "## 13. API nueva (todas en src/app/api/) — sin ninguna ruta para la secuencia SE" },
+        { "ruta": "src/lib/salidas.ts", "linea": 419, "extracto": "await pasadaCrm(config, deps.crm, ahora, op, logger);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/salidas.test.ts › «C14 · si Supabase falla la pasada sigue y el lead no avanza»",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

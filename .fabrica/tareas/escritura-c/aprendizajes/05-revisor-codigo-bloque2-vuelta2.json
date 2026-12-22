@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T21:00:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "src/lib/etapas.ts", "seccion": "completo", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.ts", "seccion": "completo", "util": "si" },
+      { "ruta": "src/app/api/crm/etapas/route.ts", "seccion": "completo", "util": "si" },
+      { "ruta": "n8n/codigo/crm-etapas.mjs", "seccion": "completo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La divergencia regla/filtro de perdido quedo cerrada con filtroEtapaAplicable, pero la rama nueva no tiene test porque los tests del candado no los toca el constructor.",
+      "sintoma": "Una correccion de la vuelta 2 queda cubierta solo por lectura.",
+      "causa_raiz": "El candado de la etapa 2 impide que el constructor agregue casos para una rama que descubre el revisor.",
+      "solucion": "Un commit test() posterior agrega el caso perdido -> etapa.",
+      "prevencion": "El probador-rojo debe probar el par regla/filtro para cada transicion que la funcion acepta.",
+      "firma": "tests/rama-nueva-sin-prueba-por-candado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-18"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/etapas.ts", "linea": 102, "extracto": "if (actual === \"perdido\") return filtroEtapaExacta(\"perdido\");" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

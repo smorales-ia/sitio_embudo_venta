@@ -1,0 +1,172 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T20:55:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 · alcance, C1..C16, S1..S10", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Contrato que fijan los tests", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "punteros", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "cola de salida, clave idempotente, UTM", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "PostgREST con fetch, estado de SE solo en Supabase", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.7", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.6 (RF-53, RN-19, RN-20)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase, encolarSalida, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "armado en texto y HTML, pie legal", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "enHorarioHabil (RN-11)", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7, C8, C9", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "citas, salidas, correo_eventos, triggers, grants", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Puede el constructor crear un test propio junto al de la etapa 2 para imprimir y revisar a ojo el texto de un correo?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/hooks/candado.mjs"],
+        "respuesta_hallada_en": "El candado lo niega: sin una lista de tests legible en 02-pruebas.md para ese id, todo *.test.ts de la app queda bajo candado («la tarea 79 no tiene una lista de tests legible»). La revisión del texto se hizo leyendo el fuente."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "decision_tomada",
+      "resumen": "Un criterio que prohíbe una palabra en el HTML obliga a sacar el asunto del <title>: por eso SE no reusa el armazón de la S1.",
+      "alcance": "proyecto",
+      "sintoma": "C12 exige que el HTML de se-e2 sin caso confirmado no contenga «Valparaíso», pero el asunto literal del diseño sí lo nombra y la S1 lo imprime en el <title>.",
+      "causa_raiz": "El armazón HTML de la S1 escribe el asunto en el <title>; cualquier palabra vetada en el cuerpo vuelve por ahí.",
+      "solucion": "El armazón de SE usa un <title> fijo («Escritura en un clic») y reutiliza del resto de la S1 el escape, el saludo, los bloques y el pie legal.",
+      "prevencion": "Al prohibir un literal en el HTML de un correo, revisar también el <title> y la vista previa, no solo el cuerpo.",
+      "firma": "ui/asunto-en-title-de-correo",
+      "reglas_relacionadas": ["RF-53"],
+      "evidencia": [
+        { "ruta": "src/content/email-escritura.ts", "extracto": "\"<title>Escritura en un clic</title></head>\"" },
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 391, "extracto": "expect(e2.html).not.toContain(\"Valparaíso\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts -t \"C12\"",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Un criterio «sin líneas eliminadas» en un archivo se cumple exportando con `export { … }` al final, no agregando `export` a cada declaración.",
+      "alcance": "plataforma:typescript",
+      "sintoma": "C16 exige que el diff de src/content/email-s1.ts no muestre ninguna línea con «-», pero había que reutilizar ocho ayudantes internos.",
+      "causa_raiz": "Anteponer `export` a una declaración existente reescribe esa línea y el diff la cuenta como eliminada.",
+      "solucion": "Un bloque `export { ESTILO_P, FIRMA, bloqueHtml, … }` y `export type { Bloque }` agregado al final del archivo: solo líneas nuevas.",
+      "prevencion": "Cuando un criterio congela un archivo pero pide reutilizarlo, exportar con una sentencia de exportación nueva al final.",
+      "firma": "tests/diff-sin-lineas-eliminadas",
+      "reglas_relacionadas": ["RF-53"],
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- 'src/content/email-s1.ts' ':(exclude).fabrica' | grep -c '^-[^-]'", "extracto": "0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff origin/dev...HEAD -- 'src/content/email-s1.ts' | grep -c '^-[^-]' → 0",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el escape de HTML ya existía en email-s1.ts, así que el duplicado de email-escritura.ts se borró en vez de sumar un tercero.",
+      "alcance": "proyecto",
+      "solucion": "email-escritura.ts importa `escapar` de email-s1.ts (eran idénticos) y así el correo de la cita y el de la secuencia escapan igual.",
+      "prevencion": "Antes de escribir un ayudante de texto en content/, buscar el mismo nombre en los otros archivos de content/.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "ruta": "src/content/email-escritura.ts", "linea": 9, "extracto": "import { ESTILO_P, FIRMA, bloqueHtml, bloqueTexto, escapar, pieHtml, pieTexto, saludo, type Bloque, type DatosCorreo } from \"@/content/email-s1\";" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'function escapar' src/content/email-escritura.ts → 0",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La cabecera List-Unsubscribe de SE apunta a la página /email/baja; RFC 8058 manda un POST ahí y la página no lo acepta.",
+      "alcance": "proyecto",
+      "sintoma": "El criterio C11 (y su test) piden `https://<sitio>/email/baja?t=…` en la cabecera; la S1 pone en cambio `/api/email/baja`, que sí acepta POST.",
+      "causa_raiz": "El criterio tomó el enlace del pie (una página) también para la cabecera de un clic.",
+      "solucion": "Se construyó como pide la spec (el test está bajo candado) y quedó anotado en 03-construccion.md §Tests que creo mal.",
+      "prevencion": "Un criterio que fija una cabecera de correo nombra la ruta que recibe el POST, no la página de confirmación.",
+      "firma": "api/list-unsubscribe-one-click",
+      "reglas_relacionadas": ["RN-13", "RF-53"],
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 140, "extracto": "\"List-Unsubscribe\": `<${sitio}${RUTA_BAJA}?t=${tokenBaja}>`,  // RUTA_BAJA = \"/api/email/baja\"" },
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 345, "extracto": "expect(salida.cabeceras[\"List-Unsubscribe\"]).toContain(enlaceBaja); // enlaceBaja = `${SITIO}/email/baja?t=…`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'List-Unsubscribe' src/lib/correos/secuencia-escritura.ts src/lib/email/rutas.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "leccion",
+      "resumen": "La baja de un correo de SE todavía resuelve el contacto en HubSpot: la secuencia no se enciende antes del bloque 5.",
+      "alcance": "proyecto",
+      "sintoma": "firmarToken ya acepta el uuid del lead, así que /email/baja da el token por válido, pero POST /api/email/baja lo busca en HubSpot y no lo va a encontrar.",
+      "causa_raiz": "El camino de lectura del token de Supabase es del bloque 5 (RN-19); esta spec solo lo firma.",
+      "solucion": "Queda como nota para el responsable en 03-construccion.md: correo de marketing sin baja efectiva choca con la ley 21.719.",
+      "prevencion": "Cuando una tanda parte el ida y vuelta de un token en dos bloques, el bloque que lo emite deja escrito que no se activa sin el que lo lee.",
+      "firma": "spec/token-emitido-antes-de-leerse",
+      "reglas_relacionadas": ["RN-13", "RN-19"],
+      "evidencia": [
+        { "ruta": "src/app/email/baja/page.tsx", "linea": 31, "extracto": "const valido = !!secreto && leerToken(t, \"baja\", secreto) !== null;" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-06",
+      "tipo": "regla_aplicada",
+      "resumen": "RN-15 en la práctica: los filtros de PostgREST solo llevan lo que nunca cambia de respuesta; el resto lo decide la app.",
+      "alcance": "proyecto",
+      "sintoma": "Tentación de filtrar también `correo_estado=not.in.(baja,rebote,…)` en la URL.",
+      "causa_raiz": "En PostgREST un `not.in` sobre una columna nula evalúa a nulo y deja fuera justo al lead que recién entra (correo_estado null).",
+      "solucion": "La lectura filtra oferta, calificación y consentimiento; citas, ventana de 2 h a 7 días, estado y mínimos se deciden en código, como exige el contrato de pruebas.",
+      "prevencion": "Antes de poner un `not.in` o un `neq` en PostgREST, preguntarse qué pasa si la columna es nula.",
+      "firma": "api/postgrest-not-in-con-nulos",
+      "reglas_relacionadas": ["RN-15"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "extracto": "\"oferta=eq.escritura\", \"calificacion=eq.califica\", \"consentimiento_marketing=is.true\"" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/migraciones.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'not.in' src/lib | wc -l",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-07",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-138: antes del primer vitest, comprobar node_modules; y FA-135: todo archivo con Write o Edit, nunca con heredoc.",
+      "alcance": "factory",
+      "solucion": "`test -d node_modules || pnpm install --frozen-lockfile` antes de la primera corrida y cero escrituras por terminal, aunque el modo auto de la sesión pedía usar Bash para editar.",
+      "prevencion": "La regla del repo (CLAUDE.md · FA-135) gana sobre una preferencia de herramienta de la sesión; se dice una vez y se sigue.",
+      "firma": "comandos/escribir-solo-con-write-o-edit",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "test -d node_modules || pnpm install --frozen-lockfile; pnpm exec vitest run …", "extracto": "Test Files 3 passed (3) · Tests 41 passed (41)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
