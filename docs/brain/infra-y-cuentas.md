@@ -47,6 +47,14 @@ nada. Se arregla en el panel de Supabase con **«Resume project»**: los datos q
 no cambian, y a los ~4 minutos `/api/salud` vuelve a `{"ok":true,"supabase":"ok"}`. Entrar con la cuenta @iapro.cl.
 Si se vuelve a pausar, el que falla es el cron `supabase-despierto`: revísalo antes que nada.
 
+**El cron no alcanza.** Se pausó tres veces en una semana (15, 21 y 22-dic-2026) con `supabase-despierto` corriendo
+todos los días: un cron no puede despertar un proyecto ya pausado, y desde el 8-dic-2026 sus llamadas devolvían
+`curl: (22) … error: 503` sin que nadie se enterara. Pendiente que Sergio dejó para después (15-dic-2026): mover el
+ping al n8n **iapro** · **PRODUCCIÓN** y que mande un correo cuando `/api/salud` no responda `ok`; hay un workflow
+modelo en [n8n/workflows/pruebas/supabase-despierto.json](../../n8n/workflows/pruebas/supabase-despierto.json). Ahora
+pesa más que antes, porque `/escritura` ya está publicada: un lead que llegue con Supabase caído no se guarda en la
+fuente principal.
+
 ## 4. n8n
 
 Visto el 30-nov-2026 en la cuenta `smorales-ia`.
@@ -63,6 +71,24 @@ Visto el 30-nov-2026 en la cuenta `smorales-ia`.
 - `wholesome-growth` no tiene n8n: es la app if-ejecutiva, de otro proyecto.
 - Cómo se arma el n8n de iapro: [infra/n8n/README.md](../../infra/n8n/README.md). Qué puede y qué no puede hacer n8n:
   skill `plataforma-automatizacion`.
+
+### 4.1 Qué está publicado en el n8n de iapro · PRODUCCIÓN (22-dic-2026)
+
+| Flujo | Qué hace | Estado |
+|---|---|---|
+| `embudo-recordatorios` | Recordatorios de la cita (Spec §2.4) | Publicado |
+| `embudo-email-envios` | Envíos de la secuencia de correo (Spec §2.6) | Publicado |
+| `embudo-salidas` | Vacía la cola de salida cada 10 min (RF-44) | Publicado el 22-dic-2026 |
+| `embudo-crm-etapas` | Dispara la pasada de etapas del CRM cada hora (RF-52) | Publicado el 22-dic-2026, **pero la pasada falla con 502** |
+| `ig-comentarios-prueba` | Spike de §5 | Sin publicar |
+
+`embudo-salidas` existía en el repo desde el PR #66 y **nunca se había subido**: hasta el 22-dic-2026 nada vaciaba la
+cola de salida. `supabase-despierto` no es un flujo: vive como servicio cron del hosting (§3). Las variables del
+servicio ya están puestas: `APP_URL` = `https://iapro.cl` y `N8N_HMAC_SECRET` existe (el valor, solo ahí).
+
+**Dos trampas del editor de n8n, comprobadas el 22-dic-2026:** importar un archivo **agrega** los nodos al flujo que
+esté abierto en vez de reemplazarlos, así que se importa siempre sobre un flujo nuevo y vacío; y «Execute step» guarda
+los cambios del nodo, así que una prueba escrita en el editor queda persistida aunque se recargue la página.
 
 ## 5. Meta · comentario de Instagram → DM (RF-59)
 
@@ -87,7 +113,19 @@ Para llevarlo a producción faltan: token de larga duración con su renovación,
 El embudo vende además el SaaS jurídico de `smorales-ia/SASS` como oferta `escritura`. Todo el diseño, los textos
 literales y el plan de 5 tandas están en el repo: [docs/embudo-escritura/01-diseno-construccion.md](../embudo-escritura/01-diseno-construccion.md)
 y [docs/embudo-escritura/02-plan-construccion-tandas.md](../embudo-escritura/02-plan-construccion-tandas.md); los
-requisitos, en la §6 de la Spec. Decisiones ya tomadas: el cerebro es Supabase, n8n solo transporta, ManyChat queda
+requisitos, en la §6 de la Spec.
+
+**El pipeline del CRM (22-dic-2026).** El plan gratis de HubSpot (portal `52065410`, zona horaria `America/Santiago`)
+**incluye un solo pipeline por tipo de objeto**: crear uno nuevo falla con `LIMIT_EXCEEDED`. Por eso se reusó el de
+negocios por defecto — se renombró `Sales Pipeline` → **`Escritura en un clic`** (el `pipelineId` sigue siendo
+`default`) y se reemplazaron sus 7 etapas de fábrica por las 6 que la app busca **por etiqueta literal**
+(`ETIQUETA_ETAPA` en [src/lib/proveedores/crm.ts](../../src/lib/proveedores/crm.ts)): Lead, Demo agendada, Demo hecha,
+Prueba, Cliente y Perdido. `calificado` no es etapa del pipeline. No se perdió nada: el portal no tenía ningún negocio.
+Un nombre distinto rompe el movimiento de etapas sin que ninguna prueba lo avise. Si alguna vez hace falta un segundo
+pipeline (por ejemplo para el Diagnóstico), hay que subir a Starter; y no se crean propiedades nuevas, que el plan
+gratis va en 9 de 10 usadas.
+
+Decisiones ya tomadas: el cerebro es Supabase, n8n solo transporta, ManyChat queda
 descartado (RF-59 usa la API de Meta), un solo pipeline de HubSpot sin propiedades nuevas, y el embudo nunca cobra ni
 crea cuentas.
 
