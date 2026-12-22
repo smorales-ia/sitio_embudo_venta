@@ -6,7 +6,11 @@
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "falla ajena a la tarea en src/lib/migracion-crm-negocio.test.ts:64 y src/lib/migracion-lead-correo.test.ts:42 (persiste con dev al día)",
+    "desde": "2026-12-22T10:57:55.641Z",
+    "ultima": "2026-12-22T10:57:55.641Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -36,6 +40,12 @@
       "etapa": "construccion",
       "resultado": "ok",
       "fecha": "2026-12-22T10:48:42.099Z",
+      "sesion": "cse_019NUuk9h5q9Td1u3RBrnMsp"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "en espera: falla ajena a la tarea en src/lib/migracion-crm-negocio.test.ts:64 y src/lib/migracion-lead-correo.test.ts:42 (persiste con dev al día)",
+      "fecha": "2026-12-22T10:57:55.641Z",
       "sesion": "cse_019NUuk9h5q9Td1u3RBrnMsp"
     }
   ],
