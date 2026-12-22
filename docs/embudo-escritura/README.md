@@ -13,6 +13,7 @@ correos → contratación en línea en el SaaS. Diseñado el 14-dic-2026 por el 
 | [04-prompts-v0.md](04-prompts-v0.md) | Prompt base + 5 prompts de v0 para las pantallas de la oferta | La sesión que corre v0 |
 | [05-fabrica-lista.md](05-fabrica-lista.md) | Si la fábrica de este repo puede construir las tandas y qué falta | Sergio |
 | [06-videos-y-sesiones.md](06-videos-y-sesiones.md) | Lista de videos (regla 0), sesiones del navegador de Claude que se necesitan y la última tanda local | Sergio |
+| [07-pegar-en-github.md](07-pegar-en-github.md) | Las dos escrituras de GitHub que el guardia no deja hacer a ninguna sesión: la respuesta del issue #119 y el issue de la tanda D, listos para copiar y pegar desde el celular | Sergio |
 | `v0/` (se crea después) | El código que entregue v0, tal cual, una carpeta por pantalla. Fuera del build: fuente visual para la tanda B | La fábrica |
 
 **Orden de uso:** mezclar el PR de la Spec 0.4.0 → leer 05 → crear el issue de la tanda A (02 §5) → mientras corre,
