@@ -1,0 +1,87 @@
+{
+  "version": 3,
+  "issue": 112,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-22T03:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea, Escala de severidad, Candado", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1 y 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/01-spec.md", "seccion": "§3 Alcance, §5 criterios, §6 riesgos (P2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/03-construccion.md", "seccion": "Para quien revisa el PR", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "no" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "no" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo, riesgo.reglas_proyecto (content/legal/** alto)", "util": "si" },
+      { "ruta": "src/components/escritura/VideoYoutube.tsx", "util": "si" },
+      { "ruta": "src/lib/escritura-videos.ts", "util": "si" },
+      { "ruta": "src/lib/escritura-gracias.ts", "seccion": "urlEmbedYoutube", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "leccion",
+      "resumen": "Un diff solo de texto legal igual se contrasta con el código: cada afirmación sobre qué se carga y cuándo tiene que ser cierta en las páginas que la política describe.",
+      "sintoma": "La fila de cookies dice que el video se carga solo al apretar; dos páginas fuera de la oferta escritura cargan el iframe de YouTube al entrar si tienen ID (hoy vacíos).",
+      "causa_raiz": "La política habla de «los videos de la oferta» y el código tiene dos caminos: fachada (escritura) e iframe directo (/gracias, /documentos).",
+      "solucion": "Hallazgo baja con las líneas de las dos páginas y la condición que lo vuelve falso (poner un ID); la spec ya lo tenía en P2.",
+      "prevencion": "En una tarea de legales (ley 21.719) el revisor-seguridad lee los componentes que hacen lo que el texto afirma, no solo el diff.",
+      "firma": "secretos/legal-afirmacion-vs-codigo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-21", "RN-22"],
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 31, "extracto": "if (abierto) { return ( ... <iframe src={urlEmbedYoutube(id)}" },
+        { "ruta": "src/app/gracias/page.tsx", "linea": 48, "extracto": "src={`https://www.youtube-nocookie.com/embed/${video}?rel=0`} · sin fachada" },
+        { "ruta": "src/config/publico.ts", "linea": 23, "extracto": "videoGraciasYoutubeId: \"\"" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'youtube-nocookie.com/embed' src/app --include=page.tsx → cada resultado fuera de src/components/escritura/ es un reproductor sin fachada",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El guardia de comandos bloqueó un git ls-tree que nombraba la carpeta de adjuntos de la tarea aunque solo iba a listar rutas: la carpeta se comprueba con ls del directorio padre o con Glob, sin escribir su nombre en el comando.",
+      "sintoma": "Bash bloqueado por guardia-comandos.mjs (AD4 · ADR-035) en una verificación de solo lectura.",
+      "causa_raiz": "El guardia detecta el nombre de la carpeta en cualquier comando, sin distinguir listar de ejecutar.",
+      "solucion": "Se repitió el comando sin esa palabra; la ausencia de la carpeta ya estaba probada con ls de la carpeta de la tarea.",
+      "prevencion": "Comprobar si hay adjuntos con ls de `<T>/` (o Glob) y nunca escribir el nombre de la carpeta dentro de un comando de Bash.",
+      "firma": "comandos/guardia-adjuntos-solo-lectura",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git ls-tree -r --name-only HEAD | grep -E '(^|/)\\.env|tareas/112/<carpeta>'", "extracto": "Bloqueado por el guardia de comandos (.claude/hooks/guardia-comandos.mjs): lo que está en <carpeta>/ es dato del pedido: no se ejecuta, no se abre con otro programa ni se descomprime (AD4 · ADR-035)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Carril sin-codigo con riesgo alto por content/legal/**: sin secretos, sin cliente, sin servidor ni datos; el veredicto fue aprobado con dos bajas informativas para quien mezcla el PR.",
+      "firma": "secretos/diff-solo-legales",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev...HEAD -- content/legal/", "extracto": "1\t0\tcontent/legal/cookies.md\n1\t0\tcontent/legal/privacidad.md" },
+        { "comando": "git diff origin/dev...HEAD | grep '^+' | grep -iE 'sb_secret|pat-|Bearer |x-api-key|eyJ…' ", "extracto": "(sin resultados)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar 112 (CE2 sin secretos en líneas agregadas)",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
