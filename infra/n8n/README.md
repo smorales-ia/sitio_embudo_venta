@@ -89,13 +89,17 @@ Pasos del responsable, una vez y en este orden:
    Workflow**). Importar sobre un flujo abierto agrega los nodos en vez de reemplazarlos.
 2. En ese flujo vacío: menú **⋯ → Import from File** con `n8n/workflows/pruebas/supabase-despierto.json`, y guárdalo.
 3. Pulsa **Execute workflow** y revisa que `embudo-iapro (app)` quede en verde y que no salga correo.
-4. Publícalo con el interruptor **Active**. Al día siguiente, en **Executions**, revisa que la de las 8:00 terminó en
+4. Prueba el aviso antes de publicar: abre el nodo `embudo-iapro (app)`, cambia `/api/salud` por `/api/salud-prueba`
+   al final de la URL (esa dirección no existe, así que la llamada falla a propósito) y pulsa **Execute workflow**.
+   Tras los 3 intentos, revisa que llegue el correo «Supabase sin respuesta» a `EMAIL_REMITENTE`. Después devuelve la
+   URL a `/api/salud` y guarda. Si el correo no llega, no sigas: revisa el nodo `Avisar por correo` y su ejecución.
+5. Publícalo con el interruptor **Active**. Al día siguiente, en **Executions**, revisa que la de las 8:00 terminó en
    verde.
-5. Recién después apaga el servicio cron `supabase-despierto` del hosting: en Railway, proyecto «embudo-iapro»,
+6. Recién después apaga el servicio cron `supabase-despierto` del hosting: en Railway, proyecto «embudo-iapro»,
    ambiente production, servicio `supabase-despierto` → **Settings** → **Delete Service** (o quítale el
    «Cron Schedule» si prefieres dejarlo guardado). Si lo apagas antes de publicar el flujo, el proyecto queda sin
    llamada diaria.
-6. Si llega el correo de aviso: entra al panel de Supabase con la cuenta **@iapro.cl**, abre el proyecto
+7. Si llega el correo de aviso: entra al panel de Supabase con la cuenta **@iapro.cl**, abre el proyecto
    `embudo-iapro` y, si aparece pausado, usa **Resume project**. Si está activo, revisa que la app tenga
    `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en sus variables del hosting.
 

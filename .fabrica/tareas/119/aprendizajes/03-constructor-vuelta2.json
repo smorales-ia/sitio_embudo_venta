@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T19:20:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/119/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "util": "si" },
+      { "ruta": "infra/n8n/README.md", "seccion": "Workflow supabase-despierto", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Una expresión de n8n guardada en JSON pasa por dos niveles de escape: un salto dentro de un string de la expresión se escribe \\\\n en el archivo; con \\n el JSON lo convierte en un salto real y la expresión no compila. Se verifica compilando el contenido de ={{ … }} con new Function y variables simuladas.",
+      "firma": "api/n8n-expresion-doble-escape-en-json",
+      "alcance": "plataforma:n8n",
+      "fuga": true,
+      "evidencia": [{ "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "comando": "node verifica-jsonbody.mjs (scratchpad) sobre el jsonBody de «Avisar por correo»", "extracto": "no lanza; textContent de 4 párrafos" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Una prueba que solo busca subcadenas en una expresión no prueba que compile: se anota en «Tests que creo mal» sin tocar el test del candado.",
+      "firma": "tests/subcadena-no-prueba-que-compile",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-97"],
+      "fuga": false,
+      "evidencia": [{ "ruta": ".fabrica/tareas/119/03-construccion.md", "extracto": "Tests que creo mal: C8" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Un aviso que solo sale en el camino de error se prueba forzando el error antes de publicar el flujo y de apagar el mecanismo anterior.",
+      "firma": "metodo/probar-camino-de-error-antes-de-publicar",
+      "alcance": "plataforma:n8n",
+      "fuga": false,
+      "evidencia": [{ "ruta": "infra/n8n/README.md", "comando": "grep -n salud-prueba infra/n8n/README.md", "extracto": "92 (entre Import en 90 y apaga cron en 98)" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
