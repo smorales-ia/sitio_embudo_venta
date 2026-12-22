@@ -6,11 +6,7 @@
   "vueltas": 1,
   "riesgo": "bajo",
   "bloqueo": null,
-  "espera": {
-    "motivo": "archivos reservados por #escritura-c (tanda): docs/brain/migraciones-aplicadas.md",
-    "desde": "2026-12-21T19:24:54.864Z",
-    "ultima": "2026-12-21T19:24:54.864Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -112,6 +108,12 @@
       "resultado": "en espera: archivos reservados por #escritura-c (tanda): docs/brain/migraciones-aplicadas.md",
       "fecha": "2026-12-21T19:24:54.864Z",
       "sesion": "cse_019NUukAf9H2HDqo3HpB9B7y"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "reanudada",
+      "fecha": "2026-12-22T02:52:55.700Z",
+      "sesion": "cse_019NUuk7qfxmHnyBvQ14tNhq"
     }
   ],
   "issue_huella": "7fda953f74b49af4",
