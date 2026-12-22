@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T19:50:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "vuelta 2", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "descartes", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "En la vuelta 2 el unico cambio (log crm_negocio_sin_guardar con solo ids) cumple lo pedido; los hallazgos medios de la vuelta 1 quedaron descartados con razon por el aprobador y pasan a baja.",
+      "sintoma": "Un dato recuperable solo a mano cuando Supabase no guarda el id del negocio.",
+      "causa_raiz": "El id creado en el CRM se guarda en un segundo paso que puede fallar tras la creacion irreversible.",
+      "solucion": "Dejar rastro por log con ids y respaldo por salidas.id_externo en la tanda D.",
+      "prevencion": "Cuando una escritura externa irreversible precede a un guardado local, dejar rastro del id por log antes de cerrar.",
+      "firma": "api/id-externo-sin-guardar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-16"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/salidas.ts", "linea": 349, "extracto": "evento: \"crm_negocio_sin_guardar\"" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T21:20:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendiente probador-rojo", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "C11", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio que fija un enlace de cabecera de un clic debe distinguir la ruta de API (recibe POST) de la página del cuerpo; afirmar ambas por separado evita que una pase por la otra.",
+      "sintoma": "C11 afirmaba que List-Unsubscribe contenía la URL de la página, que no atiende POST.",
+      "solucion": "La aserción exige la cabecera exacta con /api/email/baja y gemelos de ausencia en cuerpo y texto.",
+      "prevencion": "La spec de un correo con baja de un clic debería nombrar la ruta de API de la cabecera.",
+      "firma": "specs/cabecera-baja-un-clic-ruta-api",
+      "alcance": "plataforma:correo",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts",
+          "extracto": "expected '<https://ejemplo.cl/email/baja?t=1111…' to be '<https://ejemplo.cl/api/email/baja?t=…' · 1 failed | 12 passed (13)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

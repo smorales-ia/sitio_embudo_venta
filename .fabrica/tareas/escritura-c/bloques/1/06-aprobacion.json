@@ -1,0 +1,32 @@
+{
+  "decision": "listo",
+  "vuelta": 2,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/salidas.ts:349 — el log `crm_negocio_sin_guardar` lleva `id` (salida) e `id_externo` (negocio) pero no `lead_id`: para conciliar a mano hay que ir de la salida a `salidas.lead_id`, y si Supabase sigue caído no se puede",
+      "razon": "severidad `baja` y el propio revisor la deja como opcional («puede quedar para el PR»); el log ya cumple lo pedido en la vuelta 1 y no expone email, token ni valores de la carga. Queda como deuda: va a «Pendientes» del PR para sumarlo cuando la tanda D toque esa rama"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salidas.ts:320 — `mover_negocio` sin `crm_negocio_id` gasta un intento por pasada y en 50 min queda `fallida` aunque la causa sea que la salida `negocio` anterior todavía espera (pipeline sin crear o contacto sin crear)",
+      "razon": "descartado en la vuelta 1 y confirmado en la 2 (ya solo `baja`): la spec lo manda así, C6 exige el PATCH con `{ intentos: 2, error: \"El lead no tiene negocio en el CRM\" }` y su caso está bajo candado; tratarlo como «espera» contradiría ese criterio. Nadie llama a `encolarMoverNegocio` hasta RF-55 (tanda D, alcance NO), así que hoy la ruta no corre en producción. Va como pendiente del PR para la tanda D"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salidas.ts:349 — si el PATCH de `crm_negocio_id` falla, el id del negocio queda solo en `salidas.id_externo` y en el log; los `mover_negocio` de ese lead no lo recuperan solos",
+      "razon": "la parte recuperable quedó atendida en la vuelta 2 (el log `crm_negocio_sin_guardar`, verificado en src/lib/salidas.ts:349). El respaldo que lee `salidas.id_externo` por la clave `negocio:<lead_id>` queda fuera del alcance SÍ: ningún Cn lo pide, agrega otra lectura a Supabase por pasada y cambia el contrato de `entregarNegocio`. Va como pendiente del PR junto con P2 de la spec"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salidas.ts:280 — `cargaEtapaSchema` acepta `calificado`, etapa sin etiqueta de pipeline, que llegaría al CRM y gastaría los 5 intentos",
+      "razon": "severidad `baja`: queda como deuda. La ruta es inalcanzable mientras el único encolador sea `encolarMoverNegocio`, que con `calificado` no encola nada (C8, probado); el `refine` propuesto es defensa, no un criterio de RF-51"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/proveedores/hubspot-crm.ts:216 — si el contacto todavía no está en HubSpot, `idContactoPorEmail` lanza y gasta un intento; con 5 intentos puede agotarse si `upsert_contacto` tarda",
+      "razon": "severidad `baja` y el revisor la deja anotada sin acción: es la resolución escrita de P1 de la spec (esperar y reintentar en la pasada siguiente, que va por `creado_en.asc` detrás del `upsert_contacto`). Va como pendiente del PR"
+    }
+  ]
+}

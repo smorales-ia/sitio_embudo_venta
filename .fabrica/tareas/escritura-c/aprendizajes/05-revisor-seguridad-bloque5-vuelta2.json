@@ -1,0 +1,129 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T23:40:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente, FA-135, FA-141", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-19 §3 SÍ/NO, §4, §5 C1-C14, §6 riesgos y supuestos S2-S5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Archivos (vuelta 2 sin código) · Desvíos de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendiente único de la vuelta 1 (test del candado)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila «Capa de servidor» (sin RO propia: remite a stack-app y plataforma-datos)", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "regex ID (numérico o uuid), firma HMAC por uso, timingSafeEqual", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (cabeceras, reintentos, qué devuelve y qué no loguea)", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase y cabecerasSupabase", "util": "si" },
+      { "ruta": "src/lib/calendly.ts", "seccion": "esUrlCalendlyValida, agendaDeOferta, rutaGracias", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "trigger leads_crm_cambio (línea 182: consentimiento_marketing encola la copia al CRM)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/bloques/4/05-rev-seguridad.json", "seccion": "hallazgos bajas previos (link sin tope, lote 502, versión de migración repetida)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es el `db-max-rows` del proyecto de producción de Supabase (recorte silencioso de PostgREST) y hay alguna regla del proyecto sobre paginar las lecturas de `leads`?",
+        "donde_busco": [".claude/skills/plataforma-datos/SKILL.md", "docs/brain/INDICE.md", "docs/brain/infra-y-cuentas.md"],
+        "respuesta_hallada_en": "No está documentado. Se tomó el valor por defecto de Supabase (1000) y quedó como hallazgo baja; la skill `plataforma-datos` solo fija el tope de 50 por pasada de la cola, no el de las lecturas auxiliares."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un token `<id>.<firma>` que admite dos tipos de id (numérico de HubSpot y uuid de Supabase) separa los caminos por la forma del id ya verificado por HMAC: el uuid nunca llega a HubSpot ni el numérico a Supabase.",
+      "sintoma": "El bloque suma un segundo almacén al mismo token (RN-13) y el riesgo era que un id de un sistema se usara como filtro en el otro o que el uuid viajara a `api.hubapi.com`.",
+      "solucion": "`esContactoHubspot = /^\\d+$/` decide después de `leerToken` (firma en tiempo constante, regex cerrada en `token.ts:27/39`); el uuid va con `encodeURIComponent` al filtro `id=eq.` y el numérico sigue su camino de siempre; C5/C6/C11 afirman cero llamadas al host del otro sistema.",
+      "prevencion": "Cuando un token sirva a dos almacenes, decidir el camino por la forma del id **después** de validar la firma, y afirmar en el test que el host del otro sistema no aparece en las llamadas simuladas.",
+      "firma": "secretos/token-doble-almacen-camino-por-forma-del-id",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-13", "RN-19", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 99, "extracto": "const esContactoHubspot = (id: string) => /^\\d+$/.test(id);" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 472, "extracto": "if (!esContactoHubspot(id)) { if (!deps.supabase) return sinConfig(ruta, logger, FALTA_SUPABASE); const r = await bajaSeDelLead({ … leadId: id …" },
+        { "ruta": "src/lib/email/token.ts", "linea": 46, "extracto": "if (recibida.length !== esperada.length || !timingSafeEqual(recibida, esperada)) return null;" },
+        { "ruta": "src/lib/email/rutas.test.ts", "linea": 581, "extracto": "const aHubSpot = (f: Fetch) => llamadas(f).filter((c) => c.url.includes(\"api.hubapi.com\"));" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/email/rutas.test.ts -t 'RN-19 · C5|RN-19 · C6|RN-19 · C11' en verde.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un `PATCH` a PostgREST con `Prefer: return=representation` devuelve la fila entera salvo que lleve `select=`: cuando solo se necesita una columna, pedirla explícita evita traer datos personales que nadie usa.",
+      "sintoma": "`aplicarSalidaSe` recibe email, nombre, teléfono y empresa del lead para leer solo `correo_paso`.",
+      "solucion": "Agregar `&select=correo_paso` a la URL del `PATCH`; PostgREST aplica `select` también a la representación devuelta.",
+      "prevencion": "Toda escritura con `return=representation` lleva `select=` con las columnas que de verdad se leen de la respuesta.",
+      "firma": "api/postgrest-return-representation-con-select",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-19"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 338, "extracto": "\"return=representation\"," },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 331, "extracto": "`${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(deps.leadId)}${condicion}`" },
+        { "ruta": "src/lib/salidas.ts", "linea": 110, "extracto": "const datos = leerDatos ? ((await res.json().catch(() => null)) as unknown) : null;" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'return=representation' src/lib/**/*.ts y comprobar que la URL de cada llamada lleva `select=`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una lectura auxiliar de `leads` sin `limit` ni `Range` depende del `db-max-rows` de PostgREST, que recorta en silencio: la exclusión de la S1 (RN-19 · C13) queda incompleta al superar esa cifra.",
+      "sintoma": "`emailsDeOtraOferta` trae todos los emails de la oferta `escritura` en cada pasada y no sabe si la respuesta vino recortada.",
+      "solucion": "Paginar con `Range` o `limit`+`offset` hasta agotar, o una RPC que reciba los emails candidatos en el cuerpo y devuelva solo los de la oferta.",
+      "prevencion": "Toda lectura de `leads` que sirva para decidir algo lleva su tope explícito y una estrategia para cuando la tabla lo supere.",
+      "firma": "api/postgrest-lectura-sin-limite-recorte-silencioso",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-19", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 139, "extracto": "`${deps.supabase.url}/rest/v1/leads?oferta=eq.escritura&select=email`," }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'rest/v1/leads?' src/lib/email/rutas.ts src/lib/correos/secuencia-escritura.ts y verificar que cada GET lleva `limit=`.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "En una tanda, un bloque cuya vuelta 1 cerró con el gate rojo llega a la vuelta 2 sin ningún `05-rev-*` previo (la revisión se omitió): el revisor revisa el bloque entero desde su commit base, no solo el delta de la vuelta.",
+      "sintoma": "`03-construccion.md` de la vuelta 2 dice «Ninguno» en archivos tocados, pero el código del bloque 5 (831 líneas) nunca había pasado por seguridad.",
+      "solucion": "Tomar el diff desde el commit de cierre del bloque anterior (`git diff <cierre bloque k-1>..HEAD`) y leer entero cada archivo tocado, además del `origin/dev...HEAD` de la referencia.",
+      "prevencion": "Antes de revisar una vuelta K>1, mirar en `estado.json` si la revisión de la vuelta anterior fue `omitida` y, si lo fue, revisar como si fuera la vuelta 1.",
+      "firma": "factory/revision-omitida-por-gate-rojo-revisa-todo-el-bloque",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/estado.json", "extracto": "{ \"etapa\": \"gate\", \"resultado\": \"rojo\", … } { \"etapa\": \"revision\", \"resultado\": \"omitida\", \"fecha\": \"2026-12-21T23:06:41.595Z\" }" },
+        { "comando": "git diff ee4d2d6..HEAD --stat -- . ':(exclude).fabrica'", "extracto": "7 files changed, 831 insertions(+), 37 deletions(-)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

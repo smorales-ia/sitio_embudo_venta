@@ -1,0 +1,105 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T22:05:00Z",
+  "paso": "aprobacion-vuelta-3",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 Alcance NO · §4 Archivos · C1 y C4..C8 · §6 S3", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes y descartes de la vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "§Pendientes atendidos · §Tests que creo mal", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "RUTA_BAJA_API (50-54) · urlLeads (110-128) · siguienteCorreoSe (153-195)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "C1 (114-139): afirmaciones de la URL de lectura", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "PLANTILLAS_SE se-e1 (283-290)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§La cola de salida · §La regla de oro (C8)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "En la vuelta 3, ¿un pendiente que solo puede ejecutar el probador-rojo (archivo bajo candado) se puede pedir igual, o la única salida es descartarlo como deuda?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/agents/aprobador.md"],
+        "respuesta_hallada_en": "No está resuelto: el agente del aprobador dice que un pendiente «[probador-rojo]» hace que el director relance la etapa 2, pero «otra_vuelta» solo existe hasta la vuelta 3, así que en la última vuelta ese camino no tiene dónde ejecutarse y el ítem termina en «descartes» con razón"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "Un pendiente que solo puede cumplir el probador-rojo (archivo bajo candado) no se puede pedir en la vuelta 3: se queda sin vuelta donde ejecutarse.",
+      "sintoma": "En la vuelta 2 pedí, dentro del pendiente 1 dirigido al constructor, que sumara una afirmación de la URL de lectura en `src/lib/correos/secuencia-escritura.test.ts`. Ese archivo está en la lista «Candado» de `02-pruebas.md` y el hook bloquea además cualquier `*.test.ts` nuevo, así que el constructor aplicó el arreglo del código y dejó el test sin tocar (lo explicó en `03-construccion.md` §«Tests que creo mal»). En la vuelta 3 el revisor-codigo volvió a levantar la misma falta como `media` y ya no quedaba vuelta: el ítem salió en «descartes» como deuda para INT-1.",
+      "causa_raiz": "El pendiente mezcló dos destinatarios en una línea (el constructor para el código, el probador-rojo para el test) en vez de separar el que lleva el prefijo `[probador-rojo]`, que es el único que hace que el director relance la etapa 2. Y el reparto de trabajo del aprobador no cuenta las vueltas que le quedan al destinatario: en la vuelta 2 todavía había una vuelta para relanzar la etapa 2; pedirlo en la 3 ya no tiene dónde correr.",
+      "solucion": "Esta vuelta cierra `listo` con la cobertura del filtro como descarte escrito (origen rev-codigo) y con la afirmación exacta anotada para el probador-rojo de INT-1.",
+      "prevencion": "Cuando un pendiente necesita tocar un archivo bajo candado, va **separado** y con el prefijo `[probador-rojo]`, nunca dentro del pendiente del constructor; y si la vuelta que se evalúa es la 2, el pendiente de test sale ahí, porque en la 3 ya no hay relanzamiento posible.",
+      "firma": "metodo/pendiente-de-test-sin-vuelta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-128"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "extracto": "pendiente 1 de la vuelta 2: «…Sumar en src/lib/correos/secuencia-escritura.test.ts una afirmación sobre la URL de lectura…», con origen [rev-codigo] y dirigido al constructor" },
+        { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "extracto": "«No pude sumar la afirmación de la URL al test: el archivo está en la lista Candado de 02-pruebas.md y el hook bloquea además cualquier archivo *.test.ts nuevo»" },
+        { "comando": "grep -n \"creado_en.gte\\|correo_paso.lt\\|order=\" src/lib/correos/secuencia-escritura.test.ts", "extracto": "sin coincidencias; solo 119-120 afirman oferta=eq.escritura y limit=50 (lo que pide C1 al pie de la letra)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Una pasada periódica que lee una sola página de 50 filas sin paginar siempre deja a alguien fuera: el filtro acota el daño, el orden solo elige a quién.",
+      "sintoma": "Las tres vueltas del bloque discutieron la misma línea. La vuelta 1 ordenaba por `correo_ultimo_envio.asc.nullsfirst` (favorecía a los que nunca recibieron), la 2 sumó un `or=` sin topes (dejaba entrar filas muertas) y la 3 acotó cada rama del `or=` y ordenó por `creado_en.desc` (protege `se-e1`). En las tres, con más de 50 filas que calcen el filtro, alguien se queda sin su correo: ahora los `demo_hecha` antiguos, que pueden ser de cualquier edad.",
+      "causa_raiz": "El tope de 50 se copió del tope de la cola (`MAX_LEADS_POR_PASADA`, Spec RF-44) y se usó como tope de **lectura**, que no es lo mismo: leer 50 candidatos no garantiza 50 salidas, y sin `offset` el orden de la página se vuelve la política de prioridad de la secuencia. Ningún criterio del bloque fija esa política, así que cada vuelta la reinventó.",
+      "solucion": "Descarte escrito con razón: el arreglo (paginar o partir en dos lecturas) sube el techo de leads por pasada y `01-spec.md` §3 «Alcance NO» prohíbe cambiar el límite de 50 por pasada; queda como pendiente de INT-1 o del bloque 4.",
+      "prevencion": "Una pasada periódica con `limit` separa el tope de lectura del tope de entrega: lee por páginas (con `offset`) o parte la consulta por rama, y la spec fija qué rama tiene prioridad cuando la página se llena. Un `limit` de lectura igual al de entrega es una señal de que la prioridad quedó sin decidir.",
+      "firma": "plataforma/postgrest-pagina-unica-sin-offset",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RF-44", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 35, "extracto": "/** Leads por pasada (Spec RF-44: el mismo tope de la cola). */ export const MAX_LEADS_POR_PASADA = 50;  (sin offset en urlLeads, 116-128)" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 124, "extracto": "\"order=creado_en.desc\"  · un lead en `demo_hecha` creado hace meses queda al final de la página y nunca llega a siguienteCorreoSe si hay 50 más nuevos" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "extracto": "§3 Alcance NO: «Cambiar el límite de 50 salidas por pasada ni el de 5 intentos de la cola (Spec RF-44)»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/reglas/supabase.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de `limit=` en `src/lib/**`: cada URL de PostgREST con `limit` dentro de una pasada periódica o pagina con `offset`, o su spec dice qué rama tiene prioridad cuando la página se llena",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El «Alcance NO» de la spec zanjó dos descartes de la última vuelta sin tener que preguntarle nada al responsable.",
+      "sintoma": "Dos `media` abiertas en la vuelta 3 (la baja con token uuid que resuelve en HubSpot y el techo de 50 leads por pasada) apuntaban a arreglos reales, pero los dos estaban nombrados en §3 «Alcance NO» del propio bloque: la lectura del token uuid va al bloque 5 (RN-19) y el límite de 50 no se cambia en este bloque.",
+      "causa_raiz": "No es un error: es la razón por la que el «Alcance NO» se escribe con el bloque y el ID que recoge cada cosa. Sin esas dos líneas, la vuelta 3 habría terminado en `bloqueado` por deuda ajena al bloque.",
+      "solucion": "Los dos salieron en `descartes` citando la línea de §3 y el bloque que los recoge, con la advertencia de que SE no se enciende en producción antes del bloque 5.",
+      "prevencion": "Un «Alcance NO» útil nombra, por cada cosa que deja fuera, el bloque o el ID que la recoge: así el aprobador descarta con una cita en vez de gastar una vuelta o bloquear.",
+      "firma": "spec/alcance-no-con-destinatario",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-19", "RF-44", "FA-128"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "extracto": "§3 NO: «Leer el token de un lead de Supabase en /agendar y en /email/baja … el camino de lectura va con la baja (→ bloque 5, 01-spec-RN-19.md · Spec RN-19)»" },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-ux.json", "extracto": "hallazgo media en src/lib/email/rutas.ts:361, con la nota «el aprobador ya lo descartó con razón (bloque 5, RN-19, e INT-1)»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

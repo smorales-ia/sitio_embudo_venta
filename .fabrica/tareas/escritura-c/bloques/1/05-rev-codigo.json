@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 320,
+      "detalle": "mover_negocio sin crm_negocio_id gasta un intento por pasada aunque la salida negocio del lead siga pendiente (pipeline sin crear). El aprobador lo descarto con razon: lo manda el criterio C6 de la spec y nadie llama a encolarMoverNegocio hasta RF-55 (tanda D). No es hallazgo de esta vuelta; se deja anotado para el PR.",
+      "sugerencia": "En la tanda D, reabrir C6 para que mover_negocio espere (sin gastar intentos) mientras exista una salida negocio pendiente del mismo lead."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 349,
+      "detalle": "Si el PATCH de crm_negocio_id falla, el id queda en salidas.id_externo y en el log crm_negocio_sin_guardar (solo ids, sin email ni token; atendido en esta vuelta). Los mover_negocio de ese lead no recuperan el id solos; el aprobador dejo el respaldo por id_externo fuera del alcance.",
+      "sugerencia": "Pendiente del PR junto a P2: respaldo que lea salidas.id_externo (clave negocio:<lead_id>) en la tanda D."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 280,
+      "detalle": "cargaEtapaSchema acepta calificado, que no tiene etiqueta de pipeline. Inalcanzable hoy porque encolarMoverNegocio no encola calificado (C8).",
+      "sugerencia": "Agregar un refine con ETIQUETA_ETAPA[etapa] !== null cuando la tanda D agregue otro encolador."
+    }
+  ]
+}

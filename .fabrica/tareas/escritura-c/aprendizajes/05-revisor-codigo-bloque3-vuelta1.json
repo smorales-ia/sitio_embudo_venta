@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T21:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 C1..C16", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "entero", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una consulta con limit=50 que ordena por antigüedad y no excluye lo ya terminado deja sin atender a los leads nuevos.",
+      "causa_raiz": "Los filtros del servidor no acotan la ventana ni el estado de la secuencia; la decisión se toma en la app sobre solo 50 filas.",
+      "prevencion": "Toda pasada con tope debe filtrar en la consulta lo que ya no necesita atención o paginar, con un test de más filas que el tope.",
+      "firma": "api/pasada-con-tope-sin-filtro",
+      "alcance": "proyecto",
+      "evidencia": [{ "comando": "Read src/lib/correos/secuencia-escritura.ts", "extracto": "order=creado_en.asc · limit=${MAX_LEADS_POR_PASADA}" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un comentario promete que prueba y cliente no reciben correos pero el código no lo implementa.",
+      "causa_raiz": "La exclusión se apoyó en la ausencia de cita, que no existe cuando el lead llega por la conversión del SaaS.",
+      "prevencion": "Cada exclusión documentada en un comentario tiene su condición explícita y su test.",
+      "firma": "tests/exclusion-sin-condicion",
+      "alcance": "proyecto",
+      "evidencia": [{ "comando": "Read src/lib/correos/secuencia-escritura.ts", "extracto": "Quien está en `prueba` o `cliente` no recibe nada más" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

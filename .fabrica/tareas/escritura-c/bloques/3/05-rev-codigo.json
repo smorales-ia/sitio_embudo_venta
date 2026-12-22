@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-escritura.test.ts",
+      "linea": 1,
+      "detalle": "El filtro del servidor que arregla el alta de la vuelta 2 (or= con creado_en.gte.<ahora-7d> y correo_paso.lt.5, y order=creado_en.desc en urlLeads, secuencia-escritura.ts lineas 116-128) no lo cubre ningun test: el fetch simulado devuelve las filas sin mirar la URL (grep de 'creado_en.gte', 'lt.5' y 'order=' en el test no devuelve nada). El constructor lo dijo en 03-construccion.md: el archivo esta en el candado y solo lo puede tocar un commit test(...) de la etapa 2. El mismo error de la vuelta 2 puede volver sin que la suite lo note.",
+      "sugerencia": "Que el probador-rojo (commit test(embudo-iapro): ...) agregue en «C1 · quién entra a SE recibe se-e1» expect(lectura[0]).toContain('creado_en.gte.'), toContain('correo_paso.lt.5') y toContain('order=creado_en.desc'). Si la tanda ya no admite otra vuelta, que el aprobador lo deje en Pendientes del PR."
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 124,
+      "detalle": "order=creado_en.desc con limit=50 y sin paginar: los 50 mas nuevos de la union (sin empezar dentro de 7 dias, activos, demo_hecha con paso<5) tapan a los mas antiguos. Un lead en espera (activo en se-e2 con 3 dias, o en demo_hecha) ocupa cupo sin poder recibir nada, y cuando hay mas de 50 leads recientes, los activos viejos a los que ya les toca se-e3, se-e4 o se-e5 nunca entran a siguienteCorreoSe. El arreglo de la vuelta 3 protege se-e1 pero deja sin salida los correos de seguimiento (RF-53, RN-16).",
+      "sugerencia": "Paginar la lectura dentro de la pasada con offset hasta agotar las filas (o hasta un tope de paginas con log) manteniendo order=creado_en.desc, o dividir en dos lecturas de 50: una de entrada (null, creado_en.gte) y otra de seguimiento (activo o demo_hecha) ordenada por correo_ultimo_envio.asc.nullsfirst."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 545,
+      "detalle": "Si falta N8N_HMAC_SECRET con sitio presente, el log dice falta: sitio, que engaña (ya señalado en vueltas anteriores).",
+      "sugerencia": "falta: deps.sitio ? 'secreto' : 'sitio'."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 27,
+      "detalle": "ENTRADA_HASTA_MS y ENTRADA_DESDE_MS tienen el mismo nombre que las de src/lib/email/secuencia.ts (S1): dos fuentes con nombre confuso (HASTA=2h es el minimo de antiguedad).",
+      "sugerencia": "Renombrar a ENTRADA_SE_MIN_MS y ENTRADA_SE_MAX_MS."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 54,
+      "detalle": "RUTA_BAJA_API repite el valor de RUTA_BAJA (src/lib/email/rutas.ts:40): dos fuentes del mismo literal, aceptado y comentado para no arrastrar HubSpot a la cola. Tambien: el evento correo_eventos 'enviado' se escribe al encolar, no al confirmar n8n, y la baja con token uuid no funciona hasta el bloque 5 (descartado por el aprobador).",
+      "sugerencia": "A futuro, mover las constantes de ruta a un modulo hoja sin HubSpot; INT-1 debe probar la baja de punta a punta antes de activar SE."
+    }
+  ]
+}

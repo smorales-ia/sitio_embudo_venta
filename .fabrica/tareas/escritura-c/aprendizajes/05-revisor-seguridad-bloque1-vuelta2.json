@@ -1,0 +1,86 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T19:50:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Candado por agente, §Vueltas", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 a §6 (RF-51)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Pendientes del aprobador (vuelta 2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "vuelta 1 (hallazgo media en salidas.ts:339)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes y descartes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "trigger leads_crm_cambio (líneas 172-196)", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "leerContactoPorEmail (216-228)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "En la vuelta 2 el diff real frente a la vuelta 1 se midió con `git diff <sha vuelta 1> HEAD`: solo cambió el log pedido, y la revisión se concentró ahí sin repetir la vuelta entera a ciegas.",
+      "sintoma": "El informe 03 decía que solo cambió un log; FA-111 pide contrastarlo con el disco antes de darlo por bueno.",
+      "solucion": "`git diff 911fbe1 HEAD ':(exclude).fabrica'` mostró exactamente tres trozos de `src/lib/salidas.ts` (firma de `entregarNegocio`, rama `!guardado.ok`, llamada en `pasadaCrm`); el resto del diff se volvió a leer entero igual, pero el foco fue el camino nuevo.",
+      "prevencion": "En toda vuelta K>1 del revisor: primero el diff frente al sha revisado en la vuelta anterior (está en `05-rev-<x>.json`), después el diff completo frente a la integración.",
+      "firma": "metodo/diff-entre-vueltas",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff 911fbe1 HEAD ':(exclude).fabrica'", "extracto": "src/lib/salidas.ts | 3 hunks: `salida: { id: string; tipo: string; …`, `if (!guardado.ok) { … crm_negocio_sin_guardar … }`, `entregarNegocio({ id, tipo, lead_id, carga, leads }, …)`" },
+        { "ruta": "src/lib/salidas.ts", "linea": 349 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Un log de conciliación para una escritura irreversible en una herramienta externa debería llevar todos los ids internos que la unen al dato (salida y lead), porque si la base está caída no se puede ir de uno al otro.",
+      "sintoma": "`crm_negocio_sin_guardar` lleva el id de la salida y el del negocio; el `lead_id` hay que buscarlo en `salidas.lead_id`, que es justo lo que no responde en ese escenario.",
+      "causa_raiz": "El pendiente de la vuelta 1 pidió literalmente `{ evento, id, id_externo }` y el constructor lo cumplió tal cual; el revisor no incluyó el `lead_id` en la sugerencia.",
+      "solucion": "Hallazgo `baja` en esta vuelta: sumar `lead_id` (UUID interno, no es dato personal) al mismo log. Puede quedar para el PR.",
+      "prevencion": "Cuando un revisor pide un log de rastro, enumera los ids que hacen falta para conciliar sin la base: el de la cola, el del registro interno y el externo. Ninguno con datos personales.",
+      "firma": "api/log-conciliacion-ids-completos",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-51", "RN-16"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 349, "extracto": "logger.error(JSON.stringify({ evento: \"crm_negocio_sin_guardar\", id: salida.id, id_externo: idExterno }));" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'crm_negocio_sin_guardar' src/lib/salidas.ts | grep lead_id",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Las pruebas de RF-51 afirman que los logs no contienen el email ni el token (`textoLogs(logger)` con `not.toContain`), así que la regla «ningún dato personal ni secreto en un log» queda vigilada por el gate y no solo por la lectura del revisor.",
+      "firma": "tests/logs-sin-datos-personales",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.test.ts", "extracto": "expect(textoLogs(logger)).not.toContain(EMAIL); expect(textoLogs(logger)).not.toContain(\"pat-123\");" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.test.ts", "extracto": "expect((error as Error).message).not.toContain(TOKEN);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'not.toContain(EMAIL)\\|not.toContain(TOKEN)' src/lib/salidas.test.ts src/lib/proveedores/hubspot-crm.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

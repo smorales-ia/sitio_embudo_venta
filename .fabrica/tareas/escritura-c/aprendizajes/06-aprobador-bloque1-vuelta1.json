@@ -1,0 +1,69 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:50:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-51 · C1..C11 y §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio y pasadaCrm", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "crearNegocio y CrmSinPipeline", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Una escritura irreversible en producción necesita su rastro: el id del negocio creado se podía perder si Supabase no respondía.",
+      "sintoma": "En `entregarNegocio` el negocio ya existe en el portal de HubSpot de producción y el PATCH que guarda `crm_negocio_id` puede fallar; el log `salidas_supabase_fallido` no lleva el id del negocio, así que no hay forma de conciliar a mano ni de evitar un segundo negocio.",
+      "causa_raiz": "La spec §6 declaró el duplicado contenido por la clave única y por C4, pero ninguno de los dos cubre el camino en que el id nunca llega a `leads`.",
+      "solucion": "Pendiente de la vuelta 2: log `crm_negocio_sin_guardar` con el id de la salida y el id del negocio (ningún dato personal).",
+      "prevencion": "Cuando un paso escribe en una herramienta externa que no se puede deshacer, el id devuelto se registra en el log antes de depender de que la base lo guarde.",
+      "firma": "api/escritura-irreversible-sin-rastro",
+      "alcance": "plataforma:hubspot",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-51", "RF-44", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 346, "extracto": "if (!guardado.ok) supabaseFallido(RUTA_PENDIENTES_SALIDAS, logger, guardado);" },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "linea": 12, "extracto": "la salida sigue `pendiente` con `intentos: 0` y el lead sin `crm_negocio_id`: la pasada siguiente … crea un segundo negocio en producción" }
+      ],
+      "costo": { "vueltas_aprobador": 1, "reintentos_gate": 0, "minutos_aprox": 15 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n crm_negocio_sin_guardar src/lib/salidas.ts",
+      "severidad": "critica",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_tomada",
+      "resumen": "Un hallazgo que contradice un criterio probado y con test bajo candado se descarta: se cambia la spec, no el código.",
+      "sintoma": "El revisor de código pidió que `mover_negocio` sin `crm_negocio_id` espere en vez de sumar un intento; C6 exige el PATCH con `{ intentos: 2, error: … }` y su caso está bajo candado.",
+      "solucion": "Descarte con razón escrita, con el límite anotado como pendiente del PR para la tanda D (nadie llama a `encolarMoverNegocio` hasta RF-55).",
+      "prevencion": "Antes de convertir un hallazgo en pendiente, comprobar si algún Cn de la spec manda justo ese comportamiento: si lo manda, el pendiente sería pedirle al constructor que rompa un test del candado.",
+      "firma": "metodo/hallazgo-contra-criterio-probado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-51", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "linea": 132, "extracto": "C6 · … cuerpo `{ intentos: 2, error: \"El lead no tiene negocio en el CRM\" }`" },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json", "linea": 16, "extracto": "antes de sumar el intento comprobar si existe una salida negocio pendiente del mismo lead; si existe, tratar como espera" }
+      ],
+      "costo": { "vueltas_aprobador": 0, "reintentos_gate": 0, "minutos_aprox": 5 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
