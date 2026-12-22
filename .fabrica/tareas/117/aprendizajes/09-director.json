@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 117,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukAMPgYwqPEemwdmMtP",
+  "fecha": "2026-12-22T18:23:40Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 31,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "La espera «falla ajena» por test:hooks colgado no era una falla: en la nube la batería tarda ~6,5 min y pasó entera (1049, 0 fallas) al repetirla sola con tope de 9 min. Antes de dejar una tarea en espera por un cuelgue de test:hooks, repetirlo una vez con timeout amplio.",
+      "firma": "gate/test-hooks-lento-no-colgado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-063"],
+      "fuga": false,
+      "evidencia": [{ "comando": "timeout 540 pnpm run test:hooks", "extracto": "tests 1049 · pass 1021 · fail 0 · skipped 28 · duration_ms 393157" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

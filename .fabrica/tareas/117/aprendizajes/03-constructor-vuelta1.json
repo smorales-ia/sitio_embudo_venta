@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "issue": 117,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T10:50:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "CAMPOS_NEGOCIO", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: el jsCode del workflow se escribió con Edit; un node -e con comentarios // en el texto lo bloqueó el candado",
+      "firma": "comandos/candado-lee-doble-barra",
+      "alcance": "factory",
+      "solucion": "El script auxiliar va a un archivo del scratchpad con Write y se corre con node <archivo>; solo imprime, y el cambio se aplica con Edit.",
+      "evidencia": [
+        { "comando": "node -e '...// <bloque-puro crm-etapas>...'", "extracto": "Bloqueado por el candado del constructor (.claude/hooks/candado.mjs): «//» es una carpeta que contiene archivos bajo candado: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RN-15: el texto nuevo del bloque puro de n8n se revisó contra CAMPOS_NEGOCIO (rol, oferta, plazo, interes) antes de escribirlo",
+      "firma": "tests/guardia-n8n-palabras-sueltas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/n8n-sin-negocio.test.ts", "extracto": "Test Files 4 passed (4) · Tests 34 passed (34) (junto con los tres de la tarea)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/n8n-sin-negocio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "En un nodo Code de n8n, pasar this.helpers.httpRequest envuelto en una flecha conserva su this; así el bloque puro recibe la función como dependencia",
+      "firma": "api/n8n-helper-con-this",
+      "alcance": "plataforma:n8n",
+      "evidencia": [
+        { "ruta": "n8n/workflows/pruebas/embudo-crm-etapas.json", "extracto": "httpRequest: (peticion) => this.helpers.httpRequest(peticion)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
