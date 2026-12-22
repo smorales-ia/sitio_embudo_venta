@@ -180,3 +180,35 @@ y #101). Al retomarla, la rama ya no tenía nada propio y la auditoría dio FALL
   frenó): `comandos/escribir-con-write-edit`. El revisor de UI buscó §Innegociables y §Móvil en la skill `stack-app`
   y no existen: `factory/secciones-skill-ui`. El auditor midió 375 px y las peticiones de red con Chrome por CDP, sin
   dependencias nuevas: `tests/medicion-375-cdp`.
+
+### 2026-12-21 — Tarea escritura-c · tanda C de la oferta escritura: negocio en el CRM y secuencia SE (RF-51 a RN-20)
+**Contexto:** riesgo alto, 6 bloques, 1 vuelta de tarea; los bloques pidieron 5 vueltas más al aprobador (el 3, dos),
+1 gate rojo de 11 y auditoría PASA en ~345 min de etapas (PR #110). Sin issue en GitHub: una sesión en la nube no puede
+crearlo, así que todas las capturas llevan `issue: 1` y 5 de 82 no validan contra el esquema (se saltaron).
+- **Una pasada periódica que lee una sola página con `limit` y sin filtro por estado se queda ciega:** la secuencia
+  SE dejaba sin primer correo a los leads nuevos. Costó dos vueltas del bloque 3 y la deuda sigue (sin paginar; una
+  lectura auxiliar depende del tope de 1000 filas de PostgREST). Ningún test lo veía porque el `fetch` simulado no
+  mira la URL. Firmas `supabase/limit-sin-filtro-de-estado` y `tests/url-postgrest-sin-afirmar` (enviadas).
+- **La regla en TypeScript y el filtro del PATCH que la repite no decían lo mismo** (el caso `perdido`): el PATCH no
+  tocaba filas y el resumen contaba «aplicado». Firma `datos/regla-duplicada-en-filtro-divergente` (enviada).
+- **Crear el negocio en el CRM no se deshace:** la salida se cierra `hecha` aunque Supabase no guarde el id, y deja un
+  log con ids para conciliar a mano (hoy sin el id del lead, `src/lib/salidas.ts:350`). Firma
+  `api/escritura-irreversible-sin-rastro` (propuesta RO-04).
+- **`List-Unsubscribe` apuntaba a la página de baja y no a la ruta de API** que recibe el POST de un clic (RFC 8058):
+  la spec copió la página y la S1 ya lo hacía bien. Lo vigilan ahora `secuencia-escritura.test.ts:354` y
+  `email/rutas.test.ts:151`. Firma `api/list-unsubscribe-ruta-api-no-pagina`.
+- **Importar una constante de `email/rutas.ts` metió HubSpot en la cola de salida** por un import indirecto que la
+  guardia C8 no sigue. Firma `tests/guardia-imports-directos-no-ve-transitivos` (issue pedido).
+- **Dos migraciones con la misma versión** `20261221120000` (seis agentes lo vieron, ninguna prueba lo detecta):
+  `migraciones/version-unica` (issue pedido) y `tanda/migraciones-con-la-misma-version` (enviada).
+- **Bloques de la misma tanda que se pisan:** un test de un bloque cerrado negaba una escritura que el bloque 5 agrega
+  con razón (gate rojo sin nada que arreglar en el código); el token nuevo de SE y su lector quedaron en bloques
+  distintos; y la revisión omitida por gate rojo dejó al aprobador sin revisores. Firmas
+  `tanda/test-de-bloque-cerrado-niega-escritura-nueva`, `tanda/revision-omitida-deja-al-aprobador-ciego` (enviadas) y
+  `tanda/choque-entre-specs-hermanas` (ya enviada).
+- **Un pendiente que pide código nuevo nace sin test** cuando todos los tests están bajo candado, y en la vuelta 3 ya
+  no hay vuelta para el probador-rojo: `factory/pendiente-de-codigo-sin-test-por-candado` (enviada).
+- El candado leyó el id `escritura-c` como «79» y negó al constructor todo test nuevo (`candado/id-de-tarea-no-numerico`);
+  el revisor-seguridad volvió a chocar tres veces con el candado al correr `grep -r` sobre `src` (fuga de
+  `comandos/candado-grep-carpeta`). La skill de automatización ganó a la Spec RF-52 (n8n no lee el CRM): va como pregunta 8 en
+  `spec/decisiones-tanda-c-escritura`, junto con las otras 7 decisiones de producto de la tanda (issue pedido).

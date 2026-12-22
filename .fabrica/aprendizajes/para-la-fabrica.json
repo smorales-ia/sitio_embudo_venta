@@ -640,6 +640,414 @@
       ],
       "tarea": 106,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tanda/test-de-bloque-cerrado-niega-escritura-nueva",
+      "alcance": "factory",
+      "resumen": "Un bloque posterior de la tanda agrega una escritura que un test de un bloque ya cerrado afirmaba que no existía: el gate sale rojo sin que haya nada que arreglar en el código.",
+      "sintoma": "`pnpm test` queda 492/493 con los 13 criterios de RN-19 verdes; el único rojo es `src/lib/correos/secuencia-escritura.test.ts:274` («RF-53 · C7», bloque 3), `expect(parchesDe(f, uid(2))).toHaveLength(0)`, sobre un lead `activo` con `etapa_venta=\"prueba\"` que RN-19 · C4 (bloque 5) manda marcar con `PATCH {correo_estado:\"convertido\"}`. La revisión quedó «omitida» y el bloque gasta una vuelta entera por una aserción colateral.",
+      "causa_raiz": "En modo tanda, los tests de un bloque cerrado fijan el comportamiento del código tal como estaba ese día, incluidos los «no pasa nada» colaterales (`toHaveLength(0)`, `toEqual([])`) que no son el criterio del caso. Un bloque posterior que suma una escritura legítima choca con ellos, y el candado impide que el constructor los ajuste: el rojo no tiene dueño hasta que el aprobador lo asigna a la etapa 2. El probador-rojo del bloque 5 ya había visto el patrón —quitó la aserción equivalente de «RN-20 · C8» del bloque 4 y lo dejó anotado en §Aviso de `02-pruebas.md`— pero no revisó el resto de la suite en busca del mismo choque.",
+      "prevencion": "El probador-rojo de un bloque, al escribir sus casos, corre la suite completa y revisa qué aserciones de bloques anteriores niegan la escritura que este bloque agrega (`toHaveLength(0)`, `toEqual([])`, `not.toHaveBeenCalled` sobre el mismo recurso): las ajusta en la etapa 2, que es la única que puede. Y una aserción colateral de ese tipo se escribe desde el principio como el cuerpo esperado, no como «cero escrituras», cuando el estado del caso cae en una regla que otra RF de la misma tanda va a cubrir.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta1.json",
+          "linea": 26
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.test.ts",
+          "linea": 274
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.ts",
+          "linea": 259
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tanda/revision-omitida-deja-al-aprobador-ciego",
+      "alcance": "factory",
+      "resumen": "Con la revisión omitida por gate rojo, el aprobador decide sin ningún `05-rev-*.json`: la única evidencia es el gate, el diff y los Cn.",
+      "sintoma": "`estado.json` registra «revision: omitida» justo después de «gate: rojo», y la carpeta del bloque 5 no tiene ningún `05-rev-*.json` ni captura `05-revisor-*-bloque5-vuelta1.json`. El bloque 5 toca pantalla (`AgendaCorreo.tsx`, `src/app/agendar/page.tsx`) y RN-19 · C7 deja explícitamente el reconocimiento visual al revisor-ui, que no corrió.",
+      "causa_raiz": "El flujo omite la revisión cuando el gate está rojo (ahorra 4 agentes sobre código que va a cambiar), y eso es correcto; pero deja un bloque que toca pantalla sin ninguna mirada de UI hasta la vuelta siguiente, que solo existe si el aprobador pide otra vuelta. Si el rojo fuese ajeno y el aprobador cerrara «listo», el bloque entraría sin revisor alguno.",
+      "prevencion": "Cuando la revisión viene «omitida», el aprobador no puede cerrar `listo` aunque el rojo le parezca ajeno: o pide otra vuelta, o el director relanza la revisión antes de la aprobación. Vale la pena que el estado lo impida.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta1.json",
+          "linea": 53
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tanda/migraciones-con-la-misma-version",
+      "alcance": "factory",
+      "resumen": "En una tanda, dos bloques que crean una migración eligen su nombre en la misma fase specs y chocan en el prefijo de versión: nadie compara los §4 entre specs hermanas.",
+      "sintoma": "El bloque 1 (RF-51) creó `supabase/migrations/20261221120000_crm_negocio_id.sql` y el bloque 4 (RN-20) `supabase/migrations/20261221120000_lead_correo_por_email.sql`: misma versión `20261221120000`, dos filas del registro con la misma versión y un `db push` que dejaría una de las dos fuera. El probador-rojo lo avisó (02-pruebas.md:63-66), el constructor lo repitió en «Notas para el responsable» y el revisor-codigo lo levantó como `media`; nadie podía arreglarlo: el nombre lo fija §4 y lo lee el test C17, que está bajo candado.",
+      "causa_raiz": "Cada `01-spec-<RF>.md` se escribe en paralelo, con la fecha del día como prefijo de versión, y ninguna de las dos specs ve la §4 de la otra. Además el arreglo obvio (renombrar a `20261221130000_…`) deja la ruta nueva fuera de la unión de las §4 que mide CE1 en una tanda, así que la corrección tardía rompe un criterio estándar y arrastra la auditoría de toda la tanda.",
+      "prevencion": "Cuando dos RF de una tanda crean migraciones, su versión se reparte por bloque en la fase specs (una hora distinta por bloque: `…120000` el bloque 1, `…130000` el 4), y el criterio que lee el archivo lo busca por su sufijo (`*_lead_correo_por_email.sql`) en vez de por su ruta exacta, para que un renombre no obligue a relanzar la etapa 2 ni saque la ruta de §4.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque4-vuelta1.json",
+          "linea": 35
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md",
+          "linea": 63
+        },
+        {
+          "ruta": "src/lib/migracion-lead-correo.test.ts",
+          "linea": 6
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "supabase/limit-sin-filtro-de-estado",
+      "alcance": "plataforma:supabase",
+      "resumen": "Una lectura de PostgREST con `limit` y sin filtro por estado deja de ver los leads nuevos: la secuencia se apaga sola.",
+      "sintoma": "`urlLeads` pide los 50 leads más antiguos de la oferta con `order=creado_en.asc&limit=50` y filtra el resto en la app; los leads con la secuencia terminada o fuera de la ventana de 7 días siguen ocupando esa página, así que pasados 50 leads calificados un lead nuevo nunca llega a la decisión y `se-e1` deja de salir.",
+      "causa_raiz": "El criterio C1 solo exigía que la URL llevara `oferta=eq.escritura` y `limit=50`, y el `fetch` simulado devuelve las filas sin mirar el filtro: ningún test del candado puede notar la hambruna, y el contrato de pruebas empujaba a filtrar en la app (RN-15).",
+      "prevencion": "Cuando una pasada periódica lea con `limit`, el criterio debe fijar qué filas quedan FUERA de la página, no solo qué filtros lleva la URL: con `fetch` simulado el tope nunca se prueba solo.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta1.json",
+          "linea": 29
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.ts",
+          "linea": 98
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/url-postgrest-sin-afirmar",
+      "alcance": "plataforma:supabase",
+      "resumen": "El filtro del servidor de la secuencia SE (or=, order=creado_en.desc) no lo cubre ningún test: el fetch simulado no mira la URL.",
+      "sintoma": "Lógica nueva de urlLeads sin test que la cubra; el mismo error de la vuelta 2 del bloque 3 puede volver sin que la suite lo note.",
+      "causa_raiz": "Los tests afirman la URL con toContain solo para los dos trozos que pedía C1 (oferta=eq.escritura y limit=50), y el archivo quedó bajo candado en la última vuelta del bloque.",
+      "prevencion": "Cuando el arreglo de una vuelta vive en una URL de PostgREST, el pendiente del aprobador tiene que pedir también la afirmación toContain de ese trozo, o el probador-rojo del bloque de integración la suma.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json",
+          "linea": 161
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.ts",
+          "linea": 124
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "datos/regla-duplicada-en-filtro-divergente",
+      "alcance": "plataforma:supabase",
+      "resumen": "La regla en el código y la misma regla repetida en el filtro de la base se escribieron por separado y no dicen lo mismo: el caso `perdido` quedó aplicado en TypeScript y descartado en PostgREST.",
+      "sintoma": "`etapaAAplicar(\"perdido\", \"demo_hecha\", \"crm\")` devuelve `demo_hecha` (RN-18 · C5) pero `filtroEtapasAnteriores(\"demo_hecha\")` solo acepta `null` o las etapas anteriores, así que el PATCH no toca ninguna fila y la ruta igual responde `aplicados: 1`: el movimiento del responsable en el CRM se pierde en silencio y el resumen miente.",
+      "causa_raiz": "La spec fijó literalmente las dos piezas en criterios distintos (C5 la decisión, C8 el texto exacto del filtro) sin ningún criterio que cruzara las dos: cada una pasa su prueba y la combinación nunca se midió.",
+      "prevencion": "Cuando una regla se repite en dos lenguajes (una función pura y un filtro de la base), la spec necesita un criterio que recorra cada caso de la función y compruebe que el filtro deja pasar esa misma fila; si no, la redundancia defensiva se vuelve una contradicción.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque2-vuelta1.json",
+          "linea": 24
+        },
+        {
+          "ruta": "src/lib/etapas.ts",
+          "linea": 66
+        },
+        {
+          "ruta": "src/lib/etapas.ts",
+          "linea": 88
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json",
+          "linea": 9
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/pendiente-de-codigo-sin-test-por-candado",
+      "alcance": "factory",
+      "resumen": "Un pendiente que obliga a escribir código nuevo cuando todos los tests están bajo candado nace sin prueba: la deuda hay que programarla, no solo anotarla.",
+      "sintoma": "`filtroEtapaAplicable` arregló la contradicción regla/filtro, pero su rama `perdido` quedó verificada solo por lectura: los cuatro archivos de prueba del bloque están en la tabla «Candado» de 02-pruebas.md y el constructor no puede tocarlos en la etapa 3.",
+      "causa_raiz": "El candado de la etapa 2 protege los tests de la vuelta 1, pero el aprobador puede pedir conducta nueva en la vuelta 2; no hay ningún camino para que esa conducta nueva reciba su test dentro de la misma vuelta.",
+      "prevencion": "Cuando el pendiente de una vuelta crea una función nueva, el aprobador puede: (a) pedir el cambio con el prefijo [probador-rojo] para que el director relance la etapa 2 solo por ese test, o (b) dejarlo explícito como deuda con su test ya redactado y un destinatario (otro bloque o el cierre). Lo que no sirve es pedirlo y callar que queda sin cubrir.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque2-vuelta2.json",
+          "linea": 47
+        },
+        {
+          "ruta": "src/lib/etapas.ts",
+          "linea": 102
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "ui/informe-se-reescribe-cada-pasada",
+      "alcance": "factory",
+      "resumen": "Los descartes de la vuelta 1 se reescriben en el informe de la vuelta 2: el archivo se sobrescribe y el revisor de riesgo solo lee el último.",
+      "sintoma": "`06-aprobacion.json` se sobrescribe en cada vuelta; si la vuelta 2 solo lista lo nuevo, los cuatro descartes con razón de la vuelta 1 desaparecen del único archivo que mira el revisor de riesgo.",
+      "causa_raiz": "La referencia dice que los informes 03–06 se sobrescriben y que `descartes` lo lee el revisor de riesgo, pero no dice explícitamente que los descartes vigentes se arrastren.",
+      "prevencion": "Al escribir `06-aprobacion.json` de una vuelta K > 1, arrastrar los descartes de K-1 que el PR todavía lleva encima.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque1-vuelta2.json",
+          "linea": 70
+        },
+        {
+          "ruta": ".claude/skills/fabrica/referencia.md",
+          "linea": 67
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "metodo/informe-de-test-dudoso-con-evidencia",
+      "alcance": "factory",
+      "resumen": "El informe del constructor que declara «este test está mal» ahorra la vuelta entera si trae la línea, el porqué y el reemplazo: el aprobador solo tiene que medirlo contra la Spec.",
+      "sintoma": "`03-construccion.md` §«Tests que creo mal» nombró la línea 274, el estado del lead, el criterio que la contradice (RN-19 · C4) y el reemplazo propuesto; contrastarlo costó un `vitest` de un archivo, un `grep` del código y 12 líneas de la Spec §6.6, y no hizo falta abrir el diff entero.",
+      "causa_raiz": "El contrato del constructor («tests que creo mal: no los toqué, decide el aprobador») funciona cuando el informe trae la evidencia del dominio —qué estado tiene el caso y qué regla lo gobierna— y no solo «el test falla».",
+      "prevencion": "Mantener en el informe del constructor el formato de esa sección: ruta:línea · aserción literal · estado del caso · criterio que la contradice · reemplazo propuesto · efecto en la suite. Es lo que permite al aprobador zanjar con la Spec sin reconstruir el caso.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta1.json",
+          "linea": 78
+        },
+        {
+          "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "linea": 324
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "metodo/pendiente-con-parche-literal",
+      "alcance": "factory",
+      "resumen": "El pendiente de la vuelta 1 dictó el parche literal en vez del invariante: el constructor lo aplicó tal cual y la hambruna de la pasada siguió abierta.",
+      "sintoma": "El `or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)` que pidió el pendiente deja pasar a todo lead con `correo_estado` nulo sin tope de edad (el que agendó conserva nulo hasta el bloque 5) y a todo `demo_hecha` con `correo_paso >= 5`; el orden `correo_ultimo_envio.asc.nullsfirst,creado_en.asc` pone a esos leads muertos al principio de la página de 50, así que `se-e1` igual deja de salir en producción.",
+      "causa_raiz": "El pendiente copió un fragmento de URL concreto como si fuera la solución completa, sin enunciar la condición que debía quedar garantizada («ninguna fila permanentemente inelegible puede ocupar un cupo de la página»). El constructor cumple el texto del pendiente al pie de la letra (y hace bien: FA-128), así que un parche incompleto se consume una vuelta entera.",
+      "prevencion": "Un pendiente que corrige una consulta, un filtro o un tope escribe primero la condición que debe quedar cierta y recién después, como ejemplo, el fragmento sugerido; y exige un test que afirme esa condición, no solo que la suite siga verde.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta2.json",
+          "linea": 30
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.ts",
+          "linea": 113
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.ts",
+          "linea": 160
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "metodo/pieza-sin-quien-la-dispare-hasta-la-tanda-siguiente",
+      "alcance": "factory",
+      "resumen": "La tanda C deja construida `encolarMoverNegocio` (RF-51) y nadie la llama: RF-52 no devuelve al CRM lo que vino del CRM y el disparo real llega con RF-55 en la tanda D.",
+      "sintoma": "El recorrido completo de la tanda (C1 y C2) no produce ninguna salida de tipo `mover_negocio`, aunque `etapa_venta` llegue a `cliente`.",
+      "causa_raiz": "El reparto por tandas corta la RF por la mitad: la pieza que escribe queda en una tanda y quien la dispara, en la siguiente.",
+      "prevencion": "En la spec de integración, afirmar explícitamente qué salidas NO se producen (no solo cuáles sí): así el auditor no lee la ausencia como un bug y el constructor no la encola «de paso».",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-INT-1.json",
+          "linea": 97
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-51.md",
+          "linea": 61
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-52.md",
+          "linea": 63
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/zod-unknown-opcional",
+      "alcance": "plataforma:zod",
+      "resumen": "En zod 4 un z.unknown() dentro de un z.object exige la clave: sin .optional() rompe las filas que no la traen.",
+      "sintoma": "Al sumar `carga: z.unknown()` al schema de la fila de la cola, los cinco casos viejos de upsert_contacto (C8 a C12) quedaron rojos: ninguna fila pasaba el safeParse y la pasada no hacía ningún PATCH.",
+      "causa_raiz": "zod 4 trata z.unknown() como «nonoptional» en un objeto; en zod 3 la clave quedaba opcional sola. Las filas de upsert_contacto no traen `carga` en el select simulado.",
+      "prevencion": "Al sumar una clave que solo traen algunas filas al schema de una lectura compartida, marcarla .optional() y correr los casos que ya existían, no solo los nuevos.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta1.json",
+          "linea": 31
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/tipos-opcionales-en-deps",
+      "alcance": "plataforma:typescript",
+      "resumen": "Una clave obligatoria del deps que el test pasa como opcional se tipa `| undefined`, no se vuelve opcional.",
+      "sintoma": "pnpm typecheck: TS2322 en crm-etapas.test.ts(100,5) «Type 'undefined' is not assignable to type 'ProveedorCrm | null'».",
+      "causa_raiz": "El test del candado arma el deps con `\"crm\" in extra ? extra.crm : crmSimulado()`, y `extra.crm` es opcional, así que el valor puede ser undefined aunque la clave siempre esté.",
+      "prevencion": "Antes de tipar el deps de una ruta, mirar cómo lo arma el test del candado: él fija el contrato.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta1.json",
+          "linea": 66
+        },
+        {
+          "ruta": "src/lib/crm-etapas.ts",
+          "linea": 80
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "api/dependencias-antes-de-la-firma",
+      "alcance": "plataforma:nextjs",
+      "resumen": "En un Route Handler firmado, armar las dependencias con efectos (un adaptador que loguea si falta su token) antes de verificar la firma deja que cualquier anónimo llene los logs.",
+      "sintoma": "`route.ts:20` llama `crearProveedorCrm(process.env, { logger: console })` al construir `deps`; la firma se verifica recién en `manejarEtapasCrm` (crm-etapas.ts:114). Sin `HUBSPOT_TOKEN` (ambiente dev) cada petición anónima deja un `crm_sin_token`.",
+      "causa_raiz": "El patrón «Route Handler delgado que inyecta todo» evalúa las dependencias con avidez; el criterio C14 solo exige que las variables se lean en la ruta, no cuándo se crea el adaptador.",
+      "prevencion": "En rutas firmadas, toda dependencia que haga algo observable (log, red, lectura de secreto con rastro) se crea después de la firma o se inyecta como fábrica perezosa. Vale para `/api/salidas/*`, `/api/recordatorios/*` y las rutas que vengan.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json",
+          "linea": 30
+        },
+        {
+          "ruta": "src/app/api/crm/etapas/route.ts",
+          "linea": 20
+        },
+        {
+          "ruta": "src/lib/crm-etapas.ts",
+          "linea": 114
+        },
+        {
+          "ruta": "src/lib/proveedores/elegir.ts",
+          "linea": 56
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/guardian-logs-parcial",
+      "alcance": "plataforma:vitest",
+      "resumen": "El guardián «ningún log lleva email, nombre ni clave» de un test de integración debe correr en afterAll sobre todo el archivo y con todas las credenciales que el test stubea, no solo en un caso.",
+      "sintoma": "En INT-1 la afirmación vive dentro de C8 (desde `l0`/`e0`) y lista 4 cadenas; C1-C7, que son los únicos que pasan por Calendly y Brevo, y las constantes `SECRETO_CALENDLY` y `TOKEN_BREVO` quedan fuera.",
+      "causa_raiz": "La spec pidió la verificación de logs solo en C8 y el probador la escribió literal; la red de seguridad quedó más corta que lo que §6 de la spec describe.",
+      "prevencion": "Cuando un test stubea N secretos, el guardián de logs lista los N y se evalúa sobre `logSpy.mock.calls`/`errSpy.mock.calls` completos en `afterAll`.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json",
+          "linea": 58
+        },
+        {
+          "ruta": "src/lib/integracion-seguimiento.test.ts",
+          "linea": 893
+        },
+        {
+          "ruta": "src/lib/integracion-seguimiento.test.ts",
+          "linea": 838
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/captura-issue-slug",
+      "alcance": "factory",
+      "resumen": "La captura de aprendizajes exige «issue» entero ≥ 1, pero una tanda puede tener un id slug sin número de GitHub (escritura-c): ninguna captura de esa tarea valida contra el schema.",
+      "sintoma": "El schema (.fabrica/aprendizajes.schema.json) pide integer minimum 1; estado.mjs acepta un slug como id (línea 97); recolectar-senales.mjs:67 solo exige que el campo exista.",
+      "causa_raiz": "El schema nació cuando toda tarea tenía número; el modo tanda con llave o sin issue llegó después.",
+      "prevencion": "Ampliar el schema para admitir «issue» como entero o como el slug de la tarea ([a-z0-9-]), igual que RE_ID de estado.mjs.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/08-auditor-ciego.json",
+          "linea": 84
+        },
+        {
+          "ruta": ".fabrica/aprendizajes.schema.json",
+          "linea": 19
+        },
+        {
+          "ruta": "scripts/fabrica/estado.mjs",
+          "linea": 97
+        },
+        {
+          "ruta": "scripts/fabrica/recolectar-senales.mjs",
+          "linea": 67
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/nombre-captura-tanda",
+      "alcance": "factory",
+      "resumen": "La captura del revisor-ux del bloque 3 quedó sin el bloque en el nombre: 05-revisor-ux-vuelta1.json.",
+      "sintoma": "En una tanda las capturas llevan `-bloque<k>`; la de ux de este bloque se llama `05-revisor-ux-vuelta1.json` y puede pisar la de otro bloque o parecer la de la vuelta 1 del bloque 1.",
+      "causa_raiz": "El prompt del revisor trae el bloque, pero el nombre de la captura lo arma el agente a mano.",
+      "prevencion": "Que el nombre de la captura salga del mismo lugar que el prompt (`-bloque<k>-vuelta<K>`), o que el estado avise cuando falte el bloque en una tanda.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta1.json",
+          "linea": 103
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "git/gate-sha-contra-head",
+      "alcance": "factory",
+      "resumen": "Con una vuelta que no cambia código, el sha del gate queda atrás del HEAD solo por los commits de informes: hay que probar con el diff que src/ no cambió después.",
+      "sintoma": "`04-gate.json` trae `sha: 29d0fdb` y HEAD es `918a4d2`: dos commits `chore` posteriores (gate y revisión). Sin mirar el diff, la regla del contrato de riesgo (#409) marcaría archivos no probados.",
+      "causa_raiz": "El gate se corre sobre el commit de código y después cada etapa commitea su informe; la referencia pide comparar, pero ningún paso del flujo deja escrito que la diferencia fue solo de `.fabrica/tareas/`.",
+      "prevencion": "El aprobador corre siempre `git diff --stat <sha del gate>..HEAD` antes de decidir `listo` y lo da por evidencia; si aparece algo fuera de `.fabrica/tareas/`, el pendiente es relanzar el gate, no aprobar.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta2.json",
+          "linea": 54
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/aprobador-verifica-cn-con-grep-de-la-spec",
+      "alcance": "factory",
+      "resumen": "El criterio C9 (una corrida conjunta y un diff) no tiene caso de vitest: si el aprobador no corre sus dos comandos en el mismo turno, se aprueba sobre la palabra del informe.",
+      "sintoma": "02-pruebas.md y 03-construccion.md declaran C9 cumplido con un recuento («13 archivos, 214 pasados» y «7 líneas agregadas, ninguna eliminada»), que es justo lo que FA-02 no acepta como prueba.",
+      "causa_raiz": "Un criterio cuya verificación es «los dos comandos exactos de arriba» queda fuera de la tabla Cn → test y del gate: nadie lo vuelve a correr salvo el aprobador.",
+      "prevencion": "Un Cn «verificado con un comando» se corre literal antes de decidir y su salida va a la evidencia; un recuento en el informe no sustituye la salida (FA-02 · FA-111).",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque6-vuelta1.json",
+          "linea": 51
+        },
+        {
+          "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md",
+          "linea": 28
+        }
+      ],
+      "tarea": "2026-12-21-escritura-c",
+      "version_fabrica": "1.1.15"
     }
   ]
 }
