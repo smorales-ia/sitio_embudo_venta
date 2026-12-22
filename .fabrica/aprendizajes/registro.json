@@ -8805,6 +8805,7 @@
       "verificable_con_codigo": true
     },
     "brain/hubspot-alcances-token": {
+      "ro": "RO-05",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
