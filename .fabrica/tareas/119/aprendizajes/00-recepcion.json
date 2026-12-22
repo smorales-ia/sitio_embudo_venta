@@ -3,33 +3,55 @@
   "issue": 119,
   "agente": "recepcion",
   "modelo": "claude-haiku-5-5",
-  "fecha": "2026-12-22T16:30:00Z",
+  "fecha": "2026-12-22T19:00:00Z",
   "paso": "recepcion",
   "lecturas": {
     "archivos": [
-      { "ruta": "CLAUDE.md", "seccion": "Innegociables 5", "util": "si" },
-      { "ruta": "docs/brain/INDICE.md", "util": "si" },
-      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4.1", "util": "parcial" },
-      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
-      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
-      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C2 y C4", "util": "si" },
-      { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "util": "si" }
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 5", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea, Candado, Riesgo", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas 10 y 31", "util": "parcial" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4.1", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-33, TBD-15, §2.5", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Reglas y Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Token y ambientes", "util": "parcial" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Qué mira cada agente aquí", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Tests y gate", "util": "si" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "seccion": "Procedimiento", "util": "si" }
     ],
-    "no_encontrado": []
+    "no_encontrado": [
+      {
+        "pregunta": "Dónde está indexado GET /api/salud y el flujo supabase-despierto",
+        "donde_busco": ["docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "docs/brain/infra-y-cuentas.md §3 y la Spec RF-33 (mapa)"
+      }
+    ]
   },
   "items": [
     {
       "id": "recepcion-01",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "El aviso de supabase-despierto pide un IF de «salud ok», que RN-15 y la guardia C2 no admiten.",
-      "firma": "brain/n8n-if-monitoreo",
+      "tipo": "puntero_roto",
+      "resumen": "El issue dice que ninguna RF cubre /api/salud, pero RF-33 sí lo hace.",
+      "firma": "spec/rf-33-salud-no-indexada",
       "evidencia": [
-        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 43, "extracto": "ifs.length === 1 && !hayFilas(ifs[0]) → violación" }
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 101, "extracto": "RF-33 GET /api/salud (§2.5, línea 130)" }
       ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "C2 de n8n-sin-negocio.test.ts ya lo verifica",
-      "severidad": "alta",
+      "destino_sugerido": "indice",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "recepcion-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El modelo de supabase-despierto manda el aviso con EMAIL_REMITENTE y el texto dice Restore project, el brain dice Resume project.",
+      "firma": "brain/supabase-despierto-texto-y-destino",
+      "evidencia": [
+        { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "linea": 123, "extracto": "Restore project; to: EMAIL_REMITENTE" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": false,
+      "severidad": "media",
       "confianza": "medida",
       "alcance": "proyecto"
     }

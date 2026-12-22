@@ -6,7 +6,7 @@
 
 - **Etiquetas:** fabrica
 - **Puso la etiqueta `fabrica`:** smorales-ia
-- **Recibido:** 2026-12-22T16:07:11Z
+- **Recibido:** 2026-12-22T18:53:11Z
 
 ## Cuerpo (literal, sin resumir ni corregir; solo sin RUT, correos ni teléfonos)
 
@@ -63,4 +63,15 @@ pero hay que rescatarlo a mano.
   abierto en vez de reemplazarlos, así que se importa siempre sobre un flujo nuevo y vacío.
 
 ## Respuestas
+
+
+**Decisión: opción B, sin IF.** El flujo no lleva ningún nodo IF, Switch ni Filter. El aviso sale por la salida de error del nodo HTTP (`onError: continueErrorOutput`), tal como ya está armado en `n8n/workflows/pruebas/supabase-despierto.json`. RN-15 y el innegociable 5 quedan como están: no se toca la Spec, ni `src/lib/n8n-sin-negocio.test.ts`, ni la skill `plataforma-automatizacion`.
+
+Retiren de las Notas la «excepción justificada al innegociable 5»: no hace falta ninguna excepción.
+
+**Por qué basta sin IF:** `GET /api/salud` ya responde **503** cuando Supabase no contesta (`src/app/api/salud/route.ts`), así que el nodo HTTP falla por sí solo y el correo sale por la rama de error. Distinguir éxito de error es el código HTTP, no una regla de negocio, así que n8n no está decidiendo nada. El nodo ya trae `retryOnFail` con 3 intentos y 5 s de espera, que es lo que evita avisos falsos.
+
+**Corrección al alcance (esto sí toca la app):** hoy, si faltan `SUPABASE_URL` o `SUPABASE_SECRET_KEY`, `leerConfigSupabase` devuelve `null` y `/api/salud` responde `{"ok":true,"supabase":"sin_configurar"}` con **200**. Con eso el aviso no saldría: es el mismo silencio que motivó este issue. Cambien ese caso para que también responda **503**, con su prueba. Esto reemplaza al «No se toca /api/salud ni código de la app» de las Notas.
+
+**La hora del chequeo:** 8:00 de Chile, la del modelo. El brain queda al día con esa hora.
 ```
