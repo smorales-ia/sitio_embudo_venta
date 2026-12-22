@@ -20,7 +20,8 @@ Regla de seguridad: el token de HubSpot y la clave secreta de Supabase van **dir
 1. Entra a HubSpot → ícono de engranaje (Configuración).
 2. En el menú izquierdo: **Integraciones → Aplicaciones privadas**. En cuentas nuevas puede aparecer como **Desarrollo → Apps heredadas → Crear app heredada → Privada**.
 3. Nombre: `Embudo iapro`.
-4. Pestaña **Alcances**: marca `crm.objects.contacts.read` y `crm.objects.contacts.write`. Nada más.
+4. Pestaña **Alcances**: marca `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read` y `crm.objects.deals.write`. Nada más.
+   - Los dos de `deals` (negocios) son los que dejan a la app crear y mover el negocio de cada lead en el pipeline «Escritura en un clic» (Spec RF-51 y RF-52). Sin ellos, los contactos llegan igual, pero la pasada horaria de etapas falla con 502 (pasó el 22-dic-2026, issue #117).
 5. **Crear app** y luego **Mostrar token**. Déjalo copiado; lo pegas en el paso 2c.
 
 ### 2b. Crear el proyecto en Railway
