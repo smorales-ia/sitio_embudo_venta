@@ -1048,6 +1048,22 @@
       ],
       "tarea": "2026-12-21-escritura-c",
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "comandos/guardia-adjuntos-solo-lectura",
+      "alcance": "factory",
+      "resumen": "El guardia de comandos bloquea una verificación de solo lectura (git ls-tree con grep) solo porque el comando nombra la carpeta de adjuntos de la tarea.",
+      "sintoma": "Bash bloqueado por guardia-comandos.mjs (AD4 · ADR-035) en una verificación de solo lectura.",
+      "causa_raiz": "El guardia detecta el nombre de la carpeta en cualquier comando, sin distinguir listar de ejecutar.",
+      "prevencion": "Comprobar si hay adjuntos con ls de la carpeta de la tarea (o Glob) y nunca escribir el nombre de la carpeta dentro de un comando de Bash.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/112/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 52
+        }
+      ],
+      "tarea": 112,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

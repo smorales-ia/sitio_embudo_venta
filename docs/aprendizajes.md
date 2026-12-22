@@ -212,3 +212,22 @@ crearlo, así que todas las capturas llevan `issue: 1` y 5 de 82 no validan cont
   el revisor-seguridad volvió a chocar tres veces con el candado al correr `grep -r` sobre `src` (fuga de
   `comandos/candado-grep-carpeta`). La skill de automatización ganó a la Spec RF-52 (n8n no lee el CRM): va como pregunta 8 en
   `spec/decisiones-tanda-c-escritura`, junto con las otras 7 decisiones de producto de la tanda (issue pedido).
+
+### 2026-12-22 — Tarea #112 · Google (YouTube) entra a la política de privacidad y a la tabla de cookies (RF-21, RF-56, RN-22)
+**Contexto:** carril sin código (2 líneas en `content/legal/`), riesgo alto por `riesgo.reglas_proyecto`, 1 vuelta, gate
+verde a la primera y auditoría PASA en ~29 min; la promoción a `main` es el PR #120.
+- **El texto legal dice más de lo que el código cumple:** la fila de cookies dice que el video se carga «solo cuando
+  aprietas», y es cierto en las páginas de escritura (fachada), pero `/gracias` y `/documentos` ponen el reproductor al
+  entrar (`src/app/gracias/page.tsx:48`, `src/app/documentos/page.tsx:79`). Hoy sus IDs están vacíos, así que nada se
+  carga. Lo vieron el redactor, seguridad, riesgo y el auditor, que contrastó cada afirmación del legal con el código.
+  Firmas `ui/fachada-youtube` (issue pedido, decisión de producto) y `metodo/legal-contra-codigo`.
+- **La política promete publicar cada cambio con su fecha, y la fecha no se movió** (`src/config/empresa.ts:11` quedó
+  en 28-nov): el pedido dejaba fuera ese archivo. Firma `spec/fecha-actualizacion-legal`, pregunta 2 del mismo pedido.
+- **Un criterio medido con `git diff origin/dev...HEAD` no ve lo que el constructor aún no commitea:** el constructor
+  midió contra el árbol de trabajo y el aprobador repitió el comando sobre la rama. Firma
+  `factory/criterio-diff-tras-commit`.
+- RF-56, construido en #106, sigue «pendiente» en la Spec (4.ª tarea de `spec/estado-rf-al-construir`, espera #51).
+  El commit que solo omite la etapa de pruebas se titula «pruebas en rojo» (`factory/mensaje-commit-etapa-omitida`);
+  `alcance.mjs` imprime «CE3 OK · brain:check sin errores:» seguido de un aviso de tamaño (`factory/alcance-ce3-aviso`);
+  el guardia bloqueó un `git ls-tree` de solo lectura por nombrar la carpeta de adjuntos
+  (`comandos/guardia-adjuntos-solo-lectura`, enviada a la fábrica).

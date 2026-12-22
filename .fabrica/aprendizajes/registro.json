@@ -13,7 +13,8 @@
     82,
     87,
     106,
-    "escritura-c"
+    "escritura-c",
+    112
   ],
   "sesiones_procesadas": [],
   "barrido": {
@@ -515,7 +516,8 @@
       "destino_actual": "captura (cita de una regla que se aplicó) · buzón de salida a la fábrica (2026-12-22): escritura-c trajo síntoma, causa y prevención",
       "origen": "barrido",
       "alias": [
-        "metodo/criterio-sin-test-se-corre-literal"
+        "metodo/criterio-sin-test-se-corre-literal",
+        "spec/criterios-por-comando"
       ],
       "ocurrencias": [
         {
@@ -533,10 +535,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque6-vuelta1.json:51"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/08-auditor-ciego.json:24"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -1574,12 +1584,13 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) #51 · decisión de producto, espera el clic de Sergio · 2.ª tarea (#87): sin regla RO mientras la Spec no diga qué estado lleva lo construido en dev y no en main, y el candado no deja a la fábrica editar la Spec (firma factory/spec-en-ruta-fija-del-candado, enviada) · bitácora (2026-12-21) · 3.ª tarea (escritura-c): la Spec §2.6 sigue diciendo «pendiente» para RF-34 a RF-39, ya construidas, y RF-51 a RN-20 quedan sin marcar hasta la tanda E",
+      "destino_actual": "issue pedido (AA7) #51 · decisión de producto, espera el clic de Sergio · 2.ª tarea (#87): sin regla RO mientras la Spec no diga qué estado lleva lo construido en dev y no en main, y el candado no deja a la fábrica editar la Spec (firma factory/spec-en-ruta-fija-del-candado, enviada) · bitácora (2026-12-21) · 3.ª tarea (escritura-c): la Spec §2.6 sigue diciendo «pendiente» para RF-34 a RF-39, ya construidas, y RF-51 a RN-20 quedan sin marcar hasta la tanda E · 4.ª tarea (#112, 22-dic): RF-56, construido en #106, sigue «pendiente» en la Spec §6.8 (fuga según la captura); sigue esperando el clic de Sergio en #51",
       "origen": "barrido",
       "alias": [
         "spec/estado-desfasado",
         "spec/estado-construido-dev-main",
-        "spec/estado-atrasado-en-la-spec"
+        "spec/estado-atrasado-en-la-spec",
+        "spec/estado-rf-desactualizado"
       ],
       "ocurrencias": [
         {
@@ -1613,10 +1624,18 @@
           "tipo": "dato_brain_falso",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-53.json:139"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": true,
+          "captura": ".fabrica/tareas/112/aprendizajes/01-redactor-spec.json:82"
         }
       ],
-      "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "fugas": 1,
+      "ultima_cita": "2026-12-22",
       "guarda": null
     },
     "spec/plantilla-recordatorio-sin-nombre": {
@@ -1997,7 +2016,8 @@
         "comandos/test-hooks-lento",
         "gate/test-hooks-lento-timeout",
         "entorno/test-hooks-excede-tope-bash",
-        "gate/test-hooks-lento-en-nube"
+        "gate/test-hooks-lento-en-nube",
+        "comandos/test-hooks-duracion"
       ],
       "ocurrencias": [
         {
@@ -2047,10 +2067,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/82/aprendizajes/09-director.json:36"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/08-auditor-ciego.json:64"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-19",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "enviada": "2026-12-07"
     },
@@ -4074,7 +4102,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) · decisión de producto: las preguntas de la tanda B (#74) que siguen sin respuesta · #106 (21-dic): la miniatura de YouTube que RF-56 muestra antes del clic suma a la pregunta 7 (YouTube en la política de privacidad) y el logo de /escritura/videos a la pregunta 1; siguen en el issue #100 · escritura-c (21-dic): RN-18 P1 repite la pregunta 6 del issue #100 (quién pone «calificado»)",
+      "destino_actual": "issue pedido (AA7) · decisión de producto: las preguntas de la tanda B (#74) que siguen sin respuesta · #106 (21-dic): la miniatura de YouTube que RF-56 muestra antes del clic suma a la pregunta 7 (YouTube en la política de privacidad) y el logo de /escritura/videos a la pregunta 1; siguen en el issue #100 · escritura-c (21-dic): RN-18 P1 repite la pregunta 6 del issue #100 (quién pone «calificado») · #112 (22-dic): Google (YouTube) entró a privacidad.md §4 y a cookies.md; la miniatura antes del clic la cubre la fila de privacidad (no tiene cookies), así que la pregunta 7 del issue #100 queda en lo que sigue abierto: /gracias y /documentos sin fachada y la fecha de la política, que van en el pedido ui/fachada-youtube",
       "origen": "barrido",
       "alias": [
         "spec/destino-prueba-gratis-tanda-b",
@@ -4091,7 +4119,9 @@
         "ui/tercero-antes-de-consentimiento",
         "spec/youtube-en-politica-privacidad",
         "factory/riesgo-host-tercero-antes-del-consentimiento",
-        "spec/etapa-calificado-sin-dueno"
+        "spec/etapa-calificado-sin-dueno",
+        "spec/miniatura-antes-de-apretar",
+        "spec/legal-youtube-pendientes-pr"
       ],
       "ocurrencias": [
         {
@@ -4221,10 +4251,34 @@
           "tipo": "decision_de_producto_pendiente",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-18.json:73"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "recepcion",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/00-recepcion.json:38"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/01-redactor-spec.json:102"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "aprobador",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/06-aprobador-vuelta1.json:40"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": false
     },
@@ -4688,12 +4742,14 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "destino_actual": "captura (cita de una regla que se aplicó) · issue pedido (AA7) · decisión de producto (#112, 22-dic): /gracias y /documentos cargan el reproductor de YouTube al entrar, sin fachada, y la tabla de cookies ya dice «solo cuando aprietas»; si la respuesta es fachada en todas, va con una prueba que lo vigile",
       "origen": "barrido",
       "alias": [
         "spec/fachada-youtube-gracias",
         "ui/fachada-video-sin-rastro-en-html-inicial",
-        "ui/fachada-tercero-render-inicial-sin-host"
+        "ui/fachada-tercero-render-inicial-sin-host",
+        "spec/youtube-sin-fachada-en-gracias",
+        "spec/legal-youtube-sin-fachada"
       ],
       "ocurrencias": [
         {
@@ -4719,10 +4775,26 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json:45"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/01-redactor-spec.json:41"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "revisor-riesgo",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/07-revisor-riesgo.json:41"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -8423,23 +8495,248 @@
       "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
+    },
+    "spec/fecha-actualizacion-legal": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "issue pedido (AA7) · pregunta 2 del pedido ui/fachada-youtube (#112): las dos dudas legales de la tarea van juntas en un solo issue",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/01-redactor-spec.json:62"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "metodo/avisar-fuera-de-alcance": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó: FA-128) · no viaja al buzón: es cita de una regla, no una lección nueva",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/03-constructor-vuelta1.json:20"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "factory/criterio-diff-tras-commit": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-22) · no viaja al buzón todavía: sus capturas traen síntoma y solución, sin causa ni prevención (no es factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base: aquí la rama aún no tiene commit)",
+      "origen": "barrido",
+      "alias": [
+        "spec/criterio-diff-sin-commit"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/03-constructor-vuelta1.json:34"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/06-aprobador-vuelta1.json:22"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "factory/mensaje-commit-etapa-omitida": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-22) · no viaja al buzón todavía: su captura no trae síntoma, causa ni prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "revisor-codigo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/05-revisor-codigo-vuelta1.json:19"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null
+    },
+    "metodo/legal-contra-codigo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-22) · 1 tarea sin costo: no sube a regla ni a la skill; si se repite, una línea en reglas-proyecto §Ley 21.719 (un texto legal se audita contra el código que lo hace cierto)",
+      "origen": "barrido",
+      "alias": [
+        "secretos/legal-afirmacion-vs-codigo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/05-revisor-seguridad-vuelta1.json:30"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/08-auditor-ciego.json:41"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "comandos/guardia-adjuntos-solo-lectura": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/05-revisor-seguridad-vuelta1.json:52"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "enviada": "2026-12-22"
+    },
+    "secretos/diff-solo-legales": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/05-revisor-seguridad-vuelta1.json:71"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "factory/riesgo-legal-por-regla-proyecto": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · ya lo verifica scripts/fabrica/riesgo.mjs con riesgo.reglas_proyecto de factory.config.json (content/legal/** → alto)",
+      "origen": "barrido",
+      "alias": [
+        "carril/sin-codigo-legal-riesgo-alto"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "revisor-riesgo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/07-revisor-riesgo.json:23"
+        },
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/09-director.json:20"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "factory/alcance-ce3-aviso": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-22) · no viaja al buzón todavía: su captura trae síntoma y causa, sin prevención (el script es de la fábrica: aquí no se toca)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 112,
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/112/aprendizajes/08-auditor-ciego.json:83"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
     }
   },
   "lapidas": {},
   "salud": {
     "fecha": "2026-12-22",
-    "ventana_tareas": 9,
+    "ventana_tareas": 10,
     "vueltas_promedio_aprobador": 1,
     "vueltas_extra_promedio": 0,
-    "gates_rojos_por_tarea": 0.11,
+    "gates_rojos_por_tarea": 0.1,
     "auditorias_falla": 2,
-    "fugas_30d": 5,
-    "no_encontrado_por_tarea": 12,
+    "fugas_30d": 6,
+    "no_encontrado_por_tarea": 11,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 10,
+    "fugas": 11,
     "fabrica": {
-      "enviadas": 50,
+      "enviadas": 51,
       "respondidas": 0,
       "fugas_fa": 0
     },
@@ -8734,6 +9031,14 @@
       "firma": "tests/guardia-imports-directos-no-ve-transitivos",
       "titulo": "Que la guardia de la cola de salida vea también los imports indirectos de HubSpot",
       "cuerpo": "Qué pasó: en el bloque 3 de la tanda C (escritura-c) la secuencia SE importó una constante desde src/lib/email/rutas.ts, que importa src/lib/hubspot.ts, y así HubSpot entró al grafo de la cola de salida. La guardia C8 de src/lib/n8n-sin-negocio.test.ts:158 solo lee los import escritos en src/lib/salidas.ts y en src/app/api/salidas/, así que no lo vio; lo encontraron los revisores y costó una vuelta del aprobador (.fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta2.json:55, 05-revisor-seguridad-bloque3-vuelta2.json:61, 05-revisor-codigo-bloque3-vuelta2.json:37). Hoy se resolvió duplicando el literal con un comentario.\n\nQué check: en C8, seguir los imports relativos y con alias @/ desde esos archivos (de forma recursiva, solo dentro de src/) y fallar si algún módulo alcanzado importa src/lib/hubspot.ts o un adaptador concreto de src/lib/proveedores/. Con el check en el gate, la línea de la skill plataforma-automatizacion sobre C8 dice «lo verifica src/lib/n8n-sin-negocio.test.ts».",
+      "pedido": "2026-12-22"
+    },
+    {
+      "clave": "ui/fachada-youtube",
+      "tipo": "decision-de-producto",
+      "firma": "ui/fachada-youtube",
+      "titulo": "Videos de YouTube y política de privacidad: 2 decisiones que dejó la tarea #112",
+      "cuerpo": "Qué pasó: la tarea #112 agregó Google (YouTube) a content/legal/privacidad.md §4 y una fila de video a content/legal/cookies.md, con el texto literal del issue: «el video se carga solo cuando aprietas \"Ver el video\"». Eso es cierto en las páginas de la oferta escritura (fachada en src/components/escritura/VideoYoutube.tsx), pero no en /gracias ni en /documentos, que ponen el reproductor directo al entrar (src/app/gracias/page.tsx:48 y src/app/documentos/page.tsx:79). Hoy sus IDs están vacíos (src/config/publico.ts:23), así que nada se carga todavía; el día que se les ponga un ID en Railway, la frase deja de ser cierta. Lo vieron el redactor, el revisor de seguridad, el revisor de riesgo y el auditor (.fabrica/tareas/112/aprendizajes/01-redactor-spec.json:41, 05-revisor-seguridad-vuelta1.json:30, 07-revisor-riesgo.json:41, 08-auditor-ciego.json:41).\n\n1. ¿Los videos de /gracias y /documentos también se cargan solo al apretar, como los de escritura? Si es sí, la fábrica les pone la misma fachada y una prueba vitest que falle si una página de src/app arma un reproductor de youtube-nocookie.com fuera de la fachada (RN-22). Si es no, hay que cambiar la frase de cookies.md (texto legal: lo apruebas tú).\n2. La política promete publicar cada cambio «con su fecha de actualización» (content/legal/privacidad.md:71), pero la fecha sigue en 28 de noviembre de 2026 (src/config/empresa.ts:11) porque el pedido dejaba fuera ese archivo. ¿Cada cambio de un texto legal mueve también esa fecha? (01-redactor-spec.json:62)\n\nQué cambia: la Spec §3 o §6.8 (RN-22) y, según la respuesta, src/app/gracias, src/app/documentos, content/legal/cookies.md o src/config/empresa.ts. content/legal/** es riesgo alto.",
       "pedido": "2026-12-22"
     }
   ]
