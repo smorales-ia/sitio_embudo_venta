@@ -6997,7 +6997,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] + [índice] en el PR «Aprendizajes · reglas» (2026-12-22, #117): la tabla «Los workflows de hoy» de plataforma-automatizacion suma embudo-crm-etapas con su bloque puro (n8n/codigo/crm-etapas.mjs) y su prueba de copia, y el índice gana la fila de n8n/workflows y n8n/codigo",
+      "destino_actual": "[índice] en el PR #129 (fila de n8n/workflows, n8n/codigo y las pruebas de copia, 2026-12-22, #117). El arreglo de la skill plataforma-automatizacion (fila de embudo-crm-etapas en «Los workflows de hoy», con su bloque puro y su prueba) no entró: en la nube se negó el permiso de editar .claude/; va como Duda con su texto exacto en el PR #129",
       "origen": "barrido",
       "alias": [
         "brain/puntero-workflow-crm"
@@ -8830,7 +8830,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] en la skill stack-app §Tests y gate (2026-12-22, #117): el include real de vitest.config.mts es src/**/*.test.ts",
+      "destino_actual": "propuesta [.claude] en la skill stack-app §Tests y gate (2026-12-22, #117): el include real de vitest.config.mts es src/**/*.test.ts. No entró: en la nube se negó el permiso de editar .claude/; va como Duda con su texto exacto en el PR #129",
       "origen": "barrido",
       "alias": [
         "brain/vitest-include",
