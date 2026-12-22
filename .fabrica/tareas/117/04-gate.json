@@ -1,14 +1,14 @@
 {
   "ok": false,
-  "sha": "248b17759f8b925f06a3cd9dd19bbd30d6cbc71d",
+  "sha": "f9dac2eda69459700df115929c419ed2a45cb214",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida de no-unused-vars; no cuentan)" },
-    { "nombre": "test", "ok": false, "resumen": "527/529 pruebas (TZ=UTC); fallan 2: src/lib/migracion-crm-negocio.test.ts:64 (RF-51 · C2, la fila de la migracion no es 'pendiente') y src/lib/migracion-lead-correo.test.ts:42 (RN-20 · C17, la fila dice 'aplicada' y se espera 'pendiente')" },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 ok, 0 fallos, 28 omitidas" },
-    { "nombre": "brain:check", "ok": true, "resumen": "0 errores, 42 avisos (no cuentan)" },
-    { "nombre": "spec:check", "ok": true, "resumen": "mapa al día; 114 archivos revisados, 0 errores, 0 avisos" },
-    { "nombre": "build", "ok": true, "resumen": "next build compila; 27 rutas generadas sin errores" }
+    { "nombre": "typecheck", "ok": true, "resumen": "tsc y next typegen sin errores; tipos generados." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida de stack-app, no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "529/529 pruebas en 44 archivos (TZ=UTC)." },
+    { "nombre": "test:hooks", "ok": false, "resumen": "BLOQUEADO: el proceso se quedó colgado más de 10 min tras la prueba 514 («sin token o con error de la API…», scripts/fabrica/doppler-respaldo.check.mjs); 0 pruebas en rojo antes del cuelgue. No es rojo de código; no se reintentó." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES 0, AVISOS 42 (11 de tamaño, p. ej. revisor-ux.md 61 líneas, máximo 60)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "116 archivos revisados · 0 errores · 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "pnpm run build sin errores; rutas prerenderizadas y dinámicas listadas." }
   ],
-  "fecha": "2026-12-22T10:57:00Z"
+  "fecha": "2026-12-22T17:50:00Z"
 }

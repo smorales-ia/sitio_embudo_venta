@@ -3,16 +3,16 @@
   "issue": 117,
   "agente": "probador-gate",
   "modelo": "claude-haiku-5-5",
-  "fecha": "2026-12-22T10:57:00Z",
+  "fecha": "2026-12-22T17:50:00Z",
   "paso": "gate",
   "vuelta": 1,
   "lecturas": {
     "archivos": [
       { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar", "util": "si" },
       { "ruta": "docs/brain/reglas/comandos.md", "seccion": "Reglas de comandos", "util": "si" },
-      { "ruta": ".fabrica/brain/reglas.md", "seccion": "FA-131, FA-135, FA-138, FA-141", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "FA-131, FA-138, FA-141", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
       { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
-      { "ruta": ".github/workflows/gate.yml", "util": "parcial" },
       { "ruta": ".fabrica/tareas/117/01-spec.md", "util": "parcial" }
     ],
     "no_encontrado": []
@@ -21,29 +21,24 @@
     {
       "id": "probador-gate-01",
       "tipo": "error_gate",
-      "resumen": "El paso test sale rojo: 2 pruebas de registro de migraciones esperan 'pendiente' y el registro ya dice 'aplicada'.",
-      "sintoma": "pnpm run test (con TZ=UTC) termina con 2 failed de 529; ambas en pruebas que leen la fila de la migracion en docs/brain/reglas/migraciones.md.",
-      "causa_raiz": "Las pruebas asumen que la migracion sigue pendiente; la migracion ya figura como aplicada (fecha 22-dic-2026) en el registro. Es un desfase entre el estado del registro y la prueba, no un fallo de red.",
-      "solucion": "Revisar si la prueba debe aceptar el estado 'aplicada' o si la fila del registro se volvio a poner en 'pendiente' por error. Decision del constructor y del responsable del registro.",
-      "prevencion": "Que la prueba de registro no fije el estado de una migracion que puede cambiar al aplicarse.",
-      "firma": "tests/registro-migracion-pendiente",
-      "alcance": "proyecto",
-      "reglas_relacionadas": [],
-      "fuga": false,
+      "resumen": "test:hooks se cuelga más de 10 min tras la prueba 514 (doppler-respaldo.check.mjs) y no termina.",
+      "sintoma": "pnpm run test:hooks no devuelve código ni termina; el último subtest impreso es «sin token o con error de la API falla con un mensaje claro y no escribe nada», sin «not ok» previo. El proceso quedó en estado S más de 14 min y el log dejó de crecer.",
+      "causa_raiz": "Sin determinar. Una prueba de scripts/fabrica/doppler-respaldo.check.mjs o la siguiente en el mismo node --test espera algo que no llega (posible llamada a un binario o a la red). No se investigó: el comando de Doppler está prohibido para esta sesión.",
+      "solucion": "Revisar en esa prueba si invoca un proceso externo sin tiempo límite o sin la variable que lo evita; fijar un timeout por prueba en node --test. Decisión del constructor.",
+      "prevencion": "Un check de la fábrica que se cuelga debe fallar con timeout, no dejar el gate sin código de salida.",
+      "firma": "gate/test-hooks-cuelgue",
+      "alcance": "factory",
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
       "evidencia": [
         {
-          "comando": "TZ=UTC pnpm exec vitest run src/lib/migracion-crm-negocio.test.ts src/lib/migracion-lead-correo.test.ts",
-          "ruta": "src/lib/migracion-lead-correo.test.ts",
-          "linea": 42,
-          "extracto": "FAIL src/lib/migracion-crm-negocio.test.ts > migración crm_negocio_id > RF-51 · C2 · la migración entra al registro como pendiente | FAIL src/lib/migracion-lead-correo.test.ts > migración lead_correo_por_email > RN-20 · C17 · la función solo lee leads y queda en el registro | AssertionError: expected '| `supabase/migrations/20261221120000_lead_correo_por_email.sql` | aplicada | 22-dic-2026 |' to match /\\|\\s*pendiente\\s*\\|/"
+          "ruta": "scripts/fabrica/doppler-respaldo.check.mjs",
+          "comando": "TZ=UTC pnpm run test:hooks",
+          "extracto": "ok 513 - baja con el token de servicio, enmascara cada valor antes de escribir y dice solo cuántas\nok 514 - sin token o con error de la API falla con un mensaje claro y no escribe nada\n(sin más líneas durante más de 10 min; proceso detenido a mano por PID)"
         }
-      ],
-      "costo": { "reintentos_gate": 0, "minutos_aprox": 1 },
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "pnpm exec vitest run src/lib/migracion-crm-negocio.test.ts src/lib/migracion-lead-correo.test.ts",
-      "severidad": "media",
-      "confianza": "medida"
+      ]
     }
   ]
 }
