@@ -1,0 +1,32 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: content/legal/cookies.md — alto — política de privacidad y de cookies (ley 21.719): texto legal publicado; lo aprueba el responsable (content/legal/**)",
+    "script: content/legal/privacidad.md — alto — política de privacidad y de cookies (ley 21.719): texto legal publicado; lo aprueba el responsable (content/legal/**)",
+    "juicio: content/legal/privacidad.md — alto — sin subida (el script ya da alto): skill reglas-proyecto §Ley 21.719, cambiar un legal es riesgo alto y lo aprueba Sergio; la tabla queda bajo «proveedores que tratan los datos por encargo nuestro», precisión legal que solo él decide",
+    "juicio: content/legal/cookies.md — alto — sin subida: la frase «el video se carga solo cuando aprietas» depende de configuración que el gate no puede verificar; /gracias (src/app/gracias/page.tsx:48) y /documentos (src/app/documentos/page.tsx:79) cargan youtube-nocookie al entrar si Railway les pone un ID (hoy vacíos en src/config/publico.ts:23 y :36)",
+    "juicio: sin descartes del aprobador (06-aprobacion.json descartes = []), sin lógica nueva ni tests que falten (carril sin-codigo, 2 líneas de texto); entre el sha del gate y HEAD solo cambió .fabrica/tareas/112/"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": "content/legal/cookies.md",
+        "nivel": "alto",
+        "regla": "política de privacidad y de cookies (ley 21.719): texto legal publicado; lo aprueba el responsable (content/legal/**)"
+      },
+      {
+        "archivo": "content/legal/privacidad.md",
+        "nivel": "alto",
+        "regla": "política de privacidad y de cookies (ley 21.719): texto legal publicado; lo aprueba el responsable (content/legal/**)"
+      }
+    ],
+    "lineas": 2,
+    "lineas_fabrica": 800,
+    "lineas_tests": 0,
+    "archivos": 19,
+    "confirmacion": null
+  }
+}
