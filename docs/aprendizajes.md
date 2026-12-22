@@ -136,3 +136,79 @@ diseño (§12.5) y `next.config.ts`. Sus capturas llegaron después del barrido 
   `factory/carril-estimado-vs-medido` (enviadas a la fábrica).
 - El guardia volvió a bloquear un `grep` de barrido de secretos por una palabra del patrón. Firma
   `comandos/guardia-nombre-cli-en-patron` (ya enviada).
+
+### 2026-12-21 — Tarea #87 · la Spec marca «pendiente» lo que ya está construido (RF-42 a RF-50)
+**Contexto:** tarea solo de la Spec, riesgo bajo, 1 vuelta del aprobador y gate verde, pero ~4,7 días de punta a punta:
+la construcción quedó bloqueada dos veces por el candado de la Spec y Sergio aplicó los cambios a mano en `dev` (PR #93
+y #101). Al retomarla, la rama ya no tenía nada propio y la auditoría dio FALLA en los criterios que medían el diff (PR #90).
+- **La tarea siguió las 7 etapas con un diff vacío:** el cambio ya estaba en `dev` y nada detuvo el flujo; gate,
+  revisores, riesgo y auditoría trabajaron sobre solo informes. Firma `factory/premisa-ya-cumplida-en-integracion`
+  (enviada a la fábrica).
+- **Los criterios que miden cuántas líneas cambia la rama no se podían cumplir** porque el cambio entró por `dev`: la
+  misma lección de #82. Firma `factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base` (ya enviada; 2.ª tarea).
+- **El candado no deja a la fábrica editar la Spec**, así que la tarea entera dependió de Sergio. Firma
+  `factory/spec-en-ruta-fija-del-candado` (ya enviada; 2.ª tarea).
+- El primer desbloqueo comprobó solo parte de los criterios y la tarea se volvió a bloquear por el que faltaba. Firma
+  `desbloqueo/verificar-todos-los-criterios` (enviada a la fábrica).
+- La Spec no dice qué estado lleva lo construido en `dev` que aún no llega a `main`; se usó «construido en dev (fecha)»
+  como supuesto y después pasó a «construido». Firma `spec/estado-rf-al-construir` (decisión pendiente, issue #51).
+- La recepción afirmó sin medir que #74 seguía en curso y que una prueba no existía (fuga de la regla de medir la
+  premisa); el informe del gate trajo una hora redondeada, anterior al commit probado. Firmas `metodo/premisa-medida` y
+  `factory/gate-fecha-redondeada` (enviada).
+
+### 2026-12-21 — Tarea #106 · página /escritura/videos con la fachada de YouTube (RF-56, RN-22)
+**Contexto:** riesgo alto, 1 vuelta del aprobador, gate verde a la primera y auditoría PASA en ~41 min (PR de la rama
+`fabrica/106-escritura-videos-fachada-youtube`). Lo que más se repitió: la miniatura de YouTube y la `og:image`.
+- **La miniatura de YouTube se pide antes del clic** (RF-56) y RN-22 dice que antes de apretar no hay peticiones a
+  Google; además YouTube no figura en `content/legal/privacidad.md` (línea 46 solo nombra Google por Calendar y Meet).
+  Lo vieron el redactor, seguridad, el aprobador y riesgo; queda como supuesto y suma a la pregunta 7 del issue #100.
+  El `CLAUDE.md` raíz (Innegociable 1) ya pide el proveedor en la política antes de usarlo. Firma
+  `spec/host-externo-vs-privacidad`; la decisión sigue en `spec/decisiones-tanda-b-escritura`.
+- **Los textos de /escritura/videos no están en el diseño §12** sino en `docs/embudo-escritura/04-prompts-v0.md` §5, y
+  la prueba «RF-45 · C1» y la skill `reglas-proyecto` solo nombraban §12: la prueba tuvo que excluir `videos`. Es la
+  2.ª tarea con el mismo choque (antes #74). Firma `tests/textos-tal-cual-dos-fuentes` (propuesta RO-03).
+- **`og:image` relativa sin `metadataBase`:** la guía de Next 16 dice que el build falla, pero solo avisa y la resuelve
+  a `localhost`; la página fijó `metadataBase` con `urlSitio()`, que se evalúa al compilar, sin validar el esquema y sin
+  que el gate lo pueda ver (compila sin variables). Firmas `ui/og-image-metadatabase-railway`,
+  `entorno/url-env-en-build` y `factory/riesgo-variable-al-compilar` (las tres enviadas a la fábrica). El `openGraph`
+  de una página reemplaza entero el del layout: `ui/opengraph-se-reemplaza-entero`.
+- Una prueba fija en vacío el ID del video de `src/config/publico.ts`: el día que se pegue el ID en ese archivo, el
+  gate queda en rojo (`src/lib/escritura.test.ts:328`). Firma `tests/valor-configurable-fijado`.
+- El anillo de foco naranjo sobre la imagen del video puede perder contraste en el bloque oscuro (revisores de UI y
+  UX). Firma `ui/foco-sobre-imagen`.
+- El probador escribió los casos con un heredoc y python en vez de Write o Edit (fuga de FA-135; el candado no lo
+  frenó): `comandos/escribir-con-write-edit`. El revisor de UI buscó §Innegociables y §Móvil en la skill `stack-app`
+  y no existen: `factory/secciones-skill-ui`. El auditor midió 375 px y las peticiones de red con Chrome por CDP, sin
+  dependencias nuevas: `tests/medicion-375-cdp`.
+
+### 2026-12-21 — Tarea escritura-c · tanda C de la oferta escritura: negocio en el CRM y secuencia SE (RF-51 a RN-20)
+**Contexto:** riesgo alto, 6 bloques, 1 vuelta de tarea; los bloques pidieron 5 vueltas más al aprobador (el 3, dos),
+1 gate rojo de 11 y auditoría PASA en ~345 min de etapas (PR #110). Sin issue en GitHub: una sesión en la nube no puede
+crearlo, así que todas las capturas llevan `issue: 1` y 5 de 82 no validan contra el esquema (se saltaron).
+- **Una pasada periódica que lee una sola página con `limit` y sin filtro por estado se queda ciega:** la secuencia
+  SE dejaba sin primer correo a los leads nuevos. Costó dos vueltas del bloque 3 y la deuda sigue (sin paginar; una
+  lectura auxiliar depende del tope de 1000 filas de PostgREST). Ningún test lo veía porque el `fetch` simulado no
+  mira la URL. Firmas `supabase/limit-sin-filtro-de-estado` y `tests/url-postgrest-sin-afirmar` (enviadas).
+- **La regla en TypeScript y el filtro del PATCH que la repite no decían lo mismo** (el caso `perdido`): el PATCH no
+  tocaba filas y el resumen contaba «aplicado». Firma `datos/regla-duplicada-en-filtro-divergente` (enviada).
+- **Crear el negocio en el CRM no se deshace:** la salida se cierra `hecha` aunque Supabase no guarde el id, y deja un
+  log con ids para conciliar a mano (hoy sin el id del lead, `src/lib/salidas.ts:350`). Firma
+  `api/escritura-irreversible-sin-rastro` (propuesta RO-04).
+- **`List-Unsubscribe` apuntaba a la página de baja y no a la ruta de API** que recibe el POST de un clic (RFC 8058):
+  la spec copió la página y la S1 ya lo hacía bien. Lo vigilan ahora `secuencia-escritura.test.ts:354` y
+  `email/rutas.test.ts:151`. Firma `api/list-unsubscribe-ruta-api-no-pagina`.
+- **Importar una constante de `email/rutas.ts` metió HubSpot en la cola de salida** por un import indirecto que la
+  guardia C8 no sigue. Firma `tests/guardia-imports-directos-no-ve-transitivos` (issue pedido).
+- **Dos migraciones con la misma versión** `20261221120000` (seis agentes lo vieron, ninguna prueba lo detecta):
+  `migraciones/version-unica` (issue pedido) y `tanda/migraciones-con-la-misma-version` (enviada).
+- **Bloques de la misma tanda que se pisan:** un test de un bloque cerrado negaba una escritura que el bloque 5 agrega
+  con razón (gate rojo sin nada que arreglar en el código); el token nuevo de SE y su lector quedaron en bloques
+  distintos; y la revisión omitida por gate rojo dejó al aprobador sin revisores. Firmas
+  `tanda/test-de-bloque-cerrado-niega-escritura-nueva`, `tanda/revision-omitida-deja-al-aprobador-ciego` (enviadas) y
+  `tanda/choque-entre-specs-hermanas` (ya enviada).
+- **Un pendiente que pide código nuevo nace sin test** cuando todos los tests están bajo candado, y en la vuelta 3 ya
+  no hay vuelta para el probador-rojo: `factory/pendiente-de-codigo-sin-test-por-candado` (enviada).
+- El candado leyó el id `escritura-c` como «79» y negó al constructor todo test nuevo (`candado/id-de-tarea-no-numerico`);
+  el revisor-seguridad volvió a chocar tres veces con el candado al correr `grep -r` sobre `src` (fuga de
+  `comandos/candado-grep-carpeta`). La skill de automatización ganó a la Spec RF-52 (n8n no lee el CRM): va como pregunta 8 en
+  `spec/decisiones-tanda-c-escritura`, junto con las otras 7 decisiones de producto de la tanda (issue pedido).

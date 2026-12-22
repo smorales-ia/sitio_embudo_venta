@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "content/legal/cookies.md",
+      "linea": 13,
+      "detalle": "La fila nueva afirma que «el video se carga solo cuando aprietas «Ver el video»». Hoy es cierto: las dos páginas de la oferta escritura usan la fachada VideoYoutube (src/components/escritura/VideoYoutube.tsx:31-45 carga el iframe solo con `abierto`) y los IDs de /gracias y /documentos están vacíos en src/config/publico.ts:23 y :36. Pero /gracias (src/app/gracias/page.tsx:46-54) y /documentos (src/app/documentos/page.tsx:77-86) cargan el iframe de youtube-nocookie.com al entrar, sin fachada, si alguna vez se les pone un ID. La frase legal deja de ser verdadera para esas páginas ese día. No es un hallazgo de esta tarea (ya lo registra la spec en P2 y §8) y no afecta la seguridad del código.",
+      "sugerencia": "Para Sergio al revisar el PR: dejar vacíos NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID y NEXT_PUBLIC_VIDEO_DOCUMENTOS_YOUTUBE_ID en Railway mientras esas páginas no tengan la fachada, o abrir un issue aparte que ponga VideoYoutube en /gracias y /documentos antes de cargarles un ID."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "content/legal/privacidad.md",
+      "linea": 47,
+      "detalle": "La fila «Google (YouTube)» queda bajo el encabezado de §4 «Usamos proveedores que tratan los datos por encargo nuestro» (línea 39). YouTube recibe la IP con sus propias condiciones, no como encargado de iapro; la frase introductoria no lo distingue. El texto de la fila es literal del issue (S1) y la constructora ya lo dejó anotado en 03-construccion.md «Para quien revisa el PR». No cambia qué dato sale ni a quién; es una precisión legal que decide Sergio.",
+      "sugerencia": "Si Sergio quiere precisarlo, un ajuste al párrafo introductorio de §4 en otra tarea de riesgo alto (cambiar un legal), nunca en esta: el issue fija el alcance en las dos filas."
+    }
+  ]
+}

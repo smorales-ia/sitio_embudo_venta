@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "issue": 112,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-22T03:00:00-03:00",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea, Etiquetas y ramas", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/issue.md", "seccion": "Cuerpo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Tabla completa", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-21, RF-56, RF-60, RN-22", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§3 líneas 196-204 y §6.8 líneas 340-349", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Producto, Textos y tono, Ley 21.719", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "interfaces, commits.tipos, riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "content/legal/privacidad.md", "seccion": "§4 tabla de proveedores", "util": "si" },
+      { "ruta": "content/legal/cookies.md", "seccion": "Tabla de cookies", "util": "si" },
+      { "ruta": "src/lib/escritura-videos.ts", "seccion": "urlMiniaturaYoutube y armarVideos", "util": "si" },
+      { "ruta": "src/lib/tokens.test.ts", "util": "parcial" },
+      { "ruta": "src/content/escritura.ts", "seccion": "boton «Ver el video»", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "no" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "no" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "no" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "seccion": "Procedimiento", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué regla y qué fila de INDICE gobiernan los textos legales de content/legal/?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/reglas/", "docs/brain/decisiones/ (Grep de content/legal)"],
+        "respuesta_hallada_en": "factory.config.json (riesgo.reglas_proyecto) y la skill reglas-proyecto"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "El texto de cookies del issue dice que el video carga solo al apretar, pero la miniatura de RF-56 carga al entrar a la página.",
+      "sintoma": "La fila de cookies propuesta en el issue no coincide con la petición de la miniatura de i.ytimg.com que RF-56 exige al cargar /escritura/videos.",
+      "causa_raiz": "El texto legal se escribió pensando solo en el reproductor y no en la miniatura, que es una imagen de Google que se pide al entrar.",
+      "prevencion": "Un texto legal que nombra un proveedor se contrasta con la lista de peticiones de la página antes de publicarse.",
+      "firma": "spec/miniatura-antes-de-apretar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RN-22"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 344, "extracto": "miniatura de i.ytimg.com; el iframe de youtube-nocookie.com se carga solo al apretar" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

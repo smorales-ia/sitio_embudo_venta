@@ -8,7 +8,7 @@
 
 Embudo de captación del Diagnóstico gratuito de iapro (consultora chilena de automatización con IA). La landing
 `/empezar` recibe tráfico orgánico de Instagram y Facebook, guarda el lead primero en Supabase y después en HubSpot
-(portal 52065410) y agenda en Calendly. Desde la Spec 0.4.0 (§6, pendiente de construir) la misma app vende también
+(portal 52065410) y agenda en Calendly. Desde la Spec 0.4.0 (§6; su estado, en la Spec) la misma app vende también
 el SaaS jurídico «Escritura en un clic» con la oferta `escritura` (landing `/escritura`): Supabase es el cerebro del
 embudo y las demás herramientas son reemplazables (`docs/embudo-escritura/`). Producción en Railway (`main`),
 integración en `dev`, construida por la fábrica (`smorales-ia/fabrica`; la versión instalada está en `.fabrica/VERSION`).

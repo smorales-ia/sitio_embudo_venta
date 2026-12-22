@@ -13,5 +13,5 @@ Estados posibles de la columna «Estado en producción»:
 | `supabase/migrations/20261128200000_leads.sql` | aplicada | 16-dic-2026 |
 | `supabase/migrations/20261214120000_embudo_escritura.sql` | aplicada | 16-dic-2026 |
 | `supabase/migrations/20261216120000_lead_por_email.sql` | aplicada | 16-dic-2026 |
-| `supabase/migrations/20261221120000_crm_negocio_id.sql` | pendiente | — |
-| `supabase/migrations/20261221120000_lead_correo_por_email.sql` | pendiente | — |
+| `supabase/migrations/20261221120000_crm_negocio_id.sql` | aplicada | 22-dic-2026 |
+| `supabase/migrations/20261221120000_lead_correo_por_email.sql` | aplicada | 22-dic-2026 |

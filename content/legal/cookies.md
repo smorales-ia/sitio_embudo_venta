@@ -10,6 +10,7 @@ Las cookies son pequeños archivos que el navegador guarda al visitar un sitio. 
 |---|---|---|---|
 | Necesarias | Recordar tu elección sobre cookies y el avance del formulario | iapro | No, sin ellas el sitio no funciona |
 | Agenda | Mostrar el calendario y registrar tu reserva | Calendly | No, se cargan solo cuando llegas al paso de agendar, que pediste tú |
+| Video | Reproducir los videos de la oferta | YouTube (Google) | No: el video se carga solo cuando aprietas «Ver el video», y usamos la versión sin cookies de YouTube |
 | Medición | Saber qué contenidos y anuncios traen visitas y reservas | Meta (Pixel) | Sí. Solo se activan si haces clic en "Aceptar" |
 
 ## Cómo cambiar tu elección

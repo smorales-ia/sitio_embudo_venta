@@ -1,0 +1,121 @@
+{
+  "version": 3,
+  "issue": 112,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T00:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/issue.md", "seccion": "Cuerpo (Notas: Qué decir)", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/00-recepcion.md", "seccion": "Dudas 1 a 4", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/contexto.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1; Cómo trabajar 3 y 7", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-21, RF-49, RF-56, RF-60, RN-22", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§3 (196-204), §6.4 RF-49 (298), §6.8 (340-349)", "util": "si" },
+      { "ruta": "content/legal/privacidad.md", "util": "si" },
+      { "ruta": "content/legal/cookies.md", "util": "si" },
+      { "ruta": "src/components/escritura/VideoYoutube.tsx", "seccion": "fachada y miniatura", "util": "si" },
+      { "ruta": "src/lib/escritura-videos.ts", "util": "si" },
+      { "ruta": "src/lib/escritura-gracias.ts", "util": "si" },
+      { "ruta": "src/app/gracias/page.tsx", "seccion": "iframe sin fachada", "util": "si" },
+      { "ruta": "src/app/documentos/page.tsx", "seccion": "iframe sin fachada", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "IDs de YouTube", "util": "si" },
+      { "ruta": "src/config/empresa.ts", "seccion": "fechaActualizacion", "util": "si" },
+      { "ruta": "src/lib/tokens.test.ts", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto, rama_integracion", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos, revisarGit", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/01-spec.md", "seccion": "menciones a legales", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cambiar un texto legal obliga a actualizar fechaActualizacion?",
+        "donde_busco": ["content/legal/privacidad.md §8", "skill reglas-proyecto §Ley 21.719", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "ninguna regla lo dice; la política promete publicar la nueva versión con su fecha"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "/gracias y /documentos cargan el iframe de YouTube al entrar, sin fachada; la frase de cookies («solo cuando aprietas») no valdría si se les pone ID.",
+      "sintoma": "La fila de cookies que pide el issue es cierta para las páginas de escritura, pero no para /gracias ni /documentos si se llenan sus IDs.",
+      "causa_raiz": "RN-22 se escribió en §6.8 para la oferta escritura; las páginas anteriores ponen el iframe directo.",
+      "prevencion": "Antes de publicar una frase legal sobre cuándo se carga un proveedor, buscar con Grep todas las páginas que lo cargan.",
+      "firma": "spec/youtube-sin-fachada-en-gracias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-22", "RF-21"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/app/gracias/page.tsx", "linea": 48, "extracto": "src={`https://www.youtube-nocookie.com/embed/${video}?rel=0`}" },
+        { "ruta": "src/app/documentos/page.tsx", "linea": 79, "extracto": "src={`https://www.youtube-nocookie.com/embed/${idVideo}?rel=0`}" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 348, "extracto": "RN-22 | Ningún script de Google (YouTube, Ads) se carga sin una acción de la persona" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La política promete publicar cada cambio con su fecha, pero el issue deja fuera src/config/empresa.ts y fechaActualizacion queda en 28-nov-2026.",
+      "sintoma": "Se agrega un proveedor a la política sin mover su fecha de actualización.",
+      "causa_raiz": "La fecha vive en código (src/config/empresa.ts) y los pedidos de texto legal dicen «solo los documentos».",
+      "prevencion": "Un pedido que cambie content/legal/ dice si mueve también fechaActualizacion.",
+      "firma": "spec/fecha-actualizacion-legal",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-21"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "content/legal/privacidad.md", "linea": 71, "extracto": "publicaremos la nueva versión en esta página con su fecha de actualización" },
+        { "ruta": "src/config/empresa.ts", "linea": 11, "extracto": "fechaActualizacion: \"28 de noviembre de 2026\"" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec marca RF-56 «pendiente», pero #106 ya lo construyó (escritura-videos.ts y VideoYoutube con miniatura).",
+      "sintoma": "El mapa y la columna Estado de §6.8 no reflejan el código.",
+      "causa_raiz": "La tarea #106 no actualizó el estado de RF-56 en la Spec.",
+      "prevencion": "Al cerrar una RF, la tarea actualiza su fila de la Spec y regenera el mapa (skill reglas-proyecto §La Spec).",
+      "firma": "spec/estado-rf-desactualizado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56"],
+      "fuga": true,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 344, "extracto": "RF-56 | `/escritura/videos` muestra los dos videos de YouTube con fachada ... | pendiente" },
+        { "ruta": "src/lib/escritura-videos.ts", "linea": 13, "extracto": "export function urlMiniaturaYoutube(id: string): string" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "La duda 2 de la recepción (miniatura antes de apretar) no bloquea: la miniatura es una imagen sin cookies y la fila de privacidad ya la nombra.",
+      "sintoma": "La recepción pedía decidir si ajustar la fila de cookies.",
+      "causa_raiz": "La tabla de cookies habla de cookies; la IP enviada por la miniatura la cubre la fila de privacidad.",
+      "solucion": "Se usa el texto literal del issue y se deja el aviso en §6 para que Sergio lo vea al mezclar.",
+      "firma": "spec/miniatura-antes-de-apretar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RN-22"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 52, "extracto": "Miniatura como imagen simple ... no es un script ni deja cookies (Spec RN-22); va sin referer" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
