@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukB2SCfwjpyNy8d1DHR",
+  "fecha": "2026-12-22T16:15:00Z",
+  "paso": "recepcion",
+  "operacion": {
+    "minutos": 7,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Un pedido de monitoreo en n8n (avisar si un chequeo de salud no responde ok) choca con la regla «n8n nunca decide»: la recepción lo bloqueó como decisión de producto. Conviene que la regla diga si un IF sobre el resultado de un chequeo técnico cuenta como decidir.",
+      "firma": "n8n/if-chequeo-salud-vs-n8n-no-decide",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs avanzar 119 recepcion ok", "extracto": "00-recepcion.md declara BLOQUEADO: usa «bloquear» con su motivo" }],
+      "destino_sugerido": "regla",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

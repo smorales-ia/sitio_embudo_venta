@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-22T16:30:00Z",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 5", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "si" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4.1", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C2 y C4", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El aviso de supabase-despierto pide un IF de «salud ok», que RN-15 y la guardia C2 no admiten.",
+      "firma": "brain/n8n-if-monitoreo",
+      "evidencia": [
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 43, "extracto": "ifs.length === 1 && !hayFilas(ifs[0]) → violación" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C2 de n8n-sin-negocio.test.ts ya lo verifica",
+      "severidad": "alta",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}
