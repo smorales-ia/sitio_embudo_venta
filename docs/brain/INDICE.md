@@ -30,6 +30,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Pasos de Sergio para lanzar el Peldaño 1 (HubSpot, Railway, Calendly) | [../guias/tus-pasos.md](../guias/tus-pasos.md) |
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
 | Producto, tono, descarte, ley 21.719 | skill `reglas-proyecto` |
+| Textos legales (`content/legal/`): quién los aprueba, proveedor nuevo antes de usarlo y riesgo alto (sin auto-merge) | skill `reglas-proyecto` §Ley 21.719, `CLAUDE.md` Innegociable 1 y `riesgo.reglas_proyecto` de `factory.config.json` |
 | Supabase (fuente principal de leads, tabla `leads`) y HubSpot con sus 12 propiedades | skill `plataforma-datos` |
 | Automatización (n8n transporta: recordatorios §2.4, correos §2.6, cola de salida §6; comentarios y mensajes con n8n + API de Meta, RF-59) | skill `plataforma-automatizacion` |
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |
