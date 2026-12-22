@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "246e287f389ea974230b75b628ac7a3f25e375c2",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (typegen OK)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida, no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "43/43 archivos, 523/523 pruebas (TZ=UTC)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pass, 0 fail, 28 skipped." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); 42 avisos de tamaño y ADR citados en núcleo exceptuado (no cuentan)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 116 archivos, 0 errores, 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build compiló; 27 rutas (incluye /api/salud, ƒ dinámica)." }
+  ],
+  "fecha": "2026-12-22T19:10:00Z"
+}
