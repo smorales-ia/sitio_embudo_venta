@@ -36,65 +36,7 @@
       "typeVersion": 4.2,
       "position": [
         260,
-        0
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "url": "https://vhqszrayahmkgaeofhvr.supabase.co/rest/v1/activos?select=id&limit=1",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_IAPRO_DEV_KEY }}"
-            }
-          ]
-        },
-        "options": {
-          "timeout": 20000
-        }
-      },
-      "id": "5d0e7a20-3c4b-4f1a-8b6e-2a9c0d1e0003",
-      "name": "iapro-dev",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        260,
         200
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "url": "https://dhlwmeqvybuzncdsmpxd.supabase.co/rest/v1/activos?select=id&limit=1",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_IAPRO_QA_KEY }}"
-            }
-          ]
-        },
-        "options": {
-          "timeout": 20000
-        }
-      },
-      "id": "5d0e7a20-3c4b-4f1a-8b6e-2a9c0d1e0004",
-      "name": "iapro-qa",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        260,
-        400
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -120,7 +62,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sender: { name: \"iapro\", email: $env.EMAIL_REMITENTE }, to: [{ email: $env.EMAIL_REMITENTE }], subject: \"Supabase sin respuesta: \" + $prevNode.name, textContent: \"El chequeo diario de Supabase no tuvo respuesta en \" + $prevNode.name + \" (\" + $now.setZone(\"America/Santiago\").toFormat(\"dd-MM-yyyy HH:mm\") + \", estado \" + String(($json.error && ($json.error.httpCode || $json.error.status)) || \"sin respuesta\") + \").\n\nSi el proyecto aparece pausado en el panel de Supabase, abre el proyecto y usa Restore project. Si está activo, revisa que la variable del servicio n8n para ese proyecto tenga su clave.\n\nEste aviso lo envía el workflow supabase-despierto de n8n (infra/n8n/README.md del repo sitio_embudo_venta).\" }) }}",
+        "jsonBody": "={{ JSON.stringify({ sender: { name: \"iapro\", email: $env.EMAIL_REMITENTE }, to: [{ email: $env.EMAIL_REMITENTE }], subject: \"Supabase sin respuesta: \" + $prevNode.name, textContent: \"El chequeo diario del embudo no recibió ok de /api/salud en \" + $prevNode.name + \" (\" + $now.setZone(\"America/Santiago\").toFormat(\"dd-MM-yyyy HH:mm\") + \", hora de Chile, estado HTTP \" + String(($json.error && ($json.error.httpCode || $json.error.status)) || \"sin respuesta\") + \").\n\nQué hacer: entra al panel de Supabase con tu cuenta @iapro.cl y abre el proyecto embudo-iapro. Si aparece pausado, usa el botón Resume project y espera a que vuelva a estar activo. Si está activo, revisa que la app tenga sus dos variables de Supabase en el hosting.\n\nMientras Supabase no responda, los leads nuevos quedan en HubSpot y en los registros del hosting, no en Supabase.\n\nEste aviso lo envía el flujo supabase-despierto del n8n de iapro (infra/n8n/README.md del repo sitio_embudo_venta).\" }) }}",
         "options": {
           "timeout": 20000
         }
@@ -146,45 +88,11 @@
             "node": "embudo-iapro (app)",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "iapro-dev",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "iapro-qa",
-            "type": "main",
-            "index": 0
           }
         ]
       ]
     },
     "embudo-iapro (app)": {
-      "main": [
-        [],
-        [
-          {
-            "node": "Avisar por correo",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "iapro-dev": {
-      "main": [
-        [],
-        [
-          {
-            "node": "Avisar por correo",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "iapro-qa": {
       "main": [
         [],
         [

@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T19:10:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/02-pruebas.md", "seccion": "Notas para el constructor", "util": "si" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4.1", "util": "si" },
+      { "ruta": "infra/n8n/README.md", "seccion": "Workflow supabase-despierto", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Nombres exactos de los botones del panel de Railway para apagar un servicio cron",
+        "donde_busco": ["docs/brain/infra-y-cuentas.md", "infra/n8n/README.md", "README.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar antes de crear: estadoSalud se armó sobre leerConfigSupabase y supabaseResponde sin tocarlas, y la ruta quedó con una sola respuesta.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-33"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/supabase.ts", "comando": "pnpm exec vitest run src/lib/supabase.test.ts", "extracto": "C1, C2 y C3 en verde" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "n8n nunca decide: el aviso sale por la salida de error del nodo HTTP y la app responde 503 en todo lo que no es ok; la guardia RN-15 sigue verde sin excepciones.",
+      "firma": "api/n8n-avisa-por-salida-de-error",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RN-15"],
+      "fuga": false,
+      "evidencia": [{ "comando": "pnpm exec vitest run src/lib/n8n-sin-negocio.test.ts", "extracto": "todas en verde" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Una lista de prohibidos con «supabase.co» también bloquea «supabase.com»: el correo no pudo llevar el enlace al panel y se nombró el panel en texto.",
+      "firma": "tests/subcadena-prohibida-atrapa-dominio-vecino",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [{ "ruta": ".fabrica/tareas/119/02-pruebas.md", "extracto": "C7 prohíbe la cadena supabase.co, que también está dentro de supabase.com" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
