@@ -39,6 +39,7 @@ describe("migración lead_correo_por_email", () => {
     }
     const fila = registro.split("\n").find((l) => l.includes(RUTA));
     expect(fila, "fila del registro").toBeDefined();
-    expect(fila).toMatch(/\|\s*pendiente\s*\|/);
+    // RO-02: `pendiente` mientras no se corre en producción, `aplicada` después.
+    expect(fila).toMatch(/\|\s*(pendiente|aplicada)\s*\|/);
   });
 });
