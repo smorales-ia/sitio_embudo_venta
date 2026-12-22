@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Lead } from "@/lib/lead";
 import {
   cabecerasSupabase,
+  estadoSalud,
   leerConfigSupabase,
   supabaseResponde,
   toLeadRow,
@@ -149,6 +150,39 @@ describe("supabaseResponde", () => {
     expect(await supabaseResponde(config, fetchSimulado(respuesta(200, "[]")))).toBe(true);
     expect(await supabaseResponde(config, fetchSimulado(respuesta(503)))).toBe(false);
     expect(await supabaseResponde(config, fetchSimulado(new Error("sin red")))).toBe(false);
+  });
+});
+
+describe("estadoSalud (tarea 119)", () => {
+  const env = { SUPABASE_URL: config.url, SUPABASE_SECRET_KEY: config.key };
+
+  it("C1 · sin configuración responde 503 sin llamar a Supabase", async () => {
+    const fetchImpl = fetchSimulado();
+    expect(await estadoSalud({}, fetchImpl)).toStrictEqual({
+      status: 503,
+      cuerpo: { ok: true, supabase: "sin_configurar" },
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("C2 · Supabase responde: 200 ok", async () => {
+    const fetchImpl = fetchSimulado(respuesta(200, "[]"));
+    expect(await estadoSalud(env, fetchImpl)).toStrictEqual({ status: 200, cuerpo: { ok: true, supabase: "ok" } });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("https://abcdefghijklmnopqrst.supabase.co/rest/v1/leads?select=id&limit=1");
+    expect(init?.method).toBe("GET");
+  });
+
+  it("C3 · Supabase no responde o sin red: 503 error", async () => {
+    for (const fallo of [respuesta(503), new Error("sin red")]) {
+      const fetchImpl = fetchSimulado(fallo);
+      expect(await estadoSalud(env, fetchImpl)).toStrictEqual({
+        status: 503,
+        cuerpo: { ok: false, supabase: "error" },
+      });
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    }
   });
 });
 
