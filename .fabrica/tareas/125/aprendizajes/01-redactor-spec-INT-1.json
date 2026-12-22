@@ -1,0 +1,106 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T20:10:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-55.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RN-21.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-INT-1.md", "seccion": "forma de la spec de integración", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 a §6.8 y portada línea 18", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "§4 Tanda D y E, §5", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "modelo de Supabase en memoria y ayudas", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe, transicionSe, armarSalidaSecuencia, pasada", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "verificarEntrada, entregarNegocio, pedirSupabase, encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "PLANTILLAS_SE: botón saas en se-e3 y se-e4", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Quién cambia la columna Estado de la Spec cuando una tanda termina?",
+        "donde_busco": [".claude/skills/reglas-proyecto", "docs/embudo-escritura/02-plan-construccion-tandas.md", ".fabrica/tareas/escritura-c/01-spec-INT-1.md"],
+        "respuesta_hallada_en": "Nadie de la fábrica puede: docs/_md/** está en FIJAS del candado del constructor (.claude/hooks/candado.mjs:107); el plan solo asigna a la tanda E el cierre de TBD-05 y TBD-14"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec marca «pendiente» RF-56 y RN-22 (§6.8), ya en producción por #106, y RF-51, RF-52, RN-18, RF-53, RN-19 y RN-20 (tanda C), ya construidos.",
+      "sintoma": "El issue #125 pide corregir §6.8 y las specs de los bloques dejaron el cambio de Estado a INT-1, pero el constructor no puede escribir docs/_md/**.",
+      "causa_raiz": "Ninguna etapa de la fábrica tiene permiso sobre la Spec (candado FIJAS) y ninguna tanda asigna el cambio de Estado a una persona.",
+      "solucion": "INT-1 lo deja en §3 NO con la causa y como paso del responsable al pasar a main, con pnpm spec:mapa en el mismo commit.",
+      "firma": "spec/estado-desactualizado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RN-22", "RF-51", "RN-19"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 344, "extracto": "| RF-56 | `/escritura/videos` muestra … | pendiente |" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 18, "extracto": "«construido» = está en `main` con su prueba" },
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 107, "extracto": "['docs/_md/**', 'la Spec y las fuentes canónicas']" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -cE '^\\| (RF-5[1-6]|RN-1[89]|RN-2[0-2]) \\|.*\\| pendiente \\|' docs/_md/Embudo_iapro_Especificacion_v0_4_0.md después del paso del responsable debe dar 0",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Una spec INT-1 que reparte el cambio de Estado de la Spec a la fábrica no se puede construir: el candado bloquea docs/_md/** al constructor.",
+      "sintoma": "Las specs RF-54, RF-55 y RN-21 de la tanda D dejaron «el cambio de Spec va en INT-1».",
+      "solucion": "La skill spec-factory §Tanda podría decir que el cambio de Estado de la Spec es siempre un paso del responsable al llegar a main (definición de «construido»), nunca un criterio.",
+      "firma": "factory/tanda-estado-spec",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/01-spec-RF-55.md", "linea": 94, "extracto": "el cambio de Spec de la tanda va en un solo lugar, el bloque de integración (INT-1" },
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 107, "extracto": "['docs/_md/**', 'la Spec y las fuentes canónicas']" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Quien convierte después de se-e3 queda con correo_estado «terminado», no «convertido» (RF-55 solo saca a un activo); la métrica no distingue qué correo trajo la cuenta (P2).",
+      "firma": "spec/conversion-tras-se-e3",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RF-55", "RF-53"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 225, "extracto": "const cierra = numero === 3 || numero >= TOTAL_CORREOS_SE;" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 324, "extracto": "quien crea la cuenta o contrata en el SaaS (`convertido`, RF-55)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "Sin pantallas en la tanda, la clase navegación se verificó con el salto real: botón del correo se-e4 al SaaS con l y su vuelta como token en el webhook.",
+      "firma": "spec/tanda-navegacion-sin-pantallas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RF-55"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "linea": 72, "extracto": "Dar `l` a la landing, al descarte o a `/escritura/gracias` … no cambian en este bloque." }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

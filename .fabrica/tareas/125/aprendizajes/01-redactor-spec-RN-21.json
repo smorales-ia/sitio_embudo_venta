@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T19:30:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RN-21, RF-54, RF-55, RF-60, §6.7", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7 líneas 327-339 y RF-60 línea 203", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§9 y §15", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda D", "util": "parcial" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "tabla conversiones", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-20.md", "seccion": "forma de una spec de RN en tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-INT-1.md", "seccion": "§8 Estado de la Spec fuera", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué bloque de una tanda actualiza la columna «Estado» de la Spec para las RF construidas?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md §Tanda", ".claude/skills/spec-factory/SKILL.md §Tanda", ".claude/skills/reglas-proyecto/SKILL.md §La Spec"],
+        "respuesta_hallada_en": "Solo como práctica: .fabrica/tareas/escritura-c/01-spec-INT-1.md §8 lo dejó fuera de la tanda"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Falta decidir si CONVERSION_HMAC_SECRET se activa en producción antes o después de publicar el párrafo de RF-60 en la política de privacidad.",
+      "sintoma": "RF-55 hace que el embudo reciba del SaaS el email y el plan; RF-60 (pendiente, fuera de esta tanda) es la que lo declara en content/legal/privacidad.md.",
+      "causa_raiz": "La Spec reparte el contrato SaaS (§6.7, tanda D) y su aviso legal (RF-60, §3) en tandas distintas sin fijar el orden de activación.",
+      "solucion": "Spec RN-21 · P2 lo deja como pregunta no bloqueante: sin el secreto la ruta responde 503 y no recibe nada.",
+      "firma": "spec/orden-activacion-webhook-vs-legal",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-60", "RN-21"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 203, "extracto": "RF-60 ... dice que el embudo recibe del SaaS contratado el estado de la cuenta (email y plan) ... | pendiente" },
+        { "ruta": "CLAUDE.md", "linea": 50, "extracto": "un proveedor nuevo de datos se agrega a content/legal/privacidad.md antes de usarlo" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Un criterio «grep no encuentra nada» debe fijar el código de salida 1: con un archivo ausente grep sale 2 y la salida estándar también queda vacía.",
+      "sintoma": "El criterio de RN-21 nombra src/lib/conversion.ts, que aún no existe; el grep de la Spec pasaría en vacío.",
+      "causa_raiz": "«No encuentra nada» se lee mirando la salida, no el código de salida.",
+      "solucion": "RN-21 · C2 exige salida vacía y código 1 (código 2 = FAIL), y una prueba vitest que lee los dos archivos.",
+      "prevencion": "En la skill spec-factory §Criterios: todo grep negativo dice el código de salida esperado.",
+      "firma": "spec/grep-negativo-codigo-salida",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 338, "extracto": "grep -r \"mercadopago\\|tarjeta\\|password\" src/lib/enlaces-saas.ts src/lib/conversion.ts no encuentra nada" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep en los 01-spec*.md de criterios con «grep» y «no encuentra» sin «código 1».",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Una afirmación «no contiene X» en un criterio no puede usar un X que sea parte de un dato inventado del mismo caso (el uuid 11111111-1111-4111-… contiene 4111).",
+      "sintoma": "El primer borrador de RN-21 · C3 prohibía «4111» (número de tarjeta de prueba) y el id del lead de prueba lo contiene: la prueba fallaría sin culpa del código.",
+      "solucion": "Se prohíbe el número completo (con y sin espacios), no un trozo.",
+      "prevencion": "Al escribir un criterio negativo, cruzar cada texto prohibido con los datos inventados del Dado.",
+      "firma": "spec/criterio-negativo-choca-con-fixture",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/01-spec-RN-21.md", "extracto": "C3 · ... ni `4111 1111 1111 1111` ni `4111111111111111`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "La Spec asigna el test «nunca el email» de enlaces-saas.test.ts a RF-54 y a RN-21 a la vez; RN-21 lleva su propio caso «RN-21 · C1 · nunca el email» que cubre enlace con lead y anónimo.",
+      "firma": "spec/test-compartido-entre-requisitos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RN-21"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 333, "extracto": "src/lib/enlaces-saas.test.ts («lleva token y UTM, nunca el email», …)" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 338, "extracto": "src/lib/enlaces-saas.test.ts («nunca el email»)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
