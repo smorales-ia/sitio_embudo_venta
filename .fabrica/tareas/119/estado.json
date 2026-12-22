@@ -6,11 +6,7 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · desbloqueada: decisión respondida en el issue: opción B, sin IF; el flujo ya avisa por la salida de error del nodo HTTP y /api/salud responde 503, así que no hace falta excepción al innegociable 5",
-    "desde": "2026-12-22T18:35:03.268Z",
-    "ultima": "2026-12-22T18:35:03.268Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -28,6 +24,12 @@
       "etapa": "recepcion",
       "resultado": "desbloqueada: decisión respondida en el issue: opción B, sin IF; el flujo ya avisa por la salida de error del nodo HTTP y /api/salud responde 503, así que no hace falta excepción al innegociable 5",
       "fecha": "2026-12-22T18:35:03.268Z"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-22T18:53:00.946Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
     }
   ],
   "desbloqueos": [
