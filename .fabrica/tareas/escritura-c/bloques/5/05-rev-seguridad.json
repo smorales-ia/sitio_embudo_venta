@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 338,
+      "detalle": "`aplicarSalidaSe` hace el `PATCH` a `leads?id=eq.<uuid>` con `Prefer: return=representation` y sin `select=`, así que PostgREST devuelve la fila completa del lead (email, nombre, teléfono, empresa…) cuando lo único que se usa de la respuesta es `correo_paso` (`pasoDeLaFila`, línea 304). La respuesta no se registra en ningún log (`pedirSupabase` en `src/lib/salidas.ts:110-113` no imprime el cuerpo y los llamadores solo loguean `status` e `intentos`), así que no hay fuga: es minimización de datos personales en tránsito, no un riesgo de exposición.",
+      "sugerencia": "Agregar `&select=correo_paso` a la URL del `PATCH` (PostgREST respeta `select` con `return=representation`), y ajustar el `toBe` de la URL en «RN-19 · C5» y «RN-19 · C8/C9/C10» de `src/lib/email/rutas.test.ts` si fijan la URL exacta. Opcional; no bloquea."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/email/rutas.ts",
+      "linea": 139,
+      "detalle": "`emailsDeOtraOferta` trae `leads?oferta=eq.escritura&select=email` sin `limit` ni cabecera `Range`: en cada pasada de `POST /api/email/pendientes` (cada 10 min) viaja al servidor la lista completa de emails de la oferta `escritura`, y PostgREST recorta en silencio cuando la tabla supera `db-max-rows` (1000 por defecto en Supabase), con lo que el lead que quede fuera de la página sí entraría a la S1. Los emails van solo en el cuerpo de la respuesta (nunca en la URL, verificado en «RN-19 · C13», `rutas.test.ts`) y el fallo de Supabase deja la S1 como hoy con su log sin datos (`email_supabase_fallido`, líneas 145-152): el diseño es el que la spec fijó en S5 y la exposición es solo entre el servidor y la base.",
+      "sugerencia": "Para INT-1 o después: paginar con `Range`/`limit`+`offset` hasta agotar, o reducir la lectura a los candidatos de la pasada con una función RPC que reciba los emails en el cuerpo (`p_emails text[]`) y devuelva solo los que son de la oferta `escritura`, como `lead_por_email`. Opcional; no bloquea."
+    }
+  ]
+}

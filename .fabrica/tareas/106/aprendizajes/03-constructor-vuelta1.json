@@ -1,0 +1,94 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "issue": 106,
+  "fecha": "2026-12-21T20:40:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/02-pruebas.md", "seccion": "Contrato que fijan las pruebas", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/contexto.md", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "RF-56", "util": "si" },
+      { "ruta": "node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md", "seccion": "metadataBase", "util": "parcial" },
+      { "ruta": "docs/embudo-escritura/04-prompts-v0.md", "seccion": "§5", "util": "si" },
+      { "ruta": "docs/embudo-escritura/v0/videos/components/escritura/tarjeta-video.tsx", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Next 16 falla el build si una og:image relativa no tiene metadataBase?",
+        "donde_busco": ["node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md"],
+        "respuesta_hallada_en": "node_modules/next/dist/lib/metadata/resolvers/resolve-url.js (getSocialImageMetadataBaseFallback: usa localhost y avisa; la guía dice «build error», el build real solo avisa)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "La guía de Next 16 dice que una og:image relativa sin metadataBase rompe el build, pero el código solo avisa y usa localhost: se fijó metadataBase en la página con urlSitio().",
+      "sintoma": "La guía de metadata anuncia «build error»; el build local terminó bien con el aviso «metadataBase property ... using http://localhost:3000».",
+      "causa_raiz": "La guía y el resolvedor de Next 16.4.6 no dicen lo mismo; el resolvedor cae a localhost fuera de Vercel.",
+      "solucion": "metadataBase desde urlSitio() (SITIO_URL, publico.sitioUrl o RAILWAY_PUBLIC_DOMAIN al compilar); null si no hay ninguna.",
+      "prevencion": "Para una og:image en Railway, resolver metadataBase con urlSitio() y verificar la URL en el HTML prerenderizado.",
+      "firma": "ui/og-image-metadatabase-railway",
+      "alcance": "plataforma:nextjs",
+      "reglas_relacionadas": ["RF-56"],
+      "evidencia": [
+        { "comando": "pnpm build", "extracto": "⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using \"http://localhost:3000\"" },
+        { "ruta": "src/app/escritura/videos/page.tsx", "linea": 12, "extracto": "metadataBase: sitioUrl ? new URL(sitioUrl) : null," }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de og:image en .next/server/app/<ruta>.html tras el build con SITIO_URL definido.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: se reutilizaron esIdYoutube, enlaceAgendar, enlacePruebaEscritura, utmSitio y el patrón useSyncExternalStore de BotonAgendar en vez de reescribirlos.",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/escritura-videos.ts", "extracto": "enlaceAgendar(conVideos, \"escritura\") · enlacePruebaEscritura(conVideos, base)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Prop opcional sin cambiar el HTML de antes: la clase extra va solo con miniatura y la imagen usa -z-10 con isolate, así el botón no necesita otra clase.",
+      "firma": "ui/prop-opcional-sin-cambiar-html",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-49", "RF-56"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/escritura.test.ts", "extracto": "C8 · antes del clic la fachada no carga YouTube (verde) · RF-56 · C7 (verde)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado y FA-135: el test de 02-pruebas.md no se tocó y todos los archivos se escribieron con Write o Edit.",
+      "firma": "factory/candado-no-se-rodea",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git status --short", "extracto": "src/lib/escritura.test.ts no aparece entre los cambios del constructor" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

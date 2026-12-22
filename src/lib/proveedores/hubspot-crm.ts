@@ -16,6 +16,7 @@ import {
 import { CALIFICACIONES, PASOS, PLAZOS, PROCESOS, ROLES, TAMANOS, type Lead } from "@/lib/lead";
 import type { LeadRow } from "@/lib/supabase";
 import {
+  CrmSinPipeline,
   ETIQUETA_ETAPA,
   PIPELINE_ESCRITURA,
   type EtapaVenta,
@@ -32,6 +33,9 @@ const SUFIJO_NEGOCIO = ` · ${PIPELINE_ESCRITURA}`;
 
 /** Tope de páginas de la búsqueda de negocios (100 cada una), igual que buscarContactos. */
 const MAX_PAGINAS = 50;
+
+/** Asociación negocio → contacto definida por HubSpot (Spec RF-51, S5 de la spec): va en la misma llamada que lo crea. */
+const ASOCIACION_CONTACTO = 3;
 
 export interface OpcionesHubspotCrm {
   token: string;
@@ -142,7 +146,8 @@ export function crearProveedorCrmHubspot(opciones: OpcionesHubspotCrm): Proveedo
     };
     const encontrado = (datos.results ?? []).find((p) => p.label === PIPELINE_ESCRITURA);
     if (!encontrado || typeof encontrado.id !== "string") {
-      throw new Error(`No existe el pipeline «${PIPELINE_ESCRITURA}» en HubSpot`);
+      // Configuración ausente, no fallo de entrega: la cola deja la salida pendiente sin gastar intentos (RN-16).
+      throw new CrmSinPipeline(`No existe el pipeline «${PIPELINE_ESCRITURA}» en HubSpot`);
     }
     const idPorEtiqueta = new Map<string, string>();
     for (const etapa of encontrado.stages ?? []) {
@@ -172,8 +177,18 @@ export function crearProveedorCrmHubspot(opciones: OpcionesHubspotCrm): Proveedo
     const etiqueta = etiquetaDe(etapa);
     const p = await obtenerPipeline();
     const id = p.idPorEtiqueta.get(etiqueta);
-    if (!id) throw new Error(`El pipeline «${PIPELINE_ESCRITURA}» no tiene la etapa «${etiqueta}»`);
+    if (!id) throw new CrmSinPipeline(`El pipeline «${PIPELINE_ESCRITURA}» no tiene la etapa «${etiqueta}»`);
     return { pipeline: p.id, etapa: id };
+  }
+
+  /** Id del contacto del lead en HubSpot, por su email: el negocio se asocia a él (Spec RF-51). */
+  async function idContactoPorEmail(email: string): Promise<string> {
+    const lectura = await leerContactoPorEmail(email, ["hs_object_id"], opcionesHubspot);
+    if (!lectura.ok) throw new Error(`HubSpot no devolvió el contacto (estado ${lectura.status ?? "sin respuesta"})`);
+    const id = lectura.encontrado ? lectura.contacto.hs_object_id : undefined;
+    // Todavía sin contacto (su salida `upsert_contacto` sigue pendiente): la cola lo reintenta en la pasada siguiente.
+    if (!id) throw new Error("HubSpot no devolvió el id del contacto");
+    return id;
   }
 
   const exigirId = (idExterno: string) => {
@@ -191,19 +206,25 @@ export function crearProveedorCrmHubspot(opciones: OpcionesHubspotCrm): Proveedo
         throw new Error(`HubSpot no guardó el contacto (estado ${r.status ?? "sin respuesta"}, ${r.attempts} intentos)`);
       }
 
-      const lectura = await leerContactoPorEmail(email, ["hs_object_id"], opcionesHubspot);
-      if (!lectura.ok) throw new Error(`HubSpot no devolvió el contacto (estado ${lectura.status ?? "sin respuesta"})`);
-      const id = lectura.encontrado ? lectura.contacto.hs_object_id : undefined;
-      if (!id) throw new Error("HubSpot no devolvió el id del contacto");
-      return { idExterno: id };
+      return { idExterno: await idContactoPorEmail(email) };
     },
 
     async crearNegocio(fila, etapa) {
       exigirToken();
       const dealname = nombreNegocio(fila);
+      const email = textoDe(fila, "email");
+      if (!email) throw new Error("El lead no trae email: no se crea el negocio");
       const ids = await idEtapa(etapa);
+      const idContacto = await idContactoPorEmail(email);
       const datos = (await pedir(URL_NEGOCIOS, "POST", "crear el negocio", {
         properties: { dealname, pipeline: ids.pipeline, dealstage: ids.etapa },
+        // El negocio nace asociado a su contacto: una sola llamada, sin pedirle nada más a la API (Spec RF-51).
+        associations: [
+          {
+            to: { id: idContacto },
+            types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: ASOCIACION_CONTACTO }],
+          },
+        ],
       })) as { id?: unknown };
       const id = typeof datos.id === "string" || typeof datos.id === "number" ? String(datos.id) : "";
       if (!id) throw new Error("HubSpot no devolvió el id del negocio");

@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/components/escritura/VideoYoutube.tsx",
+      "linea": 55,
+      "detalle": "Con la prop `miniatura` la fachada pide `https://i.ytimg.com/vi/<id>/hqdefault.jpg` (servidor de imágenes de YouTube, de Google) en cuanto la página carga, antes de cualquier acción de la persona y también con las cookies rechazadas (la página no lee `iapro_consent`, C13). Esa petición entrega la IP y el user-agent del visitante a Google sin consentimiento ni clic. El innegociable 1 de `CLAUDE.md` exige que «un proveedor nuevo de datos se agrega a `content/legal/privacidad.md` antes de usarlo», y hoy `content/legal/privacidad.md:46` nombra a Google solo por «Calendar y Meet · Invitación y videollamada»: no hay fila de YouTube ni de video incrustado o miniaturas. El embed de `youtube-nocookie.com` tras el clic ya existía en `dev` (RF-49) y no lo cubre esta tarea; lo nuevo del diff es la petición previa al clic. La Spec RF-56 pide la miniatura y la spec de la tarea lo dejó como P1 «no bloquea» (supuesto S2): no es un arreglo del constructor, es una decisión de Sergio. Mitigación que sí trae el diff: `referrerPolicy=\"no-referrer\"` (línea 60), así la URL de la página no viaja a Google.",
+      "sugerencia": "Que el aprobador lo lleve al PR como pregunta para Sergio (una de dos): (a) sumar a `content/legal/privacidad.md` la fila «Google (YouTube) · Video incrustado y su miniatura · Estados Unidos» antes de poner un ID en `NEXT_PUBLIC_VIDEO_*_YOUTUBE_ID` (mientras los IDs estén vacíos no hay tarjetas y no sale ninguna petición), o (b) dejar la fachada como bloque de color sin miniatura hasta el clic, como en `/escritura/gracias`. `content/legal/**` lo aprueba Sergio y es riesgo alto: fuera del alcance de esta tarea."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/videos/page.tsx",
+      "linea": 12,
+      "detalle": "`metadataBase: sitioUrl ? new URL(sitioUrl) : null` se evalúa al cargar el módulo con lo que devuelva `urlSitio()`. `urlSitio` (`src/config/publico.ts:51-56`) devuelve `SITIO_URL` tal cual (solo recorta espacios y «/» finales) y no valida que traiga esquema: si en Railway alguien la define como `iapro.cl` en vez de `https://iapro.cl`, `new URL(\"iapro.cl\")` lanza `TypeError: Invalid URL` y el build de producción falla en esta página. Es la primera página que usa `urlSitio()` en tiempo de compilación (los otros usos están en `src/app/api/email/pendientes/route.ts:17` y `src/lib/email/rutas.ts`, en tiempo de ejecución). No expone datos; es robustez del despliegue.",
+      "sugerencia": "Envolver la construcción en un `try/catch` que caiga a `null` (Next entonces usa su respaldo con un aviso, como hoy sin variables) o validar con `URL.canParse(sitioUrl)` antes de `new URL`. Opcional en esta vuelta."
+    }
+  ]
+}

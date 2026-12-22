@@ -34,6 +34,18 @@ export const ETIQUETA_ETAPA: Record<EtapaVenta, string | null> = {
   perdido: "Perdido",
 };
 
+/**
+ * El CRM todavía no tiene el pipeline de la oferta o la etapa que se le pide (lo crea el responsable a mano, Spec §6.1):
+ * es configuración ausente, no un fallo de entrega. La cola la trata como la falta de token (RN-16): la salida espera
+ * `pendiente` sin gastar intentos, para que ninguna demo agendada antes de esa sesión quede `fallida` para siempre.
+ */
+export class CrmSinPipeline extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = "CrmSinPipeline";
+  }
+}
+
 export interface NegocioModificado {
   idExterno: string;
   etapa: EtapaVenta;

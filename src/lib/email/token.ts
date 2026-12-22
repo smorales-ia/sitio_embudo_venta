@@ -1,7 +1,9 @@
 /**
- * Token de los enlaces de los correos (Spec RN-13): `<id de HubSpot>.<firma>`.
- * No lleva datos personales: solo el ID del contacto y una firma HMAC-SHA256 que depende
+ * Token de los enlaces de los correos (Spec RN-13): `<id>.<firma>`.
+ * No lleva datos personales: solo el ID y una firma HMAC-SHA256 que depende
  * del uso («agendar» o «baja»), así un token de un uso no sirve para el otro.
+ * El id es el del contacto de HubSpot (numérico, secuencia S1 · §2.6) o el uuid del lead de Supabase
+ * (secuencia SE de la oferta `escritura`, cuyo estado vive solo en Supabase · Spec RF-53).
  * La clave se deriva de `N8N_HMAC_SECRET`: no hace falta otro secreto.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -21,16 +23,22 @@ function firma(id: string, uso: UsoToken, secreto: string): Buffer {
   return createHmac("sha256", clave(secreto)).update(`${uso}:${id}`).digest().subarray(0, BYTES_FIRMA);
 }
 
-/** Arma el token de un contacto para un uso. */
+/** Un ID de contacto de HubSpot (numérico) o un uuid de un lead de Supabase: nada más entra al token. */
+const ID = /^(?:\d{1,20}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+/** Arma el token de un contacto o de un lead para un uso. */
 export function firmarToken(id: string, uso: UsoToken, secreto: string): string {
-  if (!/^\d+$/.test(id)) throw new Error("El ID de HubSpot debe ser numérico");
+  if (!ID.test(id)) throw new Error("El ID debe ser numérico o un uuid");
   return `${id}.${firma(id, uso, secreto).toString("base64url")}`;
 }
 
-/** Devuelve el ID del contacto si el token es válido para ese uso; si no, null. */
+/** Devuelve el ID del contacto o del lead si el token es válido para ese uso; si no, null. */
 export function leerToken(token: string | null | undefined, uso: UsoToken, secreto: string): string | null {
   if (!token) return null;
-  const partes = /^(\d{1,20})\.([A-Za-z0-9_-]{16,32})$/.exec(token.trim());
+  const partes =
+    /^(\d{1,20}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([A-Za-z0-9_-]{16,32})$/i.exec(
+      token.trim(),
+    );
   if (!partes) return null;
   const [, id, recibidaTexto] = partes;
   const recibida = Buffer.from(recibidaTexto, "base64url");

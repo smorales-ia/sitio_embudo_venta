@@ -1,0 +1,34 @@
+{
+  "decision": "listo",
+  "vuelta": 2,
+  "bloque": "2/6",
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/etapas.ts:102 — la rama `actual === \"perdido\"` de `filtroEtapaAplicable` no tiene test vitest directo",
+      "razon": "baja: queda como deuda, y es consecuencia del propio pendiente de la vuelta 1. Los cuatro archivos de prueba del bloque están en la tabla «Candado» de 02-pruebas.md, así que el constructor no podía agregar el caso; lo dejó anotado en «Desvíos» con la propuesta exacta. Verificado en disco: `git log 247ab578..HEAD -- <los 4 *.test.ts>` solo muestra el commit ccaf422 del probador-rojo, y los 37 casos existentes prueban que el camino `actual !== \"perdido\"` no cambió (RF-52 · C6 sigue con `or=(etapa_venta.is.null,etapa_venta.in.(…))` y C8 con `etapa_venta=not.eq.perdido`). Va al PR como pendiente para INT-1 (bloque 6), que sí puede tocar tests: `filtroEtapaAplicable(\"perdido\", \"prueba\") === \"etapa_venta=eq.perdido\"` en etapas.test.ts y el caso perdido → «Prueba» en crm-etapas.test.ts"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/crm-etapas.ts:311 — `aplicados` suma cada PATCH con 2xx aunque `Prefer: return=minimal` no diga cuántas filas cambió; ante una carrera el resumen sobrecuenta",
+      "razon": "baja: queda como deuda, igual que en la vuelta 1. El conteo exacto exigiría `return=representation`, que RF-52 · C6 y C8 no piden (afirman `return=minimal` y `aplicados: 1`): cambiarlo rompería dos tests del candado. El caso concreto que sí mentía (el lead en `perdido`) quedó cerrado en esta vuelta con `filtroEtapaAplicable`"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/calendly-webhook.ts:329 — `etapaTrasCancelarDemo(ETAPA_DEMO)` recibe una constante, así que la guarda `if (anterior === null) return true` es código muerto",
+      "razon": "baja: queda como deuda. El archivo no cambió en la vuelta 2 y el webhook conserva la conducta que RN-18 · C11 exige (suite de regresión en verde: 445/445 en el gate). Leer la etapa real del lead es trabajo de RF-47, fuera del alcance SÍ de este bloque"
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/app/api/crm/etapas/route.ts:20 — `crearProveedorCrm(process.env, { logger: console })` corre antes de verificar la firma: con `CRM_PROVEEDOR=hubspot` sin `HUBSPOT_TOKEN` cada petición, también la anónima, deja el log `crm_sin_token`",
+      "razon": "baja: ya existía en la rama de integración — `src/app/api/salidas/pendientes/route.ts:19` de origin/dev tiene la misma línea. No hay fuga de secreto ni de dato personal; arreglar solo esta ruta dejaría las dos inconsistentes. Va al PR como pendiente para INT-1 (bloque 6), que puede cambiar las dos a la vez"
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/crm-etapas.ts:134 — quien tenga `N8N_HMAC_SECRET` puede, con la lista firmada en el cuerpo, poner `perdido` o cualquier avance a cualquier lead por su email",
+      "razon": "baja: es el contrato que fijan RF-52 y los criterios C2 y C9 de la spec, con la firma obligatoria y RN-18 acotando el daño. No es un cambio de este bloque: el ensanche del alcance de ese secreto se anota en la tabla de secretos de la skill `plataforma-automatizacion` al cerrar la tanda"
+    }
+  ],
+  "fecha": "2026-12-21T20:40:00Z"
+}

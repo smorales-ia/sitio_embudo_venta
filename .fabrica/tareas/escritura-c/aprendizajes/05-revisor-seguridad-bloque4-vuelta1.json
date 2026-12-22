@@ -1,0 +1,133 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T22:31:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente, FA-135, FA-141", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-20 §3 SÍ/NO, §4, §5 C2/C6/C13-C17, §6 riesgos, §7 P3", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Archivos · Desvíos · Notas para el responsable", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila «Capa de servidor» (sin RO propia: remite a stack-app y plataforma-datos)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (cabeceras, reintentos, leerDatos)", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase y cabecerasSupabase", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "clicNoCuenta, interesTrasClic, interesDecaido, propiedadesEvento", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "tabla correo_eventos (check de tipo, enlace text), RLS y grants", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "seccion": "SAAS_ESCRITURA_URL (origen del SaaS)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué pasa en Brevo cuando el webhook responde 502 a un lote con varios eventos: reintenta el lote entero o solo el que falló?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "docs/brain/INDICE.md", "src/lib/email/rutas.ts (comentario de manejarEventoBrevo)"],
+        "respuesta_hallada_en": "El comentario de `manejarEventoBrevo` solo dice que el 200 evita el reintento; el brain no documenta la semántica del lote. Se asumió reintento del cuerpo completo (lo que Brevo hace con cualquier respuesta no 2xx) y se dejó como hallazgo baja, acotado al riesgo P3 que la spec ya acepta."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Buscar un lead por email en Supabase sin poner el email en la URL se resuelve con una función RPC de solo lectura (`stable`, security invoker, `set search_path = ''`) ejecutable solo por `service_role`; el patrón quedó verificado de punta a punta en este bloque.",
+      "sintoma": "PostgREST filtra por la URL (`?email=eq.…`) y la skill prohíbe el email en una URL; `lead_por_email` (RF-47) no devuelve las columnas `correo_*` y cambiarle el retorno rompería el webhook de la cita.",
+      "solucion": "Función nueva `lead_correo_por_email(p_email text)` con `revoke execute … from public, anon, authenticated` y `grant execute … to service_role`; la app la llama con `POST /rest/v1/rpc/…` y `{ p_email }` en el cuerpo, la clave solo en `apikey`; C16 lo afirma con la salida literal de cada URL llamada.",
+      "prevencion": "Toda lectura por un dato personal en PostgREST va por RPC con el dato en el cuerpo; la función es security invoker (sin `security definer`), con `search_path` vacío y con el `execute` revocado a los roles públicos. C17 (texto del SQL) es la forma de probarlo sin base.",
+      "firma": "secretos/postgrest-lectura-por-dato-personal-via-rpc",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-20", "RF-53", "RO-02"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 547, "extracto": "const lectura = await pedirSupabase(`${deps.supabase.url}/rest/v1/rpc/lead_correo_por_email`, \"POST\", deps.supabase, op, { p_email: deps.email }, undefined, true);" },
+        { "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql", "linea": 21, "extracto": "set search_path = ''" },
+        { "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql", "linea": 33, "extracto": "revoke execute on function public.lead_correo_por_email(text) from public, anon, authenticated;" },
+        { "ruta": "src/lib/email/rutas.test.ts", "linea": 489, "extracto": "expect(u).not.toContain(\"@\"); expect(u).not.toContain(\"%40\");" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'security definer' supabase/migrations/*_lead_*_por_email.sql → vacío; grep -n 'rest/v1/leads?email' src/lib -r → vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un campo que llega de un webhook autenticado y antes solo se comparaba (`link`) ahora se persiste en la base sin tope de largo; al revisar un bloque hay que mirar qué campos del cuerpo externo cambian de «se lee» a «se guarda».",
+      "sintoma": "`link: z.string().optional()` en `eventoBrevoSchema` (sin `.max()` ni `.url()`) viaja a `correo_eventos.enlace` (`text`) en `medirEventoSe`; en la S1 ese mismo `link` solo se usaba para decidir el interés.",
+      "solucion": "Hallazgo baja en 05-rev-seguridad.json: acotar con `.max(2048)` o `.url()`, o recortar antes del POST. No bloquea: el origen exige el Bearer de Brevo comparado en tiempo constante.",
+      "prevencion": "En cada bloque, para cada campo del schema zod de un webhook: ¿se guarda ahora? Si sí, pedir tope de largo y forma. Un `z.string()` sin tope que termina en una columna `text` es deuda que crece con cada tabla nueva.",
+      "firma": "validacion/campo-de-webhook-pasa-de-leerse-a-guardarse-sin-tope",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-20", "RF-36"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 291, "extracto": "link: z.string().optional()," },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 582, "extracto": "...(deps.enlace ? { enlace: deps.enlace } : {})," },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 60, "extracto": "enlace text," }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'z.string().optional()' src/lib/email/rutas.ts → ninguna de esas claves aparece en un cuerpo de POST/PATCH a Supabase sin `.max(`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un webhook que procesa un lote y responde no-2xx a mitad de camino hace que el proveedor reenvíe el lote entero, y lo ya escrito se repite; en una tabla sin clave única eso duplica filas y suma dos veces un contador.",
+      "sintoma": "`manejarEventoBrevo` devuelve 502 al primer evento que falla (`!medida.ok`, o `!deps.token` en un lote mixto SE+S1 sin `HUBSPOT_TOKEN`) después de haber escrito `correo_eventos` y el PATCH de `correo_clics` de los anteriores; `correo_eventos` no tiene clave única (P3 de la spec).",
+      "solucion": "Hallazgo baja (la spec lo acepta en §6 «Riesgo de datos (repetición)» y P3, y la S1 se comporta igual). Sugerido para INT-1 o migración futura: clave única (lead_id, codigo, tipo, en) con `Prefer: resolution=ignore-duplicates`, o 502 solo si ningún evento se escribió.",
+      "prevencion": "Al revisar un Route Handler que recibe lotes de un webhook: o cada escritura es idempotente (clave recalculable, como la cola `salidas`), o la respuesta de error se decide al final del lote. Anotarlo en la spec como riesgo aceptado no lo arregla: debe llegar escrito al revisor-riesgo y a INT-1.",
+      "firma": "datos/webhook-por-lotes-502-a-mitad-repite-lo-escrito",
+      "alcance": "plataforma:brevo",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-20", "RN-12", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 367, "extracto": "if (!medida.ok) return supabaseNoDisponible(ruta, logger, medida);" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 371, "extracto": "if (!deps.token) return hubspotNoDisponible(ruta, logger, { motivo: \"Falta HUBSPOT_TOKEN\" });" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 590, "extracto": "const clics = (lead.correo_clics ?? 0) + 1;" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "extracto": "P3 · ¿Conviene una clave única en `correo_eventos` … · Bloquea: no · … cambiarla es otra migración." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "supabase/migrations/",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test: cuerpo con dos eventos `se-e1` donde el 2.º falla con 500 → afirmar que al reintentar el mismo cuerpo no hay un 2.º POST a `correo_eventos` para el 1.º (hoy falla: no hay clave única).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea un `grep -r … src` de Bash porque nombra una carpeta que el agente no puede escribir; la herramienta Grep (ripgrep con `path` y `glob`) hace la misma búsqueda sin tocar el candado.",
+      "sintoma": "`grep -rln '\"use client\"' src | xargs grep -ln 'lib/supabase|…'` fue bloqueado por `.claude/hooks/candado.mjs` («src es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos»), aunque solo leía.",
+      "solucion": "Se repitió con la herramienta Grep (`pattern`, `path=src`, `glob=*.tsx`, `output_mode=content`): un solo resultado, `src/app/agendar/page.tsx:7` importa `leadDelToken`, y `grep -c '\"use client\"'` sobre ese archivo da 0 (componente de servidor, preexistente).",
+      "prevencion": "Para barridos de solo lectura sobre carpetas enteras (`src`, `docs`), el revisor usa Grep/Glob, no `grep -r` ni `find` de Bash: el candado mira el texto del comando, no si escribe. FA-141: un permiso negado no se reintenta igual.",
+      "firma": "comandos/candado-bloquea-grep-r-sobre-carpeta-usar-herramienta-grep",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -rln '\"use client\"' src | xargs grep -ln 'lib/supabase\\|lib/hubspot\\|lib/registroLead\\|secuencia-escritura\\|lib/salidas'", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir" },
+        { "ruta": "src/app/agendar/page.tsx", "linea": 7, "extracto": "import { leadDelToken } from \"@/lib/email/rutas\";" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

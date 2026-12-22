@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": ".fabrica/tareas/87/03-construccion.md",
+      "linea": 20,
+      "detalle": "El diff de la rama contra origin/dev no trae cambios fuera de .fabrica: las 12 celdas ya estan en dev (PR #93 y #101). Medido por mi: 12 filas con 'construido (17-dic-2026)', 15 filas de RF-51..RF-59 y RN-18..RN-23 siguen 'pendiente', y origin/main trae los dos archivos de integracion. C1 a C4 se cumplen; C5 y C6 (numstat) no tienen diff que medir.",
+      "sugerencia": "Sin cambio de codigo. El aprobador o el auditor deben medir C5/C6 contra el arbol, como ya anota el constructor."
+    }
+  ]
+}

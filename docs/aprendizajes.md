@@ -101,3 +101,38 @@ seguridad. PR #95, ya en `main` con la promoción #91; cierra también el #80.
   `factory/candado-sin-lista-de-tests` (enviada a la fábrica).
 - El candado volvió a bloquear un comando que nombraba una carpeta entera (un `cp -r` de los scripts de la fábrica,
   fuga de FA-135); se resolvió importando el archivo exacto. Firma `comandos/candado-grep-carpeta`.
+
+### 2026-12-19 — Tarea #82 · /empezar declara la oferta «diagnostico» (RF-46 · P1)
+**Contexto:** fix de riesgo medio, gate verde y lista en la primera vuelta del aprobador, auditoría PASA. Quedó
+bloqueada ~3 días en la construcción solo porque la spec le pedía al constructor editar la Spec; Sergio la aplicó en
+`dev` con el PR #93 y la tarea siguió desde ahí (1 relanzamiento del constructor).
+- **La spec de la tarea le asignó al constructor un archivo que el candado le prohíbe** (la Spec, `docs/_md/**`): el
+  código estaba en verde y la tarea igual quedó bloqueada. Firma `factory/spec-en-ruta-fija-del-candado` (enviada a la
+  fábrica).
+- **Después del desbloqueo, el criterio que medía el diff de la rama ya no se podía cumplir** tal como estaba escrito:
+  el cambio de la Spec entró por `dev`, no por el PR. Constructor, aprobador y auditor lo juzgaron por el estado final
+  (el texto está y `spec:check` en verde). Firma `factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base` (enviada
+  a la fábrica).
+- **El script de riesgo vio «bajo» un cambio que decide qué se guarda de cada lead** (`src/lib/embudo.ts`); el revisor
+  de riesgo lo subió a medio a mano. Firma `factory/riesgo-cuerpo-del-lead` (issue pedido).
+- `test:hooks` volvió a pasar del tope de 10 min en la nube: el probador del gate y el auditor gastaron ~30 y ~40 min
+  en esa sola prueba aunque el cambio no tocaba la fábrica. Firma `tests/test-hooks-duracion` (ya enviada a la fábrica).
+- La copia local del issue #74 tenía «Respuestas» vacía: la decisión de Sergio solo se leía en el issue #82. Firma
+  `factory/respuestas-issue-sin-refrescar`.
+
+### 2026-12-19 — Tarea #74 · reparación de la auditoría de la tanda B (desvío provisorio de /escritura/videos)
+**Contexto:** sesión de reparación de los tres puntos que la auditoría de #74 dejó en FALLA; tocó solo el documento de
+diseño (§12.5) y `next.config.ts`. Sus capturas llegaron después del barrido de #74, así que este barrido las suma.
+- **Ningún agente pudo escribir su informe donde el director lo pedía** (la subcarpeta `reparacion/`): el candado no
+  la admite y 8 de 9 informes los guardó el director a mano. Ponerlos en la carpeta de la tarea con el sufijo
+  `-reparacion` sí funcionó. Firma `factory/informe-de-reparacion-en-subcarpeta` (enviada a la fábrica); el script de
+  riesgo tampoco ve el gate de esa subcarpeta: `factory/riesgo-gate-subcarpeta` (enviada).
+- **Una redirección de `next.config.ts` gana sobre la página del mismo camino:** el desvío provisorio podría tapar la
+  pantalla de videos cuando llegue. Se dejó con una prueba que lo exige mientras la página no existe y lo prohíbe
+  cuando aparece; esa prueba mira un solo nombre de archivo. Firmas `nextjs/redirect-tapa-pagina` (enviada),
+  `tests/prueba-que-se-retira` y `tests/senal-de-retiro-por-un-solo-archivo` (issue pedido).
+- La spec de reparación copió la letra de un criterio viejo que chocaba con su propio supuesto, y el carril que midió
+  `alcance.mjs` no fue el que la spec esperaba. Firmas `spec/verifica-contradice-supuesto` y
+  `factory/carril-estimado-vs-medido` (enviadas a la fábrica).
+- El guardia volvió a bloquear un `grep` de barrido de secretos por una palabra del patrón. Firma
+  `comandos/guardia-nombre-cli-en-patron` (ya enviada).

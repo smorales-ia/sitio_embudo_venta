@@ -1,0 +1,130 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:30:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar (7), Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/00-recepcion.md", "seccion": "Requisitos, Dudas, Bloques", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "todo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera y secciones", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 a §6.7 (líneas 270-365)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§5 y §6 (líneas 129-172)", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reservaEnSupabase y cancelacionEnSupabase", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETAPAS_VENTA y ETIQUETA_ETAPA", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C5, C7, C8, C9, C10", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "etapa_venta y triggers", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "seccion": "forma de una spec de RN en tanda", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué hace la app si el responsable mueve un negocio de «Perdido» a otra etapa a mano en el CRM?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.5 (RN-18, RF-52)",
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.7 (RF-55)",
+          "docs/embudo-escritura/01-diseno-construccion.md §5 y §6",
+          ".claude/skills/plataforma-datos/SKILL.md"
+        ],
+        "respuesta_hallada_en": "Ninguna fuente lo dice: queda como supuesto S2 y pregunta P2 de la spec (la autorización del issue pide supuesto explícito en vez de bloquear)."
+      },
+      {
+        "pregunta": "¿Quién pone etapa_venta = calificado cuando el lead califica y aún no agenda?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.4 (RN-17, RF-46, RF-47)",
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.5 (RF-51, RN-18)",
+          "src/lib/calendly-webhook.ts",
+          "src/lib/ofertas/escritura.ts"
+        ],
+        "respuesta_hallada_en": "Nadie lo escribe hoy: la misma pregunta quedó abierta en .fabrica/tareas/74/01-spec-RN-17.md P1 y sigue sin respuesta."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-18 no dice si la app sigue al responsable cuando saca un negocio de «Perdido» en el CRM.",
+      "sintoma": "etapaAAplicar necesita una regla para el caso actual = perdido y no hay fuente que la fije.",
+      "solucion": "Supuesto S2: solo los orígenes crm y conversion sacan a alguien de perdido; la app sola nunca.",
+      "firma": "spec/rn18-salida-de-perdido",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-18", "RF-55"],
+      "evidencia": [
+        {
+          "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "linea": 314,
+          "extracto": "la app nunca retrocede una etapa que el responsable movió a mano en el CRM, y perdido lo pone el responsable (o RF-55 con cuenta_cancelada)"
+        },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-18.md", "extracto": "S2 y P2: de perdido solo se sale con origen crm o conversion" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/etapas.test.ts › «C5 · de perdido solo se sale desde el CRM o la conversión»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Ninguna RF pone etapa_venta = calificado: un lead que califica y no agenda nunca pasa por esa etapa.",
+      "sintoma": "RN-18 fija el orden con calificado en medio, pero solo la cancelación de la demo lo escribe (RF-47).",
+      "firma": "spec/etapa-calificado-sin-dueno",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-17", "RN-18", "RF-47"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 329, "extracto": "{ etapa_venta: \"calificado\" } (solo en la cancelación de la demo)" },
+        { "ruta": ".fabrica/tareas/74/01-spec-RN-17.md", "linea": 172, "extracto": "P1 · Al calificar en la oferta escritura, ¿la app pone etapa_venta = calificado?" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn \"etapa_venta\" src/lib --include=*.ts (hoy solo calendly-webhook.ts lo escribe)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "La regla de RN-18 ya estaba escrita a mano dentro de calendly-webhook.ts (RF-47): la spec la centraliza en vez de duplicarla.",
+      "causa_raiz": "La tanda B construyó RF-47 antes que RN-18 y resolvió el orden de etapas con un Set y dos filtros literales.",
+      "prevencion": "Medir la premisa (FA-48) antes de escribir una spec de RN: la regla puede existir repartida en el código de otra RF.",
+      "firma": "metodo/regla-duplicada-antes-de-su-rn",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-18", "RF-47"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 147, "extracto": "/** Etapas desde las que una demo agendada avanza (RN-18: las etapas solo avanzan). */" },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 273, "extracto": "or=(etapa_venta.is.null,etapa_venta.in.(lead,calificado))" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/etapas.test.ts › «C10 · etapas.ts es lógica pura y el webhook usa sus reglas»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La guardia C7 prohíbe importar un adaptador concreto, no la interfaz proveedores/crm.ts: etapas.ts puede reutilizar ETAPAS_VENTA.",
+      "prevencion": "Leer src/lib/n8n-sin-negocio.test.ts antes de decidir dónde vive una constante compartida del CRM.",
+      "firma": "spec/guardia-c7-interfaz-vs-adaptador",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15"],
+      "evidencia": [
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 51, "extracto": "const ADAPTADORES = [\"hubspot-crm\", \"brevo-correo\", \"meta-social\", \"calendly-agenda\"];" },
+        { "ruta": "src/lib/salidas.ts", "linea": 14, "extracto": "import type { ProveedorCrm } from \"@/lib/proveedores/crm\";" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

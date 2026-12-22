@@ -393,3 +393,10 @@ export function armarCorreoS1(numero: number, d: DatosCorreo): CorreoArmado {
 
   return { asunto, vistaPrevia: plantilla.vistaPrevia, texto, html };
 }
+
+/**
+ * Ayudantes de armado que reutiliza la secuencia SE de la oferta `escritura` (Spec RF-53, `email-escritura.ts`):
+ * el escape, el saludo, los bloques y el pie legal son los mismos. Ningún texto de la S1 cambia por esto.
+ */
+export { ESTILO_P, FIRMA, bloqueHtml, bloqueTexto, escapar, pieHtml, pieTexto, saludo };
+export type { Bloque };

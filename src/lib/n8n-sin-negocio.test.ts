@@ -87,7 +87,13 @@ const ifHayFilas: Nodo = {
 
 describe("RN-15 · n8n transporta, la app decide", () => {
   it("C1 · recorre todos los workflows de n8n/workflows/pruebas, incluido embudo-salidas", () => {
-    for (const f of ["embudo-email-envios.json", "embudo-recordatorios.json", "embudo-salidas.json", "supabase-despierto.json"]) {
+    for (const f of [
+      "embudo-crm-etapas.json",
+      "embudo-email-envios.json",
+      "embudo-recordatorios.json",
+      "embudo-salidas.json",
+      "supabase-despierto.json",
+    ]) {
       expect(workflows).toContain(f);
     }
     for (const f of workflows) {

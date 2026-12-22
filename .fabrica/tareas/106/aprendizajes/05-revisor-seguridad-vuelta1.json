@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "issue": 106,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T21:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables (1 y 2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/01-spec.md", "seccion": "§3 Alcance · §5 C6, C10, C13 · §6 S2 · §7 P1", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/03-construccion.md", "seccion": "§Archivos · §Desvíos (metadataBase)", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "no" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "content/legal/privacidad.md", "seccion": "tabla de proveedores (línea 46)", "util": "si" },
+      { "ruta": "src/lib/utm.ts", "seccion": "parseUtm · utmToParams", "util": "si" },
+      { "ruta": "src/lib/escritura-gracias.ts", "seccion": "esIdYoutube", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "seccion": "enlaceAgendar · utmSitio", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "seccion": "enlacePruebaEscritura", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿YouTube (video incrustado y miniatura) ya figura como proveedor en la política de privacidad, o el embed de RF-49 entró sin esa fila?",
+        "donde_busco": ["content/legal/privacidad.md", "docs/embudo-escritura/01-diseno-construccion.md §10", ".fabrica/tareas/106/01-spec.md"],
+        "respuesta_hallada_en": "content/legal/privacidad.md:46 solo trae «Google (Calendar y Meet)»; ni la spec ni el diseño §10 nombran la política de privacidad"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una miniatura de i.ytimg.com antes del clic manda la IP del visitante a Google sin consentimiento y YouTube no está en privacidad.md",
+      "sintoma": "VideoYoutube con `miniatura` pinta `<img src=\"https://i.ytimg.com/...\">` al cargar; la página no lee iapro_consent (C13); privacidad.md nombra a Google solo por Calendar y Meet.",
+      "causa_raiz": "RF-56 pide la miniatura y la spec resolvió la duda (P1) como «no bloquea» mirando RN-22 (scripts de Google), sin mirar el innegociable 1 de CLAUDE.md (proveedor en privacidad.md antes de usarlo). Una imagen remota también es una petición a un tercero.",
+      "solucion": "Pregunta a Sergio en el PR: fila «Google (YouTube) · video incrustado y miniatura» en privacidad.md antes de poner un ID, o fachada sin miniatura hasta el clic.",
+      "prevencion": "Cuando una tarea agrega una URL de un dominio externo en una pantalla (img, iframe, font, script), el redactor-spec comprueba con grep si ese proveedor está en content/legal/privacidad.md y lo anota en §6 o lo deja como pregunta.",
+      "firma": "ui/tercero-antes-de-consentimiento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RN-22"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 55, "extracto": "<img src={miniatura} alt=\"\" loading=\"lazy\" decoding=\"async\" referrerPolicy=\"no-referrer\"" },
+        { "ruta": "src/lib/escritura-videos.ts", "linea": 14, "extracto": "return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;" },
+        { "ruta": "content/legal/privacidad.md", "linea": 46, "extracto": "| Google (Calendar y Meet) | Invitación y videollamada | Estados Unidos |" },
+        { "comando": "grep -n -iE 'youtube|google|ytimg' content/legal/privacidad.md", "extracto": "46:| Google (Calendar y Meet) | Invitación y videollamada | Estados Unidos |" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "content/legal/privacidad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test en src/lib: por cada host externo que aparezca en src/**/*.tsx (regex https?://[a-z0-9.-]+ fuera de los dominios propios), exigir que su proveedor aparezca en content/legal/privacidad.md; hoy fallaría con i.ytimg.com y youtube-nocookie.com.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "new URL(urlSitio()) a nivel de módulo en una página rompe el build si SITIO_URL llega sin esquema",
+      "sintoma": "page.tsx evalúa `metadataBase: sitioUrl ? new URL(sitioUrl) : null` al cargar el módulo; urlSitio no valida el esquema.",
+      "causa_raiz": "urlSitio nació para los correos (tiempo de ejecución, con try/catch arriba); esta es la primera página que lo usa en tiempo de compilación.",
+      "solucion": "URL.canParse o try/catch con caída a null.",
+      "prevencion": "Toda variable de entorno que se convierte en URL en tiempo de build se valida o se envuelve: el build de producción no debe depender de cómo tipeó alguien un valor en Railway.",
+      "firma": "entorno/url-env-en-build",
+      "alcance": "plataforma:nextjs",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/app/escritura/videos/page.tsx", "linea": 12, "extracto": "metadataBase: sitioUrl ? new URL(sitioUrl) : null," },
+        { "ruta": "src/config/publico.ts", "linea": 52, "extracto": "const propia = env.SITIO_URL?.trim() || publico.sitioUrl.trim();" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test: con SITIO_URL=\"iapro.cl\" el módulo de la página se importa sin lanzar.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Lo que entra de afuera (search del navegador, ID de YouTube de la variable) pasó por saneo antes de ir a una URL o al DOM: sin hallazgo de inyección",
+      "sintoma": "enlacesVideos solo deja pasar utm_* (parseUtm, 200 caracteres) y los mete por URLSearchParams; armarVideos exige esIdYoutube (^[A-Za-z0-9_-]{11}$) antes de armar la miniatura y el id del DOM.",
+      "firma": "ui/entrada-saneada-antes-de-url",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56"],
+      "evidencia": [
+        { "ruta": "src/lib/escritura-videos.ts", "linea": 37, "extracto": "if (!esIdYoutube(id)) return;" },
+        { "ruta": "src/lib/utm.ts", "linea": 20, "extracto": "if (valor) utm[clave] = valor.slice(0, 200);" },
+        { "comando": "grep -rlE '\"use client\"' src/components/escritura/ src/app/escritura/videos/ | xargs grep -nE 'hubspot|supabase|registroLead|process\\.env|salidas|proveedores'", "extracto": "(ninguno)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Las pruebas C3 y C10 de src/lib/escritura.test.ts ya lo cubren.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

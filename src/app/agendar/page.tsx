@@ -6,6 +6,7 @@ import { Tarjeta } from "@/components/funnel/ui";
 import { agendaCorreo, pasoAgenda } from "@/content/landing";
 import { leadDelToken } from "@/lib/email/rutas";
 import { utmSchema, type Utm } from "@/lib/lead";
+import { leerConfigSupabase } from "@/lib/supabase";
 
 export const metadata: Metadata = {
   title: agendaCorreo.metaTitulo,
@@ -32,6 +33,8 @@ async function Agenda({ searchParams }: { searchParams: Parametros }) {
   const lead = await leadDelToken(primero(p.t), {
     secreto: process.env.N8N_HMAC_SECRET,
     token: process.env.HUBSPOT_TOKEN,
+    // El token con el uuid de un lead se resuelve en Supabase, que es el cerebro de la oferta (Spec RF-53 · RN-19).
+    supabase: leerConfigSupabase(process.env),
   });
 
   if (!lead.ok) {
@@ -44,7 +47,8 @@ async function Agenda({ searchParams }: { searchParams: Parametros }) {
       />
     );
   }
-  return <AgendaCorreo nombre={lead.nombre} email={lead.email} utm={utmDe(p)} />;
+  // La oferta del lead elige el calendario y la página de gracias (Spec RF-47); sin ella, las del Diagnóstico.
+  return <AgendaCorreo nombre={lead.nombre} email={lead.email} utm={utmDe(p)} oferta={lead.oferta} />;
 }
 
 /** `/agendar?t=<token>`: el botón de los correos de la secuencia S1 lleva aquí (Spec RF-38). */

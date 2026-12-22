@@ -1,0 +1,55 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T22:00:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads y siguienteCorreoSe", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "imports", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un filtro de pagina que no excluye a los leads ya descartados por la app deja que ocupen el limit para siempre.",
+      "sintoma": "Con 50 leads de estado nulo fuera de la ventana de 7 dias, se-e1 deja de salir para los nuevos.",
+      "causa_raiz": "El or= solo mira correo_estado y etapa_venta; la edad y el paso terminal se evaluan en la app despues del limit.",
+      "solucion": "Llevar al filtro del servidor la edad (creado_en) y el paso terminal, y ordenar para que los nuevos no queden detras.",
+      "prevencion": "Toda lectura con limit en una pasada periodica debe excluir en el servidor lo que la decision nunca volvera a aceptar.",
+      "firma": "datos/pagina-tapada-por-descartados",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-53", "RN-16"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 113, "extracto": "or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Importar una constante de un modulo de HubSpot arrastra HubSpot a la cola de salidas por la via transitiva.",
+      "sintoma": "salidas.ts -> secuencia-escritura.ts -> email/rutas.ts -> hubspot.ts, sin que la guardia lo detecte.",
+      "causa_raiz": "La guardia C8 solo mira imports directos y la constante vivia en un modulo con dependencias.",
+      "solucion": "Mover la constante a un modulo hoja sin dependencias.",
+      "prevencion": "Antes de importar una constante, mirar los imports del modulo de origen.",
+      "firma": "api/import-transitivo-hubspot",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 16, "extracto": "import { RUTA_BAJA } from \"@/lib/email/rutas\";" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "confirmada"
+    }
+  ]
+}

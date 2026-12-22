@@ -1,0 +1,149 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T22:10:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente, FA-172", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 §3 NO, §4, §5 C11/C14/C15, §6 S3 y S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Pendientes del aprobador → cómo se atendió · Desvíos · Notas para el responsable", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "vuelta 2 (para contrastar qué se resolvió)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes y descartes de la vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C8 (qué imports mira la guardia)", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "RUTA_BAJA e imports de hubspot", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "RLS y grant de lead_eventos", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "RLS y grants de salidas y correo_eventos", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué caracteres de un valor interpolado rompen la gramática de un filtro `or=(…)` de PostgREST (coma, paréntesis) y cuáles son seguros (una fecha ISO)?",
+        "donde_busco": [".claude/skills/plataforma-datos/SKILL.md", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "Razonamiento sobre la gramática de PostgREST: el `or=` se parte por comas y paréntesis; `toISOString()` produce solo dígitos, `-`, `T`, `:`, `.` y `Z`, así que no puede cerrar ni abrir un grupo. No está escrito en el brain."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El hallazgo baja de la vuelta 2 (import de rutas.ts que arrastraba HubSpot al grafo de la cola) quedó resuelto duplicando un literal corto con comentario a la fuente canónica.",
+      "sintoma": "En la vuelta 2 `secuencia-escritura.ts` importaba `RUTA_BAJA` de `src/lib/email/rutas.ts`, que importa `@/lib/hubspot`; la guardia C8 (imports directos) no lo veía.",
+      "solucion": "`const RUTA_BAJA_API = \"/api/email/baja\"` en `secuencia-escritura.ts:54` con comentario que cita `rutas.ts:40`; el import desapareció. `grep -n 'email/rutas' src/lib/correos/secuencia-escritura.ts` devuelve solo el comentario.",
+      "prevencion": "Cuando una constante de ruta vive en un módulo con dependencias pesadas y no se puede mover (fuera de §4), duplicar el literal con comentario a la fuente es preferible a acoplar capas; la salida de fondo es un módulo hoja de rutas públicas.",
+      "firma": "tests/guardia-imports-directos-no-ve-transitivos",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-44", "RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 54, "extracto": "const RUTA_BAJA_API = \"/api/email/baja\";" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 272, "extracto": "const bajaUnClic = `${sitio}${RUTA_BAJA_API}?t=${tokenBaja}`;" },
+        { "comando": "grep -n 'email/rutas' src/lib/correos/secuencia-escritura.ts", "extracto": "50: * `src/lib/email/rutas.ts:40`, pero ese módulo importa `@/lib/hubspot`, …" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/n8n-sin-negocio.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ampliar C8 para resolver los imports de salidas.ts de forma transitiva (siguiendo `@/lib/*` y `@/content/*` dentro de src/) y afirmar que ninguno termina en `/hubspot` ni en `proveedores/<adaptador>`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Una fecha de `toISOString()` interpolada en un filtro `or=(…)` de PostgREST es segura: su alfabeto no trae coma ni paréntesis, los que cambian la gramática del filtro.",
+      "sintoma": "El pendiente 1 del aprobador pidió `creado_en.gte.<ahora-7d ISO>` dentro del `or=` de `urlLeads`; es la primera interpolación no constante en una URL de lectura de la cola.",
+      "solucion": "Verificado: `desde = new Date(ahora.getTime() - ENTRADA_DESDE_MS).toISOString()` (117); `ahora` viene de `deps.ahora ?? new Date()`, nunca de la petición; `TOTAL_CORREOS_SE` es un número. Sin hallazgo.",
+      "prevencion": "Al revisar una URL de PostgREST, para cada trozo interpolado anotar su origen (constante, reloj, id validado) y su alfabeto; un valor que pueda traer `,`, `(` o `)` va con `encodeURIComponent` o fuera del `or=`.",
+      "firma": "secretos/postgrest-filtros-solo-constantes",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-44", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 117, "extracto": "const desde = new Date(ahora.getTime() - ENTRADA_DESDE_MS).toISOString();" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 123, "extracto": "`or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE})))`," },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 378, "extracto": "const ahora = deps.ahora ?? new Date();" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'rest/v1/leads?' src/lib/correos/secuencia-escritura.ts → cada `${…}` es una constante, `encodeURIComponent(...)` o un `toISOString()` del reloj de la pasada.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Un grep de `\"use client\"` sobre `src/` para buscar componentes que importen módulos de servidor también pesca tests que contienen ese literal como dato; hay que mirar la línea antes de reportarlo.",
+      "sintoma": "`grep -rl 'use client' src | xargs grep -l …` devolvió `src/lib/etapas.test.ts`; la coincidencia es `'\"use client\"'` en la línea 111, un literal dentro de un test del bloque 2, no una directiva.",
+      "solucion": "Se verificó la línea (`grep -n 'use client' src/lib/etapas.test.ts`) y se descartó como falso positivo en el informe.",
+      "prevencion": "Buscar la directiva al inicio del archivo (`^\\s*[\"']use client[\"']`) y excluir `*.test.ts`; FA-02: la cobertura se prueba con la salida literal, no con el recuento.",
+      "firma": "tests/grep-use-client-falso-positivo-en-tests",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/etapas.test.ts", "linea": 111, "extracto": "'\"use client\"'," },
+        { "comando": "grep -rl 'use client' src | xargs grep -lE 'email-escritura|…|registroLead'", "extracto": "src/lib/etapas.test.ts" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rlE '^\\s*[\"\\x27]use client[\"\\x27]' src --include='*.tsx' --include='*.ts' --exclude='*.test.ts' | xargs grep -lE '<módulos de servidor>' → vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "El guardia bloquea un grep de secretos con muchas alternativas en una línea; partirlo en patrones simples sobre un volcado del diff en el scratchpad pasa sin rodear nada.",
+      "sintoma": "Un `git diff … | grep -niE 'bearer|x-api-key|…|process\\.env'` largo fue bloqueado por `.claude/hooks/guardia-comandos.mjs` con un motivo que no era el real (lo leyó como lanzar otra sesión).",
+      "solucion": "Se volcaron las líneas agregadas a `/tmp/claude-0/s/…/scratchpad/agregadas-bloque3.txt` y se corrió un grep por patrón (Bearer, x-api-key, sb_secret, NEXT_PUBLIC, hosts, ids de producción, JWT, webhooks), cada uno con salida literal.",
+      "prevencion": "Para el barrido de secretos del revisor, un comando por patrón sobre un archivo temporal del scratchpad; nunca un solo regex gigante. Un permiso negado no se reintenta igual (FA-141): se cambia la forma.",
+      "firma": "comandos/guardia-bloquea-grep-de-secretos-largo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff 6ae9f0d...HEAD -- ':(exclude).fabrica' | grep '^+' | grep -v '^+++' > <scratchpad>/agregadas-bloque3.txt; grep -n -i 'bearer' <archivo>", "extracto": "1172 líneas agregadas; Bearer: (vacío); x-api-key/apikey: (vacío); sb_secret: 232 `sb_secret_x` (prueba); NEXT_PUBLIC: (vacío); hosts: 232 `abcdefghijklmnopqrst.supabase.co` (prueba)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Descarte vigente remedido (FA-172): la baja y la agenda de los correos de SE no funcionan de punta a punta hasta el bloque 5; no se repite como hallazgo, queda para riesgo e INT-1.",
+      "sintoma": "`src/lib/email/rutas.ts` resuelve `manejarBaja` y `leadDelToken` en HubSpot y `hubspot.ts` descarta el uuid; la cabecera `List-Unsubscribe` de SE apunta a `/api/email/baja` con un token uuid que hoy no se reconoce.",
+      "solucion": "Sin cambio en esta vuelta; el aprobador ya lo descartó con razón (bloque 5, `01-spec-RN-19.md` C5 y C7). Condición de cierre: la tanda no se mergea ni SE se enciende en producción sin el bloque 5 (CLAUDE.md innegociable 1).",
+      "prevencion": "En modo tanda, el revisor lleva los descartes vigentes entre bloques y los remide cada vuelta, para que la condición de cierre llegue escrita al revisor-riesgo y a INT-1.",
+      "firma": "factory/descarte-vigente-se-remide-cada-vuelta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 290, "extracto": "\"List-Unsubscribe\": `<${bajaUnClic}>`," },
+        { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "extracto": "descartes[0].razon: fuera del alcance SÍ de este bloque y ya descartado con razón en la vuelta 1 … la tanda no se cierra ni SE se enciende en producción sin el bloque 5" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,8 +1,23 @@
 /**
- * Textos de los correos de la cita de la oferta `escritura` (Spec RF-48, docs/embudo-escritura/01-diseno-construccion.md
- * §12.6). Son correos de servicio: no miran la casilla de marketing (RN-08) y no llevan enlace de baja.
+ * Textos de los correos de la oferta `escritura` (docs/embudo-escritura/01-diseno-construccion.md §12.6 y §12.7):
+ * - los de la cita (Spec RF-48): correos de servicio, no miran la casilla de marketing (RN-08) ni llevan enlace de baja;
+ * - los cinco de la secuencia SE (Spec RF-53): solo para quien marcó la casilla de marketing, con el pie legal de la S1.
  * Las horas llegan ya en hora de Chile. n8n los recibe armados por la cola de salida: no cambia ni decide nada del texto.
+ * Posicionamiento fijo (Spec §6.1): la IA solo lee, la plantilla es del estudio, nada sale sin la firma del abogado;
+ * nunca «IA que redacta», nunca un proveedor de IA, nunca una cifra sin validar.
  */
+import {
+  ESTILO_P,
+  FIRMA,
+  bloqueHtml,
+  bloqueTexto,
+  escapar,
+  pieHtml,
+  pieTexto,
+  saludo,
+  type Bloque,
+  type DatosCorreo,
+} from "@/content/email-s1";
 import {
   lineaTareasRepetitivas,
   recordatorio1h,
@@ -87,15 +102,6 @@ const CAMPOS_ENLACE: ReadonlySet<CampoDueno> = new Set(["videollamada", "contact
 const CAMPOS_CANCELACION: readonly CampoDueno[] = ["nombre", "estudio", "email", "celular"];
 
 const MARCADOR = /\{(\w+)\}/;
-
-function escapar(texto: string): string {
-  return texto
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 /** Solo un enlace web se muestra como enlace; cualquier otro valor queda como texto. */
 const esEnlaceWeb = (valor: string) => /^https?:\/\//i.test(valor);
@@ -224,4 +230,200 @@ export function recordatorio24hEscritura(d: DatosRecordatorio): CorreoRecordator
 /** Recordatorio de 1 h de la demo (RN-07). */
 export function recordatorio1hEscritura(d: DatosRecordatorio): CorreoRecordatorio {
   return deLaDemo(recordatorio1h(d), d);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Secuencia SE (Spec RF-53, diseño §12.7): cinco correos de marketing para quien calificó, aceptó recibir correos
+// y no agendó, más la rama de quien ya tuvo su demo. Asuntos y rótulos de los botones son literales del diseño; el
+// cuerpo sigue la «idea del cuerpo» de cada fila, sin ninguna cifra que el diseño no traiga.
+// ---------------------------------------------------------------------------------------------
+
+export const TOTAL_CORREOS_SE = 5;
+
+/** Código del correo `n` de la secuencia: etiqueta de la salida y de sus eventos (`se-e1`… `se-e5`). */
+export const codigoCorreoSe = (numero: number) => `se-e${numero}`;
+
+export interface DatosCorreoSe {
+  /** Primer nombre ya formateado; puede venir vacío. */
+  nombre: string;
+  /** Etiqueta de «escrituras al mes» del lead («6 a 15»); vacía = la cuenta se escribe sin ese dato. */
+  operaciones: string;
+  /** Enlace a /agendar con su token y sus UTM. */
+  enlaceAgenda: string;
+  /** Enlace a /email/baja con su token. */
+  enlaceBaja: string;
+  /** Enlace a /legal/privacidad. */
+  enlacePrivacidad: string;
+  /** Enlace a «Crear mi cuenta gratis» del SaaS con sus UTM (sin el `l=` de RF-54, que llega en la Tanda D). */
+  enlaceSaas: string;
+  /** El caso del estudio de `se-e2` se cuenta solo con el visto bueno del cliente (Spec RF-53). */
+  casoConfirmado?: boolean;
+}
+
+interface PlantillaSe {
+  asunto: string;
+  vistaPrevia: string;
+  /** Destino del único botón del correo (diseño §12.7: un valor, un botón). */
+  boton: "agenda" | "saas";
+  cuerpo: (d: DatosCorreoSe) => Bloque[];
+}
+
+/** Lo que el lead respondió en «¿Cuántas escrituras hacen al mes?»; sin ese dato, la cuenta va sin número (S10). */
+const escriturasAlMes = (d: DatosCorreoSe) =>
+  d.operaciones.trim() ? `${d.operaciones} escrituras al mes` : "las escrituras que hacen al mes";
+
+/** Lo que el estudio edita por su cuenta: cierra `se-e2` en sus dos versiones. */
+const PARRAFO_MATRIZ =
+  "Los párrafos, las mutuarias y los proyectos los edita el propio estudio: un cambio de ley o de criterio de un Conservador se aplica en minutos y rige para las operaciones siguientes.";
+
+const PLANTILLAS_SE: Record<number, PlantillaSe> = {
+  1: {
+    asunto: "Así sale una escritura en menos de 5 minutos",
+    vistaPrevia: "Cómo funciona y la cuenta con tus propios números.",
+    boton: "agenda",
+    cuerpo: (d) => [
+      {
+        p: "Respondiste las preguntas de Escritura en un clic y tu estudio calza con lo que hacemos. Solo queda elegir la hora de la demo.",
+      },
+      {
+        p: "Así funciona: creas la operación, subes la ODE, la hoja resumen y la resolución del subsidio, y cada dato aparece con la cita de dónde salió. Tú lo confirmas campo a campo con el documento al lado y descargas la escritura en Word, con la matriz de tu estudio.",
+      },
+      {
+        p: `Hazte la cuenta con tus números: ${escriturasAlMes(d)}, multiplicadas por lo que hoy te toma cada una, contra menos de 5 minutos por operación con el sistema. En la demo hacemos esa cuenta contigo, con una operación tuya.`,
+      },
+      {
+        p: "La IA no redacta: solo lee lo que subes. Lo que no está en los documentos queda en blanco, nunca inventado, y nada sale sin tu firma.",
+      },
+      { boton: "Agendar una demo" },
+    ],
+  },
+  2: {
+    asunto: "Lo que cambió en un estudio de Valparaíso",
+    vistaPrevia: "Qué ve un estudio en su primera semana.",
+    boton: "agenda",
+    cuerpo: (d) =>
+      d.casoConfirmado
+        ? [
+            {
+              p: "Un estudio de la región de Valparaíso que escritura para mutuarias partió con lo que ya tenía: su propia matriz en Word y una operación real sobre la mesa.",
+            },
+            {
+              p: "Hoy sube la ODE, la hoja resumen y la resolución, confirma cada dato campo a campo y la escritura sale con su formato de siempre. El abogado revisa, que es lo suyo, en vez de tipear.",
+            },
+            { p: PARRAFO_MATRIZ },
+            { boton: "Agendar una demo" },
+          ]
+        : [
+            { p: "Esto es lo que ve un estudio en su primera semana con Escritura en un clic:" },
+            {
+              lista: [
+                "Sube la matriz de su estudio en Word y el sistema la valida.",
+                "Carga una operación real y confirma los datos campo a campo, con el documento al lado.",
+                "Descarga la escritura en Word, con su formato de siempre, guardada por comprador.",
+              ],
+              ordenada: true,
+            },
+            { p: PARRAFO_MATRIZ },
+            { boton: "Agendar una demo" },
+          ],
+  },
+  3: {
+    asunto: "Pruébalo con tu propia operación, gratis",
+    vistaPrevia: "14 días gratis, sin tarjeta y sin instalar nada.",
+    boton: "saas",
+    cuerpo: () => [
+      {
+        p: "Si prefieres verlo por tu cuenta, puedes probar Escritura en un clic gratis por 14 días, sin tarjeta y sin instalar nada.",
+      },
+      {
+        p: "Creas tu cuenta, subes la matriz de tu estudio y haces una operación completa: la ODE, la hoja resumen y la resolución, y al final la escritura en Word. Tus datos son del estudio: se exportan completos cuando quieras y nada se usa para entrenar modelos.",
+      },
+      {
+        p: "Con este correo termina la serie. Si prefieres que lo veamos juntos, responde este correo y coordinamos la demo.",
+      },
+      { boton: "Crear mi cuenta gratis" },
+    ],
+  },
+  4: {
+    asunto: "Tu operación, ahora en tu cuenta",
+    vistaPrevia: "Lo que viste en la demo, con tu matriz y tus operaciones.",
+    boton: "saas",
+    cuerpo: () => [
+      {
+        p: "En la demo viste Escritura en un clic funcionando. El paso siguiente es tenerlo en tu cuenta, con la matriz de tu estudio.",
+      },
+      {
+        p: "La prueba es gratis por 14 días, sin tarjeta: subes tu matriz, cargas tu próxima operación y la escritura sale en Word con tu formato, guardada por comprador.",
+      },
+      {
+        p: "Nada cambia en tu forma de trabajar: la plantilla es tuya, tú confirmas cada dato y nada sale sin tu firma.",
+      },
+      { boton: "Crear mi cuenta gratis" },
+    ],
+  },
+  5: {
+    asunto: "¿Qué te frenó?",
+    vistaPrevia: "Las tres dudas que más nos hacen, respondidas.",
+    boton: "agenda",
+    cuerpo: () => [
+      {
+        p: "Una pregunta honesta: ¿qué te frenó para seguir con Escritura en un clic? Casi siempre es una de estas tres.",
+      },
+      {
+        pregunta: "El riesgo de que salga algo mal",
+        respuesta:
+          "La IA no redacta: lee los documentos y propone cada dato con su cita. Los campos de criterio siempre exigen tu confirmación y lo que no está en los documentos queda en blanco.",
+      },
+      {
+        pregunta: "Mis formatos cambian cada tanto",
+        respuesta:
+          "La matriz es la de tu estudio y la editas tú: los párrafos, las mutuarias y los proyectos se cambian desde el sistema y rigen para las operaciones siguientes.",
+      },
+      {
+        pregunta: "El precio",
+        respuesta:
+          "El plan se elige por operaciones al mes y se puede cambiar. La prueba es gratis por 14 días, sin tarjeta.",
+      },
+      { p: "Si la tuya es otra, cuéntanosla en una línea. Son 15 minutos y sirven igual para decidir que no." },
+      { boton: "Agendar 15 minutos" },
+    ],
+  },
+};
+
+/**
+ * Arma el correo `numero` (1 a 5) de la secuencia SE. Reutiliza el escape, el saludo, los bloques y el pie legal de la
+ * S1 (`email-s1.ts`): el único enlace que un bloque de botón conoce es `enlaceAgenda`, así que el correo que lleva al
+ * SaaS pasa ahí su propio enlace. El asunto no va en el `<title>`: el título es fijo.
+ */
+export function armarCorreoSe(numero: number, d: DatosCorreoSe): CorreoAviso {
+  const plantilla = PLANTILLAS_SE[numero];
+  if (!plantilla) throw new Error(`La secuencia SE no tiene el correo ${numero}`);
+  const datos: DatosCorreo = {
+    nombre: d.nombre,
+    empresa: "",
+    enlaceAgenda: plantilla.boton === "saas" ? d.enlaceSaas : d.enlaceAgenda,
+    enlaceBaja: d.enlaceBaja,
+    enlacePrivacidad: d.enlacePrivacidad,
+  };
+  const bloques = plantilla.cuerpo(d);
+
+  const texto = [saludo(datos), ...bloques.map((b) => bloqueTexto(b, datos)), FIRMA, "--", ...pieTexto(datos)].join(
+    "\n\n",
+  );
+
+  const html = [
+    '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+    "<title>Escritura en un clic</title></head>",
+    '<body style="margin:0;padding:0;background:#f5f7fa">',
+    `<div style="display:none;max-height:0;overflow:hidden">${escapar(plantilla.vistaPrevia)}</div>`,
+    '<div style="max-width:560px;margin:0 auto;padding:28px 20px;background:#ffffff;font-family:Arial,Helvetica,sans-serif">',
+    `<p style="${ESTILO_P}">${escapar(saludo(datos))}</p>`,
+    ...bloques.map((b) => bloqueHtml(b, datos)),
+    `<p style="${ESTILO_P}">${FIRMA}</p>`,
+    '<hr style="border:none;border-top:1px solid #e5e7eb;margin:28px 0 16px">',
+    pieHtml(datos),
+    "</div></body></html>",
+  ].join("");
+
+  return { asunto: plantilla.asunto, texto, html };
 }

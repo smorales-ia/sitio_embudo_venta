@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-21T20:30:00Z",
+  "paso": "gate",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos (FA-131, FA-046, FA-138)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Gate", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "El paso test:hooks tarda unos 6 min y pasa del tiempo de 120 s de la terminal: correrlo en segundo plano y leer su salida al terminar.",
+      "sintoma": "Al correr pnpm run test:hooks en primer plano, la terminal lo manda a segundo plano a los 120 s sin salida.",
+      "causa_raiz": "La suite corre mas de 1000 pruebas de hooks y scripts de la fabrica en un solo proceso node --test.",
+      "solucion": "Lanzarlo con run_in_background y esperar su fin antes de escribir 04-gate.json; no lanzar una segunda copia mientras corre.",
+      "prevencion": "Al planear el gate, marcar test:hooks como paso lento y dar un tiempo de espera mayor.",
+      "firma": "tests/entorno",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "destino_sugerido": "referencia.md §Gate (nota de tiempos)",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "alta"
+    }
+  ]
+}

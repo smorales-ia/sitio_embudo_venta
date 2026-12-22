@@ -1,0 +1,137 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T21:25:00Z",
+  "paso": "construccion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes 1 a 3 y descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Vuelta 2 · pendiente 3 (cabecera de baja)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 · C11, alcance NO", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "vuelta 1 · Tests que creo mal", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente · §Vueltas", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "RUTA_BAJA y la cabecera List-Unsubscribe de la S1", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7, C8, C9 (alcance del guardián: imports directos)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "C11 (cabecera corregida)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Una lectura paginada sin filtro por estado se tapa sola: a los 50 leads viejos el lead nuevo nunca recibe su primer correo.",
+      "sintoma": "urlLeads traía siempre los 50 leads más antiguos de la oferta calificados y con consentimiento, ordenados por creado_en.asc; los que ya terminaron la secuencia o salieron de la ventana de 7 días ocupaban la página para siempre.",
+      "causa_raiz": "Se dejó el filtro fino en la app (RN-15, «la app decide») y se olvidó que el límite de la página es del servidor: filtrar en el código no libera cupos.",
+      "solucion": "Sumar al PostgREST `or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)` y ordenar por `correo_ultimo_envio.asc.nullsfirst,creado_en.asc`, sin tocar el límite de 50.",
+      "prevencion": "Cuando una pasada lee con `limit`, el filtro del servidor tiene que excluir a quien ya no puede recibir nada y el orden tiene que poner primero a quien más lo espera; filtrar solo en la app no basta.",
+      "firma": "api/lectura-paginada-sin-filtro",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RF-44", "RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 113, "extracto": "\"or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)\"" },
+        { "comando": "grep -n \"correo_estado\\|order=\" src/lib/correos/secuencia-escritura.ts", "extracto": "113: \"or=(correo_estado.is.null,…)\" · 114: \"order=correo_ultimo_envio.asc.nullsfirst,creado_en.asc\"" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de la URL de lectura: toda pasada con `limit=` debe traer también un filtro de estado y un `order=`",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Un comentario que dice «quien está en prueba o cliente no recibe nada» no vale si la condición vive dentro de una sola rama.",
+      "sintoma": "La guardia de `prueba`/`cliente` solo existía implícita dentro de la rama `demo_hecha`; un lead convertido sin fila en `citas` y sin `correo_estado` recibía `se-e1`.",
+      "causa_raiz": "La condición se escribió como efecto colateral de `etapa_venta === \"demo_hecha\"` en vez de como guardia propia al inicio de la función.",
+      "solucion": "`ETAPAS_CONVERTIDAS = new Set([\"prueba\", \"cliente\"])` y un `return null` antes de las tres ramas de `siguienteCorreoSe`.",
+      "prevencion": "En una función de decisión con varias ramas, cada «nunca» va como guardia al inicio, no dentro de una rama; si el comentario de cabecera lo promete, el código lo tiene que cumplir para cualquier entrada.",
+      "firma": "metodo/guardia-en-rama-no-es-invariante",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RN-19"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 154, "extracto": "if (ETAPAS_CONVERTIDAS.has(lead.etapa_venta ?? \"\")) return null;" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar RUTA_BAJA de la S1 en vez de repetir «/api/email/baja» mantuvo una sola fuente para la baja en un clic (FA-125).",
+      "solucion": "La cabecera `List-Unsubscribe` de SE usa `${sitio}${RUTA_BAJA}` importado de `src/lib/email/rutas.ts`; el cuerpo y el pie siguen con la página `/email/baja`.",
+      "prevencion": "Antes de escribir un literal de ruta, buscar si ya existe su constante: la S1 y SE comparten la ruta de baja y tienen que moverse juntas.",
+      "firma": "api/ruta-de-baja-una-sola-fuente",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 40, "extracto": "export const RUTA_BAJA = \"/api/email/baja\";" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 280, "extracto": "\"List-Unsubscribe\": `<${bajaUnClic}>`," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn \"/api/email/baja\" src/ → solo en src/lib/email/rutas.ts (la constante) y en comentarios",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "La cabecera de baja en un clic (RFC 8058) tiene que apuntar a la ruta de API, no a la página: la página no atiende POST.",
+      "sintoma": "En la vuelta 1 la cabecera `List-Unsubscribe` de SE llevaba `${sitio}/email/baja?t=…`, copiando el criterio C11 de la spec; con `List-Unsubscribe-Post` el lector de correo habría hecho un POST a una página que solo atiende GET y la baja nunca se habría registrado.",
+      "causa_raiz": "El criterio de la spec describía el enlace del cuerpo y se aplicó también a la cabecera, aunque la S1 ya hacía la distinción.",
+      "solucion": "Cabecera con la ruta de API y cuerpo/pie con la página, como la S1. El probador-rojo corrigió el test del candado y el constructor separó las dos URL con un solo token.",
+      "prevencion": "Cuando un criterio de la spec choca con lo que el código ya hecho resuelve mejor, se construye lo que dice el candado y se deja la propuesta en «Tests que creo mal»: así se corrige en una vuelta sin romper el candado.",
+      "firma": "api/baja-un-clic-ruta-api",
+      "alcance": "plataforma:brevo",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RN-13"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 29, "extracto": "`List-Unsubscribe` debe ser exactamente `<${SITIO}/api/email/baja?t=<token de baja>>` (ruta de API que recibe el POST de un clic, RFC 8058)" },
+        { "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts", "extracto": "Test Files 1 passed · Tests 13 passed" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep \"List-Unsubscribe\" en src/: toda cabecera lleva la ruta de API, nunca la página",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Tocar solo los tres pendientes y dejar lo demás en notas (FA-128) cerró la vuelta 2 con un único archivo modificado.",
+      "solucion": "La vuelta 2 cambió solo `src/lib/correos/secuencia-escritura.ts`; el interruptor `CORREO_SE_ACTIVA` que sugería un revisor no entró (el aprobador ya lo descartó por alcance) y el aviso de no encender SE antes del bloque 5 quedó en el informe.",
+      "prevencion": "Los pendientes del aprobador son la lista completa de la vuelta: lo demás se anota, no se aplica.",
+      "firma": "factory/vuelta-solo-los-pendientes",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git status --short", "extracto": " M .fabrica/tareas/escritura-c/03-construccion.md\n M src/lib/correos/secuencia-escritura.ts" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar escritura-c", "extracto": "CE1 OK · CE2 OK · CE3 OK · Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar <id>",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

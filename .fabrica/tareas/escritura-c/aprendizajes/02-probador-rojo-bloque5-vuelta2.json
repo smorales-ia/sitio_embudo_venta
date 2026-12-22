@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T23:12:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      {
+        "ruta": ".fabrica/tareas/escritura-c/01-spec.md",
+        "seccion": "RN-19 C1..C14",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/correos/secuencia-escritura.ts",
+        "seccion": "siguienteCorreoSe, pasada, medirEventoSe",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/email/rutas.ts",
+        "seccion": "manejarBaja, leadDelToken, manejarEventoBrevo, manejarPendientesEmail",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/escritura-c/bloques/4/02-pruebas.md",
+        "seccion": "molde del informe y contrato de nombres",
+        "util": "si"
+      }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-v2-01",
+      "tipo": "leccion",
+      "resumen": "Un test de un bloque anterior que afirma ausencia total de parches queda viejo cuando un bloque posterior agrega el PATCH de conversion; al ampliar una regla, barrer las aserciones de ausencia de los bloques previos.",
+      "firma": "pruebas/asercion-ausencia-vieja-tras-regla-nueva",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts",
+          "extracto": "Tests 26 passed (26)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

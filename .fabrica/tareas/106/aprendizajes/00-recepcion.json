@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-21T20:30:00-03:00",
+  "paso": "recepcion",
+  "issue": 106,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar · Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea · Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Filas de oferta escritura y flujo de la oferta", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "Filas RF-56, RN-22, RF-54, RF-55, RN-21", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.8 líneas 340 a 349", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§10 y §12", "util": "si" },
+      { "ruta": "docs/embudo-escritura/04-prompts-v0.md", "seccion": "§5 Pantalla videos", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda D y tanda C", "util": "si" },
+      { "ruta": "docs/brain/decisiones/README.md", "seccion": "lista de decisiones", "util": "no" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "título", "util": "no" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Textos y tono, Ley 21.719", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Dónde vive cada cosa", "util": "si" },
+      { "ruta": "src/components/escritura/VideoYoutube.tsx", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "C8 de RF-56", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "seccion": "C5/C6 desvío", "util": "si" },
+      { "ruta": "next.config.ts", "seccion": "redirects", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "versión 3 y definiciones", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cómo forzar utm_content=videos con enlacePruebaEscritura sin cambiar enlaces-saas.ts",
+        "donde_busco": ["docs/brain/INDICE.md", "src/lib/enlaces-saas.ts", "docs/embudo-escritura/01-diseno-construccion.md §9.1"]
+      },
+      {
+        "pregunta": "Número de issue de la tanda C (RF-54, RF-55, RN-21)",
+        "donde_busco": [".fabrica/tareas/*/issue.md", "docs/embudo-escritura/02-plan-construccion-tandas.md §4 tanda C"]
+      }
+    ]
+  },
+  "items": []
+}

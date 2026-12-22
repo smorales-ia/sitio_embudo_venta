@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "issue": 106,
+  "fecha": "2026-12-21T21:10:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/01-spec.md", "seccion": "6. Riesgos y supuestos, 7. Preguntas", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "innegociable 1 (ley 21.719)", "util": "si" },
+      { "ruta": "content/legal/privacidad.md", "seccion": "proveedores", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "alcance": "proyecto",
+      "resumen": "El diff suma una petición a un dominio de Google (i.ytimg.com) antes del consentimiento sin fila en la política de privacidad; el script no lo ve (aquí ya era alto por next.config.ts).",
+      "sintoma": "riesgo.mjs da alto solo por next.config.ts; sin ese archivo, una miniatura de YouTube nueva antes del clic quedaría en bajo o medio.",
+      "causa_raiz": "Ninguna regla del script mira las líneas agregadas en busca de hosts de terceros que el navegador pide sin acción de la persona (ley 21.719, innegociable 1 de CLAUDE.md).",
+      "solucion": "Juicio alto, sin auto-merge; la decisión (sumar YouTube a la política o fachada sin miniatura) es de Sergio, P1 de la spec.",
+      "prevencion": "Que el script suba a alto cuando las líneas agregadas de src/components/** o src/app/** (sin tests) nombren un host https:// externo que no esté en una lista de hosts ya declarados en content/legal/privacidad.md.",
+      "firma": "factory/riesgo-host-tercero-antes-del-consentimiento",
+      "reglas_relacionadas": ["RF-56", "RN-22"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "nivel alto · motivos: next.config.ts (alto), src/config/publico.ts (medio)" },
+        { "ruta": "src/lib/escritura-videos.ts", "linea": 14, "extracto": "return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;" },
+        { "ruta": "content/legal/privacidad.md", "linea": 46, "extracto": "| Google (Calendar y Meet) | Invitación y videollamada | Estados Unidos |" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs o riesgo.reglas_proyecto: git diff origin/dev...HEAD -U0 -- 'src/**' ':(exclude)*.test.*' | grep '^+' | grep -oE 'https://[a-z0-9.-]+' | sort -u, y si aparece un host que no está en una lista de hosts declarados (factory.config.json, junto a la política) → alto, motivo «host de terceros nuevo: confirmar que figura en content/legal/privacidad.md».",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "alcance": "plataforma:railway",
+      "resumen": "Una página que lee una variable del servidor al compilar (metadataBase desde urlSitio()) no la verifica el gate, que compila sin variables.",
+      "sintoma": "El gate dio build verde con el aviso de metadataBase; en Railway el resultado depende de SITIO_URL o RAILWAY_PUBLIC_DOMAIN al compilar, y un valor sin esquema rompe el build con new URL().",
+      "causa_raiz": "El contrato de riesgo no distingue código que corre en tiempo de compilación con variables de entorno (nivel de módulo en src/app/**/page.tsx).",
+      "solucion": "Motivo de juicio en 07-riesgo.json (el nivel ya era alto por el script).",
+      "prevencion": "Subir a medio un page.tsx o layout.tsx que llame funciones de configuración de entorno a nivel de módulo (fuera del componente).",
+      "firma": "factory/riesgo-variable-al-compilar",
+      "evidencia": [
+        { "ruta": "src/app/escritura/videos/page.tsx", "linea": 9, "extracto": "const sitioUrl = urlSitio();" },
+        { "ruta": ".fabrica/tareas/106/04-gate.json", "extracto": "build: Aviso sin error: metadataBase no definido para og:image." }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs: medio si una línea agregada de src/app/**/(page|layout).tsx, fuera de una función, llama urlSitio( o process.env. que no empiece con NEXT_PUBLIC_.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
