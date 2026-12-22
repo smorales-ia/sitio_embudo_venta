@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-22T19:40:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Vueltas", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "seccion": "§3, §5 C6–C9, §6 Seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/03-construccion.md", "seccion": "Archivos de la vuelta 2 y pendientes atendidos", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/06-aprobacion.json", "seccion": "pendientes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "hostsIndebidos y codigoSrc (C9 excluye *.test.ts)", "util": "si" },
+      { "ruta": "infra/n8n/README.md", "seccion": "Workflow supabase-despierto · pasos 1–7", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Vuelta 2 sin cambio de superficie: el único cambio en el flujo es el escape \\\\n del jsonBody; sigue sin credenciales, sin host de Supabase y copiando solo el código HTTP, nunca el cuerpo.",
+      "firma": "n8n/workflow-sin-credenciales-ni-cuerpo",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff 246e287..HEAD --stat -- ':(exclude).fabrica'", "extracto": "infra/n8n/README.md | 10 +++++++--- · n8n/workflows/pruebas/supabase-despierto.json | 2 +-" },
+        { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "linea": 55, "extracto": "\"value\": \"={{ $env.BREVO_API_KEY }}\"" },
+        { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "linea": 65, "extracto": "String(($json.error && ($json.error.httpCode || $json.error.status)) || \"sin respuesta\")" },
+        { "comando": "git diff origin/dev...HEAD -- ':(exclude).fabrica' | grep '^+' | grep -i -E 'sb_secret_[A-Za-z0-9]{8,}|xkeysib-|eyJ[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{16,}|NEXT_PUBLIC_(SUPABASE|HUBSPOT|BREVO|N8N)'", "extracto": "solo las dos cadenas de la lista de prohibidos del test (src/lib/supabase-despierto.test.ts, sin valor)" },
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -E '^\\.env|\\.claude/|\\.github/|hooks/|\\.check\\.mjs$|adjuntos/'", "extracto": "ninguno" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/supabase-despierto.test.ts › C7 (sin credentials, supabase.co, sb_secret_, eyJ, xkeysib-) y C8 (sin $json.body ni $json.data)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Un test de src/ que afirma la URL de la API de Brevo de un workflow no rompe la guardia RN-15 C9: codigoSrc excluye *.test.ts a propósito; no es hallazgo de seguridad porque no hay llamada.",
+      "sintoma": "grep -rln api.brevo.com src/ lista src/lib/supabase-despierto.test.ts; la skill plataforma-automatizacion dice «los hosts de correo y redes en ningún archivo de src/».",
+      "causa_raiz": "La frase de la skill resume la guardia sin decir que solo recorre código (no pruebas); la guardia sí lo distingue (línea 77: !/\\.test\\.tsx?$/).",
+      "solucion": "Contrastar con el código de la guardia antes de levantar un hallazgo; el gate verde confirma.",
+      "prevencion": "Un revisor que vea un host de API en un *.test.ts de src/ mira primero si el archivo lo usa para llamar (fetch) o solo para afirmar un literal del JSON de n8n.",
+      "firma": "tests/host-api-en-test-no-es-llamada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 77, "extracto": ".filter((f) => /\\.tsx?$/.test(f) && !/\\.test\\.tsx?$/.test(f))" },
+        { "ruta": "src/lib/supabase-despierto.test.ts", "linea": 96, "extracto": "expect(aviso?.parameters.url).toBe(\"https://api.brevo.com/v3/smtp/email\");" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts en verde con un *.test.ts de src/ que nombre api.brevo.com",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

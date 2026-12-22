@@ -2,7 +2,7 @@
   "id": "119",
   "titulo": "chore: el chequeo de salud de Supabase pasa al n8n de iapro · PRODUCCIÓN, con aviso por correo",
   "rama": "fabrica/119-chequeo-salud-supabase-n8n",
-  "etapa": "revision",
+  "etapa": "aprobacion",
   "vueltas": 2,
   "riesgo": null,
   "bloqueo": null,
@@ -83,6 +83,12 @@
       "etapa": "gate",
       "resultado": "verde",
       "fecha": "2026-12-22T19:24:17.965Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-22T19:26:47.076Z",
       "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
     }
   ],
