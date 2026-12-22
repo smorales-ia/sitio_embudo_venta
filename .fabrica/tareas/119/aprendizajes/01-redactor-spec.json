@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T19:20:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril, riesgo, candado", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-33, TBD-15, RN-15", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5 (121-131) y TBD-15 (238)", "util": "si" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4.1", "util": "si" },
+      { "ruta": "infra/n8n/README.md", "seccion": "Workflow supabase-despierto", "util": "si" },
+      { "ruta": "src/lib/supabase-despierto.test.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Hay un chequeo de salud del hosting que apunte a /api/salud?",
+        "donde_busco": ["railway.json", "railway.toml", "nixpacks.toml", "docs/"],
+        "respuesta_hallada_en": "no hallado; queda como supuesto S4 de la spec"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-33 y TBD-15 de la Spec dicen que el ping diario es el cron del hosting; tras #119 y el paso de Sergio pasa al flujo n8n con aviso y 503 en sin_configurar.",
+      "firma": "spec/rf-33-tbd-15-ping-en-n8n",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 130, "extracto": "el servicio cron supabase-despierto de Railway (production) lo llama una vez al día" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 238, "extracto": "Servicio cron supabase-despierto en Railway (production) ... ni en n8n (el n8n de iapro aún no existe; se puede mover ahí cuando exista)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill stack-app dice que solo src/lib/*.test.ts entra en vitest; vitest.config.mts incluye src/**/*.test.ts.",
+      "firma": "brain/vitest-include-src",
+      "evidencia": [
+        { "ruta": "vitest.config.mts", "linea": 10, "extracto": "include: [\"src/**/*.test.ts\"]" },
+        { "ruta": ".claude/skills/stack-app/SKILL.md", "extracto": "tests co-ubicados como src/lib/*.test.ts (solo esa carpeta entra en vitest.config.mts)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n include vitest.config.mts",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "Quedan diciendo que el ping es el cron del hosting: skill plataforma-datos y docs/decisiones-equipo.md:67; #119 no los toca.",
+      "firma": "brain/supabase-despierto-cron-hosting",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "linea": 23, "extracto": "el servicio cron supabase-despierto de Railway (production) llama a GET /api/salud cada día" },
+        { "ruta": "docs/decisiones-equipo.md", "linea": 67, "extracto": "Un servicio cron supabase-despierto en Railway (production) llama cada día a GET /api/salud (00:00 UTC, 21:00 en Chile)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn \"cron .supabase-despierto. de Railway\" .claude/skills docs/decisiones-equipo.md",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "Respuestas de Sergio aplicadas: sin IF (aviso por la salida de error del HTTP), 503 también en sin_configurar, chequeo a las 8:00 de Chile.",
+      "firma": "spec/respuestas-aplicadas-supabase-despierto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/119/01-spec.md", "extracto": "C1, C5, C6, C7 y C9 llevan **Respuesta:** issue.md §Respuestas" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}
