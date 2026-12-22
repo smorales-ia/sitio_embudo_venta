@@ -3,14 +3,14 @@
   "issue": 117,
   "agente": "probador-gate",
   "modelo": "claude-haiku-5-5",
-  "fecha": "2026-12-22T17:50:00Z",
+  "fecha": "2026-12-22T18:07:11Z",
   "paso": "gate",
   "vuelta": 1,
   "lecturas": {
     "archivos": [
       { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar", "util": "si" },
       { "ruta": "docs/brain/reglas/comandos.md", "seccion": "Reglas de comandos", "util": "si" },
-      { "ruta": ".fabrica/brain/reglas.md", "seccion": "FA-131, FA-138, FA-141", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos (FA-131, FA-138, FA-141)", "util": "si" },
       { "ruta": ".github/workflows/gate.yml", "util": "si" },
       { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
       { "ruta": ".fabrica/tareas/117/01-spec.md", "util": "parcial" }
@@ -21,22 +21,22 @@
     {
       "id": "probador-gate-01",
       "tipo": "error_gate",
-      "resumen": "test:hooks se cuelga más de 10 min tras la prueba 514 (doppler-respaldo.check.mjs) y no termina.",
-      "sintoma": "pnpm run test:hooks no devuelve código ni termina; el último subtest impreso es «sin token o con error de la API falla con un mensaje claro y no escribe nada», sin «not ok» previo. El proceso quedó en estado S más de 14 min y el log dejó de crecer.",
-      "causa_raiz": "Sin determinar. Una prueba de scripts/fabrica/doppler-respaldo.check.mjs o la siguiente en el mismo node --test espera algo que no llega (posible llamada a un binario o a la red). No se investigó: el comando de Doppler está prohibido para esta sesión.",
-      "solucion": "Revisar en esa prueba si invoca un proceso externo sin tiempo límite o sin la variable que lo evita; fijar un timeout por prueba en node --test. Decisión del constructor.",
+      "resumen": "Una corrida anterior de test:hooks en esta vuelta se colgó tras la prueba 514; en la corrida de este gate terminó con código 0.",
+      "sintoma": "En una corrida anterior, pnpm run test:hooks no devolvió código ni terminó; el último subtest impreso fue «sin token o con error de la API falla con un mensaje claro y no escribe nada», sin «not ok» previo. El proceso quedó más de 10 min sin escribir y se detuvo a mano por PID. En la corrida de este gate (sha 5281872f…) el mismo paso terminó con exit 0 sin intervención.",
+      "causa_raiz": "Sin determinar. Una prueba de scripts/fabrica/doppler-respaldo.check.mjs o la siguiente en el mismo node --test pudo esperar algo que no llegó (posible proceso externo o red sin tiempo límite). No se investigó: el comando de Doppler está prohibido para esta sesión.",
+      "solucion": "Revisar si esa prueba invoca un proceso externo sin tiempo límite; fijar un timeout por prueba en node --test. Decisión del constructor o de la fábrica.",
       "prevencion": "Un check de la fábrica que se cuelga debe fallar con timeout, no dejar el gate sin código de salida.",
       "firma": "gate/test-hooks-cuelgue",
       "alcance": "factory",
       "destino_sugerido": "check_ci",
       "verificable_con_codigo": true,
       "severidad": "media",
-      "confianza": "medida",
+      "confianza": "baja",
       "evidencia": [
         {
           "ruta": "scripts/fabrica/doppler-respaldo.check.mjs",
           "comando": "TZ=UTC pnpm run test:hooks",
-          "extracto": "ok 513 - baja con el token de servicio, enmascara cada valor antes de escribir y dice solo cuántas\nok 514 - sin token o con error de la API falla con un mensaje claro y no escribe nada\n(sin más líneas durante más de 10 min; proceso detenido a mano por PID)"
+          "extracto": "ok 513 - baja con el token de servicio, enmascara cada valor antes de escribir y dice solo cuántas\nok 514 - sin token o con error de la API falla con un mensaje claro y no escribe nada\n(sin más líneas durante más de 10 min en la corrida anterior; en esta corrida, exit 0)"
         }
       ]
     }

@@ -1,14 +1,14 @@
 {
-  "ok": false,
-  "sha": "f9dac2eda69459700df115929c419ed2a45cb214",
+  "ok": true,
+  "sha": "5281872f669a759ced2045a961eae3f0b94e9f39",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "tsc y next typegen sin errores; tipos generados." },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida de stack-app, no cuentan)." },
-    { "nombre": "test", "ok": true, "resumen": "529/529 pruebas en 44 archivos (TZ=UTC)." },
-    { "nombre": "test:hooks", "ok": false, "resumen": "BLOQUEADO: el proceso se quedó colgado más de 10 min tras la prueba 514 («sin token o con error de la API…», scripts/fabrica/doppler-respaldo.check.mjs); 0 pruebas en rojo antes del cuelgue. No es rojo de código; no se reintentó." },
-    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES 0, AVISOS 42 (11 de tamaño, p. ej. revisor-ux.md 61 líneas, máximo 60)." },
-    { "nombre": "spec:check", "ok": true, "resumen": "116 archivos revisados · 0 errores · 0 avisos." },
-    { "nombre": "build", "ok": true, "resumen": "pnpm run build sin errores; rutas prerenderizadas y dinámicas listadas." }
+    { "nombre": "typecheck", "ok": true, "resumen": "pnpm run typecheck exit 0; sin errores de tipos" },
+    { "nombre": "lint", "ok": true, "resumen": "pnpm run lint exit 0; sin errores" },
+    { "nombre": "test", "ok": true, "resumen": "TZ=UTC · 44/44 archivos, 529/529 tests en verde" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "pnpm run test:hooks exit 0 en esta corrida (en una corrida anterior de la vuelta 1 se colgó sin salida; ver aprendizajes)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 42 avisos (no cuentan para el gate)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "116 archivos revisados · 0 errores · 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "pnpm run build exit 0; next build compila y genera las rutas" }
   ],
-  "fecha": "2026-12-22T17:50:00Z"
+  "fecha": "2026-12-22T18:07:11Z"
 }

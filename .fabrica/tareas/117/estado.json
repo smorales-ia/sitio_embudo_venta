@@ -2,7 +2,7 @@
   "id": "117",
   "titulo": "bug: la pasada de etapas del CRM falla con 502 en producción y el flujo de n8n lo da por exitoso (RF-52)",
   "rama": "fabrica/117-pasada-etapas-crm-502",
-  "etapa": "gate",
+  "etapa": "revision",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -54,6 +54,12 @@
       "etapa": "gate",
       "resultado": "reanudada",
       "fecha": "2026-12-22T17:59:44.289Z",
+      "sesion": "cse_019NUukAMPgYwqPEemwdmMtP"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-22T18:07:27.978Z",
       "sesion": "cse_019NUukAMPgYwqPEemwdmMtP"
     }
   ],
