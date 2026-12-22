@@ -1,0 +1,18 @@
+{
+  "id": "119",
+  "titulo": "chore: el chequeo de salud de Supabase pasa al n8n de iapro · PRODUCCIÓN, con aviso por correo",
+  "rama": "fabrica/119-chequeo-salud-supabase-n8n",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-22T16:07:10.305Z",
+      "sesion": "cse_019NUukB2SCfwjpyNy8d1DHR"
+    }
+  ]
+}
