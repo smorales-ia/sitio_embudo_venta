@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "issue": 112,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T03:10:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/01-spec.md", "seccion": "§6 Riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/06-aprobacion.json", "seccion": "descartes", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "content/legal/** sube solo a alto por riesgo.reglas_proyecto: el script lo marcó y el juicio no tuvo que subir nada.",
+      "sintoma": "Diff de 2 líneas de texto en content/legal/privacidad.md y content/legal/cookies.md.",
+      "solucion": "Nivel alto, sin auto-merge; el PR lo mezcla Sergio.",
+      "firma": "factory/riesgo-legal-por-regla-proyecto",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-21"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "\"nivel\": \"alto\", \"auto_merge\": false, regla content/legal/** en los 2 archivos" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya cubierto por riesgo.reglas_proyecto de factory.config.json (content/legal/** → alto).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La fila de cookies dice que el video se carga solo al apretar, pero /gracias y /documentos cargan YouTube al entrar si Railway les pone un ID: el gate no puede verificarlo.",
+      "sintoma": "Texto legal que depende de variables NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID y NEXT_PUBLIC_VIDEO_DOCUMENTOS_YOUTUBE_ID, que la fábrica no ve.",
+      "firma": "spec/legal-youtube-sin-fachada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-22", "RF-21"],
+      "evidencia": [
+        { "ruta": "src/app/gracias/page.tsx", "linea": 48 },
+        { "ruta": "src/app/documentos/page.tsx", "linea": 79 },
+        { "ruta": "src/config/publico.ts", "linea": 23 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Una prueba vitest que falle si un archivo de src/app/** fuera de VideoYoutube.tsx arma un src con youtube-nocookie.com/embed (fachada obligatoria, RN-22); no es una regla del script de riesgo.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

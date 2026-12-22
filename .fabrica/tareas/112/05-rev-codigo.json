@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "content/legal/cookies.md",
+      "linea": 13,
+      "detalle": "La frase «el video se carga solo cuando aprietas» vale para /escritura/videos y /escritura/gracias (fachada VideoYoutube). src/app/gracias/page.tsx:48 y src/app/documentos/page.tsx:79 cargan el iframe de youtube-nocookie al entrar si tienen ID. En src/config/publico.ts esos dos IDs están vacíos; no se puede saber si Railway los define. El texto es literal del issue y el código está fuera del alcance (spec P2).",
+      "sugerencia": "No cambiar nada en esta tarea. Mantener P2 en los pendientes del PR: dejar vacíos NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID y NEXT_PUBLIC_VIDEO_DOCUMENTOS_YOUTUBE_ID hasta que otra tarea les ponga la fachada."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "content/legal/privacidad.md",
+      "linea": 3,
+      "detalle": "La política cambia y «Última actualización» sigue mostrando la fecha anterior (fechaActualizacion en src/config/empresa.ts), aunque el §8 dice que cada cambio se publica con su fecha. El issue deja el código fuera del alcance (spec P1). Pasa lo mismo en content/legal/cookies.md:3.",
+      "sugerencia": "No cambiar nada en esta tarea. Dejar P1 en los pendientes del PR para que Sergio decida si pide actualizar la fecha."
+    }
+  ]
+}

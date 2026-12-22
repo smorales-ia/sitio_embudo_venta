@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "issue": 112,
+  "agente": "constructor",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-22T02:54:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/112/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA que todo agente cumple", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: las dudas sobre la exactitud del texto legal se avisaron en el informe, sin cambiar el texto literal del issue.",
+      "firma": "metodo/avisar-fuera-de-alcance",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/112/03-construccion.md", "extracto": "Para quien revisa el PR (no se cambió nada: FA-128)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Un Cn que mide con origin/dev...HEAD no ve los cambios sin commit: el constructor no puede verificarlo tal como está escrito.",
+      "sintoma": "C3 y C6 miden líneas agregadas con git diff origin/dev...HEAD, y el constructor no hace commit.",
+      "solucion": "Medir contra el árbol de trabajo (git diff origin/dev -- ruta) y repetir el comando tras el commit.",
+      "firma": "spec/criterio-diff-sin-commit",
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev -- content/legal/privacidad.md", "extracto": "1\t0\tcontent/legal/privacidad.md" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "factory"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "issue": 112,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-22T03:02:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "leccion",
+      "resumen": "En el carril sin-codigo, el commit que solo marca omitida la etapa de pruebas se titula «pruebas en rojo» y no trae ninguna prueba.",
+      "firma": "factory/mensaje-commit-etapa-omitida",
+      "evidencia": [
+        { "comando": "git show --stat 72ce4d1", "extracto": "test(embudo-iapro): pruebas en rojo de #112 / Carril sin-codigo: la etapa de pruebas se omite. / .fabrica/tareas/112/estado.json | 10" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

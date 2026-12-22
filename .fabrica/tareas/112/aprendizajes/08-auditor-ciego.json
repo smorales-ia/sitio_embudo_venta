@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 112,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-22T03:20:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril, §Candado, CE1–CE4", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/01-spec.md", "seccion": "§3 alcance, §5 criterios C1–C7, §6 riesgos", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate.liviano, rutas, riesgo.reglas_proyecto content/legal/**", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 1 (ley 21.719, proveedor nuevo en privacidad.md)", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "§Ley 21.719 y «auditor»", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Tests y gate, «auditor»", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "regla_aplicada",
+      "resumen": "En un carril sin código, los Cn escritos como comando exacto (grep -cxF, git diff --numstat) hicieron la auditoría reproducible por cualquiera en un minuto.",
+      "firma": "spec/criterios-por-comando",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/112/01-spec.md", "linea": 72, "comando": "grep -cxF '| Google (YouTube) | …' content/legal/privacidad.md", "extracto": "1" },
+        { "comando": "git diff --numstat origin/dev...HEAD -- content/legal/cookies.md ':(exclude).fabrica'", "extracto": "1\t0\tcontent/legal/cookies.md" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "Un texto legal que describe un comportamiento del sitio se audita también contra el código: la fachada, el dominio sin cookies y la miniatura existen donde el legal lo afirma.",
+      "sintoma": "La fila de cookies dice «se carga solo cuando aprietas» y «versión sin cookies»; si fueran falsas, el legal publicado mentiría.",
+      "solucion": "Grep de youtube-nocookie, i.ytimg.com, referrerPolicy y «Ver el video» en src/ antes del veredicto.",
+      "prevencion": "Para content/legal/** el auditor cita la ruta:línea del código que hace cierta cada afirmación del texto.",
+      "firma": "metodo/legal-contra-codigo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-21", "RN-22"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/escritura-gracias.ts", "linea": 15, "extracto": "https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1" },
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 60, "extracto": "referrerPolicy=\"no-referrer\"" },
+        { "ruta": "src/content/escritura.ts", "linea": 164, "extracto": "videoBoton: \"Ver el video\"" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'youtube-nocookie' src --include=*.ts --include=*.tsx | grep -v .test.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "pnpm test:hooks tarda más de 300 s (385 s medidos): el auditor debe lanzarlo en segundo plano desde el inicio para no chocar con el tope de un comando en primer plano.",
+      "sintoma": "El comando pasó a segundo plano al cumplir 300 s y hubo que esperar su archivo de salida.",
+      "solucion": "Lanzar test:hooks con run_in_background mientras se corren los grep de los Cn.",
+      "firma": "comandos/test-hooks-duracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "pnpm test:hooks", "extracto": "# tests 1049 · # pass 1021 · # fail 0 · # skipped 28 · # duration_ms 385042" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/agents/auditor-ciego.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-04",
+      "tipo": "leccion",
+      "resumen": "alcance.mjs verificar imprime «CE3 OK · brain:check sin errores:» seguido de un aviso [tamano]: la frase se lee como contradicción aunque brain:check salga 0.",
+      "sintoma": "CE3 OK · brain:check sin errores:   [tamano] .claude/agents/revisor-ux.md — 61 líneas (máximo 60)",
+      "causa_raiz": "El script pega la última línea de la salida de brain:check al texto del CE aunque sea un aviso, no un error.",
+      "solucion": "Separar «sin errores» de «N avisos» o no pegar la salida cuando el exit es 0.",
+      "firma": "factory/alcance-ce3-aviso",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 112", "extracto": "CE3 OK · brain:check sin errores:   [tamano] .claude/agents/revisor-ux.md — 61 líneas (máximo 60)" },
+        { "comando": "pnpm brain:check; echo $?", "extracto": "8 avisos [tamano] · EXIT 0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar <id> | grep 'CE3' | grep -c '\\[tamano\\]' → 0",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
