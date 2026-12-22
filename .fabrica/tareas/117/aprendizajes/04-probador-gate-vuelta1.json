@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "issue": 117,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-22T10:57:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "Reglas de comandos", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "FA-131, FA-135, FA-138, FA-141", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/117/01-spec.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "error_gate",
+      "resumen": "El paso test sale rojo: 2 pruebas de registro de migraciones esperan 'pendiente' y el registro ya dice 'aplicada'.",
+      "sintoma": "pnpm run test (con TZ=UTC) termina con 2 failed de 529; ambas en pruebas que leen la fila de la migracion en docs/brain/reglas/migraciones.md.",
+      "causa_raiz": "Las pruebas asumen que la migracion sigue pendiente; la migracion ya figura como aplicada (fecha 22-dic-2026) en el registro. Es un desfase entre el estado del registro y la prueba, no un fallo de red.",
+      "solucion": "Revisar si la prueba debe aceptar el estado 'aplicada' o si la fila del registro se volvio a poner en 'pendiente' por error. Decision del constructor y del responsable del registro.",
+      "prevencion": "Que la prueba de registro no fije el estado de una migracion que puede cambiar al aplicarse.",
+      "firma": "tests/registro-migracion-pendiente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "TZ=UTC pnpm exec vitest run src/lib/migracion-crm-negocio.test.ts src/lib/migracion-lead-correo.test.ts",
+          "ruta": "src/lib/migracion-lead-correo.test.ts",
+          "linea": 42,
+          "extracto": "FAIL src/lib/migracion-crm-negocio.test.ts > migración crm_negocio_id > RF-51 · C2 · la migración entra al registro como pendiente | FAIL src/lib/migracion-lead-correo.test.ts > migración lead_correo_por_email > RN-20 · C17 · la función solo lee leads y queda en el registro | AssertionError: expected '| `supabase/migrations/20261221120000_lead_correo_por_email.sql` | aplicada | 22-dic-2026 |' to match /\\|\\s*pendiente\\s*\\|/"
+        }
+      ],
+      "costo": { "reintentos_gate": 0, "minutos_aprox": 1 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/migracion-crm-negocio.test.ts src/lib/migracion-lead-correo.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
