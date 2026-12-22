@@ -7358,6 +7358,7 @@
       "verificable_con_codigo": true
     },
     "api/escritura-irreversible-sin-rastro": {
+      "ro": "RO-04",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
