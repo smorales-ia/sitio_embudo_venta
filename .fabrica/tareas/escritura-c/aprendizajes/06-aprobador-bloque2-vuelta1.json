@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T20:20:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Tanda · Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-52 C1..C17 · RN-18 C1..C11 · §6 supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "etapaAAplicar y filtroEtapasAnteriores", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.ts", "seccion": "PATCH de la pasada (líneas 188-205)", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.test.ts", "seccion": "C6 a C9 (aserciones del filtro)", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "seccion": "crearProveedorCrm con logger (en origin/dev)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "La regla en el código y la misma regla repetida en el filtro de la base se escribieron por separado y no dicen lo mismo: el caso `perdido` quedó aplicado en TypeScript y descartado en PostgREST.",
+      "sintoma": "`etapaAAplicar(\"perdido\", \"demo_hecha\", \"crm\")` devuelve `demo_hecha` (RN-18 · C5) pero `filtroEtapasAnteriores(\"demo_hecha\")` solo acepta `null` o las etapas anteriores, así que el PATCH no toca ninguna fila y la ruta igual responde `aplicados: 1`: el movimiento del responsable en el CRM se pierde en silencio y el resumen miente.",
+      "causa_raiz": "La spec fijó literalmente las dos piezas en criterios distintos (C5 la decisión, C8 el texto exacto del filtro) sin ningún criterio que cruzara las dos: cada una pasa su prueba y la combinación nunca se midió.",
+      "solucion": "Pendiente de la vuelta 2: una función nueva `filtroEtapaAplicable(actual, nueva)` que use `etapa_venta=eq.perdido` cuando el lead está en `perdido` y delegue en `filtroEtapasAnteriores` en el resto, usada por el PATCH; `filtroEtapasAnteriores` no se toca porque C8 fija su texto.",
+      "prevencion": "Cuando una regla se repite en dos lenguajes (una función pura y un filtro de la base), la spec necesita un criterio que recorra cada caso de la función y compruebe que el filtro deja pasar esa misma fila; si no, la redundancia defensiva se vuelve una contradicción.",
+      "firma": "datos/regla-duplicada-en-filtro-divergente",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-18", "RF-52", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/etapas.ts", "linea": 66, "extracto": "if (actual === \"perdido\") return mandaSobrePerdido ? propuesta : null;" },
+        { "ruta": "src/lib/etapas.ts", "linea": 88, "extracto": "return `or=(etapa_venta.is.null,etapa_venta.in.(${ORDEN_ETAPAS.slice(0, i).join(\",\")}))`;" },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json", "linea": 9, "extracto": "un lead en `perdido` nunca cumple el filtro, asi que el PATCH no toca ninguna fila y la ruta igual cuenta `aplicados += 1`" }
+      ],
+      "costo": { "vueltas_aprobador": 1, "reintentos_gate": 0, "minutos_aprox": 20 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n filtroEtapaAplicable src/lib/etapas.ts src/lib/crm-etapas.ts",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_tomada",
+      "resumen": "Un hallazgo de una línea que ya está igual en la rama de integración se descarta aunque el archivo sea nuevo: el patrón se cambia en los dos sitios o en ninguno.",
+      "sintoma": "El revisor de seguridad pidió crear el adaptador del CRM después de verificar la firma en `api/crm/etapas/route.ts`; la misma línea (`crearProveedorCrm(process.env, { logger: console })`) está en `api/salidas/pendientes/route.ts` de `origin/dev`.",
+      "solucion": "Descarte con razón medida en `git show origin/dev:<ruta>` y el arreglo anotado para el bloque de integración (INT-1), que puede tocar las dos rutas juntas.",
+      "prevencion": "Antes de convertir un hallazgo de un archivo nuevo en pendiente, buscar la misma línea en la rama de integración: si ya está, el pendiente desalinea el repo en vez de arreglarlo.",
+      "firma": "metodo/hallazgo-nuevo-con-patron-viejo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-111", "RF-52"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/app/api/salidas/pendientes/route.ts", "linea": 19, "extracto": "crm: crearProveedorCrm(process.env, { logger: console })," },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "linea": 13, "extracto": "corre al armar las dependencias, es decir ANTES de que `manejarEtapasCrm` verifique la firma HMAC" }
+      ],
+      "costo": { "vueltas_aprobador": 0, "reintentos_gate": 0, "minutos_aprox": 5 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git show origin/dev:src/app/api/salidas/pendientes/route.ts | grep -n crearProveedorCrm",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

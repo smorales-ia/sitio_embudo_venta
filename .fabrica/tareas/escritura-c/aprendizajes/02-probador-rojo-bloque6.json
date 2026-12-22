@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T23:40:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "INT-1 C1..C9", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "modelo en memoria de Supabase", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads, pasada", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-b6-01",
+      "tipo": "leccion",
+      "resumen": "El modelo en memoria de PostgREST de la tanda B no entendía filtros anidados or(and(...)) ni incrustados de uno a muchos; una integración de la secuencia SE necesita un evaluador recursivo. Una spec con «exactamente estas claves» puede olvidar salidas de otra tanda (avisos de la demo).",
+      "firma": "pruebas/modelo-postgrest-filtros-anidados",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-seguimiento.test.ts",
+          "extracto": "Tests 8 passed (8)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

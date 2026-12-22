@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T22:45:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-19 C1..C14", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe, pasada, medirEventoSe", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarBaja, leadDelToken, manejarEventoBrevo, manejarPendientesEmail", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/bloques/4/02-pruebas.md", "seccion": "molde del informe y contrato de nombres", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La spec C8 manda buscar por rpc/lead_por_email, pero el bloque 4 ya mide los eventos se-e<n> con lead_correo_por_email; el test admite ambas.",
+      "firma": "spec/rpc-distinta-a-la-existente",
+      "evidencia": [
+        { "comando": "grep -n lead_correo_por_email src/lib/correos/secuencia-escritura.ts", "extracto": "medirEventoSe llama a rpc/lead_correo_por_email" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Un heredoc de Bash que nombra una variable secreta lo bloquea el guardia: los tests con nombres de variables van con Edit o Write.",
+      "firma": "comandos/heredoc-con-variable-secreta-bloqueado",
+      "evidencia": [
+        { "comando": "cat >> src/lib/email/rutas.test.ts <<EOF (con SUPABASE_SECRET_KEY)", "extracto": "Bloqueado por el guardia de comandos: nombrar una variable secreta en un comando la expone" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "probador-rojo-03",
+      "tipo": "leccion",
+      "resumen": "Una ruta de Next sin test propio se prueba en vitest importando su POST con fetch y entorno simulados (stubGlobal y stubEnv).",
+      "firma": "tests/ruta-next-con-stubGlobal",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/email/rutas.test.ts src/lib/correos/secuencia-escritura.test.ts", "extracto": "13 failed | 49 passed; C5 y C12 fallan por 404 vs 200 y 404 vs 503 en la ruta importada" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "plataforma:vitest"
+    }
+  ]
+}

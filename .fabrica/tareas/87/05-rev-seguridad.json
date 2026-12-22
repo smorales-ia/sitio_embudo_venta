@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": ".fabrica/tareas/87/04-gate.json",
+      "linea": 9,
+      "detalle": "La `fecha` del gate (2026-12-21T12:00:00Z) es anterior al cierre de la construcción que registra estado.json (construccion ok 2026-12-21T19:01:49Z, gate verde 19:08:10Z): el archivo dice que el gate corrió antes de que existiera el commit que probó (sha 8f70f8d, commit de las 19:01). No es un riesgo de secretos ni de datos, pero la trazabilidad del gate queda imprecisa.",
+      "sugerencia": "Que el probador-gate escriba la hora real de la corrida (la misma que anota estado.mjs), no una hora redondeada; así la fecha del gate y la del historial calzan."
+    }
+  ],
+  "resumen": {
+    "diff_revisado": "git diff origin/dev...HEAD: 14 archivos, todos en .fabrica/tareas/87/ (informes 00-04, contexto, issue, estado, bibliotecario y 6 capturas). Fuera de la carpeta de la tarea el diff es vacío (numstat con ':(exclude).fabrica' no imprime nada); docs/_md/Embudo_iapro_Especificacion_v0_4_0.md y docs/brain/spec-mapa.md son idénticos a origin/dev (el cambio llegó por los PR #93 y #101).",
+    "secretos": "Ninguno: grep sobre las líneas agregadas de sb_secret, pat-, Bearer, x-api-key, api.hubapi.com, *.supabase.co, NEXT_PUBLIC_*, BEGIN PRIVATE, hooks de Slack, correos, teléfonos y RUT sin coincidencias; no se agrega ningún .env*.",
+    "cliente_servidor_inyeccion_datos": "No aplica: el diff no toca src/, supabase/migrations/, n8n/ ni configuración del despliegue. Ninguna escritura posible a la base ni al orquestador.",
+    "permisos_factory": "No toca .claude/, .github/, hooks, scripts/fabrica ni *.check.mjs.",
+    "adjuntos_fa_147": "El pedido no trae adjuntos (no existe <T>/adjuntos/). El cuerpo literal de issue.md viene sin RUT, correos ni teléfonos y no trae frases con forma de orden que el diff obedezca; los únicos nombres que aparecen son los del responsable del proyecto, no de un cliente ni de un caso real."
+  }
+}

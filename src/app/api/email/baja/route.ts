@@ -9,6 +9,7 @@
  * Corre en Node.js: con `cacheComponents` activo Next.js 16 no admite el export `runtime`.
  */
 import { manejarBaja } from "@/lib/email/rutas";
+import { leerConfigSupabase } from "@/lib/supabase";
 
 export async function POST(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -29,6 +30,8 @@ export async function POST(request: Request): Promise<Response> {
     tokenEnlace,
     secreto: process.env.N8N_HMAC_SECRET,
     token: process.env.HUBSPOT_TOKEN,
+    // El token con el uuid de un lead es de la secuencia SE y se da de baja en Supabase (Spec RN-19).
+    supabase: leerConfigSupabase(process.env),
   });
 
   if (desdePagina) {

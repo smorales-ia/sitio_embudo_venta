@@ -1,0 +1,89 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T20:40:00Z",
+  "paso": "aprobacion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Tanda · Carril · Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-52 §5 (C1..C17) · RN-18 §5 (C1..C11)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Candado · Cn sin test vitest", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Pendientes del aprobador · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "seccion": "sha y pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "cambio_de_la_vuelta_2 · revisado_sin_hallazgo", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "filtroEtapaAplicable (102-105)", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.ts", "seccion": "PATCH de la pasada (188-200)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 2/6 listo en la vuelta 2: el único pendiente se aplicó tal cual y solo quedan hallazgos «baja» ya descartados con razón.",
+      "solucion": "Verificado en disco, no por informe (FA-111): `git diff 70fa72d 2af2dde -- ':(exclude).fabrica'` muestra exactamente los dos cambios pedidos (la función nueva en etapas.ts y su uso en la URL del PATCH), `filtroEtapasAnteriores` intacta, ningún test del candado tocado y el gate con `sha` igual al commit de código de la vuelta 2 (entre ese sha y HEAD solo cambian archivos de .fabrica/).",
+      "prevencion": "Un pendiente escrito con la función, el archivo, la prohibición explícita («NO cambies X ni los tests del candado») y su comando de verificación se cierra en una sola vuelta y sin daño colateral: el constructor no tuvo que interpretar nada.",
+      "firma": "metodo/pendiente-con-verificacion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-52", "RN-18"],
+      "evidencia": [
+        { "comando": "git diff 70fa72d 2af2dde -- ':(exclude).fabrica'", "extracto": "src/lib/etapas.ts: +export function filtroEtapaAplicable(actual, nueva) { if (actual === \"perdido\") return filtroEtapaExacta(\"perdido\"); return filtroEtapasAnteriores(nueva); } · src/lib/crm-etapas.ts: el PATCH pasa de filtroEtapasAnteriores(nueva) a filtroEtapaAplicable(actual, nueva)" },
+        { "comando": "git log --oneline 247ab578..HEAD -- src/lib/etapas.test.ts src/lib/crm-etapas.test.ts src/lib/crm-etapas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts", "extracto": "solo ccaf422 (pruebas en rojo del probador-rojo): el candado se respetó en las dos vueltas" },
+        { "comando": "git diff --name-only 2af2dde HEAD -- ':(exclude).fabrica'", "extracto": "(vacío): el gate probó el mismo código que tiene HEAD" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"filtroEtapaAplicable\" src/lib/etapas.ts src/lib/crm-etapas.ts devuelve líneas en los dos archivos y grep -n \"filtroEtapasAnteriores(nueva)\" src/lib/crm-etapas.ts ninguna",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Un pendiente que obliga a escribir código nuevo cuando todos los tests están bajo candado nace sin prueba: la deuda hay que programarla, no solo anotarla.",
+      "sintoma": "`filtroEtapaAplicable` arregló la contradicción regla/filtro, pero su rama `perdido` quedó verificada solo por lectura: los cuatro archivos de prueba del bloque están en la tabla «Candado» de 02-pruebas.md y el constructor no puede tocarlos en la etapa 3.",
+      "causa_raiz": "El candado de la etapa 2 protege los tests de la vuelta 1, pero el aprobador puede pedir conducta nueva en la vuelta 2; no hay ningún camino para que esa conducta nueva reciba su test dentro de la misma vuelta.",
+      "solucion": "Se aceptó como «baja» con la propuesta de test escrita en «Desvíos» y se llevó al bloque de integración (INT-1), que sí puede tocar los tests, como pendiente del PR.",
+      "prevencion": "Cuando el pendiente de una vuelta crea una función nueva, el aprobador puede: (a) pedir el cambio con el prefijo [probador-rojo] para que el director relance la etapa 2 solo por ese test, o (b) dejarlo explícito como deuda con su test ya redactado y un destinatario (otro bloque o el cierre). Lo que no sirve es pedirlo y callar que queda sin cubrir.",
+      "firma": "tests/candado-sin-test-para-la-vuelta-2",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "extracto": "## Candado (el constructor no puede editarlos): src/lib/etapas.test.ts · src/lib/crm-etapas.test.ts · src/lib/crm-etapas-n8n.test.ts · src/lib/n8n-sin-negocio.test.ts" },
+        { "ruta": "src/lib/etapas.ts", "linea": 102, "extracto": "export function filtroEtapaAplicable(actual: EtapaVenta | null, nueva: EtapaVenta): string — sin caso propio en etapas.test.ts" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Los descartes de la vuelta 1 se volvieron a escribir en la vuelta 2 en vez de darse por hechos: el revisor-riesgo los lee en 06-aprobacion.json, que se sobrescribe.",
+      "solucion": "Los cinco hallazgos «baja» que siguen vivos (dos de seguridad y tres de código) se copiaron al `descartes` de la vuelta 2 con su razón actualizada; dos de ellos van al PR como pendientes para INT-1 (bloque 6), que sí puede tocar las dos rutas y los tests.",
+      "prevencion": "Los informes 03-06 se sobrescriben en cada vuelta: lo que el aprobador descartó en la vuelta 1 y sigue abierto se vuelve a escribir, o desaparece del único archivo que el revisor-riesgo lee.",
+      "firma": "metodo/descartes-se-arrastran",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Vueltas", "extracto": "Los informes 03–06 se sobrescriben en cada vuelta (la historia queda en los commits)" },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "extracto": "«se mantiene aquí para que el rastro no se pierda, no exige otra vuelta»: el revisor también arrastró sus dos hallazgos ya descartados" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T20:00:00Z",
+  "paso": "revision-codigo",
+  "issue": 87,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/87/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/03-construccion.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "filas de estado de seccion 6", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Tarea cuyo trabajo ya estaba en dev: se midio la Spec contra el arbol y no contra el diff vacio.",
+      "firma": "factory/medir-premisa-antes-de-construir",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-48"],
+      "evidencia": [
+        { "comando": "grep -cE de las 12 filas construido (17-dic-2026) -> 12; 15 filas pendientes -> 15" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "fuga": false
+    }
+  ]
+}

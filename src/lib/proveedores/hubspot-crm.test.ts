@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { HUBSPOT_UPSERT_URL, buildUpsertBody, toHubSpotProperties } from "@/lib/hubspot";
 import { leadSchema } from "@/lib/lead";
 import { toLeadRow, type LeadRow } from "@/lib/supabase";
-import { ETAPAS_VENTA } from "@/lib/proveedores/crm";
+import { CrmSinPipeline, ETAPAS_VENTA } from "@/lib/proveedores/crm";
 import { probarContratoCrm } from "@/lib/proveedores/contrato.test-kit";
 import { crearProveedorCrmHubspot } from "@/lib/proveedores/hubspot-crm";
 
@@ -352,6 +352,68 @@ describe("adaptador de HubSpot", () => {
     ).rejects.toBeInstanceOf(Error);
     expect(
       llamadasDe(fetchSinNombre).filter((l) => l.method === "POST" && l.url === URL_NEGOCIOS),
+    ).toHaveLength(0);
+  });
+});
+
+describe("RF-51 · negocio asociado a su contacto", () => {
+  it("RF-51 · C9 · asocia el negocio al contacto por email", async () => {
+    const fetchImpl = crearFetch();
+    const r = await adaptador(fetchImpl).crearNegocio(FILA_ESCRITURA, "demo_agendada");
+
+    expect(r).toEqual({ idExterno: "9001" });
+    const llamadas = llamadasDe(fetchImpl);
+    const posts = llamadas.filter((l) => l.method === "POST" && l.url === URL_NEGOCIOS);
+    expect(posts).toHaveLength(1);
+    const cuerpo = JSON.parse(posts[0].body ?? "{}");
+    expect(cuerpo.properties).toEqual({
+      dealname: "Estudio Prueba · Escritura en un clic",
+      pipeline: "p-escritura",
+      dealstage: "s-demo-agendada",
+    });
+    expect(cuerpo.associations).toHaveLength(1);
+    expect(cuerpo.associations[0].to.id).toBe("501");
+    expect(cuerpo.associations[0].types[0]).toEqual({ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 3 });
+    // el contacto se leyó por el email del lead, no por otro dato
+    expect(
+      llamadas.some((l) => l.method === "GET" && l.url.startsWith(`${BASE}/crm/v3/objects/contacts/prueba%40estudio.cl?`)),
+    ).toBe(true);
+    for (const l of llamadas) {
+      expect(l.url).not.toContain("/crm/v3/properties");
+      expect(l.headers.Authorization).toBe(`Bearer ${TOKEN}`);
+    }
+  });
+
+  it("RF-51 · C10 · sin el pipeline lanza CrmSinPipeline", async () => {
+    expect(CrmSinPipeline, "la clase de error existe").toBeDefined();
+    const fetchImpl = crearFetch({ pipelines: SOLO_VENTAS });
+    const error = await adaptador(fetchImpl)
+      .crearNegocio(FILA_ESCRITURA, "demo_agendada")
+      .then(
+        () => null,
+        (e: unknown) => e,
+      );
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toBeInstanceOf(CrmSinPipeline);
+    expect((error as Error).message).toContain("Escritura en un clic");
+    expect((error as Error).message).not.toContain(TOKEN);
+    const llamadas = llamadasDe(fetchImpl);
+    expect(llamadas.some((l) => l.method === "GET" && l.url === URL_PIPELINES)).toBe(true); // gemelo de presencia
+    expect(llamadas.filter((l) => l.method === "POST" && l.url === URL_NEGOCIOS)).toHaveLength(0);
+  });
+
+  it("RF-51 · C10 · sin la etapa pedida lanza CrmSinPipeline y no escribe el negocio", async () => {
+    const fetchImpl = crearFetch({ pipelines: PIPELINES_SIN_PERDIDO });
+    const crm = adaptador(fetchImpl);
+    const error = await crm.moverNegocio("9001", "perdido").then(
+      () => null,
+      (e: unknown) => e,
+    );
+
+    expect(error).toBeInstanceOf(CrmSinPipeline);
+    expect(
+      llamadasDe(fetchImpl).filter((l) => l.url.startsWith(URL_NEGOCIOS) && (l.method === "PATCH" || l.method === "POST")),
     ).toHaveLength(0);
   });
 });

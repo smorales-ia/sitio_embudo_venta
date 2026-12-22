@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T22:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-20 C1 a C17", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "medirEventoSe", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "interesDecaido y clicNoCuenta", "util": "si" },
+      { "ruta": "supabase/migrations", "seccion": "versiones", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Dos migraciones pendientes comparten la misma version 20261221120000.",
+      "sintoma": "crm_negocio_id y lead_correo_por_email empiezan igual en supabase/migrations y el CLI de Supabase pide versiones unicas.",
+      "causa_raiz": "Cada bloque eligio la fecha del dia con la misma hora y la spec fijo el nombre exacto sin mirar las migraciones existentes.",
+      "solucion": "Renombrar la nueva con otra hora y ajustar el test que la lee y el registro de migraciones.",
+      "prevencion": "Que la spec de una migracion nueva calcule el prefijo con ls supabase/migrations y falle si ya existe ese prefijo.",
+      "firma": "datos/migracion-version-repetida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-02"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql", "linea": 1, "extracto": "-- Embudo iapro · lectura del estado de correo de un lead por su email" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "observada"
+    }
+  ]
+}

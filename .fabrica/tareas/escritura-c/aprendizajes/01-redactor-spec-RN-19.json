@@ -1,0 +1,191 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T21:30:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables (1 y 5), Cómo trabajar (7)", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril, Criterios estándar", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/00-recepcion.md", "seccion": "Requisitos, Dudas 2 y 5, Pedidos hermanos, Bloques", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "todo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/issue.md", "seccion": "Cuerpo y Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-53.md", "seccion": "§3 NO y §4 (reparto del token uuid)", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera, §6.6, RN-19, RN-20, RF-53, RF-55", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.5 a §6.7 (líneas 300-341) y §2.6 (170-195)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§3 (línea 87), §6, §12.7, §13, §16", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarPendientesEmail, manejarEventoBrevo, manejarBaja, leadDelToken", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "ESTADOS_EMAIL, transicion, propiedadesEvento", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "firmarToken y leerToken (solo ids numéricos)", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "PATCH condicional con el filtro en la URL (líneas 267-332)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase, armarSalida, pasadaCrm, COLUMNAS_LEAD_CRM", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "columnas correo_*, correo_eventos, trigger leads_crm_cambio", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "seccion": "columnas que devuelve la RPC", "util": "si" },
+      { "ruta": "src/app/email/baja/page.tsx", "seccion": "validación del token y textos de bajaCorreo", "util": "si" },
+      { "ruta": "src/app/agendar/page.tsx", "seccion": "leadDelToken y AgendaCorreo", "util": "si" },
+      { "ruta": "src/components/funnel/AgendaCorreo.tsx", "seccion": "CALENDLY_URL fijo del Diagnóstico", "util": "si" },
+      { "ruta": "src/components/funnel/ScheduleStep.tsx", "seccion": "URLS_AGENDA y agendaDeOferta", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "bajaCorreo y agendaCorreo (textos literales)", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "exports (los 5 correos se-e* no existen)", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion, riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo evita la app que un lead de la oferta `escritura` entre además a la secuencia S1, si HubSpot no tiene propiedad de oferta (D3) y la S1 decide allí?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.6 (RN-19) y §2.6 (RN-09)",
+          "docs/embudo-escritura/01-diseno-construccion.md §3, §12.7 y §16",
+          ".claude/skills/plataforma-datos/SKILL.md (D3, sin propiedades nuevas)",
+          "src/lib/email/rutas.ts (manejarPendientesEmail)"
+        ],
+        "respuesta_hallada_en": "Ninguna fuente lo resuelve: la spec lo construye con una lectura de Supabase por pasada (C13 y S5) y deja P1 para Sergio sobre los que ya están activos en la S1."
+      },
+      {
+        "pregunta": "¿Qué `codigo` lleva la fila de `correo_eventos` cuando la baja llega por el enlace del correo y no por un evento de Brevo?",
+        "donde_busco": [
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.6 (RF-53, RN-19, RN-20)",
+          "supabase/migrations/20261214120000_embudo_escritura.sql (tabla correo_eventos)",
+          "docs/embudo-escritura/01-diseno-construccion.md §4.2"
+        ],
+        "respuesta_hallada_en": "No está fijado en ninguna fuente: queda como supuesto S3 (`se-e<correo_paso>`, y `se` si no hay paso)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-19 pide «una sola secuencia a la vez», pero la S1 elige a quien recibe mirando HubSpot y ahí no hay cómo distinguir la oferta (D3): hoy un lead de `escritura` calificado entraría también a los 7 correos del Diagnóstico.",
+      "sintoma": "manejarPendientesEmail busca contactos por iapro_calificacion = califica sin filtro de oferta, y el flujo de la oferta escritura escribe esa misma propiedad (integracion-escritura.test.ts, línea 483).",
+      "solucion": "C13 y S5: la S1 excluye por una lectura de Supabase (`leads?oferta=eq.escritura&select=email`), sin tocar sus estados ni sus propiedades; P1 deja a Sergio los que ya están activos en la S1 y TBD-20 lo cierra del todo.",
+      "firma": "spec/rn19-s1-y-se-doble-secuencia",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RN-09"],
+      "evidencia": [
+        {
+          "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "linea": 324,
+          "extracto": "Un lead está en una sola secuencia a la vez."
+        },
+        {
+          "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "linea": 185,
+          "extracto": "Entra a S1 quien tiene iapro_calificacion = califica, iapro_consentimiento_marketing = true, sin cita agendada, sin iapro_email_estado"
+        },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 165, "extracto": "{ propertyName: \"iapro_calificacion\", operator: \"EQ\", value: \"califica\" }" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/email/rutas.test.ts › «RN-19 · C13 · un lead de la oferta escritura no entra a la S1»",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-19 no dice qué pasa con el correo de SE que ya quedó `pendiente` en la cola cuando el lead sale: se puede entregar hasta 10 minutos después y `salidas` no tiene estado «cancelada».",
+      "sintoma": "La salida vive en salidas con estado pendiente | hecha | fallida; nada la anula y n8n la entrega en la pasada siguiente.",
+      "solucion": "Queda fuera del alcance con P2 escrita; se acota porque el mínimo entre correos es de 2 días y la ventana es de una pasada.",
+      "firma": "spec/rn19-salida-pendiente-tras-salir",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RF-44"],
+      "evidencia": [
+        {
+          "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql",
+          "linea": 46,
+          "extracto": "estado text not null default 'pendiente' check (estado in ('pendiente', 'hecha', 'fallida'))"
+        },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-19.md", "extracto": "P2 · ¿hay que anular la salida `correo` de tipo `secuencia` que quedó `pendiente`?" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"check (estado in\" supabase/migrations/20261214120000_embudo_escritura.sql (no existe «cancelada»)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En una tanda, leer la spec hermana ya escrita (RF-53) cambió el alcance: su «NO» le dejaba a este bloque leer el token uuid en /email/baja y en /agendar, que sin eso quedaba sin dueño (DF-063).",
+      "causa_raiz": "Las specs de una tanda se escriben en paralelo y el reparto real aparece en el «NO» de la hermana, no en el issue ni en la recepción.",
+      "prevencion": "Antes de cerrar una spec de tanda, Grep del propio bloque en las demás `01-spec-*.md` de la carpeta, además del `→ #<T>` de otros pedidos.",
+      "firma": "metodo/tanda-leer-el-no-de-la-hermana",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-53.md",
+          "linea": 64,
+          "extracto": "Leer el token de un lead de Supabase en /agendar y en /email/baja … el camino de lectura va con la baja (→ bloque 5)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "propuesta_verificacion": "grep -n \"bloque 5\" .fabrica/tareas/escritura-c/01-spec-*.md",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "El enlace «Agendar una demo» de los correos SE llevaba a /agendar, que hoy arma el calendario del Diagnóstico con una constante fija: sin cambiar AgendaCorreo, el estudio reservaría la reunión equivocada.",
+      "causa_raiz": "RF-38 se construyó solo para la S1 (una sola oferta) y la oferta escritura llegó con su propio enlace de Calendly (RF-47).",
+      "prevencion": "Al sumar una oferta a una pieza existente, medir también las pantallas que esa pieza alcanza por enlace (aquí /agendar y /gracias), no solo la ruta del servidor.",
+      "firma": "spec/agendar-por-correo-sin-oferta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47", "RF-53", "RN-19"],
+      "evidencia": [
+        { "ruta": "src/components/funnel/AgendaCorreo.tsx", "linea": 12, "extracto": "const CALENDLY_URL = valorPublico(process.env.NEXT_PUBLIC_CALENDLY_URL, publico.calendlyUrl);" },
+        { "ruta": "src/lib/calendly.ts", "linea": 75, "extracto": "export function rutaGracias(oferta?: Oferta): string" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/email/rutas.test.ts › «RN-19 · C7 · el token uuid resuelve el lead de la oferta»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "regla_aplicada",
+      "resumen": "La copia de la baja al CRM no se encola a mano: el trigger leads_crm_cambio ya encola la salida crm cuando cambia consentimiento_marketing.",
+      "prevencion": "Antes de escribir un criterio que encole al CRM, leer la lista de columnas del trigger en la migración: la skill plataforma-automatizacion lo dice y la base ya lo hace.",
+      "firma": "spec/trigger-encola-la-copia-al-crm",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RN-19", "RF-44"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 182, "extracto": "or old.consentimiento_marketing is distinct from new.consentimiento_marketing" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/email/rutas.test.ts › «RN-19 · C11 · el CRM se entera por la cola, no por la app»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "regla_aplicada",
+      "resumen": "El email nunca va en una URL de PostgREST: para ir del evento de Brevo al lead ya existe rpc/lead_por_email, que lo recibe en el cuerpo.",
+      "prevencion": "Buscar la RPC antes de proponer un filtro por email en la URL; la migración de la RPC explica justamente esa regla.",
+      "firma": "spec/lead-por-email-en-el-cuerpo",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RN-19", "RF-36"],
+      "evidencia": [
+        {
+          "ruta": "supabase/migrations/20261216120000_lead_por_email.sql",
+          "linea": 3,
+          "extracto": "el servidor llama a POST /rest/v1/rpc/lead_por_email con el email en el cuerpo"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/email/rutas.test.ts › «RN-19 · C8 · un rebote duro de SE saca al lead»",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

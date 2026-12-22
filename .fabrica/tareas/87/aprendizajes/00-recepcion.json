@@ -1,0 +1,53 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-17T12:00:00-03:00",
+  "paso": "recepcion",
+  "issue": 87,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/87/issue.md", "seccion": "cuerpo", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea, Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "tabla de temas", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-42 a RF-59, RN-15 a RN-23", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "cabecera de estado; §6.3 a §6.9 (por el mapa)", "util": "si" },
+      { "ruta": ".fabrica/plantillas/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "commits e interfaces", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está, en el brain, la regla de cuándo un estado «construido» de la Spec exige estar en main y no basta con dev?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/reglas/spec.md", "cabecera de la Spec"],
+        "respuesta_hallada_en": "Solo en la cabecera de la Spec (línea 18). Sin git no pude comprobar la rama."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "puntero_roto",
+      "resumen": "La Spec marca RF-42, RF-43, RF-44 y RF-50 como pendiente aunque su código existe; el brain no avisa de ese desfase.",
+      "sintoma": "Las skills describen el repo real y la Spec dice otra cosa.",
+      "causa_raiz": "Ninguna regla obliga a poner al día el estado de la Spec cuando una tanda cierra.",
+      "prevencion": "Al cerrar una tanda que construye un RF de §6, el mismo PR pone su estado en la Spec y regenera el mapa.",
+      "firma": "spec/estado-desfasado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-01"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 281, "extracto": "RF-42 ... | pendiente |" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "extracto": "existe" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/spec.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de «pendiente» en las filas de §6 contra la existencia de las rutas de §6.2",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

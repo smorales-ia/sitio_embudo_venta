@@ -1,0 +1,106 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T21:45:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · §5 C1..C16", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes y descartes de la vuelta 1", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads (95-118) · siguienteCorreoSe (137-190) · armado (255-285)", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "imports (6-34) · RUTA_BAJA (40) · List-Unsubscribe (140)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§La regla de oro (C8, C9) · §La cola de salida", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "§Textos y tono", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Hasta dónde llega la regla «la cola no importa HubSpot»: solo a los imports directos de `src/lib/salidas.ts` o también a los transitivos de los módulos que esa pasada importa?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "src/lib/n8n-sin-negocio.test.ts"],
+        "respuesta_hallada_en": "src/lib/n8n-sin-negocio.test.ts (C8 revisa solo los imports escritos en `salidas.ts` y en `src/app/api/salidas/`); la skill enuncia la regla sin decir el alcance, así que el grafo transitivo queda sin guardia"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "El pendiente de la vuelta 1 dictó el parche literal en vez del invariante: el constructor lo aplicó tal cual y la hambruna de la pasada siguió abierta.",
+      "sintoma": "El `or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)` que pidió el pendiente deja pasar a todo lead con `correo_estado` nulo sin tope de edad (el que agendó conserva nulo hasta el bloque 5) y a todo `demo_hecha` con `correo_paso >= 5`; el orden `correo_ultimo_envio.asc.nullsfirst,creado_en.asc` pone a esos leads muertos al principio de la página de 50, así que `se-e1` igual deja de salir en producción.",
+      "causa_raiz": "El pendiente copió un fragmento de URL concreto como si fuera la solución completa, sin enunciar la condición que debía quedar garantizada («ninguna fila permanentemente inelegible puede ocupar un cupo de la página»). El constructor cumple el texto del pendiente al pie de la letra (y hace bien: FA-128), así que un parche incompleto se consume una vuelta entera.",
+      "solucion": "Pendiente nuevo con el invariante y el filtro completo: `or=(and(correo_estado.is.null,creado_en.gte.<ahora-7d>),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.5)))` y `order=creado_en.desc`, más un test que afirme la URL de lectura.",
+      "prevencion": "Un pendiente que corrige una consulta, un filtro o un tope escribe primero la condición que debe quedar cierta y recién después, como ejemplo, el fragmento sugerido; y exige un test que afirme esa condición, no solo que la suite siga verde.",
+      "firma": "metodo/pendiente-con-parche-literal",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-53", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 113, "extracto": "\"or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)\" · 115: \"order=correo_ultimo_envio.asc.nullsfirst,creado_en.asc\" · 37: MAX_LEADS_POR_PASADA = 50 (sin offset)" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 160, "extracto": "if (enCurso >= TOTAL_CORREOS_SE) return null;  // un `demo_hecha` con correo_paso 5 ya no recibe nada y aun así sigue entrando a la página" },
+        { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "extracto": "pendiente 1 de la vuelta 1: «sumar or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha) y ordenar por correo_ultimo_envio.asc.nullsfirst»" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Reutilizar una constante de la S1 metió HubSpot en el grafo de módulos de la cola de salida, y la guardia no lo ve.",
+      "sintoma": "Para no repetir el literal `/api/email/baja`, la vuelta 2 importó `RUTA_BAJA` de `src/lib/email/rutas.ts`, que importa valores de `@/lib/hubspot`: la cadena `salidas.ts` → `secuencia-escritura.ts` → `rutas.ts` → `hubspot.ts` contradice la regla «la cola no importa HubSpot ni un adaptador», y `src/lib/email/rutas.ts` estaba además en «Alcance NO» de la spec.",
+      "causa_raiz": "La guardia C8 de `src/lib/n8n-sin-negocio.test.ts` revisa solo los imports escritos en `salidas.ts` y en las rutas de `src/app/api/salidas/`, no el grafo transitivo; y FA-125 («reutiliza lo que existe») empuja a importar de donde esté la constante, sin mirar qué arrastra ese módulo.",
+      "solucion": "Declarar la ruta de API en el propio `secuencia-escritura.ts` citando `src/lib/email/rutas.ts:40` como fuente; no se crea un módulo hoja nuevo ni se edita `rutas.ts` porque ninguno está en §4 (FA-128).",
+      "prevencion": "Antes de importar una constante desde otro módulo, mirar los imports de ese módulo: si arrastra una herramienta externa a un archivo que la regla mantiene limpio, duplicar el literal corto es la opción barata. Y la guardia debería seguir el grafo, no solo la primera línea.",
+      "firma": "tests/guardia-solo-imports-directos",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-15", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 10, "extracto": "import { buscarContactos, leerContactoPorEmail, leerContactoPorId, upsertContact, … } from \"@/lib/hubspot\";  (imports de valor, no `import type`)" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 16, "extracto": "import { RUTA_BAJA } from \"@/lib/email/rutas\";" },
+        { "comando": "grep -n \"import\" src/lib/email/secuencia.ts | head", "extracto": "6:import type { HubSpotProperties, PropiedadesContacto } from \"@/lib/hubspot\";  // este sí es type-only: no arrastra nada en tiempo de ejecución" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/n8n-sin-negocio.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "ampliar C8 para que siga los imports transitivos (solo los de valor) desde `src/lib/salidas.ts` y desde `src/app/api/salidas/**` y falle si alguno llega a `src/lib/hubspot.ts` o a `src/lib/proveedores/<herramienta>.ts`",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "leccion",
+      "resumen": "Con `fetch` simulado que devuelve filas sin mirar la URL, ningún test puede notar que una pasada periódica se queda ciega.",
+      "sintoma": "Los dos defectos de la lectura de `leads` (vuelta 1 y vuelta 2) pasaron el gate completo las dos veces: 462/462 pruebas verdes, porque el doble de `fetch` responde las filas preparadas cualquiera sea el filtro y C1 solo afirma `oferta=eq.escritura` y `limit=50`.",
+      "causa_raiz": "El contrato de pruebas del proyecto (fetch simulado siempre) hace barata la prueba del comportamiento y cara la del contrato con PostgREST: lo único que queda es afirmar la URL, y el criterio solo exigía dos fragmentos de ella.",
+      "solucion": "El pendiente de esta vuelta exige afirmar en la URL los dos fragmentos que acotan la página (`creado_en.gte.` y `correo_paso.lt.5`).",
+      "prevencion": "Toda lectura de PostgREST con `limit` dentro de una pasada periódica lleva un test que afirma la URL completa (filtros y orden), porque el tope de la página nunca se prueba solo con filas simuladas.",
+      "firma": "plataforma/postgrest-limit-sin-test-de-url",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-44", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -n \"oferta=eq\\|limit=50\\|order=\\|or=(\" src/lib/correos/secuencia-escritura.test.ts", "extracto": "119: expect(lectura[0]).toContain(\"oferta=eq.escritura\") · 120: expect(lectura[0]).toContain(\"limit=50\")  (ninguna afirmación del or= ni del order=)" },
+        { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "extracto": "\"test\": ok · «TZ=UTC · 41/41 archivos, 462/462 pruebas» con el filtro incompleto en el código" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/reglas/supabase.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de `limit=` en `src/lib/**`: cada URL de PostgREST con `limit` dentro de una pasada periódica tiene en su test una afirmación de la URL con sus filtros y su `order=`",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

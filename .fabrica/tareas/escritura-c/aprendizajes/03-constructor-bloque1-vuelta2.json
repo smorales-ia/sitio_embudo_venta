@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:30:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes y descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-51 §3 y §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Desvíos de la vuelta 1", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio y pasadaCrm", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El log del fallo al guardar el id del negocio lleva solo ids: ni email, ni token, ni valores de la carga.",
+      "solucion": "crm_negocio_sin_guardar registra el id de la salida y el id externo del negocio, nunca el email del lead.",
+      "prevencion": "Todo log nuevo de la cola nombra el evento y los ids; el valor de un campo de la carga jamás.",
+      "firma": "secretos/logs-sin-datos-personales",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 349, "extracto": "logger.error(JSON.stringify({ evento: \"crm_negocio_sin_guardar\", id: salida.id, id_externo: idExterno }))" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n crm_negocio_sin_guardar src/lib/salidas.ts",
+      "severidad": "baja",
+      "confianza": "alta"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Una escritura irreversible en producción se cierra igual y deja rastro en el log, en vez de reintentar y duplicar.",
+      "sintoma": "Si el PATCH de crm_negocio_id falla, el negocio existe en el CRM pero el lead no guarda su id.",
+      "causa_raiz": "Dejar la salida pendiente haría que la pasada siguiente creara un segundo negocio en el portal 52065410, que no se borra solo.",
+      "solucion": "La salida se cierra hecha con su id_externo y el log crm_negocio_sin_guardar permite conciliar a mano.",
+      "prevencion": "Cuando el paso irreversible ya ocurrió, el fallo del paso siguiente se registra, no se reintenta.",
+      "firma": "api/escritura-irreversible-no-se-reintenta",
+      "alcance": "plataforma:hubspot",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-51", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 346, "extracto": "if (!guardado.ok) { supabaseFallido(...); logger.error(... crm_negocio_sin_guardar ...) } return { tipo: \"hecha\", idExterno };" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "alta"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "En la vuelta 2 se toca solo lo que el pendiente pide y no se edita ningún test del candado.",
+      "solucion": "El diff de la vuelta es un único archivo (src/lib/salidas.ts) más el informe 03.",
+      "prevencion": "Los descartes escritos del aprobador no se vuelven a construir: van como pendiente del PR.",
+      "firma": "metodo/vuelta-2-solo-los-pendientes",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git status --porcelain", "extracto": " M .fabrica/tareas/escritura-c/03-construccion.md\n M src/lib/salidas.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --name-only origin/dev...HEAD ':(exclude).fabrica'",
+      "severidad": "baja",
+      "confianza": "alta"
+    }
+  ]
+}

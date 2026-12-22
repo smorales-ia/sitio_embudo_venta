@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T20:00:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-20 C1..C17", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "pasada y helpers", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo", "util": "si" },
+      { "ruta": "src/lib/migracion-lead-por-email.test.ts", "seccion": "molde de test de SQL", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La migración de la spec repite el prefijo de versión 20261221120000 de otra migración ya en el repo.",
+      "firma": "spec/migracion-version-duplicada",
+      "evidencia": [
+        { "comando": "ls supabase/migrations", "extracto": "20261221120000_crm_negocio_id.sql (existe) vs 20261221120000_lead_correo_por_email.sql (spec C17)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "test que exija prefijos de versión únicos en supabase/migrations",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Un criterio de guardia (C11) pasa en rojo porque protege comportamiento existente; se declara, no se fuerza.",
+      "firma": "tests/guardia-regresion-en-verde",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts src/lib/email/rutas.test.ts src/lib/migracion-lead-correo.test.ts", "extracto": "16 failed; C11 pasa (evento s1 sigue en HubSpot)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

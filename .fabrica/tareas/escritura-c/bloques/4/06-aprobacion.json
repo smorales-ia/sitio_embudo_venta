@@ -1,0 +1,17 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "supabase/migrations/20261221120000_lead_correo_por_email.sql:1 — comparte la versión 20261221120000 con supabase/migrations/20261221120000_crm_negocio_id.sql (bloque 1); el CLI de Supabase exige versiones únicas",
+      "razon": "Fuera del alcance SÍ de este bloque: el nombre lo fija 01-spec-RN-20.md §4 y lo lee el test C17 (src/lib/migracion-lead-correo.test.ts:6), que está bajo candado, así que el constructor no puede renombrar; y renombrar deja la ruta nueva fuera de toda §4 de la tanda y rompe CE1 (hoy «CE1 OK · 134 archivos»), lo que haría FALLAR la auditoría de la tanda entera. Sin daño hoy: en este proyecto las migraciones se aplican a mano en el editor SQL de producción (RO-02, docs/brain/reglas/migraciones.md) y el repo no corre el CLI (no hay workflow de `supabase db push` en .github/workflows); las dos funciones son independientes y las dos filas del registro se distinguen por su nombre. Queda como paso del responsable al aplicar (ejecutar los dos SQL a mano) y como deuda a cerrar con el renombre a 20261221130000_lead_correo_por_email.sql ajustando en el mismo cambio C17 y la fila del registro."
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "supabase/migrations/20261221120000_lead_correo_por_email.sql:1 — la misma versión repetida (baja): con `db push` una de las dos no entra",
+      "razon": "Es el mismo ítem que el anterior, visto por seguridad y calificado `baja` («operativo, no de seguridad»): la función es `stable`, sin `security definer`, con `set search_path = ''`, `revoke` a public/anon/authenticated y `grant execute` solo a `service_role`, y el RLS de `leads` no cambia. Se descarta con la misma razón y queda anotado para el responsable."
+    }
+  ]
+}

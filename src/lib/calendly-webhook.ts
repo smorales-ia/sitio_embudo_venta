@@ -14,6 +14,12 @@ import {
   type CitaAviso,
   type LeadAviso,
 } from "@/lib/avisos";
+import {
+  etapaAAplicar,
+  etapaTrasCancelarDemo,
+  filtroEtapaExacta,
+  filtroEtapasAnteriores,
+} from "@/lib/etapas";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
 import {
   buildUpsertBody,
@@ -23,6 +29,7 @@ import {
   type UpsertOptions,
 } from "@/lib/hubspot";
 import { emailSchema, type Oferta } from "@/lib/lead";
+import type { EtapaVenta } from "@/lib/proveedores/crm";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
 
@@ -144,8 +151,8 @@ async function guardarCita(
 // Supabase (Spec RF-47): la cita en `citas`, la etapa de venta y el negocio del CRM, antes de HubSpot
 // ---------------------------------------------------------------------------------------------
 
-/** Etapas desde las que una demo agendada avanza (RN-18: las etapas solo avanzan). */
-const ETAPAS_ANTES_DE_LA_DEMO = new Set<string | null>([null, "lead", "calificado"]);
+/** Etapa de venta de una demo reservada (Spec RF-47); desde dónde se puede avanzar hasta ella lo decide RN-18. */
+const ETAPA_DEMO = "demo_agendada";
 
 /** Dato del lead para los avisos (RF-48): si no sirve, queda `null` y nunca invalida la cita. */
 const datoLead = z.string().nullish().catch(null);
@@ -264,22 +271,21 @@ async function reservaEnSupabase(
     logger.log(JSON.stringify({ evento: "aviso_sin_datos_del_lead" }));
   }
 
-  const etapa = lead.etapa_venta ?? null;
-  if (ETAPAS_ANTES_DE_LA_DEMO.has(etapa)) {
+  const etapa = (lead.etapa_venta ?? null) as EtapaVenta | null;
+  // RN-18 (src/lib/etapas.ts): la reserva solo avanza desde una etapa anterior a la demo.
+  const nueva = etapaAAplicar(etapa, ETAPA_DEMO, "app");
+  if (nueva !== null) {
     // El filtro repite la condición en la base: nunca retrocede una etapa que cambió entre la lectura y la escritura.
     const avance = await pedirSupabase(
-      urlRest(
-        config,
-        `leads?id=eq.${encodeURIComponent(lead.id)}&or=(etapa_venta.is.null,etapa_venta.in.(lead,calificado))`,
-      ),
+      urlRest(config, `leads?id=eq.${encodeURIComponent(lead.id)}&${filtroEtapasAnteriores(nueva)}`),
       "PATCH",
       config,
       op,
-      { etapa_venta: "demo_agendada" },
+      { etapa_venta: nueva },
       "return=minimal",
     );
     if (!avance.ok) return supabaseFallida(logger, "etapa", avance);
-  } else if (etapa !== "demo_agendada") {
+  } else if (etapa !== ETAPA_DEMO) {
     return true;
   }
 
@@ -320,13 +326,15 @@ async function cancelacionEnSupabase(
   if (!demo) return true;
   avisos.cancelacion = { leadId: demo.lead_id, idExterno: cancelacion.uri };
 
-  // RN-18: la única vuelta atrás automática, y solo desde `demo_agendada`.
+  // RN-18 (src/lib/etapas.ts): la única vuelta atrás automática, y solo desde `demo_agendada`.
+  const anterior = etapaTrasCancelarDemo(ETAPA_DEMO);
+  if (anterior === null) return true;
   const vuelta = await pedirSupabase(
-    urlRest(config, `leads?id=eq.${encodeURIComponent(demo.lead_id)}&etapa_venta=eq.demo_agendada`),
+    urlRest(config, `leads?id=eq.${encodeURIComponent(demo.lead_id)}&${filtroEtapaExacta(ETAPA_DEMO)}`),
     "PATCH",
     config,
     op,
-    { etapa_venta: "calificado" },
+    { etapa_venta: anterior },
     "return=minimal",
   );
   return vuelta.ok ? true : supabaseFallida(logger, "etapa", vuelta);

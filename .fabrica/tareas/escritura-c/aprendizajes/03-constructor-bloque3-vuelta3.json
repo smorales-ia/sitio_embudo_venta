@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T21:50:00Z",
+  "paso": "construccion-vuelta-3",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes 1 a 3 y los dos descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Contrato y §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 · §3 Alcance NO y §4 Archivos a tocar", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "vuelta 2 · desvíos (el import de rutas.ts)", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Candado por agente · §Carril · §Vueltas", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS y la lista de tests de 02-pruebas.md", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "CE1 (unión de las §4 de la tanda)", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "RUTA_BAJA (línea 40) y sus imports de @/lib/hubspot", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "helper de lectura y aserciones de C1", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Un import que parece inocente mete al CRM en el grafo de la cola: el guardián solo mira los imports directos.",
+      "sintoma": "Importar RUTA_BAJA de src/lib/email/rutas.ts sumó @/lib/hubspot al grafo de src/lib/salidas.ts; n8n-sin-negocio.test.ts (C8) siguió verde porque revisa los imports directos del archivo, no los transitivos.",
+      "causa_raiz": "Se buscó no duplicar un literal (FA-125) sin mirar qué más arrastra el módulo que lo exporta.",
+      "solucion": "Declarar la constante en el propio archivo (RUTA_BAJA_API) con un comentario que cite la fuente canónica (src/lib/email/rutas.ts:40) y por qué se duplica.",
+      "prevencion": "Antes de importar algo en un archivo de la cola de salida, mirar los imports del módulo de origen: reutilizar solo vale si no arrastra una herramienta externa; un literal corto duplicado es más barato que romper la separación.",
+      "firma": "api/import-transitivo-cola",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 54, "extracto": "const RUTA_BAJA_API = \"/api/email/baja\";" },
+        { "comando": "grep -n \"email/rutas\" src/lib/correos/secuencia-escritura.ts", "extracto": "50: * `src/lib/email/rutas.ts:40`, pero ese módulo importa `@/lib/hubspot` (solo el comentario; ningún import)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/api.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ampliar n8n-sin-negocio.test.ts (C8) para seguir los imports transitivos de src/lib/salidas.ts y sus módulos, no solo los directos.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "El filtro del servidor de una lectura paginada necesita un tope por rama, no solo por estado.",
+      "sintoma": "Con `or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)` seguían ocupando la página de 50 el lead que agendó (correo_estado nulo para siempre) y el que ya recibió los 5 correos en demo_hecha.",
+      "causa_raiz": "Cada rama del `or=` se pensó por el estado del correo, sin preguntarse si esa fila puede volverse elegible alguna vez.",
+      "solucion": "Cada rama lleva su propio tope: and(correo_estado.is.null,creado_en.gte.<ahora-7d>) y and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.5)), con order=creado_en.desc para que el lead nuevo entre siempre.",
+      "prevencion": "Al filtrar una lectura con `limit`, para cada rama del filtro preguntarse «¿esta fila podrá volverse elegible?»: si la respuesta es no, le falta un tope (edad, paso o estado terminal).",
+      "firma": "api/paginacion-filtro-por-rama",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 123, "extracto": "or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE})))" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Afirmar en el test de la pasada que la URL de lectura contiene creado_en.gte. y correo_paso.lt.5 (hoy el fetch simulado ignora el filtro).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado del constructor evitó tocar el test de la etapa 2 que el pendiente pedía editar.",
+      "sintoma": "El pendiente 1 del aprobador pedía sumar una aserción en src/lib/correos/secuencia-escritura.test.ts; ese archivo está en §Candado de 02-pruebas.md y el hook bloquea además cualquier *.test.ts nuevo.",
+      "causa_raiz": "El aprobador puede pedir trabajo de test al constructor; el reparto de etapas dice que esos archivos son del probador-rojo.",
+      "solucion": "Se aplicaron los dos cambios de código del pendiente y la aserción quedó anotada en «Tests que creo mal» con el texto exacto propuesto, para el probador-rojo.",
+      "prevencion": "Un pendiente que pide editar un test de la etapa 2 se atiende con el código y una propuesta escrita; un archivo de test propio tampoco sirve (el candado lo bloquea y CE1 lo rechaza por no estar en ninguna §4).",
+      "firma": "factory/pendiente-pide-tocar-test",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "Write src/lib/correos/verificacion-tmp.test.ts", "extracto": "Bloqueado por el candado del constructor: «…verificacion-tmp.test.ts» es un test de la etapa 2 (bajo candado: la tarea 79 no tiene una lista de tests legible en 02-pruebas.md)" },
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 43, "extracto": "## Candado (el constructor no puede editarlos) · src/lib/correos/secuencia-escritura.test.ts" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".fabrica/brain/reglas.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: lo que el pendiente no pedía se anota, no se aplica.",
+      "sintoma": "Para arreglar la ruta de baja tentaba sacar las constantes de rutas.ts a un módulo sin HubSpot; ninguno de esos archivos está en la §4 de la spec.",
+      "causa_raiz": "La solución limpia toca archivos fuera del alcance SÍ del bloque.",
+      "solucion": "Se duplicó el literal (costo que el propio pendiente acepta) y la salida de fondo quedó como nota 4 para el responsable.",
+      "prevencion": "Cuando la mejor solución técnica sale de la §4, se escribe en las notas del informe y se entrega la mínima dentro del alcance.",
+      "firma": "factory/alcance-si-minimo",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar escritura-c", "extracto": "CE1 OK · 107 archivos, todos en la spec o en .fabrica/tareas/escritura-c/" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar escritura-c",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

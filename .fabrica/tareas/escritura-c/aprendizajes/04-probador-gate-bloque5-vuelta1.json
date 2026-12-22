@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-21T23:06:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "issue": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar · Innegociables", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "Reglas de comandos del proyecto", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "FA-131, FA-138", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "Verificaciones del proyecto", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-19 · criterios C1 a C14", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "error_gate",
+      "resumen": "El paso test falla en RF-53 · C7 (secuencia SE) con 1 parche donde la prueba espera 0.",
+      "sintoma": "pnpm run test deja 492 de 493 pruebas en verde; la única roja es «RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos > C7 · se-e5 a los 7 días y nunca con prueba».",
+      "causa_raiz": "Sin determinar: la prueba es de RF-53 (bloque 3), no de RN-19; el cambio de RN-19 (pasada que aplica salidas antes de elegir el correo) probablemente altera el conteo de PATCH de uid(2). No se investigó el código.",
+      "solucion": "Revisar la pasada de src/lib/correos/secuencia-escritura.ts que RN-19 modificó y decidir si la prueba o el código cambia. Lo hace el constructor, no el probador.",
+      "prevencion": "Correr el test completo del archivo antes de cerrar el bloque, no solo los casos nuevos de RN-19.",
+      "firma": "tests/regresion-rf53-secuencia-se",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.test.ts",
+          "linea": 274,
+          "comando": "pnpm run test",
+          "extracto": "AssertionError: expected [ { …(3) } ] to have a length of +0 but got 1 · ❯ src/lib/correos/secuencia-escritura.test.ts:274:34 · expect(parchesDe(f, uid(2))).toHaveLength(0);"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/correos/secuencia-escritura.test.ts",
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}

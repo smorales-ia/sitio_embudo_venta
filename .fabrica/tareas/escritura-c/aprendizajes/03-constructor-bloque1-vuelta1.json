@@ -1,0 +1,144 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:10:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-51 §3 a §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Decisiones que el constructor debe seguir", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm y encolarSalida", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "crearNegocio, cargarPipeline, idEtapa", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7 a C10", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "triggers leads_crm_alta y leads_crm_cambio", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Un `z.unknown()` dentro de un z.object de zod 4 acepta la clave ausente?",
+        "donde_busco": ["src/lib/salidas.ts", "src/lib/email/rutas.ts"],
+        "respuesta_hallada_en": "node -e con zod 4: no la acepta (error «expected nonoptional»); hay que escribir z.unknown().optional()"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "En zod 4 un z.unknown() dentro de un z.object exige la clave: sin .optional() rompe las filas que no la traen.",
+      "sintoma": "Al sumar `carga: z.unknown()` al schema de la fila de la cola, los cinco casos viejos de upsert_contacto (C8 a C12) quedaron rojos: ninguna fila pasaba el safeParse y la pasada no hacía ningún PATCH.",
+      "causa_raiz": "zod 4 trata z.unknown() como «nonoptional» en un objeto; en zod 3 la clave quedaba opcional sola. Las filas de upsert_contacto no traen `carga` en el select simulado.",
+      "solucion": "`carga: z.unknown().optional()` en filaCrmSchema.",
+      "prevencion": "Al sumar una clave que solo traen algunas filas al schema de una lectura compartida, marcarla .optional() y correr los casos que ya existían, no solo los nuevos.",
+      "firma": "tests/zod-unknown-opcional",
+      "alcance": "plataforma:zod",
+      "candidata_fabrica": false,
+      "evidencia": [
+        {
+          "comando": "node -e 'const { z } = require(\"zod\"); z.object({ id: z.string(), carga: z.unknown() }).safeParse({ id: \"a\" })'",
+          "extracto": "{\"success\":false,... \"expected\": \"nonoptional\", \"path\": [\"carga\"] }"
+        },
+        { "ruta": "src/lib/salidas.ts", "extracto": "carga: z.unknown().optional()" }
+      ],
+      "costo": { "reintentos_gate": 0, "minutos_aprox": 5 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los casos C8 a C12 de src/lib/salidas.test.ts ya lo vigilan: quedan rojos si la clave vuelve a ser obligatoria.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-02 evitó dejar la migración sin registrar: su fila entró como pendiente en el mismo cambio.",
+      "solucion": "Fila `supabase/migrations/20261221120000_crm_negocio_id.sql | pendiente | —` en docs/brain/migraciones-aplicadas.md, junto con el archivo nuevo.",
+      "prevencion": "Toda migración nueva se anota en el registro en el mismo PR; la aplica el responsable en producción.",
+      "firma": "brain/migracion-registrada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-02", "RF-51"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "docs/brain/migraciones-aplicadas.md", "extracto": "| `supabase/migrations/20261221120000_crm_negocio_id.sql` | pendiente | — |" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/migracion-crm-negocio.test.ts › «RF-51 · C2 · la migración entra al registro como pendiente»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "La guardia RN-15 (C8) obligó a que la cola importe solo la interfaz del CRM, nunca el adaptador de HubSpot.",
+      "solucion": "src/lib/salidas.ts importa CrmSinPipeline, ETAPAS_VENTA y ETIQUETA_ETAPA de @/lib/proveedores/crm (la interfaz); el adaptador sigue llegando inyectado por la ruta.",
+      "prevencion": "Antes de importar algo nuevo en salidas.ts o en sus rutas, revisar la lista de C7 a C10 de src/lib/n8n-sin-negocio.test.ts: adaptadores, /hubspot y los hosts están prohibidos ahí.",
+      "firma": "api/cola-sin-adaptador",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15", "RF-43"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 152, "extracto": "C8 · la cola de salida no habla directo con ninguna herramienta" },
+        { "comando": "pnpm test", "extracto": "Test Files 37 passed (37) · Tests 419 passed (419)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/n8n-sin-negocio.test.ts ya corre en el gate.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "decision_tomada",
+      "resumen": "Si Supabase no guarda crm_negocio_id, la salida igual se cierra hecha con el id del negocio: repetirla crearía un segundo negocio.",
+      "causa_raiz": "El negocio ya existe en el portal de producción de HubSpot (no hay portal de pruebas) y un negocio repetido no se borra solo; dejar la salida pendiente haría que la pasada siguiente llamara otra vez a crearNegocio.",
+      "solucion": "El PATCH fallido deja el log salidas_supabase_fallido y la salida se marca hecha con id_externo = id del negocio, así el id no se pierde.",
+      "prevencion": "Cuando una entrega externa es irreversible, el cierre de la salida no depende de que la base responda: el id queda en la cola.",
+      "firma": "api/salida-irreversible-cierra",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-44", "RN-16"],
+      "evidencia": [{ "ruta": "src/lib/salidas.ts", "extracto": "if (!guardado.ok) supabaseFallido(RUTA_PENDIENTES_SALIDAS, logger, guardado); return { tipo: \"hecha\", idExterno };" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "leccion",
+      "resumen": "Una columna nueva en leads solo encola otra salida al CRM si está en el WHEN del trigger leads_crm_cambio: crm_negocio_id no lo está.",
+      "sintoma": "Riesgo de bucle: la pasada escribe crm_negocio_id en leads y el trigger podría encolar otra salida crm, que volvería a leer el lead.",
+      "causa_raiz": "leads_crm_cambio dispara solo con la lista de columnas de su WHEN (nombre, telefono, empresa, paso_embudo, calificacion, consentimiento, respuestas, UTM y etapa_venta).",
+      "solucion": "Se leyó el trigger en supabase/migrations/20261214120000_embudo_escritura.sql antes de escribir el PATCH y se dejó dicho en el encabezado de la migración nueva.",
+      "prevencion": "Antes de que la app escriba una columna de leads, revisar el WHEN de leads_crm_cambio: una columna de esa lista arma un bucle de salidas.",
+      "firma": "api/trigger-leads-columnas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-51"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 172, "extracto": "create trigger leads_crm_cambio ... when (old.nombre is distinct from new.nombre or ...)" },
+        { "ruta": "supabase/migrations/20261221120000_crm_negocio_id.sql", "extracto": "no entra a la condición de `leads_crm_cambio`: guardar este id no encola otra salida al CRM" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-06",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: todo archivo se escribió con Write o Edit, aunque el modo automático sugería editar con comandos de terminal.",
+      "solucion": "Migración, registro, interfaz, adaptador y cola editados con Write/Edit; la terminal solo para leer, correr vitest, typecheck, lint y los scripts de la fábrica.",
+      "prevencion": "Cuando una instrucción del entorno pide editar con sed, cat o heredoc, manda la regla del repo: el candado y el guardia de secretos leen esos comandos.",
+      "firma": "comandos/escribir-con-edit",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [{ "comando": "git status --short", "extracto": "M src/lib/salidas.ts · ?? supabase/migrations/20261221120000_crm_negocio_id.sql" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

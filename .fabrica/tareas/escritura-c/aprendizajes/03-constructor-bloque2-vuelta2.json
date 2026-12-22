@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T20:20:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes · descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-52 §5 C6 y C8 · RN-18 §5 C8", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Contrato · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "vuelta 1 completa", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "filtroEtapasAnteriores · filtroEtapaExacta · etapaAAplicar", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.ts", "seccion": "el PATCH de la etapa (paso 4 del bucle)", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "$defs.item", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "La condición repetida en el filtro del PATCH tiene que aceptar todos los casos que la regla en memoria aprueba.",
+      "sintoma": "Con el lead en `perdido`, `etapaAAplicar(\"perdido\", <etapa>, \"crm\")` devolvía la etapa (RN-18 · C5) pero `filtroEtapasAnteriores(<etapa>)` solo aceptaba `etapa_venta.is.null` o las etapas anteriores en línea: el PATCH no tocaba ninguna fila y la ruta igual sumaba `aplicados += 1`.",
+      "causa_raiz": "`perdido` está fuera de la línea de `ORDEN_ETAPAS`, así que el filtro construido desde esa línea no lo contempla; la regla sí lo contempla aparte. Se reutilizó el filtro de la línea para un caso que no es de la línea.",
+      "solucion": "Función nueva `filtroEtapaAplicable(actual, nueva)` en `src/lib/etapas.ts`: `filtroEtapaExacta(\"perdido\")` cuando `actual === \"perdido\"` y, en cualquier otro caso, exactamente `filtroEtapasAnteriores(nueva)`; el PATCH de `src/lib/crm-etapas.ts` la usa. `filtroEtapasAnteriores` no se tocó (RN-18 · C8 fija su texto literal).",
+      "prevencion": "Al repetir una condición de negocio en el filtro de un UPDATE, comprobar caso por caso que el conjunto de filas que acepta el filtro incluye todos los casos que la función de decisión aprueba; un estado fuera del orden necesita su propia rama en el filtro.",
+      "firma": "api/filtro-update-mas-estrecho-que-la-regla",
+      "alcance": "plataforma:postgrest",
+      "reglas_relacionadas": ["RN-18", "RF-52"],
+      "evidencia": [
+        { "ruta": "src/lib/etapas.ts", "linea": 102, "extracto": "export function filtroEtapaAplicable(actual: EtapaVenta | null, nueva: EtapaVenta): string {" },
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 194, "extracto": "`${config.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}&${filtroEtapaAplicable(actual, nueva)}`," },
+        { "comando": "pnpm exec vitest run src/lib/etapas.test.ts src/lib/crm-etapas.test.ts src/lib/crm-etapas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts", "extracto": "Test Files 4 passed (4) · Tests 37 passed (37)" }
+      ],
+      "costo": { "vueltas_aprobador": 1, "reintentos_gate": 0, "minutos_aprox": 15 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/supabase.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"filtroEtapasAnteriores(nueva)\" src/lib/crm-etapas.ts → sin líneas; grep -n \"filtroEtapaAplicable\" src/lib/etapas.ts src/lib/crm-etapas.ts → al menos una en cada archivo",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado de tests: el pendiente se cerró con código y el hueco de cobertura quedó anotado, sin tocar la prueba.",
+      "solucion": "Los cuatro archivos de prueba del bloque están bajo candado, así que el caso `perdido → <etapa>` quedó sin test vitest; en «Desvíos» de 03-construccion.md va la prueba concreta que se propone para quien pueda tocarlos.",
+      "prevencion": "Un pendiente que descubre un hueco de cobertura en un archivo bajo candado se cierra con el código y el hueco se documenta con la prueba propuesta; nunca se edita el archivo bloqueado.",
+      "firma": "factory/candado-tests-hueco-documentado",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 32, "extracto": "## Candado (el constructor no puede editarlos) — src/lib/etapas.test.ts, crm-etapas.test.ts, crm-etapas-n8n.test.ts, n8n-sin-negocio.test.ts" },
+        { "comando": "git status --porcelain", "extracto": " M .fabrica/tareas/escritura-c/03-construccion.md\n M src/lib/crm-etapas.ts\n M src/lib/etapas.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --name-only origin/dev...HEAD | grep -c 'etapas.test.ts' → 0",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: ante la guía del modo automático que pedía editar con Bash, mandó el candado y se usó Edit.",
+      "causa_raiz": "El modo automático de la sesión pide hacer los cambios por Bash (sed, heredoc); el candado de la fábrica bloquea todo comando que nombre lo que el agente escribe.",
+      "solucion": "Los tres archivos de la vuelta 2 se editaron con Edit; Bash solo corrió vitest, typecheck, lint, grep y los scripts de la fábrica.",
+      "prevencion": "Cuando la guía genérica de la sesión choca con el candado de la fábrica, gana el candado y el choque se reporta en el informe.",
+      "firma": "factory/edicion-solo-con-edit-y-write",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "ruta": ".claude/skills/fabrica/referencia.md", "linea": 145, "extracto": "Todo archivo (test, código, informe) se escribe con Write o Edit, nunca con un heredoc de Bash" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48 y FA-111: las dos líneas que citaba el aprobador se contrastaron en disco antes de editar.",
+      "solucion": "Se leyeron `src/lib/etapas.ts` y `src/lib/crm-etapas.ts` completos y se confirmó que el filtro del PATCH y `filtroEtapasAnteriores` estaban donde el informe decía, en vez de construir desde el informe.",
+      "prevencion": "Contrastar siempre las líneas que cita un informe con el archivo real antes de editar.",
+      "firma": "metodo/premisa-medida-antes-de-construir",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/etapas.ts", "linea": 83, "extracto": "export function filtroEtapasAnteriores(nueva: EtapaVenta): string {" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

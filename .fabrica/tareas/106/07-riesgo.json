@@ -1,0 +1,32 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: next.config.ts — alto — configuración de Next (next.config.*)",
+    "script: src/config/publico.ts — medio — valores públicos de producción: Pixel de Meta, enlace de Calendly y video (src/config/publico.ts)",
+    "juicio: next.config.ts — alto — confirma el nivel del script (no lo sube): retira un desvío que hoy corre en producción; sin los IDs de YouTube cargados, quien llega desde «Ver cómo funciona» del descarte ve una página con el texto «Dos videos…» y ningún video, en vez de /escritura",
+    "juicio: src/components/escritura/VideoYoutube.tsx — alto — la miniatura de i.ytimg.com (Google) se pide al cargar la página, antes de cualquier clic y con cookies rechazadas; content/legal/privacidad.md solo nombra a Google por Calendar y Meet (innegociable 1 de CLAUDE.md, ley 21.719). El aprobador lo descartó (era media) con razón fundada; hoy los IDs están vacíos y no sale ninguna petición, pero el gate no puede verificar qué pasa cuando Sergio cargue un ID: decisión suya (P1 de la spec)",
+    "juicio: src/app/escritura/videos/page.tsx — alto — metadataBase sale de urlSitio() al compilar: el gate compila sin variables, así que no puede verificar la og:image real en Railway, y un SITIO_URL sin esquema haría fallar el build de producción con new URL()"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": "next.config.ts",
+        "nivel": "alto",
+        "regla": "configuración de Next (next.config.*)"
+      },
+      {
+        "archivo": "src/config/publico.ts",
+        "nivel": "medio",
+        "regla": "valores públicos de producción: Pixel de Meta, enlace de Calendly y video (src/config/publico.ts)"
+      }
+    ],
+    "lineas": 248,
+    "lineas_fabrica": 1297,
+    "lineas_tests": 260,
+    "archivos": 32,
+    "confirmacion": null
+  }
+}

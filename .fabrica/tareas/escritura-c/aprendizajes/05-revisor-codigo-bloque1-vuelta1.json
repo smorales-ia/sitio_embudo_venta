@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T19:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-51", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio y pasadaCrm", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "trigger leads_crm_cambio", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una salida que depende de otra (mover_negocio tras negocio) gasta intentos mientras la anterior espera por configuracion ausente.",
+      "sintoma": "mover_negocio sin crm_negocio_id suma un intento por pasada aunque la salida negocio siga pendiente por falta de pipeline.",
+      "causa_raiz": "La espera sin gasto de intentos solo se aplico a la salida que toca el CRM, no a las dependientes.",
+      "solucion": "Comprobar la salida negocio pendiente del mismo lead antes de sumar el intento.",
+      "prevencion": "Al introducir una espera por configuracion ausente, listar las salidas que dependen de esa y darles la misma espera.",
+      "firma": "api/salida-dependiente-gasta-intentos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-16"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/salidas.ts", "linea": 320, "extracto": "if (negocioId === null) return { tipo: \"error\", error: SIN_NEGOCIO };" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

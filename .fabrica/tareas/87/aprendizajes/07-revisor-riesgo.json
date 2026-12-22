@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-21T19:20:00Z",
+  "paso": "riesgo",
+  "issue": 87,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/87/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/06-aprobacion.json", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "leccion",
+      "resumen": "El nivel esperado de la spec (alto por docs/_md/**) no vale si el cambio llegó a dev por otro PR: el riesgo se mide sobre el diff real.",
+      "sintoma": "La spec anticipaba riesgo alto, pero el diff origin/dev...HEAD solo trae .fabrica/tareas/87/ y el script da bajo.",
+      "causa_raiz": "Los PR #93 y #101 aplicaron en dev las 12 celdas de la Spec mientras la tarea estaba bloqueada por el candado; tras mezclar dev, la rama quedó sin cambio propio fuera de sus informes.",
+      "solucion": "Nivel bajo sin subida por juicio: no hay archivo de producto, base, orquestador, autenticación ni permisos en el diff.",
+      "prevencion": "El revisor de riesgo juzga el diff vigente, no el «nivel esperado» de §6 de la spec, que se escribe antes de construir.",
+      "firma": "factory/riesgo-sobre-diff-real",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "{\"nivel\":\"bajo\",\"auto_merge\":true,\"motivos\":[],\"lineas\":0,\"lineas_fabrica\":990,\"archivos\":20}" },
+        { "comando": "git diff --stat origin/dev...HEAD -- ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ninguna regla nueva para el script: ya mide el diff real y da bajo con solo informes de .fabrica/tareas/.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false
+    }
+  ]
+}

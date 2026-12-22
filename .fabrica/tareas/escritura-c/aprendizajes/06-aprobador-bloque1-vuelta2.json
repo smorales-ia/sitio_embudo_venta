@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:45:00Z",
+  "paso": "aprobacion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Tanda · Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-51 · C1..C11 y §4", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Pendientes del aprobador (vuelta 2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "seccion": "sha y pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "hallazgos y revisado_sin_hallazgo", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio 302-350 y pasadaCrm 362-412", "util": "si" },
+      { "ruta": "supabase/migrations/20261221120000_crm_negocio_id.sql", "seccion": "completo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "El `sha` del gate de una vuelta se compara con el log, no con la frase del revisor: aquí el gate sí probó el código de la vuelta 2.",
+      "sintoma": "`04-gate.json` trae `sha: c63e6b1` y el informe de seguridad lo describe como «vuelta 2 (c63e6b1 → bf67d8f)», lo que se lee como si el gate hubiera corrido sobre el código de la vuelta 1 y el arreglo hubiera llegado después.",
+      "causa_raiz": "El revisor nombró el rango de commits del cambio de código (construcción → commit del gate) con la misma notación que se usa para «lo que cambió después del gate»; sin mirar `git log` las dos lecturas son indistinguibles.",
+      "solucion": "`git log --format='%H %ci %s'` sobre los dos sha: `c63e6b1` es el commit de construcción de la vuelta 2 (19:28) y `bf67d8f` el del informe del gate (19:35); entre el sha del gate y HEAD solo cambian archivos de `.fabrica/tareas/`, así que ningún archivo de código se escapó del gate (#409).",
+      "prevencion": "Antes de aceptar un gate verde, resolver el `sha` con `git log -1 --format='%ci %s' <sha>` y `git diff --name-only <sha>..HEAD`: el asunto del commit dice de qué etapa y vuelta es.",
+      "firma": "metodo/sha-del-gate-contra-git-log",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-111", "FA-172"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "linea": 3, "extracto": "\"sha\": \"c63e6b1a439cf618802f76bbf70423fb36f4d776\"" },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "linea": 17, "extracto": "Vuelta 2 (c63e6b1 → bf67d8f): el único cambio de código frente a la vuelta 1 es `src/lib/salidas.ts`" }
+      ],
+      "costo": { "vueltas_aprobador": 0, "reintentos_gate": 0, "minutos_aprox": 4 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git log -1 --format='%ci %s' $(node -e \"console.log(require('./.fabrica/tareas/escritura-c/04-gate.json').sha)\")",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_tomada",
+      "resumen": "Una vuelta con un solo pendiente se cierra verificando ese pendiente en el código y que el candado de tests siga intacto.",
+      "sintoma": "La vuelta 2 trae un único cambio de código (10 líneas en `src/lib/salidas.ts`) y dos revisores en `aprobado` con solo `baja`: el riesgo de la vuelta no es lo que se arregló, sino que el arreglo haya tocado un test del candado para pasar.",
+      "solucion": "`git show --stat` del commit de construcción: solo `src/lib/salidas.ts` y archivos de la carpeta de la tarea; ningún test de `02-pruebas.md`. El pendiente se comprueba en el código (`crm_negocio_sin_guardar`, salidas.ts:349) y los 11 Cn siguen con su test por nombre exacto.",
+      "prevencion": "En una vuelta corta, dos comprobaciones bastan y son obligatorias: el `--stat` del commit (ningún test del candado) y el grep del pendiente en el archivo que lo recibía.",
+      "firma": "metodo/vuelta-corta-candado-y-grep",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-111"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 349, "extracto": "logger.error(JSON.stringify({ evento: \"crm_negocio_sin_guardar\", id: salida.id, id_externo: idExterno }));" },
+        { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "linea": 11, "extracto": "No se tocó ningún test del candado de `02-pruebas.md`" }
+      ],
+      "costo": { "vueltas_aprobador": 0, "reintentos_gate": 0, "minutos_aprox": 6 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n crm_negocio_sin_guardar src/lib/salidas.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "decision_tomada",
+      "resumen": "Los descartes de la vuelta 1 se reescriben en el informe de la vuelta 2: el archivo se sobrescribe y el revisor de riesgo solo lee el último.",
+      "sintoma": "`06-aprobacion.json` se sobrescribe en cada vuelta; si la vuelta 2 solo lista lo nuevo, los cuatro descartes con razón de la vuelta 1 desaparecen del único archivo que mira el revisor de riesgo.",
+      "causa_raiz": "La referencia dice que los informes 03–06 se sobrescriben y que `descartes` lo lee el revisor de riesgo, pero no dice explícitamente que los descartes vigentes se arrastren.",
+      "solucion": "El informe de la vuelta 2 repite los descartes de la vuelta 1 que siguen vigentes (nombrando que vienen de esa vuelta) y suma el nuevo.",
+      "prevencion": "Al escribir `06-aprobacion.json` de una vuelta K > 1, arrastrar los descartes de K-1 que el PR todavía lleva encima.",
+      "firma": "metodo/descartes-se-arrastran-entre-vueltas",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["DF-020"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".claude/skills/fabrica/referencia.md", "linea": 67, "extracto": "los informes 03–06 se sobrescriben en cada vuelta (la historia queda en los commits)" }
+      ],
+      "costo": { "vueltas_aprobador": 0, "reintentos_gate": 0, "minutos_aprox": 3 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

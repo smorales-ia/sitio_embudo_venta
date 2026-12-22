@@ -1,0 +1,131 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T21:45:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente, FA-172", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 §3 NO, §4, §5 C11/C14/C15, §6 S3 y S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Pendientes del aprobador → cómo se atendió · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "vuelta 1 (para contrastar qué se resolvió)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes y descartes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "imports (líneas 6-35), RUTA_BAJA, manejarBaja, leadDelToken", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C8 (qué imports mira la guardia)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "columnas de correo_eventos, RLS y grants", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿La regla «la cola de salida no habla directo con ninguna herramienta» (C8) aplica a los imports transitivos o solo a los directos?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "src/lib/n8n-sin-negocio.test.ts"],
+        "respuesta_hallada_en": "src/lib/n8n-sin-negocio.test.ts:158-168: la guardia lee el texto de salidas.ts y de las rutas de src/app/api/salidas/ y mira solo sus `from \"…\"` directos; nada dice de los transitivos."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El hallazgo media de la vuelta 1 (List-Unsubscribe a la página) quedó resuelto: la cabecera apunta a la ruta de API /api/email/baja y el cuerpo y el pie a la página, con el mismo token.",
+      "sintoma": "En la vuelta 1 la cabecera de un clic llevaba `${sitio}/email/baja?t=…` y la página no atiende POST.",
+      "solucion": "`secuencia-escritura.ts:260-262` arma `tokenBaja` una vez y dos direcciones (`enlaceBaja` para el pie, `bajaUnClic` con `RUTA_BAJA` para la cabecera, 280); el test del candado afirma las dos (`secuencia-escritura.test.ts:346-349`).",
+      "prevencion": "En todo correo de marketing del proyecto, la cabecera RFC 8058 va a la ruta de API que recibe el POST y el pie a la página con botón; revisar las dos direcciones por separado.",
+      "firma": "api/list-unsubscribe-ruta-api-no-pagina",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RN-13"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 262, "extracto": "const bajaUnClic = `${sitio}${RUTA_BAJA}?t=${tokenBaja}`;" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 280, "extracto": "\"List-Unsubscribe\": `<${bajaUnClic}>`," },
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 346, "extracto": "expect(salida.cabeceras[\"List-Unsubscribe\"]).toBe(`<${SITIO}/api/email/baja?t=${tokenBaja}>`);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'List-Unsubscribe\"' src/lib/email/rutas.ts src/lib/correos/secuencia-escritura.ts | grep -v 'RUTA_BAJA' → vacío (toda cabecera de baja usa la constante de la ruta de API).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Importar una constante desde un módulo con dependencias pesadas (rutas.ts → hubspot.ts) mete HubSpot al grafo de la cola de salida; la guardia C8 solo mira imports directos y no lo ve.",
+      "sintoma": "`secuencia-escritura.ts:16` importa `RUTA_BAJA` de `src/lib/email/rutas.ts`, que importa `src/lib/hubspot.ts` (rutas.ts:10-18). Cadena: salidas.ts → secuencia-escritura.ts → rutas.ts → hubspot.ts. La guardia `n8n-sin-negocio.test.ts` C8 sigue verde.",
+      "causa_raiz": "Las constantes de rutas públicas viven en el mismo archivo que la lógica de la S1 (que habla con HubSpot); reutilizarlas (FA-125) obliga a importar todo el módulo.",
+      "solucion": "Hallazgo `baja` (sin exposición: hubspot.ts no lee process.env al cargar y todo es servidor). Sugerido: mover `RUTA_*` a un módulo sin dependencias, o que la guardia C8 siga los imports transitivos.",
+      "prevencion": "Cuando una guardia de arquitectura mira imports, decidir si cubre los transitivos; si no, una constante compartida va en un módulo hoja sin dependencias para que reutilizarla no acople capas.",
+      "firma": "tests/guardia-imports-directos-no-ve-transitivos",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-44", "RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 16, "extracto": "import { RUTA_BAJA } from \"@/lib/email/rutas\";" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 18, "extracto": "} from \"@/lib/hubspot\";" },
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 158, "extracto": "it(\"C8 · la cola de salida no habla directo con ninguna herramienta\", () => {" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/n8n-sin-negocio.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ampliar C8 para resolver los imports de salidas.ts de forma transitiva (siguiendo `@/lib/*` dentro de src/lib) y afirmar que ninguno termina en `/hubspot` ni en `proveedores/<adaptador>`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Un filtro nuevo de PostgREST (`or=(…)`, `order=…nullsfirst`) se revisa igual que una consulta: solo constantes en la URL y el id del PATCH con encodeURIComponent; ningún texto del usuario llega a la consulta.",
+      "sintoma": "El pendiente 1 del aprobador sumó `or=` y un orden compuesto a `urlLeads`; podía tentar a interpolar valores.",
+      "solucion": "Verificado: `urlLeads` (107-118) interpola solo literales y `MAX_LEADS_POR_PASADA`; el PATCH usa `id=eq.${encodeURIComponent(lead.id)}` (340) con el id de la propia respuesta de Supabase.",
+      "prevencion": "Al revisar una URL de PostgREST, listar cada trozo interpolado y confirmar que es constante o un id validado y codificado.",
+      "firma": "secretos/postgrest-filtros-solo-constantes",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-44", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 113, "extracto": "\"or=(correo_estado.is.null,correo_estado.eq.activo,etapa_venta.eq.demo_hecha)\"," },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 340, "extracto": "`${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}`," }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'rest/v1/leads?' src/lib/correos/secuencia-escritura.ts → cada interpolación es una constante o `encodeURIComponent(...)`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "Un hallazgo media que el aprobador descartó con razón (lo arregla otro bloque) no se repite como hallazgo en la vuelta siguiente, pero se vuelve a medir y queda escrito como «descarte vigente» para el revisor-riesgo e INT-1.",
+      "sintoma": "Los lectores del token (`rutas.ts:366-371` y `399-401`) siguen resolviendo el id en HubSpot y `hubspot.ts:240` descarta el uuid: la baja y la agenda de los correos de SE no funcionan de punta a punta hasta el bloque 5.",
+      "solucion": "Se midió otra vez en este turno (FA-172) y se dejó en `descartes_vigentes` del 05-rev-seguridad.json, sin duplicar el hallazgo ni cambiar el veredicto.",
+      "prevencion": "En modo tanda, el revisor lleva una sección de descartes vigentes entre bloques: la condición de cierre («la tanda no se mergea sin el bloque N») tiene que llegar escrita hasta el revisor-riesgo y la spec de INT-1.",
+      "firma": "factory/descarte-vigente-se-remide-cada-vuelta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-19", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 371, "extracto": "const lectura = await leerContactoPorId(id, [\"email\"], opciones);" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 240, "extracto": "if (!/^\\d+$/.test(id)) return { ok: true, encontrado: false };" },
+        { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "linea": 13, "extracto": "razon: fuera del alcance SÍ de este bloque: `01-spec.md` §3 NO lo manda al bloque 5 …" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

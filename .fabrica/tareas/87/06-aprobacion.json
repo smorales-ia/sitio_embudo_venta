@@ -1,0 +1,12 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [],
+  "notas": [
+    "Carril sin-codigo (alcance.mjs ver 87): revisores seguridad y codigo; ux y ui omitidos a proposito. Gate liviano ok:true (test:hooks, brain:check, spec:check) sobre sha 8f70f8d; despues de ese sha la rama solo suma commits de .fabrica/tareas/87/.",
+    "El diff origin/dev...HEAD fuera de .fabrica es vacio: las 12 celdas las aplicaron en dev el commit 70ffdd7 (#82, #86, #87) y el 5798966 (#87). Medido por el aprobador contra el arbol: C1 -> 6 y C2 -> 6 con 'construido (17-dic-2026)' (origin/main trae integracion-cerebro.test.ts e integracion-escritura.test.ts); C3 -> 0; C4 -> 15; 'construido en dev' -> 0.",
+    "C5 y C6 (numstat contra origin/dev) no tienen diff que medir en esta rama. Equivalente medido contra la base anterior al cambio (d486a86 -> origin/dev): Spec 12 12 y mapa 1 1; word-diff: 12 '-pendiente' y 12 '+construido…'. Los otros dos agregados de esa ventana (texto de la fila RF-46) vienen del commit 70ffdd7 por #82/#86, no de esta tarea. spec:check en verde en el gate.",
+    "Hallazgos bajos (deuda, sin accion): rev-codigo 03-construccion.md:20 (C5/C6 se miden contra el arbol); rev-seguridad 04-gate.json:9 (la fecha del gate es redondeada y no calza con el historial)."
+  ]
+}

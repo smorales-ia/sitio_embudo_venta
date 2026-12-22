@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T19:50:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-52 C1..C17 y RN-18 C1..C11", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas y verificarEntrada", "util": "si" },
+      { "ruta": "src/lib/salidas-n8n.test.ts", "seccion": "molde de copia idéntica", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C1", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo se llama y qué recibe la función de lógica de POST /api/crm/etapas?",
+        "donde_busco": [".fabrica/tareas/escritura-c/01-spec.md"],
+        "respuesta_hallada_en": "No está en la spec (solo dice «lógica de la ruta»); se fijó en las pruebas como manejarEtapasCrm(deps) por analogía con manejarPendientesSalidas."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Cuando la spec crea el módulo y no nombra su función exportada, el probador debe fijar el nombre y la forma de deps en 02-pruebas.md para que el constructor no adivine.",
+      "sintoma": "La spec de RF-52 dice «lógica de la ruta» sin nombre de función ni forma de los parámetros.",
+      "solucion": "Se fijó manejarEtapasCrm con la misma forma de deps que manejarPendientesSalidas y se escribió el contrato al inicio de 02-pruebas.md.",
+      "prevencion": "El redactor de la spec debería nombrar la función exportada en §4 cuando los tests importan de un módulo nuevo.",
+      "firma": "specs/nombre-de-funcion-exportada",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/etapas.test.ts src/lib/crm-etapas.test.ts src/lib/crm-etapas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts",
+          "extracto": "Error: Cannot find package '@/lib/crm-etapas' · AssertionError: expected [ 'embudo-email-envios.json', …(3) ] to include 'embudo-crm-etapas.json' · Tests 1 failed | 10 passed (11)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
