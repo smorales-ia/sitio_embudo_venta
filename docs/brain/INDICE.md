@@ -37,5 +37,6 @@ de proyecto; aquí, dónde está cada cosa.
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |
 | Capa de servidor (Route Handlers y `src/lib/` sin `"use client"`): no tiene RO propia | skill `stack-app` §Pantalla y servidor y skill `plataforma-datos` |
 | Flujo de cada oferta en el navegador y qué lleva cada `POST /api/lead` (`flujoDiagnostico`, `leadDel*`; la oferta `escritura` en `flujoEscritura`) | `src/lib/embudo.ts` y `src/lib/ofertas/escritura.ts` |
+| Workflows de n8n: el JSON de cada uno, su bloque puro y su prueba de copia idéntica (la pasada de etapas del CRM, RF-52: `embudo-crm-etapas.json`, `crm-etapas.mjs`, `src/lib/crm-etapas-n8n.test.ts`; la lógica, en `src/lib/crm-etapas.ts`, sin ADR propio) | `n8n/workflows/pruebas/<nombre>.json`, `n8n/codigo/<nombre sin «embudo-»>.mjs` y `src/lib/*n8n*.test.ts` |
 | Firma HMAC compartida (`X-Iapro-Firma`, Calendly y n8n) | `src/lib/firma.ts` |
 | Adaptadores de las herramientas (Spec RNF-08) y cola de salida (RF-44): qué pasa con las salidas `crm` sin `HUBSPOT_TOKEN` | `src/lib/proveedores/` (elige `elegir.ts`) y `src/lib/salidas.ts` |
