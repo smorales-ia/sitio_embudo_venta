@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 117,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T18:12:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Carril · §Contrato de riesgo (sha del gate, #409)", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/estado.json", "seccion": "historial: dos esperas por fallas ajenas y gate verde tras reanudar", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · C1..C9 · §6 S1..S5", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/02-pruebas.md", "seccion": "tabla Cn → test · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/03-construccion.md", "seccion": "§Archivos · §Notas para el PR", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/04-gate.json", "seccion": "ok true, sha 5281872, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/05-rev-codigo.json", "seccion": "aprobado, 1 baja (comentario de anotar)", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/05-rev-seguridad.json", "seccion": "aprobado, 1 baja (contrato del mensaje del adaptador vigilado solo en el 403)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El gate se dio por vigente comparando su sha con HEAD: entre ambos solo cambiaron informes de la tarea, ningún archivo de código.",
+      "sintoma": "La tarea pasó por dos esperas de gate por fallas ajenas (migraciones y test:hooks colgado) antes del gate verde con sha 5281872.",
+      "causa_raiz": "Tras esperas y mezclas, el gate verde podía haber probado otro código que el que llega al PR.",
+      "solucion": "git diff --stat 5281872..HEAD solo lista archivos de .fabrica/tareas/117/; el código probado es el final. Además corrí los 4 archivos de test de la tarea y la guardia de C9: 34/34 en verde.",
+      "prevencion": "Antes de decidir «listo», el aprobador compara el sha de 04-gate.json con HEAD fuera de .fabrica/tareas/ (#409).",
+      "firma": "factory/gate-sha-vigente-antes-de-listo",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff --stat 5281872f669a759ced2045a961eae3f0b94e9f39 HEAD", "extracto": "solo .fabrica/tareas/117/04-gate.json, 05-rev-*.json, aprendizajes/ y estado.json" },
+        { "comando": "pnpm exec vitest run src/lib/n8n-sin-negocio.test.ts src/lib/crm-etapas-ruta.test.ts src/lib/crm-etapas.test.ts src/lib/crm-etapas-n8n.test.ts", "extracto": "Test Files 4 passed (4) · Tests 34 passed (34)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --stat <sha de 04-gate.json> HEAD -- ':(exclude).fabrica' vacío",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Dos bajas quedan como deuda: el comentario de anotar ya no dice que registra el motivo, y el contrato «el mensaje del adaptador no lleva el cuerpo de HubSpot» solo lo vigila C1 (403).",
+      "sintoma": "revisor-codigo: src/lib/crm-etapas.ts:98 comentario desactualizado. revisor-seguridad: src/lib/crm-etapas.ts:96 copia el message del Error al log; hoy seguro por los mensajes de hubspot-crm.ts.",
+      "causa_raiz": "El log pasó a copiar texto del adaptador; la garantía de que ese texto no trae datos vive en otro archivo sin prueba propia para 4xx/5xx/cuerpo ilegible.",
+      "solucion": "Sin vuelta: ambas son baja. La prueba en src/lib/proveedores/hubspot-crm.test.ts queda para otro pedido (hubspot-crm.ts está en Alcance NO).",
+      "prevencion": "Cuando un log empieza a copiar el message de un Error de otro módulo, la spec suma una prueba en ese módulo que fije que el message no lleva el cuerpo de la respuesta ni datos de la persona.",
+      "firma": "tests/log-copia-mensaje-de-adaptador",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-52", "RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/117/05-rev-seguridad.json", "linea": 8, "extracto": "La única prueba que vigila ese contrato es C1 de src/lib/crm-etapas-ruta.test.ts, y solo para el camino del 403." },
+        { "ruta": ".fabrica/tareas/117/05-rev-codigo.json", "linea": 8, "extracto": "El comentario de anotar dice que registra «solo nombres, ids del CRM y estados», pero desde este cambio también registra motivo." }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

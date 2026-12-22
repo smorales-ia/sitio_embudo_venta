@@ -296,16 +296,33 @@ describe("RF-52 · POST /api/crm/etapas", () => {
     for (const dato of [EMAIL, EMAIL_2, "cliente.prueba", "otra.persona"]) expect(textoLogs(logger)).not.toContain(dato);
   });
 
-  it("C13 · el CRM caído no filtra su error", async () => {
+  it("#117 C4 · el CRM caído deja su motivo en el log y no en la respuesta", async () => {
     const f = supabaseSimulado();
     const crm = crmSimulado();
     crm.negociosModificadosDesde.mockRejectedValue(new Error("HubSpot respondió 500 al buscar negocios"));
     const { r, logger } = await pasada(f, { crm });
     expect(r).toEqual({ status: 502, body: { ok: false } });
     expect(f).not.toHaveBeenCalled();
-    expect(evento(logger, "crm_etapas_crm_fallido")).toBeDefined();
-    expect(textoLogs(logger)).not.toContain("HubSpot");
-    expect(textoLogs(logger)).not.toContain("buscar negocios");
+    expect(logger.error).toHaveBeenCalledTimes(1);
+    expect(evento(logger, "crm_etapas_crm_fallido")).toMatchObject({
+      ruta: "/api/crm/etapas",
+      motivo: "HubSpot respondió 500 al buscar negocios",
+    });
+    expect(JSON.stringify(r.body)).not.toContain("HubSpot");
+  });
+
+  it("#117 C5 · el motivo se recorta a 300 caracteres y sin Error dice sin detalle", async () => {
+    const casos: Array<[unknown, string]> = [
+      [new Error("x".repeat(400)), "x".repeat(300)],
+      ["fallo raro", "sin detalle"],
+    ];
+    for (const [lanzado, motivo] of casos) {
+      const crm = crmSimulado();
+      crm.negociosModificadosDesde.mockRejectedValue(lanzado);
+      const { r, logger } = await pasada(supabaseSimulado(), { crm });
+      expect(r).toEqual({ status: 502, body: { ok: false } });
+      expect(evento(logger, "crm_etapas_crm_fallido")?.motivo).toBe(motivo);
+    }
   });
 
   it("C14 · el Route Handler es delgado y no exporta runtime", () => {

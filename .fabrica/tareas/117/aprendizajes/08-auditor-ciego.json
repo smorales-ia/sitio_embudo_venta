@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "issue": 117,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-22T18:30:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA comunes · Candado · CE1-CE4", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · §5 C1-C9", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion · gate.completo · gate.entorno", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion", "seccion": "§La regla de oro · §Los workflows de hoy", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos", "seccion": "§Token y ambientes · §Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/stack-app", "seccion": "§Tests y gate · §Pantalla y servidor", "util": "parcial" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "mensajes de los Error que ahora van al log", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "CAMPOS_NEGOCIO · HUBSPOT_EN_N8N", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Antes de dar por seguro un motivo que pasa al log, leí los Error del adaptador: todos son texto propio con estado y paso, sin cuerpo ni token.",
+      "firma": "secretos/motivo-de-error-en-log",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 135, "extracto": "throw new Error(`HubSpot respondió ${res.status} al ${que}`)" },
+        { "ruta": "src/lib/crm-etapas-ruta.test.ts", "linea": 87, "extracto": "expect(todaLaConsola()).not.toContain(TOKEN); expect(todaLaConsola()).not.toContain(\"MISSING_SCOPES\");" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el test de ruta C1 ya afirma que ni el token ni el cuerpo de HubSpot salen por consola",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "pnpm test:hooks tarda ~6 min en la nube (1049 tests de Node): el auditor lo lanza en segundo plano y sigue con lo demás en vez de bloquearse.",
+      "firma": "comandos/test-hooks-lento",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm test:hooks", "extracto": "# tests 1049 · # pass 1021 · # fail 0 · # skipped 28 · # duration_ms 356576" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill stack-app dice que solo src/lib/*.test.ts entra en vitest; vitest.config.mts incluye src/**/*.test.ts (ya lo anota la spec como S4).",
+      "firma": "spec/skill-vitest-include",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/117/01-spec.md", "linea": 216, "extracto": "S4 · la skill stack-app §Tests y gate dice que solo src/lib/ entra en vitest.config.mts; el archivo real incluye src/**/*.test.ts" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep include vitest.config.mts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
