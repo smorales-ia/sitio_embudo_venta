@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "sha": "26ae57b791f893acbeb49cc1b968c8ed31f42ad4",
+  "pasos": [
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 pasan, 0 fallan, 28 omitidas (propias de la suite)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 42 avisos de deuda conocida (enlaces y citas del núcleo exceptuado, tamaño de agentes), no cuentan" },
+    { "nombre": "spec:check", "ok": true, "resumen": "mapa al día (v0.4.0); 114 archivos revisados, 0 errores, 0 avisos" }
+  ],
+  "fecha": "2026-12-22T03:00:54Z"
+}
