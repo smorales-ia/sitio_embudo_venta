@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "issue": 82,
+  "fecha": "2026-12-16T20:35:00Z",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea · Candado · Riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar · Innegociables", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Filas de Spec, reglas, skills", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§6 y RF-42, RF-46", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RF-42 (281), RF-46 (295)", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Producto y Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase fuente principal", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "commits.tipos e interfaces APP", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde se define el flujo de la oferta diagnostico de /empezar (flujoDiagnostico)?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/spec-mapa.md"],
+        "respuesta_hallada_en": "src/lib/embudo.ts (Glob src/lib/embudo*.ts)"
+      }
+    ]
+  },
+  "items": []
+}

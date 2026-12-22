@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 87,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3",
+  "fecha": "2026-12-17T01:42:00Z",
+  "paso": "bloqueo",
+  "operacion": {
+    "minutos": 11,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Un issue que pide cambiar el estado de requisitos en la Spec (docs/_md/**) no puede construirlo la fábrica: el candado del constructor niega esa ruta fija sin llave de tanda. Recepción o el redactor-spec deberían detectarlo y bloquear antes de gastar construcción, o la fábrica necesita un camino previsto para la actualización de estados de la Spec.",
+      "firma": "candado/spec-ruta-fija-sin-camino",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-135", "DF-107"],
+      "fuga": false,
+      "evidencia": [{ "comando": "Edit docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (constructor, 12 veces)", "extracto": "candado: la Spec y las fuentes canónicas" }],
+      "destino_sugerido": "issue-fabrica",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

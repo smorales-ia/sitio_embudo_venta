@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 87,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T19:30:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril de la tarea · §Candado · FA-48 · FA-111", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/01-spec.md", "seccion": "§3 alcance · §5 criterios C1–C6 · §6 riesgo «medición que cambia»", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion · gate.completo · gate.liviano · rutas.spec", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "línea 18 (nota metodológica) · §6.3 y §6.4 tablas de RF y RN (líneas 279–303)", "util": "si" },
+      { "ruta": ".fabrica/plantillas/08-auditoria.md", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué veredicto corresponde cuando el diff de la rama fuera de .fabrica es vacío porque el cambio ya entró a la rama de integración por otro PR?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".fabrica/plantillas/08-auditoria.md"],
+        "respuesta_hallada_en": "No está escrito. Apliqué la regla literal (PASA exige todo Cn OK) y dejé la decisión al director/responsable en el informe."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "C5 FAIL: la rama no cambia la Spec respecto de origin/dev (numstat vacío; la spec exige 12 12). El cambio ya estaba en dev por el PR #101 y los commits 70ffdd7 y 5798966.",
+      "sintoma": "`git diff --numstat origin/dev...HEAD -- docs/_md/Embudo_iapro_Especificacion_v0_4_0.md ':(exclude).fabrica'` no imprime nada; el estado final de la Spec sí cumple C1–C4.",
+      "causa_raiz": "La premisa de la tarea (la Spec dice «pendiente» de lo construido) dejó de ser cierta en dev antes de construir: smorales-ia la aplicó a mano en 70ffdd7 (18-dic), 5798966 (21-dic) y PR #101 (21-dic 18:58 UTC). El commit de construcción 8f70f8d solo tocó .fabrica/ y la rama siguió las 7 etapas con un diff vacío.",
+      "solucion": "Cerrar la tarea como «ya aplicado en dev por #101» (o mezclar solo los informes), o reescribir C5/C6(b) para medir el estado final y no el diff de la rama. Lo decide el director o Sergio.",
+      "prevencion": "Antes de construir, el constructor mide la premisa contra origin/<integración> (FA-48); si el diff que la spec exige ya está en la rama de integración, declara «ya hecho» y el director cierra la tarea en vez de correr gate, revisores, aprobador y riesgo sobre un diff vacío.",
+      "firma": "factory/premisa-ya-cumplida-en-integracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": true,
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev...HEAD -- docs/_md/Embudo_iapro_Especificacion_v0_4_0.md ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "git merge-base origin/dev HEAD", "extracto": "7f74bfe725df48fdb03e188af7a2db3a161b5ae7 = Merge pull request #101 from smorales-ia/claude/spec-87-construido" },
+        { "comando": "git show --stat 8f70f8d -- docs src supabase n8n content", "extracto": "(vacío: el commit de construcción solo tocó .fabrica/)" },
+        { "comando": "git log --oneline -3 origin/dev -- docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "extracto": "5798966 la tanda B pasa a «construido» en la Spec (#87) · 70ffdd7 aplica lo que el candado le niega a la fábrica (#82, #86, #87) · d486a86 Spec 0.4.0" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".fabrica/brain/reglas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En estado.mjs, al pasar de construccion a gate: si `git diff --name-only origin/<integración>...HEAD -- . ':(exclude).fabrica'` es vacío, no avanzar y marcar la tarea «ya hecho en integración» para el director.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "hallazgo_auditor",
+      "resumen": "C6(b) FAIL: docs/brain/spec-mapa.md de la rama es idéntico al de origin/dev (numstat vacío; la spec exige 1 1). spec:check sí está verde.",
+      "sintoma": "`git diff --numstat origin/dev...HEAD -- docs/brain/spec-mapa.md ':(exclude).fabrica'` no imprime nada; `pnpm spec:check` → «al día», 0 errores, rc=0.",
+      "causa_raiz": "Misma raíz que auditor-01: el mapa regenerado ya entró a dev con el PR #101.",
+      "firma": "factory/premisa-ya-cumplida-en-integracion",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev...HEAD -- docs/brain/spec-mapa.md ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "pnpm spec:check; echo $?", "extracto": "✔ docs/brain/spec-mapa.md al día (sha ad9d65a48bdde43f) · 114 archivos revisados · 0 errores · 0 avisos · 0" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "leccion",
+      "resumen": "Una spec que mide «cuántas líneas cambia la rama» (C5, C6b) se rompe si el cambio llega antes a la rama de integración; medir el estado final (C1–C4) sobrevive a eso.",
+      "causa_raiz": "C5 y C6(b) prueban el diff de la rama, no la Spec resultante. Cuando dev ya tiene el cambio, el criterio es imposible de cumplir aunque el producto esté bien.",
+      "prevencion": "En una tarea solo-docs, redactar los criterios sobre el contenido final del archivo (grep sobre HEAD) y dejar la protección contra ediciones ajenas como «el diff de la rama no agrega ni quita nada que no sea X» (admite cero cambios).",
+      "firma": "spec/criterio-mide-diff-no-estado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/87/01-spec.md", "linea": 99, "extracto": "C5 · Dado la Spec de origin/dev · Cuando se compara con la rama · Entonces cambian exactamente 12 líneas" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "auditor-04",
+      "tipo": "leccion",
+      "resumen": "alcance.mjs verificar dijo «Carril según el diff: completo» con un diff vacío fuera de .fabrica: el carril mira también los JSON de .fabrica/tareas/ y por eso no detecta sin-codigo.",
+      "sintoma": "`node scripts/fabrica/alcance.mjs verificar 87` → «22 archivos, todos en la spec o en .fabrica/tareas/87/» y «Carril según el diff: completo», aunque `git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'` es vacío.",
+      "prevencion": "Que el cálculo del carril excluya .fabrica/ (igual que el diff del auditor): así una tarea de solo .md, o de diff vacío, sale sin-codigo y el auditor corre solo el gate liviano. Hoy corrí typecheck y test de más (verdes) por esa señal.",
+      "firma": "factory/carril-cuenta-informes-fabrica",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 87", "extracto": "CE1 OK · 22 archivos, todos en la spec o en .fabrica/tareas/87/ · Carril según el diff: completo (revisores: seguridad, codigo, ux, ui)" },
+        { "comando": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba *.check.mjs: con un diff que solo trae .fabrica/tareas/<id>/*.json, `alcance.mjs ver` debe decir sin-codigo.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

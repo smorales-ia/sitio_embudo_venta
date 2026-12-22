@@ -1,0 +1,134 @@
+{
+  "id": "87",
+  "titulo": "docs: la Spec marca «pendiente» lo que ya está construido y aplicado (RF-42, RF-43, RF-44, RF-50)",
+  "rama": "fabrica/87-spec-marca-pendiente-construido",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "bajo",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-17T01:30:56.705Z",
+      "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-17T01:32:21.641Z",
+      "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-17T01:38:05.065Z",
+      "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "omitida",
+      "fecha": "2026-12-17T01:38:14.213Z",
+      "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: el candado del constructor niega editar docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (ruta fija de la Spec, sin llave de tanda); la spec 87 exige cambiar 12 celdas «Estado» de §6",
+      "fecha": "2026-12-17T01:39:16.848Z",
+      "sesion": "cse_019NUuk9NYN7fYoJMmxHSKe3"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "desbloqueada: PR #93 (mezclado en dev el 19-dic-2026) aplicó las 12 celdas «Estado» de §6 que pedía esta tarea; tras mezclar dev su diff propio quedó vacío. Criterios verificados contra el árbol: C3=0 filas «pendiente» entre RF-42..RF-50 y RN-15..RN-17, C4=15 filas «pendiente» entre RF-51..RN-23, C6 spec:check al día con 0 errores.",
+      "fecha": "2026-12-19T01:24:19.415Z",
+      "sesion": "cse_012gisQQAA3jqZ7fiPFNRnoi"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-19T03:22:33.698Z",
+      "sesion": "cse_012gisQMS5Qs5ZQAJ4T8GnGj"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: el candado del constructor niega editar la Spec; C2 sigue sin cumplirse (RF-45..RF-49 y RN-17 dicen «construido en dev (17-dic-2026)» y, con la tanda B ya en main, deben decir «construido (17-dic-2026)»), más pnpm spec:mapa",
+      "fecha": "2026-12-19T03:23:48.999Z",
+      "sesion": "cse_012gisQMS5Qs5ZQAJ4T8GnGj"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "desbloqueada: el PR #101 aplicó en dev las 6 celdas de §6 que la fábrica no podía tocar (RF-45, RF-46, RF-47, RF-48, RF-49 y RN-17 pasan de «construido en dev (17-dic-2026)» a «construido (17-dic-2026)») y regeneró el mapa; tras mezclar dev no queda ninguna celda «construido en dev». El ✖ local de spec:check es el artefacto CRLF de Windows: en el gate de Linux pasó verde",
+      "fecha": "2026-12-21T18:59:46.571Z"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-21T19:00:57.382Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-21T19:01:49.211Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-21T19:08:10.359Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-21T19:10:26.125Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-21T19:11:50.829Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "bajo",
+      "fecha": "2026-12-21T19:12:42.474Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "FALLA",
+      "fecha": "2026-12-21T19:23:29.013Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/90",
+      "fecha": "2026-12-21T19:24:45.335Z",
+      "sesion": "cse_019NUuk9aedeCn9E3CotQUfu"
+    }
+  ],
+  "issue_huella": "5a69c478e2d5e2ec",
+  "desbloqueos": [
+    {
+      "fecha": "2026-12-19T01:24:19.415Z",
+      "arreglo": "PR #93 (mezclado en dev el 19-dic-2026) aplicó las 12 celdas «Estado» de §6 que pedía esta tarea; tras mezclar dev su diff propio quedó vacío. Criterios verificados contra el árbol: C3=0 filas «pendiente» entre RF-42..RF-50 y RN-15..RN-17, C4=15 filas «pendiente» entre RF-51..RN-23, C6 spec:check al día con 0 errores.",
+      "bloqueo": {
+        "etapa": "construccion",
+        "motivo": "construccion: el candado del constructor niega editar docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (ruta fija de la Spec, sin llave de tanda); la spec 87 exige cambiar 12 celdas «Estado» de §6",
+        "fecha": "2026-12-17T01:39:16.848Z"
+      }
+    },
+    {
+      "fecha": "2026-12-21T18:59:46.571Z",
+      "arreglo": "el PR #101 aplicó en dev las 6 celdas de §6 que la fábrica no podía tocar (RF-45, RF-46, RF-47, RF-48, RF-49 y RN-17 pasan de «construido en dev (17-dic-2026)» a «construido (17-dic-2026)») y regeneró el mapa; tras mezclar dev no queda ninguna celda «construido en dev». El ✖ local de spec:check es el artefacto CRLF de Windows: en el gate de Linux pasó verde",
+      "bloqueo": {
+        "etapa": "construccion",
+        "motivo": "construccion: el candado del constructor niega editar la Spec; C2 sigue sin cumplirse (RF-45..RF-49 y RN-17 dicen «construido en dev (17-dic-2026)» y, con la tanda B ya en main, deben decir «construido (17-dic-2026)»), más pnpm spec:mapa",
+        "fecha": "2026-12-19T03:23:48.999Z"
+      }
+    }
+  ]
+}

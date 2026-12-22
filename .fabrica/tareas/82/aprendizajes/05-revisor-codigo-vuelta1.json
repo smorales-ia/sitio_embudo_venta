@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "issue": 82,
+  "fecha": "2026-12-19T02:00:00Z",
+  "paso": "revision-codigo",
+  "vuelta": 1,
+  "lecturas": { "archivos": [
+    { "ruta": ".fabrica/tareas/82/01-spec.md", "util": "si" },
+    { "ruta": "src/lib/embudo.ts", "util": "si" }
+  ] },
+  "items": []
+}

@@ -13,7 +13,7 @@ import {
   telefonoSchema,
 } from "@/lib/lead";
 import { toHubSpotProperties } from "@/lib/hubspot";
-import { leadDeLasPreguntas, leadDelAgendado, leadDelCelular, leadDelContacto } from "@/lib/embudo";
+import { flujoDe, leadDeLasPreguntas, leadDelAgendado, leadDelCelular, leadDelContacto } from "@/lib/embudo";
 
 const contactoValido = {
   email: "Ana@Empresa.cl ",
@@ -387,8 +387,70 @@ describe("RF-46 · cuerpos de POST /api/lead por oferta", () => {
     expect(m.calificacion).toBe("no_es_momento");
   });
 
-  it("RF-46 · C9 · sin oferta los 4 cuerpos son los de hoy", () => {
-    const resp = { rol: "gerente", tamano: "51-200", proceso: "documentos", plazo: "1-3_meses" } as const;
+  const resp = { rol: "gerente", tamano: "51-200", proceso: "documentos", plazo: "1-3_meses" } as const;
+  const cuatroDelDiagnostico = () => {
+    const oferta = flujoDe(undefined).oferta;
+    return [
+      leadDelContacto(contacto, fecha, utm, oferta),
+      leadDeLasPreguntas(email, resp, "califica", oferta),
+      leadDelCelular(email, "+56911111111", oferta),
+      leadDelAgendado(email, oferta),
+    ] as const;
+  };
+
+  it("RF-46 · P1 · C3 · el descartado del Diagnóstico también declara la oferta", () => {
+    const oferta = flujoDe(undefined).oferta;
+    const c = leadDeLasPreguntas(email, resp, "no_es_para_ti", oferta);
+    expect(c).toEqual({
+      email,
+      paso: "preguntas",
+      respuestas: resp,
+      calificacion: "no_es_para_ti",
+      oferta: "diagnostico",
+    });
+    const m = leadDeLasPreguntas(email, resp, "no_es_momento", oferta);
+    expect(m.paso).toBe("preguntas");
+    expect(m.calificacion).toBe("no_es_momento");
+    expect(m.oferta).toBe("diagnostico");
+    for (const x of [c, m]) expect(leadSchema.safeParse(x).success).toBe(true);
+  });
+
+  it("RF-46 · P1 · C4 · declarar la oferta no cambia lo que va a HubSpot", () => {
+    for (const c of cuatroDelDiagnostico()) {
+      const { oferta: _oferta, ...sinOferta } = c;
+      const con = toHubSpotProperties(leadSchema.parse(c));
+      const sin = toHubSpotProperties(leadSchema.parse(sinOferta));
+      expect(con).toEqual(sin);
+      for (const clave of Object.keys(con)) expect(clave).not.toContain("oferta");
+    }
+  });
+
+  it("RF-46 · P1 · C2 · el Diagnóstico manda oferta diagnostico en las 4 llamadas", () => {
+    const [c1, c2, c3, c4] = cuatroDelDiagnostico();
+    expect(c1).toEqual({
+      email,
+      paso: "contacto",
+      nombre: "Cliente Prueba",
+      empresa: "Estudio Prueba",
+      aceptaPrivacidad: true,
+      consentimientoMarketing: false,
+      fechaConsentimiento: fecha,
+      calificacion: "pendiente",
+      utm,
+      oferta: "diagnostico",
+    });
+    expect(c2).toEqual({ email, paso: "agenda", respuestas: resp, calificacion: "califica", oferta: "diagnostico" });
+    expect(c3).toEqual({ email, paso: "agenda", telefono: "+56911111111", oferta: "diagnostico" });
+    expect(c4).toEqual({ email, paso: "agendado", calificacion: "califica", oferta: "diagnostico" });
+    for (const c of [c1, c2, c3, c4]) {
+      expect("respuestasEscritura" in c).toBe(false);
+      const r = leadSchema.safeParse(c);
+      expect(r.success).toBe(true);
+      if (r.success) expect(r.data.oferta).toBe("diagnostico");
+    }
+  });
+
+  it("RF-46 · sin oferta explícita los cuerpos siguen sin la clave", () => {
     const c1 = leadDelContacto(contacto, fecha, utm);
     const c2 = leadDeLasPreguntas(email, resp, "califica");
     const c3 = leadDelCelular(email, "+56911111111");

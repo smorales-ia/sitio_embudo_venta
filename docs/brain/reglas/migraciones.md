@@ -6,6 +6,6 @@
   en el Supabase de producción y el gate no tiene credenciales de Supabase (las pruebas nunca llaman servicios reales),
   así que ninguna prueba detecta un archivo sin aplicar y no quedaba nada escrito que lo mostrara. Regla: el PR que
   agrega un archivo a `supabase/migrations/` agrega en el mismo PR su fila al [registro](../migraciones-aplicadas.md)
-  con estado `pendiente`; quien la aplica en producción cambia esa fila a `aplicada` y anota la fecha; el PR de `dev` a
-  `main` no se mergea mientras un archivo de `supabase/migrations/` de `dev` falte en el registro o esté `pendiente`:
-  primero se aplica y se anota. Desde 2026-12-16, #86.
+  con estado `pendiente`; quien la aplica en producción cambia esa fila a `aplicada` y anota la fecha; el PR
+  de `dev` a `main` no se mergea mientras un archivo de `supabase/migrations/` de `dev` falte en el registro o
+  esté `pendiente`: primero se aplica y se anota. Desde 2026-12-16, #86.

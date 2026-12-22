@@ -4,10 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { urlEmbedYoutube } from "@/lib/escritura-gracias";
 
 /**
- * Fachada de un video de YouTube (Spec RN-22): antes del clic es un bloque 16:9 con el botón y no pide nada a
- * YouTube; el iframe (sin cookies) aparece solo cuando la persona aprieta. Sin miniatura hasta RF-56.
+ * Fachada de un video de YouTube (Spec RN-22): antes del clic es un bloque 16:9 con el botón y no carga el
+ * reproductor; el iframe (sin cookies) aparece solo cuando la persona aprieta. `miniatura` es opcional (Spec RF-56,
+ * /escritura/videos): con ella se ve la imagen detrás del botón; sin ella, el bloque de color de siempre
+ * (/escritura/gracias, RF-49).
  */
-export function VideoYoutube({ id, titulo, boton }: { id: string; titulo: string; boton: string }) {
+export function VideoYoutube({
+  id,
+  titulo,
+  boton,
+  miniatura,
+}: {
+  id: string;
+  titulo: string;
+  boton: string;
+  miniatura?: string;
+}) {
   const [abierto, setAbierto] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -33,7 +45,22 @@ export function VideoYoutube({ id, titulo, boton }: { id: string; titulo: string
   }
 
   return (
-    <div className="fondo-oscuro flex aspect-video items-center justify-center rounded-brand bg-primary p-4">
+    <div
+      className={`fondo-oscuro ${miniatura ? "relative isolate overflow-hidden " : ""}flex aspect-video items-center justify-center rounded-brand bg-primary p-4`}
+    >
+      {miniatura && (
+        // Miniatura como imagen simple, sin next/image ni dominios remotos en next.config: no es un script ni deja
+        // cookies (Spec RN-22); va sin referer y detrás del botón.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={miniatura}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 -z-10 size-full object-cover"
+        />
+      )}
       <button
         type="button"
         onClick={() => setAbierto(true)}

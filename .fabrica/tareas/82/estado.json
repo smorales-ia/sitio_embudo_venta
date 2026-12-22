@@ -1,0 +1,108 @@
+{
+  "id": "82",
+  "titulo": "fix: /empezar declara oferta «diagnostico» (RF-46 · P1)",
+  "rama": "fabrica/82-empezar-declara-oferta-diagnostico",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "medio",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-16T20:28:50.270Z",
+      "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-16T20:29:55.313Z",
+      "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-16T20:36:30.186Z",
+      "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-16T20:37:45.832Z",
+      "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: C7 pide editar la Spec (docs/_md/**) y su mapa, bajo candado del constructor (FIJAS de candado.mjs); C1–C6 en verde (408/408)",
+      "fecha": "2026-12-16T20:39:49.797Z",
+      "sesion": "cse_019NUukBrAbASonLd4gGbFhs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "desbloqueada: la Spec y su mapa los aplicó el PR #93 (RF-46 ya dice que cada POST /api/lead de /empezar lleva oferta: diagnostico); mezclado dev en la rama",
+      "fecha": "2026-12-19T01:21:02.649Z",
+      "sesion": "cse_012gisQQAA3jqZ7fiPFNRnoi"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-19T01:22:50.421Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-19T01:24:50.883Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-19T01:57:01.337Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-19T01:58:40.347Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-19T01:59:43.746Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "medio",
+      "fecha": "2026-12-19T02:00:54.527Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-19T02:42:54.477Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/83",
+      "fecha": "2026-12-19T02:45:19.762Z",
+      "sesion": "cse_012gisQPzStz3BKPRWtNr1M4"
+    }
+  ],
+  "issue_huella": "3c9db6f77f44f952",
+  "desbloqueos": [
+    {
+      "fecha": "2026-12-19T01:21:02.649Z",
+      "arreglo": "la Spec y su mapa los aplicó el PR #93 (RF-46 ya dice que cada POST /api/lead de /empezar lleva oferta: diagnostico); mezclado dev en la rama",
+      "bloqueo": {
+        "etapa": "construccion",
+        "motivo": "construccion: C7 pide editar la Spec (docs/_md/**) y su mapa, bajo candado del constructor (FIJAS de candado.mjs); C1–C6 en verde (408/408)",
+        "fecha": "2026-12-16T20:39:49.797Z"
+      }
+    }
+  ]
+}

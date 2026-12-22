@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 82,
+  "fecha": "2026-12-19T01:45:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/82/01-spec.md", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "test:hooks en local tarda ~25 min y pasa de 9 min; con un timeout de 590 s el proceso sale con 124 a mitad (en la prueba 514 de 1049). Para correrlo completo hace falta lanzarlo en segundo plano y esperar.",
+      "firma": "gate/test-hooks-lento-timeout",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm run test:hooks (timeout 590000 ms)",
+          "extracto": "exit=124 tras la prueba 514; en segundo plano terminó EXIT=0 con 1049 pruebas, 1021 pass, 0 fail"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
