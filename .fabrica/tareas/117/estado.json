@@ -2,7 +2,7 @@
   "id": "117",
   "titulo": "bug: la pasada de etapas del CRM falla con 502 en producción y el flujo de n8n lo da por exitoso (RF-52)",
   "rama": "fabrica/117-pasada-etapas-crm-502",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -84,6 +84,12 @@
       "etapa": "auditoria",
       "resultado": "PASA",
       "fecha": "2026-12-22T18:23:03.736Z",
+      "sesion": "cse_019NUukAMPgYwqPEemwdmMtP"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/124",
+      "fecha": "2026-12-22T18:25:07.977Z",
       "sesion": "cse_019NUukAMPgYwqPEemwdmMtP"
     }
   ],
