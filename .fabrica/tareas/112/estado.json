@@ -2,8 +2,8 @@
   "id": "112",
   "titulo": "privacidad: agregar Google (YouTube) como proveedor antes de cargar los IDs de los videos",
   "rama": "fabrica/112-privacidad-google-youtube-proveedor",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -24,6 +24,12 @@
       "etapa": "spec",
       "resultado": "ok",
       "fecha": "2026-12-22T02:52:27.868Z",
+      "sesion": "cse_019NUukBDd9KrBDxkQerYYBQ"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "omitida",
+      "fecha": "2026-12-22T02:52:43.091Z",
       "sesion": "cse_019NUukBDd9KrBDxkQerYYBQ"
     }
   ],
