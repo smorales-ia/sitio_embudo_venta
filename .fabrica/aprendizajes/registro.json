@@ -2,7 +2,7 @@
   "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
   "version": 1,
   "semilla": "2026-12-07",
-  "actualizado": "2026-12-21",
+  "actualizado": "2026-12-22",
   "tareas_procesadas": [
     4,
     8,
@@ -10,15 +10,18 @@
     66,
     74,
     79,
-    82
+    82,
+    87,
+    106,
+    "escritura-c"
   ],
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.15",
-    "ultimo": "2026-12-21",
-    "ultimo_completo": "2026-12-21",
+    "ultimo": "2026-12-22",
+    "ultimo_completo": "2026-12-22",
     "tipo": "completo",
-    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev ni en origin/main (bateria.mjs preguntas sale con ENOENT); sin puntaje en esta corrida"
+    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -29,10 +32,30 @@
       "destino_actual": "RO-02 (docs/brain/reglas/migraciones.md)",
       "origen": "siembra",
       "sembrada": "2026-12-18",
-      "ultima_cita": null,
+      "ultima_cita": "2026-12-21",
       "guarda": null,
-      "alias": [],
-      "ocurrencias": [],
+      "alias": [
+        "brain/migracion-registrada",
+        "brain/registro-de-migraciones"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta1.json:56"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque4-vuelta1.json:85"
+        }
+      ],
       "fugas": 0,
       "carpetas": []
     },
@@ -205,12 +228,14 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135) · fuga 2026-12-19 (#79: el revisor-seguridad corrió un cp -r de scripts/fabrica; FA-135)",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135) · fuga 2026-12-19 (#79: el revisor-seguridad corrió un cp -r de scripts/fabrica; FA-135) · fuga 2026-12-21 (escritura-c: el revisor-seguridad volvió a chocar con el candado al correr grep -r sobre src en los bloques 1, 3 y 4; después usó la herramienta Grep)",
       "origen": "barrido",
       "alias": [
         "factory/candado-grep-carpeta",
         "comandos/candado-grep-carpeta-src",
-        "factory/candado-cp-carpeta"
+        "factory/candado-cp-carpeta",
+        "factory/candado-grep-carpeta-usar-herramienta",
+        "comandos/candado-bloquea-grep-r-sobre-carpeta-usar-herramienta-grep"
       ],
       "ocurrencias": [
         {
@@ -244,10 +269,42 @@
           "tipo": "leccion",
           "fuga": true,
           "captura": ".fabrica/tareas/79/aprendizajes/05-revisor-seguridad-vuelta1.json:87"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": true,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json:75"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:92"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": true,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:109"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": true,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:112"
         }
       ],
-      "fugas": 3,
-      "ultima_cita": "2026-12-18",
+      "fugas": 6,
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "enviada": "2026-12-07"
     },
@@ -255,9 +312,15 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "destino_actual": "captura (cita de una regla que se aplicó) · fuga 2026-12-21 (#106: el probador escribió los casos con un heredoc y un reemplazo con python, contra FA-135; el candado no lo frenó) · no viaja al buzón todavía: la captura no trae causa ni prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "factory/heredoc-para-escribir-tests",
+        "comandos/escribir-con-edit",
+        "factory/edicion-solo-con-edit-y-write",
+        "comandos/escribir-solo-con-write-o-edit",
+        "comandos/escritura-por-terminal-vs-candado"
+      ],
       "ocurrencias": [
         {
           "issue": 4,
@@ -306,10 +369,50 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/03-constructor-bloque4-vuelta1.json:53"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": true,
+          "captura": ".fabrica/tareas/106/aprendizajes/02-probador-rojo.json:41"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta1.json:129"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta2.json:66"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta1.json:155"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque6-vuelta1.json:84"
         }
       ],
-      "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "fugas": 1,
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "comandos/guardia-nombre-cli-en-patron": {
@@ -320,7 +423,8 @@
       "origen": "barrido",
       "alias": [
         "comandos/guardia-palabra-en-regex-de-grep",
-        "factory/guardia-falso-positivo-barrido-secretos"
+        "factory/guardia-falso-positivo-barrido-secretos",
+        "comandos/guardia-bloquea-grep-de-secretos-largo"
       ],
       "ocurrencias": [
         {
@@ -346,10 +450,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json:43"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta3.json:107"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-19",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "enviada": "2026-12-07"
     },
@@ -399,10 +511,12 @@
     "factory/aprobador-verifica-cn-con-grep-de-la-spec": {
       "alcance": "factory",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "escalon": "enviada",
+      "destino_actual": "captura (cita de una regla que se aplicó) · buzón de salida a la fábrica (2026-12-22): escritura-c trajo síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "metodo/criterio-sin-test-se-corre-literal"
+      ],
       "ocurrencias": [
         {
           "issue": 4,
@@ -411,10 +525,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/4/aprendizajes/06-aprobador-vuelta1.json:23"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque6-vuelta1.json:51"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-11-26",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -530,10 +652,11 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención · #106 trae síntoma y prevención, sin causa: aún no viaja",
       "origen": "barrido",
       "alias": [
-        "factory/redactor-sin-consola"
+        "factory/redactor-sin-consola",
+        "factory/redactor-sin-bash-para-verifica"
       ],
       "ocurrencias": [
         {
@@ -551,10 +674,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/01-redactor-spec-RF-45.json:96"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/01-redactor-spec.json:94"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "factory/regla-d-sin-seccion": {
@@ -682,7 +813,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "factory/auditor-mide-gate"
+      ],
       "ocurrencias": [
         {
           "issue": 9,
@@ -691,10 +824,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/9/aprendizajes/08-auditor-ciego.json:98"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "auditor-ciego",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/08-auditor-ciego.json:62"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-11-27",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -707,7 +848,8 @@
       "alias": [
         "metodo/tanda-criterios-de-bloques-previos",
         "metodo/tanda-hallazgos-cruzados-entre-bloques",
-        "metodo/informe-se-contrasta-con-disco"
+        "metodo/informe-se-contrasta-con-disco",
+        "factory/informe-viejo-vs-disco"
       ],
       "ocurrencias": [
         {
@@ -741,10 +883,26 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta1.json:64"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta2.json:43"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque6-vuelta1.json:44"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-18",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -832,7 +990,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "destino_actual": "captura (cita de FA-48) · fuga en #87: la recepción no midió el estado.json de #74 ni la prueba antes de afirmarlos (sin síntoma en la captura: no viaja al buzón todavía)",
       "origen": "barrido",
       "alias": [
         "metodo/premisa-medida-antes-de-cerrar-sin-cambios",
@@ -841,7 +999,14 @@
         "tanda/bloque-respeta-conteos-de-tests-anteriores",
         "tanda/premisa-ya-construida-por-bloque-anterior",
         "tanda/filas-condicionales-solo-si-rojo",
-        "metodo/descarte-con-medicion"
+        "metodo/descarte-con-medicion",
+        "factory/recepcion-premisa-sin-medir",
+        "factory/medir-premisa-antes-de-construir",
+        "metodo/premisa-medida-en-otra-rf",
+        "metodo/premisa-medida-en-el-codigo",
+        "tests/candado-vs-tabla-de-archivos",
+        "metodo/premisa-medida-antes-de-construir",
+        "metodo/premisa-medida-antes-de-tocar"
       ],
       "ocurrencias": [
         {
@@ -907,10 +1072,66 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json:114"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": true,
+          "captura": ".fabrica/tareas/87/aprendizajes/01-redactor-spec.json:114"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/03-constructor-vuelta1.json:22"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-51.json:153"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-53.json:161"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta1.json:45"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta2.json:84"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta1.json:51"
         }
       ],
-      "fugas": 0,
-      "ultima_cita": "2026-12-19",
+      "fugas": 1,
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "metodo/reutilizar-antes-de-crear": {
@@ -923,7 +1144,13 @@
         "ui/reutilizar-piezas-funnel",
         "metodo/reutilizar-reintentos-hubspot",
         "metodo/reutilizar-lo-existente",
-        "adaptador/reutiliza-hubspot-ts"
+        "adaptador/reutiliza-hubspot-ts",
+        "metodo/regla-duplicada-antes-de-su-rn",
+        "metodo/reutilizar-lo-que-existe",
+        "api/regla-de-etapas-en-un-solo-lugar",
+        "api/ruta-de-baja-una-sola-fuente",
+        "metodo/reusar-lo-que-existe",
+        "ui/reusar-la-regla-de-la-oferta"
       ],
       "ocurrencias": [
         {
@@ -1037,10 +1264,74 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-bloque7-vuelta1.json:45"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/03-constructor-vuelta1.json:51"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-18.json:92"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta1.json:28"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta1.json:104"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta1.json:76"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta2.json:71"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque4-vuelta1.json:29"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta1.json:106"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -1283,9 +1574,13 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) · decisión de producto; RF-23, RF-24, RN-06 y RN-07 siguen «pendiente» en la Spec 0.3.0",
+      "destino_actual": "issue pedido (AA7) #51 · decisión de producto, espera el clic de Sergio · 2.ª tarea (#87): sin regla RO mientras la Spec no diga qué estado lleva lo construido en dev y no en main, y el candado no deja a la fábrica editar la Spec (firma factory/spec-en-ruta-fija-del-candado, enviada) · bitácora (2026-12-21) · 3.ª tarea (escritura-c): la Spec §2.6 sigue diciendo «pendiente» para RF-34 a RF-39, ya construidas, y RF-51 a RN-20 quedan sin marcar hasta la tanda E",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "spec/estado-desfasado",
+        "spec/estado-construido-dev-main",
+        "spec/estado-atrasado-en-la-spec"
+      ],
       "ocurrencias": [
         {
           "issue": 8,
@@ -1294,10 +1589,34 @@
           "tipo": "decision_de_producto_pendiente",
           "fuga": false,
           "captura": ".fabrica/tareas/8/aprendizajes/01-redactor-spec.json:59"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "recepcion",
+          "tipo": "puntero_roto",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/00-recepcion.json:37"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/01-redactor-spec.json:40"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-53.json:139"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-11-27",
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "spec/plantilla-recordatorio-sin-nombre": {
@@ -1347,7 +1666,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "regla",
-      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio · fuga 2026-12-16 (#66: plataforma-datos y stack-app atrás de RNF-08; su corrección espera una sesión con permiso sobre .claude/skills)",
+      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio · fuga 2026-12-16 (#66: plataforma-datos y stack-app atrás de RNF-08; su corrección espera una sesión con permiso sobre .claude/skills) · #87 (17-dic): las skills ya se corrigieron en 75e83b2; queda CLAUDE.md:11 («§6, pendiente de construir»), propuesta en el PR «Aprendizajes · reglas»",
       "origen": "barrido",
       "alias": [
         "spec/llamadas-hubspot-por-lead",
@@ -1362,7 +1681,8 @@
         "spec/skill-atrasada-respecto-de-spec",
         "spec/skills-atrasadas-tras-bump",
         "skills/atrasadas-spec-0-2-0",
-        "spec/puertas-hubspot-adaptador"
+        "spec/puertas-hubspot-adaptador",
+        "brain/skills-aun-no-existe-desfasado"
       ],
       "ocurrencias": [
         {
@@ -1484,10 +1804,18 @@
           "tipo": "regla_contradictoria",
           "fuga": true,
           "captura": ".fabrica/tareas/66/aprendizajes/08-auditor-ciego.json:64"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/01-redactor-spec.json:59"
         }
       ],
       "fugas": 1,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-17",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -1571,7 +1899,9 @@
       "destino_actual": "captura · 2 tareas (#8, #82) sin costo: el probador separó bien las guardas del rojo real las dos veces; no sube a regla",
       "origen": "barrido",
       "alias": [
-        "tests/guardas-verdes-en-rojo"
+        "tests/guardas-verdes-en-rojo",
+        "tests/ausencia-con-gemelo-de-presencia",
+        "tests/guardia-regresion-en-verde"
       ],
       "ocurrencias": [
         {
@@ -1589,10 +1919,26 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/82/aprendizajes/02-probador-rojo.json:22"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque1.json:24"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque4.json:34"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "tests/hora-chile-tz-utc": {
@@ -1711,11 +2057,15 @@
     "ui/informe-se-reescribe-cada-pasada": {
       "alcance": "factory",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "escalon": "enviada",
+      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención · buzón de salida a la fábrica (2026-12-22): escritura-c trajo síntoma, causa y prevención",
       "origen": "barrido",
       "alias": [
-        "director/revisor-no-reescribe-informe-viejo"
+        "director/revisor-no-reescribe-informe-viejo",
+        "factory/revision-vuelta-posterior-contrasta-disco",
+        "factory/descarte-vigente-se-remide-cada-vuelta",
+        "metodo/descartes-se-arrastran-entre-vueltas",
+        "metodo/descartes-se-arrastran"
       ],
       "ocurrencias": [
         {
@@ -1733,10 +2083,50 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/8/aprendizajes/09-director.json:91"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json:56"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta2.json:108"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta3.json:127"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque1-vuelta2.json:70"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque2-vuelta2.json:70"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-11-28",
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "ux/correo-sin-ui-aprobado": {
@@ -2351,7 +2741,8 @@
       "alias": [
         "tests/rojo-por-import-de-modulo-nuevo",
         "tests/rojo-por-export-inexistente",
-        "tests/rojo-por-asercion-webhook-supabase"
+        "tests/rojo-por-asercion-webhook-supabase",
+        "test/modulo-inexistente-import-en-el-caso"
       ],
       "ocurrencias": [
         {
@@ -2393,10 +2784,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/02-probador-rojo-bloque4.json:25"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/02-probador-rojo.json:22"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "tests/firma-no-fijada-por-la-spec": {
@@ -2405,7 +2804,9 @@
       "escalon": "captura",
       "destino_actual": "captura",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "specs/nombre-de-funcion-exportada"
+      ],
       "ocurrencias": [
         {
           "issue": 66,
@@ -2414,22 +2815,32 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/02-probador-rojo-bloque3.json:26"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque2.json:25"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-21",
       "guarda": null
     },
     "tests/integracion-nace-verde": {
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "buzón de salida a la fábrica (2026-12-16)",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-16) · escritura-c: el bloque de integración volvió a cerrar con cero cambios de código",
       "origen": "barrido",
       "alias": [
         "pruebas/verde-de-integracion-revisado",
         "metodo/integracion-revisar-lo-que-el-test-afirma",
-        "factory/integracion-nace-verde-se-aprueba-con-evidencia"
+        "factory/integracion-nace-verde-se-aprueba-con-evidencia",
+        "factory/bloque-integracion-sin-codigo",
+        "flujo/bloque-integracion-cierra-sin-codigo"
       ],
       "ocurrencias": [
         {
@@ -2463,10 +2874,26 @@
           "tipo": "decision_tomada",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/06-aprobador-bloque4-vuelta1.json:28"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque6-vuelta1.json:22"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque6-vuelta1.json:28"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "enviada": "2026-12-16"
     },
@@ -2571,7 +2998,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "tests/n8n-sin-campos-de-negocio"
+      ],
       "ocurrencias": [
         {
           "issue": 66,
@@ -2580,10 +3009,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/03-constructor-bloque3-vuelta1.json:44"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta1.json:87"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -2612,10 +3049,13 @@
     "tests/tipos-opcionales-en-deps": {
       "alcance": "plataforma:typescript",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "escalon": "enviada",
+      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención · buzón de salida a la fábrica (2026-12-22): escritura-c trajo síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "tests/tipos-del-contrato-del-test",
+        "tests/contrato-tipo-cerrado"
+      ],
       "ocurrencias": [
         {
           "issue": 66,
@@ -2624,10 +3064,26 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/03-constructor-bloque3-vuelta1.json:72"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta1.json:66"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque4-vuelta1.json:46"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -2704,7 +3160,11 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "metodo/vuelta-2-solo-los-pendientes",
+        "factory/vuelta-solo-los-pendientes",
+        "factory/alcance-si-minimo"
+      ],
       "ocurrencias": [
         {
           "issue": 66,
@@ -2713,10 +3173,34 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/03-constructor-bloque3-vuelta2.json:39"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta2.json:62"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta2.json:117"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta3.json:94"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -2932,9 +3416,11 @@
       "alcance": "plataforma:hubspot",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura · no viajó al buzón: buzon-seguro.mjs marcó un incidente en su síntoma (2026-12-16)",
+      "destino_actual": "captura · no viajó al buzón: buzon-seguro.mjs marcó un incidente en su síntoma (2026-12-16) · escritura-c: la tanda reutiliza leerContactoPorEmail para asociar el negocio (08-auditor-ciego); sigue sin viajar por el mismo incidente",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "secretos/email-en-url-hubspot"
+      ],
       "ocurrencias": [
         {
           "issue": 66,
@@ -2943,22 +3429,31 @@
           "tipo": "hallazgo_revisor",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:101"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/08-auditor-ciego.json:124"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-22",
       "guarda": null,
       "verificable_con_codigo": true
     },
     "factory/nombre-captura-tanda": {
       "alcance": "factory",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "captura · 3 capturas en 2 tareas (#66, #74): candidata a la fábrica; no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "escalon": "enviada",
+      "destino_actual": "captura · 3 capturas en 2 tareas (#66, #74): candidata a la fábrica; no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención · buzón de salida a la fábrica (2026-12-22): escritura-c trajo síntoma, causa y prevención",
       "origen": "barrido",
       "alias": [
         "tanda/captura-revisor-sin-sufijo-bloque",
-        "revisor/captura-sin-bloque-en-tanda"
+        "revisor/captura-sin-bloque-en-tanda",
+        "factory/captura-sin-bloque-en-el-nombre"
       ],
       "ocurrencias": [
         {
@@ -2984,10 +3479,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-bloque7-vuelta1.json:49"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta1.json:103"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -2998,7 +3501,9 @@
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
       "alias": [
-        "secretos/variable-correo-fuera-de-logs"
+        "secretos/variable-correo-fuera-de-logs",
+        "secretos/log-sin-valores",
+        "tests/logs-sin-datos-personales"
       ],
       "ocurrencias": [
         {
@@ -3016,10 +3521,34 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque5-vuelta1.json:65"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta2.json:22"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json:58"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque1-vuelta2.json:69"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -3083,7 +3612,8 @@
       "origen": "barrido",
       "alias": [
         "tests/doble-supabase-filtros-no-modelados",
-        "test/fetch-simulado-falla-ante-host-no-modelado"
+        "test/fetch-simulado-falla-ante-host-no-modelado",
+        "tests/sin-red-real-estructural"
       ],
       "ocurrencias": [
         {
@@ -3109,10 +3639,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque7-vuelta1.json:46"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json:38"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -3120,12 +3658,13 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "codigo",
-      "destino_actual": "código (2026-12-19) · lo verifica src/lib/proveedores/elegir.test.ts · issue #79, arreglado por el PR #95 y ya en main (PR #91)",
+      "destino_actual": "código (2026-12-19) · lo verifica src/lib/proveedores/elegir.test.ts · issue #79, arreglado por el PR #95 y ya en main (PR #91) · escritura-c: caso nuevo que la guarda no cubre, una salida mover_negocio sin negocio previo gasta intentos (hallazgo baja, descartado por el aprobador)",
       "origen": "barrido",
       "alias": [
         "api/crm-sin-token-gasta-intentos",
         "entorno/cola-crm-sin-token",
-        "entorno/proveedor-sin-secreto"
+        "entorno/proveedor-sin-secreto",
+        "api/salida-dependiente-gasta-intentos"
       ],
       "ocurrencias": [
         {
@@ -3159,10 +3698,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/79/aprendizajes/03-constructor-vuelta1.json:22"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque1-vuelta1.json:19"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-18",
+      "ultima_cita": "2026-12-21",
       "guarda": "src/lib/proveedores/elegir.test.ts (C1 y C5) · src/lib/salidas.test.ts (C3)",
       "verificable_con_codigo": true
     },
@@ -3174,7 +3721,9 @@
       "origen": "barrido",
       "alias": [
         "factory/aprobacion-bloque-sin-pendientes",
-        "factory/bloque-listo-solo-bajas"
+        "factory/bloque-listo-solo-bajas",
+        "metodo/vuelta-corta-candado-y-grep",
+        "metodo/pendiente-con-verificacion"
       ],
       "ocurrencias": [
         {
@@ -3240,10 +3789,26 @@
           "tipo": "decision_tomada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-bloque7-vuelta1.json:32"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque1-vuelta2.json:47"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque2-vuelta2.json:25"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -3296,7 +3861,9 @@
       "escalon": "captura",
       "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "flujo/pendiente-probador-rojo-con-reemplazo-literal"
+      ],
       "ocurrencias": [
         {
           "issue": 66,
@@ -3305,10 +3872,18 @@
           "tipo": "patron_util",
           "fuga": false,
           "captura": ".fabrica/tareas/66/aprendizajes/06-aprobador-bloque3-vuelta2.json:28"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta2.json:30"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-15",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -3499,7 +4074,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "issue pedido (AA7) · decisión de producto: las preguntas de la tanda B (#74) que siguen sin respuesta",
+      "destino_actual": "issue pedido (AA7) · decisión de producto: las preguntas de la tanda B (#74) que siguen sin respuesta · #106 (21-dic): la miniatura de YouTube que RF-56 muestra antes del clic suma a la pregunta 7 (YouTube en la política de privacidad) y el logo de /escritura/videos a la pregunta 1; siguen en el issue #100 · escritura-c (21-dic): RN-18 P1 repite la pregunta 6 del issue #100 (quién pone «calificado»)",
       "origen": "barrido",
       "alias": [
         "spec/destino-prueba-gratis-tanda-b",
@@ -3510,7 +4085,13 @@
         "spec/etapa-venta-calificado",
         "spec/legal-sin-proveedor-de-embed",
         "ui/destino-boton-prueba-distinto",
-        "spec/enlace-a-pagina-de-otra-tanda"
+        "spec/enlace-a-pagina-de-otra-tanda",
+        "spec/miniatura-youtube-antes-del-clic",
+        "ui/marca-encabezado-oferta-escritura",
+        "ui/tercero-antes-de-consentimiento",
+        "spec/youtube-en-politica-privacidad",
+        "factory/riesgo-host-tercero-antes-del-consentimiento",
+        "spec/etapa-calificado-sin-dueno"
       ],
       "ocurrencias": [
         {
@@ -3592,10 +4173,58 @@
           "tipo": "hallazgo_auditor",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/08-auditor-ciego.json:78"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/01-redactor-spec.json:38"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/01-redactor-spec.json:78"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-seguridad-vuelta1.json:36"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/06-aprobador-vuelta1.json:21"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/07-revisor-riesgo.json:23"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-18.json:73"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": false
     },
@@ -3603,7 +4232,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "buzón de salida a la fábrica (2026-12-16)",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-16) · escritura-c: el token uuid de SE (bloque 3) y su lector (bloque 5) quedaron en bloques distintos y los correos salían con la baja rota entre medio; y dos bloques escribían la misma fila de correo_eventos",
       "origen": "barrido",
       "alias": [
         "tanda/alcance-sin-dueno-entre-bloques",
@@ -3614,7 +4243,13 @@
         "tanda/media-fuera-del-bloque-va-a-int1",
         "tanda/alcance-no-ambiguo-migracion",
         "spec/choque-entre-specs-de-tanda",
-        "tests/ubicacion-de-casos-compartidos"
+        "tests/ubicacion-de-casos-compartidos",
+        "metodo/tanda-escritura-declarada-dos-veces",
+        "metodo/tanda-leer-el-no-de-la-hermana",
+        "spec/token-emitido-antes-de-leerse",
+        "spec/token-nuevo-y-su-lector-en-el-mismo-bloque",
+        "api/baja-token-uuid-sin-lectura",
+        "factory/tanda-baja-en-otro-bloque"
       ],
       "ocurrencias": [
         {
@@ -3696,10 +4331,74 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/09-director.json:34"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-INT-1.json:53"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-19.json:111"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta1.json:115"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:62"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-ux",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-ux-bloque3-vuelta2.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-ux",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-ux-bloque3-vuelta3.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-ux",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-ux-vuelta1.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json:221"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": false,
       "enviada": "2026-12-16"
@@ -3740,7 +4439,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "bitácora (2026-12-16) · 7 capturas en una sola tarea: si se repite en otra, propuesta RO (tests)",
+      "destino_actual": "bitácora (2026-12-16) · 7 capturas en una sola tarea: si se repite en otra, propuesta RO (tests) · #87 la vio el 17-dic: es el mismo caso de #74, ya resuelto en la reparación (§12.5 nombra gracias.videoBoton y la prueba usa tramo12); no cuenta como repetición · #106 (21-dic): se repite en otra tarea (los textos de /escritura/videos salen de 04-prompts-v0.md §5 y la skill solo nombra el diseño §12) ⇒ propuesta RO-03 (docs/brain/reglas/tests.md) y corrección de reglas-proyecto §Textos en el PR «Aprendizajes · reglas»",
       "origen": "barrido",
       "alias": [
         "spec/texto-nuevo-en-contenido-con-prueba-tal-cual",
@@ -3748,7 +4447,9 @@
         "ui/textos-oferta-literal-diseno",
         "tests/conteo-de-textos-distinto-a-la-spec",
         "probador/conteo-exacto-en-prueba-de-literales",
-        "producto/texto-de-pieza-secundaria-en-el-documento"
+        "producto/texto-de-pieza-secundaria-en-el-documento",
+        "spec/rf45-tramo-12-ver-el-video",
+        "spec/fuente-textos-escritura-videos"
       ],
       "ocurrencias": [
         {
@@ -3814,10 +4515,26 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json:96"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/01-redactor-spec.json:79"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/01-redactor-spec.json:56"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-19",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -3876,7 +4593,9 @@
         "spec/lectura-lead-avisos",
         "datos/supabase-rpc-lectura-por-email",
         "datos/supabase-email-fuera-de-la-url",
-        "secretos/rpc-dato-personal-en-el-cuerpo"
+        "secretos/rpc-dato-personal-en-el-cuerpo",
+        "spec/lead-por-email-en-el-cuerpo",
+        "secretos/postgrest-lectura-por-dato-personal-via-rpc"
       ],
       "ocurrencias": [
         {
@@ -3918,10 +4637,26 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:42"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-19.json:170"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:38"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true,
       "enviada": "2026-12-16"
@@ -4117,7 +4852,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "ui/entrada-saneada-antes-de-url"
+      ],
       "ocurrencias": [
         {
           "issue": 74,
@@ -4126,10 +4863,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json:31"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-seguridad-vuelta1.json:82"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -4513,7 +5258,9 @@
       "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
       "origen": "barrido",
       "alias": [
-        "factory/candado-no-se-rodea"
+        "factory/candado-no-se-rodea",
+        "factory/pendiente-pide-tocar-test",
+        "factory/pendiente-sobre-archivo-del-candado"
       ],
       "ocurrencias": [
         {
@@ -4531,10 +5278,34 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/82/aprendizajes/03-constructor-vuelta1.json:62"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/03-constructor-vuelta1.json:80"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta3.json:71"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta2.json:24"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-18",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": false
     },
@@ -4566,7 +5337,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "factory/riesgo-tope-alto"
+      ],
       "ocurrencias": [
         {
           "issue": 79,
@@ -4575,10 +5348,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/79/aprendizajes/05-revisor-seguridad-vuelta1.json:64"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json:80"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-18",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -4610,7 +5391,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "factory/criterio-ciego-y-git-diff-con-exclude"
+      ],
       "ocurrencias": [
         {
           "issue": 82,
@@ -4619,10 +5402,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/82/aprendizajes/01-redactor-spec.json:73"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-INT-1.json:138"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -4633,7 +5424,8 @@
       "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
       "origen": "barrido",
       "alias": [
-        "spec/archivos-bajo-candado-en-paragrafo-4"
+        "spec/archivos-bajo-candado-en-paragrafo-4",
+        "candado/spec-ruta-fija-sin-camino"
       ],
       "ocurrencias": [
         {
@@ -4651,6 +5443,14 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/82/aprendizajes/09-director.json:22"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/09-director.json:20"
         }
       ],
       "fugas": 0,
@@ -4667,7 +5467,10 @@
       "origen": "barrido",
       "alias": [
         "spec/criterio-en-ruta-del-candado",
-        "spec/criterio-sobre-archivo-que-el-candado-niega"
+        "spec/criterio-sobre-archivo-que-el-candado-niega",
+        "factory/criterio-por-diff-con-base-ya-cambiada",
+        "factory/criterio-diff-con-trabajo-ya-integrado",
+        "spec/criterio-mide-diff-no-estado"
       ],
       "ocurrencias": [
         {
@@ -4693,10 +5496,34 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/82/aprendizajes/08-auditor-ciego.json:36"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/03-constructor-vuelta1.json:41"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/06-aprobador-vuelta1.json:30"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/08-auditor-ciego.json:76"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-19",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true,
       "enviada": "2026-12-21"
@@ -4996,10 +5823,11 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura · bitácora (2026-12-21)",
+      "destino_actual": "captura · bitácora (2026-12-21) · #87 (17-dic) vio el 404 de /escritura/videos antes del desvío provisorio de la reparación de #74; la página la construye #106 (PR #107)",
       "origen": "barrido",
       "alias": [
-        "next/desvio-provisorio-con-prueba-que-lo-retira"
+        "next/desvio-provisorio-con-prueba-que-lo-retira",
+        "spec/rn17-enlace-videos-404"
       ],
       "ocurrencias": [
         {
@@ -5017,6 +5845,14 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/03-constructor-vuelta1-reparacion.json:80"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/01-redactor-spec.json:96"
         }
       ],
       "fugas": 0,
@@ -5115,10 +5951,13 @@
     "git/gate-sha-contra-head": {
       "alcance": "factory",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "escalon": "enviada",
+      "destino_actual": "captura (cita de una regla que se aplicó) · buzón de salida a la fábrica (2026-12-22): escritura-c trajo síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "metodo/sha-del-gate-contra-git-log",
+        "flujo/sha-del-gate-contra-head-solo-informes"
+      ],
       "ocurrencias": [
         {
           "issue": 74,
@@ -5127,10 +5966,26 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/06-aprobador-vuelta1-reparacion.json:98"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque1-vuelta2.json:23"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta2.json:54"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-19",
+      "ultima_cita": "2026-12-21",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -5211,49 +6066,2404 @@
       "ultima_cita": "2026-12-19",
       "guarda": null,
       "verificable_con_codigo": false
+    },
+    "factory/premisa-ya-cumplida-en-integracion": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [
+        "desbloqueo/cambio-ya-en-integracion",
+        "secretos/diff-vacio-solo-informes",
+        "factory/riesgo-sobre-diff-real"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/05-revisor-seguridad-vuelta1.json:33"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/07-revisor-riesgo.json:28"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "auditor-ciego",
+          "tipo": "hallazgo_auditor",
+          "fuga": true,
+          "captura": ".fabrica/tareas/87/aprendizajes/08-auditor-ciego.json:36"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "auditor-ciego",
+          "tipo": "hallazgo_auditor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/08-auditor-ciego.json:59"
+        },
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/09-director-cierre.json:20"
+        }
+      ],
+      "fugas": 1,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "desbloqueo/verificar-todos-los-criterios": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 87,
+          "fecha": "2026-12-19",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/09-director-retoma.json:23"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-19",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "factory/gate-fecha-redondeada": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/05-revisor-seguridad-vuelta1.json:66"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "factory/carril-cuenta-informes-fabrica": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa raíz",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/08-auditor-ciego.json:94"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/medicion-rama-sin-git": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae síntoma, causa ni prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 87,
+          "fecha": "2026-12-17",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/01-redactor-spec.json:131"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-17",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "secretos/barrido-lineas-agregadas": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 87,
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/87/aprendizajes/05-revisor-seguridad-vuelta1.json:49"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "ui/og-image-metadatabase-railway": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21) · bitácora (2026-12-21)",
+      "origen": "barrido",
+      "alias": [
+        "ui/og-image-metadatabase",
+        "ui/metadatabase-sin-definir"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/03-constructor-vuelta1.json:30"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "probador-gate",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/04-probador-gate-vuelta1.json:24"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/08-auditor-ciego.json:43"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "entorno/url-env-en-build": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21) · bitácora (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-seguridad-vuelta1.json:61"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "factory/riesgo-variable-al-compilar": {
+      "alcance": "plataforma:railway",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-21) · bitácora (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/07-revisor-riesgo.json:46"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-21"
+    },
+    "ui/prop-opcional-sin-cambiar-html": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/03-constructor-vuelta1.json:65"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/valor-configurable-fijado": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-21) · no viaja al buzón todavía: la captura no trae síntoma",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-codigo-vuelta1.json:19"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "ui/opengraph-se-reemplaza-entero": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-21) · no viaja al buzón todavía: la captura no trae síntoma, causa ni prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-codigo-vuelta1.json:33"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "factory/secciones-skill-ui": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · propuesta en el PR «Aprendizajes · reglas»: secciones §Innegociables y §Móvil en la skill stack-app, que el revisor-ui cita y no existen · no viaja al buzón todavía: la captura no trae síntoma, causa ni prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-ui",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-ui-vuelta1.json:25"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "ui/foco-sobre-imagen": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-21)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-ui",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-ui-vuelta1.json:41"
+        },
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "revisor-ux",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-ux-vuelta1.json:22"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "tests/medicion-375-cdp": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-21) · cercana a metodo/criterio-visual-no-medible (enviada) · no viaja todavía: la captura no trae causa",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/08-auditor-ciego.json:23"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/host-externo-vs-privacidad": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-21) · lo dice ya CLAUDE.md, Innegociable 1 (proveedor en privacidad.md antes de usarlo); la pregunta de fondo sigue en el issue #100",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 106,
+          "fecha": "2026-12-21",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/106/aprendizajes/09-director.json:17"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "spec/decisiones-tanda-c-escritura": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "issue pedido (AA7) · decisión de producto: las preguntas de la tanda C de la oferta escritura (escritura-c, PR #110) que se construyeron con un supuesto · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "spec/n8n-no-habla-con-crm",
+        "spec/rn19-nadie-revive-vs-rama-demo-hecha",
+        "spec/cola-crm-sin-pipeline",
+        "spec/texto-literal-que-no-existe",
+        "spec/rama-que-revive-a-quien-salio",
+        "spec/rn18-salida-de-perdido",
+        "spec/rn19-s1-y-se-doble-secuencia",
+        "spec/rn19-salida-pendiente-tras-salir",
+        "api/correo-eventos-sin-clave",
+        "ux/baja-texto-diagnostico-en-escritura",
+        "proyecto/texto-compartido-entre-ofertas-nombra-la-vieja"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "recepcion",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/00-recepcion.json:30"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-INT-1.json:76"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-51.json:57"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-52.json:40"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-53.json:98"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-53.json:119"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-18.json:49"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-19.json:58"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-19.json:87"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-20.json:99"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-ux",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-ux-vuelta2.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta2.json:79"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "metodo/pieza-sin-quien-la-dispare-hasta-la-tanda-siguiente": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-INT-1.json:97"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "metodo/permisos-sin-roles-son-credenciales": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón: es cita de una regla, no una lección nueva",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-INT-1.json:118"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/columna-de-la-spec-sin-diseno": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-51.json:90"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tanda/test-de-bloque-cerrado-niega-escritura-nueva": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22) · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "tests/criterio-provisorio-de-otra-tanda",
+        "pruebas/asercion-ausencia-vieja-tras-regla-nueva",
+        "tests/asercion-colateral-de-bloque-cerrado",
+        "tests/asercion-colateral-entre-bloques",
+        "spec/exactamente-sobre-tabla-compartida",
+        "tests/regresion-rf53-secuencia-se",
+        "tanda/test-de-bloque-cerrado-niega-escritura-de-bloque-nuevo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-51.json:111"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque5-vuelta2.json:35"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta1.json:29"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta2.json:63"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque6-vuelta1.json:63"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-gate",
+          "tipo": "error_gate",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/04-probador-gate-bloque5-vuelta1.json:21"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta1.json:26"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/09-director.json:80"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/columna-nueva-con-su-migracion": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-51.json:132"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/ventana-de-la-pasada-crm": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-52.json:59"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/skill-gana-a-la-spec": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · el choque Spec RF-52 ↔ skill va como pregunta en spec/decisiones-tanda-c-escritura · la tabla de workflows de plataforma-automatizacion aún da embudo-crm-etapas por pendiente y con n8n leyendo el CRM: corrección [.claude] que no entró (permiso negado en la nube)",
+      "origen": "barrido",
+      "alias": [
+        "factory/skill-gana-a-la-spec-de-tarea",
+        "spec/skill-gana-a-spec-n8n-crm"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-52.json:78"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:75"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/08-auditor-ciego.json:107"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "brain/nombre-del-bloque-puro-de-n8n": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "propuesta [.claude] de una línea en plataforma-automatizacion: el bloque puro se llama como el workflow sin «embudo-» (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas»)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-52.json:96"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/token-con-llave-de-otro-almacen": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-53.json:76"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/pasada-sin-ruta-nueva": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RF-53.json:178"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "n8n/guardia-rn15-cola-sin-adaptador": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó · la verifica src/lib/n8n-sin-negocio.test.ts C7 y C8)",
+      "origen": "barrido",
+      "alias": [
+        "spec/guardia-c7-interfaz-vs-adaptador",
+        "api/cola-sin-adaptador"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-18.json:112"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta1.json:73"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/agendar-por-correo-sin-oferta": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-19.json:134"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/trigger-encola-la-copia-al-crm": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó · ya lo dice la skill plataforma-automatizacion, «Los triggers de leads encolan solos»)",
+      "origen": "barrido",
+      "alias": [
+        "api/trigger-leads-columnas",
+        "make/trigger-encola-la-copia-al-crm",
+        "secretos/patch-contrasta-triggers"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-19.json:153"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta1.json:109"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta1.json:88"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:87"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/clic-que-no-cuenta": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-20.json:44"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/decaimiento-sin-pasada": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-20.json:61"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "api/rpc-sin-columnas-de-correo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-20.json:78"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "entorno/dev-sin-hubspot-token": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/01-redactor-spec-RN-20.json:118"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/doble-por-filtro-url": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque1.json:45"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "api/list-unsubscribe-ruta-api-no-pagina": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "codigo",
+      "destino_actual": "código (2026-12-22) · lo verifican src/lib/correos/secuencia-escritura.test.ts:354 y src/lib/email/rutas.test.ts:151 · bitácora (2026-12-22) · propuesta [.claude] de una línea en plataforma-automatizacion (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas»)",
+      "origen": "barrido",
+      "alias": [
+        "specs/cabecera-baja-un-clic-ruta-api",
+        "api/list-unsubscribe-one-click",
+        "api/baja-un-clic-ruta-api",
+        "spec/criterio-sin-precedente-del-repo",
+        "spec/url-literal-vs-precedente"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque3-vuelta2.json:17"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta1.json:94"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta2.json:92"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:37"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta2.json:37"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta1.json:54"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/08-auditor-ciego.json:41"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": "src/lib/correos/secuencia-escritura.test.ts:354 (SE) · src/lib/email/rutas.test.ts:151 (S1)",
+      "verificable_con_codigo": true
+    },
+    "specs/criterio-de-escape-en-que-capa": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque3.json:26"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "migraciones/version-unica": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "issue pedido (AA7) · prueba que exija versiones únicas en supabase/migrations/ y renombrar la segunda migración del 21-dic antes de aplicarla · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "spec/migracion-version-duplicada",
+        "spec/version-de-migracion-repetida",
+        "datos/migracion-version-repetida",
+        "plataforma/migraciones-version-no-unica",
+        "factory/migraciones-version-repetida",
+        "spec/migraciones-misma-version"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque4.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque4-vuelta1.json:102"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque4-vuelta1.json:20"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque4-vuelta1.json:62"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json:98"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/08-auditor-ciego.json:63"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/modelo-supabase-en-memoria-copiado-por-tanda": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-22) · deuda: el modelo en memoria de PostgREST va copiado por tercera vez; candidata a código si otra tanda lo copia de nuevo",
+      "origen": "barrido",
+      "alias": [
+        "pruebas/modelo-postgrest-filtros-anidados",
+        "proyecto/modelo-supabase-en-memoria-duplicado"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque6.json:18"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque6-vuelta1.json:20"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque6-vuelta1.json:76"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "tests/zod-unknown-opcional": {
+      "alcance": "plataforma:zod",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta1.json:31"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "api/escritura-irreversible-sin-rastro": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "propuesta RO-04 (PR «Aprendizajes · reglas»): una salida que crea algo que no se deshace se cierra igual y deja rastro con ids · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "api/salida-irreversible-cierra",
+        "api/escritura-irreversible-no-se-reintenta",
+        "api/id-externo-sin-guardar",
+        "api/salida-irreversible-sin-rastro",
+        "api/log-conciliacion-ids-completos",
+        "api/negocio-crm-duplicado"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta1.json:93"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque1-vuelta2.json:41"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque1-vuelta2.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json:36"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque1-vuelta2.json:49"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque1-vuelta1.json:22"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json:129"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "datos/regla-duplicada-en-filtro-divergente": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22) · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "api/filtro-update-mas-estrecho-que-la-regla",
+        "datos/regla-y-filtro-divergen",
+        "api/filtro-condicional-espeja-la-regla"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta2.json:24"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque2-vuelta1.json:20"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json:32"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque2-vuelta1.json:24"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "factory/pendiente-de-codigo-sin-test-por-candado": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22) · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "factory/candado-tests-hueco-documentado",
+        "tests/rama-nueva-sin-prueba-por-candado",
+        "tests/pendiente-de-test-sin-dueno",
+        "tests/candado-sin-test-para-la-vuelta-2",
+        "metodo/pendiente-de-test-sin-vuelta"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque2-vuelta2.json:48"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque2-vuelta2.json:20"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque3-vuelta3.json:20"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque2-vuelta2.json:47"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta3.json:31"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "ui/asunto-en-title-de-correo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta1.json:35"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/diff-sin-lineas-eliminadas": {
+      "alcance": "plataforma:typescript",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón: es cita de una regla, no una lección nueva",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta1.json:56"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "secretos/postgrest-filtros-solo-constantes": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón: es cita de una regla, no una lección nueva",
+      "origen": "barrido",
+      "alias": [
+        "api/postgrest-not-in-con-nulos"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta1.json:134"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta2.json:86"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta3.json:61"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "supabase/limit-sin-filtro-de-estado": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22) · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "api/lectura-paginada-sin-filtro",
+        "api/paginacion-filtro-por-rama",
+        "api/pasada-con-tope-sin-filtro",
+        "datos/pagina-tapada-por-descartados",
+        "api/pasada-con-limit-sin-paginar",
+        "proyecto/postgrest-lectura-sin-paginar",
+        "api/postgrest-lectura-sin-limite-recorte-silencioso",
+        "plataforma/postgrest-pagina-unica-sin-offset"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta2.json:24"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta3.json:49"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque3-vuelta1.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque3-vuelta2.json:19"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque3-vuelta3.json:39"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque5-vuelta2.json:20"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque5-vuelta2.json:87"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta1.json:29"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta3.json:56"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "metodo/guardia-en-rama-no-es-invariante": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [
+        "tests/exclusion-sin-condicion"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta2.json:49"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque3-vuelta1.json:33"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/guardia-imports-directos-no-ve-transitivos": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "issue pedido (AA7) · que la guardia C8 de src/lib/n8n-sin-negocio.test.ts siga los imports transitivos de la cola · propuesta [.claude] de una línea en plataforma-automatizacion (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas») · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "api/import-transitivo-cola",
+        "api/import-transitivo-hubspot",
+        "tests/guardia-solo-imports-directos"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque3-vuelta3.json:25"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque3-vuelta2.json:37"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta2.json:61"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta3.json:37"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta2.json:55"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "api/config-global-bloquea-un-camino": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque4-vuelta1.json:66"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "api/una-sola-busqueda-por-evento": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "constructor",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/03-constructor-bloque5-vuelta1.json:69"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "metodo/diff-entre-vueltas": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón: es cita de una regla, no una lección nueva",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque1-vuelta2.json:29"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "api/dependencias-antes-de-la-firma": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:30"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "secretos/alcance-hmac-ampliado": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-22) · propuesta [.claude] en la tabla de secretos de plataforma-automatizacion (N8N_HMAC_SECRET ahora fija la etapa de venta) (no entró: en la nube se negó el permiso de editar .claude/; queda como Duda en el PR «Aprendizajes · reglas»)",
+      "origen": "barrido",
+      "alias": [
+        "secretos/alcance-del-secreto-de-firma"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:54"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json:191"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "tests/grep-use-client-falso-positivo-en-tests": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa",
+      "origen": "barrido",
+      "alias": [
+        "tests/grep-use-client-anclado"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json:77"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque3-vuelta3.json:85"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "validacion/campo-de-webhook-pasa-de-leerse-a-guardarse-sin-tope": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:63"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "datos/webhook-por-lotes-502-a-mitad-repite-lo-escrito": {
+      "alcance": "plataforma:brevo",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:87"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "secretos/token-doble-almacen-camino-por-forma-del-id": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque5-vuelta2.json:39"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "api/postgrest-return-representation-con-select": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque5-vuelta2.json:63"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tanda/revision-omitida-deja-al-aprobador-ciego": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22) · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "factory/revision-omitida-por-gate-rojo-revisa-todo-el-bloque",
+        "flujo/aprobacion-sin-revisores-por-gate-rojo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque5-vuelta2.json:108"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta1.json:53"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/09-director.json:94"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/guardian-logs-parcial": {
+      "alcance": "plataforma:vitest",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json:58"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "secretos/clave-falsa-con-prefijo-real": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json:78"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "metodo/revisar-bordes-del-doble": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa, prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json:94"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "metodo/hallazgo-contra-criterio-probado": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa",
+      "origen": "barrido",
+      "alias": [
+        "metodo/hallazgo-nuevo-con-patron-viejo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque1-vuelta1.json:47"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque2-vuelta1.json:50"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "metodo/informe-de-test-dudoso-con-evidencia": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "metodo/descarte-con-spec-del-bloque-siguiente"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta1.json:80"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque5-vuelta1.json:78"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "metodo/pendiente-con-parche-literal": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta2.json:30"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "tests/url-postgrest-sin-afirmar": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22) · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "plataforma/postgrest-limit-sin-test-de-url"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta2.json:81"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/07-revisor-riesgo.json:161"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/alcance-no-con-destinatario": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta3.json:82"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "tanda/migraciones-con-la-misma-version": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22) · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "spec/tanda-migraciones-misma-version"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque4-vuelta1.json:35"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/09-director.json:66"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/premisa-medida-con-linea": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-21",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque4-vuelta1.json:88"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-21",
+      "guarda": null
+    },
+    "factory/captura-issue-slug": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
+      "origen": "barrido",
+      "alias": [
+        "capturas/issue-entero-obligatorio"
+      ],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/08-auditor-ciego.json:84"
+        },
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/09-director.json:52"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tanda/issue-no-se-puede-crear-en-la-nube": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae síntoma, causa, prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/09-director.json:24"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "candado/id-de-tarea-no-numerico": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae síntoma, causa, prevención · bitácora (2026-12-22)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": "escritura-c",
+          "fecha": "2026-12-22",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/escritura-c/aprendizajes/09-director.json:38"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-22",
+      "guarda": null,
+      "verificable_con_codigo": true
     }
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-21",
-    "ventana_tareas": 6,
+    "fecha": "2026-12-22",
+    "ventana_tareas": 9,
     "vueltas_promedio_aprobador": 1,
     "vueltas_extra_promedio": 0,
-    "gates_rojos_por_tarea": 0,
-    "auditorias_falla": 1,
-    "fugas_30d": 1,
-    "no_encontrado_por_tarea": 10.67,
+    "gates_rojos_por_tarea": 0.11,
+    "auditorias_falla": 2,
+    "fugas_30d": 5,
+    "no_encontrado_por_tarea": 12,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 4,
+    "fugas": 10,
     "fabrica": {
-      "enviadas": 25,
+      "enviadas": 50,
       "respondidas": 0,
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-19",
-      "ventana_tareas": 5,
+      "fecha": "2026-12-21",
+      "ventana_tareas": 8,
       "vueltas_promedio_aprobador": 1,
       "vueltas_extra_promedio": 0,
       "gates_rojos_por_tarea": 0,
-      "auditorias_falla": 1,
-      "fugas_30d": 1,
-      "no_encontrado_por_tarea": 11.4,
+      "auditorias_falla": 2,
+      "fugas_30d": 3,
+      "no_encontrado_por_tarea": 9.13,
       "firmas_sin_canonizar": 0,
       "bateria_ciega": null,
-      "fugas": 4,
+      "fugas": 7,
       "fabrica": {
-        "enviadas": 18,
+        "enviadas": 31,
         "respondidas": 0,
         "fugas_fa": 0
       }
     },
     "flechas": {
       "vueltas_extra_promedio": "=",
-      "gates_rojos_por_tarea": "=",
-      "fugas_30d": "=",
-      "no_encontrado_por_tarea": "↓ mejor",
+      "gates_rojos_por_tarea": "↑ peor",
+      "fugas_30d": "↑ peor",
+      "no_encontrado_por_tarea": "↑ peor",
       "bateria_ciega": "·"
     },
     "historial": [
@@ -5383,6 +8593,24 @@
           "respondidas": 0,
           "fugas_fa": 0
         }
+      },
+      {
+        "fecha": "2026-12-21",
+        "ventana_tareas": 8,
+        "vueltas_promedio_aprobador": 1,
+        "vueltas_extra_promedio": 0,
+        "gates_rojos_por_tarea": 0,
+        "auditorias_falla": 2,
+        "fugas_30d": 3,
+        "no_encontrado_por_tarea": 9.13,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 7,
+        "fabrica": {
+          "enviadas": 31,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
       }
     ]
   },
@@ -5481,6 +8709,30 @@
       "titulo": "Que la prueba del desvío provisorio de /escritura/videos no dependa de un solo nombre de archivo",
       "cuerpo": "Qué pasó: en la reparación de #74 se dejó una redirección provisoria de /escritura/videos en next.config.ts y una prueba que la exige mientras no exista la página y la prohíbe cuando aparezca. La prueba mira un único archivo (src/app/escritura/videos/page.tsx): si la tanda de RF-56 crea la página con otro nombre (page.mdx o un grupo de rutas), la redirección taparía la página nueva sin que falle ninguna prueba. Lo levantaron el revisor de seguridad y el aprobador (.fabrica/tareas/74/aprendizajes/05-revisor-seguridad-vuelta1-reparacion.json:96 y 06-aprobador-vuelta1-reparacion.json:81).\n\nQué check: que esa prueba mire la carpeta src/app/escritura/videos/ (cualquier page.*) en vez de un solo archivo, con un caso que lo compruebe. Riesgo bajo.",
       "pedido": "2026-12-21"
+    },
+    {
+      "clave": "spec/decisiones-tanda-c-escritura",
+      "tipo": "decision-de-producto",
+      "firma": "spec/decisiones-tanda-c-escritura",
+      "titulo": "Escritura en un clic: 8 decisiones que quedaron abiertas al cerrar la tanda C",
+      "cuerpo": "Qué pasó: la tanda C de la oferta escritura (escritura-c, PR #110, ya en dev) se construyó con un supuesto escrito en cada spec para estas preguntas, que la Spec 0.4.0 no responde. Están también en «Pendientes para Sergio» del PR #110; aquí quedan juntas para que no se pierdan. La de quién pone «calificado» ya está en el issue #100 y no se repite.\n\n1. Correo 4 de la secuencia: ¿lo recibe quien salió de la secuencia por agendar y después llega a «demo hecha»? RN-19 dice que nadie vuelve a entrar; se construyó que sí lo recibe. (01-redactor-spec-INT-1.json, 01-redactor-spec-RF-53.json)\n2. Texto de los cinco correos: el diseño §12.7 solo fija asunto y botón; ¿apruebas el cuerpo que se redactó, la cifra de «hoy» del correo 1 y el caso de Valparaíso del correo 2 (hoy apagado)? (01-redactor-spec-RF-53.json)\n3. Pantalla de baja: dice «si tienes un diagnóstico agendado» también a quien tiene una demo; ¿se cambia a «si tienes una demo agendada»? (05-revisor-ux-vuelta2.json, 06-aprobador-bloque5-vuelta2.json)\n4. Si mueves a mano un negocio de «Perdido» a otra etapa en HubSpot, ¿la app te sigue? Se construyó que sí. (01-redactor-spec-RN-18.json)\n5. Mientras no exista el pipeline «Escritura en un clic» en HubSpot, los negocios esperan sin gastar intentos; uno que falló 5 veces no lo reintenta nadie: ¿basta con crearlo a mano? (01-redactor-spec-RF-51.json)\n6. Al salir de la secuencia, un correo que ya estaba en la cola igual sale hasta 10 minutos después, y un aviso repetido de Brevo suma otro clic: ¿se cierran las dos cosas? Piden una migración. (01-redactor-spec-RN-19.json, 01-redactor-spec-RN-20.json)\n7. Un lead de escritura que ya recibía los 7 correos del Diagnóstico los termina; la tanda solo evita entradas nuevas: ¿está bien? (01-redactor-spec-RN-19.json)\n8. La Spec RF-52 dice que n8n lee los negocios de HubSpot; lo construido hace que la app los lea y n8n solo avise, como manda la regla «n8n no habla con el CRM». ¿Corriges RF-52 y el diseño §6 para que digan eso? (00-recepcion.json, 01-redactor-spec-RF-52.json, 08-auditor-ciego.json)\n\nCapturas en .fabrica/tareas/escritura-c/aprendizajes/. Qué cambia: la Spec §6 (RF-51, RF-52, RF-53, RN-18, RN-19 y RN-20) y, si corresponde, los textos de src/content/.",
+      "pedido": "2026-12-22"
+    },
+    {
+      "clave": "migraciones/version-unica",
+      "tipo": "aprendizaje-a-codigo",
+      "firma": "migraciones/version-unica",
+      "titulo": "Que el gate rechace dos migraciones de Supabase con la misma versión",
+      "cuerpo": "Qué pasó: en la tanda C (escritura-c) dos specs hermanas eligieron la misma marca de tiempo y en dev quedaron supabase/migrations/20261221120000_crm_negocio_id.sql y supabase/migrations/20261221120000_lead_correo_por_email.sql, las dos «pendiente» en docs/brain/migraciones-aplicadas.md. La CLI de Supabase exige versiones únicas; aplicadas a mano en el editor SQL no chocan. Lo vieron seis agentes (.fabrica/tareas/escritura-c/aprendizajes/05-revisor-codigo-bloque4-vuelta1.json:20, 07-revisor-riesgo.json:98, 06-aprobador-bloque4-vuelta1.json:62) y ninguna prueba lo detecta, porque el gate no habla con Supabase.\n\nQué check: una prueba en src/lib/ (vitest) que lea supabase/migrations/ y falle si dos archivos comparten la versión (los dígitos antes del primer «_»). En el mismo PR, y antes de aplicarla en producción, renombrar la segunda a 20261221130000_lead_correo_por_email.sql junto con su fila de docs/brain/migraciones-aplicadas.md y la ruta en src/lib/migracion-lead-correo.test.ts:6. supabase/migrations/** es riesgo alto: lo aprueba Sergio.",
+      "pedido": "2026-12-22"
+    },
+    {
+      "clave": "tests/guardia-imports-directos-no-ve-transitivos",
+      "tipo": "aprendizaje-a-codigo",
+      "firma": "tests/guardia-imports-directos-no-ve-transitivos",
+      "titulo": "Que la guardia de la cola de salida vea también los imports indirectos de HubSpot",
+      "cuerpo": "Qué pasó: en el bloque 3 de la tanda C (escritura-c) la secuencia SE importó una constante desde src/lib/email/rutas.ts, que importa src/lib/hubspot.ts, y así HubSpot entró al grafo de la cola de salida. La guardia C8 de src/lib/n8n-sin-negocio.test.ts:158 solo lee los import escritos en src/lib/salidas.ts y en src/app/api/salidas/, así que no lo vio; lo encontraron los revisores y costó una vuelta del aprobador (.fabrica/tareas/escritura-c/aprendizajes/06-aprobador-bloque3-vuelta2.json:55, 05-revisor-seguridad-bloque3-vuelta2.json:61, 05-revisor-codigo-bloque3-vuelta2.json:37). Hoy se resolvió duplicando el literal con un comentario.\n\nQué check: en C8, seguir los imports relativos y con alias @/ desde esos archivos (de forma recursiva, solo dentro de src/) y fallar si algún módulo alcanzado importa src/lib/hubspot.ts o un adaptador concreto de src/lib/proveedores/. Con el check en el gate, la línea de la skill plataforma-automatizacion sobre C8 dice «lo verifica src/lib/n8n-sin-negocio.test.ts».",
+      "pedido": "2026-12-22"
     }
   ]
 }
