@@ -2,7 +2,7 @@
   "id": "escritura-c",
   "titulo": "Tanda: escritura C · seguimiento: negocio en el CRM y secuencia de correo SE",
   "rama": "claude/loving-heisenberg-qk98bu",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -385,10 +385,16 @@
       "resultado": "PASA",
       "fecha": "2026-12-22T00:08:19.179Z",
       "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/110",
+      "fecha": "2026-12-22T00:11:30.192Z",
+      "sesion": "cse_012gisQPjk7PsbktbdPMKtVG"
     }
   ],
   "tanda": {
-    "fase": "integracion",
+    "fase": "cerrada",
     "rfs": [
       "RF-51",
       "RF-52",
