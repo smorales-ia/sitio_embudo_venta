@@ -2,7 +2,7 @@
   "id": "112",
   "titulo": "privacidad: agregar Google (YouTube) como proveedor antes de cargar los IDs de los videos",
   "rama": "fabrica/112-privacidad-google-youtube-proveedor",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -66,6 +66,12 @@
       "etapa": "auditoria",
       "resultado": "PASA",
       "fecha": "2026-12-22T03:14:51.158Z",
+      "sesion": "cse_019NUukBDd9KrBDxkQerYYBQ"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/113",
+      "fecha": "2026-12-22T03:16:36.297Z",
       "sesion": "cse_019NUukBDd9KrBDxkQerYYBQ"
     }
   ],
