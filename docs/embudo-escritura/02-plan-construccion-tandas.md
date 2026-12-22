@@ -111,18 +111,17 @@ Lo hace esta sesión local, en un solo PR a `dev`:
 - **Bloques estimados:** 6. Dos sesiones.
 - **Lo que tú haces:** nada.
 
-### Tanda D · Cierre en línea (contrato embudo → SaaS) y página de videos
+### Tanda D · Cierre en línea (contrato embudo → SaaS)
 
-- **Requisitos:** RF-54, RF-55, RN-21, RF-56, RN-22.
-- **Qué deja:** `enlaces-saas.ts` (enlace con token y UTM en landing, gracias, correos y respuestas); `POST
-  /api/conversion` idempotente con su prueba; `/escritura/videos` con la fachada de YouTube (fuente visual
-  `v0/videos/`); `publico.ts` con los dos IDs vacíos y la URL del SaaS.
-- **Pendiente que deja la tanda B:** al construir RF-56 hay que **retirar el desvío provisorio** de
-  `/escritura/videos` → `/escritura` de `next.config.ts` (lo puso la reparación de la tanda B, #74, para que el botón
-  «Ver cómo funciona» del descarte no cayera en un 404 mientras la página no existe). No hay que acordarse: la prueba
-  C5/C6 de `src/lib/sitio.test.ts` **falla** en cuanto exista `src/app/escritura/videos/page.tsx` con el desvío todavía
-  puesto. El desvío y la prueba se van en el mismo commit que crea la página.
-- **Bloques estimados:** 4. Una sesión.
+- **Requisitos:** RF-54, RF-55, RN-21. RF-56 y RN-22 (la página de videos) **ya están construidos y en producción**:
+  issue #106, PR #107, publicado el 22-dic-2026. Salieron de esta tanda.
+- **Qué deja:** el token `l` del enlace al SaaS en `enlaces-saas.ts` —la parte anónima del enlace, con los UTM, ya
+  está hecha y la usan la landing, el descarte, `/escritura/gracias`, los correos SE y `ofertas/escritura.ts`—; y
+  `POST /api/conversion` firmado, idempotente, con etapas y salida al CRM, con su prueba.
+- **Ya no queda pendiente de la tanda B:** el desvío provisorio de `/escritura/videos` → `/escritura` de
+  `next.config.ts` se retiró junto con la página de videos (#106 · PR #107), igual que su prueba C5/C6 de
+  `src/lib/sitio.test.ts`. **No hay que volver a ponerlo.**
+- **Bloques estimados:** 3. Una sesión.
 - **Lo que tú haces:** crear el issue del lado del SaaS en `smorales-ia/SASS` (§5, último issue) cuando esta tanda
   esté en construcción.
 
@@ -143,6 +142,12 @@ Lo hace esta sesión local, en un solo PR a `dev`:
 
 Crear cada issue en `smorales-ia/sitio_embudo_venta` → «New issue», pegar título y cuerpo tal cual y, **al final**,
 poner la etiqueta `fabrica` (ponerla dispara la rutina). Un solo issue de tanda a la vez.
+
+> **Antes de pegar, revisa el código, no este documento.** Estos cuerpos se escribieron al armar el plan y no
+> se actualizan solos cuando una parte de una tanda ya se construyó por otra vía. Si un requisito ya está en
+> producción, sácalo del cuerpo y di dentro del issue qué **no** se vuelve a construir: si no, la fábrica lo
+> rehace desde cero. Pasó con la tanda D el 22-dic-2026, cuyo cuerpo todavía pedía RF-56 y RN-22, ya
+> publicados en el issue #106.
 
 ### Issue de la tanda A
 
@@ -193,13 +198,27 @@ Notas (opcional): Diseño en docs/embudo-escritura/01-diseno-construccion.md §5
 
 **Título:**
 ```
-Tanda: escritura D · cierre en línea (contrato embudo → SaaS) y página de videos
+Tanda: escritura D · cierre en línea (contrato embudo → SaaS)
 ```
 **Cuerpo:**
 ```markdown
-Requisitos: RF-54, RF-55, RN-21, RF-56, RN-22
-Orden sugerido (opcional): 1 enlaces-saas.ts con token y UTM, usado en landing, gracias, correos y respuestas (RF-54) · 2 POST /api/conversion firmado, idempotente, con etapas y salida al CRM (RF-55, RN-21) · 3 /escritura/videos con fachada de YouTube y IDs en publico.ts (RF-56, RN-22) · integración
-Notas (opcional): Diseño en docs/embudo-escritura/01-diseno-construccion.md §9 y §10. El embudo nunca cobra ni crea cuentas: solo el enlace de entrada y el webhook de conversión. CONVERSION_HMAC_SECRET es un secreto nuevo (RNF-07): solo variables del servidor, nunca en el repo ni en tests (usar un valor de prueba generado en el test). El token del enlace deriva de N8N_HMAC_SECRET con propósito «saas» (como RN-13) y nunca lleva email ni nombre. Fuente visual de la página de videos: docs/embudo-escritura/v0/videos/. Al crear src/app/escritura/videos/page.tsx hay que retirar en el mismo commit el desvío provisorio de /escritura/videos de next.config.ts y su prueba C5/C6 de src/lib/sitio.test.ts (los puso la reparación de la tanda B, #74); esa prueba falla sola si se olvida. El iframe de youtube-nocookie.com se carga solo al apretar; con un ID vacío la tarjeta no aparece. La etiqueta de Google Ads NO se construye (TBD-19). El lado del SaaS se construye en smorales-ia/SASS con su propio issue.
+Requisitos: RF-54, RF-55, RN-21
+
+Orden sugerido (opcional): 1 el token `l` del enlace al SaaS en `src/lib/enlaces-saas.ts` (RF-54) · 2 `POST /api/conversion` firmado, idempotente, con etapas y salida al CRM (RF-55, RN-21) · integración
+
+Notas (opcional): **RF-56 y RN-22 ya están construidos y en producción** (issue #106, PR #107, publicado el 22-dic-2026): `/escritura/videos` existe y el desvío provisorio de `/escritura/videos` ya se retiró de `next.config.ts`. NO los vuelvas a construir ni vuelvas a poner el desvío. La Spec §6.8 todavía los marca «pendiente»: corrige ese estado, no la página.
+
+De RF-54 ya está hecha la parte anónima: `src/lib/enlaces-saas.ts` arma la URL del SaaS con los UTM y lo usan la landing, el descarte, `/escritura/gracias`, los correos SE y `src/lib/ofertas/escritura.ts`. Falta solo el token `l`: agregar `"saas"` a `USOS_TOKEN` de `src/lib/email/token.ts` y firmar `lead.id` con ese uso, como ya se hace con `agendar` y `baja`. Nunca el email ni el nombre en la URL.
+
+La tabla `conversiones` ya existe y está aplicada en producción desde el 16-dic-2026 (`supabase/migrations/20261214120000_embudo_escritura.sql`): esta tanda no necesita migración nueva ni toca la base.
+
+Para buscar el lead por email cuando no venga token, usa la función `lead_por_email` que ya existe (`supabase/migrations/20261216120000_lead_por_email.sql`).
+
+Ojo con la tolerancia de tiempo: `TOLERANCIA_FIRMA_S` de `src/lib/firma.ts` son 180 s y RF-55 pide 5 minutos para esta ruta. Parametrízala para esta ruta en vez de cambiar la constante compartida, que la usan Calendly y n8n.
+
+`CONVERSION_HMAC_SECRET` es un secreto nuevo (RNF-07): solo variables del servidor, nunca en el repo ni en los tests (usa un valor de prueba generado en el test). Sergio lo pone en Railway production; déjalo escrito como paso suyo.
+
+Diseño en docs/embudo-escritura/01-diseno-construccion.md §9 y §10. El embudo nunca cobra ni crea cuentas: solo el enlace de entrada y el webhook de conversión. La etiqueta de Google Ads NO se construye (TBD-19). El lado del SaaS se construye en smorales-ia/SASS con su propio issue.
 
 ## Respuestas
 ```

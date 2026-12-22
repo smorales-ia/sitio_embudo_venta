@@ -53,7 +53,7 @@ describe("migración crm_negocio_id", () => {
     }
   });
 
-  it("RF-51 · C2 · la migración entra al registro como pendiente", () => {
+  it("RF-51 · C2 · la migración está en el registro con un estado válido", () => {
     const registro = leer("docs/brain/migraciones-aplicadas.md").replace(/\r\n/g, "\n");
     const fila = registro.split("\n").find((l) => l.includes(`\`${RUTA}\``));
     expect(fila, "fila de la migración en el registro").toBeDefined();
@@ -61,7 +61,12 @@ describe("migración crm_negocio_id", () => {
       .split("|")
       .map((c) => c.trim())
       .filter(Boolean);
-    expect(celdas).toEqual([`\`${RUTA}\``, "pendiente", "—"]);
+    const [ruta, estado, desde] = celdas;
+    expect(ruta).toBe(`\`${RUTA}\``);
+    // RO-02: nace `pendiente` con «—» y pasa a `aplicada` con su fecha cuando se corre en producción.
+    expect(["pendiente", "aplicada"], "estado del registro").toContain(estado);
+    if (estado === "pendiente") expect(desde).toBe("—");
+    else expect(desde, "fecha de aplicación").toMatch(/^\d{1,2}-[a-z]{3}-\d{4}$/);
 
     // gemelo de presencia: el registro sí trae las filas de las migraciones aplicadas
     expect(registro).toContain("`supabase/migrations/20261216120000_lead_por_email.sql` | aplicada");

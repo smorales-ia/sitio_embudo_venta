@@ -89,6 +89,12 @@ export interface EtapasCrmDeps extends OpcionesSalidas {
 
 const fallo = (status: number): RespuestaRuta => ({ status, body: { ok: false } });
 
+/** Largo máximo del motivo de un fallo del CRM en el log. */
+const MAX_MOTIVO = 300;
+
+/** El texto del `Error` que lanzó el adaptador del CRM, recortado; `"sin detalle"` si lo lanzado no es un `Error`. */
+const motivoDelFallo = (e: unknown): string => (e instanceof Error ? e.message.slice(0, MAX_MOTIVO) : "sin detalle");
+
 /** Registra lo que pasó en la pasada: solo nombres, ids del CRM y estados; nunca un dato de la persona. */
 const anotar = (logger: Logger, evento: string, extra: Record<string, unknown> = {}, error = false) => {
   const linea = JSON.stringify({ evento, ruta: RUTA_ETAPAS_CRM, ...extra });
@@ -143,9 +149,10 @@ export async function manejarEtapasCrm(deps: EtapasCrmDeps): Promise<RespuestaRu
       : new Date(ahora.getTime() - VENTANA_PASADA_MS);
     try {
       negocios = await deps.crm.negociosModificadosDesde(desde);
-    } catch {
-      // Nunca el mensaje de la herramienta: solo que no respondió.
-      anotar(logger, "crm_etapas_crm_fallido", {}, true);
+    } catch (e) {
+      // El motivo va solo al log (Railway), nunca a la respuesta: es el texto que arma el adaptador (estado y paso),
+      // sin el cuerpo de la herramienta ni el token (#117).
+      anotar(logger, "crm_etapas_crm_fallido", { motivo: motivoDelFallo(e) }, true);
       return fallo(502);
     }
   }
