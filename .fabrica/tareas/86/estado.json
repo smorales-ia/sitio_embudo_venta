@@ -2,7 +2,7 @@
   "id": "86",
   "titulo": "chore: registro de qué migraciones de Supabase están aplicadas en producción",
   "rama": "fabrica/86-registro-migraciones-supabase-produccion",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "bajo",
   "bloqueo": null,
@@ -113,6 +113,12 @@
       "etapa": "pr",
       "resultado": "reanudada",
       "fecha": "2026-12-22T02:52:55.700Z",
+      "sesion": "cse_019NUuk7qfxmHnyBvQ14tNhq"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/89",
+      "fecha": "2026-12-22T02:54:04.036Z",
       "sesion": "cse_019NUuk7qfxmHnyBvQ14tNhq"
     }
   ],
