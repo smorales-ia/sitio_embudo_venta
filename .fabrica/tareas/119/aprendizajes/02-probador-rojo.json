@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-22T19:00:18Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Pruebas en rojo de la tarea 119: fallan C1, C2, C3, C5, C7 y C8; C6 ya pasa porque el nodo del ping cumplía antes del cambio.",
+      "firma": "tests/rojo-supabase-despierto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/supabase.test.ts src/lib/supabase-despierto.test.ts",
+          "extracto": "Test Files 2 failed (2) · Tests 6 failed | 14 passed (20)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

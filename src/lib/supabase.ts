@@ -155,3 +155,25 @@ export async function supabaseResponde(
     return false;
   }
 }
+
+export interface EstadoSalud {
+  status: 200 | 503;
+  cuerpo: { ok: boolean; supabase: "ok" | "error" | "sin_configurar" };
+}
+
+/**
+ * Respuesta de GET /api/salud. Todo lo que no es `ok` responde 503 (también sin configuración), así el flujo
+ * `supabase-despierto` de n8n avisa por la salida de error de su nodo HTTP, sin decidir nada (RN-15).
+ */
+export async function estadoSalud(
+  env: Record<string, string | undefined>,
+  fetchImpl: typeof fetch = fetch,
+): Promise<EstadoSalud> {
+  const config = leerConfigSupabase(env);
+  if (!config) return { status: 503, cuerpo: { ok: true, supabase: "sin_configurar" } };
+
+  const responde = await supabaseResponde(config, fetchImpl);
+  return responde
+    ? { status: 200, cuerpo: { ok: true, supabase: "ok" } }
+    : { status: 503, cuerpo: { ok: false, supabase: "error" } };
+}

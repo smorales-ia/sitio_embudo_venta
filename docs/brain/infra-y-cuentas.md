@@ -35,25 +35,28 @@ WordPress. Si el certificado de un dominio nuevo falla, suele bastar «Try Again
 |---|---|
 | Proyecto del hosting | `embudo-iapro` (`77f79c27-4108-4c66-867b-ad33d64bf168`), en la cuenta de la fábrica |
 | `production` | Desde `main` → https://sitioembudoventa-production.up.railway.app y `iapro.cl` (puerto 8080) |
-| `dev` | Desde `dev` → https://sitioembudoventa-dev.up.railway.app. **No tiene las variables de Supabase** (16-dic-2026): su `GET /api/salud` responde `{"ok":true,"supabase":"sin_configurar"}`, así que en `dev` el lead se va solo a HubSpot y el embudo no se puede probar de punta a punta. Se arregla pegando `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en el servicio `dev` |
+| `dev` | Desde `dev` → https://sitioembudoventa-dev.up.railway.app. **No tiene las variables de Supabase** (16-dic-2026): su `GET /api/salud` responde `{"ok":true,"supabase":"sin_configurar"}` con estado 503 (desde la tarea #119; antes, 200), así que en `dev` el lead se va solo a HubSpot y el embudo no se puede probar de punta a punta. Se arregla pegando `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en el servicio `dev` |
 | Supabase del embudo | Cuenta con el correo **@iapro.cl** (no la de Gmail: esa es del trading y está en el tope de 2 proyectos gratis) → organización `iapro-embudo` → proyecto `embudo-iapro`, región sa-east-1 (São Paulo) |
 | Tabla y migración | `leads`, en [supabase/migrations/20261128200000_leads.sql](../../supabase/migrations/20261128200000_leads.sql). RLS activo y sin políticas: solo el servidor escribe |
-| Que no se pause | El plan gratis se pausa a los 7 días sin uso; el servicio cron `supabase-despierto` (production) llama a `GET /api/salud` todos los días a las 00:00 UTC |
+| Que no se pause | El plan gratis se pausa a los 7 días sin uso; el flujo `supabase-despierto` del n8n **iapro** · **PRODUCCIÓN** llama a `GET /api/salud` todos los días a las 8:00 de Chile y manda un correo a `EMAIL_REMITENTE` si no responde `ok` (§4.1). Hasta que Sergio lo publique, la llamada la sigue haciendo el servicio cron `supabase-despierto` del hosting (21:00 de Chile), que se apaga recién después |
 
 **Si se pausa** (pasó el 15-dic-2026): su dirección deja de resolver en DNS y `GET /api/salud` de production devuelve
 `{"ok":false,"supabase":"error"}`, aunque la app y sus variables estén bien. Mientras tanto el lead igual se guarda en
 HubSpot y la fila completa queda en los registros del hosting (evento `lead_supabase_fallido`), así que no se pierde
 nada. Se arregla en el panel de Supabase con **«Resume project»**: los datos quedan intactos, la dirección y la clave
 no cambian, y a los ~4 minutos `/api/salud` vuelve a `{"ok":true,"supabase":"ok"}`. Entrar con la cuenta @iapro.cl.
-Si se vuelve a pausar, el que falla es el cron `supabase-despierto`: revísalo antes que nada.
+Un ping no despierta un proyecto ya pausado: solo evita que se pause. Si se vuelve a pausar, revisa antes que nada
+que el flujo `supabase-despierto` esté publicado y que sus ejecuciones diarias terminen en verde.
 
-**El cron no alcanza.** Se pausó tres veces en una semana (15, 21 y 22-dic-2026) con `supabase-despierto` corriendo
-todos los días: un cron no puede despertar un proyecto ya pausado, y desde el 8-dic-2026 sus llamadas devolvían
-`curl: (22) … error: 503` sin que nadie se enterara. Pendiente que Sergio dejó para después (15-dic-2026): mover el
-ping al n8n **iapro** · **PRODUCCIÓN** y que mande un correo cuando `/api/salud` no responda `ok`; hay un workflow
-modelo en [n8n/workflows/pruebas/supabase-despierto.json](../../n8n/workflows/pruebas/supabase-despierto.json). Ahora
-pesa más que antes, porque `/escritura` ya está publicada: un lead que llegue con Supabase caído no se guarda en la
-fuente principal.
+**El cron no alcanzó.** Se pausó tres veces en una semana (15, 21 y 22-dic-2026) con el servicio cron
+`supabase-despierto` del hosting corriendo todos los días: desde el 8-dic-2026 sus llamadas devolvían
+`curl: (22) … error: 503` sin que nadie se enterara. Lo que quedó pendiente el 15-dic-2026 está cerrado en el repo
+(tarea #119): el ping pasa al n8n **iapro** · **PRODUCCIÓN** con el flujo
+[n8n/workflows/pruebas/supabase-despierto.json](../../n8n/workflows/pruebas/supabase-despierto.json), que manda un
+correo cuando `/api/salud` no responde `ok` (la app responde 503 en todo lo que no es `ok`, también sin
+configuración). Falta que Sergio lo publique y después apague el cron (pasos en
+[infra/n8n/README.md](../../infra/n8n/README.md)). Importa porque `/escritura` ya está publicada: un lead que llegue
+con Supabase caído no se guarda en la fuente principal.
 
 ## 4. n8n
 
@@ -81,9 +84,10 @@ Visto el 30-nov-2026 en la cuenta `smorales-ia`.
 | `embudo-salidas` | Vacía la cola de salida cada 10 min (RF-44) | Publicado el 22-dic-2026 |
 | `embudo-crm-etapas` | Dispara la pasada de etapas del CRM cada hora (RF-52) | Publicado el 22-dic-2026, **pero la pasada falla con 502** |
 | `ig-comentarios-prueba` | Spike de §5 | Sin publicar |
+| `supabase-despierto` | Llama a `GET /api/salud` todos los días a las 8:00 de Chile y avisa por correo si no responde `ok` (§3) | Sin publicar: lo importa y lo publica Sergio; después apaga el servicio cron del hosting |
 
 `embudo-salidas` existía en el repo desde el PR #66 y **nunca se había subido**: hasta el 22-dic-2026 nada vaciaba la
-cola de salida. `supabase-despierto` no es un flujo: vive como servicio cron del hosting (§3). Las variables del
+cola de salida. Las variables del
 servicio ya están puestas: `APP_URL` = `https://iapro.cl` y `N8N_HMAC_SECRET` existe (el valor, solo ahí).
 
 **Dos trampas del editor de n8n, comprobadas el 22-dic-2026:** importar un archivo **agrega** los nodos al flujo que
