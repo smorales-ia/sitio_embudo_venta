@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "bb7c66edda8043a882f3b5ace96606086f29251a",
+  "sha": "198e9525a00e10980ae798a9ce609bae4d061e12",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "tsc sin errores; next typegen generó los tipos" },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida, no cuentan)" },
-    { "nombre": "test", "ok": true, "resumen": "47/47 archivos, 566/566 pruebas (TZ=UTC)" },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 ok, 0 fallos, 28 omitidas (exit 0; corrió con TZ=UTC, el gate solo lo fija en test)" },
-    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos, 0 errores, 0 avisos (las líneas de tamaño de .claude/agents son avisos no bloqueantes)" },
-    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 117 archivos, 0 errores" },
-    { "nombre": "build", "ok": true, "resumen": "pnpm build terminó en 0 (next build, sin variables)" }
+    { "nombre": "typecheck", "ok": true, "resumen": "tsc y next typegen sin errores; tipos de rutas generados" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida de stack-app, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "568/568 pruebas en 47 archivos (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 ok, 0 not ok (node --test, ~25 min)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados · 0 errores · 42 avisos de tamaño (no cuentan)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec:check sin errores (salida exit 0)" },
+    { "nombre": "build", "ok": true, "resumen": "next build: Compiled successfully (sin variables de entorno)" }
   ],
-  "fecha": "2026-12-23T05:23:06Z"
+  "fecha": "2026-12-23T06:18:00Z"
 }
