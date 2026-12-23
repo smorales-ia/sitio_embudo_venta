@@ -69,7 +69,7 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
   `iapro.cl` llega con el DNS (Spec TBD-03); `/ig` redirige a `/empezar` con los UTM de la bio.
 
 ## Tests y gate
-- vitest, tests **co-ubicados** como `src/lib/*.test.ts` (solo esa carpeta entra en `vitest.config.mts`); ambiente
+- vitest, tests **co-ubicados** como `src/lib/*.test.ts` (`vitest.config.mts` incluye `src/**/*.test.ts`; la costumbre es `src/lib/`); ambiente
   node; el alias `@` apunta a `src/`. Lógica nueva va en `src/lib/` con su prueba. Sin dependencias de testing nuevas.
 - Servicios externos simulados siempre (`fetchImpl`, `sleep` inyectados), nunca red real.
 - El gate corre los pasos de `gate.completo` de `factory.config.json`: `pnpm typecheck` (incluye `next typegen`),

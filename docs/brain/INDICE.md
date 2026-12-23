@@ -16,6 +16,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Al agregar una migración o promover `dev` → `main`: anotarla y revisar el registro (RO-02) | [reglas/migraciones.md](reglas/migraciones.md) |
 | Al agregar textos a `src/content/` con su prueba «tal cual»: de qué documento sale cada pantalla (RO-03) | [reglas/tests.md](reglas/tests.md) |
 | Al tocar una salida de la cola que crea algo que no se deshace (el negocio del CRM): cerrarla y dejar rastro (RO-04) | [reglas/salidas.md](reglas/salidas.md) |
+| Al hacer que la app use un objeto de HubSpot que no usaba (negocios, pipelines): revisar los alcances del token (RO-05) | [reglas/hubspot.md](reglas/hubspot.md) |
 | Bitácora de aprendizajes (historia, nunca fuente de un dato actual) | [../aprendizajes.md](../aprendizajes.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
 | Decisiones del equipo del Peldaño 1: cliente ideal, descarte, textos, propiedades de HubSpot, medición, recorte del stack | [../decisiones-equipo.md](../decisiones-equipo.md) |
@@ -30,10 +31,13 @@ de proyecto; aquí, dónde está cada cosa.
 | Pasos de Sergio para lanzar el Peldaño 1 (HubSpot, Railway, Calendly) | [../guias/tus-pasos.md](../guias/tus-pasos.md) |
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
 | Producto, tono, descarte, ley 21.719 | skill `reglas-proyecto` |
+| Textos legales (`content/legal/`): quién los aprueba, proveedor nuevo antes de usarlo y riesgo alto (sin auto-merge) | skill `reglas-proyecto` §Ley 21.719, `CLAUDE.md` Innegociable 1 y `riesgo.reglas_proyecto` de `factory.config.json` |
 | Supabase (fuente principal de leads, tabla `leads`) y HubSpot con sus 12 propiedades | skill `plataforma-datos` |
 | Automatización (n8n transporta: recordatorios §2.4, correos §2.6, cola de salida §6; comentarios y mensajes con n8n + API de Meta, RF-59) | skill `plataforma-automatizacion` |
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |
 | Capa de servidor (Route Handlers y `src/lib/` sin `"use client"`): no tiene RO propia | skill `stack-app` §Pantalla y servidor y skill `plataforma-datos` |
 | Flujo de cada oferta en el navegador y qué lleva cada `POST /api/lead` (`flujoDiagnostico`, `leadDel*`; la oferta `escritura` en `flujoEscritura`) | `src/lib/embudo.ts` y `src/lib/ofertas/escritura.ts` |
+| Workflows de n8n: el JSON de cada uno, su bloque puro y su prueba de copia idéntica (la pasada de etapas del CRM, RF-52: `embudo-crm-etapas.json`, `crm-etapas.mjs`, `src/lib/crm-etapas-n8n.test.ts`; la lógica, en `src/lib/crm-etapas.ts`, sin ADR propio) | `n8n/workflows/pruebas/<nombre>.json`, `n8n/codigo/<nombre sin «embudo-»>.mjs` y `src/lib/*n8n*.test.ts` |
+| Chequeo de salud `GET /api/salud` (RF-33: 503 en todo lo que no es `ok`) y que Supabase no se pause (TBD-15: flujo `supabase-despierto` del n8n iapro · PRODUCCIÓN, con aviso por correo; el cron del hosting solo hasta que Sergio lo publique) | `src/app/api/salud/route.ts`, `estadoSalud` en `src/lib/supabase.ts`, [infra-y-cuentas.md](infra-y-cuentas.md) §3 y §4.1 e `infra/n8n/README.md` |
 | Firma HMAC compartida (`X-Iapro-Firma`, Calendly y n8n) | `src/lib/firma.ts` |
 | Adaptadores de las herramientas (Spec RNF-08) y cola de salida (RF-44): qué pasa con las salidas `crm` sin `HUBSPOT_TOKEN` | `src/lib/proveedores/` (elige `elegir.ts`) y `src/lib/salidas.ts` |
