@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/crm-etapas.ts",
+      "linea": 98,
+      "detalle": "El comentario de `anotar` dice que registra «solo nombres, ids del CRM y estados», pero desde este cambio también registra `motivo`, el texto del Error del adaptador.",
+      "sugerencia": "Cambiarlo por: «Registra lo que pasó en la pasada: nombres, ids del CRM, estados y el motivo que arma el adaptador; nunca un dato de la persona.»"
+    }
+  ]
+}

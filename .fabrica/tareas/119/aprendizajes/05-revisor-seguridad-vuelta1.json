@@ -1,0 +1,71 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-22T19:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "seccion": "§3, §5 C7–C8, §6 Seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila Capa de servidor (sin RO propia)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3 y §4.1", "util": "si" },
+      { "ruta": "infra/n8n/README.md", "seccion": "Workflow supabase-despierto", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El flujo de n8n quedó sin credenciales ni hosts: secretos solo por $env y el correo copia el código HTTP, nunca el cuerpo de la respuesta.",
+      "firma": "n8n/workflow-sin-credenciales-ni-cuerpo",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RN-15"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "linea": 55, "extracto": "\"value\": \"={{ $env.BREVO_API_KEY }}\"" },
+        { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "linea": 65, "extracto": "String(($json.error && ($json.error.httpCode || $json.error.status)) || \"sin respuesta\")" },
+        { "comando": "grep -o -E '\\$json\\.[a-zA-Z_.]+' n8n/workflows/pruebas/supabase-despierto.json | sort -u", "extracto": "$json.error\n$json.error.httpCode\n$json.error.status" },
+        { "comando": "git diff origin/dev...HEAD | grep '^+' | grep -E 'sb_secret_[A-Za-z0-9]{8,}|xkeysib-|eyJ[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{16,}'", "extracto": "ninguno" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/supabase-despierto.test.ts › «C7 · solo el embudo, sin decisiones ni secretos» y «C8 …» (prohíbe $json.body y $json.data)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "El guardia de comandos bloquea un comando de solo lectura si nombra el scratchpad de la sesión: la ruta trae «claude-0» y lo lee como lanzar otra sesión de Claude.",
+      "sintoma": "Bash bloqueado con «una sesión no lanza otra sesión de Claude (ADR-060)» al redirigir git diff a /tmp/claude-0/…/scratchpad/agregadas.txt; antes, otro grep compuesto largo sin ese texto también cayó por el mismo motivo.",
+      "causa_raiz": "El guardia busca la palabra «claude» (y otros tokens) en el texto del comando, no solo en el binario que se ejecuta.",
+      "solucion": "Hacer los barridos con pipes directos (git diff | grep) o con la herramienta Grep sobre archivos del repo, sin nombrar el scratchpad.",
+      "prevencion": "Para un revisor, los barridos de secretos y datos personales van en comandos cortos con tuberías, nunca con un archivo temporal en el scratchpad de la nube.",
+      "firma": "comandos/guardia-bloquea-ruta-scratchpad",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep '^+' | grep -v '^+++' > /tmp/claude-0/<sesión>/scratchpad/agregadas.txt", "extracto": "PreToolUse:Bash hook error: Bloqueado por el guardia de comandos (.claude/hooks/guardia-comandos.mjs): una sesión no lanza otra sesión de Claude: saldría de los hooks y permisos del proyecto con la credencial del entorno (ADR-060)." }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": ".claude/hooks/guardia-comandos.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un caso en el check del guardia: un comando que solo redirige a una ruta que contiene «claude-0/…/scratchpad» no se bloquea.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

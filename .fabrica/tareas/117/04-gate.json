@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "5281872f669a759ced2045a961eae3f0b94e9f39",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "pnpm run typecheck exit 0; sin errores de tipos" },
+    { "nombre": "lint", "ok": true, "resumen": "pnpm run lint exit 0; sin errores" },
+    { "nombre": "test", "ok": true, "resumen": "TZ=UTC · 44/44 archivos, 529/529 tests en verde" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "pnpm run test:hooks exit 0 en esta corrida (en una corrida anterior de la vuelta 1 se colgó sin salida; ver aprendizajes)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 42 avisos (no cuentan para el gate)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "116 archivos revisados · 0 errores · 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "pnpm run build exit 0; next build compila y genera las rutas" }
+  ],
+  "fecha": "2026-12-22T18:07:11Z"
+}

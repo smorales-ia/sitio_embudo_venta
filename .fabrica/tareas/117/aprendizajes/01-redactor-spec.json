@@ -1,0 +1,122 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T11:20:00-03:00",
+  "paso": "spec",
+  "issue": 117,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea, Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-52, RN-15, RN-16, RN-18, §6.3, §6.5", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 y §6.5 (líneas 277-315)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-52.md", "seccion": "C13, §6 S5 y §8", "util": "si" },
+      { "ruta": "docs/guias/tus-pasos.md", "seccion": "Paso 2a, alcances del token", "util": "si" },
+      { "ruta": "docs/embudo-escritura/06-videos-y-sesiones.md", "seccion": "fila de HubSpot", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Token y ambientes", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Tests y gate", "util": "parcial" },
+      { "ruta": "vitest.config.mts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué alcances (scopes) necesita HUBSPOT_TOKEN para los negocios de RF-51 y RF-52?",
+        "donde_busco": [".claude/skills/plataforma-datos/SKILL.md §Token y ambientes", "docs/embudo-escritura/06-videos-y-sesiones.md", "docs/guias/tus-pasos.md"],
+        "respuesta_hallada_en": "Ningún documento lo dice; tus-pasos.md:23 fija solo los de contactos («Nada más»)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "El token de HubSpot se documenta solo con alcances de contactos, pero RF-51 y RF-52 leen y escriben negocios: la pasada de etapas responde 502 en producción.",
+      "sintoma": "POST /api/crm/etapas firmado responde 502 en ~400 ms; /api/salidas y la firma funcionan.",
+      "causa_raiz": "docs/guias/tus-pasos.md:23 crea el token con crm.objects.contacts.read/write «Nada más» y ni la skill plataforma-datos ni 06-videos-y-sesiones.md piden sumar los de negocios cuando llegó la tanda C.",
+      "solucion": "Paso de Sergio: sumar crm.objects.deals.read y crm.objects.deals.write a la app privada «Embudo iapro» (spec #117 §6 S1).",
+      "prevencion": "Que la skill plataforma-datos §Token y ambientes y la guía de pasos digan los alcances de negocios; una tarea que suma un endpoint nuevo de HubSpot revisa los alcances del token.",
+      "firma": "brain/hubspot-alcances-token",
+      "evidencia": [
+        { "ruta": "docs/guias/tus-pasos.md", "linea": 23, "extracto": "Pestaña Alcances: marca crm.objects.contacts.read y crm.objects.contacts.write. Nada más." },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 135, "extracto": "if (!res.ok) throw new Error(`HubSpot respondió ${res.status} al ${que}`);" },
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 149, "extracto": "return fallo(502);" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "inferida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-52"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Un 502 que la propia app devuelve por contrato se confundió con una caída de Railway porque el log no traía el motivo y n8n descartaba el cuerpo.",
+      "sintoma": "El issue sospechaba de la serialización de r.body y de una excepción sin atrapar; ninguna de las dos da 502 (darían 500).",
+      "causa_raiz": "La spec de la tanda escritura-c (C13) prohibió el texto del error en el log de crm_etapas_crm_fallido, aunque ese texto lo arma la app y ya se guarda en salidas.error.",
+      "solucion": "El log lleva motivo (texto del Error del adaptador, máx. 300) y la ruta sigue respondiendo { ok: false } (spec #117 C4, C5).",
+      "prevencion": "Antes de suponer una caída, buscar en el código quién devuelve ese estado HTTP (FA-04); un log de fallo de una herramienta lleva su motivo si este no trae datos personales ni secretos.",
+      "firma": "api/log-fallo-sin-motivo",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-52.md", "linea": 156, "extracto": "el log evento: crm_etapas_crm_fallido no incluye el texto del error ni ningún token" },
+        { "ruta": "src/lib/salidas.ts", "linea": 301, "extracto": ": { tipo: \"error\", error: e instanceof Error ? e.message : porDefecto };" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/crm-etapas.test.ts › «#117 C4 · el CRM caído deja su motivo en el log y no en la respuesta»",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En n8n, un nodo Code que atrapa el error de httpRequest y devuelve un objeto deja la ejecución en Success: el fallo queda invisible.",
+      "sintoma": "embudo-crm-etapas terminaba en verde con { ok: false, estado: null } tras un 502.",
+      "causa_raiz": "catch (e) { resumen = { ok: false, estado } } sin volver a lanzar.",
+      "solucion": "El bloque puro lanza un Error con el estado y el mensaje recibidos; el nodo no tiene catch propio (spec #117 C7, C8).",
+      "prevencion": "Un workflow de n8n que no logra su llamada termina en error (lanza), no devuelve un resumen; la prueba de copia lo vigila.",
+      "firma": "api/n8n-catch-traga-error",
+      "evidencia": [
+        { "ruta": "n8n/workflows/pruebas/embudo-crm-etapas.json", "linea": 26, "extracto": "} catch (e) { ... resumen = { ok: false, estado: estado }; }" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/crm-etapas-n8n.test.ts › «#117 C8 · el nodo no se traga el error»",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "plataforma:n8n"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill stack-app dice que solo src/lib/*.test.ts entra en vitest.config.mts, pero el include real es src/**/*.test.ts.",
+      "firma": "brain/vitest-include",
+      "evidencia": [
+        { "ruta": "vitest.config.mts", "linea": 10, "extracto": "include: [\"src/**/*.test.ts\"]," }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep include en vitest.config.mts",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "decision_tomada",
+      "resumen": "La spec #117 reemplaza el criterio C13 de escritura-c (log sin el texto del error) por un log con motivo recortado a 300 caracteres.",
+      "firma": "spec/crm-etapas-motivo-log",
+      "evidencia": [
+        { "ruta": "src/lib/crm-etapas.test.ts", "linea": 299, "extracto": "it(\"C13 · el CRM caído no filtra su error\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-52", "RN-16"]
+    }
+  ]
+}

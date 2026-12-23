@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-22T11:00:00-03:00",
+  "paso": "recepcion",
+  "issue": 117,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de capa de servidor y cola de salida", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-52, RN-15, RN-18, §6.2, §6.3, §6.5", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea y Candado por agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "La cola de salida y Los workflows de hoy", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "items y alcance", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué prueba de copia idéntica cubre el workflow embudo-crm-etapas?",
+        "donde_busco": ["docs/brain/INDICE.md", "skill plataforma-automatizacion §Los workflows de hoy"],
+        "respuesta_hallada_en": ""
+      },
+      {
+        "pregunta": "¿Dónde vive el bloque puro de embudo-crm-etapas (n8n/codigo/)?",
+        "donde_busco": ["skill plataforma-automatizacion", "Glob n8n/codigo/embudo-crm-etapas.mjs"],
+        "respuesta_hallada_en": ""
+      },
+      {
+        "pregunta": "¿Hay ADR sobre la pasada de etapas del CRM?",
+        "donde_busco": ["docs/brain/decisiones/ (Grep crm, etapas, salidas)"],
+        "respuesta_hallada_en": ""
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "puntero_roto",
+      "resumen": "El índice no ubica la prueba de copia ni el bloque puro del workflow embudo-crm-etapas.",
+      "firma": "brain/puntero-workflow-crm",
+      "evidencia": [
+        { "ruta": "docs/brain/INDICE.md", "extracto": "Sin fila para n8n/workflows/pruebas ni n8n/codigo" }
+      ],
+      "destino_sugerido": "indice",
+      "destino_ruta": "docs/brain/INDICE.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

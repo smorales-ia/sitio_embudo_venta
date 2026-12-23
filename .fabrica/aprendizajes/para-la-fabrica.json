@@ -1048,6 +1048,66 @@
       ],
       "tarea": "2026-12-21-escritura-c",
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "comandos/guardia-adjuntos-solo-lectura",
+      "alcance": "factory",
+      "resumen": "El guardia de comandos bloquea una verificación de solo lectura (git ls-tree con grep) solo porque el comando nombra la carpeta de adjuntos de la tarea.",
+      "sintoma": "Bash bloqueado por guardia-comandos.mjs (AD4 · ADR-035) en una verificación de solo lectura.",
+      "causa_raiz": "El guardia detecta el nombre de la carpeta en cualquier comando, sin distinguir listar de ejecutar.",
+      "prevencion": "Comprobar si hay adjuntos con ls de la carpeta de la tarea (o Glob) y nunca escribir el nombre de la carpeta dentro de un comando de Bash.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/112/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 52
+        }
+      ],
+      "tarea": 112,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "api/n8n-catch-traga-error",
+      "alcance": "plataforma:n8n",
+      "resumen": "En n8n, un nodo Code que atrapa el error de httpRequest y devuelve un objeto deja la ejecución en Success: el fallo queda invisible.",
+      "sintoma": "El workflow embudo-crm-etapas terminaba en verde con { ok: false, estado: null } tras un 502 de la app.",
+      "causa_raiz": "El nodo Code tenía un catch que convertía el fallo en dato (resumen = { ok: false, estado }) sin volver a lanzar.",
+      "prevencion": "Un nodo Code que solo transporta no tiene catch propio: deja subir el error o lo relanza con estado y mensaje (sin secretos); la prueba de copia afirma que el código fuera del bloque puro no contiene catch.",
+      "evidencia": [
+        {
+          "ruta": "n8n/workflows/pruebas/embudo-crm-etapas.json",
+          "linea": 26
+        },
+        {
+          "ruta": "n8n/codigo/crm-etapas.mjs",
+          "linea": 35
+        },
+        {
+          "ruta": "src/lib/crm-etapas-n8n.test.ts",
+          "linea": 128
+        }
+      ],
+      "tarea": 117,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/motivo-riesgo-n8n-importar",
+      "alcance": "plataforma:n8n",
+      "resumen": "Importar el JSON de un workflow sobre un flujo ya guardado en n8n agrega nodos en vez de reemplazarlos: la republicación es pegar el código del nodo.",
+      "sintoma": "El motivo de riesgo de n8n/workflows/** decía «se importa a mano», mientras la spec de #117 pedía no importar el archivo y reemplazar el código del nodo.",
+      "causa_raiz": "El texto del motivo es anterior a saber que n8n duplica los nodos al importar sobre un flujo existente.",
+      "prevencion": "La ficha de n8n y los motivos de riesgo dicen «se republica a mano: pegar el código del nodo y guardar, no importar sobre el flujo guardado».",
+      "evidencia": [
+        {
+          "ruta": "factory.config.json",
+          "linea": 210
+        },
+        {
+          "ruta": ".fabrica/tareas/117/issue.md",
+          "linea": 32
+        }
+      ],
+      "tarea": 117,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

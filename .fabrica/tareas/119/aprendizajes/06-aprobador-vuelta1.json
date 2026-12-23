@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T19:25:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/05-rev-codigo.json", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "util": "si" },
+      { "ruta": "infra/n8n/README.md", "seccion": "Workflow supabase-despierto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cómo se escribe un salto de línea dentro de una expresión ={{ }} de n8n guardada en un JSON de workflow",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "infra/n8n/README.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "El correo de aviso del flujo n8n no compila: los \\n del JSON quedan como saltos reales dentro de un string de la expresión; las pruebas por subcadena no lo ven.",
+      "sintoma": "Gate verde y C5 a C8 en verde, pero new Function sobre el jsonBody de «Avisar por correo» lanza SyntaxError.",
+      "causa_raiz": "Las pruebas del flujo solo buscan subcadenas en la expresión; nadie la compila antes de importarla en n8n.",
+      "solucion": "Escribir \\\\n en el archivo JSON y probar el aviso en n8n antes de publicar (paso nuevo del README).",
+      "prevencion": "Un caso vitest que recorra n8n/workflows/pruebas/*.json y compile cada expresión ={{ }} con new Function.",
+      "firma": "tests/expresion-n8n-sin-compilar",
+      "alcance": "plataforma:n8n",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "linea": 65, "comando": "node (new Function sobre jsonBody de «Avisar por correo»)", "extracto": "ERR SyntaxError Invalid or unexpected token" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/n8n-sin-negocio.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso vitest que compile con new Function el contenido de cada ={{ }} de n8n/workflows/pruebas/*.json.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Un flujo de n8n con rama de error necesita en sus pasos de publicación una prueba que fuerce esa rama antes de activarlo.",
+      "sintoma": "El README solo probaba el camino feliz («que no salga correo»); el nodo de aviso nunca corría antes de apagar el cron.",
+      "causa_raiz": "La spec fijó el orden publicar → apagar cron, pero no pidió ejecutar la salida de error.",
+      "solucion": "Paso de prueba con una URL que responde 404 para forzar la salida de error y ver llegar el correo.",
+      "prevencion": "Que la spec de un flujo con onError: continueErrorOutput pida un paso del responsable que ejecute esa salida.",
+      "firma": "metodo/flujo-n8n-probar-rama-error",
+      "alcance": "plataforma:n8n",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "infra/n8n/README.md", "linea": 92, "extracto": "3. Pulsa Execute workflow y revisa que embudo-iapro (app) quede en verde y que no salga correo." }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
