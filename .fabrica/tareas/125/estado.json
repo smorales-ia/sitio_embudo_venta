@@ -2,8 +2,8 @@
   "id": "125",
   "titulo": "Tanda: escritura D · cierre en línea (contrato embudo → SaaS)",
   "rama": "fabrica/125-escritura-cierre-en-linea",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -67,6 +67,18 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-23T04:36:18.176Z",
       "sesion": "cse_012gisQQa8vrsNT3owGG42KZ"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-23T04:37:39.492Z",
+      "sesion": "cse_012gisQQa8vrsNT3owGG42KZ"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/3 «webhook de conversión»: empieza",
+      "fecha": "2026-12-23T04:37:39.519Z",
+      "sesion": "cse_012gisQQa8vrsNT3owGG42KZ"
     }
   ],
   "tanda": {
@@ -77,7 +89,7 @@
       "RN-21",
       "INT-1"
     ],
-    "bloque_actual": 1,
+    "bloque_actual": 2,
     "bloques": [
       {
         "k": 1,
@@ -86,8 +98,8 @@
           "RF-54"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -111,12 +123,22 @@
           "RN-21"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/app/api/conversion/route.ts",
+          "src/lib/conversion.test.ts",
+          "src/lib/conversion.ts",
+          "src/lib/correos/secuencia-escritura.test.ts",
+          "src/lib/correos/secuencia-escritura.ts",
+          "src/lib/enlaces-saas.test.ts",
+          "src/lib/enlaces-saas.ts",
+          "src/lib/firma.test.ts",
+          "src/lib/firma.ts"
+        ]
       },
       {
         "k": 3,
