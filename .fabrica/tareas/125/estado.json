@@ -2,9 +2,9 @@
   "id": "125",
   "titulo": "Tanda: escritura D · cierre en línea (contrato embudo → SaaS)",
   "rama": "fabrica/125-escritura-cierre-en-linea",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "alto",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -186,6 +186,12 @@
       "etapa": "riesgo",
       "resultado": "reanudada",
       "fecha": "2026-12-23T07:28:38.358Z",
+      "sesion": "cse_019NUuk8dBepHLDZ374obexD"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-23T07:30:48.318Z",
       "sesion": "cse_019NUuk8dBepHLDZ374obexD"
     }
   ],

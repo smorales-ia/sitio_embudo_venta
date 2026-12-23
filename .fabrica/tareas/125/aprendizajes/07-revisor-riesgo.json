@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T08:00:00Z",
+  "paso": "riesgo",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-55.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-INT-1.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/bloques/2/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "conversiones", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un Route Handler nuevo que inserta en tablas de producción sin borrado (conversiones) y encola crear negocios en HubSpot sale medio por el script; el juicio lo sube a alto.",
+      "sintoma": "Aparte de la regla de tanda, el script solo ve src/app/api/** (medio) y más de 400 líneas (medio) en un cambio que escribe de forma irreversible en el Supabase y el HubSpot de producción.",
+      "causa_raiz": "riesgo.reglas_proyecto marca src/lib/salidas.ts y src/lib/registroLead.ts, pero no un archivo nuevo de src/lib que escriba en leads o conversiones con POST ni que encole una salida de tipo negocio.",
+      "solucion": "Juicio alto en 07-riesgo.json; en esta tanda el script ya daba alto por la regla de tanda.",
+      "prevencion": "Que el script suba a alto las líneas agregadas que escriben en tablas de solo inserción o crean objetos en el CRM.",
+      "firma": "factory/riesgo-escritura-irreversible-sin-regla",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "extracto": "POST rest/v1/conversiones?on_conflict=saas,evento,id_externo · encolarSalida({ destino: \"crm\", tipo: \"negocio\", clave: `negocio:${lead.id}` })" },
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "motivos: tanda (alto) · más de 400 líneas (medio) · src/app/api/conversion/route.ts (medio)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla de riesgo.reglas_proyecto por contenido: nivel alto si una línea agregada en src/** (sin *.test.*) contiene `rest/v1/conversiones` junto a un POST, o `tipo: \"negocio\"` en una llamada a encolarSalida; alternativa por ruta: `src/lib/conversion.ts` en alto.",
+      "severidad": "critica",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un webhook entrante nuevo con secreto nuevo depende de pasos fuera del repo (contrato del SaaS, aviso legal antes del secreto) que el gate no puede verificar: juicio alto.",
+      "sintoma": "src/app/api/conversion/route.ts lee CONVERSION_HMAC_SECRET; el orden RF-60 → secreto en Railway y el lado del SaaS solo se cumplen con pasos de Sergio.",
+      "causa_raiz": "El script no distingue un Route Handler que estrena un secreto de autenticación de uno que solo reutiliza los existentes.",
+      "solucion": "Juicio alto; los pasos de Sergio quedan en la spec INT-1 §6.",
+      "firma": "factory/riesgo-webhook-secreto-nuevo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RN-21", "RF-60"],
+      "evidencia": [
+        { "ruta": "src/app/api/conversion/route.ts", "extracto": "secreto: process.env.CONVERSION_HMAC_SECRET" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs: alto si una línea agregada en src/app/api/**/route.ts nombra `process.env.<X>_SECRET` o `<X>_TOKEN` que no aparece en ningún archivo de src/ de la rama base (secreto nuevo de una puerta).",
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}
