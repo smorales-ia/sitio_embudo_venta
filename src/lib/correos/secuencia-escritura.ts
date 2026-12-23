@@ -271,7 +271,7 @@ export function transicionSe(lead: FilaLeadSe, _ahora: Date): Record<string, unk
  *
  * El rebote duro solo cuenta mientras la secuencia sigue activa, así que su `PATCH` lleva la condición en el filtro;
  * la baja y la queja retiran el consentimiento de marketing sin condición de estado, porque ahí manda la ley 21.719
- * y no el estado de la secuencia (S2). Ninguno de los tres vuelve a poner `activo`: nadie revive.
+ * y no el estado de la secuencia (S2). Ninguno vuelve a poner `activo`: nadie revive.
  */
 export function salidaSe(tipo: string): { cuerpo: Record<string, unknown>; soloActivo: boolean } | null {
   if (tipo === "rebote") return { cuerpo: { correo_estado: "rebote" }, soloActivo: true };

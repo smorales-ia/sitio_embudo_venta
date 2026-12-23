@@ -22,9 +22,15 @@ import { aplicarSalidaSe } from "@/lib/correos/secuencia-escritura";
 import { leerToken } from "@/lib/email/token";
 import { etapaAAplicar, filtroEtapaAplicable } from "@/lib/etapas";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
-import { emailSchema, OFERTAS } from "@/lib/lead";
+import { emailSchema, OFERTAS, type Oferta } from "@/lib/lead";
 import type { EtapaVenta } from "@/lib/proveedores/crm";
-import { encolarMoverNegocio, encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
+import {
+  encolarMoverNegocio,
+  encolarSalida,
+  pedirSupabase,
+  type OpcionesSalidas,
+  type ResultadoEncolar,
+} from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
 
 export const RUTA_CONVERSION = "/api/conversion";
@@ -43,7 +49,8 @@ type EventoConversion = keyof typeof ETAPA_POR_EVENTO;
 const EVENTOS = Object.keys(ETAPA_POR_EVENTO) as [EventoConversion, ...EventoConversion[]];
 
 /** Solo las ofertas que son un SaaS: hoy `escritura` (el Diagnóstico no lo es). Otro valor es un cuerpo desconocido. */
-const OFERTAS_SAAS = OFERTAS.filter((o) => o !== "diagnostico") as [string, ...string[]];
+type OfertaSaas = Exclude<Oferta, "diagnostico">;
+const OFERTAS_SAAS = OFERTAS.filter((o): o is OfertaSaas => o !== "diagnostico") as [OfertaSaas, ...OfertaSaas[]];
 
 const fechaIso = z
   .string()
@@ -143,6 +150,26 @@ async function leerLead(id: string, config: SupabaseConfig, op: OpcionesSalidas)
       crmNegocioId: fila.crm_negocio_id === null || fila.crm_negocio_id === undefined ? null : String(fila.crm_negocio_id),
     },
   };
+}
+
+/**
+ * Encola el negocio del CRM del lead en `etapa` (RF-51): moverlo si ya existe; crearlo en su etapa si no, salvo una
+ * cancelación (no se estrena un negocio ya perdido). Las dos salidas son idempotentes por su clave.
+ */
+async function encolarNegocio(
+  lead: LeadConversion,
+  etapa: EtapaVenta,
+  evento: EventoConversion,
+  config: SupabaseConfig,
+  op: OpcionesSalidas,
+): Promise<ResultadoEncolar> {
+  if (lead.crmNegocioId) return encolarMoverNegocio({ leadId: lead.id, etapa }, config, op);
+  if (evento === "cuenta_cancelada") return { ok: true, status: 200, attempts: 0 };
+  return encolarSalida(
+    { destino: "crm", tipo: "negocio", clave: `negocio:${lead.id}`, carga: { etapa }, leadId: lead.id },
+    config,
+    op,
+  );
 }
 
 /**
@@ -267,9 +294,22 @@ export async function manejarConversion(deps: ConversionDeps): Promise<Respuesta
     lead = { id: ids.data[0].id, etapa: null, crmNegocioId: null };
     etapaEscrita = etapaEvento;
     nuevo = true;
+    // El negocio del lead recién creado (nunca tiene uno) va después del alta, que es la que le da su id.
+    const negocio = await encolarNegocio(lead, etapaEvento, c.evento, config, op);
+    if (!negocio.ok) return supabaseFallido(logger, "negocio", negocio);
   } else {
     // 6. Lead existente: la etapa solo avanza (RN-18); el filtro repite la regla en la base.
     etapaEscrita = etapaAAplicar(lead.etapa, etapaEvento, "conversion");
+    // El negocio del CRM se encola ANTES de escribir la etapa (S5, RN-16): si la cola falla, la etapa no cambió y el
+    // reintento del SaaS lo vuelve a encolar; si falla lo que sigue, la clave de la salida evita el duplicado.
+    // Sin etapa aprobada no se encola, salvo el reintento de un lead que un intento anterior de esta misma conversión
+    // ya dejó en la etapa del evento y sin negocio (502 tras el alta): la clave `negocio:<id>` lo hace idempotente.
+    const reintentoSinNegocio = etapaEscrita === null && !lead.crmNegocioId && lead.etapa === etapaEvento;
+    const etapaNegocio = etapaEscrita ?? (reintentoSinNegocio ? etapaEvento : null);
+    if (etapaNegocio !== null) {
+      const negocio = await encolarNegocio(lead, etapaNegocio, c.evento, config, op);
+      if (!negocio.ok) return supabaseFallido(logger, "negocio", negocio);
+    }
     if (etapaEscrita !== null) {
       const avance = await pedirSupabase(
         `${config.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}&${filtroEtapaAplicable(lead.etapa, etapaEscrita)}`,
@@ -295,30 +335,14 @@ export async function manejarConversion(deps: ConversionDeps): Promise<Respuesta
     }
   }
 
-  // 7. El negocio del CRM, solo si la etapa se escribió (RF-51): moverlo si ya existe; crearlo en su etapa si no,
-  //    salvo una cancelación (no se estrena un negocio ya perdido).
-  if (etapaEscrita !== null) {
-    if (lead.crmNegocioId) {
-      const mover = await encolarMoverNegocio({ leadId: lead.id, etapa: etapaEscrita }, config, op);
-      if (!mover.ok) return supabaseFallido(logger, "negocio", mover);
-    } else if (c.evento !== "cuenta_cancelada") {
-      const negocio = await encolarSalida(
-        { destino: "crm", tipo: "negocio", clave: `negocio:${lead.id}`, carga: { etapa: etapaEscrita }, leadId: lead.id },
-        config,
-        op,
-      );
-      if (!negocio.ok) return supabaseFallido(logger, "negocio", negocio);
-    }
-  }
-
-  // 8. La secuencia de correos (RN-19): quien crea la cuenta o contrata sale de SE si seguía `activo`. Un lead recién
+  // 7. La secuencia de correos (RN-19): quien crea la cuenta o contrata sale de SE si seguía `activo`. Un lead recién
   //    creado no está en ninguna secuencia; una cancelación no saca a nadie.
   if (!nuevo && c.evento !== "cuenta_cancelada") {
     const salida = await aplicarSalidaSe({ supabase: config, leadId: lead.id, tipo: "convertido", ...op });
     if (!salida.ok) return supabaseFallido(logger, "secuencia", salida);
   }
 
-  // 9. La conversión queda registrada al final: desde aquí, repetirla no hace nada.
+  // 8. La conversión queda registrada al final: desde aquí, repetirla no hace nada.
   const registro = await pedirSupabase(
     `${config.url}/rest/v1/conversiones?on_conflict=saas,evento,id_externo`,
     "POST",
