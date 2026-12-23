@@ -253,3 +253,26 @@ estaba colgado (tarda ~6,5 min en la nube y pasó entero al repetirlo con tope d
 - La skill `stack-app` dice que vitest solo toma `src/lib/`, pero el include es `src/**/*.test.ts` (cuatro agentes,
   `brain/skill-stack-app-vitest-include`); y la skill de automatización aún daba `embudo-crm-etapas` por pendiente,
   sin su bloque puro ni su prueba de copia (`brain/nombre-del-bloque-puro-de-n8n`). Ambas van como propuestas.
+
+### 2026-12-23 — Tarea #119 · El chequeo diario de Supabase pasa al n8n de iapro · PRODUCCIÓN, con aviso por correo (RF-33, TBD-15)
+**Contexto:** riesgo alto (`n8n/**`), 2 vueltas (1 extra), gate verde en las dos y auditoría PASA. La tarea estuvo
+~2,8 h bloqueada en la recepción por una decisión de producto (¿un IF en n8n?); Sergio eligió no tener IF: el aviso
+sale por la salida de error del nodo HTTP y `/api/salud` responde 503 en todo lo que no es `ok`. Falta que él publique
+el flujo y apague el cron del hosting (`infra/n8n/README.md`).
+- **El correo de aviso no compilaba y todo estaba en verde:** un salto de línea escrito `\n` en el JSON queda como salto
+  real dentro de un texto de la expresión `={{ }}`; se escribe `\\n`. Las pruebas del flujo solo buscan pedazos de
+  texto, así que no lo vieron; lo encontró el revisor de código compilando la expresión con `new Function` y costó la
+  vuelta del aprobador. Firma `tests/expresion-n8n-sin-compilar` (issue pedido para que la guardia compile cada
+  expresión, y enviada a la fábrica).
+- **Los pasos de publicación solo probaban el camino feliz:** el nodo de aviso nunca habría corrido antes de apagar el
+  cron. Ahora el paso 4 del README fuerza el error con una URL que no existe. Firma
+  `metodo/probar-camino-de-error-antes-de-publicar` (enviada a la fábrica).
+- **Pasar `/api/salud` de 200 a 503 sin configuración puede tumbar un despliegue** si el hosting tiene un chequeo de
+  salud en esa ruta; eso vive en el panel y nadie lo sabe desde el repo (supuesto S4 de la spec). Firma
+  `api/codigo-http-ruta-salud` (enviada a la fábrica; la pregunta va a Sergio).
+- La Spec (RF-33, TBD-15), la skill `plataforma-datos` y `docs/decisiones-equipo.md:67` siguen diciendo que el ping es
+  el cron del hosting (`spec/rf-33-tbd-15-ping-en-n8n`, issue pedido; `brain/supabase-despierto-cron-hosting`). La
+  skill `stack-app` sigue con el include viejo de vitest (2.ª tarea). El índice no nombraba `/api/salud`
+  (`spec/rf-33-salud-no-indexada`). El candado no deja escribir temporales en la carpeta de la tarea
+  (`comandos/temporal-fuera-de-tarea`, enviada) y el guardia volvió a leer «claude» en la ruta del scratchpad
+  (`comandos/guardia-nombre-cli-en-patron`, ya enviada).
