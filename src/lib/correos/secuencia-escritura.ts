@@ -266,7 +266,8 @@ export function transicionSe(lead: FilaLeadSe, _ahora: Date): Record<string, unk
 }
 
 /**
- * Lo que deja en `leads` el aviso de Brevo que saca al lead de SE, o null si ese tipo no lo saca (RN-19).
+ * Lo que deja en `leads` el aviso de Brevo (o la conversión del SaaS, `convertido` · RF-55) que saca al lead de SE, o
+ * null si ese tipo no lo saca (RN-19).
  *
  * El rebote duro solo cuenta mientras la secuencia sigue activa, así que su `PATCH` lleva la condición en el filtro;
  * la baja y la queja retiran el consentimiento de marketing sin condición de estado, porque ahí manda la ley 21.719
@@ -274,6 +275,8 @@ export function transicionSe(lead: FilaLeadSe, _ahora: Date): Record<string, unk
  */
 export function salidaSe(tipo: string): { cuerpo: Record<string, unknown>; soloActivo: boolean } | null {
   if (tipo === "rebote") return { cuerpo: { correo_estado: "rebote" }, soloActivo: true };
+  // La conversión del SaaS (Spec RF-55): solo sale quien sigue `activo`; el consentimiento no se toca.
+  if (tipo === "convertido") return { cuerpo: { correo_estado: "convertido" }, soloActivo: true };
   if (tipo === "queja" || tipo === "baja") {
     return { cuerpo: { correo_estado: tipo, consentimiento_marketing: false }, soloActivo: false };
   }
@@ -313,7 +316,7 @@ export interface SalidaSeDeps extends OpcionesSalidas {
   supabase: SupabaseConfig;
   /** Uuid del lead en Supabase. */
   leadId: string;
-  /** Tipo del evento que lo saca: `rebote`, `queja` o `baja`. */
+  /** Tipo del evento que lo saca: `rebote`, `queja`, `baja` o `convertido` (la conversión del SaaS, RF-55). */
   tipo: string;
 }
 
