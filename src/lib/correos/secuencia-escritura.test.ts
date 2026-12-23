@@ -371,21 +371,42 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
     }
   });
 
-  it("C12 · botón al SaaS sin token y caso solo confirmado", () => {
+  it("RF-54 · C5 · el botón al SaaS de SE lleva el token saas", () => {
     const datosLead = { id: UUID, email: EMAIL, nombre: NOMBRE, empresa: "Estudio Prueba", operaciones_mes: "6-15" };
-    const saas = (n: number) =>
-      `https://juridico.iapro.cl/crear-cuenta?origen=embudo&utm_source=email&utm_medium=se&utm_campaign=secuencia-se&utm_content=se-e${n}`;
-    const tiene = (s: { html: string; texto: string }, url: string) =>
-      s.texto.includes(url) && (s.html.includes(url) || s.html.includes(url.replaceAll("&", "&amp;")));
+    const token = firmarToken(UUID, "saas", SECRETO);
+
+    for (let n = 1; n <= 5; n++) {
+      const salida = armarSalidaSecuencia({ lead: datosLead, numero: n, sitio: SITIO, secreto: SECRETO });
+      const esperada = `https://juridico.iapro.cl/crear-cuenta?origen=embudo&l=${token}&utm_source=email&utm_medium=se&utm_campaign=secuencia-se&utm_content=se-e${n}`;
+      // Los correos 3 y 4 traen el botón al SaaS; si otro también lo trae, cumple lo mismo.
+      if (n === 3 || n === 4) {
+        expect(salida.texto).toContain(esperada);
+        expect(salida.html.includes(esperada) || salida.html.includes(esperada.replaceAll("&", "&amp;"))).toBe(true);
+      }
+      for (const cuerpo of [salida.html, salida.texto]) {
+        for (const url of cuerpo.match(/https:\/\/juridico\.iapro\.cl[^\s"'<>)]*/g) ?? []) {
+          const limpia = url.replaceAll("&amp;", "&");
+          expect(limpia).toBe(esperada);
+          const l = new URL(limpia).searchParams.get("l");
+          expect(leerToken(l, "saas", SECRETO)).toBe(UUID);
+          expect(leerToken(l, "agendar", SECRETO)).toBeNull();
+          for (const dato of ["@", "%40", "ana.prueba", "Ana%20Prueba", "Ana+Prueba"]) expect(url).not.toContain(dato);
+        }
+      }
+    }
+  });
+
+  it("C12 · botón al SaaS sin datos personales y caso solo confirmado", () => {
+    const datosLead = { id: UUID, email: EMAIL, nombre: NOMBRE, empresa: "Estudio Prueba", operaciones_mes: "6-15" };
 
     for (const n of [3, 4]) {
       const salida = armarSalidaSecuencia({ lead: datosLead, numero: n, sitio: SITIO, secreto: SECRETO });
-      expect(tiene(salida, saas(n))).toBe(true);
       for (const texto of [salida.html, salida.texto]) {
         const crear = texto.match(/https:\/\/juridico\.iapro\.cl[^\s"'<>)]*/g) ?? [];
         expect(crear.length).toBeGreaterThan(0);
         for (const url of crear) {
-          expect(url).not.toMatch(/[?&;]l=/);
+          expect(url).toMatch(/^https:\/\/juridico\.iapro\.cl\/crear-cuenta\?origen=embudo&/);
+          expect(url).toContain(`utm_content=se-e${n}`);
           for (const dato of ["@", "%40", "ana.prueba", "Ana%20Prueba", "Ana+Prueba"]) expect(url).not.toContain(dato);
         }
       }
