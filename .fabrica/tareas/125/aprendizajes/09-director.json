@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk8dBepHLDZ374obexD",
+  "fecha": "2026-12-23T07:39:17Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 784,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "En la fase de integración de una tanda, «estado.mjs pedido» se niega; el prompt de riesgo y auditoría se arma a mano. Que «pedido» lo imprima también ahí.",
+      "firma": "estado/pedido-fase-integracion",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-041",
+        "DF-043"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs pedido 125",
+          "extracto": "RECHAZADO: «125» es una tanda: el pedido lleva el bloque y la RF (SKILL.md §Tanda), no sale de «pedido»"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

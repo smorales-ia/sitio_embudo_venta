@@ -2,7 +2,7 @@
   "id": "125",
   "titulo": "Tanda: escritura D · cierre en línea (contrato embudo → SaaS)",
   "rama": "fabrica/125-escritura-cierre-en-linea",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -199,10 +199,16 @@
       "resultado": "PASA",
       "fecha": "2026-12-23T07:38:14.031Z",
       "sesion": "cse_019NUuk8dBepHLDZ374obexD"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/126",
+      "fecha": "2026-12-23T07:40:37.470Z",
+      "sesion": "cse_019NUuk8dBepHLDZ374obexD"
     }
   ],
   "tanda": {
-    "fase": "integracion",
+    "fase": "cerrada",
     "rfs": [
       "RF-54",
       "RF-55",
