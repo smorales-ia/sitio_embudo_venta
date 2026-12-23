@@ -1,0 +1,131 @@
+{
+  "id": "119",
+  "titulo": "chore: el chequeo de salud de Supabase pasa al n8n de iapro · PRODUCCIÓN, con aviso por correo",
+  "rama": "fabrica/119-chequeo-salud-supabase-n8n",
+  "etapa": "cerrada",
+  "vueltas": 2,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-22T16:07:10.305Z",
+      "sesion": "cse_019NUukB2SCfwjpyNy8d1DHR"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "BLOQUEADO: recepcion: decisión de producto — ¿el flujo supabase-despierto puede tener un IF «¿/api/salud respondió ok?» (hoy RN-15 y el innegociable 5 dicen que n8n nunca decide) o el aviso salta solo cuando la llamada HTTP falla?",
+      "fecha": "2026-12-22T16:08:17.716Z",
+      "sesion": "cse_019NUukB2SCfwjpyNy8d1DHR"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "desbloqueada: decisión respondida en el issue: opción B, sin IF; el flujo ya avisa por la salida de error del nodo HTTP y /api/salud responde 503, así que no hace falta excepción al innegociable 5",
+      "fecha": "2026-12-22T18:35:03.268Z"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-22T18:53:00.946Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-22T18:54:35.379Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-22T18:59:10.346Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-22T19:00:43.549Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-22T19:03:37.993Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-22T19:10:59.239Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-22T19:14:11.446Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-22T19:15:40.160Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-22T19:17:23.742Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-22T19:24:17.965Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-22T19:26:47.076Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-22T19:27:52.758Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-22T19:29:10.680Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-22T19:40:07.351Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/121",
+      "fecha": "2026-12-22T19:42:23.071Z",
+      "sesion": "cse_019NUuk96ic8qknBCscYpe7V"
+    }
+  ],
+  "desbloqueos": [
+    {
+      "fecha": "2026-12-22T18:35:03.268Z",
+      "arreglo": "decisión respondida en el issue: opción B, sin IF; el flujo ya avisa por la salida de error del nodo HTTP y /api/salud responde 503, así que no hace falta excepción al innegociable 5",
+      "bloqueo": {
+        "etapa": "recepcion",
+        "motivo": "recepcion: decisión de producto — ¿el flujo supabase-despierto puede tener un IF «¿/api/salud respondió ok?» (hoy RN-15 y el innegociable 5 dicen que n8n nunca decide) o el aviso salta solo cuando la llamada HTTP falla?",
+        "fecha": "2026-12-22T16:08:17.716Z"
+      }
+    }
+  ],
+  "issue_huella": "8ed3fe01de7a1c5b"
+}

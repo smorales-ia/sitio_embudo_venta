@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-22T19:10:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "issue": 119,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA-131, FA-135, FA-138, Carril, Dónde se compila", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Tests y gate", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "Un temporal del gate no puede escribirse dentro de la carpeta de la tarea: el candado lo bloquea. Va al scratchpad.",
+      "sintoma": "Redirigir la salida de brain:check a un archivo en .fabrica/tareas/119/ fue bloqueado por el candado de probador-gate.",
+      "causa_raiz": "El candado solo permite escribir 04-… y aprendizajes/04-probador-gate…; cualquier otro archivo dentro de la carpeta cuenta como fuera de su alcance.",
+      "solucion": "Escribir el temporal en el scratchpad fuera del repo (/tmp/claude-0/…/scratchpad) y leerlo con Grep o Read.",
+      "prevencion": "El probador-gate usa el scratchpad para toda salida intermedia; la carpeta de la tarea solo recibe 04-gate.json y su captura.",
+      "firma": "comandos/temporal-fuera-de-tarea",
+      "alcance": "factory",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": [],
+      "evidencia": [
+        {
+          "comando": "pnpm run brain:check > .fabrica/tareas/119/.tmp-brain.txt 2>&1",
+          "extracto": "Bloqueado por el candado de probador-gate (.claude/hooks/candado.mjs): «.fabrica/tareas/119/.tmp-brain.txt» está fuera de lo que probador-gate puede escribir."
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false
+    }
+  ]
+}

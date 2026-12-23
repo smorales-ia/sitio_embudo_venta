@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-21T19:20:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "issue": 86,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Carril de la tarea", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/01-spec.md", "seccion": "§5 criterios C1-C8", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "alcance.mjs verificar informa «Carril según el diff: completo» cuando el diff solo trae la carpeta de la tarea (sus .json), aunque el carril real sea sin-codigo",
+      "sintoma": "En #86 el diff contra dev solo tiene archivos de .fabrica/tareas/86/ (los .md del brain ya entraron por los PR #93 y #101); alcance.mjs ver dice sin-codigo y alcance.mjs verificar dice completo.",
+      "causa_raiz": "Inferida: el cálculo del carril por el diff cuenta los .json de la carpeta de la tarea como código en vez de excluirlos como hace CE1.",
+      "solucion": "No afecta la decisión: el carril lo fija ver desde 01-spec.md y el gate liviano corrió verde.",
+      "prevencion": "Excluir .fabrica/tareas/<id>/ al calcular el carril según el diff en scripts/fabrica/alcance.mjs.",
+      "firma": "factory/carril-diff-carpeta-tarea",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs ver 86", "extracto": "Carril: sin-codigo (desde 01-spec.md)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 86", "extracto": "CE1 OK · 17 archivos, todos en la spec o en .fabrica/tareas/86/ · Carril según el diff: completo (revisores: seguridad, codigo, ux, ui)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un *.check.mjs de alcance.mjs con un diff de solo .fabrica/tareas/<id>/*.json que espere carril sin-codigo.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Con el trabajo ya en la rama de integración por otro PR, los Cn se verifican con sus comandos sobre el árbol y no exigen diff propio (FA-48, FA-111)",
+      "sintoma": "El diff de la rama de #86 contra dev no trae docs/brain/**: los tres archivos de §4 llegaron por los PR #93 y #101.",
+      "solucion": "Se corrieron los comandos de C1 a C8 y alcance.mjs verificar 86 sobre el árbol: todos dan lo esperado; decisión listo.",
+      "firma": "factory/criterios-ya-en-integracion",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat origin/dev...HEAD", "extracto": "17 files changed, 841 insertions(+); todos en .fabrica/tareas/86/" },
+        { "comando": "pnpm -s brain:check | grep 'RO: '", "extracto": "RO: 2 vigentes en 4 archivos, retiradas [], fundidas [], máxima RO-2" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

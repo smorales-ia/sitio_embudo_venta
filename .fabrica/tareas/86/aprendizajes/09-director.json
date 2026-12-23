@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 86,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk7qfxmHnyBvQ14tNhq",
+  "fecha": "2026-12-22T03:05:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 15,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Un desbloqueo que aplica a mano lo que el candado niega (PR #93) debe correr los criterios literales de la spec (grep -cF) antes de declarar la tarea lista: un salto de línea partió la frase de C6 y la tarea volvió a bloquearse en la construcción.",
+      "firma": "desbloqueo/verificar-criterios-literales",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-108", "FA-186"],
+      "fuga": false,
+      "evidencia": [{ "comando": "grep -cF 'de `dev` a `main`' docs/brain/reglas/migraciones.md", "extracto": "0" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "Una tarea suelta desbloqueada llega a la etapa pr con su PR borrador «[BLOQUEADO]» ya abierto: SKILL.md §5.2 solo describe el POST de un PR nuevo y el PATCH del cuerpo solo para tandas. Se actualizó el cuerpo por PATCH, pero el título «[BLOQUEADO]» y el borrador quedan para el responsable porque la fábrica no los cambia.",
+      "firma": "desbloqueo/pr-borrador-ya-abierto",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-108"],
+      "fuga": false,
+      "evidencia": [{ "comando": "gh api repos/smorales-ia/sitio_embudo_venta/pulls/89 --jq .draft", "extracto": "true" }],
+      "destino_sugerido": "claude_carpeta",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

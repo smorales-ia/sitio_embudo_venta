@@ -1048,6 +1048,142 @@
       ],
       "tarea": "2026-12-21-escritura-c",
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "comandos/guardia-adjuntos-solo-lectura",
+      "alcance": "factory",
+      "resumen": "El guardia de comandos bloquea una verificación de solo lectura (git ls-tree con grep) solo porque el comando nombra la carpeta de adjuntos de la tarea.",
+      "sintoma": "Bash bloqueado por guardia-comandos.mjs (AD4 · ADR-035) en una verificación de solo lectura.",
+      "causa_raiz": "El guardia detecta el nombre de la carpeta en cualquier comando, sin distinguir listar de ejecutar.",
+      "prevencion": "Comprobar si hay adjuntos con ls de la carpeta de la tarea (o Glob) y nunca escribir el nombre de la carpeta dentro de un comando de Bash.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/112/aprendizajes/05-revisor-seguridad-vuelta1.json",
+          "linea": 52
+        }
+      ],
+      "tarea": 112,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "api/n8n-catch-traga-error",
+      "alcance": "plataforma:n8n",
+      "resumen": "En n8n, un nodo Code que atrapa el error de httpRequest y devuelve un objeto deja la ejecución en Success: el fallo queda invisible.",
+      "sintoma": "El workflow embudo-crm-etapas terminaba en verde con { ok: false, estado: null } tras un 502 de la app.",
+      "causa_raiz": "El nodo Code tenía un catch que convertía el fallo en dato (resumen = { ok: false, estado }) sin volver a lanzar.",
+      "prevencion": "Un nodo Code que solo transporta no tiene catch propio: deja subir el error o lo relanza con estado y mensaje (sin secretos); la prueba de copia afirma que el código fuera del bloque puro no contiene catch.",
+      "evidencia": [
+        {
+          "ruta": "n8n/workflows/pruebas/embudo-crm-etapas.json",
+          "linea": 26
+        },
+        {
+          "ruta": "n8n/codigo/crm-etapas.mjs",
+          "linea": 35
+        },
+        {
+          "ruta": "src/lib/crm-etapas-n8n.test.ts",
+          "linea": 128
+        }
+      ],
+      "tarea": 117,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/motivo-riesgo-n8n-importar",
+      "alcance": "plataforma:n8n",
+      "resumen": "Importar el JSON de un workflow sobre un flujo ya guardado en n8n agrega nodos en vez de reemplazarlos: la republicación es pegar el código del nodo.",
+      "sintoma": "El motivo de riesgo de n8n/workflows/** decía «se importa a mano», mientras la spec de #117 pedía no importar el archivo y reemplazar el código del nodo.",
+      "causa_raiz": "El texto del motivo es anterior a saber que n8n duplica los nodos al importar sobre un flujo existente.",
+      "prevencion": "La ficha de n8n y los motivos de riesgo dicen «se republica a mano: pegar el código del nodo y guardar, no importar sobre el flujo guardado».",
+      "evidencia": [
+        {
+          "ruta": "factory.config.json",
+          "linea": 210
+        },
+        {
+          "ruta": ".fabrica/tareas/117/issue.md",
+          "linea": 32
+        }
+      ],
+      "tarea": 117,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/expresion-n8n-sin-compilar",
+      "alcance": "plataforma:n8n",
+      "resumen": "Una prueba que solo busca pedazos de texto en una expresión ={{ }} de un workflow de n8n pasa en verde aunque la expresión no compile.",
+      "sintoma": "Gate y pruebas del flujo en verde, pero new Function sobre el jsonBody del nodo de aviso lanza SyntaxError: un \\n del JSON quedó como salto real dentro de un string de la expresión.",
+      "causa_raiz": "Una expresión de n8n guardada en JSON pasa por dos niveles de escape y las pruebas del flujo solo buscan subcadenas; nadie la compila antes de importarla.",
+      "prevencion": "La ficha de n8n pide una prueba que compile cada ={{ }} de los workflows con new Function y variables simuladas (y JSON.parse del resultado si es jsonBody), y dice que un salto dentro de un string de la expresión se escribe \\\\n en el archivo.",
+      "evidencia": [
+        {
+          "ruta": "n8n/workflows/pruebas/supabase-despierto.json",
+          "linea": 65
+        },
+        {
+          "ruta": ".fabrica/tareas/119/aprendizajes/06-aprobador-vuelta1.json",
+          "linea": 26
+        }
+      ],
+      "tarea": 119,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "metodo/probar-camino-de-error-antes-de-publicar",
+      "alcance": "plataforma:n8n",
+      "resumen": "Un workflow de n8n con salida de error necesita, en sus pasos de publicación, una prueba que fuerce esa salida antes de activarlo.",
+      "sintoma": "Los pasos de publicación solo probaban el camino feliz; el nodo de aviso nunca corría antes de apagar el mecanismo anterior.",
+      "causa_raiz": "La spec fijó el orden publicar y después apagar, pero no pidió ejecutar la salida de error.",
+      "prevencion": "Que la spec de un flujo con onError: continueErrorOutput pida un paso del responsable que fuerce el error (por ejemplo, una URL que responde 404) y vea llegar el aviso antes de publicar.",
+      "evidencia": [
+        {
+          "ruta": "infra/n8n/README.md",
+          "linea": 92
+        },
+        {
+          "ruta": ".fabrica/tareas/119/aprendizajes/06-aprobador-vuelta1.json",
+          "linea": 48
+        }
+      ],
+      "tarea": 119,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "comandos/temporal-fuera-de-tarea",
+      "alcance": "factory",
+      "resumen": "El probador-gate no puede escribir un archivo temporal dentro de la carpeta de la tarea: el candado lo bloquea; va al scratchpad.",
+      "sintoma": "Redirigir la salida de brain:check a un archivo dentro de .fabrica/tareas/<id>/ fue bloqueado por el candado del probador-gate.",
+      "causa_raiz": "El candado solo deja escribir 04-gate.json y su captura; cualquier otro archivo de la carpeta queda fuera de su alcance.",
+      "prevencion": "El agente probador-gate dice que toda salida intermedia va al scratchpad fuera del repo y la carpeta de la tarea solo recibe 04-gate.json y su captura.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/119/aprendizajes/04-probador-gate-vuelta1.json",
+          "linea": 25
+        }
+      ],
+      "tarea": 119,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "api/codigo-http-ruta-salud",
+      "alcance": "plataforma:railway",
+      "resumen": "Cambiar el código HTTP de una ruta de salud es riesgo de despliegue que el gate no ve: un healthcheck del panel del hosting puede tumbar los despliegues.",
+      "sintoma": "La tarea pasó la respuesta sin configuración de /api/salud de 200 a 503, y el ambiente dev no tiene esas variables.",
+      "causa_raiz": "El healthcheck del hosting se configura en el panel, fuera del repo; el riesgo solo ve la ruta como src/app/api/** (medio).",
+      "prevencion": "La ficha de Railway pide que, cuando un diff cambie el estado HTTP de una ruta de salud, la spec agregue como paso del responsable confirmar el healthcheck del panel.",
+      "evidencia": [
+        {
+          "ruta": "src/lib/supabase.ts",
+          "linea": 173
+        },
+        {
+          "ruta": "src/app/api/salud/route.ts",
+          "linea": 14
+        }
+      ],
+      "tarea": 119,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

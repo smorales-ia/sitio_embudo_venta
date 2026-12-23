@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "issue": 86,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T19:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/01-spec.md", "seccion": "§3 NO · C4", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/contexto.md", "util": "parcial" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una spec que vigila que un identificador no se copie lo reproduce ella misma en el comando de verificación; conviene un patrón genérico o una cita a la skill.",
+      "sintoma": "El comando de C4 de 01-spec.md lleva el ref literal del proyecto Supabase de producción como patrón de grep, mientras §3 NO prohíbe escribirlo en el registro y en la regla.",
+      "causa_raiz": "Para que el grep sea exacto, el redactor copió el valor que quería impedir; el ref ya es público en la skill y en tests, así que no hubo exposición nueva.",
+      "solucion": "Hallazgo baja en 05-rev-seguridad.json; el registro y la regla cumplen C4 (0 coincidencias en ambos).",
+      "prevencion": "En un criterio que vigile que un identificador no aparezca, usar el sufijo del host o una cita a la skill de proyecto en vez del valor; si el valor ya es público en el repo, anotarlo en la spec para que el revisor no lo tome por fuga.",
+      "firma": "spec/criterio-repite-identificador-que-vigila",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/86/01-spec.md", "linea": 99 },
+        { "comando": "grep -rl <ref> --exclude-dir=node_modules . | grep -v .fabrica/tareas/", "extracto": "src/lib/migracion-escritura.test.ts · src/lib/supabase-despierto.test.ts · docs/decisiones-equipo.md · .claude/skills/plataforma-datos/SKILL.md" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Con el diff vacío de producto (los entregables ya en dev), la revisión igual leyó enteros los tres archivos del brain y barrió el diff de la carpeta de la tarea: sin secretos ni datos personales.",
+      "firma": "secretos/barrido-del-diff-sin-codigo",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD --name-status", "extracto": "13 archivos A, todos en .fabrica/tareas/86/" },
+        { "comando": "git diff origin/dev...HEAD | grep -E '^\\+' | grep -iE 'sb_secret_|eyJ|bearer |x-api-key|postgres(ql)?://|NEXT_PUBLIC_|@[a-z0-9.-]+\\.[a-z]{2,}|\\+?56 ?9'", "extracto": "sin coincidencias (salvo el patrón de C4 citado en el ítem 01)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El paso `secretos` del gate ya lo cubre para el repo; aquí se corrió a mano sobre las líneas agregadas.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

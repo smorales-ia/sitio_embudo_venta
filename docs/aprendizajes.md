@@ -212,3 +212,67 @@ crearlo, así que todas las capturas llevan `issue: 1` y 5 de 82 no validan cont
   el revisor-seguridad volvió a chocar tres veces con el candado al correr `grep -r` sobre `src` (fuga de
   `comandos/candado-grep-carpeta`). La skill de automatización ganó a la Spec RF-52 (n8n no lee el CRM): va como pregunta 8 en
   `spec/decisiones-tanda-c-escritura`, junto con las otras 7 decisiones de producto de la tanda (issue pedido).
+
+### 2026-12-22 — Tarea #112 · Google (YouTube) entra a la política de privacidad y a la tabla de cookies (RF-21, RF-56, RN-22)
+**Contexto:** carril sin código (2 líneas en `content/legal/`), riesgo alto por `riesgo.reglas_proyecto`, 1 vuelta, gate
+verde a la primera y auditoría PASA en ~29 min; la promoción a `main` es el PR #120.
+- **El texto legal dice más de lo que el código cumple:** la fila de cookies dice que el video se carga «solo cuando
+  aprietas», y es cierto en las páginas de escritura (fachada), pero `/gracias` y `/documentos` ponen el reproductor al
+  entrar (`src/app/gracias/page.tsx:48`, `src/app/documentos/page.tsx:79`). Hoy sus IDs están vacíos, así que nada se
+  carga. Lo vieron el redactor, seguridad, riesgo y el auditor, que contrastó cada afirmación del legal con el código.
+  Firmas `ui/fachada-youtube` (issue pedido, decisión de producto) y `metodo/legal-contra-codigo`.
+- **La política promete publicar cada cambio con su fecha, y la fecha no se movió** (`src/config/empresa.ts:11` quedó
+  en 28-nov): el pedido dejaba fuera ese archivo. Firma `spec/fecha-actualizacion-legal`, pregunta 2 del mismo pedido.
+- **Un criterio medido con `git diff origin/dev...HEAD` no ve lo que el constructor aún no commitea:** el constructor
+  midió contra el árbol de trabajo y el aprobador repitió el comando sobre la rama. Firma
+  `factory/criterio-diff-tras-commit`.
+- RF-56, construido en #106, sigue «pendiente» en la Spec (4.ª tarea de `spec/estado-rf-al-construir`, espera #51).
+  El commit que solo omite la etapa de pruebas se titula «pruebas en rojo» (`factory/mensaje-commit-etapa-omitida`);
+  `alcance.mjs` imprime «CE3 OK · brain:check sin errores:» seguido de un aviso de tamaño (`factory/alcance-ce3-aviso`);
+  el guardia bloqueó un `git ls-tree` de solo lectura por nombrar la carpeta de adjuntos
+  (`comandos/guardia-adjuntos-solo-lectura`, enviada a la fábrica).
+
+### 2026-12-22 — Tarea #117 · La pasada de etapas del CRM respondía 502 y n8n la daba por exitosa (RF-52)
+**Contexto:** bug de producción, riesgo alto (`n8n/**`), 1 vuelta, gate verde, aprobación «listo» sin otra vuelta y
+auditoría PASA. La tarea estuvo ~7 h en el gate por dos esperas: una de migraciones y otra por `test:hooks`, que no
+estaba colgado (tarda ~6,5 min en la nube y pasó entero al repetirlo con tope de 9 min).
+- **El token de HubSpot nunca tuvo permiso sobre negocios:** la guía de puesta en marcha lo crea solo con los alcances
+  de contactos («Nada más», `docs/guias/tus-pasos.md:23`), y RF-51 y RF-52 leen y escriben negocios. Ninguna prueba
+  podía verlo (el token no entra a los tests). El dato lo corrige el PR #127; la lección va como propuesta RO-05.
+  Firma `brain/hubspot-alcances-token`.
+- **Un 502 que la propia app devuelve se confundió con una caída de Railway:** el log no traía el motivo porque la
+  spec de escritura-c (C13) lo prohibió (`.fabrica/tareas/escritura-c/01-spec-RF-52.md:156`), y n8n descartaba el
+  cuerpo. Ahora el log lleva el motivo recortado a 300; lo verifica `src/lib/crm-etapas.test.ts` C4. Firma
+  `api/log-fallo-sin-motivo`.
+- **El nodo de n8n se tragaba el error:** un `catch` devolvía `{ ok: false }` y la corrida quedaba en verde. Ahora lanza
+  y la prueba de copia lo vigila (`src/lib/crm-etapas-n8n.test.ts:128`). Firma `api/n8n-catch-traga-error` (enviada a
+  la fábrica), igual que `factory/motivo-riesgo-n8n-importar`: importar un JSON sobre un flujo guardado duplica nodos.
+- **Copiar el `message` de un Error del adaptador al log es seguro solo mientras el adaptador arme su texto:** tres
+  agentes lo revisaron a mano y ninguna prueba lo fija para 500 ni para el cuerpo. Firma
+  `secretos/log-copia-mensaje-de-error-externo` (issue pedido).
+- La skill `stack-app` dice que vitest solo toma `src/lib/`, pero el include es `src/**/*.test.ts` (cuatro agentes,
+  `brain/skill-stack-app-vitest-include`); y la skill de automatización aún daba `embudo-crm-etapas` por pendiente,
+  sin su bloque puro ni su prueba de copia (`brain/nombre-del-bloque-puro-de-n8n`). Ambas van como propuestas.
+
+### 2026-12-23 — Tarea #119 · El chequeo diario de Supabase pasa al n8n de iapro · PRODUCCIÓN, con aviso por correo (RF-33, TBD-15)
+**Contexto:** riesgo alto (`n8n/**`), 2 vueltas (1 extra), gate verde en las dos y auditoría PASA. La tarea estuvo
+~2,8 h bloqueada en la recepción por una decisión de producto (¿un IF en n8n?); Sergio eligió no tener IF: el aviso
+sale por la salida de error del nodo HTTP y `/api/salud` responde 503 en todo lo que no es `ok`. Falta que él publique
+el flujo y apague el cron del hosting (`infra/n8n/README.md`).
+- **El correo de aviso no compilaba y todo estaba en verde:** un salto de línea escrito `\n` en el JSON queda como salto
+  real dentro de un texto de la expresión `={{ }}`; se escribe `\\n`. Las pruebas del flujo solo buscan pedazos de
+  texto, así que no lo vieron; lo encontró el revisor de código compilando la expresión con `new Function` y costó la
+  vuelta del aprobador. Firma `tests/expresion-n8n-sin-compilar` (issue pedido para que la guardia compile cada
+  expresión, y enviada a la fábrica).
+- **Los pasos de publicación solo probaban el camino feliz:** el nodo de aviso nunca habría corrido antes de apagar el
+  cron. Ahora el paso 4 del README fuerza el error con una URL que no existe. Firma
+  `metodo/probar-camino-de-error-antes-de-publicar` (enviada a la fábrica).
+- **Pasar `/api/salud` de 200 a 503 sin configuración puede tumbar un despliegue** si el hosting tiene un chequeo de
+  salud en esa ruta; eso vive en el panel y nadie lo sabe desde el repo (supuesto S4 de la spec). Firma
+  `api/codigo-http-ruta-salud` (enviada a la fábrica; la pregunta va a Sergio).
+- La Spec (RF-33, TBD-15), la skill `plataforma-datos` y `docs/decisiones-equipo.md:67` siguen diciendo que el ping es
+  el cron del hosting (`spec/rf-33-tbd-15-ping-en-n8n`, issue pedido; `brain/supabase-despierto-cron-hosting`). La
+  skill `stack-app` sigue con el include viejo de vitest (2.ª tarea). El índice no nombraba `/api/salud`
+  (`spec/rf-33-salud-no-indexada`). El candado no deja escribir temporales en la carpeta de la tarea
+  (`comandos/temporal-fuera-de-tarea`, enviada) y el guardia volvió a leer «claude» en la ruta del scratchpad
+  (`comandos/guardia-nombre-cli-en-patron`, ya enviada).

@@ -1,0 +1,103 @@
+{
+  "version": 3,
+  "issue": 117,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-22T18:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad · Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/01-spec.md", "seccion": "§5 criterios · §6 riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Firmas y webhooks · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Token y ambientes · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Tests y gate", "util": "parcial" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "CAMPOS_NEGOCIO · HUBSPOT_EN_N8N", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué formato tiene el error que lanza `this.helpers.httpRequest` de n8n (si su `message` puede traer el cuerpo o los encabezados de la petición)?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "docs/brain/infra-y-cuentas.md"],
+        "respuesta_hallada_en": ".fabrica/tareas/117/issue.md (línea 16: «Request failed with status code 502», sin httpCode ni cuerpo) y la prueba C7 de src/lib/crm-etapas-n8n.test.ts"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un log que copia el `message` de un Error externo es seguro solo si quien lanza arma el texto él mismo: aquí el adaptador pone estado y paso, nunca cuerpo, token ni email.",
+      "causa_raiz": "El cambio de #117 pasa al log de Railway el texto del Error que lanza el adaptador del CRM (recortado a 300). La revisión tuvo que leer cada `throw` del adaptador y del cliente de HubSpot para confirmar que ninguno incluye la respuesta de la herramienta ni un dato de la persona.",
+      "prevencion": "Cuando una tarea proponga loguear `e.message` de una herramienta externa, el revisor lee todos los `throw` de la cadena (adaptador y cliente) y pide, si no existe, una prueba en el adaptador que afirme que el mensaje no contiene el cuerpo ni un email simulados.",
+      "firma": "secretos/log-copia-mensaje-de-error-externo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-52", "RN-16"],
+      "evidencia": [
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 96, "extracto": "const motivoDelFallo = (e: unknown): string => (e instanceof Error ? e.message.slice(0, MAX_MOTIVO) : \"sin detalle\");" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 135, "extracto": "if (!res.ok) throw new Error(`HubSpot respondió ${res.status} al ${que}`);" },
+        { "comando": "grep -nc \"throw\" src/lib/hubspot.ts", "extracto": "0" },
+        { "ruta": "src/lib/crm-etapas-ruta.test.ts", "linea": 88, "extracto": "expect(todaLaConsola()).not.toContain(\"MISSING_SCOPES\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba en src/lib/proveedores/hubspot-crm.test.ts: fetch simulado responde 500 y 403 con un cuerpo que trae un email y un marcador; el `message` del Error rechazado no contiene ninguno de los dos.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill stack-app dice que vitest solo incluye `src/lib/*.test.ts`; el include real de vitest.config.mts es `src/**/*.test.ts`.",
+      "sintoma": "La spec de #117 (S4) ya lo detectó al elegir dónde poner la prueba de la ruta; la revisión lo volvió a medir.",
+      "solucion": "Corregir en la skill `stack-app` §Tests y gate el texto «solo esa carpeta entra en vitest.config.mts» por el include real, manteniendo la convención de dejar las pruebas en src/lib/.",
+      "firma": "brain/skill-stack-app-vitest-include",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "grep -n \"include\" vitest.config.mts", "extracto": "10:    include: [\"src/**/*.test.ts\"]," },
+        { "ruta": ".fabrica/tareas/117/01-spec.md", "linea": 216, "extracto": "S4 · Dato de skill desactualizado, se reporta: la skill `stack-app` §Tests y gate dice que solo `src/lib/` entra en `vitest.config.mts`; el archivo real incluye `src/**/*.test.ts`." }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'src/\\*\\*/\\*.test.ts' vitest.config.mts y grep -n 'solo esa carpeta' .claude/skills/stack-app/SKILL.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Para que una corrida de n8n termine en rojo basta que el bloque puro lance un Error con estado y mensaje del helper HTTP: no hace falta leer el cuerpo ni sumar nodos, y el secreto no entra al mensaje.",
+      "causa_raiz": "El nodo anterior atrapaba el error y devolvía `{ ok: false, estado }`, con lo que n8n marcaba Success y nadie veía el 502 una hora entera (issue #117).",
+      "prevencion": "Un nodo Code que solo transporta no debe tener `catch` propio que convierta un fallo en dato: el error se deja subir (o se relanza con estado y mensaje). La prueba de copia idéntica debe afirmar que el código fuera del bloque no contiene `catch` ni `ok: false`, y que el mensaje lanzado no contiene el secreto HMAC.",
+      "firma": "make/n8n-nodo-lanza-en-vez-de-tragar-error",
+      "alcance": "plataforma:n8n",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-15", "RN-16"],
+      "evidencia": [
+        { "ruta": "n8n/codigo/crm-etapas.mjs", "linea": 35, "extracto": "throw new Error(`La pasada de etapas del CRM falló (estado ${estado}): ${mensaje}`);" },
+        { "ruta": "src/lib/crm-etapas-n8n.test.ts", "linea": 128, "extracto": "expect(fuera).not.toContain(\"catch\");" },
+        { "ruta": "src/lib/crm-etapas-n8n.test.ts", "linea": 118, "extracto": "expect(message).not.toContain(SECRETO);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Para cada n8n/workflows/pruebas/*.json con nodo Code: el jsCode fuera del bloque puro no contiene `catch (`; hoy embudo-crm-etapas ya cumple (C8).",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

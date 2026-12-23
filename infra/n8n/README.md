@@ -64,37 +64,44 @@ propiedades `iapro_cita_*` e `iapro_recordatorio_*` ya existen en HubSpot.
 
 ### Workflow `supabase-despierto` (aviso diario para que Supabase no se pause, TBD-15)
 
-Los proyectos gratis de Supabase se pausan tras 7 días sin consultas a la base. Este workflow hace una consulta real
-a cada proyecto gratis **todos los días a las 8:00 de Chile** y manda un correo **solo si alguno no responde**, con el
-nombre del proyecto y el estado HTTP, nunca el cuerpo de la respuesta. No decide nada: llama, reintenta 3 veces y
-avisa.
+Los proyectos gratis de Supabase se pausan tras 7 días sin consultas a la base. Este workflow llama a la app del
+embudo **todos los días a las 8:00 de Chile**, y la app hace una consulta mínima a `leads` (RF-33). Si `/api/salud`
+no responde `ok`, manda un correo con qué pasó (el estado HTTP), a qué hora de Chile y qué hacer, nunca con el cuerpo
+de la respuesta. Solo mira el embudo. No decide nada: no tiene nodos IF, Switch, Filter ni Code. La app responde 503 en
+todo lo que no es `ok` (Supabase caído o sin sus variables), el nodo de la llamada reintenta 3 veces con 5 s de
+espera y, si sigue fallando, su salida de error lleva al correo.
 
-| Nodo | Qué llama | Variable del servicio n8n |
+| Nodo | Qué hace | Variable del servicio n8n |
 |---|---|---|
-| `embudo-iapro (app)` | `GET <APP_URL>/api/salud` (RF-33: la app consulta `leads`) | `APP_URL` (ya existe) |
-| `iapro-dev` | `GET /rest/v1/activos?select=id&limit=1` del proyecto `iapro-dev` (asistente_trading) | `SUPABASE_IAPRO_DEV_KEY` |
-| `iapro-qa` | lo mismo en `iapro-qa` | `SUPABASE_IAPRO_QA_KEY` |
+| `Cada día a las 8:00` | Dispara el flujo, en hora de Chile (`America/Santiago`) | — |
+| `embudo-iapro (app)` | `GET <APP_URL>/api/salud`; su salida de error va al correo | `APP_URL` (ya existe) |
 | `Avisar por correo` | API de Brevo, de `EMAIL_REMITENTE` a `EMAIL_REMITENTE` | `BREVO_API_KEY` y `EMAIL_REMITENTE` (ya existen) |
 
-- Va **solo en la instancia de production**: ahí `APP_URL` apunta a la app de producción y está la clave de Brevo.
-- Las tablas de `iapro-dev` y `iapro-qa` no dejan leer a la clave pública, así que esos dos nodos usan la clave
-  secreta de cada proyecto, que en este n8n solo se usa para leer una fila.
-- El servicio cron `supabase-despierto` de Railway (21:00 de Chile, solo la app) sigue como segunda línea: si n8n
-  se cae, la app de producción igual recibe su llamada diaria.
-- Otro proyecto gratis (por ejemplo los SaaS documentales cuando usen Supabase) se suma con otro nodo HTTP igual a
-  `iapro-dev`, conectado por su salida de error a `Avisar por correo`, y su variable.
+- Va **solo en el n8n iapro · PRODUCCIÓN** (`n8n-production-8d8d4569…`): ahí `APP_URL` apunta a la app de producción
+  y está la clave de Brevo. No necesita ninguna variable nueva.
+- Mientras el servicio cron `supabase-despierto` del hosting siga encendido, el proyecto recibe dos llamadas al día:
+  no hace daño.
 
-Pasos del responsable, una vez:
+Pasos del responsable, una vez y en este orden:
 
-1. En Supabase, proyecto `iapro-dev`: **Project Settings → API Keys**, sección «Secret keys», crea una clave nueva con el nombre
-   `n8n-despierto` y copia el valor. En Railway, proyecto «embudo-iapro», ambiente production, servicio n8n →
-   **Variables → New Variable** `SUPABASE_IAPRO_DEV_KEY` y pega el valor. Repite con `iapro-qa` y
-   `SUPABASE_IAPRO_QA_KEY`. El servicio se redespliega solo.
-2. En n8n de production: **Workflows → Import from File** con `n8n/workflows/pruebas/supabase-despierto.json`.
-3. Abre el workflow, pulsa **Execute workflow** y revisa que los tres nodos de llamada queden en verde y que no salga
-   correo. Después activa el interruptor **Active**.
-4. Si un proyecto ya está pausado, el correo llega en la primera ejecución: en el panel de Supabase, abre el proyecto y usa
-   **Restore project**.
+1. Abre el n8n **iapro** · **PRODUCCIÓN** (`n8n-production-8d8d4569.up.railway.app`; no confundir con el de VProperty
+   pruebas, que también empieza con `n8n-production-`) y crea un workflow **nuevo y vacío** (**Workflows → Create
+   Workflow**). Importar sobre un flujo abierto agrega los nodos en vez de reemplazarlos.
+2. En ese flujo vacío: menú **⋯ → Import from File** con `n8n/workflows/pruebas/supabase-despierto.json`, y guárdalo.
+3. Pulsa **Execute workflow** y revisa que `embudo-iapro (app)` quede en verde y que no salga correo.
+4. Prueba el aviso antes de publicar: abre el nodo `embudo-iapro (app)`, cambia `/api/salud` por `/api/salud-prueba`
+   al final de la URL (esa dirección no existe, así que la llamada falla a propósito) y pulsa **Execute workflow**.
+   Tras los 3 intentos, revisa que llegue el correo «Supabase sin respuesta» a `EMAIL_REMITENTE`. Después devuelve la
+   URL a `/api/salud` y guarda. Si el correo no llega, no sigas: revisa el nodo `Avisar por correo` y su ejecución.
+5. Publícalo con el interruptor **Active**. Al día siguiente, en **Executions**, revisa que la de las 8:00 terminó en
+   verde.
+6. Recién después apaga el servicio cron `supabase-despierto` del hosting: en Railway, proyecto «embudo-iapro»,
+   ambiente production, servicio `supabase-despierto` → **Settings** → **Delete Service** (o quítale el
+   «Cron Schedule» si prefieres dejarlo guardado). Si lo apagas antes de publicar el flujo, el proyecto queda sin
+   llamada diaria.
+7. Si llega el correo de aviso: entra al panel de Supabase con la cuenta **@iapro.cl**, abre el proyecto
+   `embudo-iapro` y, si aparece pausado, usa **Resume project**. Si está activo, revisa que la app tenga
+   `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en sus variables del hosting.
 
 ## Credenciales dentro de n8n (las crea Sergio, una vez por instancia)
 

@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T19:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 86,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "seccion": "tabla", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas 14-15", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

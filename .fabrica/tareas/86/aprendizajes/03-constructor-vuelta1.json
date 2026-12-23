@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T12:00:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "issue": 86,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "seccion": "tabla", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio con grep -F no encuentra una frase partida por un salto de línea; hay que correr cada comando de la spec contra el archivo antes de cerrar.",
+      "sintoma": "El comando de C6 (grep -cF 'de `dev` a `main`') imprimía 0 aunque la frase estaba en la regla, porque el salto de línea caía entre «a» y «`main`».",
+      "causa_raiz": "El texto de RO-02 se envolvió a ~120 columnas sin cuidar que los literales de los criterios queden enteros en una línea.",
+      "solucion": "El responsable reacomodó los saltos de línea (mismo texto); en esta vuelta C6 imprime 1.",
+      "prevencion": "Al escribir un archivo cuyos criterios usan grep -F, correr cada comando de la spec antes de cerrar y revisar los literales cerca de los saltos de línea.",
+      "firma": "spec/literal-de-criterio-partido-por-salto-de-linea",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/brain/reglas/migraciones.md", "linea": 10, "extracto": "de `dev` a `main` no se mergea mientras un archivo de `supabase/migrations/` de `dev` falte en el registro o" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48 y FA-125: se midió la premisa antes de construir; los tres archivos de la spec ya estaban en dev por el PR #93, así que no se duplicó nada.",
+      "firma": "factory/medir-premisa-antes-de-construir",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git status --short", "extracto": "solo cambia .fabrica/tareas/86/03-construccion.md" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

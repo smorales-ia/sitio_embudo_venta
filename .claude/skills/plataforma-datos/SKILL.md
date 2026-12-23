@@ -20,8 +20,9 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   `Prefer: resolution=merge-duplicates`; el email va en el cuerpo, nunca en la URL. 1 reintento en 429, 5xx y red.
 - Secretos: `SUPABASE_SECRET_KEY` (clave `sb_secret_…`, solo en el header `apikey`) y `SUPABASE_URL`, solo en Railway
   production. RLS activo y sin políticas: ninguna clave pública lee ni escribe. Nunca `NEXT_PUBLIC_SUPABASE_*`.
-- Plan gratis: se pausa tras 7 días sin uso; el servicio cron `supabase-despierto` de Railway (production) llama a
-  `GET /api/salud` cada día. No va en `.github/workflows`: esa carpeta es de la fábrica y no admite workflows del proyecto.
+- Plan gratis: se pausa tras 7 días sin uso; el flujo `supabase-despierto` del n8n iapro · PRODUCCIÓN llama a
+  `GET /api/salud` cada día a las 8:00 de Chile y avisa por correo si no responde `ok` (#119); hasta que Sergio lo
+  publique lo hace el servicio cron `supabase-despierto` de Railway (`docs/brain/infra-y-cuentas.md` §3). No va en `.github/workflows`: esa carpeta es de la fábrica y no admite workflows del proyecto.
 - Proyecto de producción: `embudo-iapro`, ref `ymoppdobhtffxoojkskt` (São Paulo), organización `iapro-embudo` de la
   cuenta @iapro.cl. Se creó sin dar acceso automático a las tablas nuevas: los `grant` a `service_role` van en la migración.
 - Tests: `fetch` simulado siempre (`src/lib/supabase.test.ts`, `src/lib/registroLead.test.ts`). La fábrica nunca habla
@@ -85,7 +86,10 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 
 ## Token y ambientes
 - Un solo secreto para HubSpot: `HUBSPOT_TOKEN` (clave de servicio «Embudo iapro» del portal, con lectura y escritura de
-  contactos), solo en las variables de Railway y solo en el servidor. Los demás secretos de la Spec RNF-02 son
+  contactos **y de negocios**: `crm.objects.contacts.read|write` y `crm.objects.deals.read|write`), solo en las
+  variables de Railway y solo en el servidor. Los alcances de negocios los necesitan RF-51 y RF-52 (crear y mover el
+  negocio del lead); sin ellos la pasada de etapas responde 502 y ninguna prueba lo avisa, porque el token no se toca
+  en los tests (issue #117, 22-dic-2026). Los demás secretos de la Spec RNF-02 son
   `SUPABASE_SECRET_KEY` (arriba) y los de Calendly, n8n y Brevo (skill `plataforma-automatizacion`). Nunca `NEXT_PUBLIC_HUBSPOT_*`, nunca en el repo, un test o un informe.
 - **No hay portal de pruebas** (`base_pruebas` de la config es un marcador): dev y producción escriben en el mismo
   portal si tienen token. Por eso el ambiente dev de Railway va **sin** `HUBSPOT_TOKEN` (sus leads quedan en los logs)

@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 117,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T18:20:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 2 (secretos) y 5 (n8n no decide)", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/01-spec.md", "seccion": "§3 Alcance · §6 Riesgos y supuestos (nivel esperado alto, S1, republicar a mano)", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/03-construccion.md", "seccion": "§Archivos · §Notas para el PR", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/05-rev-codigo.json", "seccion": "aprobado, 1 baja", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/05-rev-seguridad.json", "seccion": "aprobado, 1 baja", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/06-aprobacion.json", "seccion": "listo, descartes vacío", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "todos los throw (119-289): texto propio de la app", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto (n8n/workflows/**, línea 210)", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El script ya da alto por n8n/**; el juicio no subió ni bajó el nivel y solo dejó los motivos para el responsable.",
+      "sintoma": "Cambio de un workflow de n8n que el gate no corre contra la instancia real, más un campo nuevo en un log de servidor.",
+      "causa_raiz": "riesgo.reglas_proyecto marca n8n/workflows/** y n8n/codigo/** como alto: se publican a mano en el n8n iapro · PRODUCCIÓN.",
+      "solucion": "nivel alto, auto_merge false; se contrastó en el disco que el motivo nuevo del log solo lleva textos armados por el adaptador (sin cuerpo de HubSpot, token ni email) y que el gate probó el mismo código que entra.",
+      "prevencion": "El juicio solo sube: con el script en alto, el valor del revisor está en los motivos que guían el merge y el paso manual.",
+      "firma": "factory/juicio-riesgo-no-baja-script",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-15", "RF-52"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "nivel alto · auto_merge false · 3 motivos alto (n8n/codigo/**, n8n/workflows/**) · lineas 63" },
+        { "comando": "git diff --stat 5281872 HEAD -- ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya lo verifica riesgo.mjs con las reglas n8n/workflows/** y n8n/codigo/** de riesgo.reglas_proyecto.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "leccion",
+      "resumen": "El motivo de la regla n8n/workflows/** dice «se importa a mano», pero importar sobre un flujo guardado duplica nodos: lo correcto es pegar el jsCode del nodo.",
+      "sintoma": "El PR muestra el motivo del script «se importa a mano al n8n que mueve datos de producción», mientras la spec de #117 §6 y issue.md:32 piden NO importar el archivo y reemplazar el código del nodo.",
+      "causa_raiz": "El texto del motivo en factory.config.json:210 es anterior a lo aprendido en #117 sobre cómo n8n trata un import sobre un flujo existente.",
+      "solucion": "En 07-riesgo.json el juicio dice el paso correcto (pegar el jsCode del nodo y guardar, no importar).",
+      "prevencion": "Reescribir el motivo de la regla n8n/workflows/** para que diga «se republica a mano (pegar el código del nodo, no importar sobre el flujo guardado)»; el cambio a factory.config.json es riesgo alto y espera el OK del responsable (FA-03).",
+      "firma": "factory/motivo-riesgo-n8n-importar",
+      "alcance": "plataforma:n8n",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-52"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "factory.config.json", "linea": 210, "extracto": "\"motivo\": \"workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción\"" },
+        { "ruta": ".fabrica/tareas/117/01-spec.md", "extracto": "no importar el archivo sobre el flujo guardado, porque n8n agrega los nodos en vez de reemplazarlos (issue.md:32)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
