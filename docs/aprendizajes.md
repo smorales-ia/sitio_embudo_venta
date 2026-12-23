@@ -276,3 +276,23 @@ el flujo y apague el cron del hosting (`infra/n8n/README.md`).
   (`spec/rf-33-salud-no-indexada`). El candado no deja escribir temporales en la carpeta de la tarea
   (`comandos/temporal-fuera-de-tarea`, enviada) y el guardia volvió a leer «claude» en la ruta del scratchpad
   (`comandos/guardia-nombre-cli-en-patron`, ya enviada).
+
+### 2026-12-23 — Tarea #86 · Registro de qué migraciones de Supabase están aplicadas en producción (RO-02)
+**Contexto:** carril sin código, riesgo bajo, 1 vuelta, gate verde y auditoría PASA. El trabajo (el registro
+`docs/brain/migraciones-aplicadas.md`, RO-02 y dos filas del índice) lo aplicó Sergio en `dev` por el PR #93, porque el
+candado no deja a la fábrica escribir `docs/brain/reglas/`; la tarea pasó ~4,7 días bloqueada en la construcción, dos
+veces, y su PR solo trae la carpeta de la tarea.
+- **Una frase de un criterio quedó partida por un salto de línea:** el `grep -cF` de C6 daba 0 aunque el texto estaba,
+  porque la regla se envolvió a ~120 columnas justo dentro del literal. Eso volvió a bloquear la tarea hasta que se
+  juntó la frase (commit 686f7e6). Al escribir un archivo cuyos criterios usan `grep -F`, se corre cada comando antes
+  de cerrar. Firma `spec/literal-de-criterio-partido-por-salto-de-linea`; el lado de la fábrica (el desbloqueo no
+  corrió todos los criterios) suma a `desbloqueo/verificar-todos-los-criterios`, ya enviada.
+- **Con el diff de producto vacío, los números engañan:** `alcance.mjs verificar` dijo carril «completo» (2.ª tarea,
+  ahora con la causa medida en `scripts/fabrica/alcance.mjs:108`), el riesgo esperado «alto» de la spec salió «bajo» y
+  un criterio de «nada se borró» dio 0 sin mirar el commit que trajo el cambio. Firmas
+  `factory/carril-cuenta-informes-fabrica` y `factory/riesgo-esperado-vs-diff-real` (enviadas a la fábrica) y
+  `factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base` (ya enviada, suma tres).
+- La ficha de Supabase de la fábrica da por hecho que las migraciones se aplican solas con GitHub Actions; aquí se
+  aplican a mano (`brain/migraciones-aplicacion-manual`, enviada). Un criterio de la spec repetía el identificador que
+  quería vigilar (`spec/criterio-repite-identificador-que-vigila`, enviada). Queda una duda para Sergio sobre la fecha
+  de la primera fila del registro (`brain/migraciones-fecha-inicial`).
