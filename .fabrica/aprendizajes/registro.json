@@ -7015,7 +7015,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "[índice] en el PR #129 (fila de n8n/workflows, n8n/codigo y las pruebas de copia, 2026-12-22, #117). El arreglo de la skill plataforma-automatizacion (fila de embudo-crm-etapas en «Los workflows de hoy», con su bloque puro y su prueba) no entró: en la nube se negó el permiso de editar .claude/; va como Duda con su texto exacto en el PR #129",
+      "destino_actual": "[índice] en el PR #129 (fila de n8n/workflows, n8n/codigo y las pruebas de copia, 2026-12-22, #117). El arreglo de la skill plataforma-automatizacion (fila de embudo-crm-etapas en «Los workflows de hoy», con su bloque puro y su prueba) no entró: en la nube se negó el permiso de editar .claude/; va como Duda con su texto exacto en el PR #129 · la fila de embudo-crm-etapas en la skill plataforma-automatizacion entró al PR #129 (2026-12-23, commit 898caf0)",
       "origen": "barrido",
       "alias": [
         "brain/puntero-workflow-crm"
@@ -8848,7 +8848,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] en la skill stack-app §Tests y gate (2026-12-22, #117): el include real de vitest.config.mts es src/**/*.test.ts. No entró: en la nube se negó el permiso de editar .claude/; va como Duda con su texto exacto en el PR #129 · 2.ª tarea (#119, 2026-12-23): se vuelve a proponer en el PR de reglas",
+      "destino_actual": "propuesta [.claude] en la skill stack-app §Tests y gate (2026-12-23, #117 y #119): el include real de vitest.config.mts es src/**/*.test.ts. Entró al PR #129 (commit 8951c30); el 22-dic la nube había negado el permiso",
       "origen": "barrido",
       "alias": [
         "brain/vitest-include",
@@ -9232,7 +9232,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] en la skill plataforma-datos §Supabase es la fuente principal (2026-12-23, #119): el ping pasa al flujo supabase-despierto del n8n iapro · PRODUCCIÓN; el cron del hosting solo hasta que Sergio lo publique (docs/brain/infra-y-cuentas.md:41 ya lo dice). docs/decisiones-equipo.md:67 es del equipo: va como Duda",
+      "destino_actual": "propuesta [.claude] en las skills plataforma-datos (commit 2586c73) y plataforma-automatizacion (commit 898caf0) en el PR #129 (2026-12-23, #119): el ping pasa al flujo supabase-despierto del n8n iapro · PRODUCCIÓN; el cron del hosting solo hasta que Sergio lo publique. docs/decisiones-equipo.md:67 es del equipo: va como Duda",
       "origen": "barrido",
       "alias": [
         "brain/skill-datos-cron-supabase-viejo"
@@ -9264,7 +9264,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [índice] (2026-12-23, #119): fila de GET /api/salud y el flujo supabase-despierto en docs/brain/INDICE.md",
+      "destino_actual": "propuesta [índice] en el PR #129 (2026-12-23, commit df24c36): fila de GET /api/salud y el flujo supabase-despierto en docs/brain/INDICE.md",
       "origen": "barrido",
       "alias": [],
       "verificable_con_codigo": false,
