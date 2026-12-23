@@ -2,15 +2,15 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 2/3 «webhook de conversión»
-- **Bloques:** 3 · listos 1 · parciales 0 · bloqueados 0 · por hacer 2
+- **Fase:** construccion · **Etapa:** pruebas · **Bloque en curso:** 3/3 «integración»
+- **Bloques:** 3 · listos 2 · parciales 0 · bloqueados 0 · por hacer 1
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
 | 1 | enlace con token saas | RF-54 | no | cerrada | listo | 1 | — |
-| 2 | webhook de conversión | RF-55, RN-21 | no | aprobacion | — | 2 | — |
-| 3 | integración | INT-1 | no | spec | — | 0 | — |
+| 2 | webhook de conversión | RF-55, RN-21 | no | cerrada | listo | 2 | — |
+| 3 | integración | INT-1 | no | pruebas | — | 0 | — |
 
 ## Specs de la fase «solo specs»
 | RF | Bloque | Spec | Causa |

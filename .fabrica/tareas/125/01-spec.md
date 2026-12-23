@@ -1,592 +1,394 @@
-# Spec · bloque 2/3 · webhook de conversión (tarea 125)
+# Spec · bloque 3/3 · integración (tarea 125)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-55 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «INT-1 · C1». -->
 
-- **Bloque:** 2/3 · **RF:** RF-55, RN-21 · **Base:** no
+- **Bloque:** 3/3 · **RF:** INT-1 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-55.md -->
-# Spec · tarea 125 · RF-55 · webhook de conversión del SaaS (`POST /api/conversion`)
+<!-- 01-spec-INT-1.md -->
+# Spec · tarea 125 · INT-1 · integración de la tanda D (cierre en línea: enlace con token al SaaS y webhook de conversión)
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #125 (tanda D, bloque 2 de 3, con RN-21)
-- **Vuelta de specs:** reescrita con las «Respuestas» del issue (`issue.md:36-38`: RF-55 · P1, P2 y P3).
+- **Interfaz:** `APP` · **Tipo:** feat · **Scope:** `embudo-iapro` · **Issue:** #125 (tanda D, bloque 3 de 3: integración)
+- **Vuelta de respuestas:** reescrita entera con la sección «Respuestas» de `issue.md` (DF-047). Aplican a esta spec
+  INT-1 · P1 y P2, RN-21 · P1 y P2, RF-54 · P1 y P2 y RF-55 · P1, P2 y P3, todas ya aplicadas también en las specs de
+  los bloques 1 y 2.
 
 ## 1. Objetivo
 
-Que el SaaS «Escritura en un clic» avise al embudo cuando alguien crea su cuenta, contrata un plan o cancela, y que el
-embudo lo registre en Supabase sin que nadie intervenga: encuentra o crea el lead, avanza su etapa de venta, crea o mueve
-su negocio del CRM por la cola y lo saca de la secuencia de correos. Sergio ve así en el pipeline la venta cerrada en
-línea, también la que nunca pasó por una demo; la persona que compra nunca espera por el embudo.
+Probar junto lo que los bloques 1 (RF-54) y 2 (RF-55 y RN-21) construyeron por separado. Un estudio que está en la
+secuencia SE recibe el correo con el botón al SaaS firmado para él, hace clic, crea su cuenta y contrata. El aviso del
+SaaS lo encuentra por ese token, avanza su etapa, lo saca de la secuencia y crea o mueve su negocio en el CRM una sola
+vez por etapa. La visita anónima (landing, `/escritura/gracias`, descarte) llega sin token y se une por email. El SaaS no
+recibe ningún dato personal y el embudo no cobra nada. No agrega comportamiento: une y verifica. Es para Sergio, que ve en
+el pipeline la venta cerrada en línea, con demo o sin ella, sin tocar nada.
 
 ## 2. Contexto (fuentes)
 
-- **RF-55** (Spec §6.7): `POST /api/conversion`, firma `X-Iapro-Firma` (HMAC-SHA256 de `<t>.<cuerpo>` con
-  `CONVERSION_HMAC_SECRET`; 401 si no calza, 503 sin secreto, tolerancia de 5 minutos en `t`); cuerpo
-  `{ saas, evento, idExterno, email, plan?, token?, privacidadAceptadaEn? }` validado con zod; busca el lead por token y,
-  si no, por email; si no existe lo crea con `oferta = saas`, `consentimiento_marketing = false` y
-  `privacidad_aceptada_en` la informada; `cuenta_creada` → `prueba`, `plan_contratado` → `cliente` (guarda `saas_plan`),
-  `cuenta_cancelada` → `perdido`; fila en `conversiones` idempotente por `saas + evento + idExterno` (la repetición
-  responde 200 sin efectos), `lead_eventos`, salida `crm` para mover el negocio y salida de la secuencia (RN-19).
-- **Respuestas** de Sergio en el issue (`issue.md` §Respuestas), que mandan sobre la spec anterior:
-  - **RF-55 · P1** (`issue.md:36`): `cuenta_cancelada` no saca de SE (queda C17).
-  - **RF-55 · P2** (`issue.md:37`): sin `crm_negocio_id`, con `cuenta_creada` o `plan_contratado`, se encola la salida
-    `negocio` (`destino: "crm"`, `tipo: "negocio"`, clave `negocio:<lead.id>`, carga `{ etapa }` con la etapa escrita);
-    con `crm_negocio_id`, `encolarMoverNegocio`; con `cuenta_cancelada` y sin negocio, nada. Amplía RF-51 (S8).
-  - **RF-55 · P3** (`issue.md:38`): `privacidadAceptadaEn` es obligatorio cuando el lead no existe (422 sin escribir).
-  - **RN-21 · P2** (`issue.md:40`): primero se publica el párrafo de RF-60 y después se pone el secreto en Railway.
-- **Spec §6.2**: la ruta vive en `src/app/api/conversion/route.ts`. **Spec §6.1** (decisión «El embudo no cobra ni crea
-  cuentas»).
-- **RF-54** (Spec §6.7): el token `l` es `<id del lead>.<firma>` derivado de `N8N_HMAC_SECRET` con propósito `saas`. Lo
-  construye el bloque 1 de esta tanda (`01-spec-RF-54.md` §3 SÍ: `USOS_TOKEN` pasa a `["agendar", "baja", "saas"]`);
-  esta spec solo lo **lee**.
-- **RN-18** (Spec §6.5): las etapas solo avanzan; `perdido` lo pone el responsable o RF-55 con `cuenta_cancelada`.
-  Construida: `src/lib/etapas.ts` (`etapaAAplicar` con origen `"conversion"`, `filtroEtapaAplicable`).
-- **RF-51** (Spec §6.5): el negocio nace en «Demo agendada» por la salida `crm` tipo `negocio` y los cambios a `prueba`,
-  `cliente` o `perdido` por RF-55 lo mueven (tipo `mover_negocio`); el id queda en `leads.crm_negocio_id`. Construido:
-  `encolarSalida` y `encolarMoverNegocio` (`src/lib/salidas.ts:642` y `:675`), `entregarNegocio` (`:307`: con el id ya
-  guardado no crea otro; crea en la etapa de la carga) y la columna
-  (`supabase/migrations/20261221120000_crm_negocio_id.sql`). La clave `negocio:<lead.id>` es la que ya usa
-  `src/lib/calendly-webhook.ts:293`.
-- **RN-19** (Spec §6.6): sale de SE quien crea la cuenta o contrata en el SaaS (`convertido`). Construida en
-  `src/lib/correos/secuencia-escritura.ts` (`salidaSe` `:273`, `aplicarSalidaSe` `:327`); su spec
-  (`escritura-c/01-spec-RN-19.md` §3 NO) deja a esta tanda «disparar la salida `convertido` desde el SaaS».
-- **RF-42** (Spec §6.3): tabla `conversiones` con `unique (saas, evento, id_externo)`; `service_role` solo tiene
-  `select, insert` sobre ella; triggers `leads_evento_alta`, `leads_evento_cambio`, `leads_crm_alta` y `leads_crm_cambio`
-  (incluyen `etapa_venta`) (`supabase/migrations/20261214120000_embudo_escritura.sql:95-146` y `:167-196`;
-  `supabase/migrations/20261128200000_leads.sql:76-79`). Ya aplicada en producción (`issue.md:22`).
-- **Función `lead_por_email`** (`supabase/migrations/20261216120000_lead_por_email.sql`): `POST /rest/v1/rpc/lead_por_email`
-  con el email en el cuerpo; devuelve `id`, `oferta`, `etapa_venta` y datos de contacto, **no** `crm_negocio_id`
-  (`issue.md:24`, skill `plataforma-datos`).
-- **RNF-07** (Spec §4): `CONVERSION_HMAC_SECRET` solo en el servidor, nunca `NEXT_PUBLIC_`, ningún test ni log imprime
-  su valor.
-- **RN-05** (Spec §1.3) y `CLAUDE.md` innegociable 1: sin aceptar la política de privacidad no se guarda nada.
-- **RN-16** (Spec §6.3): si Supabase o el CRM fallan, nadie se bloquea y nada se pierde.
-- **RO-04** (`docs/brain/reglas/salidas.md`): una salida que crea algo que no se deshace se cierra igual y deja rastro.
-  Ya la cumple `entregarNegocio`; esta spec solo encola.
-- **Diseño** `docs/embudo-escritura/01-diseno-construccion.md` §9 (contrato `{ saas: "escritura", … }`, lead nuevo con
-  `oferta = escritura`) y §15 («todo webhook entrante se verifica sobre el cuerpo crudo antes de leerlo y se valida con
-  zod; un cuerpo desconocido responde 200 sin escribir (como RF-36)»).
-- **Issue** #125: tolerancia parametrizada solo para esta ruta, sin cambiar `TOLERANCIA_FIRMA_S` (`issue.md:26`); secreto
-  generado en el test (`issue.md:28`); sin migración nueva (`issue.md:22`).
-- Precedente de forma: `src/lib/crm-etapas.ts` (lógica pura con fetch, reloj y logger inyectados) y su ruta delgada
-  `src/app/api/crm/etapas/route.ts`.
-- Sin adjuntos. Sin ⚠ del mapa en RF-55, RF-51, RN-18 ni RN-19.
+- **Specs de la tanda** (esta spec las cita por `RF-xx · Cn` y no las redefine):
+  - `.fabrica/tareas/125/01-spec-RF-54.md` (bloque 1): `"saas"` en `USOS_TOKEN`, `enlaceEntradaSaas`, el botón de los
+    correos `se-e3` y `se-e4` con `l` (C5), y los botones de `/escritura/gracias` y del descarte hacia
+    `crear-cuenta?origen=embudo` sin `l`, con `utm_content` `escritura-gracias` (C9) y `escritura-descarte` (C8).
+  - `.fabrica/tareas/125/01-spec-RF-55.md` (bloque 2): `manejarConversion` y `POST /api/conversion`, tolerancia de
+    300 s solo en esa ruta (C3, C4), etapas (C9 a C14), `mover_negocio` con negocio (C15), salida `negocio` sin negocio
+    (C16, C19), salida `convertido` de SE solo para `cuenta_creada` y `plan_contratado` (C17), 422 sin privacidad (C20),
+    fila de `conversiones` al final (C18).
+  - `.fabrica/tareas/125/01-spec-RN-21.md` (bloque 2): sin cobro ni contraseñas, el SaaS no recibe datos personales, 503
+    sin secreto (C6) y la Spec sin cambios en la rama (C7).
+- **Respuestas de Sergio** (`issue.md` §Respuestas), que mandan sobre la versión anterior de esta spec:
+  - **INT-1 · P1:** el cambio de «Estado» en la Spec lo hace una sesión de Sergio al publicar la tanda a `main`, junto
+    con las filas pendientes de la tanda C (RF-51, RF-52, RN-18, RF-53, RN-19, RN-20) y la corrección de RF-56 y RN-22 en
+    §6.8; queda en §6 como paso del responsable con la lista exacta de filas (C8 y §6).
+  - **INT-1 · P2:** basta así. Quien convierte después de `se-e3` queda `terminado`, no recibe más correos y la conversión
+    queda en `conversiones` y en `lead_eventos` (C7).
+  - **RN-21 · P1:** ni INT-1 ni ningún bloque tocan `docs/_md/**` ni corren `pnpm spec:mapa` (C8).
+  - **RN-21 · P2:** primero el párrafo de RF-60 en `content/legal/privacidad.md`, después `CONVERSION_HMAC_SECRET` en
+    Railway production; mientras tanto la ruta responde 503 (C4 (d) y §6).
+  - **RF-54 · P1 y P2:** `/escritura/gracias` y el descarte van sin `l`, a `crear-cuenta?origen=embudo&utm_*` con
+    `utm_content` `escritura-gracias` y `escritura-descarte` (C3).
+  - **RF-55 · P1:** `cuenta_cancelada` no saca de SE (C2).
+  - **RF-55 · P2:** sin `crm_negocio_id`, `cuenta_creada` y `plan_contratado` encolan la salida `negocio`
+    (`negocio:<lead.id>`, carga `{ etapa }`); con `cuenta_cancelada` y sin negocio, nada. Amplía RF-51 (C3 y C7; §6 S7).
+  - **RF-55 · P3:** `privacidadAceptadaEn` es obligatorio cuando el lead no existe; 422 sin escribir (C3).
+- **Spec §6.7 · RF-54** (enlace `<saasEscrituraUrl>/crear-cuenta?origen=embudo&l=<token>&utm_*`, token con propósito
+  `saas` derivado de `N8N_HMAC_SECRET`; sin lead va sin `l`; lo usan la landing, el descarte, `/escritura/gracias` y los
+  correos SE), **RF-55** (firma con `CONVERSION_HMAC_SECRET` y 5 minutos de tolerancia, busca por token y si no por
+  email, crea el lead, etapas, idempotente por `saas + evento + idExterno`, `lead_eventos`, salida `crm` y salida de la
+  secuencia) y **RN-21** (el embudo no cobra ni crea cuentas; el SaaS solo recibe el token y los UTM). Leídas por el mapa,
+  sin ⚠.
+- **Spec §6.1** (decisión «El embudo no cobra ni crea cuentas») y **§6.2** (la ruta vive en
+  `src/app/api/conversion/route.ts`).
+- **Spec §6.5 · RF-51** (negocio por la cola: tipo `negocio` que crea, `mover_negocio` que mueve a `prueba`, `cliente` o
+  `perdido` por RF-55; el id en `leads.crm_negocio_id`) y **RN-18** (las etapas solo avanzan; `perdido` también por
+  RF-55 con `cuenta_cancelada`).
+- **Spec §6.6 · RF-53** (correos SE con enlace al SaaS con token; `se-e3` cierra la rama «no agendó», `se-e4` a quien
+  llega a `demo_hecha`, `se-e5` a los 7 días), **RN-19** (sale de SE quien crea la cuenta o contrata: `convertido`; nadie
+  revive) y **RN-20** (un clic en el enlace del SaaS deja `caliente`).
+- **Spec §6.3 · RF-42** (tabla `conversiones` con `unique (saas, evento, id_externo)`; triggers de `leads` que escriben
+  `lead_eventos` y encolan la copia al CRM), **RF-44** (cola `salidas`, clave idempotente) y **RN-16** (si Supabase o el
+  CRM fallan nadie se bloquea y nada se pierde). **Spec §4 · RNF-07** (`CONVERSION_HMAC_SECRET` solo en el servidor).
+- **Spec §2.6 · RN-13** (token `<id>.<firma>` distinto por uso) y **RF-36** (el aviso de Brevo con su Bearer).
+- **Diseño** `docs/embudo-escritura/01-diseno-construccion.md` §9 (el SaaS conserva `l` y lo devuelve como `token`) y §15
+  (todo webhook se verifica sobre el cuerpo crudo antes de leerlo).
+- **Skills de proyecto:** `plataforma-datos` (Supabase primero; el email nunca en la URL; cambiar qué se escribe en HubSpot
+  es al menos medio), `plataforma-automatizacion` (la cola `salidas`; el destino `crm` lo entrega la app; firmas y su
+  tolerancia; la guardia `src/lib/n8n-sin-negocio.test.ts`), `reglas-proyecto` (la persona siempre avanza; ley 21.719),
+  `stack-app` (sin sesión de usuario; tests co-ubicados en `src/lib/`; `fetch` y reloj simulados).
+- **Código medido (premisa, FA-48, 23-dic-2026):**
+  - `src/lib/integracion-seguimiento.test.ts` (tanda C) trae el modelo de Supabase en memoria (filtros de PostgREST,
+    `rpc/lead_por_email` y `rpc/lead_correo_por_email` en la línea 213, triggers de `leads`), el `ProveedorCrm` doble por
+    `vi.mock("@/lib/proveedores/elegir")` (línea 48; `crearNegocio` responde `{ idExterno: "9001" }`, línea 54) y las
+    ayudas para llamar las rutas reales; no modela la tabla `conversiones` ni el `POST` a `leads`. Esta spec reutiliza ese
+    patrón en un archivo nuevo.
+  - `n8n/codigo/salidas.mjs` exporta `firmar(crypto, cuerpo, secreto, ahoraMs)` y
+    `mensajeBrevoSalida(salida, remitente, responderA)` (línea 53).
+  - `src/lib/correos/secuencia-escritura.ts`: `marcaDelEnvio` deja `terminado` tras `se-e3` y `activo` tras `se-e4`
+    (línea 224); la rama «no agendó» pide 7 días desde el último envío para `se-e3` (`ESPERA_DIAS_SE`, línea 45);
+    `siguienteCorreoSe` no manda nada a `prueba` ni `cliente` (línea 183); la clave del correo es
+    `secuencia:<lead>:se-e<n>` (línea 476); RN-20 mide el clic al SaaS por su origen (`ORIGEN_SAAS`, línea 653).
+  - `src/lib/salidas.ts`: `entregarNegocio` (línea 307) con tipo `negocio` llama `crm.crearNegocio(lead, etapa)` y guarda
+    el id en `leads.crm_negocio_id` con `crm_negocio_id=is.null`; con tipo `mover_negocio` y sin negocio suma un intento
+    con «El lead no tiene negocio en el CRM» (línea 284); la pasada del CRM ordena por `creado_en.asc` (línea 379);
+    `encolarMoverNegocio` usa la clave `mover_negocio:<lead>:<etapa>` (línea 686).
+  - `src/lib/conversion.ts`, `src/lib/conversion.test.ts`, `src/app/api/conversion/route.ts`, `src/lib/firma.test.ts`,
+    `src/lib/enlaces-saas.test.ts` y `src/lib/integracion-conversion.test.ts` todavía no existen (Glob): los cinco
+    primeros los crean los bloques 1 y 2; el último, esta spec.
+- **Spec y candado:** `docs/_md/**` está en la tabla `FIJAS` del candado del constructor (`.claude/hooks/candado.mjs:107`)
+  y la Spec define «construido» como «está en `main`» (portada, línea 18).
+- Sin adjuntos.
 
 ## 3. Alcance
 
 **SÍ**
 
-- `manejarConversion(deps)` en `src/lib/conversion.ts` (lógica pura, sin Next.js) y la ruta delgada
-  `POST /api/conversion` que le pasa el cuerpo crudo, el encabezado `x-iapro-firma`, `CONVERSION_HMAC_SECRET`
-  (`secreto`), `N8N_HMAC_SECRET` (`secretoToken`) y la configuración de Supabase.
-- Orden fijo: secreto (503) → firma sobre el cuerpo crudo con tolerancia de 300 s (401) → Supabase configurado (503) →
-  JSON (400) → zod (200 sin escribir) → lo demás.
-- Tolerancia parametrizable en `verificarFirma` (`src/lib/firma.ts`): la conversión usa 300 s; sin parámetro sigue en
-  `TOLERANCIA_FIRMA_S = 180` para Calendly y n8n.
-- Repetición: si `conversiones` ya tiene la fila de `saas + evento + idExterno`, 200 sin ninguna otra escritura.
-- Búsqueda del lead: por el token (`saas`, verificado con `N8N_HMAC_SECRET`) y, si no hay token, no es válido o su lead
-  no existe, por email con `lead_por_email`. La etapa y `crm_negocio_id` se leen con un `GET` a `leads` filtrado por id.
-- Lead que no existe: se crea con `oferta` = valor de `saas`, `consentimiento_marketing = false`,
-  `privacidad_aceptada_en` = `privacidadAceptadaEn` y la etapa del evento, pidiendo su `id` de vuelta; sin
-  `privacidadAceptadaEn`, 422 sin escribir nada.
-- Etapa: `cuenta_creada` → `prueba`, `plan_contratado` → `cliente` (y `saas_plan` cuando viene `plan`),
-  `cuenta_cancelada` → `perdido`, aplicada solo si `etapaAAplicar(actual, nueva, "conversion")` lo permite y con
-  `filtroEtapaAplicable` en el `PATCH`.
-- Negocio del CRM, solo cuando la etapa se escribió (lead existente cuya etapa cambió, o lead recién creado):
-  - con `crm_negocio_id`: `encolarMoverNegocio` con la etapa escrita;
-  - sin `crm_negocio_id` y evento `cuenta_creada` o `plan_contratado`: salida `crm` tipo `negocio`, clave
-    `negocio:<lead.id>`, carga `{ etapa }` con la etapa escrita (con `encolarSalida`);
-  - sin `crm_negocio_id` y evento `cuenta_cancelada`: ninguna salida.
-- Salida de la secuencia: con `cuenta_creada` o `plan_contratado`, `aplicarSalidaSe` con el tipo nuevo `convertido`
-  (solo si el lead está `activo` en SE; no toca el consentimiento). Con `cuenta_cancelada`, nada.
-- Fila en `conversiones` al final, con `on_conflict=saas,evento,id_externo` y `resolution=ignore-duplicates`.
-- Fallo de Supabase: 502 sin detalles, con log que no lleva email, token ni secreto.
+- Un test de integración nuevo que recorre, con un modelo de Supabase en memoria (con la tabla `conversiones` y su llave
+  única `saas + evento + id_externo`, el `POST` a `leads` y los triggers de alta y de cambio de `leads`), el
+  `ProveedorCrm`, el reloj, el logger y `fetch` simulados, y las rutas reales (`/api/salidas/pendientes`,
+  `/api/email/brevo`, `/api/email/baja` y `/api/conversion`), el camino completo de la tanda: correo `se-e4` con el botón
+  al SaaS → clic medido → cuenta creada con el token del enlace → plan contratado → aviso repetido → cuenta cancelada.
+- El camino de la visita anónima: los botones de la landing, de `/escritura/gracias` y del descarte van sin `l` con su
+  `utm_content`; la conversión encuentra al lead por email o lo crea con su negocio en la etapa de la conversión; sin
+  privacidad aceptada no guarda nada.
+- El camino del lead que convierte sin demo y después de `se-e3`: sigue `terminado`, su negocio se crea en `prueba` y la
+  conversión queda registrada.
+- Las cuatro clases de integración (skill `spec-factory` §Tanda): `navegación` (C1), `estados` (C2, C3 y C7), `permisos`
+  (C4) y `documentos` (C5).
+- Comprobar que la unión no duplica ni pierde: un aviso repetido del SaaS no escribe nada, cada etapa mueve el negocio una
+  sola vez, el negocio se crea una sola vez, `convertido` y `terminado` nunca reciben otro correo de SE, y un Supabase o un
+  CRM caídos no dejan la conversión a medias (C6).
+- Comprobar que lo que la tanda no debía cambiar sigue en verde: las tandas A, B y C, la guardia de n8n, la tolerancia
+  compartida de 180 s de las rutas de n8n, y la Spec, su mapa y los textos legales sin cambios en la rama (C4 y C8).
 
 **NO**
 
-- Agregar `"saas"` a `USOS_TOKEN` y armar el enlace con `l` (RF-54 · Spec §6.7 · bloque 1 de esta misma tanda #125,
-  `01-spec-RF-54.md` §3 SÍ). Aquí solo se llama `leerToken(token, "saas", …)`.
-- El `grep` de `mercadopago|tarjeta|password` y el resto de RN-21 (RN-21 · Spec §6.7 · `01-spec-RN-21.md`, bloque 2 de
-  esta tanda). Esta spec no cobra, no crea cuentas ni guarda contraseñas.
-- Escribir `lead_eventos` o encolar `upsert_contacto` a mano: lo hacen los triggers de `leads` (§2, RF-42).
-- Cambiar `oferta`, `consentimiento_marketing` o `privacidad_aceptada_en` de un lead que ya existe.
-- Tocar `src/lib/salidas.ts`: `encolarSalida`, `encolarMoverNegocio`, `entregarNegocio`, sus claves, `MAX_INTENTOS` y la
-  clave `negocio:<lead.id>` de `src/lib/calendly-webhook.ts` quedan como están.
-- Crear el negocio para un lead cuya etapa no cambió, o para `cuenta_cancelada` (`issue.md:37`: «no se estrena un
-  negocio ya perdido»).
-- Migraciones nuevas o cambios en `supabase/migrations/**`, incluida la función `lead_por_email` (`issue.md:22`).
-- Cambiar `TOLERANCIA_FIRMA_S` o el comportamiento de las rutas que ya usan `verificarFirma` (`issue.md:26`).
-- Cambiar el Estado de RF-55 (o de cualquier fila) en `docs/_md/**` o regenerar el mapa: lo hace una sesión de Sergio al
-  publicar la tanda a `main` (`issue.md:39` y `:41`, Respuestas RN-21 · P1 e INT-1 · P1).
-- `content/legal/privacidad.md` (el párrafo de RF-60 lo publica Sergio antes de poner el secreto: `issue.md:40`).
-- El lado del SaaS (`smorales-ia/SASS`, su propio issue: `issue.md:30`), incluido que no reintente ante 4xx
-  (`issue.md:38`), y la etiqueta de Google Ads (TBD-19).
-- Poner `CONVERSION_HMAC_SECRET` en Railway: paso de Sergio (§6).
+- Rehacer o corregir un bloque: si un criterio de RF-54, RF-55 o RN-21 falla, se arregla en su bloque, no aquí.
+- Cualquier comportamiento nuevo. Si para que dos bloques calcen faltara una regla, va a §7 como pregunta.
+- Tocar `src/lib/enlaces-saas.ts`, `src/lib/email/token.ts`, `src/lib/conversion.ts`, `src/app/api/conversion/route.ts`,
+  `src/lib/firma.ts`, `src/lib/correos/secuencia-escritura.ts`, `src/lib/ofertas/escritura.ts`,
+  `src/lib/escritura-gracias.ts`, `src/lib/salidas.ts`, `src/lib/email/rutas.ts`, `src/content/**`,
+  `supabase/migrations/**`, `n8n/workflows/**` ni `n8n/codigo/**`: son de los bloques 1 y 2 o de tandas anteriores.
+- Modificar `src/lib/integracion-seguimiento.test.ts`, `src/lib/integracion-escritura.test.ts` ni
+  `src/lib/integracion-cerebro.test.ts`: sirven de red y se corren tal cual (C8). El test nuevo copia el modelo en memoria
+  que necesita; no lo importa de otro test.
+- Cambiar la columna «Estado» de cualquier fila en `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` o regenerar
+  `docs/brain/spec-mapa.md`: lo hace una sesión de Sergio al publicar la tanda a `main` (Respuestas INT-1 · P1 y
+  RN-21 · P1); queda como paso del responsable (§6).
+- Dar `l` a los botones de la landing, del descarte o de `/escritura/gracias`, o hacer que `POST /api/lead` devuelva un
+  token (Respuesta RF-54 · P1): aquí solo se comprueba que siguen sin `l`.
+- La página `/escritura/videos` y la regla de los scripts de Google (→ #106 · Spec §6.8 RF-56 y RN-22: ya construidas y
+  en producción; no se vuelven a construir ni se vuelve a poner el desvío de `next.config.ts`).
+- El párrafo de la política de privacidad sobre lo que el embudo recibe del SaaS (Spec §3 RF-60, tanda E sin número de
+  issue): no se toca `content/legal/`. Su orden frente al secreto es un paso del responsable (§6).
+- Atribuir la conversión a un correo de SE (Respuesta INT-1 · P2: es otra RF de medición).
+- El lado del SaaS (`smorales-ia/SASS`, su propio issue, donde va también «no reintentar ante 4xx») y la etiqueta de
+  Google Ads (TBD-19).
+- Llamar de verdad a HubSpot, a Brevo, al SaaS (`juridico.iapro.cl`) o al Supabase de producción, o poner
+  `CONVERSION_HMAC_SECRET` en Railway: son pasos del responsable (§6).
 
 ## 4. Archivos a tocar
 
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/lib/conversion.ts` | crear | `manejarConversion`, `RUTA_CONVERSION`, `TOLERANCIA_CONVERSION_S = 300` y el esquema zod del cuerpo |
-| `src/lib/conversion.test.ts` | crear | C1 a C3 y C5 a C22 con `fetch`, reloj, `sleep` y logger simulados |
-| `src/app/api/conversion/route.ts` | crear | Route Handler `POST` delgado, sin `export const runtime` |
-| `src/lib/firma.ts` | modificar | parámetro opcional `toleranciaS` en `verificarFirma` (por defecto `TOLERANCIA_FIRMA_S`) |
-| `src/lib/firma.test.ts` | crear | C4 |
-| `src/lib/correos/secuencia-escritura.ts` | modificar | `salidaSe("convertido")` → `{ cuerpo: { correo_estado: "convertido" }, soloActivo: true }` |
-| `src/lib/correos/secuencia-escritura.test.ts` | modificar | C23 |
+| `src/lib/integracion-conversion.test.ts` | crear | tests de C1 a C7: el recorrido de la tanda con Supabase en memoria (con `conversiones` y el `POST` a `leads`), el `ProveedorCrm`, el reloj, el logger y `fetch` simulados, y las rutas reales |
 
 ## 5. Criterios de aceptación
 
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 125`; no se repiten abajo):
 CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/125/` · CE2 ninguna línea agregada con un secreto ·
-CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
+CE3 `brain:check` sin errores · CE4 no aplica (el diff no toca ninguna plantilla copia de producción).
 
-**Datos de las pruebas** (inventados): `ahora = 2026-12-22T15:00:00.000Z`; `CONVERSION_HMAC_SECRET` y
-`N8N_HMAC_SECRET` generados en el test con `randomBytes` (dos valores distintos, nunca escritos en el archivo); Supabase
-`{ url: "https://abcdefghijklmnopqrst.supabase.co", key: <valor inventado> }` (abajo, `…` = esa URL); lead
-`L = 00000000-0000-4000-8000-000000000055`; email `cliente.prueba@ejemplo.cl`; `idExterno: "cuenta-prueba-1"`; cuerpo base
-`{ "saas": "escritura", "evento": "cuenta_creada", "idExterno": "cuenta-prueba-1", "email": "cliente.prueba@ejemplo.cl" }`
-firmado como `t=<unix de ahora>,v1=<hex de HMAC-SHA256 de "<t>.<cuerpo>">`. «Fetch simulado» responde según URL y método;
-salvo que el criterio diga otra cosa, el GET a `conversiones` responde `[]`, el GET a `…/rest/v1/leads?id=eq.<L>…`
-responde `[{ "id": L, "etapa_venta": <la del criterio>, "crm_negocio_id": <el del criterio> }]` y las escrituras
-responden 201 o 204.
-
-**Del cambio** (solo lo propio de RF-55):
-
-- **C1** · Dado `secreto` sin valor (`CONVERSION_HMAC_SECRET` ausente) y el cuerpo base bien firmado · Cuando se llama
-  `manejarConversion` · Entonces responde `{ status: 503, body: { ok: false } }`, el fetch simulado no se llama y el log
-  de error trae `{"evento":"conversion_sin_config",…,"falta":"CONVERSION_HMAC_SECRET"}`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C1 · 503 sin secreto»
-- **C2** · Dado el cuerpo base y, en tres escenarios, la firma ausente, la firma calculada con otro secreto y la firma
-  correcta pero con el cuerpo cambiado en un carácter · Cuando se llama `manejarConversion` · Entonces cada uno responde
-  `{ status: 401, body: { ok: false } }` y el fetch simulado no se llama
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C2 · 401 sin firma»
-- **C3** · Dado el cuerpo base firmado con `t` = ahora − 290 s y, en otro escenario, con `t` = ahora − 301 s, y el lead
-  existente en `demo_hecha` con `crm_negocio_id: "9001"` · Cuando se llama `manejarConversion` · Entonces el de 290 s
-  responde `{ status: 200, body: { ok: true } }` (más que los 180 s compartidos) y el de 301 s responde
-  `{ status: 401, body: { ok: false } }` sin llamar al fetch; `TOLERANCIA_CONVERSION_S` vale `300`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C3 · tolerancia de 5 minutos solo en la conversión»
-- **C4** · Dado un cuerpo `"{}"` firmado con un secreto de prueba · Cuando se llama `verificarFirma` sin `toleranciaS`
-  con `t` = ahora − 179 s y con `t` = ahora − 181 s, y con `toleranciaS: 300` y `t` = ahora − 299 s · Entonces devuelve
-  `true`, `false` y `true`, y `TOLERANCIA_FIRMA_S` sigue valiendo `180`
-  · **Verifica:** `src/lib/firma.test.ts` › «RF-55 · C4 · la tolerancia compartida no cambia»
-- **C5** · Dado el cuerpo base bien firmado y `supabase: null` · Cuando se llama `manejarConversion` · Entonces responde
-  `{ status: 503, body: { ok: false } }`, el fetch no se llama y el log de error trae
-  `{"evento":"conversion_sin_config",…,"falta":"supabase"}`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C5 · 503 sin Supabase»
-- **C6** · Dado un cuerpo `no es json` bien firmado · Cuando se llama `manejarConversion` · Entonces responde
-  `{ status: 400, body: { ok: false } }` y el fetch no se llama
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C6 · 400 con un cuerpo que no es JSON»
-- **C7** · Dado, bien firmados, el cuerpo base con `evento: "cuenta_suspendida"`, otro con `saas: "diagnostico"`, otro
-  con `saas: "otro"` y otro sin `email` · Cuando se llama `manejarConversion` con cada uno · Entonces cada uno responde
-  `{ status: 200, body: { ok: true } }`, el fetch no se llama y el log trae `{"evento":"conversion_ignorada",…}` sin el
-  valor de ningún campo del cuerpo
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C7 · un cuerpo desconocido se acusa con 200 sin escribir»
-- **C8** · Dado que el GET a `…/rest/v1/conversiones?` con `saas=eq.escritura`, `evento=eq.cuenta_creada` e
-  `id_externo=eq.cuenta-prueba-1` responde una fila · Cuando llega el cuerpo base bien firmado · Entonces responde
-  `{ status: 200, body: { ok: true } }` y no hay ninguna llamada `POST` ni `PATCH` a Supabase (ni a `leads`, ni a
-  `rpc/lead_por_email`, ni a `salidas`, ni a `conversiones`)
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C8 · repetido no duplica»
-- **C9** · Dado `N8N_HMAC_SECRET` de prueba, el cuerpo base con `token` = `firmarToken(L, "saas", <ese secreto>)`,
-  ninguna conversión previa y el GET a `…/rest/v1/leads?` con `id=eq.L` que responde
-  `[{ "id": L, "etapa_venta": "demo_hecha", "crm_negocio_id": "9001" }]` · Cuando se llama `manejarConversion` ·
-  Entonces no se llama a `rpc/lead_por_email`; la URL de ese GET contiene `crm_negocio_id`; hay un `PATCH` a
-  `…/rest/v1/leads?id=eq.00000000-0000-4000-8000-000000000055&or=(etapa_venta.is.null,etapa_venta.in.(lead,calificado,demo_agendada,demo_hecha))`
-  cuyo cuerpo lleva `"etapa_venta": "prueba"`; ningún `PATCH` lleva `oferta`, `consentimiento_marketing` ni
-  `privacidad_aceptada_en`; responde `{ status: 200, body: { ok: true } }`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C9 · cuenta creada → prueba (lead por token)»
-- **C10** · Dado el mismo lead (`demo_hecha`, `crm_negocio_id: "9001"`) y, en tres escenarios, un `token` firmado con el
-  uso `agendar`, un `token` firmado con otro secreto, y `secretoToken` sin valor (`N8N_HMAC_SECRET` ausente) con el token
-  válido · Cuando se llama `manejarConversion` · Entonces en los tres hay un `POST` a `…/rest/v1/rpc/lead_por_email` con
-  cuerpo `{ "p_email": "cliente.prueba@ejemplo.cl" }` (que responde `[{ "id": L, "oferta": "escritura", "etapa_venta": "demo_hecha" }]`),
-  después un GET a `…/rest/v1/leads?` con `id=eq.L` cuya URL contiene `crm_negocio_id`, la etapa se escribe como en C9 y
-  ninguna URL pedida contiene `cliente.prueba` ni `%40`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C10 · token inválido o sin secreto busca por email»
-- **C11** · Dado un cuerpo sin `token`, con `evento: "plan_contratado"`, `plan: "mensual"`, y el lead en `prueba` con
-  `crm_negocio_id: "9001"` (encontrado por `lead_por_email`) · Cuando se llama `manejarConversion` · Entonces hay un
-  `PATCH` a
-  `…/leads?id=eq.00000000-0000-4000-8000-000000000055&or=(etapa_venta.is.null,etapa_venta.in.(lead,calificado,demo_agendada,demo_hecha,prueba))`
-  con `"etapa_venta": "cliente"`, algún `PATCH` a una URL que empieza con
-  `…/leads?id=eq.00000000-0000-4000-8000-000000000055` lleva `"saas_plan": "mensual"`, y responde 200 `{ ok: true }`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C11 · plan contratado → cliente»
-- **C12** · Dado `evento: "plan_contratado"`, `idExterno: "pago-prueba-2"`, `plan: "anual"` y el lead ya en `cliente` con
-  `crm_negocio_id: "9001"` · Cuando se llama `manejarConversion` · Entonces algún `PATCH` a
-  `…/leads?id=eq.00000000-0000-4000-8000-000000000055` lleva `"saas_plan": "anual"`, ningún cuerpo de `PATCH` lleva
-  `etapa_venta` y no hay ningún `POST` a `…/rest/v1/salidas?on_conflict=clave`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C12 · un plan nuevo de un cliente guarda el plan sin mover etapa»
-- **C13** · Dado `evento: "cuenta_cancelada"` y el lead en `prueba` con `crm_negocio_id: "9001"` · Cuando se llama
-  `manejarConversion` · Entonces hay un `PATCH` a
-  `…/leads?id=eq.00000000-0000-4000-8000-000000000055&etapa_venta=not.eq.perdido` con `"etapa_venta": "perdido"`, ningún
-  `PATCH` lleva `correo_estado`, y responde 200 `{ ok: true }`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C13 · cuenta cancelada → perdido»
-- **C14** · Dado `evento: "cuenta_creada"`, `idExterno: "cuenta-prueba-9"` y el lead ya en `cliente` con
-  `crm_negocio_id: null` · Cuando se llama `manejarConversion` · Entonces ningún cuerpo de `PATCH` lleva `etapa_venta`, no
-  hay ningún `POST` a `…/rest/v1/salidas?on_conflict=clave` (ni `negocio` ni `mover_negocio`: la etapa no se escribió),
-  sí hay el `POST` a `conversiones` de C18 y responde 200 `{ ok: true }` (RN-18: nunca retrocede)
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C14 · una cuenta creada no retrocede a un cliente»
-- **C15** · Dado el escenario de C9 (lead con `crm_negocio_id: "9001"`) · Cuando se llama `manejarConversion` · Entonces
-  hay exactamente un `POST` a `…/rest/v1/salidas?on_conflict=clave`, con un `Prefer` que contiene
-  `resolution=ignore-duplicates` y cuerpo
-  `{ "destino": "crm", "tipo": "mover_negocio", "clave": "mover_negocio:00000000-0000-4000-8000-000000000055:prueba", "carga": { "etapa": "prueba" }, "lead_id": "00000000-0000-4000-8000-000000000055" }`;
-  y en el escenario de C13, el mismo con la etapa `perdido` en la clave y en la carga; en ninguno de los dos hay un `POST`
-  a `salidas` con `"tipo": "negocio"`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C15 · con negocio, el cambio de etapa encola moverlo»
-- **C16** · Dado el lead en `calificado` con `crm_negocio_id: null` y, en tres escenarios, `evento: "cuenta_creada"`,
-  `evento: "plan_contratado"` y `evento: "cuenta_cancelada"` · Cuando se llama `manejarConversion` · Entonces en el
-  primero hay exactamente un `POST` a `…/rest/v1/salidas?on_conflict=clave`, con un `Prefer` que contiene
-  `resolution=ignore-duplicates` y cuerpo
-  `{ "destino": "crm", "tipo": "negocio", "clave": "negocio:00000000-0000-4000-8000-000000000055", "carga": { "etapa": "prueba" }, "lead_id": "00000000-0000-4000-8000-000000000055" }`;
-  en el segundo, el mismo con `"carga": { "etapa": "cliente" }`; en el tercero el `PATCH` escribe `"etapa_venta": "perdido"`
-  y no hay ningún `POST` a `salidas`; en ninguno de los tres hay un `POST` a `salidas` con `"tipo": "mover_negocio"`; los
-  tres responden 200 `{ ok: true }`
-  · **Respuesta:** issue.md §Respuestas RF-55 · P2
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C16 · sin negocio, la cuenta o el plan lo crean en su etapa»
-- **C17** · Dado el escenario de C9 (`cuenta_creada`) y el de C11 (`plan_contratado`) · Cuando se llama
-  `manejarConversion` · Entonces en cada uno hay un `PATCH` a
-  `…/leads?id=eq.00000000-0000-4000-8000-000000000055&correo_secuencia=eq.se&correo_estado=eq.activo` cuyo cuerpo es
-  exactamente `{ "correo_estado": "convertido" }`; en el escenario de C13 (`cuenta_cancelada`) esa llamada no existe
-  · **Respuesta:** issue.md §Respuestas RF-55 · P1
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C17 · detiene la secuencia»
-- **C18** · Dado el escenario de C11 · Cuando se llama `manejarConversion` · Entonces la última llamada a Supabase es un
-  `POST` a `…/rest/v1/conversiones?on_conflict=saas,evento,id_externo` con un `Prefer` que contiene
-  `resolution=ignore-duplicates` (nunca `merge-duplicates`) y cuerpo
-  `{ "saas": "escritura", "evento": "plan_contratado", "id_externo": "cuenta-prueba-1", "email": "cliente.prueba@ejemplo.cl", "plan": "mensual" }`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C18 · la conversión queda registrada al final»
-- **C19** · Dado `lead_por_email` que responde `[]`, sin `token`, con `privacidadAceptadaEn: "2026-12-22T14:58:00.000Z"`,
-  el `POST` a `…/rest/v1/leads` que responde 201 `[{ "id": L }]` y, en dos escenarios, `evento: "cuenta_creada"` y
-  `evento: "cuenta_cancelada"` · Cuando se llama `manejarConversion` · Entonces en los dos hay un `POST` a
-  `…/rest/v1/leads` con un `Prefer` que contiene `return=representation` y cuyo cuerpo lleva
-  `"email": "cliente.prueba@ejemplo.cl"`, `"oferta": "escritura"`, `"consentimiento_marketing": false` y
-  `"privacidad_aceptada_en": "2026-12-22T14:58:00.000Z"`, con `"etapa_venta": "prueba"` en el primero y `"perdido"` en el
-  segundo; en el primero hay después exactamente un `POST` a `…/salidas?on_conflict=clave` con cuerpo
-  `{ "destino": "crm", "tipo": "negocio", "clave": "negocio:00000000-0000-4000-8000-000000000055", "carga": { "etapa": "prueba" }, "lead_id": "00000000-0000-4000-8000-000000000055" }`;
-  en el segundo no hay ningún `POST` a `salidas`; los dos terminan con el `POST` a `conversiones` y responden 200
-  `{ ok: true }`
-  · **Respuesta:** issue.md §Respuestas RF-55 · P2
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C19 · crea el lead si no existe»
-- **C20** · Dado `lead_por_email` que responde `[]` y el cuerpo base sin `privacidadAceptadaEn` · Cuando se llama
-  `manejarConversion` · Entonces responde `{ status: 422, body: { ok: false } }`, no hay ningún `POST` a `…/leads`, ni a
-  `…/salidas`, ni a `…/conversiones`, ni ningún `PATCH`, y el log trae `{"evento":"conversion_sin_privacidad",…}` sin el
-  email
-  · **Respuesta:** issue.md §Respuestas RF-55 · P3
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C20 · sin privacidad aceptada no se guarda nada»
-- **C21** · Dado, en un escenario, `lead_por_email` que responde 500 dos veces y, en otro, el escenario de C9 con el
-  `POST` a `conversiones` respondiendo 500 dos veces · Cuando se llama `manejarConversion` (con `sleep` simulado) ·
-  Entonces los dos responden `{ status: 502, body: { ok: false } }` y el log de error trae
-  `{"evento":"conversion_supabase_fallido",…}`; en el primero no hay `POST` a `conversiones`; en ningún escenario de
-  C1 a C21 un log contiene `cliente.prueba@ejemplo.cl`, el token ni el valor de ninguno de los dos secretos
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C21 · Supabase caído responde 502 sin datos en el log»
-- **C22** · Dado los escenarios de C9, C13, C16 y C19 · Cuando se llama `manejarConversion` · Entonces ninguna URL pedida
-  contiene `/rest/v1/lead_eventos` y ningún `POST` a `salidas` lleva `"tipo": "upsert_contacto"` (los dejan los triggers
-  de `leads`); y el archivo `src/app/api/conversion/route.ts` contiene `request.text()`, `x-iapro-firma`,
-  `CONVERSION_HMAC_SECRET`, `N8N_HMAC_SECRET` y `leerConfigSupabase`, y no contiene `export const runtime`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RF-55 · C22 · el historial y la copia al CRM quedan a los triggers y la
-  ruta es delgada»; además `grep -rn "NEXT_PUBLIC_CONVERSION" src` no imprime nada (RNF-07)
-- **C23** · Dado `salidaSe` de `src/lib/correos/secuencia-escritura.ts` · Cuando se llama con `"convertido"`, `"baja"` y
-  `"apertura"` · Entonces devuelve `{ cuerpo: { correo_estado: "convertido" }, soloActivo: true }`,
-  `{ cuerpo: { correo_estado: "baja", consentimiento_marketing: false }, soloActivo: false }` y `null`
-  · **Verifica:** `src/lib/correos/secuencia-escritura.test.ts` › «RF-55 · C23 · convertido saca de SE solo a un activo»
-
-## 6. Riesgos y supuestos
-
-- **Riesgo de datos (irreversible, base):** la ruta inserta en `leads` y en `conversiones` del Supabase **iapro de
-  PRODUCCIÓN** (proyecto `embudo-iapro`). `service_role` no puede borrar ni cambiar filas de `conversiones` (solo
-  `select, insert`), así que una fila mala se queda. Lo contienen la firma (sin `CONVERSION_HMAC_SECRET` la ruta responde
-  503 y no escribe nada) y el 422 sin privacidad (C20).
-- **Riesgo de datos (irreversible, CRM):** ahora RF-55 también encola **crear** un negocio en el portal **52065410 de
-  HubSpot** (no hay portal de pruebas), y un negocio creado no se borra solo. Lo contienen la clave única
-  `negocio:<lead.id>` (una sola salida de creación por lead, la misma que usa Calendly) y `entregarNegocio`, que con
-  `crm_negocio_id` ya guardado cierra sin crear y tras crear se cierra `hecha` aunque no pueda guardar el id (RO-04).
-  Esta spec no toca esa lógica (§3 NO). Clave de `encolarMoverNegocio`: `mover_negocio:<lead>:<etapa>`, así que un lead
-  que vuelve a `prueba` después de `perdido` no mueve el negocio otra vez (la salida repetida se ignora).
-- **Riesgo de seguridad:** secreto nuevo de webhook. La firma se verifica sobre el cuerpo crudo antes de parsear, en
-  tiempo constante (`verificarFirma`), y la ventana más larga (300 s) vale solo para esta ruta (C3, C4). El email solo
-  viaja en el cuerpo de `rpc/lead_por_email` y de los `POST`, nunca en una URL ni en un log (C10, C21).
-- **Riesgo legal (ley 21.719):** el embudo pasa a recibir del SaaS el email y el plan. Por la Respuesta RN-21 · P2
-  (`issue.md:40`), Sergio **primero** publica el párrafo de `content/legal/privacidad.md` (RF-60) y **después** pone
-  `CONVERSION_HMAC_SECRET` en Railway production; hasta entonces la ruta responde 503 y no guarda nada.
-- **Nivel esperado: medio.** Lo sube `src/app/api/conversion/route.ts` (`src/app/api/**`, contrato) y el juicio de las
-  skills: `plataforma-automatizacion` («un Route Handler nuevo que reciba webhooks → al menos medio») y
-  `plataforma-datos` («cambiar qué se escribe en HubSpot … es al menos medio»: aquí se encola crear y mover negocios).
-  Lo subiría a alto tocar `supabase/migrations/**`, `docs/_md/**`, `content/legal/**` o cualquier `CLAUDE.md`; tocar
-  `src/lib/salidas.ts` lo dejaría en medio. En la tanda completa, el nivel lo fija el bloque de integración.
-- **Paso de Sergio (después de RF-60):** en Railway → proyecto `embudo-iapro` → ambiente `production` → servicio de la
-  app → «Variables» → «New Variable» `CONVERSION_HMAC_SECRET` con el mismo valor que en el gestor de secretos del SaaS
-  (diseño §14).
-- **S1** · `oferta = saas` significa el **valor** del campo `saas` del cuerpo (hoy `"escritura"`): diseño §9 («lo crea
-  con `oferta = escritura`») y el issue del SaaS en `02-plan-construccion-tandas.md` («`saas: "escritura"`»).
-- **S2** · `saas` solo acepta las ofertas que son un SaaS: hoy `escritura` (`OFERTAS` de `src/lib/lead.ts` sin
-  `diagnostico`); otro valor es un cuerpo desconocido (C7). Fuente: diseño §9 («Para un SaaS futuro: una fila nueva de
-  `oferta`»).
-- **S3** · `lead_eventos` y la copia del contacto al CRM los dejan los triggers de `leads` al insertar y al cambiar
-  `etapa_venta` (§2, RF-42); la app no los escribe (C22), como ya hace `src/lib/crm-etapas.ts:10-11`. El trigger
-  `leads_crm_alta` encola la copia del contacto de un lead nuevo antes de que RF-55 encole su `negocio`.
-- **S4** · El token se lee con `leerToken(token, "saas", N8N_HMAC_SECRET)`, que existe cuando el bloque 1 (RF-54) suma
-  `"saas"` a `USOS_TOKEN`; sin `N8N_HMAC_SECRET` la búsqueda va por email (C10). Fuente: Spec RF-54 («derivado de
-  `N8N_HMAC_SECRET` con propósito `saas`»). Por la Respuesta RF-54 · P1 (`issue.md:34`) el botón de `/escritura/gracias`
-  y el del descarte van sin `l`: el camino principal de unión es el email.
-- **S5** · La idempotencia se mira **antes** de escribir y la fila de `conversiones` se inserta **al final**: así un
-  fallo a mitad de camino responde 502, el SaaS reintenta y los efectos se repiten sin duplicarse (la etapa no se
-  repite por RN-18, las salidas por su clave, SE solo sale de `activo`). `ignore-duplicates` porque `service_role` no
-  tiene `update` sobre `conversiones` (migración, línea 117).
-- **S6** · `crm_negocio_id` se lee con un `GET` a `leads` por id porque `lead_por_email` no lo devuelve y esta tanda no
-  cambia la función ni migra (`issue.md:22`; `supabase/migrations/20261216120000_lead_por_email.sql:8-23`).
-- **S7** · JSON que zod rechaza → 200 sin escribir (diseño §15, «como RF-36»); texto que no es JSON → 400, como
-  `src/lib/email/rutas.ts:395` en RF-36.
-- **S8** · **Amplía RF-51** (Respuesta RF-55 · P2, `issue.md:37`, que pide anotarlo como supuesto): RF-51 describe el
-  negocio que nace en «Demo agendada»; con esta tanda un lead que llega a `prueba` o `cliente` por el SaaS sin haber
-  agendado también tiene su negocio, creado directamente en esa etapa. Motivo de Sergio: vender sin demo es el camino
-  principal de la oferta y un cliente que paga tiene que aparecer en el pipeline. La fila de RF-51 en la Spec la
-  actualiza la sesión de Sergio al publicar a `main` (`issue.md:41`).
-- **S9** · «La etapa escrita» (`issue.md:37`) es la que `etapaAAplicar` aprobó y se mandó en el `PATCH`, o la del lead
-  recién creado; si la etapa no cambia (C12, C14) no se encola ni `negocio` ni `mover_negocio`.
-- **S10** · `saas_plan` se escribe cada vez que `plan_contratado` trae `plan`, aunque la etapa no cambie (C12): Spec
-  RF-55 «`plan_contratado` → `cliente` (guarda `saas_plan`)».
-
-## 7. Preguntas abiertas
-
-- P1 · La clave `negocio:<lead.id>` es la misma que encola Calendly al agendar. Si un lead agenda y convierte antes de
-  que la cola cree el negocio (pasada cada 10 min), o si la salida `negocio` de Calendly terminó `fallida`, la de RF-55 se
-  ignora por clave repetida: en el primer caso el negocio nace en «Demo agendada» y queda ahí hasta la siguiente
-  conversión; en el segundo no se crea. ¿Se acepta ese borde? La spec sigue la Respuesta al pie de la letra. ·
-  **Bloquea:** no · **Se resuelve con:** `issue.md:37` (fija la clave) y `src/lib/calendly-webhook.ts:293`.
-
-## 8. Fuera de la Spec
-
-- Guardar `saas_cuenta_id` (el diseño §4.1 lo nombra como «lo que el SaaS informó», pero RF-55 solo pide `saas_plan`).
-- Un aviso a Sergio cuando llega una conversión (correo o mensaje): la Spec no lo pide.
-- Cambiar la `oferta` de un lead del Diagnóstico que compra el SaaS: RF-55 solo fija la oferta al crear el lead.
-- Que el SaaS no reintente ante 4xx y siempre mande `privacidadAceptadaEn` para un lead nuevo: va en el issue del lado
-  del SaaS (`issue.md:38`).
-
----
-
-<!-- 01-spec-RN-21.md -->
-# Spec · tarea 125 · bloque 2 · RN-21 · el embudo no cobra, no crea cuentas y no le pasa datos personales al SaaS
-
-Estado: LISTA
-
-- **Interfaz:** `APP` · **Tipo:** feat · **Scope:** `embudo-iapro` · **Issue:** #125 (tanda D, bloque 2 de 3, junto con RF-55)
-- **Versión:** reescrita con las «Respuestas» del issue (`issue.md` §Respuestas, 23-dic-2026). Aplican a esta spec
-  RN-21 · P1 (C7, §3 NO) y RN-21 · P2 (C6, §6); RF-54 · P1 y P2 y RF-55 · P2 ajustan los datos de C1 y C3.
-
-## 1. Objetivo
-
-Dejar comprobado, con pruebas que corren en el gate, que la relación del embudo con el SaaS «Escritura en un clic» es
-solo el enlace de entrada (RF-54) y el webhook de conversión (RF-55): el embudo nunca cobra, nunca crea la cuenta, nunca
-guarda contraseñas ni datos de pago y el SaaS no recibe del embudo ningún dato personal, solo el token y los UTM. Es
-para Sergio (ley 21.719) y para quien conecte un SaaS futuro con el mismo contrato.
-
-## 2. Contexto (fuentes)
-
-- **Spec §6.7 · RN-21** (línea 338, por el mapa; sin ⚠): la regla y su criterio verificable:
-  `grep -r "mercadopago\|tarjeta\|password" src/lib/enlaces-saas.ts src/lib/conversion.ts` no encuentra nada, y
-  `src/lib/enlaces-saas.test.ts` («nunca el email»).
-- **Spec §6.7 · RF-54** (línea 333): el enlace `<saasEscrituraUrl>/crear-cuenta?origen=embudo&l=<token>&utm_*`; el
-  token es `<id del lead>.<firma>` con propósito `saas` y nunca lleva email ni nombre; sin lead va sin `l`. Lo construye
-  el bloque 1 de esta tanda con `enlaceEntradaSaas({ utm, token }, base)` (`01-spec-RF-54.md` §3 SÍ).
-- **Spec §6.7 · RF-55** (línea 334): `POST /api/conversion` firmado con `CONVERSION_HMAC_SECRET` (503 sin secreto),
-  cuerpo `{ saas, evento, idExterno, email, plan?, token?, privacidadAceptadaEn? }` validado con zod, fila en
-  `conversiones`, `lead_eventos`, salida `crm` y salida de la secuencia. Lo construye este mismo bloque con
-  `manejarConversion(deps)` de `src/lib/conversion.ts` y la ruta delgada `src/app/api/conversion/route.ts`
-  (`01-spec-RF-55.md` §3 SÍ).
-- **Spec §6.7** (línea 329): el pago (Mercado Pago), la prueba sin tarjeta, `/precios` y la bienvenida viven en el
-  SaaS; «el embudo solo entrega y recibe».
-- **Spec §3 · RF-60** (línea 203, pendiente): la política de privacidad dirá que el embudo recibe del SaaS el estado de
-  la cuenta (email y plan). **Spec §4 · RNF-07** (línea 215): `CONVERSION_HMAC_SECRET` solo en el servidor.
-- `CLAUDE.md` línea 50 (innegociable 1): un proveedor nuevo de datos se agrega a `content/legal/privacidad.md` antes de
-  usarlo.
-- `docs/embudo-escritura/01-diseno-construccion.md` §9 (enlace y webhook son todo el contrato; el pago y la cuenta son
-  del SaaS) y §15 («El SaaS no recibe datos del embudo (solo el token)»).
-- `supabase/migrations/20261214120000_embudo_escritura.sql` líneas 95–104: columnas de `conversiones` (`id`, `saas`,
-  `evento`, `id_externo`, `email`, `plan`, `recibido_en`); ninguna para contraseña ni pago.
-- `supabase/migrations/20261216120000_lead_por_email.sql`: la búsqueda por email devuelve, entre otros, `nombre`,
-  `empresa` y `telefono` del lead (por eso C5 vigila que no vuelvan al SaaS).
-- `src/lib/salidas.ts:642-693`: `encolarSalida` y `encolarMoverNegocio` mandan a `salidas` solo `destino`, `tipo`,
-  `clave`, `carga` y `lead_id`; la carga del negocio es `{ etapa }`.
-- **Pedido:** `issue.md:14` (requisitos RF-54, RF-55, RN-21), `issue.md:16` (RN-21 va en el bloque 2 con RF-55),
-  `issue.md:30` («El embudo nunca cobra ni crea cuentas: solo el enlace de entrada y el webhook de conversión»).
-- **Respuestas** (`issue.md` §Respuestas): **RN-21 · P1** (`issue.md:39`: el cambio de «Estado» en `docs/_md/**` y
-  `pnpm spec:mapa` no van en ningún bloque; INT-1 lo deja como paso del responsable) · **RN-21 · P2** (`issue.md:40`:
-  primero se publica el párrafo de RF-60 y después se pone el secreto; mientras tanto la ruta responde 503 y no recibe
-  nada) · **RF-54 · P1 y P2** (`issue.md:34-35`: los botones de `/escritura/gracias` y del descarte van sin `l`, a
-  `crear-cuenta?origen=embudo&utm_*` con `utm_content` `escritura-gracias` y `escritura-descarte`) · **RF-55 · P2**
-  (`issue.md:37`: sin `crm_negocio_id`, `cuenta_creada` y `plan_contratado` encolan la salida `negocio` con carga
-  `{ etapa }`).
-- **Skills de proyecto:** `stack-app` (cada Route Handler valida con zod e ignora campos desconocidos; tests co-ubicados
-  en `src/lib/`), `plataforma-datos` y `plataforma-automatizacion` (`fetch` simulado siempre), `reglas-proyecto`
-  (ley 21.719: ningún dato personal en una URL).
-- **Premisa medida (FA-48, 23-dic-2026):** `src/lib/enlaces-saas.ts` hoy solo arma el enlace anónimo
-  (`enlacePruebaEscritura`) y el de precios, y no contiene `mercadopago`, `tarjeta` ni `password` (Grep sin
-  coincidencias, también sin distinguir mayúsculas). `src/lib/enlaces-saas.test.ts`, `src/lib/conversion.ts`,
-  `src/lib/conversion.test.ts` y `src/app/api/conversion/route.ts` **no existen** (Glob): el primero lo crea RF-54
-  (bloque 1) y los tres últimos RF-55 (este bloque). `src/content/escritura.ts` y `src/content/email-escritura.ts`
-  dicen «sin tarjeta» (textos de interfaz): no son archivos de esta regla y no se tocan.
-
-## 3. Alcance
-
-**SÍ**
-
-- El enlace al SaaS que arma `src/lib/enlaces-saas.ts` (con lead vía `enlaceEntradaSaas`, sin lead vía
-  `enlaceEntradaSaas` con `token: null` —los botones de gracias y descarte— y anónimo vía `enlacePruebaEscritura`) solo
-  lleva los parámetros `origen`, `l` (solo con lead) y `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`; ningún
-  valor lleva el email, el nombre ni el teléfono.
-- `src/lib/enlaces-saas.ts` y `src/lib/conversion.ts` no contienen `mercadopago`, `tarjeta` ni `password` (ni en el
-  código ni en los comentarios).
-- `POST /api/conversion` no guarda ni reenvía una contraseña o un dato de pago que el SaaS mande de más: esos campos se
-  ignoran y no aparecen en ninguna llamada a Supabase ni en los logs.
-- `POST /api/conversion` no llama al SaaS ni a un medio de pago: el embudo solo recibe.
-- La respuesta de `POST /api/conversion` no devuelve al SaaS datos personales del lead que el embudo ya tenía (nombre,
-  empresa, teléfono).
-- Sin `CONVERSION_HMAC_SECRET` la conversión no recibe nada: 503, sin ninguna llamada a Supabase y sin dejar en los logs
-  lo que el SaaS mandó (es el estado de producción hasta que se publique RF-60).
-
-**NO**
-
-- Agregar el token `l`, el propósito `saas` en `src/lib/email/token.ts`, los UTM de los botones de gracias y descarte o
-  cambiar cómo se arma la URL (→ #125 bloque 1 · `01-spec-RF-54.md` §3 SÍ · Spec §6.7 RF-54). Este bloque solo prueba lo
-  que el bloque 1 dejó; si C1 o C2 fallan por el enlace, el arreglo mínimo va en `src/lib/enlaces-saas.ts` (fila de §4).
-- La firma, el esquema zod, las etapas, la idempotencia, `lead_eventos`, la creación del negocio y las salidas de la
-  conversión (→ #125 este mismo bloque · `01-spec-RF-55.md` §3 SÍ · Spec §6.7 RF-55). RN-21 no agrega comportamiento:
-  solo vigila lo que RF-55 construye.
-- Tocar `src/lib/firma.ts`, `src/lib/email/token.ts`, `src/lib/salidas.ts`, `src/lib/correos/secuencia-escritura.ts`
-  o cualquier migración: no hacen falta para esta regla.
-- Cambiar los textos «sin tarjeta» de `src/content/escritura.ts` y `src/content/email-escritura.ts`: son textos de
-  interfaz y RN-21 no los nombra.
-- El párrafo de la política de privacidad sobre lo que el embudo recibe del SaaS (RF-60 · Spec §3, tanda E, que este
-  pedido no trae, `issue.md:14`); no se toca `content/legal/`. Su orden frente al secreto es un paso del responsable
-  (§6 · Respuesta RN-21 · P2).
-- Cambiar la columna «Estado» de RN-21 (ni de ninguna fila) en `docs/_md/` y regenerar `docs/brain/spec-mapa.md`: no va
-  en este bloque ni en ningún otro de la tanda; lo hace una sesión del responsable al publicar a `main` (C7 ·
-  `issue.md` §Respuestas RN-21 · P1 e INT-1 · P1).
-- La etiqueta de Google Ads (TBD-19, `issue.md:30`) y el lado del SaaS (`smorales-ia/SASS`, `issue.md:30`).
-- Pantalla: no hay interfaz nueva ni acción de usuario, así que no aplica la Regla D ni hay texto nuevo en `src/content/`.
-
-## 4. Archivos a tocar
-
-| Ruta | Acción | Qué |
-|---|---|---|
-| `src/lib/enlaces-saas.test.ts` | modificar | test de C1. El archivo lo crea el bloque 1 (RF-54); si al construir no existiera, se crea aquí |
-| `src/lib/conversion.test.ts` | modificar | tests de C2 a C6. Lo crea RF-55 en este mismo bloque |
-| `src/lib/conversion.ts` | modificar | lo crea RF-55 en este bloque; RN-21 solo exige que cumpla C2 a C6 (sin lógica propia) |
-| `src/app/api/conversion/route.ts` | modificar | lo crea RF-55 en este bloque; RN-21 solo exige que no agregue nada que rompa C3 a C6 |
-| `src/lib/enlaces-saas.ts` | modificar | sin cambio previsto: solo si C1 o C2 fallan con lo que dejó el bloque 1 |
-
-## 5. Criterios de aceptación
-
-**Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 125`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto ·
-CE3 `brain:check` sin errores · CE4 no aplica (no se toca ninguna plantilla copia de producción).
-
-**Datos de las pruebas** (inventados): lead `11111111-1111-4111-8111-111111111111` con email `ana@empresa-prueba.cl`,
-nombre «Ana Prueba», empresa «Notaría Prueba» y teléfono `+56 9 1111 1111`; `CONVERSION_HMAC_SECRET` y
-`N8N_HMAC_SECRET` generados en el test con `randomBytes` (nunca escritos en el archivo); Supabase
-`{ url: "https://supabase.ejemplo.cl", key: <valor inventado> }`; reloj, `sleep` y logger simulados. «Fetch simulado»
-responde según URL y método: `POST …/rest/v1/rpc/lead_por_email` responde
-`[{ "id": "11111111-1111-4111-8111-111111111111", "oferta": "escritura", "etapa_venta": "demo_hecha", "email": "ana@empresa-prueba.cl", "nombre": "Ana Prueba", "empresa": "Notaría Prueba", "telefono": "+56 9 1111 1111" }]`;
-un GET a `…/rest/v1/leads?` responde ese mismo lead sin `crm_negocio_id`; el GET a `conversiones` responde `[]`; las
-escrituras responden 201 o 204.
+**Datos de las pruebas** (inventados):
+- Supabase `https://abcdefghijklmnopqrst.supabase.co`; sitio `https://ejemplo.cl`; `N8N_HMAC_SECRET` y
+  `CONVERSION_HMAC_SECRET` generados en el test con `randomBytes` (dos valores distintos, nunca escritos en el archivo);
+  `BREVO_WEBHOOK_TOKEN` inventado; sin `HUBSPOT_TOKEN` y sin `NEXT_PUBLIC_SAAS_ESCRITURA_URL` (el SaaS es
+  `https://juridico.iapro.cl`). El `ProveedorCrm` doble responde `crearNegocio` con `{ idExterno: "9001" }`.
+- Los cuerpos para `/api/conversion` se firman con `firmar` de `n8n/codigo/salidas.mjs` y `CONVERSION_HMAC_SECRET`; los
+  de `/api/salidas/pendientes`, con `N8N_HMAC_SECRET`.
+- **Lead de C1** (`LEAD = 11111111-1111-4111-8111-111111111111`): email `cliente.prueba@ejemplo.cl`, nombre «Ana
+  Prueba», estudio «Estudio Prueba», teléfono `+56911111111`, `oferta = "escritura"`, `calificacion = "califica"`,
+  `consentimiento_marketing = true`, `etapa_venta = "demo_hecha"`, `crm_negocio_id = "9001"`, `correo_secuencia = "se"`,
+  `correo_paso = 1`, `correo_estado = "agendo"`, `correo_ultimo_envio = 2026-12-17T13:00:00.000Z`, `correo_clics = 0`,
+  `interes = "frio"`, `hubspot_sincronizado = false`, creado 30 días antes, y una fila de `lead_eventos` con
+  `etapa_venta = "demo_hecha"` del `2026-12-20T13:00:00.000Z`.
+- **Lead de C7** (`LEAD7 = 22222222-2222-4222-8222-222222222222`): email `otra.prueba@ejemplo.cl`, nombre «Bea Prueba»,
+  `oferta = "escritura"`, `calificacion = "califica"`, `consentimiento_marketing = true`, `etapa_venta = "calificado"`,
+  `crm_negocio_id = null`, sin citas, `correo_secuencia = "se"`, `correo_paso = 2`, `correo_estado = "activo"`,
+  `correo_ultimo_envio = 2026-12-14T13:00:00.000Z`, `correo_clics = 0`, `interes = "frio"`, creado el
+  `2026-12-08T13:00:00.000Z`.
+- Las horas `13:00Z` a `14:20Z` son las 10:00 a 11:20 de Chile, en días hábiles (martes 22, miércoles 23, lunes 28 y
+  miércoles 30 de diciembre de 2026).
 
 **Del cambio:**
 
-- **C1** · Dado `token = firmarToken("11111111-1111-4111-8111-111111111111", "saas", N8N_HMAC_SECRET de prueba)`, la
-  base `https://saas.ejemplo.cl` y la búsqueda de la visita
-  `?utm_source=ig&utm_content=reel-1&email=ana%40empresa-prueba.cl&nombre=Ana%20Prueba&telefono=%2B56911111111` ·
-  Cuando se arman tres enlaces: `enlaceEntradaSaas({ utm: { source: "email", medium: "se", campaign: "secuencia-se", content: "se-e3" }, token }, base)`,
-  `enlaceEntradaSaas({ utm: { source: "sitio_web", medium: "referral", content: "escritura-gracias" }, token: null }, base)`
-  y `enlacePruebaEscritura(<esa búsqueda>, base)` · Entonces en los tres las claves de la consulta son un subconjunto de
-  `origen`, `l`, `utm_source`, `utm_medium`, `utm_campaign` y `utm_content`; ninguno contiene `@` ni `%40`; ningún
-  parámetro salvo `l` contiene `ana`, `Ana`, `Prueba` ni `911111111`; el primero trae `l` con la forma
-  `11111111-1111-4111-8111-111111111111.<firma base64url>` (un solo punto, nada más) y los otros dos no traen `l`
-  · **Respuesta:** issue.md §Respuestas RF-54 · P1 y P2 (gracias y descarte sin `l`)
-  · **Verifica:** `src/lib/enlaces-saas.test.ts` › «RN-21 · C1 · nunca el email»
-- **C2** · Dado el texto de `src/lib/enlaces-saas.ts` y de `src/lib/conversion.ts` · Cuando se buscan las palabras
-  `mercadopago`, `tarjeta` y `password` sin distinguir mayúsculas · Entonces no hay ninguna coincidencia en ninguno de
-  los dos archivos (código ni comentarios)
-  · **Verifica:** `src/lib/conversion.test.ts` › «RN-21 · C2 · sin cobro ni contraseñas en el código», y el comando de
-  la Spec `grep -r "mercadopago\|tarjeta\|password" src/lib/enlaces-saas.ts src/lib/conversion.ts` no imprime nada y
-  sale con código 1 (con código 2 falta uno de los archivos: también es FAIL)
-- **C3** · Dado los datos de las pruebas · Cuando se llama `manejarConversion` con el cuerpo, firmado con
-  `CONVERSION_HMAC_SECRET` y vigente,
-  `{ "saas": "escritura", "evento": "cuenta_creada", "idExterno": "cuenta-prueba-1", "email": "ana@empresa-prueba.cl", "password": "Clave-Prueba-123", "tarjeta": "4111 1111 1111 1111", "cvv": "987" }`
-  · Entonces el `status` es el mismo que con ese cuerpo sin `password`, `tarjeta` ni `cvv`; ninguna URL ni ningún cuerpo
-  de las llamadas a `fetch` (tampoco los `POST` a `…/rest/v1/salidas?on_conflict=clave`) contiene `password`,
-  `tarjeta`, `cvv`, `Clave-Prueba-123`, `4111 1111 1111 1111` ni `4111111111111111`; ninguna línea del logger contiene
-  esos textos; y el `POST` a `https://supabase.ejemplo.cl/rest/v1/conversiones` no lleva ninguna clave fuera de `saas`,
-  `evento`, `id_externo`, `email`, `plan` y `recibido_en`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RN-21 · C3 · no guarda contraseñas ni datos de pago»
-- **C4** · Dado los datos de las pruebas · Cuando se llama `manejarConversion`, firmados, con los eventos
-  `cuenta_creada`, `plan_contratado` (con `"plan": "plan-prueba"`) y `cuenta_cancelada` del mismo email, cada uno con su
-  `idExterno` · Entonces todas las llamadas a `fetch` van a `https://supabase.ejemplo.cl/`; ninguna va a
-  `juridico.iapro.cl` (la URL del SaaS de `src/config/publico.ts`) ni a un host que contenga `mercadopago`: el embudo no
-  crea la cuenta ni cobra
-  · **Verifica:** `src/lib/conversion.test.ts` › «RN-21 · C4 · el embudo solo recibe: no llama al SaaS ni a un medio de pago»
-- **C5** · Dado los datos de las pruebas · Cuando se llama `manejarConversion`, firmado, con el evento `cuenta_creada`
-  sin `password`, `tarjeta` ni `cvv` · Entonces `JSON.stringify(body)` de la respuesta no contiene `Ana Prueba`,
-  `Notaría Prueba`, `+56 9 1111 1111`, `911111111` ni `ana@empresa-prueba.cl`
-  · **Verifica:** `src/lib/conversion.test.ts` › «RN-21 · C5 · la respuesta no le devuelve al SaaS datos del lead»
-- **C6** · Dado `secreto` sin valor (`CONVERSION_HMAC_SECRET` ausente) y el cuerpo de C3 firmado con un secreto de
-  prueba · Cuando se llama `manejarConversion` · Entonces responde `{ status: 503, body: { ok: false } }`, el fetch
-  simulado no se llama ni una vez y ninguna línea del logger contiene `ana@empresa-prueba.cl`, `Clave-Prueba-123`,
-  `4111 1111 1111 1111` ni `cuenta-prueba-1`: hasta que el responsable ponga el secreto, el embudo no recibe ni guarda
-  nada del SaaS
-  · **Respuesta:** issue.md §Respuestas RN-21 · P2
-  · **Verifica:** `src/lib/conversion.test.ts` › «RN-21 · C6 · sin secreto no recibe nada del SaaS»
-- **C7** · Dado la rama de la tanda con este bloque construido · Cuando se corre
-  `git diff --name-only origin/dev...HEAD -- 'docs/_md' 'docs/brain/spec-mapa.md' ':(exclude).fabrica'` · Entonces no
-  imprime nada: ni la Spec ni su mapa cambian en la tanda (el «Estado» de RN-21 lo cambia el responsable al publicar)
-  · **Respuesta:** issue.md §Respuestas RN-21 · P1
-  · **Verifica:** el comando de arriba, salida vacía. Es un comando y no un test porque mide el diff de la rama, no el
-  comportamiento del código
+- **C1** · Dado el lead de C1 · Cuando corren (1) `POST /api/salidas/pendientes` a las `2026-12-22T13:00:00.000Z` y otra a
+  las `13:10`, (2) de la salida `correo` con `etiqueta = "se-e4"` que devuelve alguna de las dos pasadas se toma, en su
+  `texto`, la URL que empieza con `https://juridico.iapro.cl/` y su parámetro `l`, (3) llega a `POST /api/email/brevo`,
+  con el Bearer correcto, `{"event":"click","email":"cliente.prueba@ejemplo.cl","tags":["se-e4"],"link":<esa URL>}` a las
+  `13:30`, y (4) llega a `POST /api/conversion` a las `14:00` el cuerpo firmado
+  `{"saas":"escritura","evento":"cuenta_creada","idExterno":"cuenta-prueba-1","email":"cliente.prueba@ejemplo.cl","token":<ese l>}`
+  · Entonces la URL es exactamente
+  `https://juridico.iapro.cl/crear-cuenta?origen=embudo&l=<l>&utm_source=email&utm_medium=se&utm_campaign=secuencia-se&utm_content=se-e4`;
+  tras el clic el lead queda con `interes = "caliente"` y `correo_clics = 1`; la conversión responde
+  `{ status: 200, body: { ok: true } }`, en esa llamada no hay ninguna petición a `…/rest/v1/rpc/lead_por_email` (el lead
+  se encontró por el token del enlace) y el lead queda con `etapa_venta = "prueba"` y `correo_estado = "convertido"`
+  · **Integración:** navegación (une RF-54 · C5 con RN-20 de la tanda C y con RF-55 · C9 y C17; el «salto» es el enlace
+  del correo al SaaS y su vuelta por el webhook, ver §6 S1) · **Verifica:** `src/lib/integracion-conversion.test.ts` ›
+  «INT-1 · C1 · del botón del correo al SaaS y de vuelta por el token»
+- **C2** · Dado el lead de C1 después de los pasos de C1 · Cuando corren, en este orden, `POST /api/salidas/pendientes`
+  a las `2026-12-22T14:10:00.000Z`; `POST /api/conversion` con `evento: "plan_contratado"`, `idExterno: "pago-prueba-1"`,
+  `plan: "mensual"` y el mismo `token` a las `2026-12-23T13:00:00.000Z`; la pasada de las `13:10`; el mismo cuerpo de
+  `plan_contratado` otra vez, con firma nueva, a las `13:20`; `POST /api/conversion` con `evento: "cuenta_cancelada"`,
+  `idExterno: "cuenta-prueba-1"` y el mismo `token` a las `2026-12-28T13:00:00.000Z`; la pasada de las `13:10`; y una
+  última pasada a las `2026-12-30T13:00:00.000Z` · Entonces el lead recorre `etapa_venta`: `demo_hecha` → `prueba` →
+  `cliente` → `perdido` y termina con `saas_plan = "mensual"`, `correo_estado = "convertido"` y `correo_paso = 4`; el
+  aviso `cuenta_cancelada` no deja ningún `PATCH` cuyo cuerpo lleve `correo_estado`; `lead_eventos` del lead tiene
+  exactamente cuatro filas, con `etapa_venta` en orden `demo_hecha`, `prueba`, `cliente` y `perdido`; `conversiones` tiene
+  exactamente tres filas (`cuenta_creada`/`cuenta-prueba-1`, `plan_contratado`/`pago-prueba-1` y
+  `cuenta_cancelada`/`cuenta-prueba-1`, todas con `saas = "escritura"`); las salidas del lead cuya clave no empieza con
+  `crm:` son exactamente `secuencia:<LEAD>:se-e4`, `mover_negocio:<LEAD>:prueba`, `mover_negocio:<LEAD>:cliente` y
+  `mover_negocio:<LEAD>:perdido`, las tres de `mover_negocio` en estado `hecha`; `moverNegocio` del CRM doble recibió
+  exactamente `("9001", "prueba")`, `("9001", "cliente")` y `("9001", "perdido")`, en ese orden, y `crearNegocio` ninguna
+  llamada; el aviso repetido de las `13:20` responde `{ status: 200, body: { ok: true } }` sin ningún `POST` ni `PATCH` a
+  Supabase; la pasada del 30 (cuando sin conversión le tocaría `se-e5`) no encola ninguna salida `correo` para el lead;
+  cada respuesta de `/api/conversion` es exactamente `{ ok: true }`; y en toda la prueba ninguna llamada a `fetch` va a
+  `juridico.iapro.cl`, a un host que contenga `mercadopago`, a `api.hubapi.com`, a `api.brevo.com` ni a
+  `graph.facebook.com` · **Respuesta:** issue.md §Respuestas RF-55 · P1 (la cancelación no toca SE) · **Integración:**
+  estados (une RF-55 · C8, C11, C13, C15, C17 y C18 con RF-51 y RN-18 de la tanda C, RN-19 y RN-21 · C4 y C5) ·
+  **Verifica:** `src/lib/integracion-conversion.test.ts` › «INT-1 · C2 · la venta recorre prueba, cliente y perdido, y el
+  negocio se mueve una vez por etapa»
+- **C3** · Dado tres escenarios —(i) el lead de C1 pero con `etapa_venta = "demo_agendada"`; (ii) una base sin ningún lead
+  con `cliente.prueba@ejemplo.cl`; (iii) esa misma base vacía— y los tres botones de una visita sin lead:
+  `enlacePruebaEscritura("?utm_source=ig&utm_content=reel-1")` (landing), `armarGracias({ saasUrl: "https://juridico.iapro.cl" }).prueba.href`
+  (`/escritura/gracias`) y `flujoDe("escritura").descarte.noEsMomento.href` (descarte) · Cuando llega a
+  `POST /api/conversion`, firmado, un `cuenta_creada` sin `token` —en (ii) con
+  `privacidadAceptadaEn: "2026-12-22T13:58:00.000Z"`, en (i) y (iii) sin ese campo— y después corre
+  `POST /api/salidas/pendientes` a las `2026-12-22T14:10:00.000Z` · Entonces:
+  - los tres botones son exactamente
+    `https://juridico.iapro.cl/crear-cuenta?origen=embudo&utm_source=ig&utm_content=reel-1`,
+    `https://juridico.iapro.cl/crear-cuenta?origen=embudo&utm_source=sitio_web&utm_medium=referral&utm_content=escritura-gracias`
+    y
+    `https://juridico.iapro.cl/crear-cuenta?origen=embudo&utm_source=sitio_web&utm_medium=referral&utm_content=escritura-descarte`,
+    ninguno con el parámetro `l` (Respuesta RF-54 · P1 y P2);
+  - en (i) hay un `POST` a `…/rest/v1/rpc/lead_por_email` con cuerpo `{ "p_email": "cliente.prueba@ejemplo.cl" }`, el lead
+    queda en `prueba`, se encola `mover_negocio:<LEAD>:prueba` y la pasada llama `moverNegocio("9001", "prueba")`;
+  - en (ii) `leads` suma exactamente una fila (`<NUEVO>`, el id que devuelve el modelo) con
+    `email = "cliente.prueba@ejemplo.cl"`, `oferta = "escritura"`, `consentimiento_marketing = false`,
+    `privacidad_aceptada_en = "2026-12-22T13:58:00.000Z"` y `etapa_venta = "prueba"`; las salidas de ese lead cuya clave
+    no empieza con `crm:` son exactamente `negocio:<NUEVO>`, con carga `{ "etapa": "prueba" }` (ninguna `mover_negocio`
+    ni `secuencia`); tras la pasada `crearNegocio` se llamó exactamente una vez, con etapa `"prueba"`, esa salida quedó
+    `hecha` y el lead con `crm_negocio_id = "9001"` (Respuesta RF-55 · P2);
+  - en (iii) responde `{ status: 422, body: { ok: false } }`, `leads`, `salidas` y `conversiones` quedan con las mismas
+    filas que antes y `crearNegocio` no se llama (Respuesta RF-55 · P3);
+  - en ninguno de los tres una URL pedida contiene `cliente.prueba` ni `%40`
+  · **Respuesta:** issue.md §Respuestas RF-54 · P1 y P2, RF-55 · P2 y P3 · **Integración:** estados (une RF-54 · C3, C8 y
+  C9 con RF-55 · C10, C15, C16, C19 y C20 y con `entregarNegocio` de RF-51) · **Verifica:**
+  `src/lib/integracion-conversion.test.ts` › «INT-1 · C3 · la visita sin lead se une por email o crea el lead con su
+  negocio, y sin privacidad no guarda nada»
+- **C4** · Dado el lead de C1 y el `l` de su correo `se-e4` (obtenido como en C1) · Cuando se llaman (a)
+  `POST /api/conversion` con el cuerpo de C1 firmado con `N8N_HMAC_SECRET`, (b) `POST /api/salidas/pendientes` firmado
+  con `CONVERSION_HMAC_SECRET`, (c) `POST /api/conversion` con el cuerpo de C1 firmado con `t` = ahora − 200 s y
+  `POST /api/salidas/pendientes` firmado con `t` = ahora − 200 s, (d) `POST /api/conversion` sin `CONVERSION_HMAC_SECRET`
+  en el ambiente, (e) `leadDelToken(<l>, …)` con `N8N_HMAC_SECRET` y Supabase configurado y (f) `POST /api/email/baja` con
+  `t = <l>` desde la página (`origen=pagina`) · Entonces (a) y (b) responden 401 sin ninguna llamada a
+  `https://abcdefghijklmnopqrst.supabase.co`; en (c) la conversión responde 200 y la pasada responde 401 (los 300 s valen
+  solo para `/api/conversion`); (d) responde 503 sin ninguna llamada a Supabase (el estado de producción hasta que Sergio
+  ponga el secreto); (e) devuelve `{ ok: false }`, sin leer el lead (un token `saas` no abre la agenda); y (f) no deja
+  ningún `PATCH` a `…/rest/v1/leads` y el lead sigue con `consentimiento_marketing = true` (un token `saas` no da de baja)
+  · **Respuesta:** issue.md §Respuestas RN-21 · P2 (en (d)) · **Integración:** permisos (une RF-55 · C1, C2 y C3 y
+  RN-21 · C6 con RF-54 · C4 y con las puertas de n8n y de la baja de la tanda C; esta interfaz no tiene rol ni sesión, ver
+  §6 S2) · **Verifica:** `src/lib/integracion-conversion.test.ts` › «INT-1 · C4 · cada puerta exige su secreto y el token
+  saas solo sirve para la conversión»
+- **C5** · Dado el lead de C1 · Cuando la salida `correo` de `se-e4` que devuelve la pasada de C1 se pasa por
+  `mensajeBrevoSalida` de `n8n/codigo/salidas.mjs` y después corren los cuatro avisos de C1 y C2 · Entonces el mensaje
+  para Brevo tiene `subject` = «Tu operación, ahora en tu cuenta», `tags` = `["se-e4"]`, `headers` con
+  `List-Unsubscribe` y `List-Unsubscribe-Post`; su `textContent` contiene la URL de entrada de C1 y su `htmlContent` la
+  contiene con `&` o con `&amp;`; el `l` de esa URL cumple `leerToken(l, "saas", N8N_HMAC_SECRET) === LEAD` y
+  `leerToken(l, "agendar", N8N_HMAC_SECRET) === null`, y el `t` del enlace de baja del encabezado `List-Unsubscribe` es
+  distinto de `l`; ninguna URL de `https://juridico.iapro.cl` del correo contiene `@`, `%40`, `cliente.prueba`,
+  `Ana%20Prueba`, `Ana+Prueba` ni `911111111`; y ningún aviso del SaaS (C1 y C2) encola una salida con destino `correo` o
+  `social` · **Integración:** documentos (une RF-54 · C5 y RN-21 · C1 con RF-53 de la tanda C y RF-44) · **Verifica:**
+  `src/lib/integracion-conversion.test.ts` › «INT-1 · C5 · el correo con el botón al SaaS sale armado para Brevo y la
+  conversión no dispara correos»
+- **C6** · Dado el lead de C1 tras los pasos (1) a (3) de C1 · Cuando (a) el `POST` a `…/rest/v1/conversiones` responde
+  500 dos veces al primer aviso `cuenta_creada` y el SaaS manda el mismo cuerpo otra vez, con firma nueva, a las `14:05`;
+  y (b) en la pasada de las `14:10` `moverNegocio` rechaza con `new Error("HubSpot respondió 500 al mover el negocio")` y
+  en la pasada de las `14:20` responde bien · Entonces el primer aviso responde `{ status: 502, body: { ok: false } }` y el
+  reintento `{ status: 200, body: { ok: true } }`; al final `conversiones` tiene exactamente una fila de
+  `cuenta_creada`/`cuenta-prueba-1`, `lead_eventos` una sola fila `prueba` para el lead y la cola una sola salida
+  `mover_negocio:<LEAD>:prueba`; la pasada de las `14:10` responde 200 y deja esa salida `pendiente` con `intentos = 1`, y
+  la de las `14:20` la deja `hecha` con `moverNegocio` llamado dos veces en total, las dos con `("9001", "prueba")`; y
+  ninguna línea que recibió el logger en todo el caso contiene `cliente.prueba@ejemplo.cl`, «Ana Prueba», el valor de `l`
+  ni el de ninguno de los dos secretos · **Verifica:** `src/lib/integracion-conversion.test.ts` › «INT-1 · C6 · con
+  Supabase o el CRM caídos la conversión se completa sin duplicar»
+- **C7** · Dado el lead de C7 · Cuando corren (1) `POST /api/salidas/pendientes` a las `2026-12-22T13:00:00.000Z` y otra a
+  las `13:10`, (2) de la salida `correo` con `etiqueta = "se-e3"` que devuelve alguna de las dos pasadas se toma el `l` de
+  la URL que empieza con `https://juridico.iapro.cl/`, (3) llega a `POST /api/conversion` a las `14:00` el cuerpo firmado
+  `{"saas":"escritura","evento":"cuenta_creada","idExterno":"cuenta-prueba-7","email":"otra.prueba@ejemplo.cl","token":<ese l>}`,
+  y (4) corren la pasada de las `14:10` y una a las `2026-12-30T13:00:00.000Z` · Entonces tras (1) el lead queda con
+  `correo_paso = 3` y `correo_estado = "terminado"`; la conversión responde `{ status: 200, body: { ok: true } }` sin
+  ninguna petición a `…/rest/v1/rpc/lead_por_email`; el lead queda con `etapa_venta = "prueba"` y sigue con
+  `correo_estado = "terminado"` y `correo_paso = 3` (no pasa a `convertido`); `lead_eventos` tiene una fila
+  `etapa_venta = "prueba"` para `LEAD7`; `conversiones` tiene exactamente una fila `cuenta_creada`/`cuenta-prueba-7`; las
+  salidas de `LEAD7` cuya clave no empieza con `crm:` son exactamente `secuencia:<LEAD7>:se-e3` y `negocio:<LEAD7>` (carga
+  `{ "etapa": "prueba" }`); tras la pasada de las `14:10` `crearNegocio` se llamó exactamente una vez, con un lead de email
+  `otra.prueba@ejemplo.cl` y etapa `"prueba"`, la salida `negocio:<LEAD7>` quedó `hecha` con `id_externo = "9001"`, el lead
+  quedó con `crm_negocio_id = "9001"` y `moverNegocio` no se llamó; y la pasada del 30 no encola ninguna salida `correo`
+  para `LEAD7` · **Respuesta:** issue.md §Respuestas INT-1 · P2 y RF-55 · P2 · **Integración:** estados (une RF-54 · C5
+  con RF-55 · C9, C16, C17 y C18, RN-19 y `entregarNegocio` de RF-51) · **Verifica:**
+  `src/lib/integracion-conversion.test.ts` › «INT-1 · C7 · quien convierte tras se-e3 sigue terminado y su negocio nace en
+  prueba»
+- **C8** · Dado el diff de la rama contra la de integración · Cuando corren
+  `pnpm vitest run src/lib/integracion-conversion.test.ts src/lib/integracion-seguimiento.test.ts src/lib/integracion-escritura.test.ts src/lib/integracion-cerebro.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/enlaces-saas.test.ts src/lib/conversion.test.ts src/lib/firma.test.ts src/lib/email src/lib/correos src/lib/ofertas src/lib/salidas.test.ts src/lib/salidas-rutas.test.ts src/lib/salidas-n8n.test.ts src/lib/crm-etapas.test.ts src/lib/calendly-webhook.test.ts src/lib/escritura.test.ts`,
+  `git diff origin/dev...HEAD -- 'src/lib/integracion-seguimiento.test.ts' 'src/lib/integracion-escritura.test.ts' 'src/lib/integracion-cerebro.test.ts' 'src/lib/n8n-sin-negocio.test.ts' ':(exclude).fabrica'`
+  y `git diff --name-only origin/dev...HEAD -- 'docs/_md' 'docs/brain/spec-mapa.md' 'content/legal' ':(exclude).fabrica'`
+  · Entonces el primero termina sin ningún `failed` (incluidos `integracion-escritura.test.ts` › «C5 · ninguna pieza del
+  navegador importa el servidor ni lee un secreto» y «C15 · los tres botones de prueba gratis usan la misma URL del SaaS
+  sin datos personales»); el segundo no imprime nada (la tanda no cambió las redes de las tandas A, B y C); y el tercero no
+  imprime nada (ni la Spec, ni su mapa, ni los textos legales cambian en la rama: el «Estado» lo cambia una sesión de
+  Sergio al publicar) · **Respuesta:** issue.md §Respuestas INT-1 · P1 y RN-21 · P1 (en el tercer comando) ·
+  **Verifica:** los tres comandos exactos de arriba; son comandos y no tests porque miden la suite y el diff de la rama
 
 ## 6. Riesgos y supuestos
 
-- **Riesgo de datos (irreversible):** este bloque no escribe nada por sí mismo; las escrituras en `leads`,
-  `conversiones`, `lead_eventos` y `salidas` del Supabase iapro de **PRODUCCIÓN** son de RF-55 y solo ocurren cuando el
-  SaaS llame con el secreto real (`service_role` no puede borrar filas de `conversiones`). Las pruebas usan `fetch`
-  simulado y secretos generados en el test (innegociable 3 de `CLAUDE.md`, `issue.md:28`); nunca llaman a
-  `<ref>.supabase.co`, a HubSpot ni al SaaS. No hay escrituras al orquestador (n8n).
-- **Riesgo de seguridad:** C3 cierra la puerta a que un campo de más del SaaS (contraseña, tarjeta) termine en la base,
-  en la cola o en un log; C1, a que el enlace lleve un dato personal en la URL (ley 21.719); C6, a que el embudo reciba
-  algo antes de tener el aviso legal. `CONVERSION_HMAC_SECRET` nunca en el repo ni en los tests (RNF-07).
-- **Riesgo legal (ley 21.719) y paso del responsable, en este orden** (Respuesta RN-21 · P2, `CLAUDE.md` innegociable 1,
-  Spec RF-60):
-  1. Publicar en `content/legal/privacidad.md` el párrafo de RF-60 que dice que el embudo recibe del SaaS el email y el
-     plan (tanda E, fuera de esta tanda).
-  2. **Después**, Sergio entra a Railway → proyecto `embudo-iapro` → ambiente `production` → servicio de la app →
-     «Variables» → «New Variable», nombre `CONVERSION_HMAC_SECRET`, con el mismo valor que el SaaS (diseño §14).
-  Mientras no esté el secreto, la ruta responde 503 y no recibe nada (C6): es el comportamiento esperado en el
-  intertanto, no una falla.
-- **Nivel de riesgo esperado: medio** para este bloque, por `src/app/api/conversion/route.ts` (capa de servidor,
-  `src/app/api/**`) y por el juicio de `plataforma-automatizacion` (un Route Handler nuevo que recibe webhooks, al menos
-  medio). Lo subiría a **alto** tocar `docs/_md/**`, `content/legal/**`, una migración o un `CLAUDE.md`; ninguno está en
-  §4 y C7 vigila que la Spec no cambie (Respuesta RN-21 · P1).
-- **S1** · `enlaceEntradaSaas` y `src/lib/enlaces-saas.test.ts` los deja el bloque 1 (RF-54), que va antes
-  (`issue.md:16`); la firma de la función es la de `01-spec-RF-54.md` §3. Si el bloque 1 la nombró distinto o quedó
-  parcial, C1 se prueba con la función del enlace con lead que haya y el arreglo mínimo va en `src/lib/enlaces-saas.ts`.
-- **S2** · La búsqueda de C2 en vitest no distingue mayúsculas (más estricta que el `grep` de la Spec, que sí distingue):
-  RN-21 prohíbe contraseñas y datos de pago sin importar cómo se escriban. Un comentario como «sin tarjeta» en esos dos
-  archivos también falla.
-- **S3** · El esquema zod de RF-55 ignora los campos desconocidos (skill `stack-app` §Pantalla y servidor), así que un
-  cuerpo con `password` o `tarjeta` de más recibe el mismo `status` que sin ellos (C3), sin que RN-21 fije cuál es.
-- **S4** · `conversiones` guarda el email que manda el SaaS (columna `email`, línea 100 de la migración): es lo que el
-  SaaS informa, no algo que el embudo le entregue, y RN-21 no lo prohíbe.
-- **S5** · La salida `negocio` que RF-55 encola para un lead sin `crm_negocio_id` (Respuesta RF-55 · P2) lleva carga
-  `{ etapa }` y va a la cola `salidas` de Supabase, no al SaaS: C3 y C4 la cubren igual que a `mover_negocio`. Lo que
-  la cola mande después a HubSpot no es el SaaS y queda fuera de RN-21.
+- **Riesgo de datos (irreversible):** esta spec no escribe en ninguna parte: su único archivo es un test con `fetch`, el
+  reloj y el logger simulados y un Supabase **en memoria**; nunca toca el proyecto `embudo-iapro` de producción, el portal
+  `52065410` de HubSpot, el n8n **iapro · PRODUCCIÓN** ni el SaaS. Lo irreversible lo traen los bloques: RF-55 inserta en
+  `leads` y en `conversiones` (donde `service_role` solo tiene `select, insert`: una fila mala se queda) y encola crear y
+  mover negocios hacia HubSpot (un negocio creado no se borra solo); RF-54 cambia el botón de los correos `se-e3` y `se-e4`
+  que salen por la cola y el destino de dos botones públicos. Esta spec existe para medir que nada se escribe, se crea ni
+  se mueve dos veces (C2, C3, C6, C7).
+- **Riesgo de seguridad:** ninguno nuevo. Los dos secretos se generan en el test; C4 prueba que cada puerta solo acepta su
+  secreto y que la ventana de 300 s no se extiende a las rutas de n8n; C3, C5 y C6 prueban que los enlaces, las URL pedidas
+  y los logs no llevan el email, el nombre, el token ni un secreto.
+- **Nivel esperado: medio** para la tanda completa: lo fija `src/app/api/conversion/route.ts` (`src/app/api/**`, capa de
+  servidor) y el juicio de `plataforma-automatizacion` («un Route Handler nuevo que reciba webhooks → al menos medio») y de
+  `plataforma-datos` (la tanda encola crear y mover negocios en HubSpot: «al menos medio»). Este bloque por sí solo sería
+  `bajo` (un test co-ubicado) y no baja el de la tanda. Lo subiría a **alto** tocar `docs/_md/**`,
+  `supabase/migrations/**`, `n8n/**`, `content/legal/**` o un `CLAUDE.md`; ninguno está en §4 de ninguna spec de la tanda
+  y C8 vigila los tres primeros de la lista de documentos. El revisor-riesgo puede subirlo por juicio si considera que el
+  botón de los correos SE es «lo que sale por la cola».
+- **Pasos del responsable (Sergio), fuera del PR, en este orden:**
+  1. **Al publicar la tanda a `main`** (Respuesta INT-1 · P1), una sesión suya cambia en
+     `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` la columna «Estado» a «construido» (con la fecha) de estas filas, y
+     después corre `pnpm spec:mapa` y commitea el mapa en el mismo commit:
+     - §6.7 (esta tanda): **RF-54**, **RF-55** y **RN-21**;
+     - §6.8 (corrección que pide el issue; ya en producción por #106): **RF-56** y **RN-22**;
+     - §6.5 y §6.6 (tanda C, que siguen «pendiente»): **RF-51**, **RF-52**, **RN-18**, **RF-53**, **RN-19** y **RN-20**.
+       En la de RF-51, además, la ampliación de la Respuesta RF-55 · P2: el negocio también nace en «Prueba» o «Cliente»
+       cuando el lead llega por el SaaS sin haber agendado (S7).
+  2. Publicar en `content/legal/privacidad.md` el párrafo de RF-60 que dice que el embudo recibe del SaaS el email y el
+     plan (tanda E, fuera de esta tanda) · Respuesta RN-21 · P2.
+  3. **Después** del paso 2: Railway → proyecto `embudo-iapro` → ambiente `production` → servicio de la app →
+     «Variables» → «New Variable», nombre `CONVERSION_HMAC_SECRET`, con el mismo valor que en el gestor de secretos del
+     SaaS. Hasta entonces la ruta responde 503 y no guarda nada (C4 (d)): es el comportamiento esperado.
+  4. En el issue del lado del SaaS (`smorales-ia/SASS`, plan de tandas §5, último issue; crearlo si aún no existe):
+     conservar `l` y devolverlo como `token`, mandar siempre `privacidadAceptadaEn` para un lead nuevo y **no reintentar
+     ante 4xx**, solo ante 5xx (Respuesta RF-55 · P3).
+- **S1 · `navegación` sin pantallas:** la tanda no crea pantallas; solo cambia el destino de dos botones existentes
+  (gracias y descarte, C3). La clase `navegación` se verifica con el único salto que la tanda agrega de punta a punta: el
+  botón del correo `se-e4` lleva al SaaS con `l`, y el SaaS lo devuelve como `token` en el webhook (diseño §9; RF-55 «busca
+  el lead por token»). Que el SaaS conserve `l` lo construye su propio issue y no se puede verificar aquí.
+- **S2 · `permisos` sin roles:** esta interfaz no tiene sesión de usuario ni roles (skill `stack-app` §Pantalla y
+  servidor), así que la clase `permisos` se verifica con lo que protege cada puerta: la firma con su secreto y su
+  tolerancia, y la separación de usos del token (C4), como hizo la integración de la tanda C.
+- **S3 · El orden de los bloques es 1 → 2:** el test usa `enlaceEntradaSaas` (RF-54) solo a través del correo que arma la
+  pasada y de los botones, y `manejarConversion` (RF-55) solo a través de su ruta. Si un bloque quedó PARCIAL, el criterio
+  que lo une falla y lo dice: no se arregla aquí (§3 NO).
+- **S4 · El modelo en memoria no es la base:** la llave única de `conversiones`, el `POST` a `leads` con
+  `return=representation` y los triggers `leads_evento_alta`, `leads_crm_alta`, `leads_evento_cambio` y
+  `leads_crm_cambio` se simulan en el test, como ya hace `src/lib/integracion-seguimiento.test.ts`; su texto real está en
+  las migraciones ya aplicadas (`supabase/migrations/20261214120000_embudo_escritura.sql`,
+  `supabase/migrations/20261128200000_leads.sql`). Si el modelo y la migración se separan, manda la migración.
+- **S5 · La cancelación no toca SE:** tras `cuenta_cancelada` el lead sigue `convertido` (RN-19: «nadie revive») y no
+  vuelve a recibir correos (C2, pasada del 30). Fuente: Respuesta RF-55 · P1 y `01-spec-RF-55.md` C17.
+- **S6 · El clic en el SaaS cuenta como `caliente`:** RN-20 compara el origen del enlace con el de `SAAS_ESCRITURA_URL`;
+  RF-54 solo agrega la ruta, `l` y los UTM, así que el origen no cambia (C1). Fuente: `01-spec-RF-54.md` §3 NO.
+- **S7 · Amplía RF-51** (Respuesta RF-55 · P2, que pide anotarlo como supuesto): con esta tanda un lead que llega a
+  `prueba` o `cliente` por el SaaS sin negocio también lo tiene, creado directamente en esa etapa (C3 (ii), C7). Fuente:
+  `01-spec-RF-55.md` S8. La fila de RF-51 la actualiza la sesión de Sergio (paso 1).
+- **S8 · Quien convierte tras `se-e3` sigue `terminado`:** RF-55 solo saca de SE a un `activo` (`01-spec-RF-55.md` C17,
+  `aplicarSalidaSe` con `soloActivo`); no recibe más correos porque `siguienteCorreoSe` no manda nada a `prueba` ni
+  `cliente`, y el dato queda en `conversiones` y `lead_eventos` (C7). Fuente: Respuesta INT-1 · P2.
+- **S9 · Los botones sin lead usan los UTM del sitio:** gracias y descarte llevan `utm_source=sitio_web` y
+  `utm_medium=referral` con su `utm_content` (C3). Fuente: `01-spec-RF-54.md` S8 y C8/C9, que interpretan «la convención de
+  la landing» de la Respuesta RF-54 · P2; si el bloque 1 la construye distinto, manda su spec y C3 se ajusta en esta
+  carpeta, no en el bloque.
 
 ## 7. Preguntas abiertas
 
-Ninguna. Las dos de la versión anterior (RN-21 · P1 y P2) las respondió el responsable y quedaron en C7 y C6.
+- Ninguna. Las dos de la versión anterior (INT-1 · P1 y P2) quedaron resueltas por `issue.md` §Respuestas y están
+  aplicadas en C7, C8 y §6. La P1 de `01-spec-RF-55.md` (clave `negocio:<lead.id>` compartida con Calendly) es de ese
+  bloque; C3 y C7 usan leads que nunca agendaron por Calendly y no dependen de ella.
 
 ## 8. Fuera de la Spec
 
-- Una lista de palabras prohibidas más amplia («contraseña», «Mercado Pago» con espacio, «cvv», «webpay») en la
-  búsqueda de C2: la Spec nombra solo `mercadopago`, `tarjeta` y `password`.
-- Extender la búsqueda de C2 a `src/app/api/conversion/route.ts` u otros archivos: la Spec nombra solo
-  `src/lib/enlaces-saas.ts` y `src/lib/conversion.ts`.
+- Una prueba de extremo a extremo con el SaaS real (`juridico.iapro.cl`), HubSpot, Brevo o el Supabase de producción: la
+  fábrica nunca habla con producción (skills `plataforma-datos` y `plataforma-automatizacion`) y la Spec no pide ese
+  ambiente.
+- Un aviso a Sergio cuando llega una conversión (correo o mensaje): la Spec no lo pide (igual que `01-spec-RF-55.md` §8).
+- Una medición de «qué correo trajo la cuenta» (análoga a `correo_agendo_desde`): Respuesta INT-1 · P2, es otra RF de
+  medición.
