@@ -85,7 +85,10 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 
 ## Token y ambientes
 - Un solo secreto para HubSpot: `HUBSPOT_TOKEN` (clave de servicio «Embudo iapro» del portal, con lectura y escritura de
-  contactos), solo en las variables de Railway y solo en el servidor. Los demás secretos de la Spec RNF-02 son
+  contactos **y de negocios**: `crm.objects.contacts.read|write` y `crm.objects.deals.read|write`), solo en las
+  variables de Railway y solo en el servidor. Los alcances de negocios los necesitan RF-51 y RF-52 (crear y mover el
+  negocio del lead); sin ellos la pasada de etapas responde 502 y ninguna prueba lo avisa, porque el token no se toca
+  en los tests (issue #117, 22-dic-2026). Los demás secretos de la Spec RNF-02 son
   `SUPABASE_SECRET_KEY` (arriba) y los de Calendly, n8n y Brevo (skill `plataforma-automatizacion`). Nunca `NEXT_PUBLIC_HUBSPOT_*`, nunca en el repo, un test o un informe.
 - **No hay portal de pruebas** (`base_pruebas` de la config es un marcador): dev y producción escriben en el mismo
   portal si tienen token. Por eso el ambiente dev de Railway va **sin** `HUBSPOT_TOKEN` (sus leads quedan en los logs)

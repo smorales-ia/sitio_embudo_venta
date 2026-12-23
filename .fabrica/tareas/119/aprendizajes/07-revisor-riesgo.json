@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-22T19:35:00Z",
+  "paso": "riesgo",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 2 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/01-spec.md", "seccion": "§6 Riesgos y supuestos (S4: healthcheck del hosting)", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/03-construccion.md", "seccion": "Pendientes del aprobador (expresión medida a mano)", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/05-rev-codigo.json", "seccion": "hallazgos baja", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/06-aprobacion.json", "seccion": "descartes (vacío)", "util": "si" },
+      { "ruta": ".fabrica/tareas/119/04-gate.json", "seccion": "sha", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿El servicio dev o production del hosting tiene un healthcheck del panel apuntando a /api/salud?",
+        "donde_busco": ["docs/brain/infra-y-cuentas.md", "Grep api/salud|healthcheck en el repo", "Glob railway.json, railway.toml, nixpacks.toml"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Cambiar el código HTTP de un endpoint de salud es riesgo de despliegue que el gate no ve: un healthcheck del panel del hosting puede tumbar los despliegues.",
+      "sintoma": "La tarea pasa sin_configurar de 200 a 503 en /api/salud; dev no tiene las variables de Supabase y responderá 503.",
+      "causa_raiz": "La config de healthcheck del hosting vive en el panel, no en el repo; el script de riesgo solo ve src/app/api/** (medio).",
+      "prevencion": "Cuando un diff cambie el status de una ruta de salud, la spec pide confirmar el healthcheck del panel como paso del responsable (aquí lo hace S4).",
+      "firma": "api/codigo-http-ruta-salud",
+      "alcance": "plataforma:railway",
+      "evidencia": [
+        { "ruta": "src/app/api/salud/route.ts", "linea": 14, "extracto": "const { status, cuerpo } = await estadoSalud(process.env);" },
+        { "ruta": "src/lib/supabase.ts", "linea": 173, "extracto": "if (!config) return { status: 503, cuerpo: { ok: true, supabase: \"sin_configurar\" } };" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla en riesgo.reglas_proyecto: src/app/api/salud/** → alto con el motivo «la ruta de salud puede ser el healthcheck del hosting (panel, fuera del repo)».",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La prueba de un workflow de n8n que solo busca subcadenas no garantiza que la expresión compile: el riesgo alto por n8n/workflows/** sigue justificado.",
+      "sintoma": "En la vuelta 1 el jsonBody de «Avisar por correo» no compilaba y C8 estaba verde; en la vuelta 2 se midió a mano.",
+      "causa_raiz": "Las expresiones ={{ … }} de n8n no se evalúan en el gate.",
+      "prevencion": "Una prueba que evalúe cada ={{ … }} con new Function y variables simuladas y haga JSON.parse del resultado.",
+      "firma": "tests/expresion-n8n-sin-evaluar",
+      "alcance": "plataforma:n8n",
+      "evidencia": [
+        { "ruta": "src/lib/supabase-despierto.test.ts", "linea": 110, "extracto": "expect(cuerpo, presente).toContain(presente);" },
+        { "ruta": ".fabrica/tareas/119/05-rev-codigo.json", "extracto": "C8 solo busca subcadenas en jsonBody, así que una expresión que no compila volvería a pasar en verde" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/n8n-sin-negocio.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en la guardia de n8n que recorra n8n/workflows/pruebas/*.json, extraiga cada valor que empieza con ={{ y compruebe que new Function('$env','$prevNode','$now','$json','return (' + expr + ')') no lanza.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

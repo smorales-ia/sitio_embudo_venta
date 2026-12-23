@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 119,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk96ic8qknBCscYpe7V",
+  "fecha": "2026-12-22T19:40:20Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 213,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Una prueba que solo busca subcadenas en una expresión ={{ }} de n8n pasa en verde aunque la expresión no compile (\\n literal dentro de un string); lo detectó el revisor de código y costó una vuelta. Conviene un caso de la guardia que compile cada expresión de los workflows.",
+      "firma": "n8n/expresion-no-compila-pasa-en-verde",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [{ "comando": "06-aprobacion.json vuelta 1", "extracto": "jsonBody del nodo «Avisar por correo»: SyntaxError: Invalid or unexpected token" }],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
