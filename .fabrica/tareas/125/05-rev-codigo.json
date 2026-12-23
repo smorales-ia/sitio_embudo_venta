@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "alta",
+      "archivo": "src/lib/conversion.ts",
+      "linea": 300,
+      "detalle": "El reintento después de un 502 pierde el negocio del CRM. La etapa se escribe (línea 274, o en el alta de la línea 248) antes de encolar el negocio (líneas 300-311). Si encolarSalida o encolarMoverNegocio falla, se responde 502 y el SaaS reintenta: el lead ya está en la etapa del evento, etapaAAplicar devuelve null, no se encola nada, se inserta la fila en conversiones y se responde 200. Un cliente que pagó queda sin negocio (o sin moverse) en el pipeline para siempre: el trigger de leads solo copia el contacto. Lo mismo pasa si el alta del lead se guarda y la respuesta se pierde. Contradice S5 de la spec (los efectos se repiten sin duplicarse), RN-16 y el comentario de las líneas 7-9. calendly-webhook.ts (líneas 286-299) ya resuelve este caso: vuelve a encolar si el lead ya está en la etapa de destino.",
+      "sugerencia": "Dos cambios en conversion.ts, sin tocar pruebas del candado. (1) Lead existente: encolar el negocio (mover o crear) con la etapa que aprobó etapaAAplicar ANTES del PATCH de etapa_venta; si la cola falla no se ha escrito nada y el reintento la repite, y si falla el PATCH la clave evita el duplicado. C12, C14 y C15 siguen igual porque sin etapa aprobada no se encola. (2) Para el lead recién creado cuyo encolado falló: cuando el lead no tiene crm_negocio_id, el evento no es cuenta_cancelada y lead.etapa === etapaEvento, encolar `negocio` con etapaEvento (la clave negocio:<id> lo hace idempotente). C12 no se afecta (ese lead tiene negocio) ni C14 (la etapa es distinta). (2) roza la línea de §3 NO «crear el negocio para un lead cuya etapa no cambió»: el constructor lo anota como desvío, justificado por S5, para el aprobador. Falta además una prueba del reintento (salidas responde 500 y la segunda llamada encola): es de la etapa 2."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/conversion.ts",
+      "linea": 306,
+      "detalle": "La clave `negocio:<lead.id>` queda escrita en dos archivos (aquí y en src/lib/calendly-webhook.ts:294). La idempotencia entre los dos depende de que no diverjan (FA-55). La spec prohíbe tocar salidas.ts y la clave de Calendly en este bloque.",
+      "sugerencia": "No cambiar en este bloque. En el bloque de integración (o una tarea posterior), exportar una función claveNegocio(leadId) junto a encolarSalida y usarla en ambos."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/conversion.ts",
+      "linea": 46,
+      "detalle": "`as [string, ...string[]]` borra el tipo: c.saas queda como string cuando solo puede ser una oferta.",
+      "sugerencia": "Usar `as [Exclude<Oferta, \"diagnostico\">, ...Exclude<Oferta, \"diagnostico\">[]]`, importando el tipo Oferta de @/lib/lead."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 274,
+      "detalle": "El comentario de salidaSe dice «Ninguno de los tres vuelve a poner `activo`», pero ahora los tipos son cuatro con `convertido`.",
+      "sugerencia": "Cambiar «Ninguno de los tres» por «Ninguno»."
+    }
+  ]
+}
