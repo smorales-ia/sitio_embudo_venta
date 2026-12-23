@@ -1,0 +1,90 @@
+{
+  "version": 3,
+  "issue": 86,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T19:30:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril de la tarea · §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/86/01-spec.md", "seccion": "§3 Alcance · §5 Criterios C1-C8", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion · gate.liviano · gate.entorno", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas 14-15", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "líneas 106-125 (cálculo del carril)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué veredicto da el auditor cuando el diff de producto de la rama está vacío porque el trabajo ya entró a la rama de integración por otro PR?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".fabrica/tareas/86/01-spec.md"],
+        "respuesta_hallada_en": "git log origin/dev -- docs/brain/migraciones-aplicadas.md (PR #101, commits 70ffdd7 y 686f7e6) y medición de los Cn sobre HEAD"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "El diff de producto de la rama estaba vacío: los tres archivos de la spec ya estaban en dev por el PR #101; el PR de #86 solo aporta .fabrica/tareas/86.",
+      "sintoma": "git diff origin/dev...HEAD -- . ':(exclude).fabrica' no imprime nada, pero alcance.mjs verificar cuenta 21 archivos y los Cn se cumplen en HEAD.",
+      "causa_raiz": "Una sesión con el candado abierto (PR #101, 'aplica lo que el candado le niega a la fábrica (#82, #86, #87)') construyó el registro y RO-02 antes de que esta rama se rebasara con dev; la rama de #86 heredó el trabajo por el merge.",
+      "solucion": "Medir cada Cn sobre el árbol de HEAD, confirmar con git diff origin/dev HEAD --stat que esos archivos son idénticos a dev, y decir en la auditoría que el PR no cambia producto.",
+      "prevencion": "Cuando el diff de producto está vacío, la auditoría lo declara en su primer párrafo y nombra el PR que trajo el trabajo; el director puede cerrar la tarea sin esperar otra construcción.",
+      "firma": "factory/diff-vacio-trabajo-ya-en-integracion",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD --stat -- . ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "git log origin/dev --oneline -5 -- docs/brain/migraciones-aplicadas.md docs/brain/reglas/migraciones.md", "extracto": "686f7e6 docs(embudo-iapro): junta la frase «de dev a main» de RO-02 en una línea (#86)\n70ffdd7 docs(embudo-iapro): aplica lo que el candado le niega a la fábrica (#82, #86, #87)" },
+        { "comando": "git diff origin/dev HEAD --stat -- docs/brain/migraciones-aplicadas.md docs/brain/reglas/migraciones.md docs/brain/INDICE.md | wc -l", "extracto": "0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En alcance.mjs verificar: si el diff sin .fabrica está vacío, imprimir una línea «Diff de producto vacío: el PR solo trae la carpeta de la tarea» para que auditor y director lo vean sin deducirlo.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "alcance.mjs informa carril «completo» cuando no hay archivos de producto que clasificar; para una tarea solo .md eso obliga al auditor a correr el gate completo.",
+      "sintoma": "La spec esperaba carril sin-codigo (solo .md); alcance.mjs verificar 86 dijo «Carril según el diff: completo (revisores: seguridad, codigo, ux, ui)» con un diff de producto vacío.",
+      "causa_raiz": "scripts/fabrica/alcance.mjs:108 marca completo con el motivo «no hay archivos que clasificar»: lista vacía = completo por diseño (cabecera, línea 20), sin distinguir «vacío» de «ilegible».",
+      "solucion": "Correr igual test, typecheck y el gate liviano (todo verde); omitir build porque el diff no toca páginas ni config, y dejarlo escrito.",
+      "prevencion": "Un diff de producto vacío podría reportarse como carril «sin-codigo» o con una marca propia («vacío»), en vez de «completo», para no gastar el gate completo en un PR que solo trae informes.",
+      "firma": "factory/carril-completo-con-diff-vacio",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 86", "extracto": "Carril según el diff: completo (revisores: seguridad, codigo, ux, ui)" },
+        { "ruta": "scripts/fabrica/alcance.mjs", "linea": 108, "extracto": "if (!propias.length) { completo = true; motivos.push('no hay archivos que clasificar') }" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba en alcance.check.mjs: con lista de archivos propias vacía y diff sin .fabrica vacío, el carril informado no debe ser «completo» sin un motivo que diga «diff vacío».",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "C7 («ninguna fila del INDICE se borra») da 0 de forma trivial con diff vacío; el commit que sí trajo el INDICE a dev reescribió una fila de otro issue (#87) en el mismo PR.",
+      "sintoma": "git diff origin/dev...HEAD -- docs/brain/INDICE.md | grep -c '^-[^-]' → 0, pero git show 70ffdd7 -- docs/brain/INDICE.md muestra una fila «Automatización» quitada y reescrita.",
+      "causa_raiz": "Un criterio que mide el diff de la rama no ve lo que entró por otro PR; cuando varios issues viajan juntos (#82, #86, #87) un cambio de uno queda bajo el paraguas de otro.",
+      "solucion": "No es FAIL de #86 (el cambio es del #87 y ya está en dev); queda anotado en la auditoría para quien revise el PR.",
+      "prevencion": "Si el diff de la rama está vacío, el auditor mira además el commit que trajo el trabajo (git show <sha> -- <archivo>) antes de dar por bueno un criterio de «nada se borró».",
+      "firma": "factory/criterio-trivial-con-diff-vacio",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git show 70ffdd7 -- docs/brain/INDICE.md | grep -nE '^[-+][^-+]'", "extracto": "40:+| Migraciones de Supabase: cuáles están aplicadas en producción (registro) | …\n41:+| Al agregar una migración o promover `dev` → `main`: anotarla y revisar el registro (RO-02) | …\n49:-| Automatización (la app decide y n8n transporta: … RF-59) | skill `plataforma-automatizacion` |\n50:+| Automatización (n8n transporta: … RF-59) | skill `plataforma-automatizacion` |" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
