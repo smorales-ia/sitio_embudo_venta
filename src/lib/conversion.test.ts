@@ -508,6 +508,56 @@ describe("RF-55 · POST /api/conversion", () => {
     }
   });
 
+  // S5 de la spec y RN-16: el SaaS reintenta tras un 502 y el segundo intento completa lo que faltó.
+  const fallaLaCola = (u: string, metodo: string) =>
+    metodo === "POST" && u.includes("/rest/v1/salidas?") ? 500 : null;
+
+  it("RF-55 · S5 · si la cola falla, la etapa no se escribe y el reintento encola mover el negocio", async () => {
+    const caido = escenarioC9({ falla: fallaLaCola });
+    const a = await convertir(caido.f, caido.extra);
+
+    expect(a.r).toEqual({ status: 502, body: { ok: false } });
+    expect(salidas(caido.f)).toHaveLength(2); // el intento y su reintento
+    expect(parchesDeEtapa(caido.f)).toHaveLength(0);
+    expect(conversiones(caido.f)).toHaveLength(0);
+
+    const { f, extra } = escenarioC9();
+    const b = await convertir(f, extra);
+
+    expect(b.r).toEqual(OK);
+    expect(salidas(f)).toHaveLength(1);
+    expect(salidas(f)[0].json).toMatchObject({ tipo: "mover_negocio", clave: `mover_negocio:${L}:prueba`, lead_id: L });
+    expect(parchesDeEtapa(f).map((p) => p.json.etapa_venta)).toEqual(["prueba"]);
+    expect(conversiones(f)).toHaveLength(1);
+  });
+
+  it("RF-55 · S5 · el reintento de un lead recién creado, ya en su etapa y sin negocio, lo encola", async () => {
+    const extra = { cuerpo: json({ privacidadAceptadaEn: PRIVACIDAD }) };
+    const caido = supabaseSimulado({ porEmail: [], falla: fallaLaCola });
+    const a = await convertir(caido, extra);
+
+    expect(a.r).toEqual({ status: 502, body: { ok: false } });
+    expect(posts(caido, "leads")).toHaveLength(1); // el lead alcanzó a crearse
+    expect(conversiones(caido)).toHaveLength(0);
+
+    const f = supabaseSimulado({ fila: filaLead("prueba", null) });
+    const b = await convertir(f, extra);
+
+    expect(b.r).toEqual(OK);
+    expect(posts(f, "leads")).toHaveLength(0);
+    expect(salidas(f)).toHaveLength(1);
+    expect(salidas(f)[0].url).toBe(`${SB.url}/rest/v1/salidas?on_conflict=clave`);
+    expect(salidas(f)[0].json).toEqual({
+      destino: "crm",
+      tipo: "negocio",
+      clave: `negocio:${L}`,
+      carga: { etapa: "prueba" },
+      lead_id: L,
+    });
+    expect(parchesDeEtapa(f)).toHaveLength(0);
+    expect(conversiones(f)).toHaveLength(1);
+  });
+
   it("RF-55 · C22 · el historial y la copia al CRM quedan a los triggers y la ruta es delgada", async () => {
     const casos: Array<{ f: F; extra: Extra }> = [
       escenarioC9(),
