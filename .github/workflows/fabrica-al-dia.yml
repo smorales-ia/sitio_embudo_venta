@@ -92,8 +92,12 @@ jobs:
         run: |
           set -uo pipefail
           defecto=$(gh api "repos/$REPO" --jq .default_branch 2>/dev/null || echo "$PRODUCCION")
-          if gh api "repos/$REPO/contents/.github/workflows/gate.yml?ref=$defecto" --jq .content 2>/dev/null \
-            | base64 -d 2>/dev/null | grep -qE '^\s*workflow_dispatch:'; then puede=si; else puede=no; fi
+          # OJO con el pipe: `grep -q` corta al primer match y `base64` muere con SIGPIPE (141). Con `pipefail` ese 141
+          # queda como código del pipeline, así que el `if` se iba al `else` AUNQUE el disparador estuviera en main
+          # (PIPESTATUS era «0 141 0»: el grep sí encontró). Por eso se lee a una variable y el grep va aparte.
+          gate_defecto=$(gh api "repos/$REPO/contents/.github/workflows/gate.yml?ref=$defecto" --jq .content 2>/dev/null \
+            | base64 -d 2>/dev/null || true)
+          if grep -qE '^\s*workflow_dispatch:' <<< "$gate_defecto"; then puede=si; else puede=no; fi
           echo "Gate lanzable desde la fábrica: $puede (rama por defecto: $defecto)"
           echo "puede=$puede" >> "$GITHUB_OUTPUT"
 
