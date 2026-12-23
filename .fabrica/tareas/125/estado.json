@@ -2,7 +2,7 @@
   "id": "125",
   "titulo": "Tanda: escritura D · cierre en línea (contrato embudo → SaaS)",
   "rama": "fabrica/125-escritura-cierre-en-linea",
-  "etapa": "gate",
+  "etapa": "revision",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -55,6 +55,12 @@
       "resultado": "ok",
       "fecha": "2026-12-23T03:54:16.830Z",
       "sesion": "cse_012gisQQa8vrsNT3owGG42KZ"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-23T04:34:06.594Z",
+      "sesion": "cse_012gisQQa8vrsNT3owGG42KZ"
     }
   ],
   "tanda": {
@@ -74,7 +80,7 @@
           "RF-54"
         ],
         "base": false,
-        "etapa": "gate",
+        "etapa": "revision",
         "resultado": null,
         "vueltas": 1,
         "causa": null,
