@@ -3,147 +3,95 @@
   "issue": 125,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-22T19:30:00Z",
+  "fecha": "2026-12-23T12:00:00Z",
   "paso": "spec",
   "lecturas": {
     "archivos": [
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-55, RN-18, RN-19, RF-51, RNF-07, §6.7", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 a §6.8 y §4 RNF-07", "util": "si" },
-      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4, §9, §13, §14, §15", "util": "si" },
-      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda D, Tanda E, issue del lado del SaaS", "util": "si" },
-      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "parcial" },
-      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "conversiones, triggers", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/issue.md", "seccion": "Respuestas RF-55 · P1, P2, P3; RN-21 · P2", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-51, RF-55, RN-18, RN-19", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.5 RF-51, §6.7 RF-55", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio, encolarSalida, encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "salida negocio, clave negocio:<id>", "util": "si" },
       { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
-      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
-      { "ruta": "src/lib/crm-etapas.ts", "seccion": "patrón de ruta firmada", "util": "si" },
+      { "ruta": "supabase/migrations/20261221120000_crm_negocio_id.sql", "util": "si" },
       { "ruta": "src/lib/etapas.ts", "util": "si" },
       { "ruta": "src/lib/firma.ts", "util": "si" },
       { "ruta": "src/lib/email/token.ts", "util": "si" },
-      { "ruta": "src/lib/salidas.ts", "seccion": "encolarMoverNegocio, pedirSupabase", "util": "si" },
-      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "RN-19 salidaSe, aplicarSalidaSe", "util": "si" },
-      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-51.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-19.md", "seccion": "NO y S6", "util": "si" }
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "salidaSe, aplicarSalidaSe", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "seccion": "SÍ y NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RN-21.md", "util": "parcial" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Qué responde un webhook entrante con un JSON que zod rechaza: 400 o 200 sin escribir?",
-        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.7", "src/lib/crm-etapas.ts", "src/lib/email/rutas.ts"],
-        "respuesta_hallada_en": "docs/embudo-escritura/01-diseno-construccion.md §15 (200 sin escribir, como RF-36); crm-etapas responde 400"
+        "pregunta": "¿Devuelve lead_por_email el crm_negocio_id que hace falta para decidir entre crear y mover el negocio?",
+        "donde_busco": ["supabase/migrations/20261216120000_lead_por_email.sql"],
+        "respuesta_hallada_en": "No: devuelve id, oferta, etapa_venta y contacto; la spec lee crm_negocio_id con un GET a leads por id (S6)"
       }
     ]
   },
   "items": [
     {
       "id": "redactor-spec-01",
-      "tipo": "dato_brain_falso",
-      "resumen": "La Spec marca «pendiente» RF-51, RN-18, RN-19, RF-53 y RN-20, que la tanda C ya construyó (etapas.ts, encolarMoverNegocio, salida SE).",
-      "sintoma": "Para RF-55 la Spec hace parecer que el movimiento del negocio, el orden de etapas y la salida de SE no existen.",
-      "causa_raiz": "La tanda C dejó el cambio de Estado de la Spec fuera de su alcance y nadie lo tomó.",
-      "solucion": "La spec de RF-55 cita el código construido (src/lib/etapas.ts, src/lib/salidas.ts:675, secuencia-escritura.ts:255) y no la columna Estado.",
-      "firma": "spec/estado-desactualizado",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-51", "RN-18", "RN-19"],
-      "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 309, "extracto": "| RF-51 | … | pendiente |" },
-        { "ruta": "src/lib/salidas.ts", "linea": 675, "extracto": "export async function encolarMoverNegocio(" }
-      ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "grep -cE '^\\| (RF-5[1-3]|RN-1[89]|RN-20) \\|.*\\| pendiente \\|' en la Spec frente a la existencia de src/lib/etapas.ts",
-      "severidad": "media",
-      "confianza": "medida"
-    },
-    {
-      "id": "redactor-spec-02",
       "tipo": "decision_de_producto_pendiente",
-      "resumen": "RN-19 no dice si cuenta_cancelada saca al lead de la secuencia SE; la spec de RF-55 no lo saca (P1).",
-      "firma": "spec/conversion-cancelada-secuencia",
+      "resumen": "La clave negocio:<lead.id> que fija la Respuesta RF-55 · P2 es la misma de Calendly: si esa salida sigue pendiente o quedó fallida, la de RF-55 se ignora (P1).",
+      "sintoma": "Un lead que agenda y convierte en menos de una pasada de la cola tendría su negocio en «Demo agendada» y no en «Prueba».",
+      "causa_raiz": "encolarSalida usa ignore-duplicates por clave y la Respuesta pide reutilizar la clave existente.",
+      "firma": "spec/conversion-clave-negocio-compartida",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-19", "RF-55"],
+      "reglas_relacionadas": ["RF-51", "RF-55", "RO-04"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 324, "extracto": "Sale de SE quien agenda …, quien crea la cuenta o contrata en el SaaS (`convertido`, RF-55)" }
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 293, "extracto": "{ destino: \"crm\", tipo: \"negocio\", clave: `negocio:${lead.id}`, carga: { etapa: \"demo_agendada\" }, leadId: lead.id }" },
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 37, "extracto": "clave `negocio:<lead.id>`, carga `{ etapa }` con la etapa escrita" }
       ],
       "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
-      "severidad": "baja",
-      "confianza": "medida"
-    },
-    {
-      "id": "redactor-spec-03",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "Un lead que nunca agendó demo no tiene negocio: el mover_negocio de RF-55 gasta 5 intentos y queda fallida. ¿Se crea el negocio? (P2)",
-      "firma": "spec/conversion-sin-negocio",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-51", "RF-55"],
-      "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 309, "extracto": "creado por la cola (salida crm, tipo negocio) en la etapa «Demo agendada»" },
-        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-51.md", "linea": 121, "extracto": "mover sin negocio suma un intento" }
-      ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
-      "severidad": "media",
-      "confianza": "medida"
-    },
-    {
-      "id": "redactor-spec-04",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "RF-55 deja privacidadAceptadaEn opcional y crea el lead «con la informada»; sin ella RN-05 no deja guardar: la spec responde 422 sin escribir.",
-      "firma": "spec/conversion-sin-privacidad",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-55", "RN-05"],
-      "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 334, "extracto": "{ saas, evento, idExterno, email, plan?, token?, privacidadAceptadaEn? } … privacidad_aceptada_en la informada" }
-      ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
-      "severidad": "media",
-      "confianza": "medida"
-    },
-    {
-      "id": "redactor-spec-05",
-      "tipo": "decision_tomada",
-      "resumen": "«oferta = saas» de RF-55 se lee como el valor del campo saas (hoy escritura), según el diseño §9.",
-      "firma": "spec/conversion-oferta-saas",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-55"],
-      "evidencia": [
-        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 226, "extracto": "si no existe, lo crea con `oferta = escritura`" }
-      ],
-      "destino_sugerido": "dato_brain",
       "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "inferida"
     },
     {
-      "id": "redactor-spec-06",
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "Spec RF-51 dice que el negocio nace solo en «Demo agendada»; la Respuesta RF-55 · P2 lo amplía a prueba o cliente sin demo. La fila queda atrasada hasta la sesión de Sergio.",
+      "firma": "spec/rf51-negocio-sin-demo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-55"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 309, "extracto": "creado por la cola (salida `crm`, tipo `negocio`) en la etapa «Demo agendada»" },
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 37, "extracto": "Esto amplía RF-51, que describía solo el camino con demo" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
       "tipo": "leccion",
-      "resumen": "Los webhooks del proyecto no responden igual a un cuerpo que zod rechaza: crm/etapas da 400, Brevo y el diseño §15 dan 200 sin escribir.",
-      "firma": "api/webhook-cuerpo-invalido",
+      "resumen": "Una respuesta que cambia qué se encola obliga a revisar si la búsqueda existente trae el dato que decide (aquí lead_por_email no trae crm_negocio_id).",
+      "solucion": "La spec agrega un GET a leads por id con select que incluye crm_negocio_id, sin migrar.",
+      "firma": "spec/respuesta-dato-que-decide",
       "alcance": "proyecto",
       "evidencia": [
-        { "ruta": "src/lib/crm-etapas.ts", "linea": 130, "extracto": "if (!entrada.success) return fallo(400);" },
-        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 404, "extracto": "un cuerpo desconocido responde 200 sin escribir (como RF-36)" }
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 28, "extracto": "select l.id, l.oferta, l.etapa_venta, l.email, l.nombre, …" }
       ],
-      "destino_sugerido": "ampliar_regla",
-      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida"
     },
     {
-      "id": "redactor-spec-07",
-      "tipo": "leccion",
-      "resumen": "El redactor-spec no tiene la herramienta Edit: corregir una línea de la spec obliga a reescribir el archivo entero con Write.",
-      "sintoma": "Un ajuste de una línea del NO costó reescribir 01-spec-RF-55.md completo.",
-      "solucion": "Dar Edit al redactor-spec (solo sobre <T>/01-*) o escribir el borrador final de una vez.",
-      "firma": "factory/redactor-sin-edit",
-      "alcance": "factory",
-      "candidata_fabrica": true,
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-04 permitió aceptar que RF-55 encole crear negocios sin tocar salidas.ts: entregarNegocio ya evita el negocio duplicado.",
+      "firma": "spec/conversion-ro04",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-04"],
       "evidencia": [
-        { "comando": "Edit sobre .fabrica/tareas/125/01-spec-RF-55.md", "extracto": "Error: No such tool available: Edit." }
+        { "ruta": "src/lib/salidas.ts", "linea": 331, "extracto": "if (negocioId !== null) return { tipo: \"hecha\", idExterno: negocioId };" }
       ],
-      "destino_sugerido": "regla_nueva",
-      "verificable_con_codigo": false,
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
       "severidad": "baja",
       "confianza": "medida"
     }

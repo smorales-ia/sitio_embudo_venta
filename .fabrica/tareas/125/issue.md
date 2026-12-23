@@ -6,7 +6,7 @@
 
 - **Etiquetas:** fabrica
 - **Puso la etiqueta `fabrica`:** smorales-ia
-- **Recibido:** 2026-12-22T18:35:28Z
+- **Recibido:** 2026-12-23T03:39:51Z
 
 ## Cuerpo (literal, sin resumir ni corregir; solo sin RUT, correos ni teléfonos)
 
@@ -30,4 +30,14 @@ Ojo con la tolerancia de tiempo: `TOLERANCIA_FIRMA_S` de `src/lib/firma.ts` son 
 Diseño en docs/embudo-escritura/01-diseno-construccion.md §9 y §10. El embudo nunca cobra ni crea cuentas: solo el enlace de entrada y el webhook de conversión. La etiqueta de Google Ads NO se construye (TBD-19). El lado del SaaS se construye en smorales-ia/SASS con su propio issue.
 
 ## Respuestas
+
+- **RF-54 · P1:** no. El botón de `/escritura/gracias` y el del descarte van **sin `l`**, igual que una visita anónima. RF-55 une por email (supuesto S2), así que el token no agrega nada que el email no cubra, y devolver un token desde `POST /api/lead` abriría una fuga: cualquiera que mandara un email ajeno recibiría el token de ese lead y podría marcarlo `prueba`. Manda la Spec RF-54 («sin lead va sin `l`») sobre el diseño §9.1.
+- **RF-54 · P2:** sí, los dos pasan a `<SaaS>/crear-cuenta?origen=embudo&utm_*`, con el mismo mecanismo de UTM que ya usa el proyecto. `utm_content`: **`escritura-gracias`** para el botón de `/escritura/gracias` y **`escritura-descarte`** para el del descarte «todavía no es el momento». El resto de los `utm_*` sigue la convención de la landing. Esto responde también la P2 de `.fabrica/tareas/74/01-spec-INT-1.md`.
+- **RF-55 · P1:** no. `cuenta_cancelada` **no** saca de SE: quien cancela ya salió al crear la cuenta (`convertido`) y RN-19 no revive a nadie. Queda como lo dejó la spec (C16).
+- **RF-55 · P2:** **crear el negocio.** Cuando el lead no tiene `crm_negocio_id` y el evento es `cuenta_creada` o `plan_contratado`, RF-55 encola la salida `negocio` que ya existe (`destino: "crm"`, `tipo: "negocio"`, clave `negocio:<lead.id>`, carga `{ etapa }` con la etapa escrita), que crea el negocio en esa etapa y guarda su id; cuando ya tiene `crm_negocio_id`, sigue con `encolarMoverNegocio` como está. Con `cuenta_cancelada` y sin negocio no se encola nada (no se estrena un negocio ya perdido). Motivo: vender sin demo es el camino principal que abre esta oferta, no un borde, y un cliente que paga tiene que aparecer en el pipeline; hoy gastaría los 5 intentos con «El lead no tiene negocio en el CRM» y Sergio nunca lo vería. Esto amplía RF-51, que describía solo el camino con demo: anótenlo como supuesto de la spec.
+- **RF-55 · P3:** sí, `privacidadAceptadaEn` es **obligatorio** cuando el lead no existe en el embudo (ley 21.719, innegociable 1). El 422 queda como está; en el issue del lado del SaaS se anota que **no reintente ante 4xx**, solo ante 5xx.
+- **RN-21 · P1:** no. El cambio de «Estado» en `docs/_md/**` y `pnpm spec:mapa` **no** van en INT-1 ni en ningún bloque: el candado del constructor no deja escribir la Spec. INT-1 lo deja escrito en §6 como paso del responsable y no toca esos archivos.
+- **RN-21 · P2:** sí, en ese orden. Primero se publica el párrafo de `content/legal/privacidad.md` que dice que el embudo recibe del SaaS el email y el plan (RF-60) y **después** se pone `CONVERSION_HMAC_SECRET` en Railway production. Mientras no esté el secreto, la ruta responde 503 y no recibe nada: ese es el comportamiento correcto en el intertanto.
+- **INT-1 · P1:** sí, lo hace una sesión mía al publicar la tanda a `main`, junto con las filas pendientes de la tanda C (RF-51, RF-52, RN-18, RF-53, RN-19, RN-20) y la corrección de RF-56 y RN-22 en §6.8. Queda en §6 de INT-1 como paso del responsable, con la lista exacta de filas.
+- **INT-1 · P2:** basta así. Un lead que convierte después de `se-e3` queda `terminado` y no recibe más correos, que es lo que importa; la conversión igual queda registrada en `conversiones` y en `lead_eventos`, así que el dato no se pierde. Atribuir la conversión a un correo es otra RF de medición (RF-50 no mira la secuencia), no de esta tanda.
 ```

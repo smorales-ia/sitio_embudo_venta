@@ -3,99 +3,88 @@
   "issue": 125,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-22T19:30:00Z",
+  "fecha": "2026-12-23T04:10:00Z",
   "paso": "spec",
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/issue.md", "seccion": "§Respuestas", "util": "si" },
       { "ruta": ".fabrica/tareas/125/00-recepcion.md", "util": "si" },
       { "ruta": ".fabrica/tareas/125/contexto.md", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RN-21, RF-54, RF-55, RF-60, §6.7", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "seccion": "§3 firma de enlaceEntradaSaas", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-55.md", "seccion": "§3 manejarConversion y §5 datos de prueba", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RN-21, RF-54, RF-55, RF-60", "util": "si" },
       { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7 líneas 327-339 y RF-60 línea 203", "util": "si" },
-      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§9 y §15", "util": "si" },
-      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda D", "util": "parcial" },
-      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "tabla conversiones", "util": "si" },
-      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
-      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RN-20.md", "seccion": "forma de una spec de RN en tanda", "util": "si" },
-      { "ruta": ".fabrica/tareas/escritura-c/01-spec-INT-1.md", "seccion": "§8 Estado de la Spec fuera", "util": "si" }
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "encolarSalida y encolarMoverNegocio, líneas 630-693", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" }
     ],
-    "no_encontrado": [
-      {
-        "pregunta": "¿Qué bloque de una tanda actualiza la columna «Estado» de la Spec para las RF construidas?",
-        "donde_busco": [".claude/skills/fabrica/referencia.md §Tanda", ".claude/skills/spec-factory/SKILL.md §Tanda", ".claude/skills/reglas-proyecto/SKILL.md §La Spec"],
-        "respuesta_hallada_en": "Solo como práctica: .fabrica/tareas/escritura-c/01-spec-INT-1.md §8 lo dejó fuera de la tanda"
-      }
-    ]
+    "no_encontrado": []
   },
   "items": [
     {
       "id": "redactor-spec-01",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "Falta decidir si CONVERSION_HMAC_SECRET se activa en producción antes o después de publicar el párrafo de RF-60 en la política de privacidad.",
-      "sintoma": "RF-55 hace que el embudo reciba del SaaS el email y el plan; RF-60 (pendiente, fuera de esta tanda) es la que lo declara en content/legal/privacidad.md.",
-      "causa_raiz": "La Spec reparte el contrato SaaS (§6.7, tanda D) y su aviso legal (RF-60, §3) en tandas distintas sin fijar el orden de activación.",
-      "solucion": "Spec RN-21 · P2 lo deja como pregunta no bloqueante: sin el secreto la ruta responde 503 y no recibe nada.",
+      "tipo": "decision_tomada",
+      "resumen": "Respuesta RN-21 · P2 aplicada: el secreto de conversión va después del párrafo de RF-60; sin secreto la ruta responde 503 y no recibe nada (C6 nuevo y paso del responsable en §6).",
       "firma": "spec/orden-activacion-webhook-vs-legal",
       "alcance": "proyecto",
       "reglas_relacionadas": ["RF-55", "RF-60", "RN-21"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 203, "extracto": "RF-60 ... dice que el embudo recibe del SaaS contratado el estado de la cuenta (email y plan) ... | pendiente" },
-        { "ruta": "CLAUDE.md", "linea": 50, "extracto": "un proveedor nuevo de datos se agrega a content/legal/privacidad.md antes de usarlo" }
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 40, "extracto": "RN-21 · P2: sí, en ese orden. Primero se publica el párrafo de content/legal/privacidad.md ... y después se pone CONVERSION_HMAC_SECRET" }
       ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
-      "severidad": "media",
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/conversion.test.ts › «RN-21 · C6 · sin secreto no recibe nada del SaaS»",
+      "severidad": "baja",
       "confianza": "medida"
     },
     {
       "id": "redactor-spec-02",
-      "tipo": "leccion",
-      "resumen": "Un criterio «grep no encuentra nada» debe fijar el código de salida 1: con un archivo ausente grep sale 2 y la salida estándar también queda vacía.",
-      "sintoma": "El criterio de RN-21 nombra src/lib/conversion.ts, que aún no existe; el grep de la Spec pasaría en vacío.",
-      "causa_raiz": "«No encuentra nada» se lee mirando la salida, no el código de salida.",
-      "solucion": "RN-21 · C2 exige salida vacía y código 1 (código 2 = FAIL), y una prueba vitest que lee los dos archivos.",
-      "prevencion": "En la skill spec-factory §Criterios: todo grep negativo dice el código de salida esperado.",
-      "firma": "spec/grep-negativo-codigo-salida",
-      "alcance": "factory",
+      "tipo": "decision_tomada",
+      "resumen": "Respuesta RN-21 · P1 aplicada: ningún bloque de la tanda toca docs/_md ni el mapa; C7 lo mide con git diff --name-only sobre esas rutas.",
+      "firma": "spec/estado-spec-fuera-de-la-tanda",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-21"],
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 338, "extracto": "grep -r \"mercadopago\\|tarjeta\\|password\" src/lib/enlaces-saas.ts src/lib/conversion.ts no encuentra nada" }
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 39, "extracto": "RN-21 · P1: no. El cambio de «Estado» en docs/_md/** y pnpm spec:mapa no van en INT-1 ni en ningún bloque" }
       ],
-      "destino_sugerido": "ampliar_regla",
-      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep en los 01-spec*.md de criterios con «grep» y «no encuentra» sin «código 1».",
+      "propuesta_verificacion": "git diff --name-only origin/dev...HEAD -- 'docs/_md' 'docs/brain/spec-mapa.md' ':(exclude).fabrica' sin salida",
       "severidad": "baja",
-      "confianza": "inferida"
+      "confianza": "medida"
     },
     {
       "id": "redactor-spec-03",
-      "tipo": "leccion",
-      "resumen": "Una afirmación «no contiene X» en un criterio no puede usar un X que sea parte de un dato inventado del mismo caso (el uuid 11111111-1111-4111-… contiene 4111).",
-      "sintoma": "El primer borrador de RN-21 · C3 prohibía «4111» (número de tarjeta de prueba) y el id del lead de prueba lo contiene: la prueba fallaría sin culpa del código.",
-      "solucion": "Se prohíbe el número completo (con y sin espacios), no un trozo.",
-      "prevencion": "Al escribir un criterio negativo, cruzar cada texto prohibido con los datos inventados del Dado.",
-      "firma": "spec/criterio-negativo-choca-con-fixture",
-      "alcance": "factory",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La columna «Estado» de la Spec sigue «pendiente» para RF-54, RF-55 y RN-21 hasta que una sesión del responsable la cambie al publicar a main.",
+      "sintoma": "La fábrica no puede escribir docs/_md/** y el responsable decidió hacerlo él al publicar la tanda.",
+      "causa_raiz": "La Spec marca «construido» solo lo que está en main y el candado del constructor cierra docs/_md.",
+      "solucion": "Queda como paso del responsable en INT-1 §6; RN-21 · C7 vigila que la tanda no lo toque.",
+      "firma": "spec/estado-spec-fuera-de-la-tanda",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RF-55", "RN-21"],
       "evidencia": [
-        { "ruta": ".fabrica/tareas/125/01-spec-RN-21.md", "extracto": "C3 · ... ni `4111 1111 1111 1111` ni `4111111111111111`" }
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 338, "extracto": "| RN-21 | El embudo nunca cobra ... | pendiente |" }
       ],
-      "destino_sugerido": "bitacora",
+      "destino_sugerido": "issue_producto",
       "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida"
     },
     {
       "id": "redactor-spec-04",
-      "tipo": "decision_tomada",
-      "resumen": "La Spec asigna el test «nunca el email» de enlaces-saas.test.ts a RF-54 y a RN-21 a la vez; RN-21 lleva su propio caso «RN-21 · C1 · nunca el email» que cubre enlace con lead y anónimo.",
-      "firma": "spec/test-compartido-entre-requisitos",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-54", "RN-21"],
+      "tipo": "leccion",
+      "resumen": "Un criterio negativo sobre las llamadas de un manejador debe nombrar también las salidas nuevas que una respuesta agrega (aquí la salida negocio de RF-55 · P2).",
+      "sintoma": "La respuesta RF-55 · P2 suma un POST a salidas que la versión anterior de RN-21 · C3 no nombraba.",
+      "solucion": "C3 dice «ningún cuerpo de fetch, tampoco los POST a salidas» y S5 explica que la carga es { etapa }.",
+      "prevencion": "Al reescribir con respuestas, releer las respuestas de las RF hermanas del mismo bloque, no solo las propias.",
+      "firma": "spec/respuestas-hermanas-del-bloque",
+      "alcance": "factory",
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 333, "extracto": "src/lib/enlaces-saas.test.ts («lleva token y UTM, nunca el email», …)" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 338, "extracto": "src/lib/enlaces-saas.test.ts («nunca el email»)" }
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 37, "extracto": "RF-55 · P2: crear el negocio ... encola la salida negocio que ya existe (destino: \"crm\", tipo: \"negocio\" ...)" }
       ],
-      "destino_sugerido": "ninguno",
+      "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida"

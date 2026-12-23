@@ -3,80 +3,101 @@
   "issue": 125,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-22T19:10:00Z",
+  "fecha": "2026-12-23T12:00:00Z",
   "paso": "spec",
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7 RF-54, RN-21; §2.6 RN-13; §6.6 RF-53", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-54, RN-13", "util": "si" },
-      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§9", "util": "si" },
-      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda D", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/125/issue.md", "seccion": "Respuestas RF-54 · P1 y P2", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7 RF-54, RN-21", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-54, §6.7", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§9.1", "util": "si" },
       { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
       { "ruta": "src/lib/email/token.ts", "util": "si" },
       { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "armarSalidaSecuencia", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "seccion": "descarteEscritura", "util": "si" },
+      { "ruta": "src/lib/escritura-gracias.ts", "util": "si" },
+      { "ruta": "src/lib/escritura-videos.ts", "seccion": "enlacesVideos (precedente de utm_content propio)", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "seccion": "utmSitio", "util": "si" },
       { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "C5, C15", "util": "si" },
-      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-53.md", "seccion": "NO y S (RF-54 diferido)", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "C6 (gracias)", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.test.ts", "seccion": "C8 (descarte)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-INT-1.md", "seccion": "citas a RF-54", "util": "parcial" },
       { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "seccion": "P2", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Cómo conoce el navegador el id del lead para poner l= en /escritura/gracias y el descarte?",
-        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.7", "docs/embudo-escritura/01-diseno-construccion.md §9.1", "src/app/api/lead/route.ts"],
-        "respuesta_hallada_en": "No está: POST /api/lead responde solo { ok: true }; queda como P1 para Sergio"
+        "pregunta": "¿«La convención de la landing» para los utm_* de gracias y descarte arrastra los UTM de la visita o usa los del sitio?",
+        "donde_busco": [".fabrica/tareas/125/issue.md §Respuestas RF-54 · P2", "src/lib/sitio.ts", "src/lib/escritura-videos.ts", "src/lib/ofertas/escritura.ts"],
+        "respuesta_hallada_en": "No lo dice literal: se tomó utmSitio (sitio_web · referral) con el utm_content fijado, como S8 de la spec, porque el descarte es estático y la página de gracias no lee la URL"
       }
     ]
   },
   "items": [
     {
       "id": "redactor-spec-01",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "Spec RF-54 dice «sin lead va sin l» y el diseño §9.1 pone el token en /escritura/gracias, donde el navegador no conoce el lead.",
+      "tipo": "decision_tomada",
+      "resumen": "Sergio resolvió RF-54 · P1 y P2: gracias y descarte van sin l, a crear-cuenta?origen=embudo con utm_content escritura-gracias y escritura-descarte; manda la Spec sobre el diseño §9.1.",
       "firma": "spec/token-saas-en-navegador",
       "alcance": "proyecto",
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 333, "extracto": "sin lead (visita anónima) va sin `l` … Lo usan la landing, el descarte, `/escritura/gracias`, los correos SE" },
-        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 221, "extracto": "Se usa en la landing, en `/escritura/gracias`, en los correos y en las respuestas automáticas (quien llega desde una red sin ser lead va sin `l`)" },
-        { "ruta": "src/app/api/lead/route.ts", "linea": 22, "extracto": "return Response.json({ ok: true });" }
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 34, "extracto": "RF-54 · P1: no. El botón de `/escritura/gracias` y el del descarte van **sin `l`**" },
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 35, "extracto": "RF-54 · P2: sí … `utm_content`: **`escritura-gracias`** … **`escritura-descarte`**" }
       ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
-      "reglas_relacionadas": ["RF-54", "RF-55"],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/enlaces-saas.test.ts › C8 y C9",
+      "reglas_relacionadas": ["RF-54", "RF-49", "RN-17"],
       "severidad": "media",
       "confianza": "medida"
     },
     {
       "id": "redactor-spec-02",
       "tipo": "dato_brain_falso",
-      "resumen": "El issue da por hecha la parte anónima en descarte y gracias, pero el descarte va a /crear-cuenta sin origen ni UTM y gracias a la raíz del SaaS.",
-      "firma": "spec/enlace-entrada-saas-incompleto",
+      "resumen": "El diseño §9.1 dice que el enlace con l se usa en /escritura/gracias; Sergio decidió que gracias y el descarte van sin l (Respuesta RF-54 · P1). El documento de diseño queda atrasado.",
+      "firma": "docs/diseno-escritura-l-en-gracias",
       "alcance": "proyecto",
       "evidencia": [
-        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 51, "extracto": "href: `${saasUrl.replace(/\\/+$/, \"\")}/crear-cuenta`" },
-        { "ruta": "src/app/escritura/gracias/page.tsx", "linea": 21, "extracto": "saasUrl: urlSaasEscritura(process.env.NEXT_PUBLIC_SAAS_ESCRITURA_URL)," },
-        { "ruta": ".fabrica/tareas/74/01-spec-INT-1.md", "linea": 353, "extracto": "P2 · ¿A dónde va «Probar gratis 14 días» antes de la tanda D? … sin respuesta" }
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 222, "extracto": "correos y en las respuestas automáticas (quien llega desde una red sin ser lead va sin `l`)." },
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 34, "extracto": "Manda la Spec RF-54 («sin lead va sin `l`») sobre el diseño §9.1." }
       ],
       "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "grep -n 'crear-cuenta' src/lib/ofertas/escritura.ts src/lib/escritura-gracias.ts",
-      "reglas_relacionadas": ["RF-54", "RF-49", "RN-17"],
+      "verificable_con_codigo": false,
+      "reglas_relacionadas": ["RF-54"],
       "severidad": "baja",
       "confianza": "medida"
     },
     {
       "id": "redactor-spec-03",
-      "tipo": "leccion",
-      "resumen": "Un archivo de src/lib que importa un componente \"use client\" no puede firmar tokens: el token se arma en el servidor y se le pasa ya armado.",
-      "firma": "secretos/firma-fuera-del-navegador",
-      "alcance": "plataforma:nextjs",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "«El resto de los utm_* sigue la convención de la landing» admite dos lecturas (UTM de la visita o los del sitio); la spec tomó los del sitio (S8). Si Sergio quiere los de la visita, es cambio de pantalla (Funnel.tsx y la página de gracias).",
+      "firma": "spec/utm-gracias-descarte-visita-o-sitio",
+      "alcance": "proyecto",
       "evidencia": [
-        { "ruta": "src/components/escritura/BotonPruebaEscritura.tsx", "linea": 4, "extracto": "import { enlacePruebaEscritura } from \"@/lib/enlaces-saas\";" },
-        { "ruta": "src/lib/email/token.ts", "linea": 9, "extracto": "import { createHmac, timingSafeEqual } from \"node:crypto\";" }
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 35, "extracto": "El resto de los `utm_*` sigue la convención de la landing." },
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 23, "extracto": "const utm = parseUtm(search) ?? utmSitio(\"escritura\");" },
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 62, "extracto": "noEsParaTi: descarteEscritura(\"no_es_para_ti\", SAAS_ESCRITURA_URL)," }
       ],
-      "solucion": "enlaceEntradaSaas recibe el token ya firmado; C6 de la spec lo vigila con grep.",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "reglas_relacionadas": ["RF-54"],
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Una respuesta del responsable que cambia un destino rompe pruebas de tandas anteriores que fijaban el viejo (ofertas/escritura.test.ts C8, escritura.test.ts C6): la spec las nombra en §3 y §4 para que el constructor no choque con el candado ni con CE1.",
+      "firma": "spec/pruebas-viejas-que-fijan-comportamiento",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/ofertas/escritura.test.ts", "linea": 155, "extracto": "href: \"https://juridico.iapro.cl/crear-cuenta\"," },
+        { "ruta": "src/lib/escritura.test.ts", "linea": 223, "extracto": "expect(g.prueba).toEqual({ texto: \"Probar gratis 14 días mientras esperas\", href: saas });" }
+      ],
+      "solucion": "Grep del valor viejo en *.test.ts antes de cerrar la spec y listar cada caso afectado en §4.",
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "grep -nE \"node:crypto|@/lib/email/token|N8N_HMAC_SECRET\" src/lib/enlaces-saas.ts → sin salida",
+      "propuesta_verificacion": "grep -rn 'crear-cuenta\"' src/lib --include=*.test.ts",
       "severidad": "media",
       "confianza": "medida"
     }
