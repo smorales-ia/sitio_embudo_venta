@@ -8,6 +8,7 @@ import {
   interesDecaidoSe,
   medirEventoSe,
   pasadaSecuenciaEscritura,
+  salidaSe,
   transicionSe,
   type FilaLeadSe,
 } from "@/lib/correos/secuencia-escritura";
@@ -608,6 +609,15 @@ describe("RN-19 · salida de la secuencia SE", () => {
   /** Un lead `activo` en SE que ya recibió se-e2, de hace 3 días (todavía no le toca se-e3, que pide 7). */
   const activoEnPaso2 = (o: Record<string, unknown> = {}) =>
     enSe(MARTES_10, UUID, { correo_paso: 2, correo_ultimo_envio: hace(MARTES_10, 3 * D), ...o });
+
+  it("RF-55 · C23 · convertido saca de SE solo a un activo", () => {
+    expect(salidaSe("convertido")).toEqual({ cuerpo: { correo_estado: "convertido" }, soloActivo: true });
+    expect(salidaSe("baja")).toEqual({
+      cuerpo: { correo_estado: "baja", consentimiento_marketing: false },
+      soloActivo: false,
+    });
+    expect(salidaSe("apertura")).toBeNull();
+  });
 
   it("RN-19 · C1 · quien ya salió no vuelve a la secuencia", async () => {
     const estados = ["agendo", "convertido", "baja", "rebote", "queja", "terminado"];

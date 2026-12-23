@@ -112,3 +112,37 @@ describe("RF-54 · enlace de entrada al SaaS", () => {
     }
   });
 });
+
+describe("RN-21 · el SaaS no recibe del embudo datos personales", () => {
+  it("RN-21 · C1 · nunca el email", () => {
+    const token = firmarToken(UUID, "saas", SECRETO);
+    const base = "https://saas.ejemplo.cl";
+    const visita =
+      "?utm_source=ig&utm_content=reel-1&email=ana%40empresa-prueba.cl&nombre=Ana%20Prueba&telefono=%2B56911111111";
+    const conLead = enlaceEntradaSaas(
+      { utm: { source: "email", medium: "se", campaign: "secuencia-se", content: "se-e3" }, token },
+      base,
+    );
+    const sinLead = enlaceEntradaSaas(
+      { utm: { source: "sitio_web", medium: "referral", content: "escritura-gracias" }, token: null },
+      base,
+    );
+    const anonimo = enlacePruebaEscritura(visita, base);
+    const permitidas = ["origen", "l", "utm_source", "utm_medium", "utm_campaign", "utm_content"];
+
+    for (const href of [conLead, sinLead, anonimo]) {
+      expect(href).not.toContain("@");
+      expect(href).not.toContain("%40");
+      const params = [...new URL(href).searchParams];
+      expect(params.length).toBeGreaterThan(1);
+      for (const [clave, valor] of params) {
+        expect(permitidas).toContain(clave);
+        if (clave !== "l") expect(valor).not.toMatch(/ana|Ana|Prueba|911111111/);
+      }
+    }
+    expect(new URL(conLead).searchParams.get("l")).toMatch(
+      /^11111111-1111-4111-8111-111111111111\.[A-Za-z0-9_-]+$/,
+    );
+    for (const href of [sinLead, anonimo]) expect(new URL(href).searchParams.has("l")).toBe(false);
+  });
+});

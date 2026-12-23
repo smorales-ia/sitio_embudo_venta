@@ -2,8 +2,8 @@
   "id": "125",
   "titulo": "Tanda: escritura D · cierre en línea (contrato embudo → SaaS)",
   "rama": "fabrica/125-escritura-cierre-en-linea",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -79,6 +79,12 @@
       "resultado": "bloque 2/3 «webhook de conversión»: empieza",
       "fecha": "2026-12-23T04:37:39.519Z",
       "sesion": "cse_012gisQQa8vrsNT3owGG42KZ"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-23T04:40:52.926Z",
+      "sesion": "cse_012gisQQa8vrsNT3owGG42KZ"
     }
   ],
   "tanda": {
@@ -102,7 +108,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "b719eb72df88c98ad7fbb83573d50d28a897f7ea",
         "archivos": [
           "src/lib/correos/secuencia-escritura.test.ts",
           "src/lib/correos/secuencia-escritura.ts",
@@ -123,9 +129,9 @@
           "RN-21"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
