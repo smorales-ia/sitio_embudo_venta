@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "3c6d3b792c7140486ffdb3d19a85c7c5aecae669",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores; tipos generados" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida: variables _prefijadas sin uso); no cuentan" },
+    { "nombre": "test", "ok": true, "resumen": "53 archivos y 641/641 pruebas en verde (TZ=UTC); incluye interacciones.test.ts, social.test.ts y salidas-n8n.test.ts" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1021 pasan, 0 fallan, 28 omitidas (de 1049)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados, 0 errores; avisos de tamaño de agentes (.claude/agents) van al resumen" },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día (sha fd5ebac9b9e3bffa)" },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; rutas /escritura, /escritura/gracias y /escritura/videos generadas" }
+  ],
+  "fecha": "2026-12-29T22:30:00Z"
+}
