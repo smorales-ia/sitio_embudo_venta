@@ -16,6 +16,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Al agregar una migración o promover `dev` → `main`: anotarla y revisar el registro (RO-02) | [reglas/migraciones.md](reglas/migraciones.md) |
 | Al agregar textos a `src/content/` con su prueba «tal cual»: de qué documento sale cada pantalla (RO-03) | [reglas/tests.md](reglas/tests.md) |
 | Al tocar una salida de la cola que crea algo que no se deshace (el negocio del CRM): cerrarla y dejar rastro (RO-04) | [reglas/salidas.md](reglas/salidas.md) |
+| Al escribir un webhook que responde 502 para que el emisor reintente: qué va antes de qué y qué se prueba (RO-06) | [reglas/salidas.md](reglas/salidas.md) |
 | Al hacer que la app use un objeto de HubSpot que no usaba (negocios, pipelines): revisar los alcances del token (RO-05) | [reglas/hubspot.md](reglas/hubspot.md) |
 | Bitácora de aprendizajes (historia, nunca fuente de un dato actual) | [../aprendizajes.md](../aprendizajes.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
@@ -39,5 +40,6 @@ de proyecto; aquí, dónde está cada cosa.
 | Flujo de cada oferta en el navegador y qué lleva cada `POST /api/lead` (`flujoDiagnostico`, `leadDel*`; la oferta `escritura` en `flujoEscritura`) | `src/lib/embudo.ts` y `src/lib/ofertas/escritura.ts` |
 | Workflows de n8n: el JSON de cada uno, su bloque puro y su prueba de copia idéntica (la pasada de etapas del CRM, RF-52: `embudo-crm-etapas.json`, `crm-etapas.mjs`, `src/lib/crm-etapas-n8n.test.ts`; la lógica, en `src/lib/crm-etapas.ts`, sin ADR propio) | `n8n/workflows/pruebas/<nombre>.json`, `n8n/codigo/<nombre sin «embudo-»>.mjs` y `src/lib/*n8n*.test.ts` |
 | Chequeo de salud `GET /api/salud` (RF-33: 503 en todo lo que no es `ok`) y que Supabase no se pause (TBD-15: flujo `supabase-despierto` del n8n iapro · PRODUCCIÓN, con aviso por correo; el cron del hosting solo hasta que Sergio lo publique) | `src/app/api/salud/route.ts`, `estadoSalud` en `src/lib/supabase.ts`, [infra-y-cuentas.md](infra-y-cuentas.md) §3 y §4.1 e `infra/n8n/README.md` |
-| Firma HMAC compartida (`X-Iapro-Firma`, Calendly y n8n) | `src/lib/firma.ts` |
+| Firma HMAC compartida (`X-Iapro-Firma`, Calendly, n8n y el aviso de conversión del SaaS) y su prueba | `src/lib/firma.ts` y `src/lib/firma.test.ts` |
+| Cierre en línea con el SaaS (Spec §6, RF-54, RF-55, RN-21): el enlace con token `l` (se firma solo en el servidor) y el aviso `POST /api/conversion`; `lead_por_email` no trae `crm_negocio_id`, que se lee con un GET a `leads` por id; los botones de gracias y descarte usan `utmSitio` | `src/lib/enlaces-saas.ts`, `src/lib/conversion.ts`, `src/app/api/conversion/route.ts` y `src/lib/sitio.ts` |
 | Adaptadores de las herramientas (Spec RNF-08) y cola de salida (RF-44): qué pasa con las salidas `crm` sin `HUBSPOT_TOKEN` | `src/lib/proveedores/` (elige `elegir.ts`) y `src/lib/salidas.ts` |

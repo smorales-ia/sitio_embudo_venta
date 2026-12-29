@@ -10257,6 +10257,7 @@
       "verificable_con_codigo": false
     },
     "api/reintento-efecto-tras-escritura-condicionante": {
+      "ro": "RO-06",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "bitacora",
