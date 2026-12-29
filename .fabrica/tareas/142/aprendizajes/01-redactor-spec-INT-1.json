@@ -1,0 +1,117 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T20:00:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Candado, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-60.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-57.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-58.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-59.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RN-23.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-INT-1.md", "seccion": "precedente de integración y de la Spec bajo candado", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-57..60, RN-23, RNF-08, RF-43, TBD-18", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.9 líneas 350-361, §3 196-204, RF-43 282, RNF-08 216", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS línea 107", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "armarSalida, cargaCorreoSchema, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "mensajeBrevoSalida, peticionMeta", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C1, C9", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "LinkedIn, líneas 267 y 359", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿El id que devuelve POST /me/videos de Facebook es el mismo post_id que trae el aviso de un comentario?",
+        "donde_busco": ["docs/", "docs/embudo-escritura/01-diseno-construccion.md", "docs/brain/"],
+        "respuesta_hallada_en": "En ninguna parte: solo se sabe con la primera publicación real (P2 de la spec INT-1)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-59 pide avisar a EMAIL_AVISOS_DUENO por un comentario de LinkedIn, pero no hay canal que lo traiga a la app (TBD-18) y ningún bloque lo construye.",
+      "firma": "spec/aviso-comentario-linkedin-sin-canal",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 356, "extracto": "Un comentario en LinkedIn no se responde: se avisa a `EMAIL_AVISOS_DUENO` con la respuesta sugerida" },
+        { "ruta": ".fabrica/tareas/142/01-spec-RF-58.md", "linea": 86, "extracto": "La purga a 90 días y el aviso por un **comentario** de LinkedIn (→ #142 bloque 5" },
+        { "ruta": ".fabrica/tareas/142/01-spec-RN-23.md", "linea": 83, "extracto": "El aviso de LinkedIn ... RN-23 no lo pide; lo piden RF-58 ... y RF-59 (→ #142 bloques 3 y 4" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El issue pide que INT-1 marque RF-57..60 y RN-23 en la Spec, pero docs/_md está en FIJAS del candado; queda como paso de Sergio, como en la tanda D.",
+      "firma": "spec/marcar-construido-bajo-candado",
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 107, "extracto": "['docs/_md/**', 'la Spec y las fuentes canónicas']" },
+        { "ruta": ".fabrica/tareas/142/issue.md", "linea": 16, "extracto": "**integración:** marcar RF-57 a RF-60 y RN-23 como construido en la Spec y regenerar el mapa" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory",
+      "candidata_fabrica": true
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En la integración, sembrar el modelo en memoria leyendo la migración del bloque (no copiando sus datos) hace que una diferencia entre bloques falle en el test.",
+      "firma": "tests/integracion-siembra-desde-migracion",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/01-spec-RF-57.md", "linea": 142, "extracto": "sin normalizar contiene, cada una en una sola línea, las 10 tuplas" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-redes.test.ts › INT-1 · C1 a C3",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "El issue dice que meta-social.ts es el único archivo de src/ donde puede ir graph.facebook.com; la guardia lo prohíbe en todo src/.",
+      "firma": "spec/meta-social-guardia",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/issue.md", "linea": 24, "extracto": "Es el **único** archivo de `src/` donde puede aparecer `graph.facebook.com`" },
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 71, "extracto": "for (const h of [\"api.brevo.com\", \"graph.facebook.com\"]) if (texto.includes(h)) malos.push(h);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15"]
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill reglas-proyecto y TBD-03 dicen que se lanza con el dominio de Railway; R1 dice que iapro.cl responde desde el 29-dic-2026.",
+      "firma": "brain/dominio-iapro-cl",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/issue.md", "linea": 44, "extracto": "`iapro.cl` ya está en pie y responde (comprobado el 29-dic)" },
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 177, "extracto": "| TBD-03 | Dominio `iapro.cl` (requiere sacar el DNS de HostGator" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

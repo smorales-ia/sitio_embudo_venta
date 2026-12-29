@@ -1,0 +1,138 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T18:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carpeta de una tarea", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 y §6.9 (líneas 277-361)", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-58, RF-59, RF-60, RN-23", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4.2, §6, §11, §12.8, §13-§15", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "orden de verificación y logs", "util": "si" },
+      { "ruta": "src/lib/proveedores/social.ts", "util": "parcial" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "parcial" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "peticionMeta", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "publicaciones, interacciones, grants", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C9 hosts", "util": "si" },
+      { "ruta": "src/app/escritura/videos/page.tsx", "seccion": "metadata og:image", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué utm_content lleva el enlace de un DM espontáneo (sin publicación)?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.9", "docs/embudo-escritura/01-diseno-construccion.md §11", "docs/embudo-escritura/publicaciones.md"]
+      },
+      {
+        "pregunta": "¿Por qué canal llega a la app un comentario de LinkedIn para el aviso de RF-59?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.9", "docs/embudo-escritura/01-diseno-construccion.md §11 y §16"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RF-59 sigue diciendo que todo comentario en una publicación de la tabla recibe respuesta; R7 lo limitó a los que traen ESCRITURA.",
+      "sintoma": "El criterio de RF-59 y el diseño §11 contradicen la Respuesta R7 del 29-dic-2026.",
+      "solucion": "Sergio actualiza la fila RF-59 de la Spec (y el diseño §11) al marcarla construida en INT-1; la fábrica no edita docs/_md.",
+      "firma": "spec/rf59-palabra-clave",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 356, "extracto": "un comentario en una publicación de `publicaciones` → salida `social` con la respuesta pública corta y otra con el mensaje directo" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 263, "extracto": "comentario en una publicación de `publicaciones` → respuesta pública corta + DM con el enlace" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill reglas-proyecto dice que se lanza con el dominio de Railway; desde el 29-dic iapro.cl ya responde (R1) y los enlaces nacen con https://iapro.cl.",
+      "firma": "brain/dominio-iapro-cl",
+      "evidencia": [
+        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "extracto": "Se lanza con el dominio de Railway; `iapro.cl` (enlace de la bio `iapro.cl/ig`) llega cuando el DNS salga de HostGator." },
+        { "ruta": "docs/embudo-escritura/publicaciones.md", "linea": 6, "extracto": "hoy `https://sitioembudoventa-production.up.railway.app`; cuando `iapro.cl` apunte a la app, ese" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-59 no dice qué utm_content lleva el DM espontáneo ni si cada mensaje de una conversación vuelve a recibir el texto con el enlace.",
+      "solucion": "La spec supone utm_content=dm y respuesta por cada mid nuevo (P1 y P2, sin bloquear); Sergio confirma.",
+      "firma": "spec/rf59-dm-espontaneo",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 356, "extracto": "un mensaje directo → respuesta con el enlace y las tres respuestas rápidas" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59"]
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-59 pide avisar por correo un comentario de LinkedIn, pero no existe canal que lo traiga a la app (TBD-18).",
+      "firma": "spec/rf59-aviso-linkedin",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 356, "extracto": "Un comentario en LinkedIn no se responde: se avisa a `EMAIL_AVISOS_DUENO` con la respuesta sugerida." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59", "RN-23"]
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "El DM tras un comentario se manda como recipient {id} al usuario; Meta puede exigir respuesta privada con recipient {comment_id} a quien solo comentó.",
+      "sintoma": "peticionMeta arma /me/messages con recipient: { id: objetivo } para todo tipo dm.",
+      "prevencion": "Confirmarlo en la última tanda con el webhook activo; si Meta lo rechaza, sumar un tipo de salida de respuesta privada en salidas.mjs y cargaSocialSchema.",
+      "firma": "api/meta-respuesta-privada",
+      "evidencia": [
+        { "ruta": "n8n/codigo/salidas.mjs", "linea": 44, "extracto": "cuerpo: { recipient: { id: salida.objetivo }, messaging_type: \"RESPONSE\", message: { text: salida.texto } }" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida",
+      "alcance": "plataforma:meta"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "dato_brain_falso",
+      "resumen": "RN-23 y el diseño permiten guardar el enlace del comentario, pero la tabla interacciones no tiene columna enlace ni decisión (R7 pide guardar la decisión).",
+      "firma": "spec/interacciones-columnas",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 80, "extracto": "create table if not exists public.interacciones ( ... usuario_externo, nombre_mostrado, texto, respuesta, respondida_en, creado_en" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "La spec usa respuesta y respondida_en en null como la decisión «no responder» (S3).",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-23"]
+    }
+  ]
+}

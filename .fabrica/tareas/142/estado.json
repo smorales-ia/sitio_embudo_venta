@@ -2,7 +2,7 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "spec",
+  "etapa": "pruebas",
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
@@ -18,6 +18,12 @@
       "etapa": "recepcion",
       "resultado": "ok",
       "fecha": "2026-12-29T17:00:30.462Z",
+      "sesion": "cse_019NUuk9ozouSRa6HL6Fz3Ru"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-29T17:21:33.364Z",
       "sesion": "cse_019NUuk9ozouSRa6HL6Fz3Ru"
     }
   ],
@@ -118,5 +124,6 @@
         "archivos": []
       }
     ]
-  }
+  },
+  "issue_huella": "caa239e7a6b31ff8"
 }
