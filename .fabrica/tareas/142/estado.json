@@ -2,8 +2,8 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -217,6 +217,18 @@
       "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-29T22:27:01.859Z",
       "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T22:28:07.285Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 6/6 «integración»: empieza",
+      "fecha": "2026-12-29T22:28:07.298Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
     }
   ],
   "tanda": {
@@ -229,7 +241,7 @@
       "RN-23",
       "INT-1"
     ],
-    "bloque_actual": 5,
+    "bloque_actual": 6,
     "bloques": [
       {
         "k": 1,
@@ -319,8 +331,8 @@
           "RN-23"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -343,12 +355,14 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/integracion-redes.test.ts"
+        ]
       }
     ]
   },

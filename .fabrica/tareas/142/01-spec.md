@@ -1,274 +1,327 @@
-# Spec · bloque 5/6 · purga a 90 días y aviso de LinkedIn (tarea 142)
+# Spec · bloque 6/6 · integración (tarea 142)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RN-23 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «INT-1 · C1». -->
 
-- **Bloque:** 5/6 · **RF:** RN-23 · **Base:** no
+- **Bloque:** 6/6 · **RF:** INT-1 · **Base:** no
 
 ---
 
-<!-- 01-spec-RN-23.md -->
-# Spec · tarea 142 · RN-23 · comentarios y mensajes: solo los campos permitidos, nadie recibe lo que no pidió y purga diaria a los 90 días (bloque 5 de la tanda E)
+<!-- 01-spec-INT-1.md -->
+# Spec · tarea 142 · INT-1 · integración de la tanda E (publicar, responder en redes, purgar y política)
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #142 · **Bloque:** 5/6 «purga a 90 días y aviso de LinkedIn»
-- **Respuestas aplicadas:** R2 (la purga la llama `embudo-salidas` una vez al día y el diseño deja escrito lo de `pg_cron`) de `issue.md` §Respuestas.
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #142 (tanda E, bloque 6 de 6: integración)
 
 ## 1. Objetivo
-Lo que la app guarda de un comentario o un mensaje en Instagram y Facebook queda limitado, en un solo lugar del código,
-a lo que permite RN-23; la app solo escribe a quien le escribió primero y nunca pide datos personales; y la tabla
-`interacciones` se vacía de lo que tiene más de 90 días todos los días, con `embudo-salidas` llamando a una ruta firmada
-de la app (n8n no decide ni habla con Supabase). Es la parte de ley 21.719 de la respuesta automática (RF-59).
+Probar juntas las piezas que los bloques 1 a 5 construyeron por separado: las publicaciones que carga la migración
+(RF-57) salen por `embudo-publicaciones` y las rutas de RF-58; un comentario con ESCRITURA en esa publicación llega por el
+webhook de RF-59, se guarda solo con lo que permite RN-23, y la respuesta sale armada por la cola hacia Meta con el mismo
+enlace que la tabla; LinkedIn llega a Sergio como correo listo para pegar; la purga y la política (RF-60) dicen lo mismo.
+No agrega comportamiento: une y verifica. Es para Sergio, que activa todo en la última tanda.
 
 ## 2. Contexto (fuentes)
-- Spec §6.9 · **RN-23**: se guardan solo «el id de la plataforma, el nombre mostrado, el texto, el enlace y la respuesta
-  dada»; «nunca se piden datos personales por mensaje»; «nunca se escribe a quien no escribió primero»; `interacciones`
-  se purga a los 90 días (`interacciones_purgar()`); Meta en `privacidad.md` (RF-60) antes de activar el webhook.
-  Criterio de la Spec: `src/lib/social.test.ts` («no guarda más campos que los permitidos»); la migración define
-  `interacciones_purgar()`; el webhook de Meta se activa en la última tanda después de publicar la política. Sin ⚠ en el mapa.
-- Spec §6.9 · **RF-59** (el webhook que escribe `interacciones` y encola las salidas `social`; lo construye el bloque 4)
-  y §3 · **RF-60** (la fila de Meta en la política; bloque 1).
-- Spec §6.3 · **RN-15** (la app decide, n8n transporta) y **RN-16** (si algo falla, el dato queda pendiente o en los logs).
-- **Respuesta R2** (`issue.md` §Respuestas): «la llama el workflow `embudo-salidas`, una vez al día»; «La función
-  `interacciones_purgar()` igual se crea en la migración, así que mañana se puede pasar a `pg_cron` sin tocar código»;
-  «Deja escrito en el diseño que el día que `pg_cron` esté habilitado, la obligación legal debería colgar de ahí y no de n8n».
-- Spec hermana `01-spec-RF-57.md` (bloque 2): crea `supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql`
-  con `public.interacciones_purgar()` (`returns integer`, sin `security definer`, `execute` y `delete` solo para
-  `service_role`, borra lo de `creado_en < now() - interval '90 days'`; su C7 y S5–S6) y su fila del registro RO-02; deja
-  a este bloque la llamada diaria y la nota de §15 (su §3 NO). Spec hermana `01-spec-RF-60.md` (bloque 1): la fila
-  «Meta (Instagram y Facebook)» de la política y su NO «la purga a 90 días (→ bloques 2 y 5)».
-- Diseño `docs/embudo-escritura/01-diseno-construccion.md` §4 (línea 120: columnas de `interacciones`), §11 (líneas
-  268–270: qué se guarda) y §15 (líneas 407–408: «programada en Supabase con `pg_cron` o llamada por `embudo-salidas`
-  una vez al día, sin decidir nada») y §12.8 (líneas 356–359: los textos de `social.ts`).
-- `docs/embudo-escritura/06-videos-y-sesiones.md` §2 (línea 37: fila de Meta for Developers, donde Sergio suscribe el
-  webhook en la última tanda) y `docs/embudo-escritura/05-fabrica-lista.md` línea 45 («el webhook de Meta no se activa
-  hasta que la política esté publicada»).
-- Código medido: `src/lib/salidas.ts` (`pedirSupabase` con 1 reintento y lectura de RPC, `cargaSocialSchema` con `id` =
-  objetivo, patrón 503/401/502 de `verificarEntrada`), `src/lib/firma.ts` (`verificarFirma`), `src/lib/supabase.ts`
-  (`leerConfigSupabase`, `cabecerasSupabase`), `src/app/api/salidas/hecha/route.ts` (patrón de ruta),
-  `n8n/workflows/pruebas/embudo-salidas.json` y `n8n/codigo/salidas.mjs` (bloque puro `salidas` con `firmar`),
-  `src/lib/salidas-n8n.test.ts` (C20 toma el **primer** `scheduleTrigger` y el **primer** nodo Code),
-  `src/lib/integracion-cerebro.test.ts` línea 343 (también el primer nodo Code), `src/lib/n8n-sin-negocio.test.ts`.
-- Skills `plataforma-datos` (`SUPABASE_SECRET_KEY` solo en el servidor; `fetch` simulado) y `plataforma-automatizacion`
-  (n8n no decide; un flujo pregunta a una ruta firmada; un webhook se activa en la última tanda en el PC de Sergio).
-- Sin adjuntos. `Grep "→ #142"` en `.fabrica/tareas/`: nada.
-
-**Medición de la premisa (FA-48, 29-dic-2026):**
-- No existen `src/lib/interacciones.ts`, `src/lib/social.ts`, `src/content/social.ts` ni `src/app/api/interacciones/`
-  (Glob). `social.ts` y `src/content/social.ts` los crea el bloque 4 (RF-59), que se construye antes que este.
-- `embudo-salidas.json` tiene un solo disparo (cada 10 minutos) y un solo nodo Code; ninguno llama a una purga.
-- `interacciones` (migración del 14-dic, líneas 80–92) no tiene columna `enlace` y `src/lib/migracion-escritura.test.ts`
-  C10 lo fija: el enlace de RN-23 viaja dentro de `respuesta` y por `publicacion_id`.
-- Duda 4 de la recepción («`docs/decisiones-equipo.md` y Spec §6 dicen otra cosa»): falsa. `decisiones-equipo.md` no
-  nombra `interacciones` ni los 90 días (Grep) y RN-23 no fija quién llama a la función; solo el diseño §15 daba dos
-  opciones, y R2 elige una.
+- **Specs de la tanda** (esta spec las cita por `<RF> · Cn` y no las redefine):
+  - `.fabrica/tareas/142/01-spec-RF-60.md` (bloque 1): fila «Meta (Instagram y Facebook)» de §4 y viñeta de 90 días de
+    §5 de `content/legal/privacidad.md` (C1, C3).
+  - `.fabrica/tareas/142/01-spec-RF-57.md` (bloque 2): migración
+    `supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql` con 10 tuplas `('<red>', '<video>', '<texto>',
+    '<utm_content>', '<enlace>')`, una por línea, como `borrador` (C6), y `public.interacciones_purgar()` con
+    `interval '90 days'` (C7); enlaces `https://iapro.cl/escritura?…` con sus cuatro UTM (C1, C2); §2 de
+    `publicaciones.md` según R7 (C4).
+  - `.fabrica/tareas/142/01-spec-RF-58.md` (bloque 3): `POST /api/publicaciones/pendientes` (solo `programada` vencidas,
+    C3; video sin `https://` no se entrega, C4), LinkedIn → salida `correo` `aviso_publicacion` y `asistida` (C5),
+    `POST /api/publicaciones/hecha` → `publicada` con `id_externo` (C9), y `pasadaPublicaciones` de
+    `n8n/codigo/publicaciones.mjs` (C15 a C20).
+  - `.fabrica/tareas/142/01-spec-RF-59.md` (bloque 4): `GET|POST /api/social/meta` (C1 a C7), comentario con ESCRITURA →
+    `respuesta_comentario` y `dm` (C8, C9), `contienePalabraClave` (C10), sin ESCRITURA solo `interacciones` (C11),
+    repetido o ajeno → nada (C13), `enlaceDm` (§4), `og:image` de `/escritura` (C22).
+  - `.fabrica/tareas/142/01-spec-RN-23.md` (bloque 5): `filaInteraccion` y `CAMPOS_INTERACCION` (C1, C2),
+    `POST /api/interacciones/purgar` → `rpc/interacciones_purgar` (C6 a C10), nodo «Purga de interacciones» de
+    `embudo-salidas` (C11, C12), fila de Meta for Developers de `06-videos-y-sesiones.md` (C15).
+- **Spec §6.9** · RF-57, RF-58, RF-59, RN-23 y **Spec §3** · RF-60 (leídas por el mapa, sin ⚠; las cinco en «pendiente»).
+  **Spec §6.3** · RF-44 (la cola `salidas` y su armado `correo` y `social`, construida), RN-15 (n8n no decide) y RN-16
+  (nadie queda bloqueado). **Spec §5** · TBD-18 (LinkedIn sin API).
+- **Respuestas** (`issue.md` §Respuestas): R1 (dominio `https://iapro.cl`), R2 (la purga la llama `embudo-salidas`), R3
+  (`cargaSocialSchema` solo `instagram` y `facebook`; LinkedIn por correo), R4 (`og:image` en `/escritura`), R7 (solo el
+  comentario con ESCRITURA; los DM sin palabra clave).
+- **Lo que las demás specs dejan a esta** (Grep `INT-1` en `.fabrica/tareas/142/01-spec-*.md`): marcar las cinco filas
+  en la Spec y regenerar el mapa (las cinco specs, §3 NO); cruzar el `id_externo` que guarda RF-58 con el que busca RF-59
+  (`01-spec-RF-59.md` §6); comprobar que el aviso de LinkedIn tiene dueño (`01-spec-RN-23.md` P1, `01-spec-RF-59.md`
+  P4); el adaptador `meta-social.ts` (`01-spec-RF-58.md` P1); la actualización de RF-59 por R7 (`01-spec-RF-57.md` P1,
+  `01-spec-RF-59.md` P5). Cada uno está resuelto en §3, §6 o §7.
+- **Código medido (FA-48, 29-dic-2026):** `armarSalida` de `src/lib/salidas.ts` (líneas 176-191 y 229-258) exige en
+  `correo` `destinatario`, `asunto`, `html` y `texto` no vacíos, y en `social` `red` ∈ instagram · facebook e `id`
+  `/^[0-9_]+$/`; una carga que no calza suma un intento y no se entrega (líneas 516-527). `mensajeBrevoSalida` y
+  `peticionMeta` de `n8n/codigo/salidas.mjs` (líneas 19-50) son el transporte. `POST /api/salidas/pendientes`
+  (`src/app/api/salidas/pendientes/route.ts`) loguea en `console`. El modelo de Supabase en memoria con rutas reales ya
+  existe en `src/lib/integracion-conversion.test.ts` y `src/lib/integracion-seguimiento.test.ts` (patrón, no se
+  importa). `src/app/escritura/page.tsx` y `public/iapro-logo.png` existen. Ningún archivo de `src/` nombra hoy
+  `META_PAGE_TOKEN`, `META_APP_SECRET` ni `META_VERIFY_TOKEN` salvo `src/lib/salidas-n8n.test.ts:81`.
+- **Spec y candado:** `docs/_md/**` está en `FIJAS` de `.claude/hooks/candado.mjs:107`; ningún agente lo escribe. Mismo
+  caso y misma salida que la tanda D (`.fabrica/tareas/125/01-spec-INT-1.md` §3 NO y §6, Respuesta INT-1 · P1 de #125).
+- Sin adjuntos. Pedidos hermanos: ninguno (recepción).
 
 ## 3. Alcance
 **SÍ**
-- `src/lib/interacciones.ts` con la lista fija de columnas que la app puede escribir en `interacciones` y la función
-  que arma la fila descartando todo lo demás (C1).
-- Toda escritura de `src/lib/social.ts` a `interacciones` pasa por esa función; con un evento de Meta que trae datos de
-  más, a Supabase no llega ninguno (C2).
-- La app solo escribe a quien escribió primero: cada salida `social` va al comentario o a la persona del evento que la
-  originó, y un evento que no es un comentario ni un mensaje (una reacción) no escribe nada (C3, C4).
-- Ningún texto de `src/content/social.ts` pide un dato personal (C5).
-- `POST /api/interacciones/purgar`, firmada con `X-Iapro-Firma`: llama a `interacciones_purgar()` por PostgREST y
-  responde cuántas filas borró, con 401, 503 y 502 como las rutas de la cola (C6 a C10).
-- `embudo-salidas` suma un disparo diario a las 4:00 de Chile y un nodo que solo firma, llama a esa ruta y falla si la
-  app no responde `ok` (R2; C11, C12), sin romper las pruebas de hoy del workflow (C13).
-- Diseño §15: la purga la llama `embudo-salidas` una vez al día y, cuando `pg_cron` esté habilitado, debe colgar de ahí
-  (R2; C14).
-- `06-videos-y-sesiones.md` §2, fila de Meta: antes de suscribir el webhook se comprueba que la política publicada ya
-  muestra a Meta para comentarios y mensajes (RN-23; C15).
+- Un test de integración nuevo con un Supabase en memoria (tablas `publicaciones`, `interacciones` y `salidas` con los
+  filtros de PostgREST que usan las rutas, `on_conflict` y `rpc/interacciones_purgar`; `leads` vacía), `fetch`, reloj y
+  logger simulados, una API Graph simulada y las rutas reales: `src/app/api/publicaciones/pendientes/route.ts`,
+  `src/app/api/publicaciones/hecha/route.ts`, `src/app/api/social/meta/route.ts`,
+  `src/app/api/interacciones/purgar/route.ts`, `src/app/api/salidas/pendientes/route.ts` y
+  `src/app/api/salidas/hecha/route.ts`.
+- La tabla `publicaciones` del modelo nace con las 10 tuplas que el test lee de la migración de RF-57 (no copiadas a
+  mano), para que cualquier diferencia entre bloques falle aquí.
+- Las cuatro clases (skill `spec-factory` §Tanda): `estados` (C1, C2), `navegación` (C3), `permisos` (C4) y
+  `documentos` (C5).
+- Coherencia entre documentos y código que dos bloques escriben por separado: purga, 90 días y política (C6); palabra
+  clave de R7 (C7).
+- Con Supabase caído nada se pierde en silencio ni se filtra un dato de la persona o un secreto (C8).
+- Lo que la tanda no debía cambiar sigue igual y en verde; la Spec y su mapa no cambian en la rama (C9).
 
 **NO**
-- Crear `interacciones_purgar()`, otra migración o la fila del registro RO-02: ya los tiene el bloque 2 (→ #142 bloque 2
-  · Spec §6.9 RF-57 y RN-23; `01-spec-RF-57.md` C7 y C9). Tampoco `pg_cron` ni `cron.schedule` (R2).
-- Cambiar las tablas `interacciones` o `publicaciones`, `cargaSocialSchema` (R3: sigue solo `instagram` y `facebook`) o
-  cualquier otra parte de `src/lib/salidas.ts`.
-- La decisión de responder (palabra ESCRITURA de R7, cuenta propia, publicación ajena, repetido, 60 eventos por minuto),
-  la firma de Meta y los textos de `src/content/social.ts`: bloque 4 (→ #142 bloque 4 · Spec §6.9 RF-59). Este bloque
-  solo agrega las pruebas de C2 a C5 y, si C2 lo exige, el uso de `filaInteraccion`.
-- El aviso de LinkedIn (publicación `asistida` con correo a `EMAIL_AVISOS_DUENO`, y el aviso por un comentario):
-  RN-23 no lo pide; lo piden RF-58 (criterio «linkedin sin app queda asistida y avisa») y RF-59 (→ #142 bloques 3 y 4 ·
-  Spec §6.9 RF-58 y RF-59). Ver P1.
-- `content/legal/privacidad.md` (→ #142 bloque 1 · Spec §3 RF-60). Marcar RN-23 en la Spec y regenerar el mapa
-  (→ #142 bloque 6, INT-1); `docs/_md/**` no se toca.
-- `n8n/codigo/salidas.mjs` y el nodo «Pasada de salidas»: no cambian (el nodo nuevo copia el bloque puro tal cual).
-- El resto de `01-diseno-construccion.md` (solo cambia el punto de §15 de C14) y de `06-videos-y-sesiones.md` (solo la
-  fila de C15). `docs/brain/infra-y-cuentas.md` §4.1 dice lo publicado en producción y no cambia con este PR.
-- Publicar o reimportar `embudo-salidas` en el n8n iapro · PRODUCCIÓN: paso de Sergio (§6).
+- Rehacer o corregir un bloque: si un criterio de RF-57, RF-58, RF-59, RN-23 o RF-60 falla, se arregla en su bloque.
+- Cualquier comportamiento nuevo, en particular hacer que un comentario de Facebook encuentre su publicación por otro id
+  que el que ya define cada bloque (ver §6 y P2).
+- Cambiar la columna «Estado» de RF-57, RF-58, RF-59, RF-60 y RN-23 en `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md`
+  o correr `pnpm spec:mapa`: `docs/_md/**` está bajo candado (`.claude/hooks/candado.mjs:107`); lo hace una sesión de
+  Sergio al publicar la tanda, como en la tanda D (§6, P3).
+- Tocar `src/lib/salidas.ts`, `n8n/codigo/salidas.mjs`, `src/lib/proveedores/**`, `supabase/migrations/**`,
+  `n8n/workflows/**`, `content/legal/**`, `src/content/**` ni los archivos de los bloques 1 a 5.
+- Modificar `src/lib/integracion-cerebro.test.ts`, `integracion-escritura.test.ts`, `integracion-seguimiento.test.ts` ni
+  `integracion-conversion.test.ts`: se corren tal cual (C9). El test nuevo copia el modelo que necesita.
+- El adaptador `src/lib/proveedores/meta-social.ts` (ver §8).
+- El aviso por un **comentario** de LinkedIn (Spec RF-59, última oración): ningún bloque lo construye y no hay canal que
+  lo traiga a la app (TBD-18). No es de esta spec: es la P1, para Sergio.
+- Importar o activar workflows en el n8n iapro · PRODUCCIÓN, suscribir el webhook de Meta, publicar algo de prueba o
+  hablar con el Supabase de producción: pasos de Sergio (§6).
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/lib/interacciones.ts` | crear | `CAMPOS_INTERACCION`, `filaInteraccion`, `RUTA_PURGA_INTERACCIONES` y `manejarPurgaInteracciones` (C1, C6–C9) |
-| `src/lib/interacciones.test.ts` | crear | tests de C1, C6 a C10, C14 y C15 |
-| `src/app/api/interacciones/purgar/route.ts` | crear | `POST` que delega en `manejarPurgaInteracciones` (C10) |
-| `src/lib/social.ts` | modificar | solo si C2 no pasa: cada fila de `interacciones` sale de `filaInteraccion` |
-| `src/lib/social.test.ts` | modificar | tests de C2 a C5 (el archivo lo crea el bloque 4) |
-| `n8n/workflows/pruebas/embudo-salidas.json` | modificar | disparo diario a las 4:00 y nodo «Purga de interacciones» después de los de hoy (C11, C12) |
-| `src/lib/salidas-n8n.test.ts` | modificar | tests de C11 y C12 |
-| `docs/embudo-escritura/01-diseno-construccion.md` | modificar | el punto de la purga de §15 (C14) |
-| `docs/embudo-escritura/06-videos-y-sesiones.md` | modificar | la fila de Meta for Developers de §2 (C15) |
-
-Carril esperado: `sin-ui` (código de servidor y n8n, sin pantalla).
+| `src/lib/integracion-redes.test.ts` | crear | tests de C1 a C8: recorrido de la tanda con Supabase en memoria sembrado desde la migración de RF-57, API Graph, `fetch`, reloj y logger simulados, y las rutas reales |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 142`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/142/` · CE2 ninguna línea agregada con un
-secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
+CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/142/` · CE2 ninguna línea agregada con un secreto · CE3
+`brain:check` sin errores · CE4 no aplica (esta spec no toca plantillas copia de producción).
 
-**Del cambio.** Valores de prueba inventados: Supabase `{ url: "https://proyecto-prueba.supabase.co", key: "clave-prueba" }`,
-secreto de firma `prueba-prueba-prueba`, reloj `2026-12-30T07:00:00.000Z`, comentario `17900000000000001`, persona
-`17800000000000002`, publicación de Instagram con `id_externo` `17800000000000099`. «Los 9 campos» son, en este orden:
-`red`, `tipo`, `id_externo`, `publicacion_id`, `usuario_externo`, `nombre_mostrado`, `texto`, `respuesta`, `respondida_en`.
+**Datos de las pruebas** (inventados):
+- Supabase `https://abcdefghijklmnopqrst.supabase.co`; app de n8n `https://app-prueba.cl`; `EMAIL_AVISOS_DUENO` =
+  `dueno@ejemplo.cl`; remitente de Brevo `avisos@ejemplo.cl`. `N8N_HMAC_SECRET`, `META_APP_SECRET`, `META_VERIFY_TOKEN` y
+  el token de página de la pasada se generan en el test con `randomBytes` (cuatro valores distintos, nunca escritos en
+  el archivo). Sin `HUBSPOT_TOKEN`.
+- **Siembra:** la tabla `publicaciones` del modelo parte con una fila por cada línea de la migración de RF-57 que empieza
+  (tras espacios) con `('instagram'`, `('facebook'` o `('linkedin'`, leída como 5 literales SQL (`''` = `'`) →
+  `red`, `video`, `texto`, `utm_content`, `enlace`, con `id` = `00000000-0000-4000-8000-0000000000NN` (NN = 01 a 10 en el
+  orden de la migración), `estado = "borrador"`, `programada_para`, `id_externo` y `publicada_en` en `null`. «La fila
+  (red, utm)» nombra a la sembrada con esa red y ese `utm_content`.
+- **«Sergio programa»** una fila = el test le cambia en el modelo `estado` a `programada` y `programada_para` a la fecha
+  dada y, si se indica, `video` a una URL `https://videos.ejemplo.cl/<archivo>` (lo hará la última tanda,
+  `01-spec-RF-57.md` §3 NO).
+- Cuenta de Instagram `17841400000000000`, página de Facebook `100000000000000`, persona `17841400000000001`
+  («persona.prueba»), en Facebook `200000000000001` («Persona Prueba»). La API Graph simulada responde
+  `GET /v21.0/me?fields=instagram_business_account` con `{ instagram_business_account: { id: "17841400000000000" } }`,
+  el contenedor con `{ id: "17950000000000001" }`, su estado con `FINISHED`, `media_publish` con
+  `{ id: "18000000000000100" }` y `/me/videos` con `{ id: "100000000000300" }`.
+- La pasada de n8n es `pasadaPublicaciones` de `n8n/codigo/publicaciones.mjs`, llamada como en
+  `src/lib/publicaciones-n8n.test.ts`, con un `esperar` que no espera y un `httpRequest` que lleva lo de
+  `https://app-prueba.cl/api/...` al `POST` real de la ruta y lo de `graph.facebook.com` a la API simulada, y que, como
+  el `this.helpers.httpRequest` de n8n, lanza ante una respuesta que no es 2xx.
+- El test manda menos de 60 eventos de Meta por minuto de reloj (límite de `01-spec-RF-59.md` C17).
 
-- **C1** · Dado un objeto con los 9 campos (`red: "instagram"`, `tipo: "comentario"`, `id_externo: "17900000000000001"`,
-  `publicacion_id` un uuid de prueba, `usuario_externo: "17800000000000002"`, `nombre_mostrado: "usuario.prueba"`,
-  `texto: "ESCRITURA"`, `respuesta: null`, `respondida_en: null`) más `email: "cliente.prueba@ejemplo.cl"`,
-  `telefono: "+56 9 1111 1111"`, `foto: "https://ejemplo.cl/foto.jpg"`, `id` y `creado_en` · Cuando se llama
-  `filaInteraccion(objeto)` · Entonces devuelve un objeto cuyas claves son exactamente los 9 campos, con los mismos
-  valores; `CAMPOS_INTERACCION` es igual a la lista de los 9 campos; y con un objeto que trae solo `red`, `tipo` e
-  `id_externo` devuelve solo esas 3 claves
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C1 · la fila de interacciones solo lleva los campos permitidos»
-- **C2** · Dado un `POST /api/social/meta` con firma válida de un comentario de Instagram con texto `ESCRITURA` en la
-  publicación `17800000000000099` (que la tabla simulada de `publicaciones` devuelve), cuyo `value` trae además
-  `email: "cliente.prueba@ejemplo.cl"` y `telefono: "+56 9 1111 1111"` y cuyo `from` trae `foto: "https://ejemplo.cl/foto.jpg"`
-  · Cuando lo procesa la función de `src/lib/social.ts` que atiende esa ruta, con `fetch` simulado · Entonces cada cuerpo
-  enviado (POST o PATCH) a una URL que contiene `/rest/v1/interacciones` tiene solo claves de los 9 campos y ninguno
-  contiene `cliente.prueba@ejemplo.cl`, `+56 9 1111 1111` ni `foto.jpg`; y `src/lib/social.ts` usa `filaInteraccion`
-  · **Verifica:** `src/lib/social.test.ts` › «RN-23 · C2 · no guarda más campos que los permitidos»; y
-  `grep -c "filaInteraccion" src/lib/social.ts` → un número mayor que `0`
-- **C3** · Dado el comentario de C2 (sin los campos de más), del usuario `17800000000000002` y con id `17900000000000001`,
-  y por separado un mensaje directo de Instagram del usuario `17800000000000003` · Cuando cada uno se procesa como en C2
-  · Entonces cada cuerpo enviado a una URL que contiene `/rest/v1/salidas` con `destino` `social` tiene en `carga.id` uno
-  de los ids del evento que lo originó: `17900000000000001` o `17800000000000002` para el comentario, y
-  `17800000000000003` para el mensaje; ninguno lleva otro id
-  · **Verifica:** `src/lib/social.test.ts` › «RN-23 · C3 · solo se escribe a quien escribió primero»
-- **C4** · Dado un `POST /api/social/meta` con firma válida de un evento `feed` de Facebook con `item: "reaction"`,
-  `verb: "add"` y `from.id: "17800000000000004"` sobre una publicación de la tabla · Cuando se procesa como en C2 ·
-  Entonces responde 200 y no hay ninguna llamada a `fetch` con una URL que contenga `/rest/v1/salidas` ni
-  `/rest/v1/interacciones`
-  · **Verifica:** `src/lib/social.test.ts` › «RN-23 · C4 · una reacción no es escribir primero: no se guarda ni se responde nada»
-- **C5** · Dado `src/content/social.ts` · Cuando el test recorre todos sus textos (cada valor de tipo string, también
-  dentro de objetos y listas) · Entonces ninguno coincide con `/(correo|e-?mail|tel[eé]fono|celular|whatsapp|\brut\b|direcci[oó]n)/i`
-  · **Verifica:** `src/lib/social.test.ts` › «RN-23 · C5 · ningún texto de social.ts pide un dato personal»
-- **C6** · Dado `manejarPurgaInteracciones` con cuerpo `""`, firma `X-Iapro-Firma` válida sobre `""` con el secreto de
-  prueba, Supabase de prueba y `fetch` simulado que responde 200 con el cuerpo `3` · Cuando se llama · Entonces devuelve
-  `{ status: 200, body: { ok: true, borradas: 3 } }`; hay exactamente una llamada a `fetch`, `POST` a
-  `https://proyecto-prueba.supabase.co/rest/v1/rpc/interacciones_purgar`, con el header `apikey: clave-prueba` y cuerpo
-  `{}`; el logger recibe en `log` un JSON con `evento: "interacciones_purgadas"` y `borradas: 3`; y
-  `RUTA_PURGA_INTERACCIONES` es `"/api/interacciones/purgar"`
+**Del cambio:**
+- **C1** · Dado el modelo recién sembrado y el reloj en `2027-01-06T22:30:00.000Z` · Cuando (1) corre la pasada; (2)
+  Sergio programa la fila (linkedin, e01) para `2027-01-05T11:30:00.000Z` sin cambiar su video, y la fila
+  (instagram, e01) para `2027-01-06T22:00:00.000Z` sin cambiar su video, y corre la pasada; (3) Sergio cambia el video de
+  (instagram, e01) a `https://videos.ejemplo.cl/v1-publicidad-e01.mp4` y corre la pasada; (4) corre la pasada otra vez
+  · Entonces tras (1) la ruta devuelve `{ publicaciones: [] }`, la API simulada no recibió ninguna llamada y no hubo
+  `PATCH` a `…/rest/v1/publicaciones` ni `POST` a `…/rest/v1/salidas`; tras (2) (linkedin, e01) queda `asistida` y la
+  cola tiene exactamente una salida nueva, `destino = "correo"`, `tipo = "aviso_publicacion"`,
+  `clave = "aviso_publicacion:<id de (linkedin, e01)>"`, mientras (instagram, e01) sigue `programada` con
+  `id_externo = null` y quedó un log `evento: "publicacion_incompleta"` con su `id` y `campos: ["video"]`; tras (3)
+  la API simulada recibió `POST /v21.0/17841400000000000/media` con `caption` igual al `texto` sembrado de
+  (instagram, e01) y `video_url` igual a la URL nueva, y después `media_publish`, y (instagram, e01) queda
+  `publicada` con `id_externo = "18000000000000100"` y `publicada_en = "2027-01-06T22:30:00.000Z"`; tras (4) la ruta
+  devuelve `{ publicaciones: [] }`, la API simulada no recibió ninguna llamada nueva y la cola sigue con una sola salida
+  `aviso_publicacion`; las otras 8 filas siguen `borrador` con `id_externo = null`; y ninguna de las cuatro pasadas
+  lanza
+  · **Integración:** estados (une RF-57 · C6 con RF-58 · C3, C4, C5, C9, C17 y C18)
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C1 · la publicación cargada por la migración sale una sola vez y LinkedIn queda asistida»
+- **C2** · Dado el estado final de C1 y, además, la fila (facebook, e02) con `estado = "publicada"` e
+  `id_externo = "100000000000000_100000000000200"` puesta por el test (ver §6 S3) · Cuando, con el reloj en
+  `2027-01-06T23:00:00.000Z`, llegan a `POST /api/social/meta`, cada uno con `X-Hub-Signature-256` válida: (a) el
+  comentario de Instagram de `01-spec-RF-59.md` C8 con `value.id = "18000000000000001"`, `value.text = "Quiero la
+  ESCRITURA"`, `value.media.id = "18000000000000100"`; (b) el mismo cuerpo otra vez; (c) un comentario `"qué caro"` con
+  `value.id = "18000000000000002"` en el mismo `media.id`; (d) el comentario de Facebook de `01-spec-RF-59.md` C9 con
+  `comment_id = "100000000000200_100000000000300"` y `message = "escritura"`; y después corre
+  `POST /api/salidas/pendientes` firmado y se confirma cada salida `social` devuelta en `POST /api/salidas/hecha` con
+  `idExterno` `"meta-1"`, `"meta-2"`… · Entonces (a) a (d) responden 200; la cola tiene exactamente cuatro salidas
+  `social` nuevas, con claves `social:18000000000000001:respuesta_comentario`, `social:18000000000000001:dm`,
+  `social:100000000000200_100000000000300:respuesta_comentario` y `social:100000000000200_100000000000300:dm` (ninguna
+  de (b) ni de (c)); `interacciones` tiene exactamente tres filas: la de (a) con `publicacion_id` = id de
+  (instagram, e01) y `respuesta` no nula, la de (c) con ese mismo `publicacion_id`, `respuesta = null` y
+  `respondida_en = null`, y la de (d) con `publicacion_id` = id de (facebook, e02); cada fila tiene solo claves de
+  `CAMPOS_INTERACCION`; `/api/salidas/pendientes` devuelve esas cuatro como `{ destino: "social", red, objetivo, texto }`
+  y `peticionMeta` da, para la salida de clave `social:18000000000000001:respuesta_comentario`, la ruta
+  `/18000000000000001/replies`; para `social:18000000000000001:dm`, `/me/messages` con
+  `recipient.id = "17841400000000001"`; para `social:100000000000200_100000000000300:respuesta_comentario`,
+  `/100000000000200_100000000000300/comments`; y para `social:100000000000200_100000000000300:dm`, `/me/messages` con
+  `recipient.id = "200000000000001"`; tras las confirmaciones las cuatro quedan `hecha` y una segunda pasada de
+  `/api/salidas/pendientes` no devuelve ninguna `social`
+  · **Respuesta:** issue.md §Respuestas R7 (en (c)) y R3 (solo `instagram` y `facebook` en `red`)
+  · **Integración:** estados (une RF-58 · C9 con RF-59 · C8, C9, C11 y C13 (d), RN-23 · C1 y C2 y RF-44)
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C2 · un comentario con ESCRITURA en la publicación recién publicada sale por la cola hasta Meta una sola vez»
+- **C3** · Dado el estado de C2 · Cuando se toma la única URL `https://` del `texto` de cada salida `dm` que devolvió
+  `/api/salidas/pendientes` en C2, y además `enlaceDm(red, utm_content)` de `src/lib/social.ts` para cada una de las 6
+  filas sembradas de `instagram` y `facebook` · Entonces cada URL tiene origen `https://iapro.cl`, ruta `/escritura` y
+  exactamente los parámetros `utm_source`, `utm_medium`, `utm_campaign` y `utm_content` con los mismos valores que el
+  `enlace` sembrado de su fila (la del DM de (a) = el de (instagram, e01), con `utm_source=ig_dm`; la de (d) = el de
+  (facebook, e02), con `utm_source=fb_dm`); y la página a la que llevan, `src/app/escritura/page.tsx`, contiene
+  `openGraph` e `iapro-logo.png`, y `public/iapro-logo.png` existe
+  · **Respuesta:** issue.md §Respuestas R1 y R4
+  · **Integración:** navegación (une RF-57 · C1 y C6 con RF-59 · C8, C9 y C22: el salto es del mensaje directo a
+  `/escritura`, ver §6 S1)
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C3 · el enlace del mensaje directo es el de la tabla y lleva a /escritura con su imagen»
+- **C4** · Dado el modelo sembrado, la fila (instagram, e01) `programada` y vencida, y el cuerpo de C2 (a) · Cuando se
+  llaman (a) `POST /api/social/meta` con el cuerpo de C2 (a) y solo `X-Iapro-Firma` calculada con `N8N_HMAC_SECRET`, y
+  otra vez con `X-Hub-Signature-256: sha256=<HMAC del cuerpo con N8N_HMAC_SECRET>`; (b)
+  `POST /api/publicaciones/pendientes`, `POST /api/publicaciones/hecha` (cuerpo
+  `{"id":"<id de (instagram, e01)>","idExterno":"1"}`) y `POST /api/interacciones/purgar`, cada una con solo
+  `X-Hub-Signature-256: sha256=<HMAC del cuerpo con META_APP_SECRET>`, y otra vez con `X-Iapro-Firma` calculada con
+  `META_APP_SECRET`; (c) `GET /api/social/meta?hub.mode=subscribe&hub.verify_token=<N8N_HMAC_SECRET>&hub.challenge=4242`
+  y la misma con `hub.verify_token=<META_VERIFY_TOKEN>` · Entonces cada llamada de (a) y (b) responde 401 sin ninguna
+  llamada a `https://abcdefghijklmnopqrst.supabase.co` y con las tres tablas del modelo iguales a antes; en (c) la
+  primera responde 403 y su cuerpo no contiene `4242`, la segunda 200 con el cuerpo exacto `4242`; los módulos de
+  `src/app/api/publicaciones/pendientes/route.ts`, `src/app/api/publicaciones/hecha/route.ts` y
+  `src/app/api/interacciones/purgar/route.ts` no exportan `GET` y el de `src/app/api/social/meta/route.ts` exporta `GET`
+  y `POST`; y ningún archivo `.ts` o `.tsx` de `src/` que no termine en `.test.ts` contiene `META_PAGE_TOKEN`
+  · **Integración:** permisos (une RF-58 · C2, RF-59 · C2 y C5 y RN-23 · C7; la interfaz no tiene roles ni sesión, ver
+  §6 S2)
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C4 · cada puerta acepta solo su firma y el token de página no entra a la app»
+- **C5** · Dado el estado tras el paso (2) de C1 · Cuando corre `POST /api/salidas/pendientes` firmado, la salida
+  `correo` devuelta pasa por `mensajeBrevoSalida(salida, "avisos@ejemplo.cl")` de `n8n/codigo/salidas.mjs` y se
+  confirma en `POST /api/salidas/hecha` con `idExterno: "brevo-1"` · Entonces la ruta devuelve exactamente esa salida
+  `aviso_publicacion` con `destinatario = "dueno@ejemplo.cl"`, sin `PATCH` que le sume un intento; el mensaje para Brevo
+  tiene `to[0].email = "dueno@ejemplo.cl"`, `subject = "Publicación asistida en LinkedIn · e01"`, `htmlContent` no vacío
+  que contiene el `enlace` sembrado de (linkedin, e01) (con `&` o con `&amp;`), y `textContent` que contiene, en este
+  orden, `Texto de la publicación: <texto sembrado de (linkedin, e01)>`, `Enlace: <enlace sembrado de (linkedin, e01)>`,
+  `Video: <video sembrado de (linkedin, e01)>` y `Cuándo: martes 5 de enero 08:30 (hora de Chile)`, sin `!` ni `¡`;
+  tras la confirmación la salida queda `hecha` y otra pasada no la devuelve
+  · **Integración:** documentos (une RF-57 · C6 con RF-58 · C5 y C13 y con `armarSalida` de RF-44)
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C5 · el correo de LinkedIn sale armado para Brevo con el texto y el enlace de la tabla»
+- **C6** · Dado el modelo con tres filas en `interacciones` · Cuando llega `POST /api/interacciones/purgar` firmado con
+  `N8N_HMAC_SECRET` y el modelo responde `2` a la llamada RPC, y el test lee la migración de RF-57,
+  `supabase/migrations/20261214120000_embudo_escritura.sql`, `content/legal/privacidad.md`,
+  `docs/embudo-escritura/06-videos-y-sesiones.md` y el nodo «Purga de interacciones» de
+  `n8n/workflows/pruebas/embudo-salidas.json` · Entonces la ruta responde `{ ok: true, borradas: 2 }`; el último tramo de
+  la URL de su única llamada a Supabase (`…/rest/v1/rpc/<nombre>`) es el `<nombre>` de la
+  `create or replace function public.<nombre>()` de la migración de RF-57, y esa migración contiene
+  `interval '90 days'`; cada valor de `CAMPOS_INTERACCION` es una columna de `create table public.interacciones` de la
+  migración del 14-dic; la línea de `privacidad.md` que empieza con `| Meta (Instagram y Facebook) |` y la que empieza
+  con `- Comentarios y mensajes que nos dejas en Instagram y Facebook:` contienen `90 días`; la línea de
+  `06-videos-y-sesiones.md` que empieza con `| **Meta for Developers**` contiene `Meta (Instagram y Facebook)`; y el
+  `jsCode` del nodo contiene el valor de `RUTA_PURGA_INTERACCIONES`
   · **Respuesta:** issue.md §Respuestas R2
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C6 · la purga llama a interacciones_purgar y responde cuántas borró»
-- **C7** · Dado lo de C6 pero con la firma calculada con otro secreto (y, en otro caso, sin firma) · Cuando se llama ·
-  Entonces devuelve `{ status: 401, body: { ok: false } }` y `fetch` no se llama
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C7 · 401 con firma inválida y sin tocar Supabase»
-- **C8** · Dado lo de C6 sin secreto (`secreto: undefined`) · Cuando se llama · Entonces devuelve
-  `{ status: 503, body: { ok: false } }`, el logger recibe en `error` un JSON con `evento: "interacciones_sin_config"` y
-  `falta: "N8N_HMAC_SECRET"`, y `fetch` no se llama; y con secreto y firma válidos pero `supabase: null`, devuelve 503
-  con `falta: "supabase"` y `fetch` no se llama
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C8 · 503 sin secreto o sin Supabase»
-- **C9** · Dado lo de C6 · Cuando Supabase responde 500 en los dos intentos · Entonces devuelve
-  `{ status: 502, body: { ok: false } }`, hubo 2 llamadas a `fetch` y el logger recibe en `error` un JSON con
-  `evento: "interacciones_supabase_fallido"`, `status: 500` e `intentos: 2`; con 404 (la función todavía no está en la
-  base) devuelve 502 tras 1 sola llamada, con `status: 404`; y con 200 y cuerpo `"x"` devuelve 502 con
-  `motivo: "respuesta ilegible"`
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C9 · 502 si Supabase falla, sin reintentar un 404»
-- **C10** · Dado `src/app/api/interacciones/purgar/route.ts` · Cuando el test lo lee como texto y lo importa · Entonces
-  exporta `POST` como función y ningún `GET`; el texto contiene `manejarPurgaInteracciones`, `request.text()`,
-  `x-iapro-firma`, `process.env.N8N_HMAC_SECRET`, `leerConfigSupabase(process.env)` y `"Cache-Control": "no-store"`, y
-  no contiene `export const runtime`
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C10 · la ruta firmada delega en manejarPurgaInteracciones»
-- **C11** · Dado `n8n/workflows/pruebas/embudo-salidas.json` · Cuando el test lo lee · Entonces tiene exactamente 2
-  nodos `n8n-nodes-base.scheduleTrigger` y 2 `n8n-nodes-base.code`; en el arreglo `nodes`, el primer disparo sigue con
-  `{ interval: [{ field: "minutes", minutesInterval: 10 }] }` conectado a «Pasada de salidas» y el primer Code es
-  «Pasada de salidas»; el segundo disparo tiene
-  `{ interval: [{ field: "days", daysInterval: 1, triggerAtHour: 4, triggerAtMinute: 0 }] }` y `connections` lo une solo
-  al nodo Code «Purga de interacciones»; el `jsCode` de ese nodo contiene `/api/interacciones/purgar`, `X-Iapro-Firma`,
-  `$env.APP_URL` y `$env.N8N_HMAC_SECRET`, su tramo entre `// <bloque-puro salidas>` y `// </bloque-puro>` es igual al de
-  `n8n/codigo/salidas.mjs`, y no contiene `90`, `days`, `rpc/` ni `supabase` (sin distinguir mayúsculas)
-  · **Respuesta:** issue.md §Respuestas R2
-  · **Verifica:** `src/lib/salidas-n8n.test.ts` › «RN-23 · C11 · embudo-salidas llama a la purga una vez al día sin decidir nada»
-- **C12** · Dado el `jsCode` de «Purga de interacciones» ejecutado como `AsyncFunction("$env", "require", jsCode)` con
-  `this.helpers.httpRequest` simulado y `$env` `{ APP_URL: "https://app-prueba.cl/", N8N_HMAC_SECRET: "prueba-prueba-prueba" }`
-  · Cuando la app simulada responde `{ ok: true, borradas: 2 }` · Entonces hubo una sola petición, `POST` a
-  `https://app-prueba.cl/api/interacciones/purgar`, cuyo header `X-Iapro-Firma` pasa `verificarFirma` sobre el cuerpo
-  enviado con ese secreto, y el nodo devuelve `[{ json: { borradas: 2 } }]`; y cuando responde `{ ok: false }` o
-  `httpRequest` lanza, la ejecución termina con error (la promesa se rechaza)
-  · **Verifica:** `src/lib/salidas-n8n.test.ts` › «RN-23 · C12 · el nodo de purga firma, llama y falla si la app no responde ok»
-- **C13** · Dado el workflow con sus nodos nuevos · Cuando se corren las pruebas de hoy del workflow y de la guardia ·
-  Entonces pasan sin cambiar ninguna de sus aserciones (RF-44 C20 a C24, RN-15 C1 a C11 e integración del cerebro C2)
-  · **Verifica:** `pnpm vitest run src/lib/salidas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/integracion-cerebro.test.ts`
-  → todas las pruebas en verde (antes, si falta: `test -d node_modules || pnpm install --frozen-lockfile`)
-- **C14** · Dado `docs/embudo-escritura/01-diseno-construccion.md` · Cuando el test toma el tramo desde
-  `## 15. Seguridad y privacidad` hasta `## 16.` · Entonces el tramo contiene `interacciones_purgar()`,
-  `` `embudo-salidas` ``, `una vez al día`, `` `POST /api/interacciones/purgar` ``,
-  ``El día que `pg_cron` esté habilitado`` y ``debe colgar de `pg_cron` y no de n8n``, y no contiene
-  ``programada en Supabase con `pg_cron` o``
-  · **Respuesta:** issue.md §Respuestas R2
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C14 · el diseño dice quién llama la purga y que pasa a pg_cron cuando exista»
-- **C15** · Dado `docs/embudo-escritura/06-videos-y-sesiones.md` · Cuando el test toma la línea que empieza con
-  `| **Meta for Developers**` · Entonces contiene `Antes de suscribir el webhook`, `/legal/privacidad` y
-  `Meta (Instagram y Facebook)` (el nombre de la fila de `01-spec-RF-60.md` C1)
-  · **Verifica:** `src/lib/interacciones.test.ts` › «RN-23 · C15 · el paso de Meta pide la política publicada antes del webhook»
-
-Camino de error: la ruta no tiene persona del otro lado; sus errores son los de C7 a C9 (401, 503, 502 con su log, sin
-el detalle) y el nodo de n8n termina en error para que la ejecución fallida se vea en n8n (C12). Una purga que falla un
-día se repite al siguiente: borrar lo de más de 90 días es idempotente. Sin mutación desde la interfaz, no aplica el
-feedback de progreso.
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C6 · la purga, la migración y la política dicen lo mismo: 90 días»
+- **C7** · Dado las 10 filas sembradas, `docs/embudo-escritura/publicaciones.md` y `src/lib/social.ts` · Cuando el test
+  las compara · Entonces el tramo de `publicaciones.md` desde `## 2. Palabra clave y respuesta` hasta `## 3.` contiene
+  `**ESCRITURA**`; cada `texto` sembrado de `instagram` y `facebook` contiene `Comenta ESCRITURA` y
+  `contienePalabraClave` devuelve `true` para ese texto y para `ESCRITURA`; y ningún `texto` sembrado de `linkedin`
+  contiene `Comenta ESCRITURA`
+  · **Respuesta:** issue.md §Respuestas R7
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C7 · la palabra que piden las publicaciones es la que la app reconoce»
+- **C8** · Dado el modelo sembrado con (instagram, e01) `publicada` como al final de C1 y el `fetch` hacia Supabase
+  respondiendo 500 a todo · Cuando se llaman `POST /api/publicaciones/pendientes`, `POST /api/social/meta` con el cuerpo
+  de C2 (a), `POST /api/interacciones/purgar` y `POST /api/salidas/pendientes`, todas con su firma válida, y corre la
+  pasada · Entonces las cuatro rutas responden 502 y ninguna lanza; la pasada termina con un `Error` y la API simulada
+  no recibió ninguna llamada; y ninguna línea que recibieron `console.log` ni `console.error` en el caso contiene
+  `persona.prueba`, `17841400000000001`, `Quiero la ESCRITURA`, `dueno@ejemplo.cl` ni el valor de ninguno de los cuatro
+  secretos, y el mensaje del `Error` de la pasada tampoco
+  · **Verifica:** `src/lib/integracion-redes.test.ts` › «INT-1 · C8 · con Supabase caído todo responde 502 sin datos de la persona ni secretos»
+- **C9** · Dado la rama con los seis bloques · Cuando corren
+  `pnpm vitest run src/lib/integracion-redes.test.ts src/lib/publicaciones-tabla.test.ts src/lib/publicaciones.test.ts src/lib/publicaciones-n8n.test.ts src/lib/social.test.ts src/lib/interacciones.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/salidas.test.ts src/lib/salidas-rutas.test.ts src/lib/salidas-n8n.test.ts src/lib/migracion-escritura.test.ts src/lib/tokens.test.ts src/lib/firma.test.ts src/lib/integracion-cerebro.test.ts src/lib/integracion-escritura.test.ts src/lib/integracion-seguimiento.test.ts src/lib/integracion-conversion.test.ts`,
+  `git diff --name-only origin/dev...HEAD -- 'src/lib/salidas.ts' 'n8n/codigo/salidas.mjs' 'src/lib/proveedores' 'supabase/migrations/20261214120000_embudo_escritura.sql' 'src/lib/integracion-cerebro.test.ts' 'src/lib/integracion-escritura.test.ts' 'src/lib/integracion-seguimiento.test.ts' 'src/lib/integracion-conversion.test.ts' ':(exclude).fabrica'`
+  y `git diff --name-only origin/dev...HEAD -- 'docs/_md' 'docs/brain/spec-mapa.md' ':(exclude).fabrica'` (antes, si
+  falta: `test -d node_modules || pnpm install --frozen-lockfile`) · Entonces el primero termina sin ningún `failed`; el
+  segundo no imprime nada (la cola, su transporte, los adaptadores, la migración aplicada y las integraciones de las
+  tandas A a D no cambian); y el tercero no imprime nada (la Spec y su mapa los cambia Sergio al publicar, P3)
+  · **Verifica:** los tres comandos exactos de arriba; son comandos y no tests porque miden la suite y el diff de la rama
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** la ruta borra filas de `interacciones` de **producción**, y eso no se deshace; es justamente la
-  obligación de RN-23 y la función solo toca lo creado hace más de 90 días (`01-spec-RF-57.md` C7). La fábrica no la
-  llama nunca (`fetch` simulado). Ni la app ni n8n mandan `creado_en`: es el reloj de la purga y lo pone la base (C1).
-- **Orden en producción:** (1) aplicar la migración del bloque 2 (registro RO-02 en `pendiente`); sin ella la ruta
-  responde 502 cada día (C9, 404) sin dañar nada; (2) mezclar a `main` la política del bloque 1; (3) reimportar
-  `embudo-salidas` en el n8n iapro · PRODUCCIÓN **sobre un flujo nuevo y vacío** (trampa del editor,
-  `docs/brain/infra-y-cuentas.md` §4: importar agrega nodos al flujo abierto) y reemplazar el publicado el 22-dic-2026;
-  (4) recién entonces suscribir el webhook de Meta (C15). Todo eso es de Sergio en la última tanda y va a «Pendientes» del PR.
-- **Seguridad:** la ruta exige firma con `N8N_HMAC_SECRET` antes de leer nada (C7) y n8n no recibe ninguna clave de
-  Supabase (C11: el nodo no nombra `supabase` ni `rpc/`). Los logs llevan solo conteos y estados, nunca datos de una persona.
-- **Nivel esperado:** **alto**, por `n8n/workflows/**` (`riesgo.reglas_proyecto` de `factory.config.json`); la ruta nueva
-  sube a medio por `src/app/api/**`. La tanda ya es alta por `content/legal/**` y `supabase/migrations/**`. Nada lo baja.
-- **S1 · la función la crea el bloque 2** con el nombre `public.interacciones_purgar()`, sin argumentos y `returns
-  integer` (`01-spec-RF-57.md` C7, S6); por eso PostgREST la expone en `/rest/v1/rpc/interacciones_purgar` y responde el
-  número de filas borradas (C6).
-- **S2 · la purga pasa por una ruta firmada de la app** y no por una llamada de n8n a Supabase: la clave de Supabase vive
-  solo en el servidor (skill `plataforma-datos`) y un flujo que necesita algo de la base se lo pide a la app (skill
-  `plataforma-automatizacion`, regla de oro). La ruta es un medio técnico de R2, no una regla nueva.
-- **S3 · la hora (4:00 de Chile)** es técnica: R2 pide «una vez al día» y no fija hora; a esa hora no hay campañas ni
-  avisos. El workflow ya trae `timezone: America/Santiago`.
-- **S4 · el nodo nuevo copia el bloque puro `salidas` completo** para firmar con la misma `firmar` que ya prueban C20 y
-  C21 (copia idéntica, sin un bloque nuevo en `n8n/codigo/`).
-- **S5 · «los campos permitidos» son las 9 columnas escribibles de `interacciones`** (migración del 14-dic, líneas
-  80–92, sin `id` ni `creado_en`, que pone la base): id de la plataforma = `id_externo` y `usuario_externo`; nombre
-  mostrado = `nombre_mostrado`; texto = `texto`; respuesta dada = `respuesta` y `respondida_en`; `red`, `tipo` y
-  `publicacion_id` no son datos de la persona. El «enlace» de RN-23 no tiene columna (la fija
-  `migracion-escritura.test.ts` C10): va dentro de `respuesta` y por `publicacion_id`. La «decisión tomada» de R7 se lee
-  en `respuesta` y `respondida_en` vacíos.
-- **S6 · «escribir primero» = comentar o mandar un mensaje.** Una reacción, un «me gusta» o un seguimiento no lo son
-  (C4). Fuente: RN-23 («nunca se escribe a quien no escribió primero») y RF-59 (solo comentarios y mensajes generan respuesta).
-- **S7 · la lista de C5** sale de los datos que el embudo trata como personales (email, celular o teléfono, RUT,
-  dirección; skill `reglas-proyecto` §Ley 21.719 y `CLAUDE.md` innegociable 1). Los textos de §12.8 del diseño (líneas
-  356–359) no contienen ninguna de esas palabras (medido).
+- **Riesgo de datos (irreversible):** esta spec no escribe en ninguna parte: un test con `fetch`, reloj, logger y API
+  Graph simulados y un Supabase en memoria; nunca toca el proyecto `embudo-iapro` de producción, el n8n iapro ·
+  PRODUCCIÓN ni Meta. Lo irreversible lo traen los bloques: la migración de RF-57 inserta 10 filas en `publicaciones` y da
+  `delete` sobre `interacciones`; RN-23 borra filas de `interacciones` cada día; RF-58 publica videos y RF-59 responde en
+  público y por mensaje directo, que no se borran. Esta spec existe para medir que nada sale dos veces (C1 paso 4, C2 (b))
+  y que lo que no debe salir no sale (C1 pasos 1 y 2, C2 (c), C8).
+- **Riesgo que el gate no ve:** (1) que el `id` que devuelve `/me/videos` de Facebook (lo guarda RF-58 en
+  `id_externo`) no sea el `post_id` que trae el aviso de un comentario (lo busca RF-59): si no calzan, ningún comentario
+  de Facebook recibe respuesta y queda como «publicación ajena», sin error (P2); (2) que Meta no acepte el DM a
+  `recipient.id` de quien solo comentó (`01-spec-RF-59.md` §6). Los dos se confirman con la primera publicación real.
+- **Nivel esperado: alto** para la tanda, por `content/legal/**` (RF-60), `supabase/migrations/**` (RF-57) y
+  `n8n/workflows/**` y `n8n/codigo/**` (RF-58, RN-23), todos en `riesgo.reglas_proyecto` de `factory.config.json`; además
+  `src/app/api/**` (medio). Este bloque solo (un test co-ubicado) sería `bajo` y no baja el de la tanda. Nunca
+  auto-merge: el PR lo mezcla Sergio.
+- **Pasos del responsable (Sergio), fuera del PR, en este orden:**
+  1. Aplicar en el Supabase de producción la migración `20261229120000_publicaciones_carga_y_purga.sql` y pasar su fila
+     de `docs/brain/migraciones-aplicadas.md` a `aplicada` (RO-02). Sin ella la purga responde 502 cada día sin dañar nada.
+  2. Mezclar el PR a `main` para que `/legal/privacidad` publique la fila de Meta (RF-60, RN-23).
+  3. Una sesión suya cambia en `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` la columna «Estado» a «construido» (con
+     la fecha) de **RF-57**, **RF-58**, **RN-23** (§6.9) y **RF-60** (§3); en **RF-59** reescribe la regla de los
+     comentarios según R7 (solo el que contiene ESCRITURA; los demás se registran sin respuesta) y decide qué pasa con su
+     última oración sobre LinkedIn (P1) antes de marcarla; después `pnpm spec:mapa` y commit del mapa en el mismo commit.
+  4. En el n8n iapro · PRODUCCIÓN: importar `embudo-salidas` sobre un flujo nuevo y vacío y reemplazar el publicado
+     (`01-spec-RN-23.md` §6), e importar `embudo-publicaciones` sin activarlo, con `META_PAGE_TOKEN` en sus variables.
+  5. Railway → proyecto `embudo-iapro` → ambiente `production` → servicio de la app → «Variables»: `META_APP_SECRET`,
+     `META_VERIFY_TOKEN` y `EMAIL_AVISOS_DUENO` si falta. Hasta entonces `/api/social/meta` responde 503.
+  6. Recién después del paso 2: en Meta for Developers suscribir el webhook (`comments`, `messages`, `feed`) a
+     `https://iapro.cl/api/social/meta`, y pasar `https://iapro.cl/escritura` por el Sharing Debugger (R4).
+  7. En la última tanda, con los videos: programar las filas (`programada_para`, `estado = programada` y `video` con URL
+     pública) y activar `embudo-publicaciones`; tras la primera publicación de Facebook, comentar ESCRITURA y comprobar
+     que llega la respuesta (P2).
+- **S1 · `navegación` sin pantallas nuevas:** la tanda no crea pantallas; el único salto que agrega es el enlace del
+  mensaje directo hacia `/escritura`, con su `og:image` (R4). C3 lo verifica de punta a punta con el enlace que de verdad
+  sale por la cola.
+- **S2 · `permisos` sin roles:** la interfaz no tiene sesión ni roles (skill `stack-app` §Pantalla y servidor); la clase
+  se verifica con lo que protege cada puerta: la firma de Meta con `META_APP_SECRET` y la de n8n con `N8N_HMAC_SECRET`, que
+  no se cruzan, y el token de verificación (C4), como en la integración de la tanda D (`.fabrica/tareas/125/01-spec-INT-1.md` S2).
+- **S3 · El Facebook de C2 se siembra a mano:** la fila (facebook, e02) nace `publicada` con el `id_externo` en la forma
+  del `post_id` de `01-spec-RF-59.md` C9, porque el cruce entre `/me/videos` y `post_id` no se puede probar sin Meta
+  (P2). El cruce de Instagram (contenedor → `media_publish` → `media.id` del comentario) sí se prueba entero (C1 y C2 (a)).
+- **S4 · El modelo en memoria no es la base:** filtros de PostgREST, `on_conflict` y la RPC se simulan como en
+  `src/lib/integracion-conversion.test.ts`; si el modelo y una migración se separan, manda la migración. La siembra sale
+  de la migración de RF-57 justo para no copiar sus datos a mano.
+- **S5 · El orden de los bloques es 1 → 5:** si un bloque quedó PARCIAL, el criterio que lo une falla y lo dice; no se
+  arregla aquí (§3 NO).
+- **S6 · La pasada falla ante una ruta caída** porque el `httpRequest` de n8n lanza ante una respuesta que no es 2xx
+  (C8); así la ejecución fallida se ve en el historial de n8n, como ya pide `01-spec-RF-58.md` C20 para las
+  confirmaciones y `01-spec-RN-23.md` C12 para la purga.
 
 ## 7. Preguntas abiertas
-- P1 · La recepción llama a este bloque «purga a 90 días y aviso de LinkedIn», pero la Spec pone el aviso de LinkedIn en
-  RF-58 (con su prueba «linkedin sin app queda asistida y avisa») y en RF-59. Las specs de los bloques 3 y 4 aún no
-  existen: la de integración (INT-1) debe comprobar que lo tienen en su SÍ · **Bloquea:** no · **Se resuelve con:** Spec
-  §6.9 RF-58 y RF-59; `01-spec-RF-58.md` y `01-spec-RF-59.md` cuando estén.
-- P2 · La skill `plataforma-automatizacion` («Los workflows de hoy») dice que `embudo-salidas` corre cada 10 minutos y
-  nada más. Con este bloque también llama a la purga cada día a las 4:00. Ningún agente toca `.claude/`: ¿lo actualiza
-  Sergio o el bibliotecario al cerrar la tanda? · **Bloquea:** no · **Se resuelve con:** issue.md §Respuestas R2.
-- P3 · Si el bloque 4 necesita una columna para guardar la decisión de R7 (por ejemplo `decision`), esa columna exige una
-  migración que hoy no existe y entraría a la lista de C1. ¿La integración lo concilia? · **Bloquea:** no · **Se
-  resuelve con:** S5 (la decisión se lee de `respuesta` vacía) y la spec del bloque 4.
+- P1 · La Spec RF-59 dice «Un comentario en LinkedIn no se responde: se avisa a `EMAIL_AVISOS_DUENO` con la respuesta
+  sugerida», pero LinkedIn no tiene API ni app aprobada (TBD-18) y nada trae ese comentario a la app; RF-58, RF-59 y RN-23
+  lo dejan fuera y solo queda el asunto «Comentario en LinkedIn · {publicación}» en `src/content/social.ts`. ¿Se saca esa
+  oración de RF-59 (Sergio responde en LinkedIn a mano con la respuesta pública de §12.8) o se define un canal (por
+  ejemplo, que Sergio reenvíe el comentario)? · **Bloquea:** no (para INT-1, que no agrega comportamiento; sí para marcar
+  RF-59 completo en el paso 3) · **Se resuelve con:** decisión de Sergio; Spec §6.9 RF-59 y §5 TBD-18; diseño §11
+  línea 267 y §12.8 línea 359.
+- P2 · ¿El `id` que devuelve `POST /me/videos` de Facebook (RF-58 lo guarda en `publicaciones.id_externo`) coincide con
+  el `post_id` del aviso de un comentario (RF-59 busca por él)? Si no, los comentarios de Facebook no se responden.
+  · **Bloquea:** no · **Se resuelve con:** la primera publicación real de Facebook (paso 7); si no calza, una tarea suelta
+  que ajuste RF-58 o RF-59 (riesgo alto si toca `n8n/**`).
+- P3 · El issue pide que la integración marque las cinco filas en la Spec y regenere el mapa, pero `docs/_md/**` está bajo
+  candado para todo agente. Se deja como paso 3 de Sergio, igual que en la tanda D. ¿Basta así? · **Bloquea:** no · **Se
+  resuelve con:** `.claude/hooks/candado.mjs:107`; precedente de #125, Respuesta INT-1 · P1.
 
 ## 8. Fuera de la Spec
-- La ruta `POST /api/interacciones/purgar` y el disparo diario de `embudo-salidas`: la Spec RN-23 pide la purga a los 90
-  días pero no dice quién la llama; los pide R2 del issue y entran como el modo de cumplir RN-23.
-- La nota de `pg_cron` en el diseño §15: la pide R2; la Spec no la nombra.
+- **El adaptador `src/lib/proveedores/meta-social.ts`** que pide el issue (`issue.md:24`): ni RF-58 ni RF-59 lo nombran,
+  la guardia `src/lib/n8n-sin-negocio.test.ts` prohíbe `graph.facebook.com` en todo `src/` y la skill
+  `plataforma-automatizacion` dice que la app no llama a la API de Meta. Lo deja fuera `01-spec-RF-58.md` §8; queda para
+  RNF-08 (Spec §4, pendiente), fuera de esta tanda.
+- Actualizar la skill `plataforma-automatizacion` («Los workflows de hoy»: `embudo-publicaciones` construido y la purga
+  diaria de `embudo-salidas`) y la skill `reglas-proyecto` y TBD-03 (`iapro.cl` ya responde, R1): `.claude/` y
+  `docs/_md/` están fuera del alcance de la fábrica; lo recoge el bibliotecario o Sergio.
+- Una prueba con Meta, n8n o el Supabase reales: la fábrica nunca habla con producción.
