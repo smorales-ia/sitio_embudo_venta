@@ -1,0 +1,63 @@
+{
+  "_leeme": "Batería ciega del brain de Embudo iapro (DF-011 · DF-012). La corre el reanudador en el barrido completo con el agente respondedor-ciego y la califica scripts/fabrica/bateria.mjs: una pregunta pasa si la respuesta trae todas sus claves y cita al menos una fuente esperada. Sembrada por el bibliotecario el 2026-12-29 con las lecturas no encontradas de #125 y una pregunta por cada RO; solo cambia por el carril reglas.",
+  "version": 1,
+  "umbral_aprobado": 0.85,
+  "preguntas": [
+    {
+      "id": "BC-01",
+      "ambito": "proyecto",
+      "pregunta": "¿En qué archivo está la prueba de la firma HMAC que comparten Calendly, n8n y el aviso de conversión del SaaS?",
+      "claves": ["firma.test.ts"],
+      "fuente_esperada": ["docs/brain/INDICE.md", "src/lib/firma.ts"],
+      "origen": ".fabrica/tareas/125/aprendizajes/00-recepcion.json (lecturas.no_encontrado)"
+    },
+    {
+      "id": "BC-02",
+      "ambito": "proyecto",
+      "pregunta": "Al recibir una conversión del SaaS, ¿la función lead_por_email de Supabase entrega crm_negocio_id? Si no lo entrega, ¿cómo lo obtiene la app?",
+      "claves": ["crm_negocio_id", "GET"],
+      "fuente_esperada": ["docs/brain/INDICE.md", "src/lib/conversion.ts", "lead_por_email.sql"],
+      "origen": ".fabrica/tareas/125/aprendizajes/01-redactor-spec-RF-55.json (lecturas.no_encontrado)"
+    },
+    {
+      "id": "BC-03",
+      "ambito": "proyecto",
+      "pregunta": "¿Con qué función se arman las marcas de origen (utm) de los botones «Probar gratis» de la página de gracias y del descarte de la oferta escritura?",
+      "claves": ["utmSitio"],
+      "fuente_esperada": ["docs/brain/INDICE.md", "src/lib/sitio.ts"],
+      "origen": ".fabrica/tareas/125/aprendizajes/01-redactor-spec-RF-54.json (lecturas.no_encontrado)"
+    },
+    {
+      "id": "BC-04",
+      "ambito": "proyecto",
+      "pregunta": "Un webhook de la app responde 502 para que el emisor reintente y además escribe la etapa del lead y encola una salida que depende de esa etapa. ¿Qué se hace primero y qué evita el duplicado?",
+      "claves": ["antes", "clave"],
+      "fuente_esperada": ["docs/brain/reglas/salidas.md", "RO-06"],
+      "origen": "RO-06"
+    },
+    {
+      "id": "BC-05",
+      "ambito": "proyecto",
+      "pregunta": "Una salida de la cola crea el negocio en HubSpot, pero falla guardar su id en la tabla leads. ¿La salida queda pendiente para reintentar?",
+      "claves": ["hecha", "id_externo"],
+      "fuente_esperada": ["docs/brain/reglas/salidas.md", "RO-04"],
+      "origen": "RO-04"
+    },
+    {
+      "id": "BC-06",
+      "ambito": "proyecto",
+      "pregunta": "Una tarea hace que la app use por primera vez un objeto de HubSpot que no usaba. ¿Qué hay que revisar del token y dónde se anota?",
+      "claves": ["alcance", "tus-pasos.md"],
+      "fuente_esperada": ["docs/brain/reglas/hubspot.md", "RO-05"],
+      "origen": "RO-05"
+    },
+    {
+      "id": "BC-07",
+      "ambito": "proyecto",
+      "pregunta": "Un PR agrega un archivo a supabase/migrations/. ¿Qué más tiene que traer ese mismo PR?",
+      "claves": ["migraciones-aplicadas", "pendiente"],
+      "fuente_esperada": ["docs/brain/reglas/migraciones.md", "RO-02"],
+      "origen": "RO-02"
+    }
+  ]
+}
