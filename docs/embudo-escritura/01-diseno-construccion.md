@@ -404,8 +404,10 @@ que más devuelve la notaría». Mismo cierre.
   responde 200 sin escribir (como RF-36).
 - Ningún token de Meta ni de Brevo entra a la app: viven en n8n. `HUBSPOT_TOKEN` sigue solo en la app.
 - `salidas.carga` nunca guarda el celular para destinos `correo` de marketing ni `social`.
-- `interacciones` se purga a los 90 días (función `interacciones_purgar()` programada en Supabase con `pg_cron` o
-  llamada por `embudo-salidas` una vez al día, sin decidir nada).
+- `interacciones` se purga a los 90 días con la función `interacciones_purgar()` de Supabase. La llama `embudo-salidas`
+  una vez al día (a las 4:00 de Chile) por la ruta firmada `POST /api/interacciones/purgar`, sin decidir nada: n8n no
+  habla con Supabase. El día que `pg_cron` esté habilitado en el proyecto, esta obligación legal debe colgar de
+  `pg_cron` y no de n8n: se programa la misma función y se quita el disparo diario del workflow, sin tocar el código.
 - Rate limit del webhook social: más de 60 eventos por minuto → se acusan con 200 y se descartan (log).
 - `privacidad.md`: Meta pasa de «medición (Pixel)» a «medición, comentarios y mensajes»; Supabase, HubSpot, Calendly,
   Brevo y el hosting ya están. El SaaS no recibe datos del embudo (solo el token); el embudo recibe del SaaS el email y

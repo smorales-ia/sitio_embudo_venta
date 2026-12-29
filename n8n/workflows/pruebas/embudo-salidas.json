@@ -33,6 +33,41 @@
         260,
         0
       ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 4,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "3b7d5e2a-6c41-4f0e-9d8a-5a1c0e7b0003",
+      "name": "Cada día a las 4:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Purga de interacciones (Spec RN-23): una vez al día pide a la app que borre los comentarios y mensajes\n// vencidos. No decide nada: qué se borra y cuándo vence lo decide la app. Si la app no responde bien, la\n// ejecución termina en error para que se vea en n8n; la pasada del día siguiente lo vuelve a pedir.\n// Variables del servicio n8n: APP_URL y N8N_HMAC_SECRET.\nconst crypto = require(\"crypto\");\n\n// <bloque-puro salidas>\n/** Encabezado X-Iapro-Firma: `t=<unix>,v1=<hex>` sobre `<t>.<cuerpo>`, igual que src/lib/firma.ts. */\nfunction firmar(crypto, cuerpo, secreto, ahoraMs) {\n  const t = Math.floor(ahoraMs / 1000);\n  const v1 = crypto.createHmac(\"sha256\", secreto).update(`${t}.${cuerpo}`).digest(\"hex\");\n  return `t=${t},v1=${v1}`;\n}\n\n/**\n * Cuerpo para la API transaccional de Brevo (POST /v3/smtp/email) con la salida `correo` ya armada por la app.\n * Sale desde `remitente` y las respuestas llegan a `responderA` (o al remitente si no viene).\n */\nfunction mensajeBrevoSalida(salida, remitente, responderA) {\n  return {\n    sender: { name: \"iapro\", email: remitente },\n    to: [salida.nombre ? { email: salida.destinatario, name: salida.nombre } : { email: salida.destinatario }],\n    replyTo: { email: responderA || remitente },\n    subject: salida.asunto,\n    htmlContent: salida.html,\n    textContent: salida.texto,\n    headers: salida.cabeceras,\n    tags: [salida.etiqueta],\n  };\n}\n\n/** Borde de la API Graph donde se responde un comentario, por red. */\nconst BORDE_RESPUESTA = { instagram: \"replies\", facebook: \"comments\" };\n\n/**\n * Ruta (sin host ni versión) y cuerpo de la API Graph de Meta para una salida `social` ya armada por la app:\n * `dm` = mensaje directo al usuario `objetivo`; `respuesta_comentario` = respuesta al comentario `objetivo`.\n * Sin transporte conocido devuelve null y la salida se confirma con error.\n */\nfunction peticionMeta(salida) {\n  if (salida.tipo === \"dm\") {\n    return {\n      ruta: \"/me/messages\",\n      cuerpo: { recipient: { id: salida.objetivo }, messaging_type: \"RESPONSE\", message: { text: salida.texto } },\n    };\n  }\n  const borde = salida.tipo === \"respuesta_comentario\" ? BORDE_RESPUESTA[salida.red] : undefined;\n  if (!borde) return null;\n  return { ruta: `/${salida.objetivo}/${borde}`, cuerpo: { message: salida.texto } };\n}\n// </bloque-puro>\n\nconst app = String($env.APP_URL || \"\").replace(/[/]+$/, \"\");\nconst cuerpo = \"\";\nconst res = await this.helpers.httpRequest({\n  method: \"POST\",\n  url: app + \"/api/interacciones/purgar\",\n  headers: { \"Content-Type\": \"application/json\", \"X-Iapro-Firma\": firmar(crypto, cuerpo, $env.N8N_HMAC_SECRET, Date.now()) },\n  body: cuerpo,\n});\nconst datos = typeof res === \"string\" ? JSON.parse(res || \"{}\") : res;\n// Sin el ok de la app la ejecución queda en error: así se ve en n8n y nadie da la purga por hecha.\nif (!datos || datos.ok !== true) throw new Error(\"La app no confirmó la purga de interacciones\");\nreturn [{ json: { borradas: datos.borradas } }];\n"
+      },
+      "id": "3b7d5e2a-6c41-4f0e-9d8a-5a1c0e7b0004",
+      "name": "Purga de interacciones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        220
+      ]
     }
   ],
   "connections": {
@@ -41,6 +76,17 @@
         [
           {
             "node": "Pasada de salidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día a las 4:00": {
+      "main": [
+        [
+          {
+            "node": "Purga de interacciones",
             "type": "main",
             "index": 0
           }

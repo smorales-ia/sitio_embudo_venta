@@ -13,6 +13,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { social } from "@/content/social";
+import { filaInteraccion } from "@/lib/interacciones";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
 
@@ -373,7 +374,8 @@ async function procesarEvento(evento: Evento, ctx: Contexto): Promise<boolean> {
     }
   }
 
-  const fila = {
+  // RN-23: la fila lleva solo los campos permitidos, aunque el evento de Meta traiga más.
+  const fila = filaInteraccion({
     red: evento.red,
     tipo: evento.tipo,
     id_externo: evento.idExterno,
@@ -383,7 +385,7 @@ async function procesarEvento(evento: Evento, ctx: Contexto): Promise<boolean> {
     texto: evento.texto,
     respuesta,
     respondida_en: respuesta === null ? null : ctx.ahora.toISOString(),
-  };
+  });
   const guardada = await pedirSupabase(
     urlTabla(config, "interacciones", "on_conflict=id_externo"),
     "POST",
