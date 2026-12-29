@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-22T18:45:00Z",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1 y 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/issue.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de firma, salidas y oferta escritura", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-54, RF-55, RN-21, RNF-07", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7 líneas 327-339", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Candado por agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Secretos y adaptadores", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase es la fuente principal", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde se prueba src/lib/firma.ts (no hay firma.test.ts con ese nombre)?",
+        "donde_busco": ["docs/brain/INDICE.md", "Glob src/lib/firma*"]
+      }
+    ]
+  },
+  "items": []
+}

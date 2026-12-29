@@ -1,0 +1,22 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/enlaces-saas.ts",
+      "linea": 27,
+      "detalle": "`FORMA_TOKEN` copia a mano la forma del token (`ID` de `src/lib/email/token.ts:29` más la firma base64url de `leerToken`, línea 41). Es la decisión correcta para que el archivo siga siendo pieza del navegador (sin `node:crypto`), pero si algún día `token.ts` cambia la forma del id o el largo de la firma, `enlaceEntradaSaas` omitiría `l` en silencio y los correos SE saldrían sin token sin que ninguna prueba del servidor lo acuse, salvo C5 de `secuencia-escritura.test.ts`. No es un riesgo de seguridad hoy: el filtro falla cerrado (sin `l`), nunca abierto.",
+      "sugerencia": "Opcional: mover la expresión de la forma del id y de la firma a un módulo sin `node:crypto` (p. ej. `src/lib/email/token-forma.ts`) que importen tanto `token.ts` como `enlaces-saas.ts`, para que haya una sola fuente. La spec deja `token.ts` solo con el cambio de `USOS_TOKEN`, así que queda para otra tarea."
+    }
+  ],
+  "revisado": {
+    "secretos": "Sin secretos en las líneas agregadas (grep de Bearer, x-api-key, sb_secret, cadenas largas, webhooks): el único valor fijo es el `SECRETO = \"secreto-de-prueba\"` de `secuencia-escritura.test.ts:18`, que ya existía y es un valor inventado; `enlaces-saas.test.ts:11` genera el suyo con `randomBytes`. Ningún `.env*` agregado.",
+    "cliente": "`src/lib/enlaces-saas.ts`, `src/lib/ofertas/escritura.ts` y `src/lib/escritura-gracias.ts` (los importan `BotonPruebaEscritura.tsx` con `\"use client\"`, `embudo.ts` y las páginas) no importan `node:crypto` ni `@/lib/email/token` y no leen `N8N_HMAC_SECRET` (C6 medido con Grep: sin coincidencias). El token se firma solo en `src/lib/correos/secuencia-escritura.ts:434`, que corre dentro de la pasada del servidor. `integracion-escritura.test.ts` › C5 sigue vigilando esos archivos sin cambios.",
+    "datos_personales_en_url": "`enlaceEntradaSaas` solo acepta en `l` un valor con forma `<id>.<firma>` (uuid o numérico + 16-32 base64url): un email, un nombre o un token truncado se omiten (C2). `enlacePruebaEscritura` descarta un `l` que traiga la visita (C3). Los UTM pasan por `utmToParams`, que solo deja `utm_source|medium|campaign|content`. Hacia el SaaS viajan solo el token y los UTM (RN-21).",
+    "logs": "`armarSalidaSecuencia` sigue envuelta en try/catch en `entregar` (`secuencia-escritura.ts:489-494`) y el log `secuencia_no_armada` lleva clave, lead_id y código: ni el token, ni el email, ni el secreto.",
+    "token": "El uso `saas` reutiliza `firmarToken`/`leerToken` sin tocarlos: la firma depende del uso (`firma()` firma `${uso}:${id}`), así un token `saas` no sirve para `agendar` ni `baja` ni al revés (C4); la comparación sigue siendo `timingSafeEqual`. Los tokens `agendar` y `baja` ya enviados siguen valiendo.",
+    "datos_produccion": "No escribe en Supabase, HubSpot, la cola ni n8n; no hay IDs de base fijos nuevos; ningún test llama red (`enlaces-saas.test.ts` es lógica pura). No toca `.claude/`, `.github/`, hooks ni guardia.",
+    "adjuntos": "El pedido no trae adjuntos (spec §2: «Sin adjuntos»); no existe `<T>/adjuntos/`. Los datos de las pruebas en el diff (Ana Prueba, ana.prueba@ejemplo.cl, 11111111-1111-4111-8111-111111111111) son valores de prueba obvios."
+  }
+}

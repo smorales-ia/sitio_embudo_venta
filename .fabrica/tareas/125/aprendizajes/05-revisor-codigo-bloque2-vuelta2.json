@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T06:30:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una salida que crea con clave por lead y etapa en la carga ignora la segunda etapa si llega antes de entregarse la primera",
+      "causa_raiz": "La clave `negocio:<id>` no lleva etapa y `entregarNegocio` crea con la etapa de la carga, no con la vigente del lead; sin `crm_negocio_id` no se encola mover.",
+      "solucion": "Crear el negocio en la etapa vigente del lead al entregar la salida (tarea posterior; hoy la spec lo acepta).",
+      "firma": "api/salida-creacion-etapa-vieja",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 169, "extracto": "{ destino: \"crm\", tipo: \"negocio\", clave: `negocio:${lead.id}`, carga: { etapa }, leadId: lead.id }" },
+        { "ruta": "src/lib/salidas.ts", "linea": 317, "extracto": "const etapa = carga.data.etapa;" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: dos conversiones seguidas sin pasada intermedia y luego la pasada crm; el negocio debe nacer en la última etapa.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

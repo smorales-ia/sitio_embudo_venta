@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/conversion.ts",
+      "linea": 169,
+      "detalle": "Borde de la clave `negocio:<lead.id>` con dos conversiones seguidas: si `cuenta_creada` y `plan_contratado` de un lead sin negocio llegan antes de que la cola lo cree (pasada cada 10 min), la segunda salida se ignora por clave repetida y, como aún no hay `crm_negocio_id`, tampoco se encola `mover_negocio`: el negocio nace en «Prueba» y el lead queda `cliente` en Supabase. El código cumple la spec (Respuesta RF-55 · P2, C16 prohíbe `mover_negocio` sin negocio); la pregunta P1 de la spec solo nombra el caso con Calendly.",
+      "sugerencia": "No cambiar en este bloque. Anotarlo en Pendientes del PR junto a P1; una salida posible en el bloque de integración o en otra tarea es que `entregarNegocio` (src/lib/salidas.ts:307) cree el negocio en la etapa vigente del lead y no en la de la carga."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/conversion.ts",
+      "linea": 169,
+      "detalle": "La clave `negocio:<lead.id>` sigue escrita en dos archivos (aquí y en src/lib/calendly-webhook.ts:293). La idempotencia entre los dos depende de que no diverjan (FA-55). La spec de este bloque prohíbe tocar salidas.ts y la clave de Calendly.",
+      "sugerencia": "En el bloque de integración, exportar claveNegocio(leadId) junto a encolarSalida en src/lib/salidas.ts y usarla en ambos."
+    }
+  ]
+}

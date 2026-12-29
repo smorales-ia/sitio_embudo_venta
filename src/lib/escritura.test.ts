@@ -220,7 +220,10 @@ describe("escritura · gracias (RF-49)", () => {
 
   it("C6 · el botón de prueba va a la URL del SaaS", () => {
     const g = armarGracias({ videoId: undefined, saasUrl: saas });
-    expect(g.prueba).toEqual({ texto: "Probar gratis 14 días mientras esperas", href: saas });
+    expect(g.prueba).toEqual({
+      texto: "Probar gratis 14 días mientras esperas",
+      href: `${saas}/crear-cuenta?origen=embudo&utm_source=sitio_web&utm_medium=referral&utm_content=escritura-gracias`,
+    });
     expect(g.prueba?.href).not.toMatch(/@|email/i);
   });
 

@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T04:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "no" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El comentario de /escritura/gracias quedó falso: el archivo está fuera del bloque y la spec de integración tampoco lo nombra",
+      "firma": "spec/comentario-fuera-de-alcance",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/app/escritura/gracias/page.tsx", "linea": 16, "extracto": "El botón de prueba va al SaaS tal cual hasta RF-54." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

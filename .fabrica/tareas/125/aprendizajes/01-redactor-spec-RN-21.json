@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T04:10:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/issue.md", "seccion": "§Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "seccion": "§3 firma de enlaceEntradaSaas", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-55.md", "seccion": "§3 manejarConversion y §5 datos de prueba", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RN-21, RF-54, RF-55, RF-60", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7 líneas 327-339 y RF-60 línea 203", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "encolarSalida y encolarMoverNegocio, líneas 630-693", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Respuesta RN-21 · P2 aplicada: el secreto de conversión va después del párrafo de RF-60; sin secreto la ruta responde 503 y no recibe nada (C6 nuevo y paso del responsable en §6).",
+      "firma": "spec/orden-activacion-webhook-vs-legal",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-60", "RN-21"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 40, "extracto": "RN-21 · P2: sí, en ese orden. Primero se publica el párrafo de content/legal/privacidad.md ... y después se pone CONVERSION_HMAC_SECRET" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/conversion.test.ts › «RN-21 · C6 · sin secreto no recibe nada del SaaS»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_tomada",
+      "resumen": "Respuesta RN-21 · P1 aplicada: ningún bloque de la tanda toca docs/_md ni el mapa; C7 lo mide con git diff --name-only sobre esas rutas.",
+      "firma": "spec/estado-spec-fuera-de-la-tanda",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-21"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 39, "extracto": "RN-21 · P1: no. El cambio de «Estado» en docs/_md/** y pnpm spec:mapa no van en INT-1 ni en ningún bloque" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --name-only origin/dev...HEAD -- 'docs/_md' 'docs/brain/spec-mapa.md' ':(exclude).fabrica' sin salida",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La columna «Estado» de la Spec sigue «pendiente» para RF-54, RF-55 y RN-21 hasta que una sesión del responsable la cambie al publicar a main.",
+      "sintoma": "La fábrica no puede escribir docs/_md/** y el responsable decidió hacerlo él al publicar la tanda.",
+      "causa_raiz": "La Spec marca «construido» solo lo que está en main y el candado del constructor cierra docs/_md.",
+      "solucion": "Queda como paso del responsable en INT-1 §6; RN-21 · C7 vigila que la tanda no lo toque.",
+      "firma": "spec/estado-spec-fuera-de-la-tanda",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RF-55", "RN-21"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 338, "extracto": "| RN-21 | El embudo nunca cobra ... | pendiente |" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Un criterio negativo sobre las llamadas de un manejador debe nombrar también las salidas nuevas que una respuesta agrega (aquí la salida negocio de RF-55 · P2).",
+      "sintoma": "La respuesta RF-55 · P2 suma un POST a salidas que la versión anterior de RN-21 · C3 no nombraba.",
+      "solucion": "C3 dice «ningún cuerpo de fetch, tampoco los POST a salidas» y S5 explica que la carga es { etapa }.",
+      "prevencion": "Al reescribir con respuestas, releer las respuestas de las RF hermanas del mismo bloque, no solo las propias.",
+      "firma": "spec/respuestas-hermanas-del-bloque",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 37, "extracto": "RF-55 · P2: crear el negocio ... encola la salida negocio que ya existe (destino: \"crm\", tipo: \"negocio\" ...)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

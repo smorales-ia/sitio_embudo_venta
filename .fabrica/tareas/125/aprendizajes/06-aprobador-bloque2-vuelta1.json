@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 125,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T05:40:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/estado.json", "seccion": "tanda.bloques[1] (bloque 2, vuelta 1)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "RF-55 §3 SÍ/NO · C1..C23 · §6 S5, S9 · RN-21 C1..C7", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "seccion": "tabla Cn → test · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "seccion": "Archivos · Desvíos · Notas fuera de alcance", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "seccion": "ok true, sha bb7c66e, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-codigo.json", "seccion": "cambios: 1 alta (reintento pierde el negocio), 3 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json", "seccion": "aprobado, 1 baja (token sin contrastar con el email)", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "pasos 5 a 9 (líneas 240-333)", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "líneas 270-299 (vuelve a encolar si ya está en la etapa)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "El webhook escribe la etapa antes de encolar el negocio: si la cola falla responde 502 y el reintento ya no encola (RN-18 lo frena), así que el cliente queda sin negocio en el CRM.",
+      "sintoma": "revisor-codigo marca alta en src/lib/conversion.ts:300; el código lo confirma: PATCH de etapa en la línea 274 (o alta en la 248) y encolado en 300-311, y en el reintento etapaAAplicar devuelve null.",
+      "causa_raiz": "La idempotencia por reintento (S5: «los efectos se repiten sin duplicarse») se apoyó en que la etapa solo avanza, pero el efecto que cuelga de la etapa (encolar el negocio) queda detrás de una escritura que el reintento ya no repite. Las pruebas de la etapa 2 no tienen ningún caso de reintento tras un 502 a mitad de camino.",
+      "solucion": "otra_vuelta: encolar antes del PATCH para el lead existente; para el lead creado en un intento anterior, volver a encolar negocio si la etapa ya es la del evento y no tiene negocio (como calendly-webhook.ts); y un caso nuevo de reintento por [probador-rojo].",
+      "prevencion": "En un manejador idempotente por reintento, el efecto que no se repite solo (encolar) va antes de la escritura que lo condiciona (la etapa), y la spec pide un criterio de reintento tras un fallo en cada paso intermedio.",
+      "firma": "api/reintento-efecto-tras-escritura-condicionante",
+      "alcance": "proyecto",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-55", "RF-51", "RN-16", "RN-18"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 274, "extracto": "PATCH leads … { etapa_venta: etapaEscrita } antes del paso 7" },
+        { "ruta": "src/lib/conversion.ts", "linea": 300, "extracto": "if (etapaEscrita !== null) { … encolarMoverNegocio / encolarSalida … }" },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 286, "extracto": "} else if (etapa !== ETAPA_DEMO) { return true; } → si ya está en la etapa, vuelve a encolar negocio" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso de vitest: salidas responde 500 en la primera llamada, la segunda llamada con la etapa ya escrita encola exactamente una salida negocio o mover_negocio",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_tomada",
+      "resumen": "El reencolado del negocio para un lead ya en la etapa del evento no choca con §3 NO de RF-55: la etapa la cambió esta misma conversión en el intento que respondió 502.",
+      "sintoma": "§3 NO prohíbe «crear el negocio para un lead cuya etapa no cambió» y S9 dice que sin cambio de etapa no se encola; la sugerencia del revisor roza esa línea.",
+      "causa_raiz": "La spec definió «la etapa escrita» por intento, no por conversión, y no contempló el reintento.",
+      "solucion": "Se pide solo para lead sin crm_negocio_id, evento distinto de cuenta_cancelada y etapa igual a la del evento; la clave negocio:<lead.id> lo hace idempotente y ninguna prueba del candado tiene ese escenario (C12 tiene negocio, C14 está en cliente con cuenta_creada).",
+      "firma": "spec/etapa-escrita-por-conversion-no-por-intento",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-55", "RF-51"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/01-spec.md", "linea": 120, "extracto": "Crear el negocio para un lead cuya etapa no cambió, o para cuenta_cancelada" },
+        { "ruta": ".fabrica/tareas/125/01-spec.md", "linea": 333, "extracto": "S5 · … un fallo a mitad de camino responde 502, el SaaS reintenta y los efectos se repiten sin duplicarse" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Con token l válido el lead se toma del token sin contrastar el email del cuerpo: un enlace reenviado convierte al dueño del token. Lo fija la Spec; si se cierra, es decisión de Sergio.",
+      "sintoma": "revisor-seguridad lo deja como baja en src/lib/conversion.ts:212.",
+      "causa_raiz": "Spec RF-55: «busca el lead por token y, si no, por email».",
+      "solucion": "Queda como deuda para «Pendientes» del PR; no bloquea el bloque.",
+      "firma": "spec/token-saas-sin-contraste-email",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-55", "RF-54"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json", "extracto": "«Un enlace con l reenviado a otra persona que crea su cuenta en el SaaS adelanta la etapa … del lead dueño del token»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T06:30:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "§3 y §4", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/plantillas/03-construccion.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: en un bloque de integración cuya spec dice que no agrega comportamiento y cuyo único archivo de §4 es el test del candado, la premisa se mide antes de construir (correr el test y los comandos de C8): estaba todo en verde, así que el constructor no toca código y solo verifica y documenta. Inventar un cambio rompería CE1.",
+      "firma": "fabrica/integracion-sin-codigo-solo-verifica",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-conversion.test.ts",
+          "extracto": "Test Files  1 passed (1)\n      Tests  7 passed (7)"
+        },
+        {
+          "comando": "pnpm exec vitest run <lista de C8>",
+          "extracto": "Test Files  20 passed (20)\n      Tests  310 passed (310)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

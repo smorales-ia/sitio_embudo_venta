@@ -90,3 +90,16 @@ regexTarget = "secret"
 regexes = [
   '''^secreto-n8n-prueba$''',
 ]
+
+# Contraseña inventada («Clave-Prueba-123») en las pruebas de la conversión (tarea #125, PR #126), en
+# src/lib/conversion.test.ts: el test se la manda al webhook a propósito para comprobar que el embudo NO la guarda
+# (RN-21 prohíbe guardar contraseñas), así que el detector la ve en `password: "…"` y la toma por clave. Queda en el
+# historial del rango aunque el test pase a un valor de baja entropía, igual que el secreto de n8n de arriba. Sin ruta
+# (F8 solo admite rutas para dropbox y airtable): exige esa regla y ese valor exacto, así que una clave real nunca calza.
+[[allowlists]]
+description = "Contraseña inventada en las pruebas de la conversión (no es una clave)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^Clave-Prueba-123$''',
+]
