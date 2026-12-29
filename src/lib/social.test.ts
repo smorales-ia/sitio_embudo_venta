@@ -683,3 +683,96 @@ describe("RF-59 · textos, ruta y documentos", () => {
     expect(seccion).toContain("ESCRITURA");
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// RN-23: campos permitidos y a quién se escribe
+// ---------------------------------------------------------------------------------------------
+
+describe("RN-23 · comentarios y mensajes", () => {
+  const COMENTARIO = "17900000000000001";
+  const PERSONA = "17800000000000002";
+  const PERSONA_DM = "17800000000000003";
+  const MEDIA = "17800000000000099";
+  const publicaciones = [{ id: "pub-ig-99", red: "instagram", id_externo: MEDIA, utm_content: "e01" }];
+  const comentario = (extra: Obj = {}) =>
+    comentarioIg({
+      id: COMENTARIO,
+      text: "ESCRITURA",
+      from: { id: PERSONA, username: "usuario.prueba" },
+      media: { id: MEDIA },
+      ...extra,
+    });
+
+  const cargasSociales = (f: F) =>
+    posts(f, "salidas")
+      .filter((s) => s.body.destino === "social")
+      .map((s) => (s.body.carga as Obj).id);
+
+  it("RN-23 · C2 · no guarda más campos que los permitidos", async () => {
+    const f = supabaseSimulado({ publicaciones });
+    const { r } = await aviso(
+      f,
+      comentario({
+        email: "cliente.prueba@ejemplo.cl",
+        telefono: "+56 9 1111 1111",
+        from: { id: PERSONA, username: "usuario.prueba", foto: "https://ejemplo.cl/foto.jpg" },
+      }),
+    );
+    expect(r.status).toBe(200);
+
+    const escritas = f.mock.calls.filter(
+      ([url, init]) =>
+        ["POST", "PATCH"].includes(init?.method ?? "GET") && String(url).includes("/rest/v1/interacciones"),
+    );
+    expect(escritas).toHaveLength(1);
+    for (const [, init] of escritas) {
+      const cuerpo = String(init?.body);
+      for (const clave of Object.keys(JSON.parse(cuerpo) as Obj)) expect(CLAVES_INTERACCION).toContain(clave);
+      for (const dato of ["cliente.prueba@ejemplo.cl", "+56 9 1111 1111", "foto.jpg"]) {
+        expect(cuerpo).not.toContain(dato);
+      }
+    }
+    expect(leer("src/lib/social.ts")).toContain("filaInteraccion");
+  });
+
+  it("RN-23 · C3 · solo se escribe a quien escribió primero", async () => {
+    const porComentario = supabaseSimulado({ publicaciones });
+    await aviso(porComentario, comentario());
+    const idsComentario = cargasSociales(porComentario);
+    expect(idsComentario).toHaveLength(2);
+    for (const destino of idsComentario) expect([COMENTARIO, PERSONA]).toContain(destino);
+
+    const porMensaje = supabaseSimulado({ publicaciones });
+    await aviso(porMensaje, mensajes({ remitente: PERSONA_DM }));
+    expect(cargasSociales(porMensaje)).toEqual([PERSONA_DM]);
+  });
+
+  it("RN-23 · C4 · una reacción no es escribir primero: no se guarda ni se responde nada", async () => {
+    const persona = { id: "17800000000000004", name: "Persona Prueba" };
+    const tocadas = (f: F) =>
+      f.mock.calls.filter(([url]) => /\/rest\/v1\/(salidas|interacciones)/.test(String(url)));
+
+    // Gemelo de presencia: el comentario de la misma persona en la misma publicación sí escribe.
+    const conComentario = supabaseSimulado();
+    await aviso(conComentario, comentarioFb({ from: persona }));
+    expect(tocadas(conComentario).length).toBeGreaterThan(0);
+
+    const f = supabaseSimulado();
+    const { r } = await aviso(f, comentarioFb({ item: "reaction", verb: "add", from: persona }));
+    expect(r.status).toBe(200);
+    expect(tocadas(f)).toEqual([]);
+  });
+
+  it("RN-23 · C5 · ningún texto de social.ts pide un dato personal", () => {
+    const textos = (valor: unknown): string[] => {
+      if (typeof valor === "string") return [valor];
+      if (valor && typeof valor === "object") return Object.values(valor).flatMap(textos);
+      return [];
+    };
+    const PIDE_DATO = /(correo|e-?mail|tel[eé]fono|celular|whatsapp|\brut\b|direcci[oó]n)/i;
+    expect("Déjanos tu correo").toMatch(PIDE_DATO);
+    const todos = textos(social);
+    expect(todos.length).toBeGreaterThan(0);
+    for (const texto of todos) expect(texto).not.toMatch(PIDE_DATO);
+  });
+});
