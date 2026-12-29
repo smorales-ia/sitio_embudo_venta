@@ -2,7 +2,7 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -289,10 +289,16 @@
       "resultado": "PASA",
       "fecha": "2026-12-29T23:02:42.917Z",
       "sesion": "cse_019NUuk9wYycASRnX2NBVXzy"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/143",
+      "fecha": "2026-12-29T23:05:59.194Z",
+      "sesion": "cse_019NUuk9wYycASRnX2NBVXzy"
     }
   ],
   "tanda": {
-    "fase": "integracion",
+    "fase": "cerrada",
     "rfs": [
       "RF-60",
       "RF-57",
