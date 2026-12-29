@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 125,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T06:25:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/estado.json", "seccion": "tanda.bloques[1] (bloque 2, vuelta 2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/06-aprobacion.json", "seccion": "vuelta 1: 3 pendientes (2 rev-codigo, 1 probador-rojo)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "seccion": "casos nuevos RF-55 · S5 (a) y (b)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "seccion": "Pendientes del aprobador · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "seccion": "ok true, sha 198e952, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-codigo.json", "seccion": "aprobado, 2 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json", "seccion": "aprobado, 1 baja", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "encolarNegocio (155-173) y pasos 5 a 8 (267-358)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Encolar la salida al CRM antes de escribir la etapa que la autoriza cerró el agujero del reintento: si la cola falla, la etapa no cambia y el reintento vuelve a encolar con la misma clave.",
+      "sintoma": "Vuelta 1: la etapa se escribía antes de encolar el negocio y un 502 dejaba al lead sin negocio para siempre (RN-18 frenaba el reintento).",
+      "causa_raiz": "El orden escritura de estado → efecto en cola hace que el estado escrito bloquee el reintento del efecto.",
+      "solucion": "src/lib/conversion.ts:303-312 encola el negocio antes del PATCH de etapa_venta y responde 502 si la cola falla; para el lead recién creado, el reintento se detecta con etapa igual a la del evento y sin crm_negocio_id (línea 307).",
+      "prevencion": "En un webhook con reintento del emisor, encolar el efecto idempotente (con clave) antes de escribir el estado que lo autoriza, o volver a encolar cuando el estado ya está escrito y el efecto falta.",
+      "firma": "api/encolar-antes-de-escribir-estado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-16", "RN-18", "RF-55"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 307, "extracto": "const reintentoSinNegocio = etapaEscrita === null && !lead.crmNegocioId && lead.etapa === etapaEvento;" },
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/conversion.test.ts src/lib/firma.test.ts src/lib/correos/secuencia-escritura.test.ts src/lib/enlaces-saas.test.ts", "extracto": "Test Files 4 passed (4) · Tests 64 passed (64)" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los dos casos «RF-55 · S5» de src/lib/conversion.test.ts en verde.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Dos bordes quedan como deuda baja para el PR: dos conversiones seguidas de un lead sin negocio dejan el negocio en «Prueba» con el lead ya cliente, y un token saas reenviado a otra persona convierte al dueño del token.",
+      "sintoma": "rev-codigo baja en src/lib/conversion.ts:169 (clave negocio:<id> ignora la segunda etapa) y rev-seguridad baja en src/lib/conversion.ts:238 (token sin contrastar con el email).",
+      "solucion": "No se tocan en este bloque: el código cumple la spec (RF-55 · P2, C16). Van a Pendientes del PR; claveNegocio compartida, al bloque de integración.",
+      "firma": "spec/borde-negocio-y-token-saas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-51"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/05-rev-codigo.json" },
+        { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

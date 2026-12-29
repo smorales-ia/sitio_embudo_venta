@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T07:24:06Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una afirmación global en afterAll solo mira el último caso si cada caso vacía el registro de llamadas",
+      "causa_raiz": "`reiniciar()` hace `llamadas.length = 0` en cada caso y el barrido de hosts quedó en `afterAll`.",
+      "solucion": "Poner el barrido en `afterEach` o acumular las llamadas en una lista que no se vacíe.",
+      "firma": "tests/barrido-final-sobre-registro-vaciado",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 361, "extracto": "for (const host of hostsPedidos(llamadas)) expect(host).not.toMatch(HOSTS_PROHIBIDOS);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

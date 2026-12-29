@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T12:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/125/issue.md", "seccion": "Respuestas RF-55 · P1, P2, P3; RN-21 · P2", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-51, RF-55, RN-18, RN-19", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.5 RF-51, §6.7 RF-55", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio, encolarSalida, encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "salida negocio, clave negocio:<id>", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
+      { "ruta": "supabase/migrations/20261221120000_crm_negocio_id.sql", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "salidaSe, aplicarSalidaSe", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "seccion": "SÍ y NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RN-21.md", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Devuelve lead_por_email el crm_negocio_id que hace falta para decidir entre crear y mover el negocio?",
+        "donde_busco": ["supabase/migrations/20261216120000_lead_por_email.sql"],
+        "respuesta_hallada_en": "No: devuelve id, oferta, etapa_venta y contacto; la spec lee crm_negocio_id con un GET a leads por id (S6)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La clave negocio:<lead.id> que fija la Respuesta RF-55 · P2 es la misma de Calendly: si esa salida sigue pendiente o quedó fallida, la de RF-55 se ignora (P1).",
+      "sintoma": "Un lead que agenda y convierte en menos de una pasada de la cola tendría su negocio en «Demo agendada» y no en «Prueba».",
+      "causa_raiz": "encolarSalida usa ignore-duplicates por clave y la Respuesta pide reutilizar la clave existente.",
+      "firma": "spec/conversion-clave-negocio-compartida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-55", "RO-04"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 293, "extracto": "{ destino: \"crm\", tipo: \"negocio\", clave: `negocio:${lead.id}`, carga: { etapa: \"demo_agendada\" }, leadId: lead.id }" },
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 37, "extracto": "clave `negocio:<lead.id>`, carga `{ etapa }` con la etapa escrita" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "Spec RF-51 dice que el negocio nace solo en «Demo agendada»; la Respuesta RF-55 · P2 lo amplía a prueba o cliente sin demo. La fila queda atrasada hasta la sesión de Sergio.",
+      "firma": "spec/rf51-negocio-sin-demo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-55"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 309, "extracto": "creado por la cola (salida `crm`, tipo `negocio`) en la etapa «Demo agendada»" },
+        { "ruta": ".fabrica/tareas/125/issue.md", "linea": 37, "extracto": "Esto amplía RF-51, que describía solo el camino con demo" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Una respuesta que cambia qué se encola obliga a revisar si la búsqueda existente trae el dato que decide (aquí lead_por_email no trae crm_negocio_id).",
+      "solucion": "La spec agrega un GET a leads por id con select que incluye crm_negocio_id, sin migrar.",
+      "firma": "spec/respuesta-dato-que-decide",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 28, "extracto": "select l.id, l.oferta, l.etapa_venta, l.email, l.nombre, …" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-04 permitió aceptar que RF-55 encole crear negocios sin tocar salidas.ts: entregarNegocio ya evita el negocio duplicado.",
+      "firma": "spec/conversion-ro04",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-04"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 331, "extracto": "if (negocioId !== null) return { tipo: \"hecha\", idExterno: negocioId };" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

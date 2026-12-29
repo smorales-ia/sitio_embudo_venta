@@ -1,0 +1,41 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: .fabrica/tareas/125/estado.json — alto — tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 3 bloques",
+    "script: * — medio — más de 400 líneas cambiadas (484)",
+    "script: src/app/api/conversion/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "juicio: src/lib/conversion.ts — alto — el script ya da alto por ser tanda; aparte de esa regla quedaría en medio, y el juicio lo deja en alto por sí solo: escritura irreversible en producción. La ruta inserta en `leads` y en `conversiones` del Supabase iapro de PRODUCCIÓN (`service_role` solo tiene select e insert en `conversiones`: una fila mala se queda) y encola crear un negocio en el portal 52065410 de HubSpot (no hay portal de pruebas y un negocio creado no se borra solo)",
+    "juicio: src/app/api/conversion/route.ts — alto — webhook entrante nuevo con un secreto nuevo (`CONVERSION_HMAC_SECRET`, autenticación de una puerta). El gate no puede verificar ni el contrato con el SaaS (se construye en otro repositorio) ni el orden legal de la ley 21.719: primero el párrafo de RF-60 en `content/legal/privacidad.md` y después el secreto en Railway production, los dos pasos de Sergio fuera del PR",
+    "juicio: src/lib/email/token.ts — medio — nuevo uso `saas` del token como llave de identidad del lead: con un token válido, `src/lib/conversion.ts` toma el lead del token sin cotejar el email del cuerpo (borde que anotó revisor-seguridad en los bloques 2 y 3; decisión de producto pendiente, no bloquea)",
+    "juicio: src/lib/correos/secuencia-escritura.ts — medio — cambia lo que sale por la cola `salidas`: el botón al SaaS de los correos se-e3 y se-e4 de producción lleva ahora `l=<token>`, y se suma `convertido` como salida de SE (skill plataforma-automatizacion: cambiar lo que se encola es al menos medio)",
+    "juicio: src/lib/conversion.ts — medio — cambia qué se escribe en HubSpot: una fuente nueva (el SaaS) crea y mueve negocios por la cola con la clave `negocio:<lead.id>`, compartida con Calendly; queda abierta la pregunta P1 de RF-55 sobre ese borde (skill plataforma-datos: al menos medio)",
+    "juicio: sin descartes del aprobador en ningún bloque (`bloques/1..3/06-aprobacion.json`: `descartes` vacío) y la lógica nueva tiene test (`src/lib/conversion.test.ts`, `src/lib/enlaces-saas.test.ts`, `src/lib/integracion-conversion.test.ts`): no suman nivel. El gate del bloque 3 (sha 326364a) cubre todo el código final: sin cambios de código después"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": ".fabrica/tareas/125/estado.json",
+        "nivel": "alto",
+        "regla": "tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 3 bloques"
+      },
+      {
+        "archivo": "*",
+        "nivel": "medio",
+        "regla": "más de 400 líneas cambiadas (484)"
+      },
+      {
+        "archivo": "src/app/api/conversion/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      }
+    ],
+    "lineas": 484,
+    "lineas_fabrica": 5434,
+    "lineas_tests": 1785,
+    "archivos": 75,
+    "confirmacion": null
+  }
+}

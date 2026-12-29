@@ -1184,6 +1184,102 @@
       ],
       "tarea": 119,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "brain/migraciones-aplicacion-manual",
+      "alcance": "plataforma:supabase",
+      "resumen": "La ficha de Supabase da por hecho que las migraciones se aplican solas con GitHub Actions; en un proyecto sin ese adaptador se aplican a mano y nada avisa si falta una.",
+      "sintoma": "La ficha dice que las migraciones se aplican al llegar a cada rama y la skill que qa y producción los escribe solo GitHub Actions; en el proyecto una migración estuvo dos días en la rama de integración sin existir en la base.",
+      "causa_raiz": "La ficha describe el adaptador con Actions (db push) como si siempre existiera; un proyecto sin ese adaptador no tiene nada que avise.",
+      "prevencion": "La ficha separa «con adaptador de Actions» y «aplicación a mano» y, en el segundo caso, pide un registro de migraciones aplicadas por ambiente.",
+      "evidencia": [
+        {
+          "ruta": "plataformas/supabase/ficha.json",
+          "linea": 15
+        },
+        {
+          "ruta": "plataformas/supabase/skill.md",
+          "linea": 27
+        }
+      ],
+      "tarea": 86,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "spec/criterio-repite-identificador-que-vigila",
+      "alcance": "factory",
+      "resumen": "Una spec que vigila que un identificador no se copie lo escribe ella misma en el comando de verificación.",
+      "sintoma": "El comando de un criterio llevaba como patrón de grep el identificador literal del proyecto de producción, mientras el alcance de la misma spec prohibía escribirlo en los archivos entregados.",
+      "causa_raiz": "Para que el grep fuera exacto, el redactor copió el valor que quería impedir.",
+      "prevencion": "En un criterio que vigile que un identificador no aparezca, usar el sufijo del host o una cita a la skill de proyecto en vez del valor; si el valor ya es público en el repo, anotarlo en la spec.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/86/01-spec.md",
+          "linea": 99
+        }
+      ],
+      "tarea": 86,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/carril-cuenta-informes-fabrica",
+      "alcance": "factory",
+      "resumen": "alcance.mjs verificar informa carril «completo» cuando el diff de producto está vacío y solo trae la carpeta de la tarea, aunque la tarea sea sin código.",
+      "sintoma": "En dos tareas de solo documentos (#87 y #86) alcance.mjs ver dijo sin-codigo y alcance.mjs verificar dijo «Carril según el diff: completo», con el diff fuera de .fabrica vacío; el auditor corrió pruebas de más.",
+      "causa_raiz": "scripts/fabrica/alcance.mjs marca completo cuando no hay archivos propios que clasificar (lista vacía = completo por diseño), sin distinguir un diff vacío de uno ilegible.",
+      "prevencion": "Excluir .fabrica/tareas/<id>/ al calcular el carril y reportar un diff de producto vacío como sin-codigo o con marca propia, con un caso en su check.",
+      "evidencia": [
+        {
+          "ruta": "scripts/fabrica/alcance.mjs",
+          "linea": 108
+        },
+        {
+          "ruta": ".fabrica/tareas/86/aprendizajes/08-auditor-ciego.json",
+          "linea": 50
+        },
+        {
+          "ruta": ".fabrica/tareas/87/aprendizajes/08-auditor-ciego.json",
+          "linea": 89
+        }
+      ],
+      "tarea": 86,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/riesgo-esperado-vs-diff-real",
+      "alcance": "factory",
+      "resumen": "La spec esperaba riesgo alto, pero el trabajo ya había entrado a la integración por otro PR y el de la tarea solo traía informes: el nivel real era bajo.",
+      "sintoma": "La spec decía «Nivel esperado: alto» y riesgo.mjs dio bajo con 0 líneas de código, porque el diff solo traía la carpeta de la tarea.",
+      "causa_raiz": "El responsable aplicó en la integración los archivos que el candado le niega a la fábrica; la rama de la tarea ya no los cambiaba.",
+      "prevencion": "Cuando la construcción dice «sin cambio (ya en la integración)», el revisor de riesgo mide el diff real antes de copiar el nivel esperado de la spec, y el informe del PR lo explica.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/86/aprendizajes/07-revisor-riesgo.json",
+          "linea": 20
+        }
+      ],
+      "tarea": 86,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "brain/bateria-ciega-propia-del-proyecto",
+      "alcance": "factory",
+      "resumen": "Un proyecto sin batería ciega no puede sembrar la suya: la prueba de la fábrica exige la batería de la fábrica y el gate queda en rojo.",
+      "sintoma": "Al sembrar docs/brain/pruebas/bateria-ciega.json con 7 preguntas del proyecto en el PR de reglas (#138), test:hooks falló en bateria.check.mjs: pide al menos 16 preguntas y que las de ámbito factory sean exactamente BC-06, BC-11, BC-14, BC-15 y BC-23.",
+      "causa_raiz": "La prueba «la batería real tiene ámbito válido» se salta solo si el archivo no existe y, si existe, compara contra el contenido de la batería de la fábrica, que no viaja en el manifiesto.",
+      "prevencion": "Que la fábrica instale una batería semilla en cada proyecto, o que la prueba solo valide la forma (ámbitos y umbrales) de una batería propia del proyecto.",
+      "evidencia": [
+        {
+          "ruta": "scripts/fabrica/bateria.check.mjs",
+          "linea": 89
+        },
+        {
+          "ruta": "scripts/fabrica/bateria.check.mjs",
+          "linea": 92
+        }
+      ],
+      "tarea": 125,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

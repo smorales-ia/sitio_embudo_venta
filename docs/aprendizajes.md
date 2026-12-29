@@ -276,3 +276,51 @@ el flujo y apague el cron del hosting (`infra/n8n/README.md`).
   (`spec/rf-33-salud-no-indexada`). El candado no deja escribir temporales en la carpeta de la tarea
   (`comandos/temporal-fuera-de-tarea`, enviada) y el guardia volvió a leer «claude» en la ruta del scratchpad
   (`comandos/guardia-nombre-cli-en-patron`, ya enviada).
+
+### 2026-12-23 — Tarea #86 · Registro de qué migraciones de Supabase están aplicadas en producción (RO-02)
+**Contexto:** carril sin código, riesgo bajo, 1 vuelta, gate verde y auditoría PASA. El trabajo (el registro
+`docs/brain/migraciones-aplicadas.md`, RO-02 y dos filas del índice) lo aplicó Sergio en `dev` por el PR #93, porque el
+candado no deja a la fábrica escribir `docs/brain/reglas/`; la tarea pasó ~4,7 días bloqueada en la construcción, dos
+veces, y su PR solo trae la carpeta de la tarea.
+- **Una frase de un criterio quedó partida por un salto de línea:** el `grep -cF` de C6 daba 0 aunque el texto estaba,
+  porque la regla se envolvió a ~120 columnas justo dentro del literal. Eso volvió a bloquear la tarea hasta que se
+  juntó la frase (commit 686f7e6). Al escribir un archivo cuyos criterios usan `grep -F`, se corre cada comando antes
+  de cerrar. Firma `spec/literal-de-criterio-partido-por-salto-de-linea`; el lado de la fábrica (el desbloqueo no
+  corrió todos los criterios) suma a `desbloqueo/verificar-todos-los-criterios`, ya enviada.
+- **Con el diff de producto vacío, los números engañan:** `alcance.mjs verificar` dijo carril «completo» (2.ª tarea,
+  ahora con la causa medida en `scripts/fabrica/alcance.mjs:108`), el riesgo esperado «alto» de la spec salió «bajo» y
+  un criterio de «nada se borró» dio 0 sin mirar el commit que trajo el cambio. Firmas
+  `factory/carril-cuenta-informes-fabrica` y `factory/riesgo-esperado-vs-diff-real` (enviadas a la fábrica) y
+  `factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base` (ya enviada, suma tres).
+- La ficha de Supabase de la fábrica da por hecho que las migraciones se aplican solas con GitHub Actions; aquí se
+  aplican a mano (`brain/migraciones-aplicacion-manual`, enviada). Un criterio de la spec repetía el identificador que
+  quería vigilar (`spec/criterio-repite-identificador-que-vigila`, enviada). Queda una duda para Sergio sobre la fecha
+  de la primera fila del registro (`brain/migraciones-fecha-inicial`).
+
+### 2026-12-23 — Tarea #125 · Tanda D de escritura: cierre en línea con el SaaS (RF-54, RF-55, RN-21, INT-1)
+**Contexto:** tanda de 3 bloques (enlace con token, aviso de conversión e integración), riesgo alto, 4 gates verdes y
+0 rojos, una vuelta extra del aprobador en el bloque 2 y auditoría PASA; PR #126, ya en `dev`. La tarea esperó ~9 h
+en la fase de pruebas porque Sergio cambió el issue con sus respuestas y se rehicieron las cuatro specs, y el gate
+sumó ~3 h en cuatro pasadas.
+- **El reintento del aviso de conversión perdía el negocio del CRM:** la ruta escribía la etapa antes de encolar el
+  negocio; si la cola fallaba respondía 502 y, al reintentar el SaaS, la etapa ya estaba escrita y RN-18 no dejaba
+  volver a encolar. Lo vio el revisor de código y costó la vuelta: ahora se encola antes de escribir la etapa y una
+  prueba fuerza el 502 a mitad de camino (`src/lib/conversion.ts:303`, `src/lib/conversion.test.ts` RF-55 · S5). Es la
+  misma familia que el lote de Brevo de escritura-c, que repetía lo ya escrito: va como propuesta RO-06. Firma
+  `api/reintento-efecto-tras-escritura-condicionante`.
+- **Cinco decisiones quedaron abiertas** (enlace con token reenviado, segunda conversión antes de que salga el negocio,
+  marcas de origen de gracias y descarte, RF-51 y el diseño §9.1 atrás de las respuestas, la excepción del reintento):
+  van juntas como issue pedido. Firma `spec/decisiones-tanda-d-escritura`. La Spec sigue «pendiente» para lo
+  construido en las tandas C y D (`spec/estado-rf-al-construir`, 5.ª tarea, espera el clic en #51).
+- **El cambio salió «medio» en el script de riesgo** aunque escribe en `conversiones` (que no se borra) y pide crear
+  negocios en HubSpot: el revisor lo subió a alto a mano. Firmas `factory/riesgo-escritura-irreversible-sin-regla`
+  (issue pedido) y `factory/riesgo-webhook-y-script-externo` (3.ª tarea, espera el clic en #50).
+- **El Supabase de mentira de las pruebas se copió por cuarta vez** y no exige columnas ni campos obligatorios; el
+  auditor lo revisó a mano contra las migraciones. Firma `tests/modelo-supabase-en-memoria-copiado-por-tanda` (issue
+  pedido). El barrido de hosts del `afterAll` solo mira el último caso (`tests/guardian-logs-parcial`, ya enviada).
+- El candado volvió a frenar un `cp` de `src/` del probador y un `grep` de Bash del auditor; ninguno lo rodeó
+  (`comandos/candado-grep-carpeta`, dos fugas, ya enviada). `estado.mjs pedido` se niega en la fase de integración
+  (`tanda/pedido-en-integracion`, 3.ª tarea). El bloque de integración nació verde otra vez
+  (`tests/integracion-nace-verde`, ya enviada). La forma del token está escrita dos veces, en el servidor y en el
+  navegador (`secretos/forma-de-token-duplicada`, deuda baja). 16 capturas traen un resumen de más de 200 caracteres
+  y la de recepción no trae el número del issue.

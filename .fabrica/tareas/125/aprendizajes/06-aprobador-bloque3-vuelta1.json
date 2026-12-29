@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 125,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T07:30:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/estado.json", "seccion": "tanda.bloques[2] (bloque 3 INT-1, vuelta 1)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "§3 Alcance · §4 · §5 C1-C8 · §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "seccion": "7 casos verdes de entrada, sin prueba por mutación", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "seccion": "sin archivos de código; C8 con sus tres comandos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "seccion": "ok true, sha 326364a, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-codigo.json", "seccion": "aprobado, 1 baja", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json", "seccion": "aprobado, 2 bajas", "util": "si" },
+      { "ruta": "src/lib/integracion-conversion.test.ts", "seccion": "casos C1-C7 (577-878)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un bloque de integración que nace verde no es un rojo faltante: se aprueba si cada Cn tiene su aserción exacta (toEqual de listas completas, no conteos) y el diff del bloque solo trae el test.",
+      "sintoma": "02-pruebas.md: los 7 casos de INT-1 pasan en la primera corrida y no se probó por mutación que se pongan rojos.",
+      "causa_raiz": "INT-1 no agrega comportamiento (spec §1 y §3 NO): mide lo que construyeron los bloques 1 y 2.",
+      "solucion": "Se contrastó cada Cn con sus expect: igualdades exactas de claves de salidas, llamadas a moverNegocio/crearNegocio, filas de conversiones y lead_eventos; C8 repetido a mano (dos git diff sin salida).",
+      "prevencion": "En INT-1 el aprobador lee las aserciones, no solo los nombres de los casos: un test de integración laxo (toBeGreaterThan donde la spec pide exactitud) sí sería pendiente [probador-rojo].",
+      "firma": "aprobacion/integracion-verde-de-entrada",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041", "DF-043", "FA-111"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 641, "extracto": "expect(clavesDeLaTanda(LEAD)).toEqual([`secuencia:${LEAD}:se-e4`, ...movimientos]);" },
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/integracion-conversion.test.ts", "extracto": "Test Files 1 passed (1) · Tests 7 passed (7)" },
+        { "comando": "git diff --name-only 11a0fa0~1..HEAD -- ':(exclude).fabrica'", "extracto": "src/lib/integracion-conversion.test.ts" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los 7 casos INT-1 de src/lib/integracion-conversion.test.ts en verde y los dos git diff de C8 sin salida.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "deuda",
+      "resumen": "Quedan tres bajas como deuda para el PR: el barrido de hosts del afterAll solo ve el último caso, los delete de process.env en vez de vi.stubEnv, y el token saas sin contrastar con el email (ya aceptado en el bloque 2).",
+      "sintoma": "rev-codigo baja en src/lib/integracion-conversion.test.ts:361; rev-seguridad bajas en src/lib/integracion-conversion.test.ts:20 y src/lib/conversion.ts:238.",
+      "solucion": "No se tocan: ningún Cn depende de ellas (C2 afirma los hosts dentro de su caso, línea 649).",
+      "firma": "test/barrido-afterall-y-stubenv",
+      "alcance": "plataforma:vitest",
+      "reglas_relacionadas": ["RF-55"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/05-rev-codigo.json" },
+        { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

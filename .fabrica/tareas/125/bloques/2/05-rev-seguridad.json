@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/conversion.ts",
+      "linea": 238,
+      "detalle": "Sigue igual que en la vuelta 1 (el constructor lo dejó anotado en 03-construccion.md como decisión de producto): con un token `saas` válido el lead se toma del token (líneas 238-243: `leerToken` → `leerLead(idToken)`) y no se contrasta con el `email` del cuerpo; el email solo se usa si no hay lead por token. Un enlace con `l` reenviado a otra persona que crea su cuenta en el SaaS adelanta la etapa, encola el negocio y saca de SE al lead dueño del token, y deja en `conversiones` el email de quien compró. No es un defecto del código: es el orden que fija la Spec RF-55 y el pedido viene firmado por el SaaS con `CONVERSION_HMAC_SECRET`; no expone secretos ni datos. Borde de diseño, no bloquea.",
+      "sugerencia": "Si Sergio quiere cerrarlo en otra tarea: cuando hay token y email, comparar el email del lead (lo devuelve `lead_por_email`) con el del cuerpo y, si difieren, buscar por email y dejar un log `conversion_token_otro_email` sin valores. Decisión de producto; no se cambia en este bloque."
+    }
+  ]
+}

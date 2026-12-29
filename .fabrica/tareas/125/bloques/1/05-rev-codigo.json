@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/gracias/page.tsx",
+      "linea": 16,
+      "detalle": "El comentario dice «El botón de prueba va al SaaS tal cual hasta RF-54» y desde este bloque ya no es cierto: armarGracias arma el enlace de entrada de RF-54. La spec del bloque deja el archivo fuera (§3 «Alcance NO», lo deja a INT-1 o a una tarea de pantalla) y 01-spec-INT-1.md no lo nombra, así que puede quedar así.",
+      "sugerencia": "No tocarlo en este bloque. Anotarlo como pendiente para una tarea de pantalla (o sumarlo a §4 de INT-1 si el director lo decide): cambiar la última frase por «El botón de prueba usa el enlace de entrada al SaaS (RF-54), sin token»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/enlaces-saas.ts",
+      "linea": 27,
+      "detalle": "FORMA_TOKEN repite la forma del token que ya está en src/lib/email/token.ts (constante ID y expresión de leerToken): dos fuentes del mismo formato (FA-05). Es consecuencia de la spec: este archivo lo importa el navegador y no puede importar token.ts (usa node:crypto). La prueba C2 comprueba que un token de firmarToken, con uuid y con id numérico, sí entra.",
+      "sugerencia": "No exige cambio. Si algún día cambia la forma del token, mover la expresión a un módulo puro sin node:crypto (por ejemplo src/lib/email/forma-token.ts) e importarlo desde los dos."
+    }
+  ]
+}

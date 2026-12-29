@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T03:51:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Tres pruebas de tandas anteriores fijaban el enlace viejo al SaaS; la spec las nombraba y se actualizaron en rojo junto a las nuevas.",
+      "firma": "tests/pruebas-que-fijan-comportamiento-viejo",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/enlaces-saas.test.ts src/lib/correos/secuencia-escritura.test.ts src/lib/ofertas/escritura.test.ts src/lib/escritura.test.ts src/lib/integracion-escritura.test.ts",
+          "extracto": "Test Files  4 failed | 1 passed (5)\nTests  9 failed | 86 passed (95)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

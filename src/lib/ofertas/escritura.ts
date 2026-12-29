@@ -16,8 +16,9 @@
 import { descarte, flujo, preguntas } from "@/content/escritura";
 import type { Resultado } from "@/lib/calificacion";
 import type { FlujoOferta } from "@/lib/embudo";
-import { SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
+import { enlaceEntradaSaas, SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
 import type { RespuestasEscritura } from "@/lib/lead";
+import { utmSitio } from "@/lib/sitio";
 
 /** Orden de las 4 preguntas de la oferta (diseño §12.3). */
 export const PREGUNTAS_ESCRITURA = ["rol", "operaciones", "mutuarias", "plazo"] as const;
@@ -39,7 +40,8 @@ export interface DescarteEscritura {
 
 /**
  * Pantalla de descarte: «no es para ti» lleva a los videos y «todavía no es el momento» a la prueba gratis del SaaS
- * (`<saasUrl>/crear-cuenta`, Spec RF-54). Ninguna lleva a Instagram.
+ * con el enlace de entrada de RF-54, sin `l` (sin lead a mano en el navegador) y con los UTM del sitio y
+ * `utm_content=escritura-descarte` (Respuestas de Sergio RF-54 · P1 y P2). Ninguna lleva a Instagram.
  */
 export function descarteEscritura(
   resultado: Exclude<Resultado, "califica">,
@@ -48,7 +50,8 @@ export function descarteEscritura(
   if (resultado === "no_es_para_ti") {
     return { ...descarte.noEsParaTi, href: "/escritura/videos" };
   }
-  return { ...descarte.noEsMomento, href: `${saasUrl.replace(/\/+$/, "")}/crear-cuenta` };
+  const utm = { ...utmSitio("escritura"), content: "escritura-descarte" };
+  return { ...descarte.noEsMomento, href: enlaceEntradaSaas({ utm }, saasUrl) };
 }
 
 /** Flujo por pasos de la oferta `escritura` (Spec RF-46): lo elige `flujoDe("escritura")`. */

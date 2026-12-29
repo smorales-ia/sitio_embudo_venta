@@ -1,0 +1,97 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 125,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T04:40:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril · §Contrato de riesgo (sha del gate)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/estado.json", "seccion": "historial y tanda.bloques[0] (vuelta 1)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "RF-54 §3 Alcance · §4 Archivos · C1..C9 · §6 S1..S9", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "seccion": "tabla Cn → test · Cn sin test propio (C6, C7) · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "seccion": "Archivos · Criterios → test · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "seccion": "ok true, sha 341a277, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-codigo.json", "seccion": "aprobado, 2 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json", "seccion": "aprobado, 1 baja", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "seccion": "utmSitio (línea 21)", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "seccion": "urlSaasEscritura · FORMA_TOKEN · enlaceEntradaSaas", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 1 de la tanda D cerró en la vuelta 1: gate verde, dos revisores aprobados, C1..C9 con su caso o comando y el C6 (grep) corrido literal en el turno de la decisión.",
+      "sintoma": "C6 y C7 no tienen caso propio en la tabla Cn → test: C6 es un grep sobre tres archivos y C7 lo cubre un test existente sin cambios.",
+      "causa_raiz": "Un criterio que es propiedad del texto de los archivos (que un módulo del navegador no importe el secreto) no se prueba con la salida de una función.",
+      "solucion": "Corrí el grep de C6 (salida vacía, código 1), los 5 archivos de test del bloque (95/95) y alcance.mjs verificar 125 (CE1..CE3 OK). Además confirmé que entre el sha del gate (341a277) y HEAD no cambió nada fuera de .fabrica.",
+      "prevencion": "Un Cn que dice «Verifica: <comando>» se corre literal antes de decidir; un recuento en el informe no lo sustituye (FA-02 · FA-111).",
+      "firma": "metodo/criterio-sin-test-se-corre-literal",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-54", "RN-13"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -nE \"node:crypto|@/lib/email/token|N8N_HMAC_SECRET|process\\.env\\.N8N\" src/lib/enlaces-saas.ts src/lib/ofertas/escritura.ts src/lib/escritura-gracias.ts", "extracto": "grep exit=1 (sin coincidencias)" },
+        { "comando": "pnpm exec vitest run src/lib/enlaces-saas.test.ts src/lib/correos/secuencia-escritura.test.ts src/lib/ofertas/escritura.test.ts src/lib/escritura.test.ts src/lib/integracion-escritura.test.ts", "extracto": "Test Files 5 passed (5) · Tests 95 passed (95)" },
+        { "comando": "git diff --stat 341a277 HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El grep de C6 de 01-spec.md debe salir con código 1",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La forma del token está escrita dos veces (token.ts y FORMA_TOKEN de enlaces-saas.ts): hoy falla cerrado, pero si cambia la forma los correos SE saldrían sin l en silencio.",
+      "sintoma": "revisor-codigo y revisor-seguridad levantan la misma baja en src/lib/enlaces-saas.ts:27.",
+      "causa_raiz": "enlaces-saas.ts lo importa el navegador y no puede importar token.ts (usa node:crypto), así que la expresión se copió.",
+      "solucion": "Queda como deuda (baja): un módulo puro sin node:crypto con la forma del id y de la firma, importado por los dos. La prueba C5 de secuencia-escritura.test.ts acusaría hoy la deriva.",
+      "prevencion": "Cuando un formato lo necesitan servidor y navegador, la forma va en un módulo puro aparte y el que firma lo importa.",
+      "firma": "tests/forma-token-duplicada-navegador-servidor",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-13", "RF-54"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 27, "extracto": "const FORMA_TOKEN = /^(?:\\d{1,20}|<uuid>)\\.[A-Za-z0-9_-]{16,32}$/i" },
+        { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json", "extracto": "«el filtro falla cerrado (sin l), nunca abierto»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Quedan dos textos viejos fuera del bloque: el comentario de src/app/escritura/gracias/page.tsx:16 y el diseño §9.1, que todavía sugiere l en /escritura/gracias.",
+      "sintoma": "El constructor y el revisor-codigo los anotan como fuera de alcance; la spec los deja a INT-1, a una tarea de pantalla o a Sergio.",
+      "causa_raiz": "La Respuesta RF-54 · P1 de Sergio cambió el diseño (sin l en gracias y descarte) y ningún bloque tiene en su §4 esos dos archivos.",
+      "solucion": "Sin vuelta: van a «Pendientes» del PR. El documento de diseño lo actualiza Sergio; el comentario, INT-1 si el director lo suma a su §4.",
+      "firma": "spec/diseno-viejo-tras-respuesta-producto",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-54"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/05-rev-codigo.json", "extracto": "«El comentario dice ‹El botón de prueba va al SaaS tal cual hasta RF-54› y desde este bloque ya no es cierto»" },
+        { "ruta": ".fabrica/tareas/125/03-construccion.md", "linea": 41, "extracto": "«docs/embudo-escritura/01-diseno-construccion.md §9.1 todavía sugiere l en /escritura/gracias»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
