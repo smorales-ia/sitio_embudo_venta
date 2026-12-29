@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/api/interacciones/purgar/route.ts",
+      "linea": 12,
+      "detalle": "La ruta carga el cuerpo entero con `request.text()` antes de comprobar la firma y sin tope de tamaño. Es el mismo patrón de las otras 12 rutas firmadas del repo (ya anotado en el bloque 4, captura 05-revisor-seguridad-bloque4-vuelta1 ítem 02); aquí el impacto es menor porque el cuerpo esperado es vacío y la firma se verifica antes de cualquier lectura de datos.",
+      "sugerencia": "No se arregla en este bloque: va a la tarea transversal propuesta en el bloque 4 (un ayudante `leerCuerpoAcotado(request, maxBytes)` con 413 para las 13 rutas de webhook)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/interacciones.ts",
+      "linea": 79,
+      "detalle": "La llamada a `interacciones_purgar()` reutiliza `pedirSupabase`, que corta a los 8 s (`src/lib/salidas.ts:107`, `AbortSignal.timeout(8_000)`) y reintenta una vez ante el corte (`salidas.ts:115-118`). Si el `delete` de producción tarda más de 8 s (primera purga con muchas filas), la app puede lanzar un segundo RPC mientras el primero sigue en la base y registrar `interacciones_supabase_fallido` aunque las filas sí se hayan borrado: el rastro de una escritura irreversible queda falso. Borrar dos veces lo de más de 90 días es inocuo (idempotente), así que no hay daño de datos; solo la auditoría del log.",
+      "sugerencia": "Cuando se mida la primera purga real (pendiente de Sergio), si el log dice fallido con `status: null` e `intentos: 2`, dar a la purga un tiempo mayor (parámetro de `pedirSupabase` o una variante sin reintento para RPC destructivas). Documentarlo en «Pendientes» del PR como observación, no como bloqueo."
+    }
+  ]
+}

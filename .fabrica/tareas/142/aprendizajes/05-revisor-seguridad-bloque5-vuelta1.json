@@ -1,0 +1,239 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-29T22:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      {
+        "ruta": ".claude/skills/fabrica/referencia.md",
+        "seccion": "§Tanda · §Escala de severidad · §Carpeta de una tarea · FA-135",
+        "util": "si"
+      },
+      {
+        "ruta": "CLAUDE.md",
+        "seccion": "Innegociables 2, 3 y 5",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/142/01-spec.md",
+        "seccion": "§3 Alcance · §5 C1-C15 · §6 Riesgos (Seguridad, S1, S2)",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/142/03-construccion.md",
+        "seccion": "Archivos · Desvíos",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/142/04-gate.json",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/142/contexto.md",
+        "util": "parcial"
+      },
+      {
+        "ruta": ".fabrica/tareas/142/estado.json",
+        "seccion": "tanda.bloques[4].archivos",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md",
+        "util": "parcial"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md",
+        "util": "parcial"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-008-guardia-de-comandos.md",
+        "util": "parcial"
+      },
+      {
+        "ruta": "docs/brain/reglas/salidas.md",
+        "seccion": "RO-04 · RO-06",
+        "util": "parcial"
+      },
+      {
+        "ruta": "docs/brain/INDICE.md",
+        "seccion": "fila «Capa de servidor»: remite a las skills, sin RO propia",
+        "util": "parcial"
+      },
+      {
+        "ruta": "src/lib/firma.ts",
+        "seccion": "verificarFirma (tolerancia 180 s, timingSafeEqual)",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/salidas.ts",
+        "seccion": "pedirSupabase (timeout 8 s, 1 reintento, leerDatos)",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/supabase.ts",
+        "seccion": "leerConfigSupabase · cabecerasSupabase",
+        "util": "si"
+      },
+      {
+        "ruta": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql",
+        "seccion": "interacciones_purgar(): search_path vacío, sin security definer, revoke/grant",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+        "seccion": "ítem 02 (cuerpo sin tope) para no duplicar el hallazgo",
+        "util": "si"
+      }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La purga diaria cumple la regla de oro: n8n solo firma y llama a una ruta de la app; la clave de Supabase y la función destructiva quedan en el servidor, con grant solo a service_role.",
+      "causa_raiz": "La spec fijó en S2 y C11 que el nodo de n8n no nombre `supabase` ni `rpc/`, y el bloque reutilizó `verificarFirma` y `pedirSupabase` en el orden secreto → firma → base que ya usan las rutas de la cola.",
+      "prevencion": "Toda acción destructiva programada (purgas, limpiezas) entra por una ruta firmada de la app y una función de la base con `revoke execute from public, anon, authenticated` + `grant` al rol de servicio; el revisor comprueba el grant en la migración, no solo la ruta.",
+      "firma": "secretos/purga-por-ruta-firmada",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": [
+        "RN-23",
+        "RN-15"
+      ],
+      "evidencia": [
+        {
+          "ruta": "src/lib/interacciones.ts",
+          "linea": 74,
+          "extracto": "if (!deps.secreto) return sinConfig(logger, \"N8N_HMAC_SECRET\");"
+        },
+        {
+          "ruta": "src/lib/interacciones.ts",
+          "linea": 75,
+          "extracto": "if (!verificarFirma({ cuerpo: deps.cuerpo, firma: deps.firma, secreto: deps.secreto, ahora })) return fallo(401);"
+        },
+        {
+          "ruta": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql",
+          "linea": 49,
+          "extracto": "revoke execute on function public.interacciones_purgar() from public, anon, authenticated;"
+        },
+        {
+          "comando": "git diff ecb08a0..HEAD -- . ':(exclude).fabrica' | grep -E '^\\+' | grep -nE 'use client|NEXT_PUBLIC_|graph\\.(facebook|instagram)\\.com|api\\.hubapi|META_PAGE_TOKEN|BREVO_API_KEY|HUBSPOT_TOKEN|supabase\\.co|Bearer |x-api-key|sb_secret|eyJ[A-Za-z0-9_-]{10,}'",
+          "extracto": "1 hit: el valor de prueba `clave-prueba` con `proyecto-prueba.supabase.co` en interacciones.test.ts"
+        },
+        {
+          "comando": "git diff origin/dev...HEAD --name-status | grep -iE '\\.env|\\.claude/|\\.github/|hooks|settings|railway|nixpacks|next\\.config|package\\.json|pnpm-lock'",
+          "extracto": "sin hits (rc=1)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/interacciones.test.ts src/lib/salidas-n8n.test.ts → C6-C9, C11 y C12 en verde; grep -n 'grant execute' supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql → solo service_role",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Una RPC que borra en producción reutiliza el `pedirSupabase` de la cola (8 s de tope y 1 reintento): un delete lento se repite y el log puede decir «fallido» cuando las filas sí se borraron.",
+      "sintoma": "`src/lib/interacciones.ts:79` llama a `interacciones_purgar` con `pedirSupabase`, que en `src/lib/salidas.ts:107` corta a 8 s y en 115-118 reintenta tras el corte.",
+      "causa_raiz": "El ayudante se diseñó para lecturas y escrituras cortas de la cola; nadie midió cuánto tarda la primera purga real, y la spec (C9) solo pidió el reintento en 5xx y red.",
+      "prevencion": "Una escritura irreversible por RPC lleva su propio tope de tiempo y, si el corte llega, no se reintenta a ciegas: se registra `interrumpida` y se vuelve a pedir en la pasada siguiente. El rastro de lo irreversible no debe poder decir «falló» cuando ocurrió.",
+      "firma": "api/rpc-destructiva-con-timeout-corto",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": [
+        "RN-23",
+        "RO-04"
+      ],
+      "evidencia": [
+        {
+          "ruta": "src/lib/interacciones.ts",
+          "linea": 79,
+          "extracto": "const r = await pedirSupabase(`${config.url}/rest/v1/rpc/interacciones_purgar`, \"POST\", config, { fetchImpl: deps.fetchImpl, sleep: deps.sleep }, {}, undefined, true);"
+        },
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 107,
+          "extracto": "signal: AbortSignal.timeout(8_000),"
+        },
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 116,
+          "extracto": "ultimo = { ok: false, attempts: intento + 1, error: \"Error de red con Supabase\" };"
+        }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Tras la primera purga en producción: el log de Railway no contiene `interacciones_supabase_fallido` con `status: null` e `intentos: 2` el mismo día en que `interacciones_purgadas` o el conteo de la tabla muestran filas borradas",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill `plataforma-automatizacion` («Los workflows de hoy») dice que `embudo-salidas` corre cada 10 minutos y nada más; desde este bloque también llama a `POST /api/interacciones/purgar` una vez al día a las 4:00 de Chile.",
+      "sintoma": "`n8n/workflows/pruebas/embudo-salidas.json` trae dos disparos (`minutes: 10` y `days: 1, triggerAtHour: 4`) y dos nodos Code; la tabla de la skill solo describe el primero. La spec lo dejó como P2 y el constructor como nota FA-128.",
+      "causa_raiz": "La skill es archivo de `.claude/` y ningún agente de la fábrica la toca; una tanda que cambia lo que hace un workflow la deja vieja hasta el barrido del bibliotecario.",
+      "prevencion": "El bibliotecario agrega a la fila `embudo-salidas` de `.claude/skills/plataforma-automatizacion/SKILL.md`: «y, una vez al día a las 4:00 de Chile, pide `POST /api/interacciones/purgar` (RN-23); n8n no habla con Supabase». Verificado 2026-12-29 en el JSON del repo (no en el n8n iapro · PRODUCCIÓN, que sigue con el flujo del 22-dic hasta que Sergio lo reimporte).",
+      "firma": "brain/workflow-salidas-con-purga-diaria",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [
+        "RN-23",
+        "RF-44"
+      ],
+      "evidencia": [
+        {
+          "ruta": "n8n/workflows/pruebas/embudo-salidas.json",
+          "linea": 51,
+          "extracto": "\"name\": \"Cada día a las 4:00\", \"type\": \"n8n-nodes-base.scheduleTrigger\""
+        },
+        {
+          "ruta": ".fabrica/tareas/142/01-spec.md",
+          "linea": 264,
+          "extracto": "P2 · La skill `plataforma-automatizacion` («Los workflows de hoy») dice que `embudo-salidas` corre cada 10 minutos y nada más."
+        }
+      ],
+      "dato_con_fecha": {
+        "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+        "clase": "otro",
+        "verificado": "2026-12-29",
+        "ambiente": "dev"
+      },
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'interacciones/purgar' .claude/skills/plataforma-automatizacion/SKILL.md → la fila de embudo-salidas nombra la purga diaria",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea un comando de solo lectura si nombra una carpeta con archivos que no puede escribir (`grep -r … src`); nombrar archivos exactos o usar la herramienta Grep lo evita.",
+      "sintoma": "«Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): “src” es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos» ante `grep -rn \"lib/interacciones\" src` encadenado con otros greps de lectura.",
+      "causa_raiz": "El candado no distingue lectura de escritura en Bash: cualquier ruta del comando que caiga fuera de lo que el agente puede escribir dispara el bloqueo (FA-135). Es por diseño, pero cuesta un turno al revisor que barre el repo.",
+      "prevencion": "El revisor hace los barridos del repo con la herramienta Grep (que no pasa por el candado) y reserva Bash para `git diff`/`git log` sin rutas de carpeta sueltas; si necesita grep en Bash, lista los archivos exactos del diff.",
+      "firma": "comandos/candado-bloquea-grep-de-carpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "evidencia": [
+        {
+          "comando": "grep -rn \"lib/interacciones\" src --include=*.ts --include=*.tsx | grep -v test",
+          "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad: «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos."
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
