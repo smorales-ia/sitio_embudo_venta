@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T21:26:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/crm-etapas-n8n.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.test.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una spec que crea módulos sin fijar nombres ni parámetros exportados obliga a la prueba a inventarlos, y quedan bajo candado; conviene que §4 los declare.",
+      "firma": "specs/firmas-exportadas-sin-nombrar",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/01-spec.md", "extracto": "bloque puro con `firmar`, `videoFacebook`, `contenedorInstagram`, `publicarInstagram` y `pasadaPublicaciones` (sin parámetros)" },
+        {
+          "comando": "pnpm exec vitest run src/lib/publicaciones.test.ts src/lib/publicaciones-n8n.test.ts src/lib/n8n-sin-negocio.test.ts",
+          "extracto": "Test Files  3 failed (3) · Tests  1 failed | 10 passed (11)"
+        }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

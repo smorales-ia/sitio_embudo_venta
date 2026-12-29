@@ -2,8 +2,8 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -109,6 +109,12 @@
       "resultado": "bloque 3/6 «publicar: rutas y workflow»: empieza",
       "fecha": "2026-12-29T21:22:32.396Z",
       "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-29T21:26:22.590Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
     }
   ],
   "tanda": {
@@ -150,7 +156,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "41acbb619f13d536197fe03e2a0108fe4680dc17",
         "archivos": [
           "docs/brain/migraciones-aplicadas.md",
           "docs/embudo-escritura/publicaciones.md",
@@ -165,9 +171,9 @@
           "RF-58"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
