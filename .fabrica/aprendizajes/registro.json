@@ -8482,7 +8482,7 @@
       "alcance": "plataforma:brevo",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa · misma familia que api/reintento-efecto-tras-escritura-condicionante (#125): propuesta RO-06 (2026-12-29)",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa · misma familia que api/reintento-efecto-tras-escritura-condicionante (#125), que lleva la regla nueva propuesta el 2026-12-29 en docs/brain/reglas/salidas.md",
       "origen": "barrido",
       "alias": [],
       "ocurrencias": [
