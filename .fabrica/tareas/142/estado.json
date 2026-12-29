@@ -2,8 +2,8 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -181,6 +181,18 @@
       "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-29T22:07:08.804Z",
       "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T22:08:35.015Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/6 «purga a 90 días y aviso de LinkedIn»: empieza",
+      "fecha": "2026-12-29T22:08:35.032Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
     }
   ],
   "tanda": {
@@ -193,7 +205,7 @@
       "RN-23",
       "INT-1"
     ],
-    "bloque_actual": 4,
+    "bloque_actual": 5,
     "bloques": [
       {
         "k": 1,
@@ -262,8 +274,8 @@
           "RF-59"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -283,12 +295,22 @@
           "RN-23"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "docs/embudo-escritura/01-diseno-construccion.md",
+          "docs/embudo-escritura/06-videos-y-sesiones.md",
+          "n8n/workflows/pruebas/embudo-salidas.json",
+          "src/app/api/interacciones/purgar/route.ts",
+          "src/lib/interacciones.test.ts",
+          "src/lib/interacciones.ts",
+          "src/lib/salidas-n8n.test.ts",
+          "src/lib/social.test.ts",
+          "src/lib/social.ts"
+        ]
       },
       {
         "k": 6,
