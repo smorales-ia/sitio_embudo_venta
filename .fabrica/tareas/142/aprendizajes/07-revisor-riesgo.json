@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T23:00:00Z",
+  "paso": "riesgo",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 1 (ley 21.719)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto · repo.rama_integracion · frenos.limite_lineas_riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/1/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/2/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/4/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/6/03-construccion.md", "seccion": "Notas para el aprobador y para Sergio", "util": "si" },
+      { "ruta": "src/lib/social.ts", "seccion": "líneas 363-366 (salida social: clave y carga)", "util": "si" },
+      { "ruta": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql", "seccion": "interacciones_purgar()", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "src/lib/social.ts decide respuestas públicas y DM reales en Meta y el script lo deja bajo: el juicio lo sube a alto",
+      "sintoma": "riesgo.mjs no nombra src/lib/social.ts ni src/lib/publicaciones.ts ni src/lib/interacciones.ts; solo suben las rutas y n8n",
+      "causa_raiz": "riesgo.reglas_proyecto cubre src/lib/salidas.ts pero no los módulos nuevos que deciden y encolan salidas social y correo ni el que dispara la purga",
+      "solucion": "subida por juicio en 07-riesgo.json",
+      "prevencion": "sumar los tres archivos a riesgo.reglas_proyecto",
+      "firma": "factory/riesgo-lib-que-encola-salidas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59", "RF-58", "RN-23"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "motivos: estado.json, content/legal, n8n/**, supabase/migrations/**, líneas, src/app/api/** · ninguno de src/lib/social.ts, src/lib/publicaciones.ts ni src/lib/interacciones.ts" },
+        { "ruta": "src/lib/social.ts", "linea": 363, "extracto": "destino: \"social\", clave: `social:${evento.idExterno}:${salida.tipo}`, carga: { red, id: salida.id, texto }" }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "en factory.config.json riesgo.reglas_proyecto: { nivel: alto, patron: src/lib/social.ts, motivo: responde en público y por DM en Instagram y Facebook, excepto_tests: true }, { nivel: medio, patron: src/lib/publicaciones.ts, excepto_tests: true } y { nivel: medio, patron: src/lib/interacciones.ts, excepto_tests: true }",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La política promete borrar a los 90 días el id de la cuenta, pero las salidas social lo guardan sin plazo; el descarte pasó a bloques que no lo construyeron",
+      "sintoma": "content/legal/privacidad.md promete el borrado a 90 días; interacciones_purgar() solo borra de interacciones; salidas social guarda carga.id, carga.texto y clave con ids de Meta",
+      "causa_raiz": "las specs de la tanda se escribieron antes de que el bloque 1 lo detectara; los descartes de los bloques 1 y 2 lo pasaron al bloque 5 o a INT-1 y ninguna spec lo recogió",
+      "solucion": "Pendiente del PR: purgar o vaciar las salidas social de más de 90 días antes de suscribir el webhook de Meta (tarea suelta)",
+      "prevencion": "un descarte que deja algo «para otro bloque» se cruza en INT-1 o queda escrito en 07-riesgo",
+      "firma": "factory/descarte-traspasado-sin-dueno",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-23", "RF-60"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/bloques/2/06-aprobacion.json", "extracto": "la retoma el bloque 5 o INT-1 y, si ninguno la construye, va a «Pendientes» del PR" },
+        { "comando": "grep -n -i \"salidas.*social|carga.id\" bloques/5/03-construccion.md bloques/6/03-construccion.md", "extracto": "sin coincidencias sobre la purga de salidas social" }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "en una tanda, estado.mjs (o riesgo.mjs) junta los descartes de bloques/*/06-aprobacion.json cuya razón nombra otro bloque o INT-1 y exige que 01-spec-INT-1.md los cite, o los lista en los motivos del riesgo",
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}
