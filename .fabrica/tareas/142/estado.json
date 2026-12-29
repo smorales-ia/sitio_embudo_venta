@@ -2,8 +2,8 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -229,6 +229,12 @@
       "resultado": "bloque 6/6 «integración»: empieza",
       "fecha": "2026-12-29T22:28:07.298Z",
       "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-29T22:31:06.911Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
     }
   ],
   "tanda": {
@@ -335,7 +341,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "8f5ab58b84c25ac0ba2fd8ba7e7c7084973f716e",
         "archivos": [
           "docs/embudo-escritura/01-diseno-construccion.md",
           "docs/embudo-escritura/06-videos-y-sesiones.md",
@@ -355,9 +361,9 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [

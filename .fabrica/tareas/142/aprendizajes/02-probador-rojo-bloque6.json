@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T22:31:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "util": "si" },
+      { "ruta": "src/lib/publicaciones-n8n.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "En un bloque de integración los tests nacen en verde; que pueden fallar se mide rompiendo una copia del repo en el scratchpad.",
+      "firma": "tests/integracion-sin-rojo-ensayo-en-copia",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-redes.test.ts",
+          "extracto": "Repo real: Tests 8 passed (8). Copia con la purga llamando a otra RPC, sin verificar firma o con otro utm_medium: 1 failed | 7 passed en cada caso; con la confirmación en 'programada': 1 failed."
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
