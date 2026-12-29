@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T21:25:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 · §5 C6-C8", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/1/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RN-23.md", "seccion": "salidas · purga", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-INT-1.md", "seccion": "purga", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RF-60 (l. 203) · RN-23 (l. 360)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "salidas y grants", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 2 listo en vuelta 1 (gate verde en 7caefb3, sin cambios de código hasta HEAD; 9/9 en publicaciones-tabla.test.ts). La media de rev-codigo (salidas social sin purga a 90 días) se descarta otra vez por alcance: C8 la impide aquí y se puede cumplir sin migración con el update que service_role ya tiene sobre salidas",
+      "firma": "spec/retencion-en-cola-de-salida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-23", "RF-60", "RF-59"],
+      "evidencia": [
+        { "ruta": "src/lib/publicaciones-tabla.test.ts", "linea": 240, "extracto": "expect(sql.split(\"delete from\")).toHaveLength(2);" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 115, "extracto": "grant select, insert, update on public.citas, public.salidas, public.publicaciones, public.interacciones" },
+        { "comando": "grep -n -i purg .fabrica/tareas/142/01-spec-RN-23.md .fabrica/tareas/142/01-spec-INT-1.md", "extracto": "ninguna spec posterior purga public.salidas" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En el bloque 5 o INT-1: la ruta de purga vacía carga y reescribe clave de las salidas social de más de 90 días; prueba con fetch simulado que afirme el PATCH a /rest/v1/salidas con destino=eq.social.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "En una tanda, un descarte que manda un hallazgo a un bloque posterior no llega: las specs de todos los bloques se escriben en la fase specs y el estado solo las compone. El arrastre del bloque 1 al 2 se perdió; hace falta un canal (p. ej. tanda.md «arrastres») que el redactor o el director lean al empezar cada bloque",
+      "firma": "factory/arrastre-entre-bloques-de-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/bloques/1/06-aprobacion.json" },
+        { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 Alcance" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

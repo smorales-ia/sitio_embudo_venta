@@ -2,8 +2,8 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -97,6 +97,18 @@
       "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-29T21:20:02.831Z",
       "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T21:22:32.385Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/6 «publicar: rutas y workflow»: empieza",
+      "fecha": "2026-12-29T21:22:32.396Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
     }
   ],
   "tanda": {
@@ -109,7 +121,7 @@
       "RN-23",
       "INT-1"
     ],
-    "bloque_actual": 2,
+    "bloque_actual": 3,
     "bloques": [
       {
         "k": 1,
@@ -134,8 +146,8 @@
           "RF-57"
         ],
         "base": true,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -153,12 +165,23 @@
           "RF-58"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "n8n/codigo/publicaciones.d.mts",
+          "n8n/codigo/publicaciones.mjs",
+          "n8n/workflows/pruebas/embudo-publicaciones.json",
+          "src/app/api/publicaciones/hecha/route.ts",
+          "src/app/api/publicaciones/pendientes/route.ts",
+          "src/content/publicaciones.ts",
+          "src/lib/n8n-sin-negocio.test.ts",
+          "src/lib/publicaciones-n8n.test.ts",
+          "src/lib/publicaciones.test.ts",
+          "src/lib/publicaciones.ts"
+        ]
       },
       {
         "k": 4,
