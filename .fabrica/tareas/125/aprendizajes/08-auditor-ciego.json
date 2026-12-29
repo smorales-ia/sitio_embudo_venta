@@ -1,0 +1,80 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 125,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-23T07:40:00.000Z",
+  "paso": "auditoria",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carril · §Candado", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-54 · RF-55 · RN-21 · §6.7", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.7 (líneas 327-339)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate · riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "columnas de leads", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "leads add column · conversiones · grants", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Antes de dar por buena el alta de un lead desde el webhook, comprobé en las migraciones que cada columna escrita existe y que ninguna not null queda sin valor.",
+      "causa_raiz": "El test de integración modela Supabase en memoria y no exige columnas ni not null: un POST a leads podía pasar en verde y fallar en producción.",
+      "prevencion": "Cuando una ruta nueva inserta en una tabla real, el auditor lee la migración (columnas, not null, grants) y no solo el modelo en memoria del test.",
+      "firma": "tests/modelo-en-memoria-vs-migracion",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-55", "RF-42"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 21, "extracto": "privacidad_aceptada_en timestamptz," },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 117, "extracto": "grant select, insert on public.correo_eventos, public.conversiones to service_role;" },
+        { "ruta": "src/lib/conversion.ts", "linea": 309 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "leccion",
+      "resumen": "La conversión encola el negocio también cuando la etapa no cambia si el lead ya está en la etapa del evento y no tiene negocio: va más allá del literal «solo cuando la etapa se escribió» de la spec RF-55.",
+      "sintoma": "src/lib/conversion.ts:339-346 (reintentoSinNegocio) no está descrito en §3 SÍ ni en S9 de 01-spec-RF-55.md; ningún Cn lo mide ni lo contradice.",
+      "causa_raiz": "La spec fijó la regla general y el constructor resolvió el borde del reintento tras un 502 (alta hecha, cola caída) con una excepción idempotente por clave.",
+      "solucion": "No es FAIL: está probado («RF-55 · S5 · el reintento de un lead recién creado…») y cumple la intención de la Respuesta RF-55 · P2. Nombrarlo en la fila de RF-51/RF-55 cuando el responsable actualice la Spec.",
+      "prevencion": "Cuando la spec fija «solo si X», el redactor nombra también qué pasa en el reintento tras un fallo a mitad de camino, para que el constructor no tenga que inventar la excepción.",
+      "firma": "spec/borde-del-reintento-sin-criterio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 341, "extracto": "const reintentoSinNegocio = etapaEscrita === null && !lead.crmNegocioId && lead.etapa === etapaEvento;" },
+        { "ruta": "src/lib/conversion.test.ts", "linea": 534 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "leccion",
+      "resumen": "El candado del auditor bloquea un grep de Bash sobre la carpeta src y un ls de aprendizajes/: las búsquedas sobre carpetas van con la herramienta Grep y los archivos se nombran exactos.",
+      "sintoma": "Dos comandos Bash bloqueados: «grep -rln … src» (candado.mjs) y «ls .fabrica/tareas/125/aprendizajes/» (ceguera.mjs).",
+      "solucion": "Repetí la búsqueda con Grep (path src, glob *.tsx) y quité el ls; no rodeé el bloqueo.",
+      "prevencion": "El auditor usa Grep para buscar en carpetas y reserva Bash para git, pnpm y los comandos literales de los criterios.",
+      "firma": "factory/candado-grep-sobre-carpeta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "grep -rln '\"use client\"' src | xargs grep -ln …", "extracto": "Bloqueado por el candado de auditor-ciego: «src» es una carpeta con archivos que auditor-ciego no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

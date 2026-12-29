@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-23T06:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "RF-55 §3 · C2, C3, C7, C10, C20, C21 · RN-21 C3 a C6 · §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "seccion": "Desvíos (logs sin email, token ni idExterno)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 (ids en el log, nunca el email)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase · encolarSalida · encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "leerToken (timingSafeEqual, forma del id)", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase · cabecerasSupabase", "util": "si" },
+      { "ruta": "src/app/api/crm/etapas/route.ts", "seccion": "precedente de ruta delgada firmada", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Webhook nuevo: la firma se verifica sobre el cuerpo crudo antes de JSON.parse, en tiempo constante, con el orden 503 → 401 → 503 → 400 → zod; la respuesta nunca lleva detalle técnico.",
+      "firma": "api/webhook-firma-sobre-cuerpo-crudo-antes-de-leer",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RN-21"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 162, "extracto": "const firmaValida = verificarFirma({ cuerpo: deps.cuerpo, firma: deps.firma, secreto: deps.secreto, ahora, toleranciaS: TOLERANCIA_CONVERSION_S });" },
+        { "ruta": "src/lib/conversion.ts", "linea": 180, "extracto": "datos = JSON.parse(deps.cuerpo);  // después de la firma y de la config" },
+        { "ruta": "src/lib/firma.ts", "linea": 59, "extracto": "return recibido.length === esperado.length && timingSafeEqual(recibido, esperado);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya lo vigilan conversion.test.ts › C1, C2, C3, C6 y firma.test.ts › C4.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Un afterEach que barre todos los loggers de la prueba contra el email, los tokens, los dos secretos y la clave de Supabase cubre de una vez «ningún log lleva un dato» para todos los criterios; vale como patrón para cualquier ruta firmada.",
+      "firma": "tests/aftereach-barre-logs-contra-datos-y-secretos",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-55", "RN-21"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.test.ts", "linea": 139, "extracto": "afterEach(() => { const logs = loggers.splice(0).map(textoLogs).join(\"\\n\"); for (const dato of [EMAIL, ..., TOKEN, ..., SECRETO, SECRETO_TOKEN, SB.key]) expect(logs).not.toContain(dato); });" },
+        { "ruta": "src/lib/conversion.ts", "linea": 187, "extracto": "const campos = [...new Set(entrada.error.issues.map((i) => String(i.path[0] ?? \"cuerpo\")))];" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El propio afterEach de conversion.test.ts; replicable en los tests de otras rutas firmadas.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Con un token saas válido el lead se toma del token sin contrastar el email del cuerpo: un enlace con l reenviado deja la conversión de otra persona sobre el lead dueño del token. Es el orden que fija la Spec RF-55; borde de diseño, no defecto.",
+      "firma": "api/token-de-lead-manda-sobre-email-sin-contraste",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-54", "RN-13"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 211, "extracto": "const idToken = c.token && deps.secretoToken ? leerToken(c.token, \"saas\", deps.secretoToken) : null; if (idToken && UUID.test(idToken)) { ... lead = porToken.lead; }" },
+        { "ruta": ".fabrica/tareas/125/01-spec.md", "linea": 92, "extracto": "Búsqueda del lead: por el token (`saas`, verificado con `N8N_HMAC_SECRET`) y, si no hay token, no es válido o su lead no existe, por email" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un test que mande token de L con otro email y espere que la etapa de L no cambie (si Sergio decide contrastar).",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

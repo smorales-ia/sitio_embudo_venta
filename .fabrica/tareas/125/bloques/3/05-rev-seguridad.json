@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-conversion.test.ts",
+      "linea": 20,
+      "detalle": "El test borra variables del proceso con `delete process.env.X` (líneas 20, 378 y 736: `NEXT_PUBLIC_SAAS_ESCRITURA_URL`, `HUBSPOT_TOKEN`, `CONVERSION_HMAC_SECRET`) en vez de `vi.stubEnv`, así que `vi.unstubAllEnvs()` (línea 363) no las restaura al terminar el archivo. Para la seguridad es el lado bueno (garantiza que un `HUBSPOT_TOKEN` presente en la máquina del gate nunca llegue al CRM real; vitest aísla cada archivo en su worker), pero es una costumbre que, copiada a un test que corra en el mismo proceso que otro, deja el ambiente distinto al que encontró.",
+      "sugerencia": "Opcional: `vi.stubEnv(\"HUBSPOT_TOKEN\", \"\")` y `vi.stubEnv(\"CONVERSION_HMAC_SECRET\", \"\")` (un string vacío es falsy para `if (!deps.secreto)`), y para la pública dejar el `delete` en `vi.hoisted` porque se fija al importar `publico.ts`. No cambia el veredicto."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/conversion.ts",
+      "linea": 238,
+      "detalle": "Sin cambios desde el bloque 2 (ya anotado en `bloques/2/05-rev-seguridad.json` y aceptado por el aprobador como borde de diseño de la Spec RF-55): con un token `saas` válido el lead se toma del token (`leerToken` → `leerLead(idToken)`) y no se contrasta con el `email` del cuerpo; un enlace `l` reenviado a otra persona adelanta la etapa del lead dueño del token. El pedido llega firmado por el SaaS con `CONVERSION_HMAC_SECRET`, así que no es una puerta abierta; se repite aquí solo para que conste en la revisión de la tanda completa, no como hallazgo nuevo de este bloque.",
+      "sugerencia": "Igual que en el bloque 2: decisión de producto para otra tarea (comparar el email del lead con el del cuerpo y, si difieren, buscar por email con un log `conversion_token_otro_email` sin valores). No se cambia aquí."
+    }
+  ]
+}

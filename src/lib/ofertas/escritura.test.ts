@@ -152,7 +152,7 @@ describe("descarte de la oferta escritura", () => {
         titulo: noEsMomento?.titulo,
         texto: noEsMomento?.texto,
         boton: noEsMomento?.boton,
-        href: "https://juridico.iapro.cl/crear-cuenta",
+        href: "https://juridico.iapro.cl/crear-cuenta?origen=embudo&utm_source=sitio_web&utm_medium=referral&utm_content=escritura-descarte",
       });
     }
   });

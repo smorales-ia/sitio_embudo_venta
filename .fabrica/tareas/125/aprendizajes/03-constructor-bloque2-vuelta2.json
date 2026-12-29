@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T05:35:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/conversion.test.ts", "seccion": "C12 a C22 y RF-55 · S5", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reserva: etapa y negocio (260-298)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "En un webhook que responde 502 para que el emisor reintente y cuya idempotencia descansa en una marca escrita al final, el efecto que no se puede recalcular (encolar el negocio del CRM) se hace ANTES de escribir el dato que lo condiciona (la etapa): si no, el reintento ve la etapa ya escrita, no encola nada y el efecto se pierde. La clave única de la salida absorbe la repetición.",
+      "firma": "codigo/efecto-idempotente-antes-del-dato-que-lo-condiciona",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "TZ=UTC pnpm exec vitest run src/lib/conversion.test.ts src/lib/firma.test.ts src/lib/correos/secuencia-escritura.test.ts src/lib/enlaces-saas.test.ts",
+          "extracto": "Test Files  4 passed (4)\n      Tests  64 passed (64)"
+        }
+      ],
+      "destino_sugerido": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el caso de reintento del lead ya en su etapa se copió del patrón que calendly-webhook.ts ya tenía (reencolar negocio:<id> si la etapa ya es la de destino) y la lógica de mover o crear quedó en una sola función interna en vez de dos ramas duplicadas.",
+      "firma": "codigo/reutilizar-patron-reintento-calendly",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "TZ=UTC pnpm test",
+          "extracto": "Test Files  47 passed (47)\n      Tests  568 passed (568)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

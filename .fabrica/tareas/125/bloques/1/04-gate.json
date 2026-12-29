@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "341a277f4d45005d0db7ccddd8de9a0159720a1b",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores; tipos generados." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida, no cuentan); el paso sale en verde." },
+    { "nombre": "test", "ok": true, "resumen": "TZ=UTC: 45/45 archivos y 537/537 tests en verde." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "node --test: 1049 pruebas, 1021 pass, 0 fail, 28 skipped; EXIT=0 (tardó unos 29 min)." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); AVISOS (42), la mayoría de excepcion-nucleo y tamano de agentes; no bloquean." },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa al día (sha ad9d65a48bdde43f); 117 archivos revisados, 0 errores, 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build compiló sin errores; rutas /escritura/* y /api/* generadas (sin variables de entorno)." }
+  ],
+  "fecha": "2026-12-23T04:35:00Z"
+}

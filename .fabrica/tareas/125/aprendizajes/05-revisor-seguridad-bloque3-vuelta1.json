@@ -1,0 +1,88 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-23T07:45:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Vueltas · §Escala de severidad · §Candado", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "INT-1 §3, §5 C1 a C8, §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/125/estado.json", "seccion": "tanda.bloques (archivos de los bloques 1 y 2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/bloques/2/05-rev-seguridad.json", "seccion": "hallazgo baja del bloque 2", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": "src/lib/integracion-conversion.test.ts", "seccion": "entero (único archivo del bloque 3)", "util": "si" },
+      { "ruta": "src/app/api/conversion/route.ts", "seccion": "entero", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "entero", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "seccion": "entero (timingSafeEqual, tolerancia por parámetro)", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "entero (uso saas, timingSafeEqual)", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "seccion": "diff (enlaceEntradaSaas sin crypto: lo importa el navegador)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un test de integración con fetch global simulado, secretos de randomBytes, lista de hosts prohibidos en afterAll y un barrido de logs contra email, nombre, token y secretos cubre solo la revisión de secretos y de red real del bloque.",
+      "firma": "tests/integracion-sin-red-ni-secretos",
+      "alcance": "plataforma:vitest",
+      "reglas_relacionadas": ["RN-21", "RN-16"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 24, "extracto": "const SECRETO_N8N = crypto.randomBytes(24).toString(\"hex\"); const SECRETO_CONVERSION = crypto.randomBytes(24).toString(\"hex\"); const TOKEN_BREVO = crypto.randomBytes(16).toString(\"hex\");" },
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 348, "extracto": "vi.stubGlobal(\"fetch\", vi.fn(fetchSimulado));" },
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 352, "extracto": "const HOSTS_PROHIBIDOS = /juridico\\.iapro\\.cl|mercadopago|api\\.hubapi\\.com|api\\.brevo\\.com|graph\\.facebook\\.com/; ... afterAll: for (const host of hostsPedidos(llamadas)) expect(host).not.toMatch(HOSTS_PROHIBIDOS);" },
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 841, "extracto": "for (const prohibido of [EMAIL, NOMBRE, l, SECRETO_N8N, SECRETO_CONVERSION]) expect(logs).not.toContain(prohibido);" },
+        { "comando": "git diff origin/dev...HEAD -- ':(exclude).fabrica' | grep '^+' | grep -Ei 'sb_secret_[a-z0-9]{10,}|pat-|Bearer [A-Za-z0-9._-]{20,}|x-api-key|hooks.slack|xkeysib-|EAA[A-Za-z0-9]{20,}|AKIA|-----BEGIN' → ninguno" },
+        { "comando": "git diff --name-only origin/dev...HEAD | grep -E '^\\.env|^\\.claude/|^\\.github/|hooks' → ninguno" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'randomBytes' src/lib/integracion-conversion.test.ts ≥ 3 y grep 'HOSTS_PROHIBIDOS' en el afterAll.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "En un bloque de integración de una tanda (solo un test nuevo), el revisor de seguridad igual relee entero el código de servidor de los bloques anteriores: el hallazgo baja del bloque 2 (token saas sin contrastar con el email del cuerpo) sigue en la rama y debe constar en la revisión final sin presentarse como nuevo.",
+      "firma": "metodo/revision-bloque-integracion-relee-servidor",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat fe51d0b...HEAD -- ':(exclude).fabrica' → solo src/lib/integracion-conversion.test.ts (878 líneas)" },
+        { "ruta": "src/lib/conversion.ts", "linea": 238, "extracto": "const idToken = c.token && deps.secretoToken ? leerToken(c.token, \"saas\", deps.secretoToken) : null; if (idToken && UUID.test(idToken)) { const porToken = await leerLead(idToken, config, op); ... lead = porToken.lead; }" },
+        { "ruta": ".fabrica/tareas/125/bloques/2/05-rev-seguridad.json", "linea": 6, "extracto": "severidad baja · src/lib/conversion.ts:238 · con un token saas válido el lead se toma del token y no se contrasta con el email del cuerpo" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un test que borra variables con `delete process.env.X` en vez de `vi.stubEnv` no las restaura con `vi.unstubAllEnvs()`; en seguridad es defensivo (quita HUBSPOT_TOKEN del proceso) pero deja el ambiente distinto al que encontró.",
+      "firma": "tests/delete-env-no-se-restaura",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 20, "extracto": "vi.hoisted(() => { delete process.env.NEXT_PUBLIC_SAAS_ESCRITURA_URL; });" },
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 378, "extracto": "delete process.env.HUBSPOT_TOKEN;" },
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 736, "extracto": "delete process.env.CONVERSION_HMAC_SECRET;" },
+        { "ruta": "src/lib/integracion-conversion.test.ts", "linea": 363, "extracto": "vi.unstubAllEnvs();" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'delete process.env' src/lib/*.test.ts: cada aparición fuera de vi.hoisted podría ser vi.stubEnv(X, \"\").",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

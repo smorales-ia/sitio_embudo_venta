@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T04:40:30Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.test.ts", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Si el test importa un módulo que aún no existe, sus mocks no se ejercitan: correrlo contra un borrador fuera del repo (alias en una config de /tmp) muestra errores del test antes de que el candado los congele.",
+      "firma": "tests/mocks-sin-ejercitar-por-modulo-inexistente",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run --config /tmp/<carpeta>/vitest.config.mjs --root <repo>",
+          "extracto": "Tests  2 failed | 24 passed (26)  (los 2 fallidos leen archivos reales que aún no existen)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

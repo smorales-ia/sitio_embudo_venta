@@ -1,0 +1,75 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T04:50:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/conversion.test.ts", "util": "si" },
+      { "ruta": "src/lib/crm-etapas.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase, encolarSalida, encolarMoverNegocio", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la ruta nueva se armó sobre las piezas que ya existían (pedirSupabase con su reintento, encolarSalida y encolarMoverNegocio por clave, aplicarSalidaSe, etapaAAplicar con filtroEtapaAplicable, leerToken) y con la forma de crm-etapas.ts (lógica pura + ruta delgada); no se tocó salidas.ts.",
+      "firma": "codigo/reutilizar-cola-y-etapas",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/conversion.test.ts src/lib/firma.test.ts src/lib/correos/secuencia-escritura.test.ts src/lib/enlaces-saas.test.ts",
+          "extracto": "Test Files  4 passed (4)\n      Tests  62 passed (62)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Una guardia que busca palabras prohibidas sin distinguir mayúsculas en el texto del archivo (RN-21 · C2) también lee los comentarios: al documentar el módulo se escribió «datos de pago» en vez de nombrar las palabras vetadas.",
+      "firma": "tests/guardia-de-texto-lee-comentarios",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        {
+          "comando": "grep -r \"mercadopago\\|tarjeta\\|password\" src/lib/enlaces-saas.ts src/lib/conversion.ts; echo rn21_exit=$?",
+          "extracto": "rn21_exit=1"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Un log de un cuerpo rechazado por zod lleva solo los nombres de los campos (issue.path[0]), nunca los valores ni el mensaje de zod, que puede citar el valor recibido.",
+      "firma": "seguridad/log-sin-valores-del-cuerpo",
+      "alcance": "plataforma:zod",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/conversion.test.ts -t \"C7\"",
+          "extracto": "RF-55 · C7 · un cuerpo desconocido se acusa con 200 sin escribir: verde"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
