@@ -6,7 +6,11 @@
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue la integración",
+    "desde": "2026-12-29T22:46:04.132Z",
+    "ultima": "2026-12-29T22:46:04.132Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -265,6 +269,12 @@
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2026-12-29T22:45:50.279Z",
       "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "en espera: relevo de sesión: sigue la integración",
+      "fecha": "2026-12-29T22:46:04.132Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
     }
   ],
   "tanda": {
@@ -395,7 +405,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "843d88aab2d734fd12ac94632a6f12625447530e",
         "archivos": [
           "src/lib/integracion-redes.test.ts"
         ]
