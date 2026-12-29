@@ -1260,6 +1260,26 @@
       ],
       "tarea": 86,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "brain/bateria-ciega-propia-del-proyecto",
+      "alcance": "factory",
+      "resumen": "Un proyecto sin batería ciega no puede sembrar la suya: la prueba de la fábrica exige la batería de la fábrica y el gate queda en rojo.",
+      "sintoma": "Al sembrar docs/brain/pruebas/bateria-ciega.json con 7 preguntas del proyecto en el PR de reglas (#138), test:hooks falló en bateria.check.mjs: pide al menos 16 preguntas y que las de ámbito factory sean exactamente BC-06, BC-11, BC-14, BC-15 y BC-23.",
+      "causa_raiz": "La prueba «la batería real tiene ámbito válido» se salta solo si el archivo no existe y, si existe, compara contra el contenido de la batería de la fábrica, que no viaja en el manifiesto.",
+      "prevencion": "Que la fábrica instale una batería semilla en cada proyecto, o que la prueba solo valide la forma (ámbitos y umbrales) de una batería propia del proyecto.",
+      "evidencia": [
+        {
+          "ruta": "scripts/fabrica/bateria.check.mjs",
+          "linea": 89
+        },
+        {
+          "ruta": "scripts/fabrica/bateria.check.mjs",
+          "linea": 92
+        }
+      ],
+      "tarea": 125,
+      "version_fabrica": "1.1.15"
     }
   ]
 }
