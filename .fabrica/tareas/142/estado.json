@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue bloque 4/6 «respuesta automática de Meta»",
+    "desde": "2026-12-29T21:46:16.676Z",
+    "ultima": "2026-12-29T21:46:16.676Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -145,6 +149,12 @@
       "resultado": "bloque 4/6 «respuesta automática de Meta»: empieza",
       "fecha": "2026-12-29T21:46:09.169Z",
       "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/6 «respuesta automática de Meta»",
+      "fecha": "2026-12-29T21:46:16.676Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
     }
   ],
   "tanda": {
@@ -205,7 +215,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "c1ac14e183d4d30b492e1cc964e268be168a9180",
         "archivos": [
           "n8n/codigo/publicaciones.d.mts",
           "n8n/codigo/publicaciones.mjs",
