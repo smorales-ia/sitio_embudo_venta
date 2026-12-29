@@ -2,8 +2,8 @@
   "id": "142",
   "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
   "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -61,6 +61,18 @@
       "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-29T21:03:12.969Z",
       "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T21:04:46.525Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/6 «tabla publicaciones y migración de purga»: empieza",
+      "fecha": "2026-12-29T21:04:46.538Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
     }
   ],
   "tanda": {
@@ -73,7 +85,7 @@
       "RN-23",
       "INT-1"
     ],
-    "bloque_actual": 1,
+    "bloque_actual": 2,
     "bloques": [
       {
         "k": 1,
@@ -82,8 +94,8 @@
           "RF-60"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -98,12 +110,17 @@
           "RF-57"
         ],
         "base": true,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "docs/brain/migraciones-aplicadas.md",
+          "docs/embudo-escritura/publicaciones.md",
+          "src/lib/publicaciones-tabla.test.ts",
+          "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql"
+        ]
       },
       {
         "k": 3,
