@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T21:06:28Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "src/lib/migracion-crm-negocio.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una prueba que exige «el diff contra dev lista solo esta migración» rompe toda rama futura que agregue otra; se condiciona a que el diff la traiga.",
+      "firma": "tests/diff-de-migraciones",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/01-spec.md", "extracto": "C8: git diff --name-only origin/dev...HEAD -- supabase/migrations lista solo la migración nueva" },
+        {
+          "comando": "pnpm exec vitest run src/lib/publicaciones-tabla.test.ts",
+          "extracto": "Tests  8 failed | 1 passed (9)"
+        }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}
