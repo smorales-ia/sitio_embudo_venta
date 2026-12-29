@@ -6,11 +6,7 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión: sigue bloque 4/6 «respuesta automática de Meta»",
-    "desde": "2026-12-29T21:46:16.676Z",
-    "ultima": "2026-12-29T21:46:16.676Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -155,6 +151,12 @@
       "resultado": "en espera: relevo de sesión: sigue bloque 4/6 «respuesta automática de Meta»",
       "fecha": "2026-12-29T21:46:16.676Z",
       "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-29T21:47:43.200Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
     }
   ],
   "tanda": {
