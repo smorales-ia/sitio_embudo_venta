@@ -26,7 +26,7 @@
     "ultimo": "2026-12-29",
     "ultimo_completo": "2026-12-29",
     "tipo": "completo",
-    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida · se propone sembrarla en el PR de reglas (2026-12-29)"
+    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida · sembrar una batería propia rompe scripts/fabrica/bateria.check.mjs:89 (supone la batería de la fábrica): va como pedido a la fábrica (2026-12-29)"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -10517,6 +10517,29 @@
       "ultima_cita": "2026-12-23",
       "guarda": null,
       "verificable_con_codigo": true
+    },
+    "brain/bateria-ciega-propia-del-proyecto": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-29): la prueba de la batería real exige la de la fábrica (16 preguntas y BC-06, BC-11, BC-14, BC-15 y BC-23 de ámbito factory), así que un proyecto no puede sembrar la suya",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 125,
+          "fecha": "2026-12-29",
+          "agente": "bibliotecario",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": "scripts/fabrica/bateria.check.mjs:89"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-29",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-29"
     }
   },
   "lapidas": {},
