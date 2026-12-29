@@ -25,10 +25,22 @@
       "resultado": "ok",
       "fecha": "2026-12-29T17:21:33.364Z",
       "sesion": "cse_019NUuk9ozouSRa6HL6Fz3Ru"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (6 bloques)",
+      "fecha": "2026-12-29T20:53:25.405Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/6 «privacidad: Meta en la política»: empieza",
+      "fecha": "2026-12-29T20:53:25.407Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
     }
   ],
   "tanda": {
-    "fase": "specs",
+    "fase": "construccion",
     "rfs": [
       "RF-60",
       "RF-57",
@@ -46,12 +58,14 @@
           "RF-60"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "content/legal/privacidad.md"
+        ]
       },
       {
         "k": 2,
