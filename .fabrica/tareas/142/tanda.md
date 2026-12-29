@@ -2,7 +2,7 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** revision · **Bloque en curso:** 4/6 «respuesta automática de Meta»
+- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 4/6 «respuesta automática de Meta»
 - **Bloques:** 6 · listos 3 · parciales 0 · bloqueados 0 · por hacer 3
 
 ## Bloques
@@ -11,7 +11,7 @@
 | 1 | privacidad: Meta en la política | RF-60 | no | cerrada | listo | 1 | — |
 | 2 | tabla publicaciones y migración de purga | RF-57 | sí | cerrada | listo | 1 | — |
 | 3 | publicar: rutas y workflow | RF-58 | no | cerrada | listo | 1 | — |
-| 4 | respuesta automática de Meta | RF-59 | no | revision | — | 1 | — |
+| 4 | respuesta automática de Meta | RF-59 | no | aprobacion | — | 1 | — |
 | 5 | purga a 90 días y aviso de LinkedIn | RN-23 | no | spec | — | 0 | — |
 | 6 | integración | INT-1 | no | spec | — | 0 | — |
 

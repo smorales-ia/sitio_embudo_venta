@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/social.ts",
+      "linea": 346,
+      "detalle": "La respuesta pública afirma «Te lo mandé por mensaje directo» cuando el DM recién queda en la cola. El DM a quien solo comentó sale con recipient { id: from.id } (n8n/codigo/salidas.mjs, peticionMeta). Según el funcionamiento de Meta (no verificable desde el repo), a quien no ha escrito antes solo se le puede escribir con respuesta privada (recipient { comment_id }). Si es así, la persona lee que le enviaron el enlace y no le llega nada. La spec ya lo anota como riesgo (§6) y C8 fija carga.id = persona: no se corrige dentro de este bloque.",
+      "sugerencia": "No cambiar el texto literal ni el código en este bloque. Dejarlo en los Pendientes del PR y en INT-1 como condición para activar el webhook: el DM tras un comentario debe salir como respuesta privada con comment_id (toca n8n/codigo/salidas.mjs, el workflow y cargaSocialSchema), o probarse con Meta antes de activar. El aprobador puede descartarlo aquí por fuera de alcance."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/social.ts",
+      "linea": 343,
+      "detalle": "Cada mensaje nuevo de la misma persona recibe otra vez el texto espontáneo completo, también un «gracias» o un mensaje sin texto (adjunto, sticker o mención en una historia). Sigue la Spec al pie de la letra (pregunta P2 de la spec).",
+      "sugerencia": "Preguntar a Sergio en el informe final si el mensaje con el enlace se manda una sola vez por persona cada cierto tiempo y si los mensajes sin texto se ignoran. Sin cambio en este bloque."
+    }
+  ]
+}

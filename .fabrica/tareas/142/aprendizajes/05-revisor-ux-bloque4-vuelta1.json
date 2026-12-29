@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T22:04:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "RF-59", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§11 y §12.8", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "seccion": "§2", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La respuesta pública dice que el DM ya se mandó; con recipient.id a quien solo comentó puede no llegar (falta confirmar la respuesta privada de Meta).",
+      "firma": "api/meta-respuesta-privada",
+      "alcance": "plataforma:meta",
+      "evidencia": [
+        { "ruta": "n8n/codigo/salidas.mjs", "linea": 44, "extracto": "recipient: { id: salida.objetivo }, messaging_type: \"RESPONSE\"" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}
