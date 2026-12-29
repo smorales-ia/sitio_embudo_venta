@@ -19,6 +19,7 @@ Esta política explica cómo {{razonSocial}} ("iapro") trata los datos personale
 | Fecha y hora de la reunión | Al reservar en el calendario |
 | Origen de tu visita (parámetros UTM) | Del enlace por el que llegaste |
 | Si abres nuestros correos y en qué enlaces haces clic | Lo registra nuestro proveedor de correo y queda en nuestro CRM, solo si aceptaste recibir emails |
+| Tu plan y el estado de tu cuenta en «Escritura en un clic» | Nos lo informa ese servicio cuando creas la cuenta, empiezas la prueba o contratas |
 | Datos de navegación | Cookies, solo si las aceptas (ver la [política de cookies](/legal/cookies)) |
 
 No pedimos datos sensibles. Te pedimos no incluirlos en ningún campo.
@@ -48,6 +49,13 @@ Usamos proveedores que tratan los datos por encargo nuestro:
 | Railway | Alojamiento del sitio | Estados Unidos |
 | Brevo | Envío de correos de marketing, solo con tu consentimiento | Francia (Unión Europea) |
 | Meta | Medición de anuncios y contenidos, solo con tu consentimiento | Estados Unidos e Irlanda |
+| «Escritura en un clic» (juridico.iapro.cl) | Servicio de iapro donde creas tu cuenta y contratas el plan; está alojado en Railway | Estados Unidos |
+
+Sobre «Escritura en un clic», que es un servicio de iapro: cuando entras desde uno de nuestros correos o desde este
+sitio, le enviamos un código que identifica tu solicitud, sin tu nombre, tu email ni tus respuestas. Si creas tu
+cuenta ahí, ese servicio nos informa de vuelta el email y el plan de la cuenta, para no volver a escribirte como si
+siguieras esperando una respuesta. Si entras al servicio por tu cuenta, sin pasar por nuestros correos ni por este
+sitio, no enviamos ningún código.
 
 Estas transferencias internacionales se hacen bajo las cláusulas contractuales de protección de datos que ofrecen esos proveedores. No vendemos tus datos.
 
