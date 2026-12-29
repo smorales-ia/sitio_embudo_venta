@@ -20,7 +20,7 @@ import { z } from "zod";
 import { preguntas } from "@/content/escritura";
 import { armarCorreoSe, codigoCorreoSe, TOTAL_CORREOS_SE } from "@/content/email-escritura";
 import { primerNombre } from "@/content/email-s1";
-import { SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
+import { enlaceEntradaSaas, SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
 import {
   clicNoCuenta,
   enHorarioHabil,
@@ -29,8 +29,10 @@ import {
   tipoEventoBrevo,
 } from "@/lib/email/secuencia";
 import { firmarToken } from "@/lib/email/token";
+import type { Utm } from "@/lib/lead";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
+import { utmToParams } from "@/lib/utm";
 
 type Logger = Pick<Console, "log" | "error">;
 
@@ -264,14 +266,17 @@ export function transicionSe(lead: FilaLeadSe, _ahora: Date): Record<string, unk
 }
 
 /**
- * Lo que deja en `leads` el aviso de Brevo que saca al lead de SE, o null si ese tipo no lo saca (RN-19).
+ * Lo que deja en `leads` el aviso de Brevo (o la conversión del SaaS, `convertido` · RF-55) que saca al lead de SE, o
+ * null si ese tipo no lo saca (RN-19).
  *
  * El rebote duro solo cuenta mientras la secuencia sigue activa, así que su `PATCH` lleva la condición en el filtro;
  * la baja y la queja retiran el consentimiento de marketing sin condición de estado, porque ahí manda la ley 21.719
- * y no el estado de la secuencia (S2). Ninguno de los tres vuelve a poner `activo`: nadie revive.
+ * y no el estado de la secuencia (S2). Ninguno vuelve a poner `activo`: nadie revive.
  */
 export function salidaSe(tipo: string): { cuerpo: Record<string, unknown>; soloActivo: boolean } | null {
   if (tipo === "rebote") return { cuerpo: { correo_estado: "rebote" }, soloActivo: true };
+  // La conversión del SaaS (Spec RF-55): solo sale quien sigue `activo`; el consentimiento no se toca.
+  if (tipo === "convertido") return { cuerpo: { correo_estado: "convertido" }, soloActivo: true };
   if (tipo === "queja" || tipo === "baja") {
     return { cuerpo: { correo_estado: tipo, consentimiento_marketing: false }, soloActivo: false };
   }
@@ -311,7 +316,7 @@ export interface SalidaSeDeps extends OpcionesSalidas {
   supabase: SupabaseConfig;
   /** Uuid del lead en Supabase. */
   leadId: string;
-  /** Tipo del evento que lo saca: `rebote`, `queja` o `baja`. */
+  /** Tipo del evento que lo saca: `rebote`, `queja`, `baja` o `convertido` (la conversión del SaaS, RF-55). */
   tipo: string;
 }
 
@@ -387,13 +392,13 @@ export interface CorreoSecuencia {
 }
 
 /** Los UTM de cada correo: la métrica se separa por `utm_content` (skill `plataforma-automatizacion`). */
-const utmSe = (codigo: string) =>
-  new URLSearchParams({
-    utm_source: "email",
-    utm_medium: "se",
-    utm_campaign: "secuencia-se",
-    utm_content: codigo,
-  }).toString();
+const utmCorreoSe = (codigo: string): Utm => ({
+  source: "email",
+  medium: "se",
+  campaign: "secuencia-se",
+  content: codigo,
+});
+const utmSe = (codigo: string) => new URLSearchParams(utmToParams(utmCorreoSe(codigo))).toString();
 
 /** Etiqueta de «¿Cuántas escrituras hacen al mes?»; un valor que no está en la tabla no se muestra. */
 const etiquetaOperaciones = (valor: string | null | undefined) =>
@@ -401,7 +406,8 @@ const etiquetaOperaciones = (valor: string | null | undefined) =>
 
 /**
  * Arma el correo `numero` de SE para un lead. Los enlaces llevan token `<id>.<firma>` (RN-13, con el uuid del lead de
- * Supabase, S7) y ninguna URL lleva el email ni el nombre. El botón al SaaS va sin el `l=` de RF-54 (S6).
+ * Supabase, S7) y ninguna URL lleva el email ni el nombre. El botón al SaaS es el enlace de entrada de RF-54, con
+ * `l` = el token del lead con el uso «saas», para que la conversión (RF-55) lo encuentre sin recibir su email.
  */
 export function armarSalidaSecuencia(entrada: {
   lead: LeadSecuencia;
@@ -425,7 +431,13 @@ export function armarSalidaSecuencia(entrada: {
     enlaceAgenda: `${sitio}/agendar?t=${firmarToken(lead.id, "agendar", secreto)}&${utm}`,
     enlaceBaja,
     enlacePrivacidad: `${sitio}/legal/privacidad`,
-    enlaceSaas: `${SAAS_ESCRITURA_URL}/crear-cuenta?origen=embudo&${utm}`,
+    enlaceSaas: enlaceEntradaSaas(
+      {
+        utm: utmCorreoSe(codigo),
+        token: firmarToken(lead.id, "saas", secreto),
+      },
+      SAAS_ESCRITURA_URL,
+    ),
   });
 
   return {

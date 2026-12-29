@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-conversion.test.ts",
+      "linea": 361,
+      "detalle": "El barrido de HOSTS_PROHIBIDOS en `afterAll` solo mira el último caso (C7), porque `reiniciar()` vacía `llamadas` en cada `preparar`; el comentario de la línea 351 da a entender que cubre todo el archivo. Ningún criterio queda sin prueba: C2 lo afirma dentro de su caso (línea 649) y `fallosDelModelo` ya falla ante cualquier host no simulado en todos los casos.",
+      "sugerencia": "Mover la línea 361 a `afterEach` (antes de `inyectar = null`) para que revise las llamadas de cada caso. El archivo está en el candado: solo lo cambia un commit `test(embudo-iapro): …` de la etapa 2."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-23T06:40:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Vueltas · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "RF-55 §3, §6 Riesgo de seguridad, S5, S9 · RN-21 C3 a C6", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "seccion": "Archivos de la vuelta 2 · Desvíos · Notas fuera de alcance", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/06-aprobacion.json", "seccion": "pendientes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-seguridad.json", "seccion": "hallazgo baja de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase · encolarSalida · encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "leerToken (timingSafeEqual)", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "etapaAAplicar · filtroEtapaAplicable", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "salidaSe · aplicarSalidaSe", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una vuelta que reordena escrituras (encolar el negocio antes del PATCH de etapa) no cambia la superficie de seguridad si la firma, la validación zod y los logs sin valores siguen antes y las claves de la cola siguen idempotentes.",
+      "firma": "api/reordenar-escrituras-sin-tocar-firma-ni-logs",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-55", "RN-16", "RO-04"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 185, "extracto": "if (!deps.secreto) { anotar(logger, \"conversion_sin_config\", { falta: \"CONVERSION_HMAC_SECRET\" }, true); return fallo(503); } const firmaValida = verificarFirma({ cuerpo: deps.cuerpo, ... toleranciaS: TOLERANCIA_CONVERSION_S });" },
+        { "ruta": "src/lib/conversion.ts", "linea": 307, "extracto": "const reintentoSinNegocio = etapaEscrita === null && !lead.crmNegocioId && lead.etapa === etapaEvento; ... encolarNegocio(lead, etapaNegocio, c.evento, config, op)" },
+        { "ruta": "src/lib/conversion.ts", "linea": 169, "extracto": "{ destino: \"crm\", tipo: \"negocio\", clave: `negocio:${lead.id}`, carga: { etapa }, leadId: lead.id }" },
+        { "comando": "git diff f88db68...198e952 -- src (solo conversion.ts, conversion.test.ts y un comentario de secuencia-escritura.ts; ningún cambio en firma.ts ni en la ruta)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "conversion.test.ts › C1, C2, C3, C21 y el afterEach que barre los logs siguen verdes tras la vuelta (gate 198e952).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El diff de la tanda no agrega secretos ni archivos .env ni NEXT_PUBLIC_ sensibles: la única NEXT_PUBLIC_ nueva es la URL pública del SaaS en un test del bloque 1; las claves de prueba son marcadores y los secretos salen de randomBytes.",
+      "firma": "secretos/diff-sin-secretos-ni-env",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-55", "RN-21"],
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- src | grep '^+' | grep -iE 'bearer |x-api-key|sb_secret_[a-z0-9]{10,}|ghp_|AKIA|eyJ' → sin salida (exit 1)" },
+        { "comando": "git diff --name-only --diff-filter=A origin/dev...HEAD → solo .fabrica/tareas/125/** y 5 archivos de src (ningún .env*)" },
+        { "ruta": "src/lib/conversion.test.ts", "linea": 19, "extracto": "const SECRETO = randomBytes(24).toString(\"hex\"); const SECRETO_TOKEN = randomBytes(24).toString(\"hex\");" },
+        { "ruta": "src/lib/conversion.test.ts", "linea": 23, "extracto": "const SB = { url: \"https://abcdefghijklmnopqrst.supabase.co\", key: \"sb_secret_x\" };" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El mismo grep sobre el diff; el workflow `secretos` del repo.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Sigue abierto (baja, de la vuelta 1): con token saas válido el lead se toma del token sin contrastar el email del cuerpo; el constructor lo dejó como decisión de producto en 03-construccion.md. Borde de diseño de RF-55, no defecto.",
+      "firma": "api/token-de-lead-manda-sobre-email-sin-contraste",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-54", "RN-13"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 238, "extracto": "const idToken = c.token && deps.secretoToken ? leerToken(c.token, \"saas\", deps.secretoToken) : null; if (idToken && UUID.test(idToken)) { const porToken = await leerLead(idToken, config, op); ... lead = porToken.lead; }" },
+        { "ruta": ".fabrica/tareas/125/03-construccion.md", "linea": 43, "extracto": "Borde de seguridad (baja de rev-seguridad): token `saas` reenviado a otra persona → decisión de producto de Sergio, no se toca aquí." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un test que mande el token de L con otro email y espere que la etapa de L no cambie (si Sergio decide contrastar).",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

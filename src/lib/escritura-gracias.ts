@@ -1,9 +1,15 @@
 /**
  * Lo que muestra /escritura/gracias (Spec RF-49): los pasos, la sección del video «Cómo funciona» solo con un ID
  * válido y el botón de la prueba gratis solo con la URL del SaaS (vacío = oculto). Lógica pura, sin process.env:
- * la página le pasa los valores ya resueltos.
+ * la página le pasa los valores ya resueltos. El botón usa el enlace de entrada al SaaS de RF-54, sin `l` y con los UTM
+ * del sitio y `utm_content=escritura-gracias` (Respuestas de Sergio RF-54 · P1 y P2).
  */
 import { gracias } from "@/content/escritura";
+import { enlaceEntradaSaas } from "@/lib/enlaces-saas";
+import { utmSitio } from "@/lib/sitio";
+
+/** UTM del botón de prueba gratis de /escritura/gracias. */
+const UTM_GRACIAS = { ...utmSitio("escritura"), content: "escritura-gracias" };
 
 /** ID de YouTube: 11 caracteres `[A-Za-z0-9_-]` (igual que /gracias, Spec RF-10). */
 export function esIdYoutube(id: string | undefined): id is string {
@@ -34,10 +40,10 @@ export function armarGracias({ videoId, saasUrl }: { videoId?: string; saasUrl?:
   const video = esIdYoutube(id)
     ? { id, titulo: gracias.videoTitulo, boton: gracias.videoBoton, embed: urlEmbedYoutube(id) }
     : null;
-  const href = saasUrl?.trim();
+  const saas = saasUrl?.trim();
   return {
     pasos: video ? [correo, operacion, verVideo] : [correo, operacion],
     video,
-    prueba: href ? { texto: gracias.boton, href } : null,
+    prueba: saas ? { texto: gracias.boton, href: enlaceEntradaSaas({ utm: UTM_GRACIAS }, saas) } : null,
   };
 }

@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T03:56:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "C5 y C15", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Antes de usar un archivo nuevo desde una pieza del navegador, leer la guardia integracion-escritura.test.ts C5: enlaces-saas.ts está en su lista, así que el token saas se firma en el servidor (secuencia-escritura.ts) y enlaces-saas.ts solo lo valida por forma, sin node:crypto ni el secreto.",
+      "firma": "stack/secreto-fuera-del-navegador",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "grep -nE \"node:crypto|@/lib/email/token|N8N_HMAC_SECRET|process\\.env\\.N8N\" src/lib/enlaces-saas.ts src/lib/ofertas/escritura.ts src/lib/escritura-gracias.ts; echo grep_exit=$?",
+          "extracto": "grep_exit=1"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el mecanismo de UTM de un botón propio ya existía (utmSitio + content propio, como enlacesVideos de RF-56); se reutilizó en el descarte y en gracias, y los UTM de SE quedaron en una sola función para el enlace de agenda y el del SaaS.",
+      "firma": "codigo/reutilizar-utm-existente",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm test",
+          "extracto": "Test Files  45 passed (45)\nTests  537 passed (537)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Cuando una función que arma enlaces cae a una URL por omisión con base vacía, quien necesita 'vacío = oculto' (armarGracias) debe mirar el vacío antes de llamarla, o el botón aparece con la URL de publico.ts.",
+      "firma": "codigo/vacio-oculto-antes-del-valor-por-omision",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/enlaces-saas.test.ts src/lib/correos/secuencia-escritura.test.ts src/lib/ofertas/escritura.test.ts src/lib/escritura.test.ts src/lib/integracion-escritura.test.ts",
+          "extracto": "Test Files  5 passed (5)\nTests  95 passed (95)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

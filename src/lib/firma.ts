@@ -31,20 +31,23 @@ function leerEncabezado(encabezado: string): { t: number; v1: string[] } | null 
 
 /**
  * True si la firma calza con el cuerpo crudo y el secreto, y su marca de tiempo está a
- * no más de 180 s de `ahora`. La comparación es en tiempo constante.
+ * no más de `toleranciaS` segundos de `ahora` (por defecto, los 180 s compartidos de Calendly y n8n;
+ * la conversión del SaaS pide 300 s, Spec RF-55). La comparación es en tiempo constante.
  */
 export function verificarFirma(opciones: {
   cuerpo: string;
   firma: string | null | undefined;
   secreto: string;
   ahora: Date;
+  toleranciaS?: number;
 }): boolean {
   if (!opciones.firma) return false;
   const leido = leerEncabezado(opciones.firma);
   if (!leido) return false;
 
+  const tolerancia = opciones.toleranciaS ?? TOLERANCIA_FIRMA_S;
   const ahoraS = Math.floor(opciones.ahora.getTime() / 1000);
-  if (Math.abs(ahoraS - leido.t) > TOLERANCIA_FIRMA_S) return false;
+  if (Math.abs(ahoraS - leido.t) > tolerancia) return false;
 
   const esperado = createHmac("sha256", opciones.secreto)
     .update(`${leido.t}.${opciones.cuerpo}`)
