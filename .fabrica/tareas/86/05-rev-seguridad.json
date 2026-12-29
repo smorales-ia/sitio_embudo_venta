@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": ".fabrica/tareas/86/01-spec.md",
+      "linea": 99,
+      "detalle": "El comando de verificación de C4 incluye, como patrón de búsqueda, el ref literal del proyecto Supabase de producción. No es un secreto (es el identificador público del host; RLS activo y sin políticas) y ya aparece en la skill plataforma-datos, en docs/decisiones-equipo.md y en dos tests del repo, así que no hay exposición nueva. Pero la propia spec (§3 NO) decide no escribir el ref en el registro ni en la regla, y el informe lo repite en un archivo de la tarea. El registro y la regla sí cumplen: C4 da 0 en ambos (verificado con Read de los dos archivos).",
+      "sugerencia": "En próximas specs, para vigilar que un identificador no se copie, usar un patrón genérico (por ejemplo el sufijo del host, que ya está en el mismo comando) o citar «el ref que anota la skill plataforma-datos», sin reproducirlo. No requiere cambio en esta vuelta."
+    }
+  ]
+}

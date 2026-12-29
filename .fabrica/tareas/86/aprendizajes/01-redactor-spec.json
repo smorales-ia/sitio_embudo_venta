@@ -1,0 +1,107 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-17T02:10:00Z",
+  "paso": "spec",
+  "issue": 86,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 3; Cómo trabajar", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril; Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "tabla completa", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01 (formato de una regla)", "util": "si" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§1, §3", "util": "si" },
+      { "ruta": "docs/brain/puesta-en-marcha.md", "seccion": "§A paso 4", "util": "parcial" },
+      { "ruta": "scripts/brain/verificar-brain.mjs", "seccion": "revisarNumeracion, revisarRutas, salida «RO:»", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.5, RF-51, RN-23", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5 (líneas 121-131)", "util": "si" },
+      { "ruta": "plataformas/supabase/skill.md", "seccion": "Migraciones; Proyectos y ambientes", "util": "parcial" },
+      { "ruta": "docs/guias/tus-pasos.md", "seccion": "paso 4 (SQL Editor)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Quién marca una migración como aplicada en producción y quién revisa antes de la promoción dev → main?",
+        "donde_busco": ["docs/brain/puesta-en-marcha.md §A", "docs/brain/infra-y-cuentas.md §3", "skill plataforma-datos", "docs/brain/reglas/"],
+        "respuesta_hallada_en": "No está escrito: se deja como supuestos S3 y S4 de la spec de #86 (RO-02 nueva)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La ficha genérica de Supabase da por hecho que las migraciones se aplican solas por GitHub Actions; en este proyecto se aplican a mano.",
+      "sintoma": "plataformas/supabase/ficha.json dice «al llegar a cada rama se aplican en su proyecto de Supabase» y la skill de la plataforma dice que qa y producción los escribe solo GitHub Actions; el issue #86 cuenta una migración dos días en dev sin existir en la base.",
+      "causa_raiz": "La ficha describe el adaptador con Actions (db push) como si siempre existiera; un proyecto sin ese adaptador no tiene nada que avise.",
+      "solucion": "En este proyecto: registro escrito y RO-02 (tarea #86). En la ficha: decir que sin el adaptador de Actions hace falta un registro de migraciones aplicadas por ambiente.",
+      "prevencion": "La ficha de la plataforma separa «con adaptador de Actions» y «aplicación a mano» y, en el segundo caso, pide el registro.",
+      "firma": "brain/migraciones-aplicacion-manual",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "ruta": "plataformas/supabase/ficha.json", "linea": 15, "extracto": "\"motivo\": \"migraciones: al llegar a cada rama se aplican en su proyecto de Supabase\"" },
+        { "ruta": "plataformas/supabase/skill.md", "linea": 27, "extracto": "qa y producción los escribe solo GitHub Actions al llegar a su rama (adaptador, DF-019)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "plataformas/supabase/skill.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La fila de 20261128200000_leads.sql queda «desde 16-dic-2026» por decisión del issue, aunque la tabla leads existe desde fines de noviembre.",
+      "sintoma": "El issue #86 fija 16-dic-2026 para las tres migraciones; la Spec §2.5 fecha la decisión de Supabase el 28-nov-2026 y infra-y-cuentas §3 cuenta la base pausada el 15-dic con los datos intactos.",
+      "causa_raiz": "El 16-dic-2026 es la fecha en que se comprobaron las tres, no necesariamente la de aplicación de la primera.",
+      "solucion": "La spec sigue al issue (decisión ya tomada) y deja la pregunta P1, no bloqueante, para que Sergio la corrija en la revisión.",
+      "firma": "brain/migraciones-fecha-inicial",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 123, "extracto": "Decisión de Sergio del 28-nov-2026: la copia completa y propia de cada lead vive en Supabase" },
+        { "ruta": "docs/brain/infra-y-cuentas.md", "linea": 43, "extracto": "Si se pausa (pasó el 15-dic-2026)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Nadie tiene escrito quién marca una migración como aplicada ni quién revisa antes de promover dev → main; la spec lo supone (S3, S4).",
+      "sintoma": "puesta-en-marcha.md §A paso 4 describe el PR de dev a main sin ningún punto de migraciones; el issue pide «se revisa contra ese registro» sin decir quién.",
+      "causa_raiz": "Las migraciones se aplican a mano en el SQL Editor y el proceso de promoción se escribió antes de que hubiera más de una.",
+      "solucion": "RO-02 dice que la fila nace pendiente en el PR de la migración, la pasa a aplicada quien la aplica y el PR de dev a main no se mergea con una pendiente; P2 pregunta si además va como casilla en puesta-en-marcha.",
+      "firma": "brain/promocion-sin-revision-migraciones",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/brain/puesta-en-marcha.md", "linea": 40, "extracto": "Abrir el PR de `dev` hacia `main`** y **[Solo Sergio] mergearlo**" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/migraciones.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RO-01"]
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "En una tarea de brain sin código, brain:check sirve de verificador: las rutas en backticks de docs/brain/** deben existir y la salida «RO: n vigentes … máxima RO-n» es medible.",
+      "sintoma": "Carril sin-codigo: sin vitest, los criterios necesitan un comando exacto.",
+      "causa_raiz": "verificar-brain.mjs da ERROR por ruta inexistente en archivos vivos y cuenta las RO definidas con el patrón «- **RO-nn**».",
+      "solucion": "Los criterios C1 y C8 de #86 usan la ruta de cada migración en el registro y la línea «RO:» de pnpm brain:check.",
+      "firma": "brain/criterios-sin-codigo-con-brain-check",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "scripts/brain/verificar-brain.mjs", "linea": 608, "extracto": "console.log(`RO: ${info.ro.definidas} vigentes en ${info.ro.archivos} archivos, … máxima RO-${info.ro.maxima} · ADR: …`)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm brain:check | grep -cE 'RO: 2 vigentes .*máxima RO-2 ·'",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

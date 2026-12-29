@@ -79,10 +79,10 @@ código de sus nodos en `n8n/codigo/<nombre>.mjs` (bloque puro entre marcas `<bl
 | `embudo-recordatorios` | 10 min | Pregunta a `GET /api/recordatorios/pendientes`, envía con Brevo el texto que la app armó (§2.4.1) y confirma en `POST /api/recordatorios/enviado` (RF-26 a RF-28) | `src/lib/recordatorios-n8n.test.ts` |
 | `embudo-email-envios` | 10 min | Pide a `POST /api/email/pendientes` los correos de la secuencia S1 ya armados, los envía con Brevo con etiqueta `s1-e<n>` y confirma en `POST /api/email/enviado` (RF-34, RF-35, RF-39) | `src/lib/email/n8n.test.ts` |
 | `embudo-salidas` | 10 min | Pide `POST /api/salidas/pendientes`, entrega `correo` con Brevo y `social` con la API Graph, y confirma en `POST /api/salidas/hecha` (RF-44). Si Brevo o Meta fallan, confirma con `error` y la pasada siguiente lo reintenta | `src/lib/salidas-n8n.test.ts` |
-| `supabase-despierto` | diario | Llama a `GET /api/salud` para que el plan gratis de Supabase no se pause (skill `plataforma-datos`) | — |
+| `embudo-crm-etapas` | 1 hora | Lleva a `POST /api/crm/etapas` los negocios del pipeline modificados desde la pasada anterior y termina en error si la app no responde bien (RF-52; bloque puro `n8n/codigo/crm-etapas.mjs`) | `src/lib/crm-etapas-n8n.test.ts` |
+| `supabase-despierto` | diario, 8:00 de Chile | Llama a `GET /api/salud` para que el plan gratis de Supabase no se pause y, por la salida de error del nodo HTTP, avisa por correo a `EMAIL_REMITENTE` (#119; skill `plataforma-datos`) | `src/lib/supabase-despierto.test.ts` |
 
-Pendientes de su tanda, con su issue: `embudo-crm-etapas` (cada hora, lleva a `POST /api/crm/etapas` los negocios del
-pipeline modificados desde la pasada anterior · RF-52) y `embudo-publicaciones` (cada hora, sube el video como Reel de
+Pendiente de su tanda, con su issue: `embudo-publicaciones` (cada hora, sube el video como Reel de
 Instagram y como video de la página de Facebook con contenedor → publicar, y confirma con `id_externo` · RF-58).
 
 ## Firmas y webhooks
