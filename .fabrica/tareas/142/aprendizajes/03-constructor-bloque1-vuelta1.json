@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "constructor",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T20:54:50Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio que mide con origin/dev...HEAD solo ve lo commiteado: el constructor, sin commit, tiene que medirlo contra el árbol de trabajo",
+      "firma": "metodo/criterio-diff-sin-commit",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --numstat origin/dev -- content/legal/privacidad.md", "extracto": "2\t0\tcontent/legal/privacidad.md" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-29T17:30:00-03:00",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar, Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Candado por agente, Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-57..60, RN-23", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.9 líneas 350-361", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "commits, interfaces", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué fila del INDICE cubre la respuesta automática de Meta (social), las publicaciones y el workflow embudo-publicaciones?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/reglas/salidas.md"],
+        "respuesta_hallada_en": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.9 y la skill plataforma-automatizacion"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "leccion",
+      "resumen": "Una tanda con un paso de integración que marca la Spec: la ruta docs/_md es fija del candado y ningún agente la escribe.",
+      "firma": "spec/candado-integracion",
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 107, "extracto": "['docs/_md/**', 'la Spec y las fuentes canónicas']" }
+      ],
+      "destino_sugerido": "indice",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Revisar en recepción si el bloque de integración toca docs/_md/** y avisar en Riesgo previsible.",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

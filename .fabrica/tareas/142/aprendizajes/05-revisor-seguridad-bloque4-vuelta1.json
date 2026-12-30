@@ -1,0 +1,138 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-29T22:12:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carpeta de una tarea · FA-135/FA-147", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 Alcance · §5 C1-C23 · §6 Riesgos y S1-S10", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "seccion": "Desvíos · Notas fuera de alcance (firma de Meta sin marca de tiempo)", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/142/estado.json", "seccion": "tanda.bloques[3].archivos", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase · encolarSalida · cargaSocialSchema (lo que el bloque reutiliza)", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "seccion": "verificarFirma: patrón de largo + timingSafeEqual que copia verificarFirmaMeta", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase · cabecerasSupabase", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "interacciones (id_externo unique, RLS, grants a service_role)", "util": "si" },
+      { "ruta": "content/legal/privacidad.md", "seccion": "fila Meta (Instagram y Facebook), bloque 1 de la tanda", "util": "si" },
+      { "ruta": "src/app/escritura/videos/page.tsx", "seccion": "metadataBase (patrón que copia /escritura)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Webhook de Meta limpio: firma sobre el cuerpo crudo en tiempo constante antes de parsear, reto solo con el token correcto, ids a la API Graph acotados por regex, logs sin datos de la persona; barrido de secretos sin hallazgos.",
+      "causa_raiz": "El bloque copió el patrón de `src/lib/firma.ts` (largo + timingSafeEqual) y de `src/lib/salidas.ts` (orden secreto → firma → base, logs con nombres y no valores), y la spec lo exigió criterio por criterio (C4-C7, C15, C16, C20, C21).",
+      "prevencion": "Un webhook entrante nuevo arranca de `verificarFirma` o de su gemelo `verificarFirmaMeta`: comprobar el largo antes de `timingSafeEqual`, comparar un token corto por su hash, y que la spec pida una prueba de «el log no contiene <dato de prueba>».",
+      "firma": "secretos/webhook-meta-limpio",
+      "alcance": "plataforma:meta",
+      "reglas_relacionadas": ["RF-59", "RN-23", "RN-15"],
+      "evidencia": [
+        { "ruta": "src/lib/social.ts", "linea": 95, "extracto": "return recibido.length === esperado.length && timingSafeEqual(recibido, esperado);" },
+        { "ruta": "src/lib/social.ts", "linea": 85, "extracto": "timingSafeEqual(createHash(\"sha256\").update(a).digest(), createHash(\"sha256\").update(b).digest())" },
+        { "ruta": "src/lib/social.ts", "linea": 158, "extracto": "const idMeta = z.string().regex(/^[0-9_]+$/).max(200);" },
+        { "comando": "git diff c1ac14e...HEAD -- src/ | grep -nE 'use client|NEXT_PUBLIC_|graph\\.(facebook|instagram)\\.com|api\\.hubapi|META_PAGE_TOKEN|BREVO_API_KEY|HUBSPOT_TOKEN|SOCIAL_PROVEEDOR|supabase\\.co|Bearer |x-api-key|sb_secret'", "extracto": "Solo hits de prueba: `sb_secret_x` y `abcdefghijklmnopqrst.supabase.co` en social.test.ts (mismo valor falso que otros 9 tests del repo) y las cadenas prohibidas dentro de los `not.toContain` de C20/C21." },
+        { "comando": "git diff c1ac14e...HEAD --name-status | grep -iE '\\.env|settings|\\.claude|\\.github|hooks'", "extracto": "sin hits" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/social.test.ts src/lib/n8n-sin-negocio.test.ts → C5, C15, C16, C20 y C21 en verde",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Los Route Handlers de webhook leen el cuerpo entero con `request.text()` antes de verificar la firma y sin tope de tamaño; Next.js 16 no pone un límite por defecto en App Router. Son 12 rutas: se arregla en una sola tarea transversal.",
+      "sintoma": "`src/app/api/social/meta/route.ts:28` (y las otras 11) cargan en memoria cualquier POST, firmado o no, antes del 401.",
+      "causa_raiz": "Cada ruta copia el patrón «cuerpo crudo → firma» que exige la skill `plataforma-automatizacion`, y la skill no dice nada del tamaño del cuerpo.",
+      "prevencion": "Un ayudante único (`leerCuerpoAcotado(request, maxBytes)`) que rechace con 413 por `content-length` o al superar el tope mientras lee, usado por todas las rutas de webhook; la skill `stack-app` §Pantalla y servidor lo nombra.",
+      "firma": "api/webhook-cuerpo-sin-tope",
+      "alcance": "plataforma:nextjs",
+      "reglas_relacionadas": ["RF-59", "RF-44"],
+      "evidencia": [
+        { "ruta": "src/app/api/social/meta/route.ts", "linea": 28, "extracto": "const cuerpo = await request.text();" },
+        { "comando": "grep -rn 'request.text()' src/app/api --include=route.ts | wc -l", "extracto": "12" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'request.text()' src/app/api --include=route.ts → 0 hits fuera del ayudante acotado",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06 aplicada en el webhook de Meta: las salidas van antes que la fila de `interacciones`, y la carrera entre dos entregas simultáneas del mismo aviso la absorbe la base (`clave` única en salidas, `id_externo` unique en interacciones), no la lectura previa.",
+      "causa_raiz": "La lectura «¿ya visto?» (`social.ts:305`) y la escritura final no son atómicas; lo que impide el DM doble es el `on_conflict` con `ignore-duplicates` en las dos escrituras, que el código usa en ambas.",
+      "prevencion": "Cuando una ruta hace «leer si existe → escribir», el revisor comprueba que la unicidad esté en la tabla (migración) y que la escritura use `on_conflict=<columna>` con `ignore-duplicates`; la lectura previa es solo un ahorro, no la garantía.",
+      "firma": "api/idempotencia-en-la-base-no-en-la-lectura",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06", "RF-59", "RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/social.ts", "linea": 388, "extracto": "urlTabla(config, \"interacciones\", \"on_conflict=id_externo\"), \"POST\", config, op, fila, \"resolution=ignore-duplicates,return=minimal\"" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 84, "extracto": "id_externo text not null unique," },
+        { "ruta": "src/lib/salidas.ts", "linea": 656, "extracto": "urlSalidas(config, \"on_conflict=clave\"), \"POST\", config, opciones, fila, \"resolution=ignore-duplicates,return=minimal\"" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'on_conflict=' src/lib/social.ts → cada POST a una tabla con lectura previa lleva ignore-duplicates",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill `reglas-proyecto` dice «se lanza con el dominio de Railway; iapro.cl llega cuando el DNS salga de HostGator», pero desde la Respuesta R1 del issue #142 (29-dic-2026) los enlaces que salen por DM nacen fijos con `https://iapro.cl`.",
+      "sintoma": "`src/lib/social.ts:24` fija `SITIO_ENLACES = \"https://iapro.cl\"`; la spec lo declaró en S6 como dato viejo de la skill, no como choque.",
+      "causa_raiz": "La decisión del dominio cambió por una respuesta en el issue y nadie actualiza la skill de proyecto en una tanda (es archivo de `.claude/`, cerrado a la fábrica).",
+      "prevencion": "El bibliotecario actualiza la línea «Se lanza con el dominio de Railway…» de `.claude/skills/reglas-proyecto/SKILL.md` con la fecha (verificado 2026-12-29).",
+      "firma": "brain/dominio-iapro-cl-en-skill-vieja",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59"],
+      "evidencia": [
+        { "ruta": "src/lib/social.ts", "linea": 24, "extracto": "const SITIO_ENLACES = \"https://iapro.cl\";" },
+        { "ruta": ".fabrica/tareas/142/01-spec.md", "linea": 281, "extracto": "S6 · El dominio es `https://iapro.cl` (R1), escrito fijo … La skill `reglas-proyecto` todavía dice «se lanza con el dominio de Railway»: ese dato quedó viejo desde el 29-dic (R1)." }
+      ],
+      "dato_con_fecha": { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "clase": "otro", "verificado": "2026-12-29", "ambiente": "prd" },
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'dominio de Railway' .claude/skills/reglas-proyecto/SKILL.md → la línea nombra iapro.cl como dominio de los enlaces publicados",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "leccion",
+      "resumen": "El barrido de secretos en Bash (grep -E con HUBSPOT_TOKEN, META_PAGE_TOKEN, BREVO_API_KEY, sb_secret, Bearer, x-api-key) pasó el guardia de comandos esta vez; en el bloque 3 un grep parecido fue bloqueado. El guardia no bloquea «nombrar patrones», bloquea algo más fino.",
+      "sintoma": "Bloque 3 (captura 05-revisor-seguridad-bloque3-vuelta1, ítem 06): `grep -rn -i \"sb_secret_\\|Bearer \\|x-api-key\\|hooks.slack\\|webhook\"` denegado. Bloque 4: `git diff … | grep -nE '…HUBSPOT_TOKEN|…sb_secret|Bearer |x-api-key…'` ejecutado con salida normal.",
+      "causa_raiz": "No medida: las diferencias visibles son `-i`, la alternancia con `\\|` (BRE) frente a `-E`, y los patrones `hooks.slack` y `webhook`. Hace falta leer `.claude/hooks/guardia-comandos.mjs` para saber cuál dispara.",
+      "prevencion": "Antes de generalizar «el guardia bloquea X» en una regla, contrastar dos capturas con el comando literal; el bibliotecario junta las dos firmas y lee el hook antes de decidir el destino.",
+      "firma": "comandos/grep-secretos-bloqueado-por-guardia",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "git diff c1ac14e...HEAD -- src/ | grep -nE 'use client|NEXT_PUBLIC_|…|META_PAGE_TOKEN|BREVO_API_KEY|HUBSPOT_TOKEN|SOCIAL_PROVEEDOR|supabase\\.co|…|Bearer |x-api-key|sb_secret|…'", "extracto": "rc=0, 20 líneas de salida (sin bloqueo del guardia)" },
+        { "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json", "linea": 138, "extracto": "«Un comando de Bash con `grep -rn -i \"sb_secret_\\|Bearer \\|x-api-key\\|hooks.slack\\|webhook\"` fue denegado»" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

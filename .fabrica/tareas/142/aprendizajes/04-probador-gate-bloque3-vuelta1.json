@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-29T21:39:10Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carril de la tarea · §Candado", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar (primeras líneas)", "util": "parcial" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos (FA-131, FA-135, FA-138, FA-46)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate (completo, liviano, entorno)", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "bloque 3/6 · RF-58", "util": "si" },
+      { "ruta": "package.json", "seccion": "scripts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

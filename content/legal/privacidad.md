@@ -49,6 +49,7 @@ Usamos proveedores que tratan los datos por encargo nuestro:
 | Railway | Alojamiento del sitio | Estados Unidos |
 | Brevo | Envío de correos de marketing, solo con tu consentimiento | Francia (Unión Europea) |
 | Meta | Medición de anuncios y contenidos, solo con tu consentimiento | Estados Unidos e Irlanda |
+| Meta (Instagram y Facebook) | Recibir los comentarios y mensajes que nos dejas en Instagram y Facebook y responderte con el enlace cuando nos lo pides; guardamos solo el identificador de tu cuenta en esa red, el nombre que muestras, el texto y el enlace de tu comentario o mensaje y nuestra respuesta, y los borramos a los 90 días | Estados Unidos e Irlanda |
 | «Escritura en un clic» (juridico.iapro.cl) | Servicio de iapro donde creas tu cuenta y contratas el plan; está alojado en Railway | Estados Unidos |
 
 Sobre «Escritura en un clic», que es un servicio de iapro: cuando entras desde uno de nuestros correos o desde este
@@ -64,6 +65,7 @@ Estas transferencias internacionales se hacen bajo las cláusulas contractuales 
 - Datos de una solicitud que no terminó en contrato: hasta 24 meses desde el último contacto.
 - Datos de clientes: mientras dure la relación comercial y luego por los plazos que exija la ley tributaria.
 - Consentimiento para emails: hasta que lo retires.
+- Comentarios y mensajes que nos dejas en Instagram y Facebook: 90 días desde que los recibimos.
 
 ## 6. Tus derechos
 

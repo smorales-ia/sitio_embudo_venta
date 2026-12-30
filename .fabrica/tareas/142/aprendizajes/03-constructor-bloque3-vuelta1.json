@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T21:35:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/02-pruebas.md", "seccion": "Nombres que la spec no fijaba", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 y RO-06", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "util": "si" },
+      { "ruta": "n8n/codigo/crm-etapas.mjs", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06: el aviso de LinkedIn se encola con clave antes de dejar la fila asistida; si la cola falla, la fila sigue programada",
+      "firma": "api/encolar-antes-de-marcar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/publicaciones.test.ts", "extracto": "C7 · si la cola falla la fila espera y el reintento la cierra: verde" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-04: publicada en Meta pero sin guardar en Supabase deja el log publicacion_sin_guardar con los dos ids",
+      "firma": "api/rastro-irreversible",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-04"],
+      "evidencia": [
+        { "ruta": "src/lib/publicaciones.ts", "extracto": "evento: \"publicacion_sin_guardar\", id, id_externo: idExterno" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Una pasada de n8n que espera a Meta varios minutos no puede firmar todo con el reloj del inicio: la firma vence a los 180 s",
+      "firma": "api/firma-reloj-pasada-larga",
+      "alcance": "plataforma:n8n",
+      "sintoma": "con ahoraMs fijo, la confirmación tras sondear un Reel 300 s llegaría con 401 y la fila se volvería a publicar",
+      "solucion": "firmar con ahoraMs + (Date.now() - inicio): los tests siguen deterministas y en producción la firma usa la hora real",
+      "evidencia": [
+        { "ruta": "n8n/codigo/publicaciones.mjs", "extracto": "const reloj = () => ahoraMs + (Date.now() - inicio);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "El JSON del workflow se arma imprimiendo con node el JSON.stringify del bloque puro y escribiéndolo con Write: la copia idéntica sale al primer intento",
+      "firma": "tests/copia-identica-workflow",
+      "alcance": "factory",
+      "solucion": "script de solo lectura en el scratchpad que imprime el jsCode escapado; el archivo se escribe con Write (FA-135)",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/publicaciones-n8n.test.ts", "extracto": "C15 · copia idéntica del JSON, cada hora: verde" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

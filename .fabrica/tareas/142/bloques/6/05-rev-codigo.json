@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-redes.test.ts",
+      "linea": 457,
+      "detalle": "C3 lee la variable `dms` que llena C2 (línea 441): corrido solo (`-t \"C3\"`) falla aunque el código esté bien. La spec pide partir del estado de C2 y la construcción ya lo anota; es solo una molestia al depurar, no hace falta otra vuelta.",
+      "sugerencia": "Opcional y solo desde la etapa 2 (archivo del candado): un comentario sobre C3 que diga que se corre junto con C2, o unir la preparación en un helper que ambos llamen."
+    }
+  ]
+}

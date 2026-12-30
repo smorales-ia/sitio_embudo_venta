@@ -1,0 +1,12 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql:39 — content/legal/privacidad.md:52 y :68 prometen borrar a los 90 días el identificador de la cuenta, e interacciones_purgar() solo borra de interacciones; las salidas social de RF-59 (01-spec-RF-59.md C8 y C12) guardan el id de la cuenta o del comentario en carga.id y en clave, sin plazo",
+      "razon": "El hallazgo es real (confirmado en 01-spec-RF-59.md y en la migración 20261214120000_embudo_escritura.sql:115-116), pero queda fuera del alcance SÍ de este bloque: la Spec RN-23 pide purgar `interacciones` con `interacciones_purgar()` y nada más, y la spec del bloque lo fija así en C7 y C8 (C8: «delete from» una sola vez y esta como única migración del diff; src/lib/publicaciones-tabla.test.ts:240 y :246). Meterlo aquí exige reescribir la spec y el test, y el auditor ciego marcaría FALLA en C8 tal como está escrito. Además, las filas `social` en `salidas` las crea RF-59 (bloque 4, sin construir) y hoy no se junta ningún dato: el webhook de Meta lo activa Sergio en la última tanda. No hace falta otra migración para cumplirlo: `service_role` ya tiene `update` sobre `public.salidas` (20261214120000_embudo_escritura.sql:115), así que la ruta de purga del bloque 5 (RN-23, `POST /api/interacciones/purgar`) puede vaciar `carga` y reescribir `clave` de las salidas con destino `social` y `creado_en` de más de 90 días. Queda como condición antes de activar el webhook de RF-59: la retoma el bloque 5 o INT-1 y, si ninguno la construye, va a «Pendientes» del PR como paso previo a activar el webhook. Ya se arrastró una vez desde el bloque 1 (bloques/1/06-aprobacion.json) y la spec del bloque 2 no la recogió porque las specs de la tanda se escribieron antes: el revisor de riesgo y el director la deben llevar al PR."
+    }
+  ]
+}

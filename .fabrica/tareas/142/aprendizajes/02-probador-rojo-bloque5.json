@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T22:15:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/social.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas-n8n.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Importar un módulo que aún no existe desde una ruta en variable deja que los demás casos del archivo fallen por su propia aserción.",
+      "firma": "tests/modulo-por-crear-import-dinamico",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/interacciones.test.ts src/lib/social.test.ts src/lib/salidas-n8n.test.ts",
+          "extracto": "C14 y C15 fallan por el texto que falta en los documentos; C1 y C6 a C9 por Cannot find package '@/lib/interacciones'. Tests 11 failed | 31 passed (42)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "El candado bloquea enlazar node_modules en el scratchpad y no hace falta: vitest corre un ensayo fuera del repo sin ese enlace.",
+      "firma": "tests/ensayo-sin-enlace-node-modules",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "ln -sfn <repo>/node_modules <scratchpad>/e142b5/node_modules",
+          "extracto": "Bloqueado por el candado de probador-rojo: es una carpeta con archivos que probador-rojo no puede escribir"
+        },
+        {
+          "comando": "pnpm exec vitest run --config <scratchpad>/e142b5/vitest.config.mjs",
+          "extracto": "Tests  3 failed | 12 passed (15)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

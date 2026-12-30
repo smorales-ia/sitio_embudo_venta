@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "272e38f4aa05532052527c496c81ef63595a7ab6",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida: no-unused-vars en scripts/fabrica, .claude/hooks y tests)" },
+    { "nombre": "test", "ok": true, "resumen": "604/604 tests en 51 archivos (vitest run, TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 tests node --test: 1021 pasan, 0 fallan, 28 omitidos" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores, 42 avisos (41 archivos vivos; avisos de tamaño y enlaces de núcleo exceptuado)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa al día (sha fd5ebac9b9e3bffa); 117 archivos revisados, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build compila; 30 páginas generadas sin error (aviso: metadataBase no fijado)" }
+  ],
+  "fecha": "2026-12-29T21:39:10Z"
+}

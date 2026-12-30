@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T22:41:12Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/142/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

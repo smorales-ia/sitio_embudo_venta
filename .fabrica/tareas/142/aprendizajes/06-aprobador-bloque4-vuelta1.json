@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T22:15:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 · §4 · §5 C1-C23 · §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "seccion": "Desvíos · Notas fuera de alcance", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-ui.json", "util": "si" },
+      { "ruta": "src/lib/social.ts", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "seccion": "§2", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 4 (RF-59) listo en vuelta 1: gate verde en a43732c sin cambios de código hasta HEAD, tests del candado intactos, C1-C23 con su test, CE1-CE3 cumplen; la única media (rev-ux, DM tras comentario con recipient id) se descarta por fuera del alcance SÍ y ya anotada en la spec §6 para INT-1",
+      "firma": "factory/aprobacion-media-fuera-de-alcance-declarada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59", "RN-23", "RO-06", "RN-15"],
+      "evidencia": [
+        { "comando": "git diff --stat a43732c..HEAD -- . ':(exclude).fabrica'", "extracto": "vacío" },
+        { "comando": "git diff --stat 043ef01..HEAD -- src/lib/social.test.ts src/lib/n8n-sin-negocio.test.ts", "extracto": "vacío" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 142", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Un DM a quien solo comentó en Instagram o Facebook puede exigir recipient { comment_id } (respuesta privada) en vez de recipient { id }; la app encola con el id de la persona y la respuesta pública ya promete el DM. Debe probarse al activar el webhook y, si falla, cambiar la carga social y el workflow embudo-salidas",
+      "firma": "meta/dm-tras-comentario-respuesta-privada",
+      "alcance": "plataforma:meta",
+      "evidencia": [
+        { "ruta": "src/lib/social.ts", "linea": 352 },
+        { "ruta": ".fabrica/tareas/142/05-rev-ux.json" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

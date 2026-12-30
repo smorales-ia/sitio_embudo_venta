@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/social.ts",
+      "linea": 247,
+      "detalle": "El comentario de Facebook se cruza con `publicaciones.id_externo` por `post_id`, pero el bloque 3 guarda ahí el `id` que devuelve `POST /me/videos` (`n8n/codigo/publicaciones.mjs:22`). Inferido, no medido: si no coinciden, todo comentario de Facebook cae en «publicación ajena», sin respuesta ni registro. El código cumple C9 y el riesgo ya está anotado en la spec §6 y en `01-spec-INT-1.md` P2; no se corrige en este bloque.",
+      "sugerencia": "No cambiar nada en el bloque 4. INT-1 debe dejarlo como comprobación pendiente del responsable al activar el webhook: comentar un video publicado y comparar el `post_id` del aviso con el `id_externo` guardado."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/social.ts",
+      "linea": 352,
+      "detalle": "El DM tras un comentario va a `from.id` y n8n lo manda como `recipient: { id }` a `/me/messages`. Inferido: Meta puede exigir `recipient: { comment_id }` para quien solo comentó, y entonces la respuesta pública diría que se mandó un mensaje que no llegó. Ya declarado en la spec §6 como fuera de este bloque.",
+      "sugerencia": "Sin cambios aquí. Mantenerlo en los pendientes del PR para probarlo al activar el webhook."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/social.ts",
+      "linea": 149,
+      "detalle": "`RespuestaMeta` repite la forma de `RespuestaRuta`, que ya exporta `src/lib/firma.ts` para lo que devuelve una ruta firmada.",
+      "sugerencia": "Opcional: `import type { RespuestaRuta } from \"@/lib/firma\"` y usarla en lugar de `RespuestaMeta`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/social.ts",
+      "linea": 84,
+      "detalle": "`igualesSeguro` repite la comparación por resumen SHA-256 más `timingSafeEqual` de `bearerValido` (`src/lib/email/rutas.ts:351-356`), que no se puede reutilizar tal cual porque espera un encabezado Bearer.",
+      "sugerencia": "Opcional, en una tarea futura: mover la comparación a `src/lib/firma.ts` y usarla desde los dos. No exigirlo en este bloque (tocaría archivos fuera de §4)."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T18:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.9 RF-58, §5 TBD-18, §6.3 RF-44, §4 RNF-07/08", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§6, §11, §12.8, §13, §14", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "seccion": "§1", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C9", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "util": "si" },
+      { "ruta": "n8n/codigo/crm-etapas.mjs", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "publicaciones", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-43.md", "seccion": "P3, S9", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-52.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué asunto lleva el correo a EMAIL_AVISOS_DUENO de una publicación de LinkedIn asistida?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.9 y §5", "docs/embudo-escritura/01-diseno-construccion.md §6 y §12", "docs/embudo-escritura/06-videos-y-sesiones.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "El issue dice que meta-social.ts es el único archivo de src/ donde puede ir graph.facebook.com; la guardia C9 lo prohíbe en todo src/, también ahí.",
+      "sintoma": "issue.md línea 24 afirma que n8n-sin-negocio.test.ts exige graph.facebook.com solo en meta-social.ts.",
+      "causa_raiz": "El cuerpo del issue se escribió sin mirar la guardia ni la Respuesta RF-43 · P3 (los adaptadores de redes solo arman).",
+      "solucion": "La spec de RF-58 deja meta-social.ts fuera (§8, P1) y n8n publica con la API Graph.",
+      "prevencion": "El plan de tandas debería decir que el adaptador de redes arma y no llama a Meta.",
+      "firma": "spec/adaptador-redes-sin-host-meta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15", "RF-43"],
+      "evidencia": [
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 71, "extracto": "for (const h of [\"api.brevo.com\", \"graph.facebook.com\"]) if (texto.includes(h)) malos.push(h);" },
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 181, "extracto": "\"src/lib/proveedores/meta-social.ts\"" },
+        { "ruta": ".fabrica/tareas/142/issue.md", "linea": 24 }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts (C9)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Ningún documento fija el asunto del correo de la publicación asistida de LinkedIn (RF-58, TBD-18); la spec usa un supuesto que Sergio revisa.",
+      "sintoma": "La Spec y el diseño piden el correo con el texto y el enlace listos para pegar, sin asunto literal.",
+      "solucion": "Supuesto S1: «Publicación asistida en LinkedIn · {utm_content}»; rótulos del cuerpo tomados de los encabezados de publicaciones.md §1.",
+      "firma": "spec/aviso-publicacion-asistida-sin-texto",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-58", "RO-03"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 355 },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 170 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Quién construye meta-social.ts y qué idExterno devuelve al armar sigue sin dueño: RF-43 S9 lo dejó a la tanda que lo construya y RF-58 no lo necesita.",
+      "firma": "spec/adaptador-redes-sin-duenio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-59"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-RF-43.md", "linea": 311, "extracto": "qué `idExterno` devuelven al armar lo fija la tanda que los construya" },
+        { "ruta": "src/lib/proveedores/social.ts", "linea": 20 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-04 y RO-06 guiaron el orden del aviso asistido (encolar con clave antes del estado) y el rastro con ids si no se guarda la publicación.",
+      "firma": "spec/orden-escrituras-salidas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-04", "RO-06"],
+      "evidencia": [ { "ruta": "docs/brain/reglas/salidas.md", "linea": 3 } ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

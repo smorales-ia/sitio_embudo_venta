@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "content/legal/privacidad.md",
+      "linea": 52,
+      "detalle": "El texto cumple C1, pero promete borrar a los 90 días el identificador de la cuenta, y el diseño de la tanda no lo cumple entero. La purga (interacciones_purgar(), 01-spec-RF-57.md) solo borra de interacciones. Las salidas 'social' (01-spec-RF-59.md C8 y C12) guardan en carga.id el id de la cuenta que escribió (DM) o el del comentario, y el id del comentario o mensaje en clave; nada las borra y la migración 20261214120000 no da delete sobre salidas a service_role. Hoy no se recoge nada (el webhook no está activo), pero la política quedaría falsa al activarlo.",
+      "sugerencia": "No cambiar el texto de C1. Dejar como pendiente obligatorio del bloque 2 (migración de RF-57): que interacciones_purgar() borre además de public.salidas las filas con destino = 'social' y creado_en < now() - interval '90 days', con grant delete on public.salidas to service_role en la misma migración y su prueba. El entero devuelto puede seguir contando solo interacciones. En el bloque 1 se puede descartar con esa razón: la migración no está en su §4."
+    }
+  ]
+}

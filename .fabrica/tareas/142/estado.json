@@ -1,0 +1,436 @@
+{
+  "id": "142",
+  "titulo": "Tanda: escritura E · redes: publicaciones, respuesta automática y privacidad",
+  "rama": "fabrica/142-escritura-redes-publicaciones-privacidad",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-29T16:58:17.559Z",
+      "sesion": "cse_019NUuk9ozouSRa6HL6Fz3Ru"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-29T17:00:30.462Z",
+      "sesion": "cse_019NUuk9ozouSRa6HL6Fz3Ru"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-29T17:21:33.364Z",
+      "sesion": "cse_019NUuk9ozouSRa6HL6Fz3Ru"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (6 bloques)",
+      "fecha": "2026-12-29T20:53:25.405Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/6 «privacidad: Meta en la política»: empieza",
+      "fecha": "2026-12-29T20:53:25.407Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "omitida",
+      "fecha": "2026-12-29T20:53:55.789Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-29T20:55:03.748Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-29T21:01:23.541Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-29T21:03:12.969Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T21:04:46.525Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/6 «tabla publicaciones y migración de purga»: empieza",
+      "fecha": "2026-12-29T21:04:46.538Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-29T21:07:06.127Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-29T21:10:00.750Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-29T21:16:50.637Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-29T21:20:02.831Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T21:22:32.385Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/6 «publicar: rutas y workflow»: empieza",
+      "fecha": "2026-12-29T21:22:32.396Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-29T21:26:22.590Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-29T21:32:54.859Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-29T21:39:35.070Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-29T21:44:58.962Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T21:46:09.158Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/6 «respuesta automática de Meta»: empieza",
+      "fecha": "2026-12-29T21:46:09.169Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/6 «respuesta automática de Meta»",
+      "fecha": "2026-12-29T21:46:16.676Z",
+      "sesion": "cse_019NUuk9TciHhDTPZwq2CpB8"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-29T21:47:43.200Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-29T21:51:02.907Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-29T21:55:45.587Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-29T22:02:48.005Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-29T22:07:08.804Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T22:08:35.015Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/6 «purga a 90 días y aviso de LinkedIn»: empieza",
+      "fecha": "2026-12-29T22:08:35.032Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-29T22:11:20.446Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-29T22:15:54.190Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-29T22:23:03.377Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-29T22:27:01.859Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T22:28:07.285Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 6/6 «integración»: empieza",
+      "fecha": "2026-12-29T22:28:07.298Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-29T22:31:06.911Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-29T22:32:38.308Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-29T22:40:50.453Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-29T22:44:44.902Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-29T22:45:50.269Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-29T22:45:50.279Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "en espera: relevo de sesión: sigue la integración",
+      "fecha": "2026-12-29T22:46:04.132Z",
+      "sesion": "cse_019NUuk81TpeCim75gaxLkGX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "reanudada",
+      "fecha": "2026-12-29T22:47:25.303Z",
+      "sesion": "cse_019NUuk9wYycASRnX2NBVXzy"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-29T22:50:49.877Z",
+      "sesion": "cse_019NUuk9wYycASRnX2NBVXzy"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-29T23:02:42.917Z",
+      "sesion": "cse_019NUuk9wYycASRnX2NBVXzy"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/143",
+      "fecha": "2026-12-29T23:05:59.194Z",
+      "sesion": "cse_019NUuk9wYycASRnX2NBVXzy"
+    }
+  ],
+  "tanda": {
+    "fase": "cerrada",
+    "rfs": [
+      "RF-60",
+      "RF-57",
+      "RF-58",
+      "RF-59",
+      "RN-23",
+      "INT-1"
+    ],
+    "bloque_actual": 6,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "privacidad: Meta en la política",
+        "rfs": [
+          "RF-60"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "acaa41184b6f6d882298ec487de068b1e2270734",
+        "archivos": [
+          "content/legal/privacidad.md"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "tabla publicaciones y migración de purga",
+        "rfs": [
+          "RF-57"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "41acbb619f13d536197fe03e2a0108fe4680dc17",
+        "archivos": [
+          "docs/brain/migraciones-aplicadas.md",
+          "docs/embudo-escritura/publicaciones.md",
+          "src/lib/publicaciones-tabla.test.ts",
+          "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "publicar: rutas y workflow",
+        "rfs": [
+          "RF-58"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "c1ac14e183d4d30b492e1cc964e268be168a9180",
+        "archivos": [
+          "n8n/codigo/publicaciones.d.mts",
+          "n8n/codigo/publicaciones.mjs",
+          "n8n/workflows/pruebas/embudo-publicaciones.json",
+          "src/app/api/publicaciones/hecha/route.ts",
+          "src/app/api/publicaciones/pendientes/route.ts",
+          "src/content/publicaciones.ts",
+          "src/lib/n8n-sin-negocio.test.ts",
+          "src/lib/publicaciones-n8n.test.ts",
+          "src/lib/publicaciones.test.ts",
+          "src/lib/publicaciones.ts"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "respuesta automática de Meta",
+        "rfs": [
+          "RF-59"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "ecb08a0dd497bf5c2d8a5c91342b00153b3a1d98",
+        "archivos": [
+          "docs/embudo-escritura/publicaciones.md",
+          "src/app/api/social/meta/route.ts",
+          "src/app/escritura/page.tsx",
+          "src/content/social.ts",
+          "src/lib/social.test.ts",
+          "src/lib/social.ts"
+        ]
+      },
+      {
+        "k": 5,
+        "nombre": "purga a 90 días y aviso de LinkedIn",
+        "rfs": [
+          "RN-23"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "8f5ab58b84c25ac0ba2fd8ba7e7c7084973f716e",
+        "archivos": [
+          "docs/embudo-escritura/01-diseno-construccion.md",
+          "docs/embudo-escritura/06-videos-y-sesiones.md",
+          "n8n/workflows/pruebas/embudo-salidas.json",
+          "src/app/api/interacciones/purgar/route.ts",
+          "src/lib/interacciones.test.ts",
+          "src/lib/interacciones.ts",
+          "src/lib/salidas-n8n.test.ts",
+          "src/lib/social.test.ts",
+          "src/lib/social.ts"
+        ]
+      },
+      {
+        "k": 6,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "843d88aab2d734fd12ac94632a6f12625447530e",
+        "archivos": [
+          "src/lib/integracion-redes.test.ts"
+        ]
+      }
+    ]
+  },
+  "issue_huella": "caa239e7a6b31ff8"
+}

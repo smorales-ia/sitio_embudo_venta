@@ -10,13 +10,18 @@ import {
   PreguntasFrecuentes,
   Seccion,
 } from "@/components/sitio/ui";
+import { urlSitio } from "@/config/publico";
 import { landing } from "@/content/escritura";
 import { enlacePreciosEscritura } from "@/lib/enlaces-saas";
 
+/** Base de la imagen social desde la dirección pública del sitio; sin ella, Next usa su respaldo local al compilar. */
+const baseDelSitio = (url: string | undefined): URL | null => (url ? new URL(url) : null);
+
 export const metadata: Metadata = {
+  metadataBase: baseDelSitio(urlSitio()),
   title: { absolute: landing.metaTitulo },
   description: landing.metaDescripcion,
-  openGraph: { title: landing.metaTitulo, description: landing.metaDescripcion },
+  openGraph: { title: landing.metaTitulo, description: landing.metaDescripcion, images: ["/iapro-logo.png"] },
   twitter: { title: landing.metaTitulo, description: landing.metaDescripcion },
 };
 

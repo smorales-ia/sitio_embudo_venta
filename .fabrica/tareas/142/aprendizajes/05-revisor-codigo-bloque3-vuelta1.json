@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T21:41:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 y RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es el tiempo máximo de ejecución de un nodo Code en el n8n iapro · PRODUCCIÓN?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion", ".fabrica/tareas/142/03-construccion.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un workflow que sondea dentro de un nodo Code puede pasar el tiempo máximo de n8n y dejar sin confirmar una escritura que no se deshace",
+      "firma": "make/n8n-code-tiempo-maximo",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RO-04"],
+      "evidencia": [{ "ruta": "n8n/codigo/publicaciones.mjs", "linea": 102, "extracto": "30 consultas con 10 s de espera antes de confirmar" }],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/infra-y-cuentas.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

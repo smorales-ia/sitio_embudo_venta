@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/social.ts",
+      "linea": 378,
+      "detalle": "`filaInteraccion` recibe `Record<string, unknown>`: un nombre de columna mal escrito en el objeto que arma `social.ts` ya no llega a Supabase (que respondería error y dejaría log), se descarta en silencio y TypeScript no lo marca.",
+      "sugerencia": "Opcional: en `social.ts`, pasar `filaInteraccion({ ... } satisfies Partial<Record<CampoInteraccion, unknown>>)` importando el tipo `CampoInteraccion` de `@/lib/interacciones`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/interacciones.ts",
+      "linea": 58,
+      "detalle": "`fallo`, `sinConfig` y la secuencia secreto, firma y Supabase repiten `verificarEntrada` de `src/lib/salidas.ts:465-476` (también repetida en `src/lib/publicaciones.ts:59-90`). `verificarEntrada` no está exportada y la spec §3 NO deja cambiar el resto de `salidas.ts`.",
+      "sugerencia": "Sin cambios en este bloque. En una tarea futura, mover la verificación de entrada firmada a `src/lib/firma.ts` y usarla desde las rutas que la repiten."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "docs/embudo-escritura/01-diseno-construccion.md",
+      "linea": 162,
+      "detalle": "La descripción del workflow `embudo-salidas` sigue diciendo solo «cada 10 min»; desde este bloque también pide la purga cada día a las 4:00 (lo dice §15). La spec limita el cambio del documento a §15. La skill `plataforma-automatizacion` («Los workflows de hoy») tiene el mismo vacío (spec P2).",
+      "sugerencia": "Sin cambios del constructor. Dejar en los pendientes del PR que la skill `plataforma-automatizacion` se actualice al cerrar la tanda, y de paso esa línea del diseño."
+    }
+  ]
+}

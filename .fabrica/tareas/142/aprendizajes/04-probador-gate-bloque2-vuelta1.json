@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-29T21:16:35Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril de la tarea · §Tanda", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar", "util": "parcial" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos (FA-131, FA-138)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}
