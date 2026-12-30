@@ -56,11 +56,17 @@ export const MINIMO_ENTRE_CORREOS_MS = 2 * DIA;
 /** Leads por pasada (Spec RF-44: el mismo tope de la cola). */
 export const MAX_LEADS_POR_PASADA = 50;
 
-/** De estos estados nadie vuelve (RN-19); quién sale y con qué estado lo deciden `transicionSe` y `salidaSe`. */
-const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "convertido"]);
+/**
+ * De estos estados nadie vuelve (RN-19); quién sale y con qué estado lo deciden `transicionSe` y `salidaSe`. También
+ * los usa el segmento de correo del Diagnóstico (`segmentos.ts`, RN-24 · RN-14): una sola lista para las dos reglas.
+ */
+export const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "convertido"]);
 
-/** Quien llegó a estas etapas ya convirtió: no recibe ningún correo de prospección (RF-53 · RN-19). */
-const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
+/**
+ * Quien llegó a estas etapas ya convirtió: no recibe ningún correo de prospección (RF-53 · RN-19) ni vuelve a un
+ * segmento de marketing (`segmentos.ts`, RF-62).
+ */
+export const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
 
 /**
  * `correo_secuencia` con el que todavía se entra a SE: SE misma y los segmentos del Diagnóstico que no son una
@@ -105,6 +111,8 @@ const COLUMNAS_LEAD = [
 const citaSchema = z.object({ estado: z.string().nullable().optional() });
 const eventoSchema = z.object({
   etapa_venta: z.string().nullable().optional(),
+  // Desde RF-62 el trigger copia el segmento en cada fila: una fila `se` dice que el lead ya estuvo en SE.
+  correo_secuencia: z.string().nullable().optional(),
   creado_en: z.string().nullable().optional(),
 });
 
@@ -141,17 +149,26 @@ export type FilaLeadSe = z.infer<typeof filaLeadSchema>;
  * un cupo. Por eso cada rama del `or=` lleva su propio tope: quien no empezó la secuencia solo cuenta dentro de la
  * ventana de 7 días desde `creado_en` (quien agendó conserva `correo_estado` nulo para siempre), y quien está en
  * `demo_hecha` solo mientras le quede algún correo de SE por recibir (`correo_paso < 5` de SE; desde RF-61 el paso
- * de otra secuencia, como la S1, no cuenta). El orden es por `creado_en.desc`
+ * de otra secuencia, como la S1, no cuenta). Desde RF-62, quien terminó SE completa y volvió a `s3` (`s3`,
+ * `terminado`, paso 5) tampoco ocupa un cupo. La lectura lo reconoce solo por columnas de `leads`: la señal «ya estuvo
+ * en SE» del historial la aplica `siguienteCorreoSe`. El orden es por `creado_en.desc`
  * para que un lead nuevo entre siempre en la página y `se-e1` nunca deje de salir.
  */
 function urlLeads(config: SupabaseConfig, ahora: Date): string {
   const desde = new Date(ahora.getTime() - ENTRADA_DESDE_MS).toISOString();
+  // Con paso 5 o más solo queda SE si el paso es de otra secuencia y no es quien volvió de SE a `s3`.
+  const leQuedaSe = [
+    "correo_paso.is.null",
+    `correo_paso.lt.${TOTAL_CORREOS_SE}`,
+    "correo_secuencia.is.null",
+    "and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado))",
+  ].join(",");
   const filtros = [
-    `select=${COLUMNAS_LEAD},citas(estado),lead_eventos(etapa_venta,creado_en)`,
+    `select=${COLUMNAS_LEAD},citas(estado),lead_eventos(etapa_venta,correo_secuencia,creado_en)`,
     "oferta=eq.escritura",
     "calificacion=eq.califica",
     "consentimiento_marketing=is.true",
-    `or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_secuencia.is.null,correo_secuencia.neq.se,correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE})))`,
+    `or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(${leQuedaSe})))`,
     "order=creado_en.desc",
     `limit=${MAX_LEADS_POR_PASADA}`,
   ].join("&");
@@ -162,14 +179,33 @@ function urlLeads(config: SupabaseConfig, ahora: Date): string {
 // La decisión (pura): qué correo le toca a un lead ahora
 // ---------------------------------------------------------------------------------------------
 
-/** Momento de la fila más reciente de `lead_eventos` que dejó al lead en `demo_hecha` (S5); NaN si no hay ninguna. */
+/**
+ * Momento en que el lead llegó a `demo_hecha` (S5): la fila **más antigua** de `lead_eventos` con esa etapa; NaN si no
+ * hay ninguna. Las etapas solo avanzan (RN-18), así que la primera es la de la demo; desde RF-62 cada cambio de
+ * segmento deja otra fila que copia la misma etapa, y tomar la más reciente correría el reloj de `se-e4`.
+ */
 function momentoDemoHecha(eventos: FilaLeadSe["lead_eventos"]): number {
   const momentos = (eventos ?? [])
     .filter((e) => e.etapa_venta === "demo_hecha")
     .map((e) => aMs(e.creado_en))
     .filter((m) => !Number.isNaN(m));
-  return momentos.length > 0 ? Math.max(...momentos) : Number.NaN;
+  return momentos.length > 0 ? Math.min(...momentos) : Number.NaN;
 }
+
+/** Ya estuvo en SE: una fila de `lead_eventos` con `correo_secuencia = se` (la deja el trigger de RF-62 al entrar). */
+const estuvoEnSe = (eventos: FilaLeadSe["lead_eventos"]): boolean =>
+  (eventos ?? []).some((e) => e.correo_secuencia === "se");
+
+/**
+ * Terminó SE completa y la dejó (RF-62 · C6: al terminarla vuelve a `s3`): `terminado` con el paso del último correo,
+ * fuera de SE y con SE en su historial. Sin ese historial el paso es de otra secuencia (la S1, RF-61 · C27), y quien
+ * cerró la rama corta (`se-e3`, paso 3) todavía tiene `se-e4` por delante.
+ */
+const terminoSeCompleta = (lead: FilaLeadSe): boolean =>
+  lead.correo_secuencia !== "se" &&
+  lead.correo_estado === "terminado" &&
+  paso(lead.correo_paso) >= TOTAL_CORREOS_SE &&
+  estuvoEnSe(lead.lead_eventos);
 
 /**
  * El número del correo de SE que le toca al lead ahora, o null. No mira el horario hábil: eso lo aplica la pasada.
@@ -195,6 +231,8 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
   // secuencia por agendar o terminó la rama anterior (S4).
   if (lead.etapa_venta === "demo_hecha") {
     if (enCurso >= TOTAL_CORREOS_SE) return null;
+    // RN-19: nadie revive. Quien ya recibió `se-e5` y volvió a `s3` no recibe otra vez `se-e4`.
+    if (terminoSeCompleta(lead)) return null;
     if (enCurso >= 4) {
       return !Number.isNaN(ultimo) && ahoraMs - ultimo >= ESPERA_DIAS_SE[5] * DIA ? 5 : null;
     }

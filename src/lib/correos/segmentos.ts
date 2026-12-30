@@ -13,8 +13,10 @@
  */
 import { z } from "zod";
 import { TOTAL_CORREOS_S1 } from "@/content/email-s1";
+import { TOTAL_CORREOS_SE } from "@/content/email-escritura";
 import { aMs, codigoCorreoS1, paso, yaAgendo } from "@/lib/correos/motor";
 import { ENTRADA_DESDE_MS, ENTRADA_HASTA_MS } from "@/lib/correos/secuencia-diagnostico";
+import { ESTADOS_FUERA, ETAPAS_CONVERTIDAS } from "@/lib/correos/secuencia-escritura";
 import { importacionS1Hecha, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
 
@@ -24,17 +26,11 @@ type Logger = Pick<Console, "log" | "error">;
 export const SEGMENTOS = ["s1", "s2", "s3", "s4", "ninguna"] as const;
 export type Segmento = (typeof SEGMENTOS)[number];
 
-/** De estos estados de correo nadie vuelve (RN-19, RN-14). */
-const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "convertido"]);
-
-/** Quien llegó a estas etapas de la oferta `escritura` ya convirtió: no vuelve a un segmento de marketing (RF-53). */
-const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
+// `ESTADOS_FUERA` (de ahí nadie vuelve, RN-19 · RN-14) y `ETAPAS_CONVERTIDAS` (ya convirtió: no vuelve a un segmento
+// de marketing, RF-53) son las de SE (`secuencia-escritura.ts`): una sola lista para las dos reglas (FA-125).
 
 /** Etapas con la demo por delante o recién hecha: SE todavía tiene correos para ellas (`se-e4`, `se-e5`). */
 const ETAPAS_CON_DEMO: ReadonlySet<string> = new Set(["demo_agendada", "demo_hecha"]);
-
-/** Último correo de SE (`se-e5`): con él la rama de la demo termina. */
-const ULTIMO_CORREO_SE = 5;
 
 // ---------------------------------------------------------------------------------------------
 // La fila que leen las dos reglas (como la devuelve PostgREST, sin email ni nombre)
@@ -105,7 +101,7 @@ function leQuedanCorreosS1(lead: FilaSegmento, ahora: Date): boolean {
 function seTermino(lead: FilaSegmento): boolean {
   const etapa = lead.etapa_venta ?? "";
   if (lead.correo_estado !== "terminado" || ETAPAS_CONVERTIDAS.has(etapa)) return false;
-  return paso(lead.correo_paso) >= ULTIMO_CORREO_SE || !ETAPAS_CON_DEMO.has(etapa);
+  return paso(lead.correo_paso) >= TOTAL_CORREOS_SE || !ETAPAS_CON_DEMO.has(etapa);
 }
 
 /** Estuvo en `s3` o `s4` antes de SE: una fila de `lead_eventos` con ese segmento (supuesto S5 de RF-62). */

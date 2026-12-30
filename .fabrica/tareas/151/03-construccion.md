@@ -1,41 +1,41 @@
-# Construcción · tarea 151 · bloque 2/4 (RF-62 · RN-24) · vuelta 1
+# Construcción · tarea 151 · bloque 2/4 (RF-62 · RN-24) · vuelta 2
 Estado: LISTA
 
-## Archivos
+## Archivos (esta vuelta)
 | Ruta | A/M/D | Qué y por qué |
 |---|---|---|
-| src/lib/correos/segmentos.ts | A | `SEGMENTOS`, el tipo de la fila (`FilaSegmento`, con `asistio`, `etapa_venta`, `correo_paso`, `citas(estado,inicio)` y `lead_eventos(correo_secuencia)`), `segmentoDe` (excepción de SE de RF-62 y después las 15 reglas de RN-24), `transicionSegmento` (solo los campos que cambian: `correo_secuencia`, `correo_estado`, `correo_agendo_desde`) y `pasadaSegmentos`. Reutiliza `aMs`, `paso`, `yaAgendo` y `codigoCorreoS1` de `motor.ts`, la ventana `ENTRADA_*_MS` de `secuencia-diagnostico.ts` (donde la dejó RF-61) y `TOTAL_CORREOS_S1` (FA-125) |
-| src/lib/correos/secuencia-escritura.ts | M | `siguienteCorreoSe`: un `correo_secuencia` `s3`, `s4` o `ninguna` ya no cierra la entrada a SE (`SEGMENTOS_ABIERTOS_A_SE`); `s1` y `s2` la siguen cerrando. El resto de RF-53 igual |
-| src/lib/salidas.ts | M | (1) `pedirSupabase` devuelve en el fallo 4xx el `code` de PostgREST como `codigo` (para distinguir `42703`, Respuesta INT-1 · P1); (2) `importacionS1Hecha` se exporta, sin duplicarla; (3) `manejarPendientesSalidas` la consulta una vez tras `pasadaCrm`, llama a `pasadaSegmentos` (también sin `sitio`) y comparte el resultado con la S1 |
-| supabase/migrations/20261230120000_campana_segmentos.sql | M | `lead_eventos.correo_secuencia`, `leads_registrar_evento()` que la copia (con su `revoke` repetido) y `leads_evento_cambio` con sus 4 condiciones + `correo_secuencia`. `leads_crm_cambio` ya traía `correo_secuencia` desde el bloque 1: no se tocó |
+| src/lib/correos/secuencia-escritura.ts | M | (1) `terminoSeCompleta` + `estuvoEnSe`: en la rama `demo_hecha`, quien está fuera de SE, `terminado`, con paso ≥ `TOTAL_CORREOS_SE` y una fila `se` en `lead_eventos` recibe `null` (RN-19: nadie revive). (2) `eventoSchema` y la selección `lead_eventos(etapa_venta,correo_secuencia,creado_en)` traen `correo_secuencia`. (3) La lectura de SE ya no le da cupo a quien volvió de SE a `s3` (ver Desvíos). (4) `momentoDemoHecha` usa `Math.min` y su comentario explica por qué (RN-18). (5) `ESTADOS_FUERA` y `ETAPAS_CONVERTIDAS` se exportan |
+| src/lib/correos/segmentos.ts | M | Importa `ESTADOS_FUERA` y `ETAPAS_CONVERTIDAS` de `secuencia-escritura.ts` y `TOTAL_CORREOS_SE` de `@/content/email-escritura`; se borran las copias y `ULTIMO_CORREO_SE` (FA-125) |
+| supabase/migrations/20261230120000_campana_segmentos.sql | M | Al final, `create or replace view public.embudo_metrica` con `security_invoker = true`, las mismas columnas, el mismo orden y los mismos `revoke`/`grant` de la original. Único cambio: la rama `demo_hecha` es `select e.lead_id, min(e.creado_en), 'demo_hecha' … group by e.lead_id`. La cabecera suma el punto 6) |
 
-## La pasada `pasadaSegmentos`
-1. Importación: usa el dato que le pasa `manejarPendientesSalidas` o, sola, `importacionS1Hecha`. Si no está `hecha`: log `segmentos_esperando_importacion` y nada más.
-2. Lectura: `GET /rest/v1/leads?select=id,oferta,calificacion,consentimiento_marketing,etapa_venta,correo_secuencia,correo_estado,correo_paso,correo_agendo_desde,creado_en,citas(estado,inicio),lead_eventos(correo_secuencia)&or=(oferta.eq.diagnostico,and(correo_secuencia.eq.se,correo_estado.eq.terminado))&order=creado_en.desc,id.asc&limit=1000&offset=…`, página tras página hasta una corta (tope de resguardo 20 páginas). Sin email ni nombre.
-3. Un `PATCH` por lead a `/rest/v1/leads?id=eq.<uuid>` con exactamente lo que devuelve `transicionSegmento`; tope de 200 por pasada (un lead guardado deja de cambiar, así que la pasada siguiente sigue con los que faltan: nadie queda fuera para siempre, riesgo de volumen de la spec).
-4. Errores: `42703` → `segmentos_sin_migracion` (log); otro fallo de lectura → `segmentos_supabase_fallido` con `status` (error); `PATCH` fallido → `segmento_no_marcado` con `lead_id` y `status`, y sigue. Nunca lanza.
+Los archivos de la vuelta 1 (`salidas.ts` y el resto de `segmentos.ts`) siguen igual.
 
-## Criterios → test que lo cubre
-Todos en verde con `pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-escritura.test.ts` (2 archivos, 67 pruebas).
-- RF-62 · C1 a C6 → `segmentos.test.ts` › «RF-62 · C1 …» a «RF-62 · C6 …»
-- RF-62 · C7 → `secuencia-escritura.test.ts` › «RF-62 · C7 · quien viene de s3 o s4 entra a SE»
-- RF-62 · C8 a C10, C13 a C19 → `segmentos.test.ts` › «RF-62 · C8 …» … «RF-62 · C19 …». C19, segunda verificación: `git diff --name-only --diff-filter=A origin/dev...HEAD -- 'src/app/api' 'n8n' ':(exclude).fabrica'` no imprime nada
-- RF-62 · C11, C12 → `segmentos.test.ts` › «RF-62 · C11 …», «RF-62 · C12 …» (texto de la migración)
-- RN-24 · C1 a C19 → `segmentos.test.ts` › «RN-24 · C1 …» a «RN-24 · C19 …»
-- Suite completa: `pnpm exec vitest run` → 57 archivos, 680 pruebas en verde (incluida `n8n-sin-negocio.test.ts` sin cambios). `pnpm typecheck` sin errores. `eslint` de los 3 archivos de código: 0 errores (1 aviso que ya existía, `_ahora` de `transicionSe`). `base-vigente.mjs revisar` → 0 (SIN PLANTILLAS).
+## Pendientes del aprobador → cómo se atendieron
+1. **[rev-codigo] quien terminó SE completa y volvió a `s3` recibe otra vez se-e4.** `siguienteCorreoSe` devuelve `null` si se cumple `terminoSeCompleta` (`correo_secuencia ≠ se`, `correo_estado = terminado`, paso ≥ 5 y SE en el historial). Usa la señal del historial que pidió el aprobador: no frena a quien viene de S1 (RF-61 · C27, sin fila `se`) ni a quien cerró la rama corta (paso 3). La lectura no le da cupo: ver Desvíos, porque ahí no se pudo usar el historial.
+2. **[probador-rojo] caso nuevo.** Lo escribió la etapa 2. Ahora pasa: «RF-62 · C6 · quien terminó SE completa y volvió a s3 no recibe otra vez se-e4».
+3. **[rev-codigo] la vista y `momentoDemoHecha`.** La migración redefine `embudo_metrica` (`grep` encuentra `min(e.creado_en)` en la línea 175 y `security_invoker = true` en la 161). `momentoDemoHecha` usa `Math.min` (línea 192) y ya no queda ningún `Math.max` en el archivo.
+4. **[rev-codigo] constantes duplicadas.** `grep 'new Set(["baja", "rebote"'` y `grep 'new Set(["prueba", "cliente"])'` en `src/lib/correos/` dan una coincidencia cada uno (`secuencia-escritura.ts:63` y `:69`). `grep ULTIMO_CORREO_SE src/` no da nada. Las constantes quedaron en `secuencia-escritura.ts` y no en `motor.ts`, porque `motor.ts` no está en la §4 de este bloque (CE1).
 
-## Pendientes del aprobador
-- No aplica (vuelta 1).
+## Criterios → test
+- RF-62 · C6 (caso nuevo) y C7, RF-61 · C26/C27 → `src/lib/correos/secuencia-escritura.test.ts`, en verde.
+- RF-62 · C1 a C6 y C8 a C19, RN-24 · C1 a C19 → `src/lib/correos/segmentos.test.ts`, en verde (igual que en la vuelta 1).
+- `pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-escritura.test.ts` → 2 archivos, 68 pruebas en verde.
+- Suite completa: `pnpm exec vitest run` → 57 archivos y 681 pruebas en verde, entre ellas `migracion-escritura.test.ts`, `migracion-campana-segmentos.test.ts`, `integracion-cerebro.test.ts`, `integracion-seguimiento.test.ts` e `integracion-conversion.test.ts`.
+- `pnpm typecheck` sin errores. `eslint` de los dos `.ts`: 0 errores y 1 aviso que ya existía (`_ahora` de `transicionSe`).
+- `node scripts/fabrica/base-vigente.mjs revisar --spec .fabrica/tareas/151/01-spec.md` → 0 (SIN PLANTILLAS). `alcance.mjs verificar 151` → CE1 a CE3 CUMPLE.
 
 ## Desvíos
-- `pasadaSegmentos` acepta además `importacionS1Hecha?: boolean` en sus `deps` (como `pasadaSecuenciaDiagnostico`): así la cola consulta la importación una sola vez por pasada y la comparte con la S1, en vez de dos lecturas (S7 de RF-62: «sin copiarla»). Sin ese dato, la pasada la consulta sola (lo que prueban C13 y RN-24 · C19).
-- Consecuencia: con `sitio` vacío, `manejarPendientesSalidas` ahora hace también la lectura de la importación (antes solo la hacía con `sitio`). Ninguna prueba existente cambió.
-- `salidas.test.ts` y `salidas-rutas.test.ts` (en §4 «solo si…») no hizo falta tocarlos.
-- Una fila sin `creado_en` legible y sin estado de correo queda en `null` (no se toca), en vez de caer en la regla 15: la spec no lo dice y no mover a nadie es lo conservador.
+- **La lectura de SE no usa el historial.** La primera versión excluía según el historial: un embebido con alias, `se:lead_eventos(correo_secuencia)`, con `se.correo_secuencia=eq.se` y `se.is.null` dentro del `or`. Es la forma que admite `admiteLaLectura` y es PostgREST válido, pero rompía 12 pruebas de `integracion-seguimiento.test.ts` e `integracion-conversion.test.ts`. Su Supabase en memoria toma `se.correo_secuencia` como una columna de `leads` y no devuelve ningún lead, y el «Alcance NO» de `01-spec-INT-1.md:119-120` prohíbe tocar esos archivos («se corren tal cual», C12). Por eso la lectura excluye solo por columnas de `leads`: con paso ≥ 5 deja fuera a quien está en `se` y a quien está en `s3` y `terminado`. Conserva a `s1` (C27), a `s4`, a `ninguna` y a cualquier otro estado.
+- **Caso que queda fuera (pregunta para el aprobador).** Un lead que nunca estuvo en SE, en `s3`, `terminado`, con paso ≥ 5 de S1 y que después llega a `demo_hecha` en `escritura`. Pasa, por ejemplo, con quien hizo S1, S2 y S3 en el Diagnóstico y después se inscribe en `escritura`, porque `oferta` es la más reciente. La lectura no lo trae, así que no recibe se-e4, aunque `siguienteCorreoSe` se lo daría. Es el riesgo que el aprobador ya vio en la regla sin historial. Para cerrarlo hay que hacer una de dos cosas, y ninguna está en este bloque: que los Supabase en memoria de esas dos pruebas de integración entiendan un filtro sobre un embebido con alias, o sumar una columna en `leads` que diga «terminó SE». Cualquiera de las dos cambia el alcance (FA-128).
+- **Orden de despliegue.** La lectura de SE ahora pide `lead_eventos.correo_secuencia`, igual que la pasada de segmentos. Si el código llega a producción antes que la migración, PostgREST responde 400 (`42703`), la pasada de SE se detiene con `secuencia_supabase_fallido` y no sale ningún correo de SE hasta aplicarla. La migración ya era requisito: la pasada `crm` del bloque 1 lee `correo_ultima_apertura`.
+
+## Notas para quien aplique la migración (RO-02 · sigue `pendiente` en `docs/brain/migraciones-aplicadas.md`)
+- Además de lo del bloque 1, `20261230120000_campana_segmentos.sql` ahora redefine `leads_registrar_evento()`, el trigger `leads_evento_cambio` y la vista `public.embudo_metrica`. La vista conserva sus columnas y permisos; solo cuenta la demo hecha de cada lead en su primer momento. La consulta de `docs/embudo-escritura/metrica.md` no cambia.
+- Va **antes** de desplegar este código (Desvíos, orden de despliegue).
 
 ## Notas fuera de alcance (FA-128)
-- `docs/brain/migraciones-aplicadas.md` sigue diciendo `pendiente` para esta migración (es correcto). Quien la aplique debe saber que ahora también redefine `leads_registrar_evento()` y `leads_evento_cambio`.
-- El texto de RN-24 en la Spec (excepción de SE y regla 15) lo ajusta la sesión local al cerrar la tanda (Respuesta INT-1 · P2), como dice la spec.
+- Siguen las de la vuelta 1: el texto de RN-24 en la Spec lo ajusta la sesión local al cerrar la tanda (Respuesta INT-1 · P2).
+- No atendí la deuda baja de `06-aprobacion.json` (condicionar el `PATCH` al estado leído, el log del tope de páginas y `z.uuid()`). La primera cambia la URL que fija `segmentos.test.ts` (candado).
 
 ## Tests que creo mal (no los toqué: decide el aprobador)
-- Ninguno.
+- Ninguno. Los dos que piden el embebido con alias (`admiteLaLectura` de `secuencia-escritura.test.ts`) están bien: también aceptan la lectura sin alias. El choque está entre la lectura con alias y los Supabase en memoria de las pruebas de integración congeladas (ver Desvíos).

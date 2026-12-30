@@ -8,7 +8,9 @@
 --    (Respuesta RF-61 · P1). Solo toca filas sin estado de correo, nunca pisa uno y no borra nada;
 -- 4) la unica salida crm que pide esa copia (clave fija: volver a correr la migracion no la repite);
 -- 5) el segmento de correo en el historial (Spec RF-62): lead_eventos.correo_secuencia, leads_registrar_evento() que
---    la copia y leads_evento_cambio, que tambien dispara cuando cambia correo_secuencia. Sus 4 condiciones siguen.
+--    la copia y leads_evento_cambio, que tambien dispara cuando cambia correo_secuencia. Sus 4 condiciones siguen;
+-- 6) la vista embudo_metrica rehecha con las mismas columnas y permisos: como ahora cada cambio de segmento deja otra
+--    fila de lead_eventos con la misma etapa_venta, la demo hecha se cuenta una vez por lead, en su primer momento.
 -- RLS sigue activo y sin politicas; la funcion corre con los permisos de quien la llama y solo service_role la
 -- ejecuta (como lead_correo_por_email).
 
@@ -151,3 +153,49 @@ create trigger leads_evento_cambio
     or old.correo_secuencia is distinct from new.correo_secuencia
   )
   execute function public.leads_registrar_evento();
+
+-- Metrica mensual (RF-50), la misma vista de 20261214120000_embudo_escritura.sql con un solo cambio: la demo hecha de
+-- cada lead es su primera fila de lead_eventos con esa etapa (las etapas solo avanzan, RN-18). Sin esto, cada cambio de
+-- segmento posterior a la demo la contaria otra vez en el mes en que ocurre.
+create or replace view public.embudo_metrica
+with (security_invoker = true)
+as
+with hechos as (
+  select l.id as lead_id, l.creado_en as momento, 'lead' as hecho
+  from public.leads l
+  union all
+  select l.id, l.creado_en, 'calificado'
+  from public.leads l
+  where l.calificacion = 'califica'
+  union all
+  select c.lead_id, c.reservada_en, 'demo_agendada'
+  from public.citas c
+  where c.estado in ('agendada', 'hecha')
+  union all
+  select e.lead_id, min(e.creado_en), 'demo_hecha'
+  from public.lead_eventos e
+  where e.etapa_venta = 'demo_hecha'
+  group by e.lead_id
+  union all
+  select l.id, v.recibido_en, case v.evento when 'cuenta_creada' then 'prueba' else 'cliente' end
+  from public.conversiones v
+  join public.leads l on l.email = lower(v.email)
+  where v.evento in ('cuenta_creada', 'plan_contratado')
+)
+select
+  date_trunc('month', h.momento at time zone 'America/Santiago') as mes,
+  l.oferta as oferta,
+  l.utm_source as utm_source,
+  l.utm_content as utm_content,
+  count(distinct h.lead_id) filter (where h.hecho = 'lead') as leads,
+  count(distinct h.lead_id) filter (where h.hecho = 'calificado') as calificados,
+  count(distinct h.lead_id) filter (where h.hecho = 'demo_agendada') as demos_agendadas,
+  count(distinct h.lead_id) filter (where h.hecho = 'demo_hecha') as demos_hechas,
+  count(distinct h.lead_id) filter (where h.hecho = 'prueba') as pruebas,
+  count(distinct h.lead_id) filter (where h.hecho = 'cliente') as clientes
+from hechos h
+join public.leads l on l.id = h.lead_id
+group by 1, 2, 3, 4;
+
+revoke all on public.embudo_metrica from anon, authenticated;
+grant select on public.embudo_metrica to service_role;
