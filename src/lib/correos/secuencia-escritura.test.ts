@@ -6,6 +6,7 @@ import {
   armarSalidaSecuencia,
   codigoSeDelEvento,
   interesDecaidoSe,
+  marcaDelEnvio,
   medirEventoSe,
   pasadaSecuenciaEscritura,
   salidaSe,
@@ -726,6 +727,25 @@ describe("RN-19 · salida de la secuencia SE", () => {
     expect(claves(f)).toEqual([`secuencia:${uid(9)}:se-e1`]);
     expect(parchesDe(f, uid(1))).toHaveLength(0);
     expect(eventosCorreo(f).some((e) => e.body.lead_id === uid(1))).toBe(false);
+  });
+
+  it("RF-62 · C7 · quien viene de s3 o s4 entra a SE", () => {
+    const fila = (o: Record<string, unknown>) =>
+      lead(MARTES_10, { etapa_venta: null, creado_en: hace(MARTES_10, 1 * D), ...o }) as unknown as FilaLeadSe;
+
+    for (const correo_secuencia of ["s3", "s4", "ninguna"]) {
+      expect(siguienteCorreoSe(fila({ correo_secuencia }), MARTES_10), correo_secuencia).toBe(1);
+    }
+    for (const correo_secuencia of ["s1", "s2"]) {
+      expect(siguienteCorreoSe(fila({ correo_secuencia }), MARTES_10), correo_secuencia).toBeNull();
+    }
+    const viejo = fila({ correo_secuencia: "s3", creado_en: hace(MARTES_10, 8 * D) });
+    expect(siguienteCorreoSe(viejo, MARTES_10)).toBeNull();
+    expect(marcaDelEnvio(fila({ correo_secuencia: "s3" }), 1, MARTES_10)).toMatchObject({
+      correo_secuencia: "se",
+      correo_clics: 0,
+      interes: "frio",
+    });
   });
 
   it("RN-19 · C3 · quien agenda sale con su último correo", async () => {
