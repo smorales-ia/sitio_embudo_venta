@@ -2,10 +2,14 @@
   "id": "148",
   "titulo": "[lección a código] pnpm test da un falso rojo en Windows: un test compara literales con salto de línea contra un archivo",
   "rama": "fabrica/148-falso-rojo-windows-salto-linea",
-  "etapa": "spec",
+  "etapa": "bloqueada",
   "vueltas": 0,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "spec",
+    "motivo": "spec: avanzar rechazó 01-spec.md por formato dos veces seguidas (FA-137: C3 usa git archive, find -exec y git show sin excluir .fabrica, que el auditor ciego no puede correr)",
+    "fecha": "2026-12-30T02:38:56.317Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -18,6 +22,12 @@
       "etapa": "recepcion",
       "resultado": "ok",
       "fecha": "2026-12-30T02:30:13.292Z",
+      "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "BLOQUEADO: spec: avanzar rechazó 01-spec.md por formato dos veces seguidas (FA-137: C3 usa git archive, find -exec y git show sin excluir .fabrica, que el auditor ciego no puede correr)",
+      "fecha": "2026-12-30T02:38:56.317Z",
       "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE"
     }
   ]

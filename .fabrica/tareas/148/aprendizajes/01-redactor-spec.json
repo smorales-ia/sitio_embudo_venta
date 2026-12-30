@@ -1,0 +1,94 @@
+{
+  "version": 3,
+  "issue": 148,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T03:40:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/contexto.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar 5", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-56, RN-22, §6.8", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "CRLF y spec-mapa", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "parcial" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "cabecera: qué tests bloquea al constructor", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "revisarGit, revisarRutasEnComando, revisarRecursivo", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué tests de src/ leen archivos como texto sin normalizar el fin de línea",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/reglas/tests.md"],
+        "respuesta_hallada_en": "Grep readFileSync en src/**/*.test.ts: 35 lecturas de texto, 12 sin .replace(/\\r\\n/g, \"\\n\")"
+      },
+      {
+        "pregunta": "Qué comandos de Bash deja pasar la ceguera del auditor en un «Verifica»",
+        "donde_busco": [".claude/skills/spec-factory/SKILL.md", ".claude/skills/fabrica/referencia.md"],
+        "respuesta_hallada_en": ".claude/hooks/ceguera.mjs:150-208 (git archive siempre bloqueado; find -exec o | xargs bloqueado si sus rutas aún no existen; git show rev:ruta permitido)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "Un test que lee un archivo del repo como texto debe normalizar \\r\\n al leer; sin eso miente en Windows con core.autocrlf=true.",
+      "sintoma": "escritura.test.ts › RF-56 · C8 falla en Windows (expected 1142 to be less than -1) y pasa en el gate.",
+      "causa_raiz": "El helper leer() no normaliza y la aserción busca el literal \"\\n  }\\n\"; en CRLF indexOf da -1.",
+      "solucion": "Encadenar .replace(/\\r\\n/g, \"\\n\") a cada readFileSync(…, \"utf8\") de los tests y un guardián que lo barre.",
+      "prevencion": "Guardián src/lib/fin-de-linea.test.ts en el gate.",
+      "firma": "tests/fin-de-linea-crlf",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        { "ruta": "src/lib/escritura.test.ts", "linea": 16, "extracto": "const leer = (ruta: string): string => (existsSync(new URL(ruta, raiz)) ? readFileSync(new URL(ruta, raiz), \"utf8\") : \"\");" },
+        { "ruta": "src/lib/escritura.test.ts", "linea": 416, "extracto": "expect(src).toBeLessThan(fuente.indexOf(\"\\n  }\\n\", rama));" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/comandos.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/fin-de-linea.test.ts (C1 y C2 de la spec #148)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Sin terminal, el redactor no puede correr el comando de verificación que escribe; queda como supuesto para el probador.",
+      "causa_raiz": "La etapa spec de este proyecto solo tiene Read, Grep, Glob y Write; la skill spec-factory pide correr cada comando antes de escribirlo.",
+      "prevencion": "La spec marca el comando como no corrido (S4) y el probador deja su salida en su informe.",
+      "firma": "factory/redactor-sin-terminal",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/148/01-spec.md", "extracto": "S4 · Los comandos de C3 no los corrió el redactor (esta etapa no tiene terminal)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Un «Verifica» que copia el repo a otra carpeta no puede usar git archive (la ceguera lo bloquea siempre); se copia con cp -r de rutas exactas fuera de .fabrica y git show rev:ruta para un archivo de otra rama.",
+      "sintoma": "estado.mjs avanzar 148 spec rechazó la spec: «C3: el comando usa git archive HEAD … no está permitido al auditor (FA-137)».",
+      "causa_raiz": "La skill spec-factory solo avisa del ':(exclude).fabrica' de git diff; no dice que git archive está vetado ni que find -exec / | xargs se bloquean si sus rutas aún no existen al revisar el comando.",
+      "solucion": "C3 reescrito con mkdir -p + cp -r src docs/embudo-escritura …, git show origin/dev:src/lib/escritura.test.ts para el contraste y shopt -s globstar + sed -i en vez de find -exec.",
+      "prevencion": "Sumar a spec-factory §Criterios (junto a la regla del git diff) la lista corta de lo que la ceguera veta en un Verifica: git archive, find -exec o | xargs sobre rutas que todavía no existen, y nombrar la carpeta de la fábrica con un lector.",
+      "firma": "factory/verifica-sin-git-archive",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 164, "extracto": "if (sub === 'archive') return 'git archive empaqueta el repo junto con los informes ciegos: no está permitido al auditor'" },
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 203, "extracto": "if (rutas.length > 0 && !rutas.some((t) => contieneCiego(resolve(cwd, t), raiz))) continue" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs avanzar <id> spec ya lo rechaza; una prueba en ceguera.check.mjs con find -exec sobre /tmp inexistente documentaría el segundo caso",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

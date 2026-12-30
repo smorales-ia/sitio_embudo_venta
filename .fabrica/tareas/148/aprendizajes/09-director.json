@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 148,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE",
+  "fecha": "2026-12-30T02:45:00Z",
+  "paso": "spec",
+  "operacion": {
+    "minutos": 16,
+    "relanzados": [
+      { "agente": "redactor-spec", "motivo": "avanzar spec RECHAZADO por formato: C3 usaba git archive (FA-137); se relanzó con «Reintento: termina desde ahí»" }
+    ],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Sin terminal, redactor-spec escribe comandos que la ceguera veta (git archive, find -exec, git show sin excluir .fabrica) y falla 2 veces; debe poder validar su spec o tener la lista.",
+      "firma": "spec/criterio-comando-vetado-ceguera",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-137"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/estado.mjs avanzar 148 spec ok", "extracto": "C3: «git archive» … C3: «find -exec» … «git show» mostraría también los informes de .fabrica/tareas/ (FA-137: reescribe ese criterio)" }
+      ],
+      "destino_sugerido": "skill",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
