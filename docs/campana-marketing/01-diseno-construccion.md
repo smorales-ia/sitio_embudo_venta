@@ -1,0 +1,400 @@
+# Campaña de email marketing · Diseño de la construcción
+
+> **Qué es:** el diseño de la campaña completa de email marketing del embudo del Diagnóstico: los cuatro segmentos
+> (S1 a S4) sobre un solo motor, la asistencia a la reunión en un clic y el boletín mensual.
+> **Para quién:** la fábrica (que lo construye con [02-plan-construccion-tandas.md](02-plan-construccion-tandas.md))
+> y Sergio.
+> **Fecha:** 30-dic-2026 · **Decidió:** el equipo de expertos (arquitectura de datos, correo saliente, producto,
+> ley 21.719) a partir del pedido `docs/_pedidos/Pedidos_Nuevos_20261230/RF_CampMarketing_EmbudoVta_V1.docx` y del
+> diseño que Sergio aprobó el 26-nov-2026 (`docs/decisiones-celular-recordatorios-email.md` §3).
+> **Manda sobre este documento:** la Spec (`docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` §2.6 y §2.7). Los
+> requisitos que la fábrica construye son RF-61 a RF-66 y RN-24 a RN-27; aquí está el cómo y el porqué.
+
+---
+
+## 0. Decisiones de partida
+
+Son las que el equipo tomó para que esta campaña no quede a medias ni rompa lo que ya funciona. Ninguna tarea de la
+fábrica las puede cambiar sola.
+
+| # | Decisión | Por qué |
+|---|---|---|
+| **D1** | **Un solo motor de correo, el de la oferta `escritura` (RF-53):** el estado en Supabase, la app decide, la cola de salida (RF-44) entrega y el workflow `embudo-salidas` envía con Brevo | El pedido proponía dos rutas nuevas (`/api/marketing/*`) y un tercer workflow. Sería un segundo cerebro, contra RN-15, y dejaría el estado repartido entre HubSpot y Supabase. Con el motor que ya está en producción desde el 21-dic-2026, S2 a S4 son reglas y textos, no infraestructura |
+| **D2** | **S1 se muda a Supabase antes de construir S2 (cierra TBD-20)** | Si S1 se queda en las 9 propiedades `iapro_email_*` y S2 a S4 nacen en Supabase, la regla «un correo cada 2 días por persona» (RN-25) no se puede calcular: nadie sabría todo lo que ya recibió esa persona |
+| **D3** | **Brevo no decide nada: no se usan sus listas ni sus automatizaciones** | Es la misma regla que n8n (RN-15). Las automatizaciones del plan gratis están limitadas a 2.000 contactos y meterían la lógica del embudo en una herramienta que no se prueba ni se versiona. Brevo envía, avisa eventos y gestiona la baja: nada más |
+| **D4** | **No se crea ninguna propiedad nueva en HubSpot** | El plan gratis va en 9 de 10 propiedades personalizadas (§2.1.1) y un segundo pipeline o una propiedad más exige plan pago. El segmento vive en `leads.correo_secuencia` y la asistencia en `leads.asistio` |
+| **D5** | **La asistencia se marca en un clic desde un correo, no en el CRM** | El pedido dejaba a Sergio marcando `iapro_asistio` en HubSpot después de cada reunión. Un clic en un botón del aviso que ya le llega es menos trabajo, no gasta la última propiedad libre y deja el dato donde se decide (Supabase) |
+| **D6** | **S1 se queda como está: 7 correos** | La sección 4 del pedido repetía el diseño del 26-nov-2026 (4 correos en 10 días). Esos 7 correos ya están escritos, aprobados por Sergio el 4-dic-2026 y publicados en producción: cambiarlos ahora sería rehacer trabajo terminado sin ninguna razón de negocio |
+| **D7** | **El boletín de S4 es el mismo boletín mensual del pie del sitio (cierra TBD-16)** | Dos boletines serían dos listas, dos bajas y dos textos para lo mismo: un caso real y una idea, una vez al mes |
+| **D9** | **El lead viejo que calificó y aceptó marketing, sin cita y fuera de la ventana de 7 días de RN-09, entra a `s3`** | Son los leads que ya estaban guardados cuando se encendió S1: dieron el consentimiento y hoy no reciben nada. S3 es la puerta más suave (contenido cada 15 días, sin venta, con pausa automática a los 90 días sin clic). Responde también la pregunta abierta del pedido: la campaña parte con los leads ya guardados, no solo con los nuevos |
+| **D10** | **Quien está en `s3` o `s4` del Diagnóstico y después pide la oferta `escritura` y califica, pasa a SE** | Pidió algo más específico y con venta propia. Sale del segmento del Diagnóstico mientras dure SE y vuelve a `s3` al terminarla. RN-25 ya impide que reciba dos correos con menos de 2 días. Es la única excepción a RN-19 |
+| **D8** | **Ningún secreto nuevo, ninguna cuenta nueva, ningún workflow nuevo** | Brevo, su dominio autenticado (`correo.iapro.cl`), `BREVO_API_KEY`, `BREVO_WEBHOOK_TOKEN` y `embudo-salidas` ya están en producción desde diciembre. Lo único que Sergio pega en la última tanda es la migración de Supabase |
+
+---
+
+## 1. Lo que ya existe y no se toca
+
+Antes de construir nada, esto ya está en producción y la campaña se apoya en ello. **Ninguna tanda puede dejarlo sin
+funcionar.**
+
+| Pieza | Dónde | Qué pasa si se rompe |
+|---|---|---|
+| Secuencia S1, 7 correos | Spec §2.6, `docs/email/secuencia-s1.md` | Quien calificó y no agendó deja de recibir la única secuencia viva hoy |
+| Recordatorios de la cita | Spec §2.4 (RF-25 a RF-29) | Quien agendó no sabe que tiene reunión. **Son mensajes de servicio: no dependen del consentimiento de marketing (RN-08) y nunca se posponen** |
+| Cola de salida y `embudo-salidas` | Spec §6.3 (RF-44), n8n iapro · **PRODUCCIÓN** | No sale ningún correo de la oferta `escritura`, ni ningún dato al CRM |
+| Webhook de eventos de Brevo | Spec §2.6 (RF-36), `POST /api/email/brevo` | No se registran clics, bajas, rebotes ni quejas: el interés queda congelado y una baja no se respeta |
+| Baja en un clic y `/agendar` | Spec §2.6 (RF-37, RF-38) | Un correo sin baja válida es una infracción de la ley 21.719 y una denuncia de spam |
+| Secuencia SE de la oferta `escritura` | Spec §6.6 (RF-53) | La venta del SaaS jurídico deja de seguirse por correo |
+| Dominio `correo.iapro.cl` autenticado | Cloudflare + Brevo (4-dic-2026) | Todo correo cae en spam |
+
+**Regla de la tanda A:** la mudanza de S1 (RF-61) se hace sin perder ni un envío. Quien esté a medio camino de la
+secuencia sigue en el mismo paso: la migración copia el estado de las 9 propiedades a `leads.correo_*` antes de que el
+motor nuevo tome el control, y `embudo-email-envios` se despublica recién cuando la pasada nueva responda bien.
+
+---
+
+## 2. Arquitectura: un solo motor
+
+```
+  [ la app ]  decide todo, leyendo Supabase
+      │
+      │  1. calcula el segmento de cada lead        (RF-62 · leads.correo_secuencia)
+      │  2. calcula qué correo toca de ese segmento (RF-61, RF-64, RF-65, RF-66)
+      │  3. arma el correo entero: asunto, HTML, texto, cabeceras de baja
+      ▼
+  [ salidas ]  cola en Supabase, destino «correo»   (RF-44, ya construido)
+      ▼
+  [ n8n · embudo-salidas ]  cada 10 minutos, sin ningún IF de negocio
+      ▼
+  [ Brevo ]  envía con la API transaccional, etiqueta <segmento>-e<n>
+      │
+      ▼
+  [ POST /api/email/brevo ]  apertura, clic, rebote, queja, baja  (RF-36, ya construido)
+      ▼
+  [ Supabase ]  correo_eventos + leads.interes            y, de copia, las 9 propiedades de HubSpot
+```
+
+**Lo que no hay:** ni `/api/marketing/pendientes`, ni `/api/marketing/sincronizado`, ni `embudo-email-marketing`, ni
+listas de Brevo, ni automatizaciones de Brevo. Los requisitos del pedido RF-31, RF-32 y RF-33 quedan cubiertos por
+RF-44 y RF-36, que ya existen y ya están probados.
+
+### Por qué esto es más barato que lo que pedía el documento
+
+| Pedido original | Este diseño |
+|---|---|
+| 2 rutas firmadas nuevas | 0: usa `POST /api/salidas/{pendientes,hecha}` |
+| 1 workflow nuevo de n8n | 0: usa `embudo-salidas` |
+| 3 propiedades nuevas en HubSpot (`iapro_segmento_email`, `iapro_brevo_sincronizado`, `iapro_asistio`) | 0: el plan gratis no las tiene |
+| 4 secuencias armadas a mano en Brevo | 0: los correos los arma la app y se prueban con `fetch` simulado |
+| Clave de API de Brevo por pegar | 0: ya está en n8n iapro · PRODUCCIÓN desde el 30-nov-2026 |
+| Registros DNS por agregar | 0: `correo.iapro.cl` quedó autenticado el 4-dic-2026 |
+
+---
+
+## 3. Los cuatro segmentos
+
+Una persona está en **un solo segmento a la vez** (RN-24) y lo decide la app en cada pasada de la cola, nunca una
+herramienta externa.
+
+| Segmento | Quién entra | Qué recibe | Cuándo sale |
+|---|---|---|---|
+| **S1** · Calificó y no agendó | RN-09, sin cambios | Los 7 correos de `docs/email/secuencia-s1.md` | Agenda → S2 · termina los 7 → S3 · baja, rebote o queja → fuera |
+| **S2** · Agendó | Cita `agendada` o `hecha` | **Nada** entre la reserva y el fin de la cita (RN-26). Después: asistió → 1 correo de resumen y próximos pasos; no asistió → 2 correos para reagendar (a las 2 h y a los 3 días) | Reagenda → vuelve a S2 desde cero · contrata o responde → fuera (lo marca Sergio) · termina → S3 |
+| **S3** · Todavía no es el momento | `no_es_momento`, o terminó S1 o S2 sin agendar | Un correo cada 15 días con un caso y una idea según su proceso; cada 2 meses, la invitación al diagnóstico | Agenda → S2 · 90 días sin ningún clic → `pausado` · baja → fuera |
+| **S4** · No es para ti | `no_es_para_ti`, o se suscribió al boletín del pie del sitio | Solo el boletín mensual: un caso y una idea, sin venta ni invitación a agendar | Baja → fuera |
+| **ninguna** | Sin la casilla de marketing marcada | Nada, nunca | — |
+
+### Las transiciones, una por una
+
+| De | A | Qué la dispara | Dónde queda |
+|---|---|---|---|
+| cualquiera | `s2` | El webhook de Calendly (RF-25) deja la cita `agendada` | `correo_agendo_desde` guarda el último correo que recibió antes de agendar (RN-14) |
+| `s1` | `s3` | Se envió el correo 7 y no agendó | `lead_eventos` |
+| `s2` | `s2` (de nuevo) | Reprograma la cita | El contador de S2 vuelve a 0; los recordatorios se vacían (RF-25) |
+| `s2` | `s1` | Cancela la cita y le quedaban correos de S1 | Retoma en el paso donde estaba |
+| `s2` | `s3` | Cancela y ya no le quedan correos de S1, o terminó S2 | `lead_eventos` |
+| `s3` | `pausado` | 90 días corridos sin ningún clic válido | `correo_estado = pausado`; no se le vuelve a escribir |
+| `pausado` | `s3` | Un clic válido, o vuelve a entrar por el formulario | `correo_estado = activo` |
+| sin segmento | `s3` | Calificó, aceptó marketing, no tiene cita y su ventana de 7 días de RN-09 ya cerró (D9) | `lead_eventos`; parte en el primer correo quincenal, nunca en la invitación |
+| `s3` o `s4` | `se` | Pide la oferta `escritura` y califica (D10) | Al terminar SE vuelve a `s3` |
+| cualquiera | fuera | Baja, rebote duro o queja de spam | `correo_estado` y `consentimiento_marketing = false` (RN-27) |
+
+**La asistencia no cambia el segmento:** decide qué rama de S2 corre. Sin respuesta a la asistencia después de 72
+horas, S2 no manda nada y el lead espera; a los 15 días pasa a S3 igual, para que nadie quede detenido por un clic que
+nunca llegó.
+
+---
+
+## 4. Datos nuevos
+
+Migración `supabase/migrations/20261230120000_campana_segmentos.sql`. Todo lo demás ya existe desde la migración del
+14-dic-2026: `correo_secuencia`, `correo_paso`, `correo_estado`, `correo_ultimo_envio`, `correo_ultimo_clic`,
+`correo_clics`, `correo_agendo_desde`, `interes` y la tabla `correo_eventos`.
+
+| Dato | Dónde | Valores | Para qué |
+|---|---|---|---|
+| `asistio` | `leads` · boolean, nulo por defecto | `true` · `false` · nulo (sin respuesta) | Elige la rama de S2 (RF-63, RF-64) |
+| `asistio_en` | `leads` · timestamptz | Cuándo se marcó | Idempotencia del clic |
+| `asistio_aviso_en` | `leads` · timestamptz | Cuándo salió el aviso al dueño | Que el aviso salga una sola vez por cita |
+| `correo_pausado_en` | `leads` · timestamptz | Cuándo se pausó por desinterés | Regla de los 90 días de S3 (RF-65) |
+| `boletin_ultimo_envio` | `leads` · timestamptz | Último boletín enviado | Que el boletín salga una vez al mes (RF-66) |
+| `correo_ultima_apertura` | `leads` · timestamptz | Última apertura registrada | Que `iapro_email_ultima_apertura` del CRM no quede con una fecha vieja que parece actual. Solo referencia: ninguna decisión la lee (RN-12) |
+
+Valores de `correo_secuencia`: `s1` · `s2` · `s3` · `s4` · `se` (la de la oferta `escritura`) · `ninguna`.
+Valores de `correo_estado` (ya existentes): `activo` · `terminado` · `agendo` · `baja` · `rebote` · `queja` ·
+`pausado` · `convertido`.
+
+**Copia al CRM.** Cada cambio de `correo_secuencia`, `correo_paso`, `correo_estado`, `interes` o `asistio` encola una
+salida `crm` que escribe las 9 propiedades `iapro_email_*` e `iapro_interes` del contacto. Es solo para que Sergio lo
+vea en HubSpot: **ninguna decisión las lee** (D4). La asistencia no tiene propiedad en HubSpot y queda en el aviso del
+correo y en Supabase.
+
+---
+
+## 5. Asistencia a la reunión, en un clic
+
+1. La cita termina (`iapro_cita_inicio` + 30 min).
+2. A los 30 minutos, la cola manda a `EMAIL_AVISOS_DUENO` un aviso con el nombre, la empresa, el email, el proceso
+   principal y dos botones.
+3. Sergio aprieta uno. Se abre `/cita/asistencia` con el resultado y no hay nada más que hacer.
+
+- Los dos botones son enlaces con el token firmado de RN-13, con **otro propósito** que el de agendar y el de la baja:
+  un token de baja no sirve para marcar asistencia ni al revés.
+- El clic hace `POST`, nunca un `GET` que escriba: los antivirus de correo abren los enlaces y marcarían asistencia
+  sola. El `GET` solo pinta la pantalla con el botón.
+- Es idempotente: dos clics dejan una sola marca, y el segundo muestra «Ya estaba marcada».
+- Si Sergio no aprieta nada, no pasa nada malo: S2 calla y a los 15 días el lead pasa a S3.
+
+---
+
+## 6. Los textos
+
+Viven en `src/content/email-campana.ts` con una prueba «tal cual» (como `escritura.ts`). Se leen con las mismas reglas
+de `docs/email/secuencia-s1.md` §2: `{nombre}` es la primera palabra del nombre; `{empresa}`, la empresa;
+**[Variante por proceso]** cambia con los 6 valores de `iapro_proceso_principal`; `[DATO REAL: …]` lo completa Sergio y
+si no hay dato se borra la frase entera; **Confirmar** marca un caso que no se envía hasta que Sergio lo confirme
+(mientras tanto va el bloque genérico). Tono: tuteo, español de Chile neutro, sin exclamaciones, sin jerga y sin
+culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mismos de §2.6.1.
+
+### 6.1 S2 · asistió · `s2-e1` · a las 2 horas del fin de la reunión
+
+- **Asunto:** {nombre}, lo que vimos hoy y por dónde partir · Sin nombre: Lo que vimos hoy y por dónde partir
+- **Vista previa:** Tu resumen en tres puntos y el siguiente paso.
+- **Cuerpo:**
+
+  > Hola {nombre}:
+  >
+  > Gracias por los 30 minutos. Este es el resumen de lo que conversamos sobre {empresa}, para que no se pierda:
+  >
+  > 1. La tarea que más horas te quita hoy.
+  > 2. Cómo se puede hacer sin que nadie la repita a mano.
+  > 3. Por cuál conviene partir, y por qué esa primero.
+  >
+  > **[Variante por proceso]** — una frase con el primer paso concreto de su proceso. Ejemplo para `documentos`: «En tu
+  > caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la plantilla.»
+  >
+  > Si quieres avanzar, respóndeme este correo con una línea y te mando la propuesta. Si prefieres esperar, también
+  > está bien: te seguiré escribiendo una idea o un caso cada tanto.
+  >
+  > Equipo iapro
+
+- **utm_content:** `s2-e1`
+
+### 6.2 S2 · no asistió · `s2-e2` · a las 2 horas de la hora reservada
+
+- **Asunto:** {nombre}, ¿lo dejamos para otro día? · Sin nombre: ¿Lo dejamos para otro día?
+- **Vista previa:** Tu hora quedó libre. Elegir otra toma un minuto.
+- **Cuerpo:**
+
+  > Hola {nombre}:
+  >
+  > Te esperamos hoy y no alcanzaste a entrar. Pasa, no hay problema.
+  >
+  > La reunión son 30 minutos y sales con las 3 tareas de {empresa} que más horas se llevan y por cuál conviene
+  > partir. No tienes que preparar nada.
+  >
+  > **Una idea mientras tanto:** la tarea que más conviene automatizar casi nunca es la más difícil, es la que se
+  > repite todos los días sin cambiar.
+  >
+  > **[Elegir otra hora]({enlace_agenda})**
+  >
+  > Equipo iapro
+
+- **utm_content:** `s2-e2`
+
+### 6.3 S2 · no asistió · `s2-e3` · a los 3 días
+
+- **Asunto:** Última vez que te escribo por esto
+- **Vista previa:** Dejo tu hora disponible para otra persona.
+- **Cuerpo:**
+
+  > Hola {nombre}:
+  >
+  > No te escribo más por la reunión. Si en algún momento te sirve, el enlace queda abajo y lo puedes usar cuando
+  > quieras.
+  >
+  > **[Variante por proceso]** — un error común de su proceso, en dos líneas, de los guiones de `docs/contenido/`.
+  >
+  > Te voy a seguir escribiendo de vez en cuando una idea o un caso de automatización, que es lo que pediste. Si ya no
+  > te sirven, te das de baja abajo en un clic.
+  >
+  > **[Elegir una hora]({enlace_agenda})**
+  >
+  > Equipo iapro
+
+- **utm_content:** `s2-e3`
+
+### 6.4 S3 · cada 15 días · `s3-c<n>`
+
+No son correos distintos: es **una plantilla** que la app arma con el caso o la idea que toca, según el proceso
+principal y el tamaño de la empresa. Se recorren los contenidos de `docs/contenido/guiones.md` sin repetir, y cuando se
+acaban vuelve a empezar por el primero.
+
+- **Asunto:** [Variante por proceso] — siempre el contenido, nunca la venta. Ejemplo para `atencion`: «Las 40 preguntas
+  que tu equipo responde todos los días»
+- **Vista previa:** Un caso y una idea, en dos minutos de lectura.
+- **Cuerpo:**
+
+  > Hola {nombre}:
+  >
+  > **[El caso]** — qué hacía la empresa antes, qué cambió y qué se midió. `[DATO REAL: …]` si lo hay; si no, va el
+  > caso sin cifra. **Confirmar** cada caso antes del primer envío.
+  >
+  > **[La idea]** — una cosa concreta que puede hacer esta semana sin contratar nada.
+  >
+  > Equipo iapro
+  >
+  > *Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.*
+
+- **utm_content:** `s3-c<n>`
+- **Sin botón de agenda.** El cierre de venta va solo en el correo bimestral.
+
+### 6.5 S3 · cada 2 meses · `s3-invita`
+
+- **Asunto:** {nombre}, ¿lo vemos juntos en 30 minutos? · Sin nombre: ¿Lo vemos juntos en 30 minutos?
+- **Vista previa:** Gratis, por videollamada, sin preparar nada.
+- **Cuerpo:**
+
+  > Hola {nombre}:
+  >
+  > Te he mandado ideas y casos estos meses. Si quieres verlo aplicado a {empresa}, hacemos un diagnóstico de 30
+  > minutos por videollamada: revisamos cómo trabajan hoy y te vas con las 3 tareas que más conviene automatizar y por
+  > cuál partir.
+  >
+  > Es gratis, no tienes que preparar nada y no hay nada que firmar después.
+  >
+  > **[Elegir mi hora]({enlace_agenda})**
+  >
+  > Equipo iapro
+
+- **utm_content:** `s3-invita`
+
+### 6.6 S4 y el pie del sitio · boletín mensual · `boletin-<aaaa-mm>`
+
+El mismo correo para los dos: quien quedó «no es para ti» y quien se suscribió desde el pie del sitio.
+
+- **Asunto:** Un caso real de IA aplicada a PyMEs · <mes>
+- **Vista previa:** Qué se automatizó, qué cambió y qué puedes copiar.
+- **Cuerpo:**
+
+  > Hola {nombre}:
+  >
+  > **[El caso del mes]** — una empresa, qué hacía a mano, qué se automatizó y qué se midió. Sin nombre del cliente y
+  > sin cifra que no esté validada.
+  >
+  > **[Para copiar]** — una cosa que cualquiera puede probar esta semana, con herramientas que ya tiene.
+  >
+  > Equipo iapro
+  >
+  > *Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.*
+
+- **utm_content:** `boletin-<aaaa-mm>`
+- **Nunca lleva botón de agenda ni oferta.** Es lo que se prometió al marcar la casilla.
+
+### 6.7 Aviso de asistencia al dueño · `aviso-asistencia`
+
+No es marketing: va a `EMAIL_AVISOS_DUENO` y no lleva baja.
+
+- **Asunto:** ¿Asistió {nombre} de {empresa}?
+- **Cuerpo:** nombre, empresa, email, proceso principal, tamaño, hora de la cita en hora de Chile, y los dos botones
+  **[Sí, asistió]** y **[No llegó]**. Abajo, una línea: «Si no aprietas nada, no se le manda ningún correo.»
+
+### 6.8 Pantallas de `/cita/asistencia` (literal)
+
+Viven en `src/content/email-campana.ts`.
+
+| Caso | Elemento | Texto |
+|---|---|---|
+| Antes de marcar | Título | ¿Asistió a la reunión? |
+| | Texto | Marca lo que pasó y le mandamos el correo que corresponde. Si no marcas nada, no se le escribe. |
+| | Botones | Sí, asistió · No llegó |
+| Marcado «asistió» | Título | Listo, quedó como asistió |
+| | Texto | En un par de horas le llega el resumen con los próximos pasos. |
+| Marcado «no llegó» | Título | Listo, quedó como no llegó |
+| | Texto | Le vamos a escribir dos veces para que elija otra hora, y después lo dejamos tranquilo. |
+| Ya estaba marcada | Título | Ya estaba marcada |
+| | Texto | Esta reunión ya tenía respuesta. No se manda nada dos veces. |
+| Enlace que no sirve | Título | Este enlace ya no sirve |
+| | Texto | Puede que esté incompleto o que sea de otra reunión. Escríbenos a contacto@iapro.cl. |
+
+---
+
+## 7. Medición
+
+Se suma a la tabla semanal de `docs/email/secuencia-s1.md` §5, ahora separada por segmento.
+
+| Indicador | Cómo se lee | Alerta |
+|---|---|---|
+| Citas desde el correo, por segmento | Leads con `correo_agendo_desde`, agrupados por `correo_secuencia` | Es el indicador que importa |
+| Reagendadas desde S2 | Citas nuevas de quien recibió `s2-e2` o `s2-e3` | Bajo 10 %: revisar el asunto de `s2-e2` |
+| Respuesta de asistencia | Citas con `asistio` no nulo ÷ citas terminadas | Bajo 80 %: el aviso no se está leyendo |
+| Pausados de S3 | Leads con `correo_estado = pausado` ÷ leads de S3 | Sobre 40 %: el contenido de S3 no sirve |
+| Bajas por segmento | Bajas ÷ entregados, por segmento | Sobre 1 % en un segmento: revisar su frecuencia |
+| Quejas de spam | Quejas ÷ entregados | Sobre 0,1 % hay que revisar; sobre 0,3 % se pausa el segmento |
+
+---
+
+## 8. Privacidad (ley 21.719)
+
+- Entra solo quien marcó la casilla de marketing, con su fecha y hora guardadas (RF-22). Quien no la marcó queda en
+  `correo_secuencia = ninguna` y nunca recibe nada.
+- **El celular nunca sale del CRM y de Supabase:** no se manda a Brevo ni entra a ninguna campaña, en ningún paso
+  (RN-09). La promesa de la landing es literal.
+- Cada correo de marketing lleva la baja en un clic (RF-37) y la baja vuelve al CRM.
+- La baja manda: quien se dio de baja no vuelve a entrar a ningún segmento aunque llene el formulario otra vez sin
+  marcar la casilla (RN-27).
+- Brevo (Francia, Unión Europea) ya está en la tabla de proveedores de `content/legal/privacidad.md` con su finalidad
+  y el registro de aperturas y clics (TBD-12, cerrado el 28-nov-2026): **no hay proveedor nuevo que agregar.**
+- El aviso de asistencia va al dueño, no al lead, y no lleva datos de más: nombre, empresa, email y respuestas del
+  formulario, que ya son suyos.
+- Las pruebas nunca llaman a Brevo, HubSpot ni Supabase de verdad: `fetch` simulado (RNF-04).
+
+---
+
+## 9. Lo que hace Sergio
+
+Durante las tres tandas de construcción: **nada**, salvo crear cada issue y mezclar su PR. Todo lo que pide el pedido
+original (cuenta de Brevo, clave de API, registros DNS) ya estaba hecho en diciembre.
+
+En la última tanda, en su PC ([04-sesiones-y-ultima-tanda.md](04-sesiones-y-ultima-tanda.md)):
+
+1. Aplicar la migración `20261230120000_campana_segmentos.sql` en Supabase (la sesión le marca dónde pegar).
+2. Despublicar `embudo-email-envios` en el n8n de iapro · **PRODUCCIÓN**, cuando la pasada nueva responda bien.
+3. Confirmar los casos de S3 y del boletín, uno por uno: «real» o «no». Mientras un caso no esté confirmado, ese
+   proceso recibe el bloque genérico.
+4. Después de cada reunión: un clic en el correo. Eso reemplaza a marcar `iapro_asistio` a mano.
+
+---
+
+## 10. Trampas conocidas
+
+- **El correo 7 de S1 y el primero de S3 pueden caer el mismo día.** Por eso RN-25 cuenta los correos de todos los
+  segmentos juntos, no de cada secuencia por separado.
+- **Un recordatorio de la cita no es un correo de marketing** y nunca se pospone por la regla de los 2 días (RN-08).
+- **Los antivirus de correo abren los enlaces.** Por eso el clic de asistencia y la baja son `POST`, y un clic que
+  llega antes de 2 minutos del envío no cuenta como interés (RN-12).
+- **Importar un archivo en n8n agrega nodos en vez de reemplazarlos**, y «Execute step» guarda los cambios del nodo
+  (comprobado el 22-dic-2026): no hace falta importar nada en esta campaña, pero si se toca `embudo-salidas`, se
+  importa siempre sobre un flujo nuevo y vacío.
+- **El plan gratis de Brevo manda 300 correos al día** y pone su logo en el pie. La cola pide 50 por pasada: alcanza.
+- **El plan gratis de Supabase se pausa a los 7 días sin uso.** Ya lo cubre `supabase-despierto` (TBD-15).

@@ -27,6 +27,7 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 | Valores públicos: Pixel, enlace de Calendly, video | `src/config/publico.ts` (una `NEXT_PUBLIC_*` con valor tiene prioridad; queda fija al compilar) |
 | Datos legales de la empresa | `src/config/empresa.ts` → tokens de `content/legal/*.md` |
 | Lógica pura (con su prueba al lado) | `src/lib/` |
+| Réplica autónoma del embudo (Spec §7) | `replica/` (runner, decisor, verificador, redactor y kits), **fuera de `src/`**; no importa nada de la app salvo `src/lib/firma.ts` y los catálogos de `src/lib/lead.ts` y `src/lib/ofertas/`. Su vía por fixture sí vive con los tests: `src/lib/replica/` |
 | Pasos del embudo | `src/components/funnel/` (orquesta `Funnel.tsx`) |
 
 ## Pantalla y servidor

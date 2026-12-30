@@ -28,6 +28,8 @@ de proyecto; aquí, dónde está cada cosa.
 | Perfil de Instagram y Facebook (roadmap fase 2): bio, posts fijados, destacadas, comentario → DM (hoy con n8n + Meta, RF-59; el documento aún dice ManyChat), enlaces con UTM y pasos de Sergio | [../contenido/perfil-instagram.md](../contenido/perfil-instagram.md) |
 | Sitio iapro.cl (Home y /documentos): copy v3.0 literal y las decisiones donde choca con el embudo | [../contenido/sitio-iapro-v3.md](../contenido/sitio-iapro-v3.md) |
 | Email marketing: secuencia S1 de 7 correos, textos, seguimiento en HubSpot y medición | [../email/secuencia-s1.md](../email/secuencia-s1.md) |
+| Campaña de email marketing (S1 a S4, asistencia en un clic, boletín): diseño, plan de 3 tandas, sesiones de la última tanda | [../campana-marketing/README.md](../campana-marketing/README.md) |
+| Réplica autónoma del embudo (Spec §7): el runner que recorre el embudo en `dev`, el verificador diario de lo que configura una persona, diseño, plan de 6 tandas y sesiones de la última tanda | [../replica-autonoma/README.md](../replica-autonoma/README.md) |
 | Guion del video de `/gracias` | [../guion-video-gracias.md](../guion-video-gracias.md) |
 | Pasos de Sergio para lanzar el Peldaño 1 (HubSpot, Railway, Calendly) | [../guias/tus-pasos.md](../guias/tus-pasos.md) |
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
