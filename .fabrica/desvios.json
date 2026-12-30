@@ -1,4 +1,4 @@
 {
   "_leeme": "Desvíos declarados de esta copia respecto de la fábrica (FB-06): ruta → motivo. Cada entrada es un archivo de la fábrica que este proyecto cambió a propósito; la próxima actualización de la fábrica lo pisa si el arreglo no entra también a smorales-ia/fabrica.",
-  ".github/workflows/fabrica-al-dia.yml": "Arreglo del SIGPIPE con pipefail: el paso que compara la versión instalada se creía incapaz de lanzar el gate porque «gh api | base64 -d | grep -qE» mataba la tubería. Pendiente de subir el mismo arreglo a smorales-ia/fabrica (en 1.1.18 el bug sigue)."
+  ".github/workflows/fabrica-al-dia.yml": "Arreglo del SIGPIPE con pipefail: el paso que compara la versión instalada se creía incapaz de lanzar el gate porque «gh api | base64 -d | grep -qE» mataba la tubería. Pendiente de subir el mismo arreglo a smorales-ia/fabrica (en 1.1.18 el bug sigue): issue smorales-ia/fabrica#64, que además reporta el mismo patrón sin arreglar en auto-merge.yml."
 }
