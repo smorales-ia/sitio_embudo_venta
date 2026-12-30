@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-30T17:10:00.000Z",
+  "paso": "recepcion",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/issue.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de email, campaña y salidas", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-34 a RF-62, RN-24, RN-25", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 por el mapa", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "tandas A, B y C", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué ADR decide la campaña de correo (un solo motor, copia a HubSpot)?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/decisiones/ (Grep correo, email, salidas, campaña)"]
+      },
+      {
+        "pregunta": "¿Qué issue es la tanda B o la C (RF-63 a RF-66)?",
+        "donde_busco": [".fabrica/tareas/*/issue.md (Grep RF-63 a RF-66)", "docs/campana-marketing/02-plan-construccion-tandas.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "leccion",
+      "resumen": "Los números de issue de las tandas B y C no existen todavía; el plan no los fija.",
+      "firma": "spec/alcance-sin-numero",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "linea": 96, "extracto": "tanda B: RF-63, RF-64, RN-26" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "recepcion-02",
+      "tipo": "puntero_roto",
+      "resumen": "El mapa de la Spec marca «retirada» en la columna de estado de RF-61; la Spec dice pendiente.",
+      "firma": "spec/mapa-estado-distinto",
+      "evidencia": [
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 131, "extracto": "RF-61 … retirada | 204 (§2.7 · retirada)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de RF-61 en docs/brain/spec-mapa.md contra la fila de la Spec línea 204",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

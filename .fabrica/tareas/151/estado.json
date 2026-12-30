@@ -2,7 +2,7 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "recepcion",
+  "etapa": "spec",
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
@@ -13,12 +13,82 @@
       "resultado": "iniciada (tanda)",
       "fecha": "2026-12-30T16:56:32.703Z",
       "sesion": "cse_019NUuk9cLLK43grYCyVv2DR"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T16:58:38.830Z",
+      "sesion": "cse_019NUuk9cLLK43grYCyVv2DR"
     }
   ],
   "tanda": {
     "fase": "specs",
-    "rfs": [],
+    "rfs": [
+      "RF-61",
+      "RF-62",
+      "RN-24",
+      "RN-25",
+      "INT-1"
+    ],
     "bloque_actual": 1,
-    "bloques": []
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "un solo motor de S1 (migración y copia)",
+        "rfs": [
+          "RF-61"
+        ],
+        "base": true,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 2,
+        "nombre": "segmentos y transiciones",
+        "rfs": [
+          "RF-62",
+          "RN-24"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 3,
+        "nombre": "frecuencia y copia al CRM",
+        "rfs": [
+          "RN-25"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 4,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      }
+    ]
   }
 }
