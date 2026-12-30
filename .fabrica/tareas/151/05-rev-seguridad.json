@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": ".claude/skills/plataforma-datos/SKILL.md",
+      "linea": 79,
+      "detalle": "La skill dice que las 9 propiedades iapro_email_* e iapro_interes «las escribe solo src/lib/email/rutas.ts». Desde este bloque las escribe el adaptador src/lib/proveedores/hubspot-crm.ts (propiedadesDeCorreo, líneas 143-162) desde leads.correo_*, por la Respuesta RF-61 · P4, y rutas.ts ya no las nombra (C26 verificado: solo hubspot-crm.ts y su test). La intención de la regla se conserva (solo servidor, solo por hubspot.ts y su adaptador, valores que son opción del portal), pero la letra quedó vieja. Ningún agente toca .claude/: es del responsable o del bibliotecario.",
+      "sugerencia": "Al cerrar la tanda, cambiar esa frase por «Las escribe solo el adaptador src/lib/proveedores/hubspot-crm.ts, desde leads.correo_* (RF-61)». No bloquea este bloque."
+    }
+  ]
+}

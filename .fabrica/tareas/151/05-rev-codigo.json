@@ -1,0 +1,48 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 126,
+      "detalle": "La pasada de S1 lee como máximo 50 leads (`limit=50`, `order=creado_en.desc`), y en la rama «en curso» (línea 117) entran todos los `s1` `activo`, aunque hoy no les toque nada. Con más de 50 filas que calcen, las más antiguas no se leen nunca mientras haya 50 más nuevas: no reciben `s1-e<n>`, ni salen al agendar o retirar el consentimiento, ni baja su interés. El motor anterior leía todos los contactos en secuencia (buscarContactos pagina) y topaba los correos enviados, no los leads leídos. Es un cambio de conducta frente a RF-61 («los mismos pasos y mínimos; quien va a mitad sigue en su paso»). La copia desde HubSpot deja de golpe a todos los activos en esta página.",
+      "sugerencia": "Mantener un solo GET y mover el tope al envío: en `urlLeads` usar `limit=1000` (constante `MAX_LEADS_LEIDOS`) y en `pasadaSecuenciaDiagnostico` contar los correos entregados, sin llamar a `entregar` después de 50 (`MAX_LEADS_POR_PASADA`) pero sin cortar el bucle, para que `aplicarTransicion` corra sobre todas las filas. Ningún test de S1 afirma `limit=50`."
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 190,
+      "detalle": "Desde este bloque `correo_paso` en Supabase también guarda el paso de S1 (importación y motor nuevo), pero la rama `demo_hecha` de SE (líneas 196-204) lo lee sin mirar `correo_secuencia`. Un lead que fue de S1 y luego entra a la oferta `escritura` y llega a `demo_hecha`: con paso de S1 >= 5 no recibe nunca `se-e4` ni `se-e5` (también lo excluye el filtro `correo_paso.lt.5` de la línea 146); con paso 4 recibe `se-e5` saltándose `se-e4`. Antes esos leads tenían `correo_paso` nulo y recibían `se-e4`. RF-61 · C27 pide que SE no cambie de comportamiento (RN-19).",
+      "sugerencia": "En `siguienteCorreoSe`: `const enCurso = lead.correo_secuencia === \"s1\" ? 0 : paso(lead.correo_paso);` (dejando `ultimo` y el mínimo de 2 días como están). En `urlLeads`: `and(etapa_venta.eq.demo_hecha,or(correo_secuencia.eq.s1,correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE}))`. Pedir a probador-rojo un caso «demo_hecha con `correo_secuencia = s1` y `correo_paso = 7` recibe se-e4»."
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 139,
+      "detalle": "Se reescriben piezas idénticas a las de SE en vez de compartirlas (FA-05): `CITA_OCUPA` y `yaAgendo` (líneas 53 y 139; secuencia-escritura.ts:60 y 164), que son la regla de cuándo una persona ya agendó, y `paso` (línea 136; secuencia-escritura.ts:161). Además `motor.ts:26` exporta `aMs` y secuencia-escritura.ts:158 conserva su copia local.",
+      "sugerencia": "Mover `CITA_OCUPA`/`yaAgendo` (con tipo `ReadonlyArray<{ estado?: string | null }> | null | undefined`) y `paso` a `src/lib/correos/motor.ts`, importarlos en las dos secuencias y borrar el `aMs` local de secuencia-escritura.ts (importarlo de `motor`)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 438,
+      "detalle": "Si la salida `importar_estado_s1` queda `fallida` (5 intentos, unos 50 minutos con HubSpot caído; C7 lo pide así), S1 deja de enviar para siempre y el único rastro repetido es `s1_esperando_importacion`, igual que en la espera normal.",
+      "sugerencia": "En `importacionS1Hecha`, si el estado leído es `fallida`, dejar `logger.error` con un evento propio (`s1_importacion_fallida`), para que se distinga y se pueda volver a poner `pendiente` a mano."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 67,
+      "detalle": "El comentario dice `src/lib/email/rutas.ts:40` y «`rutas.ts` además está en Alcance NO de la spec»; con este diff `RUTA_BAJA` está en rutas.ts:19 y ese archivo sí se modifica. Además `medirEventoSe`, `aplicarSalidaSe` y `bajaSeDelLead` atienden ahora las dos secuencias con nombre de SE.",
+      "sugerencia": "Quitar el número de línea y la frase del «Alcance NO». El cambio de nombres puede quedar para otra tarea."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/hubspot-crm.ts",
+      "linea": 107,
+      "detalle": "`INTERESES_CRM` repite `INTERESES` de `src/lib/correos/motor.ts:12` (dos fuentes del mismo vocabulario).",
+      "sugerencia": "Importar `INTERESES` desde `@/lib/correos/motor` y borrar `INTERESES_CRM`."
+    }
+  ]
+}
