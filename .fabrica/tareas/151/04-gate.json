@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "sha": "fcee0c91be0e7c9b6772f86c55bebbf7be05d2ea",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": false, "resumen": "638/640 (56 archivos, 1 falla): 2 pruebas de src/lib/integracion-cerebro.test.ts. C13: la lectura de la cola CRM no trae tipo=in.(upsert_contacto,negocio,mover_negocio) porque ya lleva importar_estado_s1. C9: leads.correo_ultima_apertura no aparece como add column en el bloque de leads (expected false to be true, linea 728)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas ok, 0 fallos (21 min)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados, 0 errores, 0 avisos (avisos de tamano de agentes en el resumen)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha 2a5797366f404e19)" },
+    { "nombre": "build", "ok": true, "resumen": "pnpm build sin variables; rutas generadas sin error" }
+  ],
+  "fecha": "2026-12-30T20:32:11Z"
+}
