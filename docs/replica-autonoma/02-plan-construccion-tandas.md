@@ -14,17 +14,17 @@
  Paso 0  (este PR: Spec §7 + mapa + esta carpeta; 1 merge de Sergio)
     │
     ▼
- Tanda A · La app lista para la réplica y el espejo del CRM            ── la fábrica, sola · BASE
+ Tanda A (#161) · La app lista para la réplica y el espejo del CRM            ── la fábrica, sola · BASE
     ▼
- Tanda B · El runner: comandos, barreras, navegador y kit              ── la fábrica, sola · BASE
+ Tanda B (#162) · El runner: comandos, barreras, navegador y kit              ── la fábrica, sola · BASE
     ▼
- Tanda C · Entrada, contacto y preguntas; relectura y reanudación      ── la fábrica, sola
+ Tanda C (#163) · Entrada, contacto y preguntas; relectura y reanudación      ── la fábrica, sola
     ▼
- Tanda D · Cita, recordatorios, correos y la vía por fixture           ── la fábrica, sola
+ Tanda D (#164) · Cita, recordatorios, correos y la vía por fixture           ── la fábrica, sola
     ▼
- Tanda E · Corrida automática y comparación                            ── la fábrica, sola
+ Tanda E (#165) · Corrida automática y comparación                            ── la fábrica, sola
     ▼
- Tanda F · Lo humano: inventario, verificador y pedidos                ── la fábrica, sola
+ Tanda F (#166) · Lo humano: inventario, verificador y pedidos                ── la fábrica, sola
     ▼
  Última tanda (en el PC de Sergio): Supabase de pruebas, servicio «replica»,
                                     variables, espejo desplegado y primera corrida real
@@ -171,6 +171,16 @@ el cupo de la cuenta.
 ---
 
 ## 5. Issues listos para pegar
+
+> **Los seis issues ya están creados** (30-dic-2026), con este mismo título y cuerpo y **sin etiqueta**:
+> [#161 tanda A](https://github.com/smorales-ia/sitio_embudo_venta/issues/161) ·
+> [#162 tanda B](https://github.com/smorales-ia/sitio_embudo_venta/issues/162) ·
+> [#163 tanda C](https://github.com/smorales-ia/sitio_embudo_venta/issues/163) ·
+> [#164 tanda D](https://github.com/smorales-ia/sitio_embudo_venta/issues/164) ·
+> [#165 tanda E](https://github.com/smorales-ia/sitio_embudo_venta/issues/165) ·
+> [#166 tanda F](https://github.com/smorales-ia/sitio_embudo_venta/issues/166).
+> Lo único que falta en cada uno es ponerle la etiqueta `fabrica`, que es lo que dispara la rutina. El cuerpo de abajo
+> queda como referencia y para rehacer un issue si hiciera falta.
 
 Crear cada issue en `smorales-ia/sitio_embudo_venta` → «New issue», pegar título y cuerpo tal cual y, **al final**,
 poner la etiqueta `fabrica` (ponerla dispara la rutina). Un solo issue de tanda con la etiqueta a la vez.
