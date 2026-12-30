@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "0160be4388218e22ea3f3a51be2bc8ed717ecd32",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "pnpm run typecheck sin errores de TypeScript" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida de stack-app, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "680/680 tests en 57 archivos (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1021 pass, 0 fail de 1049 tests (node --test)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; avisos de tamaño (61 líneas, máximo 60) en .claude/agents/revisor-seguridad.md, revisor-ui.md y revisor-ux.md" },
+    { "nombre": "spec:check", "ok": true, "resumen": "117 archivos revisados · 0 errores · 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "pnpm run build compiló y generó las rutas (sin variables de entorno)" }
+  ],
+  "fecha": "2026-12-30T23:10:00Z"
+}
