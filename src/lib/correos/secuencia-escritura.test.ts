@@ -9,6 +9,7 @@ import {
   medirEventoSe,
   pasadaSecuenciaEscritura,
   salidaSe,
+  siguienteCorreoSe,
   transicionSe,
   type FilaLeadSe,
 } from "@/lib/correos/secuencia-escritura";
@@ -117,6 +118,43 @@ async function correr(leads: unknown[], ahora: Date, extra: Simulado = {}) {
     logger,
   });
   return { f, logger };
+}
+
+/**
+ * Dice si el filtro `or=(…)` de la lectura dejaría pasar la fila, como PostgREST: admite `and`, `or`, `eq`, `neq`, `lt`,
+ * `gte` e `is.null`, y comparar un nulo nunca es verdadero. Un operador que no conoce hace fallar la prueba.
+ */
+function admiteLaLectura(url: string, fila: Record<string, unknown>): boolean {
+  const partes = (texto: string) => {
+    const lista: string[] = [];
+    let nivel = 0;
+    let desde = 0;
+    [...texto].forEach((c, i) => {
+      if (c === "(") nivel++;
+      if (c === ")") nivel--;
+      if (c === "," && nivel === 0) {
+        lista.push(texto.slice(desde, i));
+        desde = i + 1;
+      }
+    });
+    return [...lista, texto.slice(desde)];
+  };
+  const cumple = (expr: string): boolean => {
+    const grupo = /^(and|or)\((.*)\)$/.exec(expr);
+    if (grupo) return grupo[1] === "and" ? partes(grupo[2]).every(cumple) : partes(grupo[2]).some(cumple);
+    const [columna, operador, ...resto] = expr.split(".");
+    const valor = resto.join(".");
+    const actual = fila[columna] ?? null;
+    if (operador === "is" && valor === "null") return actual === null;
+    if (!["eq", "neq", "lt", "gte"].includes(operador)) throw new Error(`filtro no contemplado: ${expr}`);
+    if (actual === null) return false;
+    if (operador === "eq") return String(actual) === valor;
+    if (operador === "neq") return String(actual) !== valor;
+    const [a, b] = typeof actual === "number" ? [actual, Number(valor)] : [String(actual), valor];
+    return operador === "lt" ? a < b : a >= b;
+  };
+  const filtro = new URL(url).searchParams.get("or");
+  return filtro === null || cumple(`or${filtro}`);
 }
 
 describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () => {
@@ -273,6 +311,44 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
     expect(claves(f)).toEqual([`secuencia:${uid(1)}:se-e5`]);
     expect(parchesDe(f, uid(1))[0].body).toMatchObject({ correo_paso: 5, correo_estado: "terminado" });
     expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ correo_estado: "convertido" }]);
+  });
+
+  it("RF-61 · C27: SE en demo_hecha no lee el paso de S1", async () => {
+    // Desde RF-61 `correo_paso` también guarda el paso de S1: a quien viene de S1, SE lo trata como sin empezar.
+    const demoHecha = (id: string, o: Record<string, unknown>) =>
+      lead(MARTES_10, {
+        id,
+        creado_en: hace(MARTES_10, 30 * D),
+        etapa_venta: "demo_hecha",
+        citas: [{ estado: "hecha" }],
+        lead_eventos: [{ etapa_venta: "demo_hecha", creado_en: hace(MARTES_10, 2 * D) }],
+        correo_estado: "terminado",
+        correo_ultimo_envio: hace(MARTES_10, 3 * D),
+        ...o,
+      });
+    const deS1 = [
+      demoHecha(uid(1), { correo_secuencia: "s1", correo_paso: 7 }),
+      demoHecha(uid(2), { correo_secuencia: "s1", correo_paso: 4 }),
+    ];
+    // Gemelo: quien ya recibió los 5 correos de SE no recibe otro ni ocupa un cupo de la página.
+    const completoSe = demoHecha(uid(3), { correo_secuencia: "se", correo_paso: 5 });
+
+    for (const l of deS1) {
+      expect(siguienteCorreoSe(l as unknown as FilaLeadSe, MARTES_10), `paso ${String(l.correo_paso)}`).toBe(4);
+    }
+    expect(siguienteCorreoSe(completoSe as unknown as FilaLeadSe, MARTES_10)).toBeNull();
+
+    const { f } = await correr([...deS1, completoSe], MARTES_10);
+    const url = lecturasLeads(f)[0];
+    for (const l of deS1) expect(admiteLaLectura(url, l), `paso ${String(l.correo_paso)}`).toBe(true);
+    expect(admiteLaLectura(url, completoSe)).toBe(false);
+
+    expect(claves(f)).toEqual([`secuencia:${uid(1)}:se-e4`, `secuencia:${uid(2)}:se-e4`]);
+    for (const l of deS1) {
+      expect(parchesDe(f, l.id)).toHaveLength(1);
+      expect(parchesDe(f, l.id)[0].body).toMatchObject({ correo_secuencia: "se", correo_paso: 4, correo_estado: "activo" });
+    }
+    expect(parchesDe(f, uid(3))).toHaveLength(0);
   });
 
   it("C8 · nunca dos correos con menos de 2 días", async () => {

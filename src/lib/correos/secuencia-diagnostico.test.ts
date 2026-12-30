@@ -320,6 +320,45 @@ describe("RF-61 · S1 sobre Supabase", () => {
     expect(salidas(enfria)).toHaveLength(0);
   });
 
+  it("RF-61: la página de S1 no deja fuera a quien va a mitad", async () => {
+    const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const filas = (desde: number, cuantas: number, crear: (id: string) => Record<string, unknown>) =>
+      Array.from({ length: cuantas }, (_, i) => crear(uid(desde + i)));
+    const porEntrar = (id: string) => filaLeadS1(AHORA, { id });
+    const yaAgendo = (id: string) => enS1(4, 10 * DIA, { id, citas: [{ estado: "agendada" }] });
+    const idsAgendo = (f: F) =>
+      parches(f)
+        .filter((p) => p.body?.correo_estado === "agendo")
+        .map((p) => new URL(p.url).searchParams.get("id"));
+
+    // (b) El tope es de correos: de 60 que deben recibir s1-e1 salen exactamente 50, y solo esos quedan marcados.
+    const entran = supabaseSimulado(filas(1, 60, porEntrar));
+    await pasada(entran);
+
+    // (a) La lectura trae mucho más que una tanda de correos.
+    const url = lecturasLeads(entran)[0].url;
+    expect(url).not.toMatch(/[?&]limit=50(&|$)/);
+    expect(url).toMatch(/[?&]limit=1000(&|$)/);
+
+    expect(salidas(entran)).toHaveLength(50);
+    expect(salidas(entran).every((s) => s.body?.destino === "correo")).toBe(true);
+    expect(parches(entran)).toHaveLength(50);
+    expect(eventos(entran)).toHaveLength(50);
+
+    // (c) Las transiciones no se topan.
+    const agendan = supabaseSimulado(filas(1, 60, yaAgendo));
+    await pasada(agendan);
+    expect(salidas(agendan)).toHaveLength(0);
+    expect(parches(agendan)).toHaveLength(60);
+    expect(idsAgendo(agendan)).toEqual(Array.from({ length: 60 }, (_, i) => `eq.${uid(i + 1)}`));
+
+    // Tampoco se topan las que vienen detrás del correo 50: llegar al tope no corta la pasada.
+    const mezcla = supabaseSimulado([...filas(1, 55, porEntrar), ...filas(101, 5, yaAgendo)]);
+    await pasada(mezcla);
+    expect(salidas(mezcla)).toHaveLength(50);
+    expect(idsAgendo(mezcla)).toEqual(Array.from({ length: 5 }, (_, i) => `eq.${uid(101 + i)}`));
+  });
+
   it("C15 · RO-06: un fallo a mitad de camino no duplica el correo", async () => {
     const sinCola = supabaseSimulado([filaLeadS1(AHORA)], { salidas: 500 });
     const logger = await pasada(sinCola);

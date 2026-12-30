@@ -75,7 +75,21 @@ Son aserciones viejas puestas al día: el código de la vuelta 1 ya existe, así
 verificar 151` mira solo lo commiteado (`base...HEAD`): hoy da CE1 OK, pero con este cambio commiteado y sin esa fila
 CE1 va a fallar en la auditoría.
 
+## Vuelta 3 · pendientes [probador-rojo] de `06-aprobacion.json`
+| Cn | Archivo de test | Caso | Falla con |
+|---|---|---|---|
+| C27 | `src/lib/correos/secuencia-escritura.test.ts` | «RF-61 · C27: SE en demo_hecha no lee el paso de S1» | `paso 7: expected null to be 4` |
+| RF-61 | `src/lib/correos/secuencia-diagnostico.test.ts` | «RF-61: la página de S1 no deja fuera a quien va a mitad» | la URL termina en `&limit=50` y el caso pide que no |
+
+- `pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts src/lib/correos/secuencia-diagnostico.test.ts` → 36
+  pasados, 2 fallidos (los dos casos nuevos).
+- `pnpm typecheck` sin errores · `eslint` de los dos archivos: 0 errores y 1 aviso que ya existía (`ENLACE_AGENDA`).
+- El caso de SE juzga la URL evaluando su `or=` como PostgREST (`admiteLaLectura`), sin fijar el texto del filtro.
+- El caso de S1 suma al pendiente una mezcla de 55 que entran y 5 que agendaron: las 5 transiciones ocurren después del
+  correo 50 (un `break` al llegar al tope la haría fallar).
+
 ## Candado (el constructor no puede editarlos)
+- `src/lib/correos/secuencia-escritura.test.ts` (vuelta 3)
 - `src/lib/integracion-cerebro.test.ts` (vuelta 2)
 - `src/lib/migracion-campana-segmentos.test.ts`
 - `src/lib/correos/motor.test.ts`
