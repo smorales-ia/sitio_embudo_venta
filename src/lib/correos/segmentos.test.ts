@@ -64,8 +64,12 @@ const textoLogs = (l: Log) => [...l.log.mock.calls, ...l.error.mock.calls].map((
 
 const url = (u: unknown) => decodeURIComponent(String(u));
 const esImportacion = (u: string) => u.includes("/rest/v1/salidas?") && u.includes("clave=eq.crm:importar_estado_s1");
-/** La lectura de segmentos es la única de `leads` que pide `correo_secuencia` dentro de `lead_eventos`. */
-const esLecturaSegmentos = (u: string) => u.includes("/rest/v1/leads?") && /lead_eventos\([^)]*correo_secuencia/.test(u);
+/**
+ * La lectura de segmentos pide `correo_secuencia` dentro de `lead_eventos` y no se limita a la oferta `escritura`: la de
+ * SE, que sí se limita, puede pedir la misma columna.
+ */
+const esLecturaSegmentos = (u: string) =>
+  u.includes("/rest/v1/leads?") && !u.includes("oferta=eq.escritura") && /lead_eventos\([^)]*correo_secuencia/.test(u);
 
 interface Simulado {
   /** Filas de la salida `importar_estado_s1` (por defecto, ya `hecha`). */

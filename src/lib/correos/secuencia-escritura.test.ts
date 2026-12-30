@@ -123,9 +123,24 @@ async function correr(leads: unknown[], ahora: Date, extra: Simulado = {}) {
 
 /**
  * Dice si el filtro `or=(…)` de la lectura dejaría pasar la fila, como PostgREST: admite `and`, `or`, `eq`, `neq`, `lt`,
- * `gte` e `is.null`, y comparar un nulo nunca es verdadero. Un operador que no conoce hace fallar la prueba.
+ * `gte`, `is.null` y `not.is.null`, y comparar un nulo nunca es verdadero. También sirve el filtro por un recurso
+ * embebido (`alias:lead_eventos(…)` con `alias.columna=eq.valor`): sin filas que calcen, el alias queda nulo. Un
+ * operador que no conoce hace fallar la prueba.
  */
 function admiteLaLectura(url: string, fila: Record<string, unknown>): boolean {
+  const params = new URL(url).searchParams;
+  const valorDe = (columna: string): unknown => {
+    const alias = new RegExp(`(?:^|,)${columna}:(\\w+)\\(`).exec(params.get("select") ?? "");
+    if (!alias) return fila[columna] ?? null;
+    const condiciones = [...params].filter(([clave]) => clave.startsWith(`${columna}.`));
+    const filas = ((fila[alias[1]] ?? []) as Record<string, unknown>[]).filter((f) =>
+      condiciones.every(([clave, condicion]) => {
+        if (!condicion.startsWith("eq.")) throw new Error(`filtro no contemplado: ${clave}=${condicion}`);
+        return String(f[clave.slice(columna.length + 1)]) === condicion.slice(3);
+      }),
+    );
+    return filas.length > 0 ? filas : null;
+  };
   const partes = (texto: string) => {
     const lista: string[] = [];
     let nivel = 0;
@@ -145,8 +160,9 @@ function admiteLaLectura(url: string, fila: Record<string, unknown>): boolean {
     if (grupo) return grupo[1] === "and" ? partes(grupo[2]).every(cumple) : partes(grupo[2]).some(cumple);
     const [columna, operador, ...resto] = expr.split(".");
     const valor = resto.join(".");
-    const actual = fila[columna] ?? null;
+    const actual = valorDe(columna);
     if (operador === "is" && valor === "null") return actual === null;
+    if (operador === "not" && valor === "is.null") return actual !== null;
     if (!["eq", "neq", "lt", "gte"].includes(operador)) throw new Error(`filtro no contemplado: ${expr}`);
     if (actual === null) return false;
     if (operador === "eq") return String(actual) === valor;
@@ -350,6 +366,41 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
       expect(parchesDe(f, l.id)[0].body).toMatchObject({ correo_secuencia: "se", correo_paso: 4, correo_estado: "activo" });
     }
     expect(parchesDe(f, uid(3))).toHaveLength(0);
+  });
+
+  it("RF-62 · C6 · quien terminó SE completa y volvió a s3 no recibe otra vez se-e4", async () => {
+    // Las dos vienen de s3 y pasaron por SE: la fila `se` de `lead_eventos` la dejó el trigger al entrar.
+    const volvioAs3 = (id: string, correo_paso: number) =>
+      lead(MARTES_10, {
+        id,
+        creado_en: hace(MARTES_10, 40 * D),
+        etapa_venta: "demo_hecha",
+        citas: [{ estado: "hecha" }],
+        correo_secuencia: "s3",
+        correo_estado: "terminado",
+        correo_paso,
+        correo_ultimo_envio: hace(MARTES_10, 10 * D),
+        lead_eventos: [
+          { etapa_venta: "calificado", correo_secuencia: "se", creado_en: hace(MARTES_10, 30 * D) },
+          { etapa_venta: "demo_hecha", correo_secuencia: null, creado_en: hace(MARTES_10, 12 * D) },
+        ],
+      });
+    const completa = volvioAs3(uid(1), 5);
+    // Gemelo de presencia: quien cerró la rama corta (se-e3) y después tuvo su demo sí recibe se-e4.
+    const ramaCorta = volvioAs3(uid(2), 3);
+
+    expect(siguienteCorreoSe(completa as unknown as FilaLeadSe, MARTES_10)).toBeNull();
+    expect(siguienteCorreoSe(ramaCorta as unknown as FilaLeadSe, MARTES_10)).toBe(4);
+
+    const { f } = await correr([completa, ramaCorta], MARTES_10);
+    const url = lecturasLeads(f)[0];
+    expect(admiteLaLectura(url, ramaCorta)).toBe(true);
+    expect(admiteLaLectura(url, completa)).toBe(false);
+
+    expect(claves(f)).toEqual([`secuencia:${uid(2)}:se-e4`]);
+    expect(parchesDe(f, uid(2))).toHaveLength(1);
+    expect(parchesDe(f, uid(1))).toHaveLength(0);
+    expect(eventosCorreo(f).map((e) => e.body.lead_id)).toEqual([uid(2)]);
   });
 
   it("C8 · nunca dos correos con menos de 2 días", async () => {
