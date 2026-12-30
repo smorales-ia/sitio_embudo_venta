@@ -127,6 +127,9 @@ poner la etiqueta `fabrica` (ponerla dispara la rutina). Un solo issue de tanda 
 
 ### Issue de la tanda A
 
+> **Ya creado (30-dic-2026):** issue #151, con este mismo cuerpo y **sin** la etiqueta `fabrica`. La pone Sergio
+> después de mezclar el PR del paso 0: ponerla dispara la rutina de la fábrica.
+
 **Título:**
 ```
 Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)
