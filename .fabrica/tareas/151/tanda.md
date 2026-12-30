@@ -2,13 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 1/4 «un solo motor de S1 (migración y copia)»
+- **Fase:** construccion · **Etapa:** revision · **Bloque en curso:** 1/4 «un solo motor de S1 (migración y copia)»
 - **Bloques:** 4 · listos 0 · parciales 0 · bloqueados 0 · por hacer 4
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | un solo motor de S1 (migración y copia) | RF-61 | sí | gate | — | 2 | — |
+| 1 | un solo motor de S1 (migración y copia) | RF-61 | sí | revision | — | 2 | — |
 | 2 | segmentos y transiciones | RF-62, RN-24 | no | spec | — | 0 | — |
 | 3 | frecuencia y copia al CRM | RN-25 | no | spec | — | 0 | — |
 | 4 | integración | INT-1 | no | spec | — | 0 | — |
