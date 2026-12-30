@@ -5,10 +5,12 @@
  *   confirma en `POST /api/salidas/hecha` (Respuesta RF-43 · P3).
  * - `crm` de tipo `upsert_contacto`, `negocio` y `mover_negocio`: los manda la propia app en esa misma pasada, con el
  *   `ProveedorCrm` que recibe inyectado; el token del CRM no sale del servidor (Respuesta RF-44 · P1). El negocio se
- *   crea en la etapa de su carga y su id queda en `leads.crm_negocio_id` (Spec RF-51).
+ *   crea en la etapa de su carga y su id queda en `leads.crm_negocio_id` (Spec RF-51). Desde RF-61, el contacto lleva
+ *   también su estado de correo, y la salida única `importar_estado_s1` copia una vez el estado de S1 desde el CRM.
  * Sin dependencias de Next.js ni de una herramienta concreta, para probarla con fetch, reloj y logger simulados.
  */
 import { z } from "zod";
+import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
 import { pasadaSecuenciaEscritura } from "@/lib/correos/secuencia-escritura";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
 import { emailSchema } from "@/lib/lead";
@@ -30,8 +32,8 @@ export const MAX_SALIDAS_POR_PASADA = 50;
 export const MAX_INTENTOS = 5;
 
 /**
- * Columnas del lead que la pasada `crm` lee junto a su salida: las que usa `upsertContacto`, la marca de RF-30 y el
- * negocio ya creado en el CRM (`crm_negocio_id`, Spec RF-51).
+ * Columnas del lead que la pasada `crm` lee junto a su salida: las que usa `upsertContacto` (desde RF-61, también el
+ * estado de correo que se copia al CRM), la marca de RF-30 y el negocio ya creado en el CRM (`crm_negocio_id`, RF-51).
  */
 const COLUMNAS_LEAD_CRM = [
   "email",
@@ -50,13 +52,26 @@ const COLUMNAS_LEAD_CRM = [
   "utm_medium",
   "utm_campaign",
   "utm_content",
+  "correo_secuencia",
+  "correo_paso",
+  "correo_estado",
+  "correo_ultimo_envio",
+  "correo_ultima_apertura",
+  "correo_ultimo_clic",
+  "correo_clics",
+  "correo_agendo_desde",
+  "interes",
   "hubspot_sincronizado",
   "hubspot_intento_en",
   "crm_negocio_id",
 ].join(",");
 
-/** Tipos de salida `crm` que la app entrega en su pasada (Spec RF-44 y RF-51). */
-const TIPOS_CRM = ["upsert_contacto", "negocio", "mover_negocio"] as const;
+/** La salida única que copia el estado de S1 desde el CRM (la crea la migración de RF-61). */
+const TIPO_IMPORTAR_S1 = "importar_estado_s1";
+const CLAVE_IMPORTAR_S1 = "crm:importar_estado_s1";
+
+/** Tipos de salida `crm` que la app entrega en su pasada (Spec RF-44, RF-51 y RF-61). */
+const TIPOS_CRM = ["upsert_contacto", "negocio", "mover_negocio", TIPO_IMPORTAR_S1] as const;
 
 type Logger = Pick<Console, "log" | "error">;
 
@@ -265,7 +280,7 @@ const camposConError = (error: z.ZodError) =>
 // Pasada `crm` que manda la app (RF-15 + TBD-14)
 // ---------------------------------------------------------------------------------------------
 
-const leadCrmSchema = z.record(z.string(), z.union([z.string(), z.boolean(), z.null()]));
+const leadCrmSchema = z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]));
 
 const filaCrmSchema = z.object({
   id: z.string().min(1),
@@ -352,6 +367,78 @@ async function entregarNegocio(
   return { tipo: "hecha", idExterno };
 }
 
+/** Lo que devuelve `importar_estado_s1`: solo cantidades. Otra forma no hace fallar la salida. */
+const resumenImportacionSchema = z.object({
+  recibidas: z.number().optional(),
+  actualizados: z.number().optional(),
+  sin_lead: z.number().optional(),
+});
+
+/**
+ * Entrega la salida `importar_estado_s1` (Spec RF-61 · Respuesta P1): lee del CRM el estado de S1 de cada contacto y
+ * se lo pasa a la función de la migración, que lo copia por email a `leads` sin pisar ningún estado. Los emails viajan
+ * solo en el cuerpo de la RPC; el log lleva cantidades. Un CRM que no ofrece el estado espera sin gastar intentos.
+ */
+async function entregarImportacionS1(
+  crm: ProveedorCrm,
+  config: SupabaseConfig,
+  op: OpcionesSalidas,
+  logger: Logger,
+): Promise<ResultadoNegocio> {
+  if (!crm.estadoCorreoS1) return { tipo: "espera" };
+  let estados: Awaited<ReturnType<NonNullable<ProveedorCrm["estadoCorreoS1"]>>>;
+  try {
+    estados = await crm.estadoCorreoS1();
+  } catch (e) {
+    return { tipo: "error", error: e instanceof Error ? e.message : "El CRM no devolvió el estado de S1" };
+  }
+  const filas = estados.map((e) => ({
+    email: e.email,
+    correo_paso: e.paso ?? null,
+    correo_estado: e.estado,
+    correo_ultimo_envio: e.ultimoEnvio ?? null,
+    correo_ultima_apertura: e.ultimaApertura ?? null,
+    correo_ultimo_clic: e.ultimoClic ?? null,
+    correo_clics: e.clics ?? null,
+    correo_agendo_desde: e.agendoDesde ?? null,
+    interes: e.interes ?? null,
+  }));
+  const r = await pedirSupabase(
+    `${config.url}/rest/v1/rpc/${TIPO_IMPORTAR_S1}`,
+    "POST",
+    config,
+    op,
+    { p_filas: filas },
+    undefined,
+    true,
+  );
+  if (!r.ok) return { tipo: "error", error: r.error };
+  const resumen = resumenImportacionSchema.safeParse(r.datos);
+  logger.log(
+    JSON.stringify({ evento: "s1_importado", leidos: filas.length, ...(resumen.success ? resumen.data : {}) }),
+  );
+  return { tipo: "hecha", idExterno: "" };
+}
+
+/**
+ * Si la copia del estado de S1 ya está hecha (Spec RF-61): solo con la salida `crm:importar_estado_s1` en `hecha`. Sin
+ * su fila (la migración no está aplicada), con otro estado o si Supabase no responde, S1 espera.
+ */
+async function importacionS1Hecha(config: SupabaseConfig, op: OpcionesSalidas, logger: Logger): Promise<boolean> {
+  const lectura = await pedirSupabase(
+    urlSalidas(config, `select=estado&clave=eq.${CLAVE_IMPORTAR_S1}&limit=1`),
+    "GET",
+    config,
+    op,
+  );
+  if (!lectura.ok) {
+    supabaseFallido(RUTA_PENDIENTES_SALIDAS, logger, lectura);
+    return false;
+  }
+  const fila = z.object({ estado: z.string() }).safeParse(Array.isArray(lectura.datos) ? lectura.datos[0] : undefined);
+  return fila.success && fila.data.estado === "hecha";
+}
+
 /**
  * «Nace hecha» (Spec RF-44, S2 de la spec): HubSpot ya recibió por RF-15 el cambio que creó la salida, es decir, el
  * lead quedó sincronizado en o después del momento en que nació la salida. Con la marca de un paso anterior, no.
@@ -400,7 +487,16 @@ async function pasadaCrm(
     const { id, tipo, intentos, creado_en, lead_id, carga, leads } = fila.data;
 
     let r: ResultadoSupabase;
-    if (tipo !== "upsert_contacto") {
+    if (tipo === TIPO_IMPORTAR_S1) {
+      // RF-61: la copia del estado de S1, una sola vez. Sin CRM (o sin su lectura) espera sin gastar intentos.
+      if (!crm) continue;
+      const resultado = await entregarImportacionS1(crm, config, op, logger);
+      if (resultado.tipo === "espera") continue;
+      r =
+        resultado.tipo === "hecha"
+          ? await marcarHecha(id, ahora, undefined, config, op)
+          : await sumarFallo(id, intentos, resultado.error);
+    } else if (tipo !== "upsert_contacto") {
       // `negocio` y `mover_negocio` (Spec RF-51): nunca nacen hechas, las manda la app con su ProveedorCrm.
       if (!crm) continue; // CRM en `ninguno` o sin su token: la salida espera pendiente sin gastar intentos.
       const resultado = await entregarNegocio({ id, tipo, lead_id, carga, leads }, crm, config, op, logger);
@@ -529,10 +625,11 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
 
   await pasadaCrm(config, deps.crm, ahora, op, logger);
 
-  // Secuencia SE de la oferta `escritura` (Spec RF-53): la app decide y arma, y el correo sale por esta misma cola en
-  // la pasada siguiente. Sin la dirección del sitio no se pueden firmar los enlaces: la cola sigue, la secuencia espera.
+  // Secuencias SE de la oferta `escritura` (Spec RF-53) y S1 del Diagnóstico (RF-61): la app decide y arma, y el correo
+  // sale por esta misma cola en la pasada siguiente. Sin la dirección del sitio no se pueden firmar los enlaces: la
+  // cola sigue, las secuencias esperan.
   if (deps.sitio && deps.secreto) {
-    await pasadaSecuenciaEscritura({
+    const secuencia = {
       supabase: config,
       sitio: deps.sitio,
       secreto: deps.secreto,
@@ -540,7 +637,10 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
       fetchImpl: deps.fetchImpl,
       sleep: deps.sleep,
       logger,
-    });
+    };
+    await pasadaSecuenciaEscritura(secuencia);
+    // S1 decide solo con el estado ya copiado desde el CRM; se mira después de la pasada `crm`, que pudo hacerlo ahora.
+    await pasadaSecuenciaDiagnostico({ ...secuencia, importacionS1Hecha: await importacionS1Hecha(config, op, logger) });
   } else {
     logger.error(JSON.stringify({ evento: "secuencia_sin_config", falta: "sitio" }));
   }

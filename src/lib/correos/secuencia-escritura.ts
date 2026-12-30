@@ -1,12 +1,12 @@
 /**
  * Secuencia de correo SE de la oferta `escritura` (Spec RF-53 · §6.6): la app decide leyendo Supabase, arma el correo
  * con sus textos literales (`src/content/email-escritura.ts`, diseño §12.7) y lo deja en la cola de salida; n8n solo lo
- * transporta con Brevo (RN-15). El estado de la secuencia vive **solo** en Supabase (`leads.correo_*`, `correo_eventos`):
- * la S1 del Diagnóstico sigue en HubSpot hasta TBD-20 y esta pieza no la toca.
+ * transporta con Brevo (RN-15). El estado de la secuencia vive **solo** en Supabase (`leads.correo_*`, `correo_eventos`),
+ * igual que el de la S1 del Diagnóstico desde RF-61 (`secuencia-diagnostico.ts`).
  *
- * Aquí vive también la medición por clic (RN-20): cada evento que Brevo avisa de un correo `se-e<n>` deja su fila en
- * `correo_eventos` y, si el clic cuenta, mueve los clics y el interés del lead. Las reglas son las de RN-12, reusadas
- * de la S1 (`src/lib/email/secuencia.ts`).
+ * Aquí vive también la medición por clic (RN-20): cada evento que Brevo avisa de un correo `se-e<n>` (y, desde RF-61,
+ * `s1-e<n>`) deja su fila en `correo_eventos` y, si el clic cuenta, mueve los clics y el interés del lead. Las reglas
+ * son las de RN-12, comunes a las dos secuencias (`src/lib/correos/motor.ts`).
  *
  * Y la salida de la secuencia (RN-19): un lead está en una sola secuencia a la vez y sale quien agenda, convierte, se
  * da de baja, rebota o marca spam. De esos estados nadie vuelve, y la baja y la queja dejan el consentimiento de
@@ -23,11 +23,12 @@ import { primerNombre } from "@/content/email-s1";
 import { enlaceEntradaSaas, SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
 import {
   clicNoCuenta,
+  codigoCorreoS1,
   enHorarioHabil,
   interesDecaido,
   interesTrasClic,
   tipoEventoBrevo,
-} from "@/lib/email/secuencia";
+} from "@/lib/correos/motor";
 import { firmarToken } from "@/lib/email/token";
 import type { Utm } from "@/lib/lead";
 import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
@@ -65,9 +66,10 @@ const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
  * Ruta de API de la baja en un clic (RFC 8058), repetida a propósito: el valor canónico es `RUTA_BAJA` de
  * `src/lib/email/rutas.ts:40`, pero ese módulo importa `@/lib/hubspot`, así que importarlo metería al CRM en el grafo
  * de la cola de salida (skill `plataforma-automatizacion`: `src/lib/salidas.ts` no importa HubSpot ni un adaptador).
- * Duplicar un literal corto es el costo aceptado; `rutas.ts` además está en «Alcance NO» de la spec.
+ * Duplicar un literal corto es el costo aceptado; `rutas.ts` además está en «Alcance NO» de la spec. La S1 lo usa
+ * desde aquí (`secuencia-diagnostico.ts`, RF-61).
  */
-const RUTA_BAJA_API = "/api/email/baja";
+export const RUTA_BAJA_API = "/api/email/baja";
 
 // ---------------------------------------------------------------------------------------------
 // Lectura de `leads` con sus `citas` y sus `lead_eventos` (PostgREST, una sola petición)
@@ -204,7 +206,7 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
   // Entrada: sin secuencia todavía, sin cita y dentro de la ventana de 2 horas a 7 días desde que calificó.
   if (!estado) {
     // RN-19: un lead está en una sola secuencia a la vez, así que quien ya anda en otra (la S1 del Diagnóstico,
-    // que vive en HubSpot hasta TBD-20) no entra a SE. Quien ya está activo allá termina sus correos (P1).
+    // con su estado en Supabase desde RF-61) no entra a SE. Quien ya está activo allá termina sus correos (P1).
     if (lead.correo_secuencia && lead.correo_secuencia !== "se") return null;
     if (yaAgendo(lead.citas)) return null;
     const creado = aMs(lead.creado_en);
@@ -305,12 +307,33 @@ function escribirEventoCorreo(
   );
 }
 
-/** El `correo_paso` que la fila tenía antes del `PATCH` (lo devuelve `Prefer: return=representation`). */
-function pasoDeLaFila(datos: unknown): number | null {
+/**
+ * El `correo_paso` y la `correo_secuencia` de la fila del `PATCH` (lo devuelve `Prefer: return=representation`). Una
+ * fila sin secuencia se trata como SE, como antes de RF-61.
+ */
+function pasoDeLaFila(datos: unknown): { paso: number | null; secuencia: string | null } {
   const fila = Array.isArray(datos) ? datos[0] : datos;
-  const r = z.object({ correo_paso: z.number().int().nullable().optional() }).safeParse(fila);
-  return r.success && typeof r.data.correo_paso === "number" ? r.data.correo_paso : null;
+  const r = z
+    .object({
+      correo_paso: z.number().int().nullable().optional(),
+      correo_secuencia: z.string().nullable().optional(),
+    })
+    .safeParse(fila);
+  if (!r.success) return { paso: null, secuencia: null };
+  return {
+    paso: typeof r.data.correo_paso === "number" ? r.data.correo_paso : null,
+    secuencia: r.data.correo_secuencia ?? null,
+  };
 }
+
+/** Código de la fila de `correo_eventos` de una baja: el último correo que el lead recibió, de su secuencia. */
+function codigoDeLaBaja(fila: { paso: number | null; secuencia: string | null }): string {
+  if (fila.secuencia === "s1") return fila.paso === null ? "s1" : codigoCorreoS1(fila.paso);
+  return fila.paso === null ? "se" : codigoCorreoSe(fila.paso);
+}
+
+/** Secuencias que miden sus eventos y escriben su salida aquí: SE (RF-53) y, desde RF-61, la S1 del Diagnóstico. */
+export type SecuenciaMedida = "se" | "s1";
 
 export interface SalidaSeDeps extends OpcionesSalidas {
   supabase: SupabaseConfig;
@@ -318,11 +341,13 @@ export interface SalidaSeDeps extends OpcionesSalidas {
   leadId: string;
   /** Tipo del evento que lo saca: `rebote`, `queja`, `baja` o `convertido` (la conversión del SaaS, RF-55). */
   tipo: string;
+  /** Secuencia de la que sale quien solo sale estando `activo` (rebote, convertido); por defecto, SE. */
+  secuencia?: SecuenciaMedida;
 }
 
 /** `paso` es el `correo_paso` que el lead tenía: con él se nombra el código de su fila de `correo_eventos`. */
 export type ResultadoSalidaSe =
-  | { ok: true; paso: number | null }
+  | { ok: true; paso: number | null; secuencia?: string | null }
   | { ok: false; status?: number; intentos: number };
 
 /**
@@ -333,7 +358,8 @@ export async function aplicarSalidaSe(deps: SalidaSeDeps): Promise<ResultadoSali
   const salida = salidaSe(deps.tipo);
   if (!salida) return { ok: true, paso: null };
   const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
-  const condicion = salida.soloActivo ? "&correo_secuencia=eq.se&correo_estado=eq.activo" : "";
+  const secuencia = deps.secuencia ?? "se";
+  const condicion = salida.soloActivo ? `&correo_secuencia=eq.${secuencia}&correo_estado=eq.activo` : "";
   const r = await pedirSupabase(
     `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(deps.leadId)}${condicion}`,
     "PATCH",
@@ -344,14 +370,15 @@ export async function aplicarSalidaSe(deps: SalidaSeDeps): Promise<ResultadoSali
     true,
   );
   if (!r.ok) return { ok: false, status: r.status, intentos: r.attempts };
-  return { ok: true, paso: pasoDeLaFila(r.datos) };
+  const fila = pasoDeLaFila(r.datos);
+  return { ok: true, paso: fila.paso, secuencia: fila.secuencia };
 }
 
 /**
- * Baja global desde el enlace de un correo de SE (RN-19 · RF-37): deja `correo_estado = baja` y
- * `consentimiento_marketing = false` en Supabase y guarda la fila de `correo_eventos` con el código del último correo
- * que el lead recibió (S3: sin paso, `se`). Nunca lanza; si Supabase no responde, quien llama avisa y la persona
- * puede reintentar (RN-16).
+ * Baja global desde el enlace de un correo de SE o, desde RF-61, de la S1 (RN-19 · RF-37): deja
+ * `correo_estado = baja` y `consentimiento_marketing = false` en Supabase y guarda la fila de `correo_eventos` con el
+ * código del último correo que el lead recibió, de su secuencia (S3: sin paso, `se` o `s1`). Nunca lanza; si Supabase
+ * no responde, quien llama avisa y la persona puede reintentar (RN-16).
  */
 export async function bajaSeDelLead(
   deps: OpcionesSalidas & { supabase: SupabaseConfig; leadId: string },
@@ -361,7 +388,7 @@ export async function bajaSeDelLead(
   const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
   const evento = await escribirEventoCorreo(deps.supabase, op, {
     leadId: deps.leadId,
-    codigo: marca.paso === null ? "se" : codigoCorreoSe(marca.paso),
+    codigo: codigoDeLaBaja({ paso: marca.paso, secuencia: marca.secuencia ?? null }),
     tipo: "baja",
   });
   if (!evento.ok) return { ok: false, status: evento.status, intentos: evento.attempts };
@@ -613,14 +640,14 @@ export async function pasadaSecuenciaEscritura(deps: PasadaSecuenciaDeps): Promi
 /** Los códigos de la secuencia SE; los pone `embudo-salidas` desde `salida.etiqueta` (S3). */
 const CODIGO_SE = /^se-e[1-5]$/;
 
+/** Los códigos de la S1 del Diagnóstico (RF-39 y, desde RF-61, por la misma cola). */
+const CODIGO_S1 = /^s1-e[1-7]$/;
+
 /** Un evento de Brevo ya parseado: de todo lo que trae, aquí solo importa su etiqueta. */
 export type EventoConEtiqueta = { tags?: unknown; tag?: unknown; [clave: string]: unknown };
 
-/**
- * El código `se-e<n>` del evento de Brevo, o null si no es de esta secuencia. Brevo manda la etiqueta en `tags` (lista)
- * o en `tag` (texto, a veces una lista en JSON): se miran las dos y se acepta solo un código de SE.
- */
-export function codigoSeDelEvento(evento: EventoConEtiqueta): string | null {
+/** La primera etiqueta del evento que calza con `patron`, o null. */
+function codigoQueCalza(evento: EventoConEtiqueta, patron: RegExp): string | null {
   const candidatos: unknown[] = Array.isArray(evento.tags) ? [...evento.tags] : [];
   if (typeof evento.tag === "string") {
     const texto = evento.tag.trim();
@@ -633,32 +660,46 @@ export function codigoSeDelEvento(evento: EventoConEtiqueta): string | null {
     if (Array.isArray(lista)) candidatos.push(...lista);
     else candidatos.push(texto);
   }
-  const codigo = candidatos.find((c) => typeof c === "string" && CODIGO_SE.test(c.trim()));
+  const codigo = candidatos.find((c) => typeof c === "string" && patron.test(c.trim()));
   return typeof codigo === "string" ? codigo.trim() : null;
 }
+
+/**
+ * El código `se-e<n>` del evento de Brevo, o null si no es de esta secuencia. Brevo manda la etiqueta en `tags` (lista)
+ * o en `tag` (texto, a veces una lista en JSON): se miran las dos y se acepta solo un código de SE.
+ */
+export function codigoSeDelEvento(evento: EventoConEtiqueta): string | null {
+  return codigoQueCalza(evento, CODIGO_SE);
+}
+
+/**
+ * El código del correo de una secuencia medida en Supabase (`se-e<n>` o, desde RF-61, `s1-e<n>`), o null si el
+ * evento no trae ninguno: ese evento se acusa sin escribir (RF-36).
+ */
+export function codigoCorreoDelEvento(evento: EventoConEtiqueta): string | null {
+  return codigoQueCalza(evento, CODIGO_SE) ?? codigoQueCalza(evento, CODIGO_S1);
+}
+
+/** La secuencia de un código de correo: `s1` para `s1-e<n>`; SE para lo demás. */
+const secuenciaDelCodigo = (codigo: string): SecuenciaMedida => (CODIGO_S1.test(codigo) ? "s1" : "se");
 
 /** Evento de Brevo → `tipo` de `correo_eventos` (Spec §6.3); lo que no está aquí no se mide. */
 function tipoDelEvento(evento: string): string | null {
   const tipo = tipoEventoBrevo(evento);
   if (!tipo) return null;
-  // La S1 llama `spam` a la queja; en `correo_eventos` la columna la nombra `queja`.
+  // Brevo llama `spam` a la queja; en `correo_eventos` la columna la nombra `queja`.
   return tipo === "spam" ? "queja" : tipo;
 }
 
 /**
  * Interés que le queda a un lead de SE por el paso del tiempo (RN-12: `caliente` → `tibio` a los 7 días sin clic y
- * `tibio` → `frio` a los 30), o undefined si no cambia. Reusa la regla de la S1 con el estado de Supabase.
+ * `tibio` → `frio` a los 30), o undefined si no cambia. Es la regla común de `motor.ts`.
  */
 export function interesDecaidoSe(
   lead: { interes?: string | null; correo_ultimo_clic?: string | null },
   ahora: Date,
 ): "tibio" | "frio" | undefined {
-  const decaido = interesDecaido(
-    { iapro_interes: lead.interes, iapro_email_ultimo_clic: lead.correo_ultimo_clic },
-    ahora,
-  );
-  // `interesDecaido` solo baja el interés: nunca devuelve `caliente`, aunque su tipo lo admita.
-  return decaido === "caliente" ? undefined : decaido;
+  return interesDecaido(lead, ahora);
 }
 
 /** Origen del SaaS (S4): se compara el origen, porque la ruta, el token y los UTM son de la Tanda D (RF-54). */
@@ -694,7 +735,7 @@ export interface MedirEventoSeDeps extends OpcionesSalidas {
   supabase: SupabaseConfig;
   /** Nombre del evento de Brevo: `click`, `opened`, `unique_opened`, `hard_bounce`, `spam` o `unsubscribed`. */
   evento: string;
-  /** Código del correo de la secuencia (`se-e1` a `se-e5`). */
+  /** Código del correo de la secuencia (`se-e1` a `se-e5` o, desde RF-61, `s1-e1` a `s1-e7`). */
   codigo: string;
   email: string;
   fecha: Date;
@@ -706,9 +747,10 @@ export interface MedirEventoSeDeps extends OpcionesSalidas {
 export type ResultadoMedicion = { ok: true } | { ok: false; status?: number; intentos: number };
 
 /**
- * Mide un evento de un correo de SE (RN-20): deja su fila en `correo_eventos` y, si el clic cuenta, actualiza los
- * clics, el último clic y el interés del lead. Las aperturas, los rebotes, las quejas y las bajas solo se guardan:
- * quién sale de la secuencia lo decide RN-19. El email viaja en el cuerpo de la función RPC, nunca en una URL.
+ * Mide un evento de un correo de SE (RN-20) o, desde RF-61, de la S1 (RF-36): deja su fila en `correo_eventos` y, si
+ * el clic cuenta, actualiza los clics, el último clic y el interés del lead. Los rebotes, las quejas y las bajas sacan
+ * de la secuencia (RN-19); la apertura de un correo de S1 deja además `correo_ultima_apertura`, que es solo referencia
+ * y ninguna decisión lee (RN-12). El email viaja en el cuerpo de la función RPC, nunca en una URL.
  */
 export async function medirEventoSe(deps: MedirEventoSeDeps): Promise<ResultadoMedicion> {
   const logger = deps.logger ?? console;
@@ -737,10 +779,9 @@ export async function medirEventoSe(deps: MedirEventoSeDeps): Promise<ResultadoM
   const lead = fila.data;
 
   // RN-12 · S2: el clic de un filtro de seguridad y el de la baja o la política no dejan rastro, igual que en la S1.
-  const noCuenta =
-    tipo === "clic" &&
-    clicNoCuenta({ iapro_email_ultimo_envio: lead.correo_ultimo_envio }, deps.fecha, deps.enlace);
+  const noCuenta = tipo === "clic" && clicNoCuenta(lead, deps.fecha, deps.enlace);
   if (noCuenta) return { ok: true };
+  const secuencia = secuenciaDelCodigo(deps.codigo);
 
   const evento = await escribirEventoCorreo(deps.supabase, op, {
     leadId: lead.id,
@@ -759,10 +800,23 @@ export async function medirEventoSe(deps: MedirEventoSeDeps): Promise<ResultadoM
       supabase: deps.supabase,
       leadId: lead.id,
       tipo,
+      secuencia,
       fetchImpl: deps.fetchImpl,
       sleep: deps.sleep,
     });
     if (!salida.ok) return { ok: false, status: salida.status, intentos: salida.intentos };
+    return { ok: true };
+  }
+  // RF-61 · Respuesta P2: la apertura de un correo de S1 queda como referencia, para la copia al CRM. La de SE, no.
+  if (tipo === "apertura" && secuencia === "s1") {
+    const apertura = await pedirSupabase(
+      `${deps.supabase.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}`,
+      "PATCH",
+      deps.supabase,
+      op,
+      { correo_ultima_apertura: deps.fecha.toISOString() },
+    );
+    if (!apertura.ok) return { ok: false, status: apertura.status, intentos: apertura.attempts };
     return { ok: true };
   }
   if (tipo !== "clic") return { ok: true };
