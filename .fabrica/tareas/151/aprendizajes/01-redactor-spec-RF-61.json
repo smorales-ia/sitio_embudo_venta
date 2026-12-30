@@ -1,0 +1,152 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T18:00:00.000Z",
+  "paso": "spec",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/issue.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.1.1, §2.6, §2.7, §5 TBD-20, §6.3, §6.6", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-61, RF-53, RF-44", "util": "parcial" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4, §7 a §10", "util": "parcial" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§1, §4, §5, §6", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está en Supabase el estado actual de S1 que la migración debe copiar?",
+        "donde_busco": ["supabase/migrations/", "src/lib/email/rutas.ts", "src/lib/email/secuencia.ts", "docs/campana-marketing/01-diseno-construccion.md §1 y §4"],
+        "respuesta_hallada_en": "En ningún lado: vive solo en las propiedades de HubSpot (src/lib/email/rutas.ts:226-251; secuencia.ts:174-197)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "El diseño y el issue dicen que la migración copia el estado de S1 desde las 9 propiedades de HubSpot; un SQL de Supabase no puede leer HubSpot.",
+      "sintoma": "La «Regla de la tanda A» y el issue piden que la migración copie iapro_email_* a leads.correo_* por email.",
+      "causa_raiz": "El estado de S1 vive solo en HubSpot; Supabase no tiene ninguna copia ni credencial para leerlo.",
+      "solucion": "La migración define importar_estado_s1(p_filas jsonb) y encola una salida crm importar_estado_s1; la app lee HubSpot una vez con el adaptador y llama a la función. S1 no decide hasta que esa salida está hecha.",
+      "firma": "spec/migracion-no-lee-crm",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 48, "extracto": "la migración copia el estado de las 9 propiedades a leads.correo_* antes de que el motor nuevo tome el control" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 226, "extracto": "const nuevos = await buscarContactos(" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/campana-marketing/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de rest/v1 o supabase en src/lib/email/secuencia.ts: sin resultados (el estado de S1 no se escribe en Supabase)",
+      "severidad": "alta",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "iapro_email_ultima_apertura no tiene columna en leads: la copia al CRM la deja congelada salvo que Sergio pida una columna nueva.",
+      "firma": "spec/copia-crm-ultima-apertura",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 113, "extracto": "iapro_email_ultima_apertura | Fecha y hora | solo referencia (RN-12)" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 127, "extracto": "correo_secuencia, correo_paso, correo_estado, correo_ultimo_envio, correo_ultimo_clic, correo_clics, correo_agendo_desde, interes" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "Las opciones de iapro_email_secuencia y iapro_email_estado no incluyen se ni convertido: copiar SE a HubSpot haría fallar el upsert entero.",
+      "firma": "spec/opciones-hubspot-correo",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 109, "extracto": "iapro_email_secuencia | Selección | s1 · s2 · s3 · s4 · ninguna" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 111, "extracto": "iapro_email_estado | Selección | activo · terminado · agendo · baja · rebote · queja · pausado" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/campana-marketing/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba del adaptador: una fila con correo_secuencia se no envía propiedades iapro_email_*",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-13 dice que el token de S1 lleva el id de HubSpot; con RF-61 S1 firma el uuid del lead. El texto de la Spec queda viejo.",
+      "firma": "spec/rn13-token-id",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 191, "extracto": "llevan un token `<id de HubSpot>.<firma>`" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 204, "extracto": "con el modelo de RF-53 —… tokens y reglas de interés—" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "dato_brain_falso",
+      "resumen": "El mapa marca RF-61 como retirada; la Spec dice pendiente. La recepción dio las tandas B y C por «sin número», pero son #152 y #153.",
+      "firma": "spec/mapa-estado-distinto",
+      "evidencia": [
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 131, "extracto": "RF-61 | … | retirada | 204 (§2.7 · retirada)" },
+        { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "linea": 148, "extracto": "Ya creado (30-dic-2026): issue #152" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/spec-mapa.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm spec:mapa y Grep de «^| RF-61» en docs/brain/spec-mapa.md: la columna de estado vacía",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-02 obliga a sumar la fila pendiente de la migración nueva al registro en el mismo PR; RO-06 fija el orden encolar-antes-de-marcar en la pasada de S1.",
+      "firma": "spec/migracion-registro",
+      "reglas_relacionadas": ["RO-02", "RO-06"],
+      "evidencia": [
+        { "ruta": "docs/brain/reglas/migraciones.md", "linea": 3 },
+        { "ruta": "docs/brain/reglas/salidas.md", "linea": 14 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C4 y C15 de 01-spec-RF-61.md",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-07",
+      "tipo": "leccion",
+      "resumen": "El redactor de spec no tiene Bash: los comandos de los criterios (grep, test -e, git diff) se escribieron sin correrlos, validados solo con Grep.",
+      "firma": "factory/redactor-sin-bash",
+      "evidencia": [
+        { "ruta": ".claude/skills/spec-factory/SKILL.md", "extracto": "Si es un grep o un comando, córrelo antes de escribirlo" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

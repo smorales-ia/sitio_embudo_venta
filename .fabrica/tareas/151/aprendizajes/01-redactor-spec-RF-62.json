@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T18:00:00.000Z",
+  "paso": "spec",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.7, RF-62, RN-24, RN-16, RN-19", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 172-221)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4, §7 a §10", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 y §5 (issues #151, #152, #153)", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "lead_eventos y grants", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "triggers leads_evento_cambio y leads_crm_cambio", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "puedeRecibir, siguienteCorreo, transicion", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué segmento tiene un lead califica con consentimiento que nunca entró a S1 (más de 7 días)?",
+        "donde_busco": ["Spec §2.7 RN-24", "docs/campana-marketing/01-diseno-construccion.md §3"]
+      },
+      {
+        "pregunta": "¿Quién escribe lead_eventos cuando cambia correo_secuencia?",
+        "donde_busco": ["Spec §2.7 RF-62", "docs/campana-marketing/01-diseno-construccion.md §4"],
+        "respuesta_hallada_en": "supabase/migrations/20261128200000_leads.sql:98 (solo grant select: tiene que ser un trigger; hoy no mira correo_secuencia)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-24 no da segmento a un lead califica con la casilla que nunca entró a S1 (más de 7 días): la spec lo deja sin tocar (P1).",
+      "firma": "spec/segmento-sin-condicion",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "s1 quien cumple RN-09; s2 ...; s3 quien tiene calificacion = no_es_momento o terminó S1 o S2 sin agendar" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RN-09"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Con el segmento guardado, quien está en s3 o s4 del Diagnóstico ya no entra a SE si vuelve por escritura (RN-19); antes sí entraba (P2).",
+      "firma": "spec/segmento-cruza-ofertas",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 208, "extracto": "if (lead.correo_secuencia && lead.correo_secuencia !== \"se\") return null;" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 205, "extracto": "RF-62 ... lo guarda en leads.correo_secuencia; un lead sin consentimiento_marketing queda en ninguna" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C15 de 01-spec-RF-62.md (ninguna no cierra la entrada a SE; s3 sí)",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RN-24", "RF-53"]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "La Spec pide fila en lead_eventos por cada cambio de segmento, pero la app no tiene permiso de escritura en esa tabla: va por trigger en la migración.",
+      "firma": "spec/historial-por-trigger",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 98, "extracto": "grant select on public.lead_eventos to service_role;" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 140, "extracto": "when ( old.paso_embudo is distinct from new.paso_embudo ... or old.oferta is distinct from new.oferta )" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C9 y C10 de 01-spec-RF-62.md leen la migración de la campaña",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "La recepción dice que las tandas B y C no tienen número; el plan dice que son los issues #152 y #153.",
+      "firma": "spec/hermanos-con-numero",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "linea": 148, "extracto": "Ya creado (30-dic-2026): issue #152" },
+        { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "linea": 166, "extracto": "Ya creado (30-dic-2026): issue #153" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

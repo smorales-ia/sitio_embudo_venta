@@ -1,0 +1,103 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T18:00:00.000Z",
+  "paso": "spec",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar 7, Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.6, §2.7, RN-24, RN-19", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 (172-197), §2.7 (198-221), §6.6 (342-352)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4, §7 a §10", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 tandas A, B y C", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "RN-09, RN-14", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "leads.correo_*, citas", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "quién escribe citas", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Quién marca una cita del Diagnóstico como «hecha» en Supabase?",
+        "donde_busco": ["src/ (Grep 'hecha')", "src/lib/calendly-webhook.ts", "docs/campana-marketing/01-diseno-construccion.md"],
+        "respuesta_hallada_en": "Nadie: calendly-webhook.ts solo escribe 'agendada' y 'cancelada'"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "RN-24 dice s2 para toda cita agendada o hecha y s3 para quien terminó S2; como la cita vieja sigue agendada, al pie de la letra nadie sale de S2.",
+      "firma": "spec/rn24-cita-vieja-s2",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "s2 quien tiene cita agendada o hecha; s3 quien ... terminó S1 o S2 sin agendar" },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 248, "extracto": "estado: \"agendada\" (nadie escribe 'hecha')" }
+      ],
+      "solucion": "Supuesto de la spec: desde s3 (y desde S2 terminado) solo una cita agendada con inicio futuro lleva a s2 (P2).",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/segmentos.test.ts › «RN-24 · C10» y «RN-24 · C11»",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RF-64"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-24 no dice qué segmento tiene quien calificó, aceptó marketing y nunca entró a S1 porque su ventana de 7 días ya cerró.",
+      "firma": "spec/rn24-sin-segmento",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "s1 quien cumple RN-09 ... ninguna sin consentimiento_marketing" }
+      ],
+      "solucion": "Supuesto: sin segmento (null), sin correos, como hoy (P1).",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/segmentos.test.ts › «RN-24 · C3»",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RN-09"]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "«Vuelve a s1 si le quedan correos» no aclara el caso de quien canceló sin haber recibido ninguno y ya fuera de la ventana de RN-09.",
+      "firma": "spec/rn24-cancela-sin-correos",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "quien cancela la cita y no reagenda vuelve a s1 si le quedan correos, y si no, a s3" }
+      ],
+      "solucion": "Supuesto: pasa a s3 (P3, C13 b).",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/segmentos.test.ts › «RN-24 · C13»",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RN-09"]
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño dice que el rebote deja el consentimiento en false; la Spec (RN-19, RN-27) y el código de SE no lo hacen.",
+      "firma": "spec/rebote-consentimiento",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 116, "extracto": "Baja, rebote duro o queja de spam | correo_estado y consentimiento_marketing = false (RN-27)" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 277, "extracto": "rebote: { correo_estado: \"rebote\" }, sin tocar el consentimiento" }
+      ],
+      "solucion": "Supuesto: un rebote con consentimiento true no cambia de segmento (P4); lo decide RN-27 en la tanda C.",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/segmentos.test.ts › «RN-24 · C14»",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-27", "RN-19"]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T20:00:00.000Z",
+  "paso": "spec",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo, §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-25.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-INT-1.md", "seccion": "forma de una spec de integración", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 172-221), §2.1.1 (líneas 109-117)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4, §9 y §10", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 Tanda A y §6", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "armarSalida, pasadaCrm, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo, manejarBaja, leadDelToken", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe, entregar, pasadaSecuenciaEscritura", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "util": "si" },
+      { "ruta": "src/lib/integracion-conversion.test.ts", "seccion": "modelo de triggers (líneas 172-230)", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué impide que la pasada de segmentos escriba correo_secuencia en un lead de S1 antes de que la importación copie su estado?",
+        "donde_busco": [".fabrica/tareas/151/01-spec-RF-62.md §3", ".fabrica/tareas/151/01-spec-RF-61.md C3 y C8", "docs/campana-marketing/01-diseno-construccion.md §1 y §2"],
+        "respuesta_hallada_en": "Nada en las specs de los bloques: la cubre INT-1 · C3 con el pedido de issue.md:16 («Nadie puede perder su paso»)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "La pasada de segmentos de RF-62 no espera la importación de RF-61, y la importación salta filas con correo_secuencia: un lead de S1 en su ventana de 7 días podía perder su paso y recibir s1-e1 otra vez.",
+      "firma": "spec/tanda-orden-de-pasadas-importacion",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "linea": 60, "extracto": "`manejarPendientesSalidas` (`src/lib/salidas.ts`) llama a `pasadaSegmentos` en cada pasada firmada" },
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "linea": 194, "extracto": "toca solo las filas con `correo_secuencia is null and correo_estado is null`" },
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 16, "extracto": "Nadie puede perder su paso en la secuencia" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-campana.test.ts › «INT-1 · C3»",
+      "severidad": "alta",
+      "confianza": "inferida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61", "RF-62", "RN-24"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "RF-62 dice que pasadaSegmentos guarda solo correo_secuencia y RN-24 S7 que usa transicionSegmento (con agendo y correo_agendo_desde): según el orden de las pasadas se pierde RN-14 al agendar.",
+      "firma": "spec/tanda-dos-specs-un-patch",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "linea": 58, "extracto": "hace un `PATCH` a ese lead con `{ \"correo_secuencia\": <segmento> }`" },
+        { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "linea": 168, "extracto": "`RF-62` usa estas dos funciones (no las duplica) para guardar el segmento" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-campana.test.ts › «INT-1 · C1» (Felipe queda s2, agendo, s1-e3)",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-62", "RN-24", "RN-14"]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "Al mezclar la tanda, la skill plataforma-datos queda falsa: dice que las iapro_email_* las escribe solo src/lib/email/rutas.ts y que el estado de S1 sigue en HubSpot hasta TBD-20; plataforma-automatizacion lista embudo-email-envios y RF-34/RF-35 como vigentes.",
+      "firma": "brain/skill-datos-s1-en-hubspot",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "`iapro_email_clics` · `iapro_email_agendo_desde` · `iapro_interes`. Las escribe solo `src/lib/email/rutas.ts`." },
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "el de la S1 (§2.6) sigue en HubSpot hasta TBD-20. Una tarea no mezcla los dos modelos." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 269, "extracto": "| TBD-20 | ~~Migrar el estado de la secuencia S1 … | cerrado (30-dic-2026) | Pasa a RF-61" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "El mapa de la Spec marca RF-61 como «retirada» aunque su fila dice «pendiente»: el generador parece leer «quedan retiradas» dentro del texto de la fila.",
+      "firma": "brain/spec-mapa-estado-en-texto",
+      "evidencia": [
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 131, "extracto": "| RF-61 | Un solo motor de correo (cierra TBD-20): la secuencia S1 (§2 | retirada | 204 (§2.7 · retirada) |" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 204, "extracto": "… migración `supabase/migrations/20261230120000_campana_segmentos.sql` | pendiente |" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep \"^\\| RF-61\" docs/brain/spec-mapa.md debe mostrar «pendiente» tras pnpm spec:mapa",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "El redactor no tiene Bash: los grep y git diff de los Verifica (C10) no se pudieron correr antes de escribirlos, como pide spec-factory; se copió la forma ya probada en la INT-1 de #142.",
+      "firma": "spec/verifica-sin-bash",
+      "evidencia": [
+        { "ruta": ".claude/skills/spec-factory/SKILL.md", "extracto": "Si es un grep o un comando, córrelo antes de escribirlo: un criterio es código y tiene bugs (FA-16)." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

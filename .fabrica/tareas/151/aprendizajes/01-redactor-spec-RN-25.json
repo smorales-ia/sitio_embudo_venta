@@ -1,0 +1,77 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T18:00:00.000Z",
+  "paso": "spec",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RN-25, RN-08, RN-10, RN-24, RF-61, RF-53", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 170-221), RN-08 l.163, RF-53 l.346", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4 y §10", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "fixtures y C1 a C9", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué dato de Supabase dice el último correo de marketing de una persona sumando todas las secuencias?",
+        "donde_busco": ["docs/campana-marketing/01-diseno-construccion.md §4", "Spec §2.7"],
+        "respuesta_hallada_en": "leads.correo_ultimo_envio, una fila por email (supabase/migrations/20261128200000_leads.sql:8) y escrito por marcaDelEnvio (src/lib/correos/secuencia-escritura.ts:232)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "La entrada se-e1 de SE no mira correo_ultimo_envio: RF-53 dice mínimo 2 días entre correos, pero solo se-e4 lo aplica.",
+      "firma": "spec/frecuencia-entrada-secuencia",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 205, "extracto": "if (!estado) { ... return edad >= ENTRADA_HASTA_MS && edad <= ENTRADA_DESDE_MS ? 1 : null; }" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 190, "extracto": "const esperoElMinimo = Number.isNaN(ultimo) || ahoraMs - ultimo >= MINIMO_ENTRE_CORREOS_MS;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/secuencia-escritura.test.ts › «RN-25 · C4»",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RF-53"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "El nombre del bloque 3 («frecuencia y copia al CRM») junta RN-25 con la copia crm, que es texto de RF-61 del bloque 1.",
+      "firma": "spec/bloque-nombre-vs-rf",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/00-recepcion.md", "linea": 26, "extracto": "| 3 | frecuencia y copia al CRM | RN-25 | no |" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 204, "extracto": "cada cambio de estado encola una salida `crm` que las escribe" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "La spec de RN-25 se escribió antes que la de RF-61, que crea el archivo donde se prueba; los criterios de S1 dependen de su fixture.",
+      "firma": "spec/tanda-orden-de-specs",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/tanda.md", "linea": 19, "extracto": "| RF-61 | 1 | falta | — |" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}
