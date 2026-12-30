@@ -145,6 +145,9 @@ Notas (opcional): Diseño completo en docs/campana-marketing/01-diseno-construcc
 
 ### Issue de la tanda B
 
+> **Ya creado (30-dic-2026):** issue #152, **sin** la etiqueta `fabrica`. Se la pone Sergio cuando la tanda A esté
+> mezclada en `dev`: nunca dos issues de tanda con la etiqueta a la vez.
+
 **Título:**
 ```
 Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita
@@ -159,6 +162,9 @@ Notas (opcional): Diseño en docs/campana-marketing/01-diseno-construccion.md (�
 ```
 
 ### Issue de la tanda C
+
+> **Ya creado (30-dic-2026):** issue #153, **sin** la etiqueta `fabrica`. Se la pone Sergio cuando la tanda B esté
+> mezclada en `dev`.
 
 **Título:**
 ```
