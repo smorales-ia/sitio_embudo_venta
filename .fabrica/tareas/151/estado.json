@@ -1,0 +1,24 @@
+{
+  "id": "151",
+  "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
+  "rama": "fabrica/151-campana-correo-un-motor",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-30T16:56:32.703Z",
+      "sesion": "cse_019NUuk9cLLK43grYCyVv2DR"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
