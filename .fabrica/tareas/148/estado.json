@@ -6,11 +6,7 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · desbloqueada: FA-137 en C3: la regla de como escribir el comando de un criterio para que el auditor ciego lo pueda correr quedo en docs/brain/reglas/comandos.md (PR #168, mergeado en dev y mezclado en esta rama)",
-    "desde": "2026-12-30T23:12:17.362Z",
-    "ultima": "2026-12-30T23:12:17.362Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -35,6 +31,12 @@
       "resultado": "desbloqueada: FA-137 en C3: la regla de como escribir el comando de un criterio para que el auditor ciego lo pueda correr quedo en docs/brain/reglas/comandos.md (PR #168, mergeado en dev y mezclado en esta rama)",
       "fecha": "2026-12-30T23:12:17.362Z",
       "sesion": "cse_012gisQNRo53H4iwAvTjtpS1"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "reanudada",
+      "fecha": "2026-12-30T23:13:51.884Z",
+      "sesion": "cse_019NUukAE3vG3fcpCz3E1ryF"
     }
   ],
   "desbloqueos": [
