@@ -24,10 +24,11 @@
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.15",
-    "ultimo": "2026-12-29",
+    "ultimo": "2026-12-30",
     "ultimo_completo": "2026-12-29",
-    "tipo": "completo",
-    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida · sembrar una batería propia rompe scripts/fabrica/bateria.check.mjs:89 (supone la batería de la fábrica): va como pedido a la fábrica (2026-12-29)"
+    "tipo": "ligero",
+    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida · sembrar una batería propia rompe scripts/fabrica/bateria.check.mjs:89 (supone la batería de la fábrica): va como pedido a la fábrica (2026-12-29)",
+    "nota_ligero": "2026-12-30: frenos.mjs barrido pidió completo, pero este proyecto no trae batería ciega (se quitó a propósito en 8440636; bateria.mjs preguntas sale con ENOENT): va como barrido ligero, sin batería ni brain:check/spec:check"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -11843,34 +11844,34 @@
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-29",
+    "fecha": "2026-12-30",
     "ventana_tareas": 10,
     "vueltas_promedio_aprobador": 1.1,
     "vueltas_extra_promedio": 0.1,
     "gates_rojos_por_tarea": 0.1,
-    "auditorias_falla": 2,
+    "auditorias_falla": 1,
     "fugas_30d": 6,
-    "no_encontrado_por_tarea": 9,
+    "no_encontrado_por_tarea": 7.8,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 13,
+    "fugas": 17,
     "fabrica": {
-      "enviadas": 61,
+      "enviadas": 68,
       "respondidas": 0,
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-23",
+      "fecha": "2026-12-29",
       "ventana_tareas": 10,
       "vueltas_promedio_aprobador": 1.1,
       "vueltas_extra_promedio": 0.1,
       "gates_rojos_por_tarea": 0.1,
       "auditorias_falla": 2,
       "fugas_30d": 6,
-      "no_encontrado_por_tarea": 9.7,
+      "no_encontrado_por_tarea": 9,
       "firmas_sin_canonizar": 0,
       "bateria_ciega": null,
-      "fugas": 11,
+      "fugas": 13,
       "fabrica": {
         "enviadas": 61,
         "respondidas": 0,
@@ -12060,6 +12061,24 @@
         "firmas_sin_canonizar": 0,
         "bateria_ciega": null,
         "fugas": 11,
+        "fabrica": {
+          "enviadas": 61,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
+      },
+      {
+        "fecha": "2026-12-29",
+        "ventana_tareas": 10,
+        "vueltas_promedio_aprobador": 1.1,
+        "vueltas_extra_promedio": 0.1,
+        "gates_rojos_por_tarea": 0.1,
+        "auditorias_falla": 2,
+        "fugas_30d": 6,
+        "no_encontrado_por_tarea": 9,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 13,
         "fabrica": {
           "enviadas": 61,
           "respondidas": 0,
