@@ -31,6 +31,17 @@
 | RN-26 | S2 calla entre la reserva y el fin de la cita | B |
 | RN-27 | La baja manda; el celular nunca entra a la campaña | C |
 
+## Las dos decisiones de la tanda A (30-dic-2026)
+
+La fase «solo specs» de la tanda A (issue #151) dejó dieciséis preguntas, contestadas en el issue el 30-dic-2026.
+Catorce confirman el supuesto que ya traía la spec; las dos de producto ya estaban decididas en el diseño (D9 y
+D10) y faltaba que la Spec las dijera. Ahora están en RN-24:
+
+| Pregunta | Qué se decidió | Por qué |
+|---|---|---|
+| Un lead que califica y aceptó marketing pero nunca entró a S1, porque su ventana de RN-09 ya cerró (por ejemplo, un lead anterior a S1) | **Pasa a `s3`** (D9), no queda sin segmento; entra por el correo quincenal, nunca por la invitación | Dejarlo sin segmento lo deja sin un solo correo para siempre. En `s3` recibe un caso cada 15 días y una invitación al diagnóstico cada 2 meses, que es justo lo que corresponde a alguien que califica pero llegó tarde a la ventana |
+| Alguien que está en `s1` a `s4` del Diagnóstico y después pide la oferta `escritura` y califica | **Sale de su segmento y entra a SE** mientras dure (D10), y al terminarla vuelve a `s3` | Pedir la otra oferta es el interés más fresco y el más cerca de la venta. Es la única excepción a RN-19, pero RN-19 no cambia: la regla vive en RN-24, que es la que la extiende a la oferta `diagnostico`, así que no se toca nada de lo ya construido para `escritura` |
+
 ## Lo que el pedido pedía y no se construye
 
 El pedido `docs/_pedidos/Pedidos_Nuevos_20261230/RF_CampMarketing_EmbudoVta_V1.docx` numeraba sus requisitos RF-30 a

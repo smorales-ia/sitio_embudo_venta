@@ -96,6 +96,11 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   salvo que Sergio decida otra cosa. Sin token, `crearProveedorCrm` devuelve `null` y la salida `crm` espera
   `pendiente` en la cola: no gasta intentos ni termina `fallida` por una configuración ausente (issue #79).
 
+- **Ambiente `dev` y la réplica (Spec §7):** `dev` tiene su propio proyecto de Supabase, `embudo-iapro-pruebas`
+  (TBD-22), y el CRM se reemplaza por el adaptador `espejo` (`CRM_PROVEEDOR=espejo`, RF-93), que guarda en
+  `hubspot_espejo` de esa misma base lo que iría al portal. Nada de prueba entra al proyecto `embudo-iapro` ni al
+  portal `52065410` (RN-28), y los secretos de `dev` son valores propios, distintos de los de `production` (RNF-11).
+
 ## Nunca en tests ni en la fábrica
 - Nunca una llamada real a HubSpot: los tests inyectan `fetchImpl` y `sleep` simulados (ver `src/lib/hubspot.test.ts`).
 - La fábrica no usa el conector de HubSpot ni el host de su API (la guardia lo bloquea): leer o cambiar el portal es
