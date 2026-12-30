@@ -2,15 +2,15 @@
   "id": "148",
   "titulo": "[lección a código] pnpm test da un falso rojo en Windows: un test compara literales con salto de línea contra un archivo",
   "rama": "fabrica/148-falso-rojo-windows-salto-linea",
-  "etapa": "bloqueada",
+  "etapa": "spec",
   "vueltas": 0,
   "riesgo": null,
-  "bloqueo": {
-    "etapa": "spec",
-    "motivo": "spec: avanzar rechazó 01-spec.md por formato dos veces seguidas (FA-137: C3 usa git archive, find -exec y git show sin excluir .fabrica, que el auditor ciego no puede correr)",
-    "fecha": "2026-12-30T02:38:56.317Z"
+  "bloqueo": null,
+  "espera": {
+    "motivo": "relevo de sesión · desbloqueada: FA-137 en C3: la regla de como escribir el comando de un criterio para que el auditor ciego lo pueda correr quedo en docs/brain/reglas/comandos.md (PR #168, mergeado en dev y mezclado en esta rama)",
+    "desde": "2026-12-30T23:12:17.362Z",
+    "ultima": "2026-12-30T23:12:17.362Z"
   },
-  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -29,6 +29,23 @@
       "resultado": "BLOQUEADO: spec: avanzar rechazó 01-spec.md por formato dos veces seguidas (FA-137: C3 usa git archive, find -exec y git show sin excluir .fabrica, que el auditor ciego no puede correr)",
       "fecha": "2026-12-30T02:38:56.317Z",
       "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "desbloqueada: FA-137 en C3: la regla de como escribir el comando de un criterio para que el auditor ciego lo pueda correr quedo en docs/brain/reglas/comandos.md (PR #168, mergeado en dev y mezclado en esta rama)",
+      "fecha": "2026-12-30T23:12:17.362Z",
+      "sesion": "cse_012gisQNRo53H4iwAvTjtpS1"
+    }
+  ],
+  "desbloqueos": [
+    {
+      "fecha": "2026-12-30T23:12:17.362Z",
+      "arreglo": "FA-137 en C3: la regla de como escribir el comando de un criterio para que el auditor ciego lo pueda correr quedo en docs/brain/reglas/comandos.md (PR #168, mergeado en dev y mezclado en esta rama)",
+      "bloqueo": {
+        "etapa": "spec",
+        "motivo": "spec: avanzar rechazó 01-spec.md por formato dos veces seguidas (FA-137: C3 usa git archive, find -exec y git show sin excluir .fabrica, que el auditor ciego no puede correr)",
+        "fecha": "2026-12-30T02:38:56.317Z"
+      }
     }
   ]
 }
