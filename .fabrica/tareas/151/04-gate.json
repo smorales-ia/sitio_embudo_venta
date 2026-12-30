@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "9ae1a2697d39ef38218b324c33aa6802abc8013e",
+  "sha": "1ff77d7d64f8c5ab9f5d345468330ceba92de935",
   "pasos": [
     { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
     { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)" },
-    { "nombre": "test", "ok": true, "resumen": "640/640 (56 archivos), con TZ=UTC de gate.entorno" },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 ok, 28 omitidas, 0 fallos (~21 min)" },
+    { "nombre": "test", "ok": true, "resumen": "642/642 (56 archivos), con TZ=UTC de gate.entorno" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 pruebas: 1021 ok, 28 omitidas, 0 fallos (~21 min, en segundo plano)" },
     { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados, 0 errores (42 avisos, no cuentan)" },
-    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día; 117 archivos revisados, 0 errores" },
     { "nombre": "build", "ok": true, "resumen": "pnpm build sin variables de gate.entorno; rutas generadas sin error" }
   ],
-  "fecha": "2026-12-30T21:15:08Z"
+  "fecha": "2026-12-30T22:09:00Z"
 }
