@@ -1,594 +1,785 @@
-# Spec · bloque 1/4 · un solo motor de S1 (migración y copia) (tarea 151)
+# Spec · bloque 2/4 · segmentos y transiciones (tarea 151)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-61 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-62 · C1». -->
 
-- **Bloque:** 1/4 · **RF:** RF-61 · **Base:** sí
+- **Bloque:** 2/4 · **RF:** RF-62, RN-24 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-61.md -->
-# Spec · tarea 151 · RF-61 · Un solo motor de correo: S1 con su estado en Supabase
+<!-- 01-spec-RF-62.md -->
+# Spec · tarea 151 · RF-62 · el segmento de correo de cada lead del Diagnóstico
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #151 (tanda, bloque 1 de 4, base)
-- **Versión:** spec rehecha con las «Respuestas» del issue (`issue.md:18-35`, DF-047). Las seis preguntas de RF-61
-  quedaron contestadas y aplicadas; ninguna sigue abierta.
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #151 (tanda, bloque 2 «segmentos y transiciones», junto con RN-24) · reescrita con las «Respuestas» del issue (DF-047)
 
 ## 1. Objetivo
-Hoy el estado de la secuencia S1 del Diagnóstico (7 correos, en producción) vive en propiedades de HubSpot. Con este
-cambio pasa a `leads.correo_*` y `correo_eventos` de Supabase, y S1 sale por la cola de salida con el mismo motor que la
-secuencia SE. Todo el correo queda en un solo lugar, que es la condición para los segmentos y la frecuencia de esta tanda.
-Quien va a mitad de S1 sigue en su paso, y HubSpot queda como copia al día para que Sergio la mire.
+La app decide en qué segmento de correo está cada lead de la oferta `diagnostico` (`s1`, `s2`, `s3`, `s4` o `ninguna`) y
+lo guarda en `leads.correo_secuencia` en la misma pasada de la cola de salida, después de copiar el estado de S1 y antes
+de decidir qué correo toca. Así S1 a S4 y la frecuencia de RN-25 leen un solo dato que decide la app. Cada cambio queda
+en el historial y llega como copia a HubSpot, sin que n8n decida nada. Quien pasa del Diagnóstico a la oferta
+`escritura` puede recibir SE y vuelve a `s3` cuando SE termina.
 
 ## 2. Contexto (fuentes)
-- **Spec RF-61** (§2.7). Su estado es `pendiente`: el mapa de esta copia la marca «retirada» porque el generador leía esa
-  palabra dentro del texto, y eso ya se arregló en el PR #158 (**Respuesta:** issue.md §Respuestas RF-61 · P6). Junto a
-  ella se leen:
-  - la introducción de §2.7;
-  - el aviso de §2.6 («RF-34 y RF-35 … retiradas al cerrar esa tanda, y RF-36 a RF-38 … siguen valiendo»);
-  - TBD-20, que se cierra y pasa a RF-61;
-  - §2.1.1: las opciones de las 9 propiedades y la nota «las escribe la cola y ninguna decisión las lee».
-- Reglas de S1 que el motor nuevo conserva:
-  - **RN-09**: quién entra; el celular nunca entra.
-  - **RN-10**: mínimos de 2, 2, 3, 3, 4 y 7 días.
-  - **RN-11**: de lunes a viernes, de 9:00 a 18:00, hora de Chile.
-  - **RN-12**: el clic, el interés y su decaimiento; las aperturas solo se guardan.
-  - **RN-13**: token `<id del lead>.<firma>` por uso. Es el id de HubSpot hasta RF-61 y el uuid de Supabase desde
-    RF-61, como en RF-53. El PR #158 ya ajustó ese texto de la Spec (**Respuesta:** RF-61 · P3).
-  - **RN-14**: agendar → `agendo`, con `correo_agendo_desde`; retirar el consentimiento → `baja`.
-  - **RF-35**: el correo 1 deja 0 clics e `interes = frio`, y el correo 7 deja `terminado`.
-- **RF-36, RF-37 y RF-38** (§2.6) siguen valiendo. Solo cambia dónde miden y escriben los eventos y la baja de S1.
-- Modelo que se reutiliza:
-  - **RF-53** (§6.6, `src/lib/correos/secuencia-escritura.ts`);
-  - **RN-19**: una sola secuencia a la vez;
-  - **RN-20**: la medición vive en Supabase;
-  - **RF-44** (§6.3): la cola `salidas`, idempotente por `clave`, con 5 intentos; el destino `crm` lo entrega la app;
-  - **RN-15** y **RN-16**.
-- Reglas del proyecto:
-  - **RO-02**: cada migración nueva entra como `pendiente` al registro `docs/brain/migraciones-aplicadas.md`.
-  - **RO-04**.
-  - **RO-06**: primero se encola y después se marca; las pruebas cubren un fallo en cada escritura intermedia y su
-    reintento.
-- **Respuestas del responsable** (`issue.md` §Respuestas), que mandan sobre la versión anterior de esta spec:
-  - **RF-61 · P1**: la copia del estado la hace la app una sola vez. Lee HubSpot con el adaptador del CRM y escribe con
-    la función de la migración. Sergio no exporta ningún CSV (decisión D8).
-  - **RF-61 · P2**: `iapro_email_ultima_apertura` no se congela. La migración agrega `correo_ultima_apertura` y la cola
-    la copia a HubSpot. Es solo referencia: ninguna decisión la lee (RN-12).
-  - **RF-61 · P4** y **RN-25 · P1**: la copia al CRM es texto de RF-61 y se queda entera en este bloque.
-  - **RF-61 · P5**: las tandas B y C son los issues #152 y #153.
-  - **RN-25 · P2**: RN-25 escribe sus pruebas con el fixture que fija este bloque (C9).
-  - **INT-1 · P1**: basta con que la migración se aplique antes de mezclar a `main`, y queda anotada en el registro
-    (RO-02). El código puede llegar antes sin romper nada.
-- Diseño (supuesto del issue; manda la Spec): `docs/campana-marketing/01-diseno-construccion.md`, en estas partes:
-  - §0: D1, D2, D4, D6 y D8;
-  - §1: «Regla de la tanda A»;
-  - §2;
-  - §4: columnas nuevas y «Copia al CRM»;
-  - §9 y §10.
-- Plan: `docs/campana-marketing/02-plan-construccion-tandas.md` §4 «Tanda A» y §6, fila A.
-- Issue #151, «Notas» (`issue.md:16`):
-  - no cambia ni un texto ni un tiempo de S1;
-  - la migración copia el estado por email antes de que el motor nuevo decida;
-  - lo común se extrae a `src/lib/correos/motor.ts`;
-  - no hay ruta, workflow ni propiedad nuevos;
-  - RF-34 y RF-35 se retiran con sus pruebas.
-- Skills de proyecto:
-  - `plataforma-datos`: Supabase va primero; el email nunca va en la URL; un valor de selección que no es opción hace
-    fallar el upsert entero.
-  - `plataforma-automatizacion`: la app decide y n8n transporta; la guardia `n8n-sin-negocio.test.ts` vigila;
-    `salidas.ts` no importa HubSpot ni un adaptador concreto.
+- **RF-62** (Spec §2.7): `src/lib/correos/segmentos.ts` calcula el segmento de cada lead `diagnostico` con las
+  condiciones de RN-24 y lo guarda en `leads.correo_secuencia`. Sin `consentimiento_marketing` queda en `ninguna`. Cada
+  cambio deja su fila en `lead_eventos` y encola la copia al CRM. Lo recalcula la misma pasada de la cola, sin ruta nueva
+  ni `IF` en n8n. La Spec nombra tres pruebas: «cada combinación de calificación, cita y asistencia da el segmento
+  esperado», «sin consentimiento queda en ninguna» y «nunca devuelve dos segmentos».
+- **RN-24** (Spec §2.7): condiciones y transiciones de cada segmento, un solo segmento a la vez. Su orden de
+  precedencia y `transicionSegmento` son de su propia spec, en el mismo bloque y el mismo archivo
+  (`01-spec-RN-24.md`). Esta spec suma solo la excepción de SE (C6) y lo que se guarda.
+- **RN-09** (Spec §2.6): entrada a S1 (ventana de 2 horas a 7 días). **RF-53** y **RN-19** (Spec §6.6): entrada a SE
+  y «un lead está en una sola secuencia a la vez» (`src/lib/correos/secuencia-escritura.ts:204-213`).
+- **RF-44**, **RN-16** (Spec §6.3) y skill `plataforma-automatizacion` §La cola de salida: la copia al CRM la encola el
+  trigger `leads_crm_cambio` («una tarea no encola el upsert al CRM a mano»). Si Supabase falla, nadie queda detenido y
+  el dato queda en los logs.
+- **RF-61** (bloque 1 de esta tanda, `01-spec-RF-61.md`): crea la migración de la campaña, rehace `leads_crm_cambio` con
+  las columnas de correo (incluida `correo_secuencia`) y encola una sola vez la salida `crm` `importar_estado_s1`
+  (clave `crm:importar_estado_s1`), que copia el estado de S1 solo a filas con `correo_secuencia` y `correo_estado`
+  nulos. S1 no decide mientras esa salida no esté `hecha`.
+- **Respuestas** (`issue.md` §Respuestas, mandan sobre la spec anterior):
+  - **RF-62 · P1** (decisión D9 del diseño): quien calificó, aceptó marketing, no tiene cita y quedó fuera de la
+    ventana de 7 días de RN-09 entra a `s3`. Parte en el correo quincenal de contenido, nunca en la invitación.
+  - **RF-62 · P2** (D10): quien está en `s3` o `s4` y después pide la oferta `escritura` y califica entra a SE y sale
+    del segmento del Diagnóstico mientras SE dure. Al terminar SE vuelve a `s3`. Es la única excepción a RN-19 y va en
+    RN-24.
+  - **RN-24 · P1** (igual que RF-62 · P1) y **RN-24 · P2**: solo una cita con fecha futura lleva a `s2`. Afectan a los
+    ejemplos de C1 y C2.
+  - **INT-1 · P1**: si las columnas nuevas todavía no existen, la pasada de segmentos no escribe nada y deja su evento
+    en los logs, como RF-32 cuando falta Supabase.
+- Issue «Notas»: «Nadie puede perder su paso en la secuencia: la migración copia … antes de que el motor nuevo decida».
+  Diseño `docs/campana-marketing/01-diseno-construccion.md` §1 («Regla de la tanda A»), §2 (paso 1 de la pasada: el
+  segmento) y §3. En esta copia del repo el diseño todavía no trae D9 ni D10: mandan las respuestas.
+- Código medido (FA-48):
+  - `segmentos.ts` no existe.
+  - `lead_eventos` solo tiene `grant select` para `service_role` (`supabase/migrations/20261128200000_leads.sql:98`),
+    así que la fila de historial la deja un trigger.
+  - `leads_evento_cambio` y `leads_registrar_evento()` (`20261214120000_embudo_escritura.sql:123-146`) no miran
+    `correo_secuencia`. Ninguna migración posterior los redefine.
+  - Una persona es una fila por email y «la oferta más reciente manda» (`20261214120000_embudo_escritura.sql:4`): quien
+    pasa del Diagnóstico a `escritura` queda con `oferta = 'escritura'`.
+  - La pasada de la cola es `manejarPendientesSalidas` (`src/lib/salidas.ts:482`). Corre `pasadaCrm` (línea 530) y
+    después SE, solo si hay `sitio` (líneas 534-546).
+- RO-04 y RO-06 (`docs/brain/reglas/salidas.md`): esta RF no crea nada irreversible fuera de la base ni atiende un
+  webhook. No hay ADR del tema ni adjuntos.
 
 ## 3. Alcance
 **SÍ**
-- Migración `supabase/migrations/20261230120000_campana_segmentos.sql`. Solo agrega:
-  - 6 columnas de `leads`: `correo_ultima_apertura` (**Respuesta:** RF-61 · P2) y las 5 del diseño §4 (`asistio`,
-    `asistio_en`, `asistio_aviso_en`, `correo_pausado_en` y `boletin_ultimo_envio`);
-  - el trigger `leads_crm_cambio` rehecho, con sus 18 condiciones de hoy y 9 de correo;
-  - la función `public.importar_estado_s1(p_filas jsonb)`, que copia el estado de S1 a `leads` por email;
-  - la fila única de `salidas` que pide esa copia (tipo `importar_estado_s1`).
-- La fila `pendiente` de esa migración en `docs/brain/migraciones-aplicadas.md` (RO-02).
-- **Copia del estado de S1, una vez y antes de que el motor decida** (**Respuesta:** RF-61 · P1). La pasada `crm` de la
-  cola entrega una sola vez la salida `importar_estado_s1`:
-  - lee de HubSpot, con el adaptador, el estado de S1 de cada contacto: las 8 propiedades de estado más la última
-    apertura;
-  - se lo pasa a la función de la migración, que lo escribe por email en `leads`.
-- **Motor de S1 sobre Supabase**: `pasadaSecuenciaDiagnostico(deps)` en `src/lib/correos/secuencia-diagnostico.ts`.
-  - `deps` es el de `pasadaSecuenciaEscritura` (`supabase`, `sitio`, `secreto`, `ahora`, `fetchImpl`, `sleep`, `logger`)
-    más `importacionS1Hecha: boolean`. Sin la copia del estado de S1, no decide nada.
-  - Lee los leads con una sola petición a `leads`, con `citas(...)` incrustado, igual que SE.
-  - Mantiene la entrada, los pasos, los mínimos, el horario hábil, las transiciones y el interés de hoy. Los tokens se
-    firman con el uuid del lead (RN-13).
-  - Arma los correos con los textos de `src/content/email-s1.ts`, sin cambios.
-  - Cada correo sale como `correo` de tipo `secuencia`, con etiqueta y código `s1-e<n>`.
-- `manejarPendientesSalidas` (`src/lib/salidas.ts`), después de la pasada `crm`:
-  - lee el estado de la salida `crm:importar_estado_s1`;
-  - llama a `pasadaSecuenciaDiagnostico` con `importacionS1Hecha = true` solo si esa salida está `hecha`.
-- Lo común de S1 y SE pasa a `src/lib/correos/motor.ts`:
-  - el horario hábil;
-  - el decaimiento del interés y el interés tras un clic;
-  - el clic que no cuenta;
-  - el tipo de evento de Brevo.
+- `src/lib/correos/segmentos.ts` exporta `SEGMENTOS` (`["s1", "s2", "s3", "s4", "ninguna"] as const`) y la fila que leen
+  `segmentoDe` y `transicionSegmento` (RN-24). La fila admite además:
+  - `asistio` (opcional), que ninguna de las dos funciones usa;
+  - `etapa_venta` y `correo_paso`;
+  - `citas` con `estado` e `inicio`;
+  - `lead_eventos` con `correo_secuencia`.
+- **Excepción de SE en `segmentoDe`** (Respuesta RF-62 · P2). Solo vale para `correo_secuencia = 'se'` y va **antes** de
+  la lista de precedencia de RN-24, en este orden:
+  1. SE no terminó → `null`: mientras dure SE no se toca.
+  2. SE terminó y ninguna fila de `lead_eventos` tiene `correo_secuencia` `s3` o `s4` → `null`: nunca estuvo en el
+     Diagnóstico.
+  3. SE terminó, alguna fila de `lead_eventos` tiene `s3` o `s4` y `consentimiento_marketing` es distinto de `true` →
+     `"ninguna"`.
+  4. SE terminó, alguna fila de `lead_eventos` tiene `s3` o `s4` y hay consentimiento → `"s3"`.
 
-  Las dos secuencias lo usan, y `src/lib/email/secuencia.ts` se borra.
-- **Copia al CRM**: el adaptador de HubSpot escribe las 9 propiedades `iapro_email_*` e `iapro_interes` desde
-  `leads.correo_*` (**Respuesta:** RF-61 · P2 y P4).
-  - Solo escribe valores que son opción en HubSpot.
-  - La pasada `crm` le pasa esas columnas.
-- **RF-36 sobre Supabase**: un evento de Brevo con etiqueta `s1-e<n>` se mide como los de SE (`correo_eventos`, clics,
-  interés, y salida por rebote, queja o baja). Además, una apertura deja `correo_ultima_apertura`. Ningún evento lee ni
-  escribe en HubSpot.
-- **RF-37 sobre Supabase**:
-  - con un token del uuid del lead (correos nuevos), la baja se escribe en Supabase con el código `s1-e<n>`;
-  - con un token del id numérico de HubSpot (correos ya enviados), se busca el email del contacto y la baja se escribe
-    en el lead de Supabase.
-- **Retiro de RF-34 y RF-35**: se borran sus dos Route Handlers, sus funciones de `rutas.ts` y sus pruebas, y sus filas
-  salen de `README.md`.
-- **Fixture para RN-25** (**Respuesta:** RN-25 · P2): `secuencia-diagnostico.test.ts` define en su nivel superior
-  `filaLeadS1(ahora, cambios?)`. Devuelve la fila de C9 tal como la entrega PostgREST, con `citas: []`, y el bloque 3 la
-  reutiliza.
+  Un lead con otro `correo_secuencia` sigue directo a la lista de RN-24, que empieza en «`oferta` distinta de
+  `diagnostico` → `null`». «SE terminó» se define en el supuesto S4. Volver de SE a `s3` cambia solo `correo_secuencia`:
+  `transicionSegmento` devuelve `{ correo_secuencia: "s3" }`.
+- **Entrada a SE desde el Diagnóstico** (Respuesta RF-62 · P2): en `siguienteCorreoSe`, un `correo_secuencia` `s3`,
+  `s4` o `ninguna` ya no cierra la entrada a SE. Todas las demás condiciones de RF-53 siguen iguales: oferta,
+  calificación, consentimiento, sin cita, `correo_estado` nulo y ventana desde `creado_en`. `s1` y `s2` la siguen
+  cerrando (RN-19).
+- **Pasada `pasadaSegmentos(deps)`** en `segmentos.ts`. Sus `deps` son `supabase`, `fetchImpl`, `sleep`, `ahora?` y
+  `logger?`, como `PasadaSecuenciaDeps` de RF-53. Nunca lanza. Hace, en orden:
+  1. Pregunta si la salida `importar_estado_s1` está `hecha`, con la misma comprobación que la pasada de S1 de RF-61,
+     sin duplicarla. Si no existe o no está `hecha`, no hace nada más y deja el log `segmentos_esperando_importacion`.
+  2. Lee de Supabase:
+     - los leads de la oferta `diagnostico`;
+     - los que tienen `correo_secuencia = 'se'` y `correo_estado = 'terminado'`;
+     - de cada uno, sus `citas(estado,inicio)` y sus `lead_eventos(correo_secuencia)`;
+     - sin pedir `email` ni `nombre`.
+  3. Por cada lead llama a `transicionSegmento`. Si el resultado no es `null`, hace un `PATCH` a ese lead con
+     exactamente ese objeto.
+- **Respuesta INT-1 · P1**: si la lectura responde 400 con `code` `42703` (una columna que no existe: la migración de la
+  campaña no está aplicada), la pasada no escribe nada y deja el log `segmentos_sin_migracion`.
+- `manejarPendientesSalidas` (`src/lib/salidas.ts`) llama a `pasadaSegmentos` en cada pasada firmada:
+  - después de `pasadaCrm`, que hace la importación de RF-61;
+  - antes de las pasadas de secuencia (SE y la S1 de RF-61);
+  - también cuando falta `sitio`: la secuencia espera, el segmento no.
+- En la migración de la campaña:
+  - la columna `lead_eventos.correo_secuencia`;
+  - `leads_registrar_evento()` que la copia;
+  - `correo_secuencia` en la condición de `leads_evento_cambio`, sin quitar ninguna de las 4 condiciones que ya tiene;
+  - `correo_secuencia` presente en la condición de `leads_crm_cambio`, que rehace RF-61. Si el bloque 1 no la trae, este
+    bloque la suma.
+- Camino de error (RN-16): si la lectura o un `PATCH` fallan, queda un log JSON sin email ni nombre, la pasada sigue con
+  los demás leads y la ruta responde como hoy.
 
 **NO**
-- No se toca ni un texto, asunto, variante ni tiempo de S1: `src/content/email-s1.ts` queda igual, incluido el
-  comentario de su línea 5 (issue «Notas»; diseño D6).
-- No se crea ninguna ruta, ningún workflow de n8n y ninguna propiedad ni opción de HubSpot (Spec §2.7; D4, D8).
-- No se tocan:
-  - `n8n/workflows/pruebas/embudo-email-envios.json`;
-  - `n8n/codigo/email-envios.mjs`;
-  - su prueba de copia `src/lib/email/n8n.test.ts` (RF-39).
+- El resto de la precedencia de `segmentoDe` y todo `transicionSegmento` (RN-24 · `01-spec-RN-24.md`, mismo bloque):
+  - quien cancela y vuelve a `s1` o pasa a `s3`;
+  - `correo_agendo_desde` al agendar;
+  - cuándo una cita pasada o `hecha` cuenta para `s2`;
+  - rebote, baja, queja y `convertido`.
 
-  Despublicar ese workflow es un paso de Sergio en la última tanda (diseño §9.2; plan §4 «Lo que no se rompe»).
-- Los segmentos `s2`, `s3`, `s4` y `ninguna`, y el paso de `s1` a `s3` al terminar, son RF-62 y RN-24 (bloque 2 de esta
-  tanda, `01-spec-RF-62.md` y `01-spec-RN-24.md`). Aquí el correo 7 deja `terminado`, como hoy.
-- La pasada de segmentos y su comportamiento cuando faltan las columnas nuevas son de RF-62 (**Respuesta:** INT-1 · P1).
-- La regla de un correo cada 2 días, sumando segmentos y ofertas, es RN-25 (bloque 3 de esta tanda, `01-spec-RN-25.md`).
-  Aquí rigen solo los mínimos propios de S1 (RN-10).
-- RF-63 a RF-66, RN-26 y RN-27 no son requisitos de #151 (`issue.md:14`); el plan los asigna a las tandas B (#152) y
-  C (#153) (**Respuesta:** RF-61 · P5). Las 5 columnas del diseño §4 se crean aquí, pero en este bloque nada las lee ni
-  las escribe.
-- RF-38 (`/agendar`) no cambia: el token numérico se sigue resolviendo en HubSpot, y el del uuid, en Supabase.
-- No se tocan:
-  - `src/app/api/email/brevo/route.ts` y `src/app/api/email/baja/route.ts`;
-  - `src/app/agendar/page.tsx`;
-  - `src/lib/email/token.ts`, `src/lib/hubspot.ts` y `src/lib/registroLead.ts`;
-  - las migraciones existentes;
-  - los recordatorios de la cita (§2.4).
-- No se tocan la Spec (`docs/_md/`) ni su mapa: RN-13 ya está corregida (**Respuesta:** RF-61 · P3) y el estado de las
-  filas lo cambia una sesión local al cerrar la tanda (**Respuesta:** INT-1 · P2). Tampoco se tocan
-  `docs/email/secuencia-s1.md` ni `docs/brain/infra-y-cuentas.md`.
-- No hay dependencias nuevas.
-- SE no se refactoriza. Solo pasa a importar lo común desde `motor.ts` y a aceptar el código `s1-e<n>` en la medición y
-  en la baja; una apertura de `se-e<n>` sigue sin escribir en `leads`.
+  Esta spec no fija el resultado de esos casos. Sus ejemplos usan solo leads sin citas o con una cita `agendada` futura.
+- Qué correo de S3 recibe primero quien entra a `s3` por la Respuesta RF-62 · P1: el quincenal de contenido, nunca la
+  invitación. Es el motor de S3 (→ #153 · Spec §2.7 RF-65). El cuerpo del issue #153 lo pide así, copiado en
+  `docs/campana-marketing/02-plan-construccion-tandas.md:177`: «el cierre va solo en s3-invita, cada 2 meses». Aquí
+  solo se asegura que la entrada a `s3` no escriba `correo_paso` ni `correo_estado` (C2).
+- El paso de `s2` a `s3` al terminar S2 o a los 15 días sin marca de asistencia (→ #152 · Spec §2.7 RF-64; el cuerpo del
+  issue #152 lo pide en `docs/campana-marketing/02-plan-construccion-tandas.md:159`: «a los 15 días el lead pasa a S3
+  igual»).
+- El alta del boletín con `correo_secuencia = 's4'` y la baja definitiva (→ #153 · Spec §2.7 RF-66 y RN-27;
+  `02-plan-construccion-tandas.md:177`).
+- Qué propiedades escribe la salida `crm` en HubSpot (`iapro_email_secuencia` ← `correo_secuencia` y las demás) y el
+  trigger `leads_crm_cambio` rehecho (RF-61, bloque 1 · Respuesta RF-61 · P4). Aquí solo se comprueba que un cambio de
+  segmento lo dispara (C12).
+- Enviar o elegir correos, el motor de S1 y la frecuencia de RN-25 (RF-61 en el bloque 1 y RN-25 en el bloque 3).
+- Cualquier otra regla de `secuencia-escritura.ts`: ventana, ramas, salida de SE, textos, `marcaDelEnvio`.
+- Las columnas `asistio_en`, `asistio_aviso_en`, `correo_pausado_en` y `boletin_ultimo_envio`.
+- Una restricción `check` sobre `correo_secuencia`, una ruta nueva, un workflow o un `IF` de n8n.
+- Un `POST` o `PATCH` de la app a `lead_eventos` o a `salidas`, o cambios a `src/lib/email/**` y a `src/app/api/**`.
+- Tocar migraciones ya aplicadas (`20261128200000_leads.sql`, `20261214120000_embudo_escritura.sql` y las demás).
+- El texto de RN-24 en la Spec con la excepción de SE: lo actualiza una sesión local al cerrar la tanda (Respuesta
+  INT-1 · P2).
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `supabase/migrations/20261230120000_campana_segmentos.sql` | crear | 6 columnas, trigger `leads_crm_cambio` rehecho, función `importar_estado_s1`, fila de `salidas` de la importación, grants |
-| `src/lib/migracion-campana-segmentos.test.ts` | crear | prueba de texto de la migración y del registro (C1 a C4) |
-| `docs/brain/migraciones-aplicadas.md` | modificar | fila de la migración nueva: `pendiente`, con «—» (RO-02) |
-| `src/lib/correos/motor.ts` | crear | reglas comunes de S1 y SE, con los nombres de las columnas de Supabase |
-| `src/lib/correos/motor.test.ts` | crear | RN-11 y RN-12 sobre las reglas comunes (lo que hoy prueba `secuencia.test.ts`) |
-| `src/lib/correos/secuencia-diagnostico.ts` | crear | `pasadaSecuenciaDiagnostico` y la decisión pura de S1 |
-| `src/lib/correos/secuencia-diagnostico.test.ts` | crear | fixture `filaLeadS1` y C8 (a) a C15 |
-| `src/lib/correos/secuencia-escritura.ts` | modificar | importa desde `motor.ts`; la medición y la baja aceptan el código `s1-e<n>`; una apertura de `s1-e<n>` deja `correo_ultima_apertura` |
-| `src/lib/correos/secuencia-escritura.test.ts` | modificar | solo si un caso existente necesita otro import; su comportamiento no cambia |
-| `src/lib/salidas.ts` | modificar | tipo `importar_estado_s1` en la pasada `crm`; columnas de correo en la lectura del lead; lectura del estado de la importación y llamada a `pasadaSecuenciaDiagnostico` |
-| `src/lib/salidas.test.ts` | modificar | C6, C7, C8 (b) y C19 |
-| `src/lib/salidas-rutas.test.ts` | modificar | solo si una prueba existente cuenta las llamadas a `fetch` y la lectura nueva del estado de la importación la mueve |
-| `src/lib/supabase.ts` | modificar | solo si `LeadRow` debe admitir números (`correo_paso`, `correo_clics`) |
-| `src/lib/proveedores/crm.ts` | modificar | método opcional `estadoCorreoS1()` en `ProveedorCrm` |
-| `src/lib/proveedores/hubspot-crm.ts` | modificar | `estadoCorreoS1()` y la copia de las 9 propiedades de correo en `upsertContacto` |
-| `src/lib/proveedores/hubspot-crm.test.ts` | modificar | C5, C17 y C18 |
-| `src/lib/email/rutas.ts` | modificar | quita RF-34 y RF-35; pasa RF-36 y RF-37 de S1 a Supabase; sin `iapro_email_*` ni `iapro_interes` |
-| `src/lib/email/rutas.test.ts` | modificar | quita los `describe` de RF-34 y RF-35 y los casos de `manejarPendientesEmail`; rehace RF-36 y RF-37 de S1 (C20 a C23); RF-38 queda igual |
-| `src/lib/email/secuencia.ts` | borrar | sus reglas pasan a `motor.ts` y a `secuencia-diagnostico.ts` |
-| `src/lib/email/secuencia.test.ts` | borrar | sus casos pasan a `motor.test.ts` y a `secuencia-diagnostico.test.ts` |
-| `src/app/api/email/pendientes/route.ts` | borrar | RF-34 retirada |
-| `src/app/api/email/enviado/route.ts` | borrar | RF-35 retirada |
-| `README.md` | modificar | quita las filas de `POST /api/email/pendientes` y `POST /api/email/enviado` (líneas 17 y 18) y la mención de la línea 65 |
+| `src/lib/correos/segmentos.ts` | crear | `SEGMENTOS`, el tipo de la fila, la excepción de SE en `segmentoDe` (junto a RN-24) y `pasadaSegmentos` |
+| `src/lib/correos/segmentos.test.ts` | crear | pruebas «RF-62 · C1» a «RF-62 · C19», salvo C7, con `fetch`, reloj y logger simulados |
+| `src/lib/correos/secuencia-escritura.ts` | modificar | `s3`, `s4` y `ninguna` no cierran la entrada a SE (C7) |
+| `src/lib/correos/secuencia-escritura.test.ts` | modificar | prueba «RF-62 · C7» |
+| `src/lib/salidas.ts` | modificar | `manejarPendientesSalidas` llama a `pasadaSegmentos` después de `pasadaCrm` y antes de las secuencias |
+| `src/lib/salidas.test.ts` | modificar | solo si una prueba existente cuenta llamadas a `fetch` o logs y la pasada nueva la mueve |
+| `src/lib/salidas-rutas.test.ts` | modificar | ídem |
+| `supabase/migrations/20261230120000_campana_segmentos.sql` | modificar | la crea el bloque 1 (RF-61); se le suma lo de C11 y, si falta, lo de C12 |
 
 ## 5. Criterios de aceptación
-**Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 151` y no se repiten abajo):
-- **CE1**: el diff solo trae archivos de §4 y de la carpeta de la tarea.
-- **CE2**: ninguna línea agregada trae un secreto.
-- **CE3**: `brain:check` termina sin errores.
-- **CE4**: no aplica, porque no se toca ninguna plantilla copia de producción.
+**Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 151`; no se repiten abajo):
+CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/151/` · CE2 ninguna línea agregada con un
+secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
 
-**Datos de las pruebas**
-- `AHORA`: martes 29-dic-2026, 13:00Z (las 10:00 en Chile).
-- Lead de ejemplo: «Ana Prueba», `ana@empresa-prueba.cl`, empresa «Empresa Prueba», id
-  `00000000-0000-4000-8000-000000000001`.
-- Sitio: `https://sitio-prueba.cl`. Secreto: `secreto-de-prueba`.
-- Supabase y HubSpot se simulan con `fetch`, y el reloj se inyecta.
-- **Fixture `filaLeadS1(ahora, cambios?)`**, definido en el nivel superior de
-  `src/lib/correos/secuencia-diagnostico.test.ts`. Devuelve la fila de Ana tal como la entrega PostgREST:
-  - `oferta = diagnostico`, `calificacion = califica`, `consentimiento_marketing = true`;
-  - `proceso_principal` y `tamano_empresa` válidos (`src/lib/lead.ts`);
-  - `telefono = +56900000000`;
-  - `citas: []`;
-  - `correo_secuencia`, `correo_estado`, `correo_paso`, `correo_ultimo_envio`, `correo_ultimo_clic` e `interes` nulos;
-  - `creado_en = ahora − 3 horas`.
+**Datos de los ejemplos.** `ahora = 2027-01-05T15:00:00Z`. El lead base tiene:
+- `oferta = 'diagnostico'`, `calificacion = 'califica'` y `consentimiento_marketing = true`;
+- `email = 'prueba@example.com'` y `nombre = 'Cliente Prueba'`;
+- `citas = []` y `lead_eventos = []`;
+- `correo_secuencia`, `correo_estado`, `correo_paso` y `etapa_venta` nulos;
+- `creado_en` = `ahora` − 1 día.
 
-  `cambios` pisa cualquiera de esos campos.
+Lo que un caso no dice es igual al lead base. «Cita futura» es `{ estado: "agendada", inicio: ahora + 2 días }`.
 
-**Migración**
-- **C1** · Dado el archivo `supabase/migrations/20261230120000_campana_segmentos.sql` · Cuando la prueba lee su texto ·
-  Entonces trae `alter table public.leads` con `add column if not exists` de estas columnas:
-  - `correo_ultima_apertura timestamptz`;
-  - `asistio boolean`;
-  - `asistio_en timestamptz`;
-  - `asistio_aviso_en timestamptz`;
-  - `correo_pausado_en timestamptz`;
-  - `boletin_ultimo_envio timestamptz`.
+**El segmento (función pura)**
+- **C1** · Dado cada fila de esta tabla · Cuando se llama `segmentoDe(lead, ahora)` · Entonces devuelve el valor de la
+  última columna. Repetir la llamada con `asistio` en `true`, `false` y `null` devuelve el mismo valor:
 
-  No contiene `drop table`, `drop column`, `delete from`, `truncate`, `create policy` ni `NEXT_PUBLIC`.
-  · **Respuesta:** issue.md §Respuestas RF-61 · P2
-  · **Verifica:** `src/lib/migracion-campana-segmentos.test.ts` › «C1 · seis columnas nuevas y nada se borra»
-- **C2** · Dado el mismo archivo · Cuando la prueba lee su texto · Entonces trae:
-  - `drop trigger if exists leads_crm_cambio on public.leads`;
-  - un `create trigger leads_crm_cambio`, `after update on public.leads`, que ejecuta `public.leads_encolar_crm()`.
+  | # | calificacion | citas | correo_secuencia / correo_estado | creado_en | resultado |
+  |---|---|---|---|---|---|
+  | a | califica | — | — | ahora − 1 día | `"s1"` |
+  | b | califica | cita futura | — | | `"s2"` |
+  | c | no_es_momento | — | — | | `"s3"` |
+  | d | no_es_momento | cita futura | — | | `"s2"` |
+  | e | no_es_para_ti | — | — | | `"s4"` |
+  | f | no_es_para_ti | cita futura | — | | `"s2"` |
+  | g | califica | — | `s1` / `terminado` | ahora − 20 días | `"s3"` |
+  | h | califica | — | `s1` / `activo` | ahora − 20 días | `"s1"` |
+  | i | califica | — | — | ahora − 2 horas | `"s1"` |
+  | j | califica | — | — | ahora − 7 días | `"s1"` |
+  | k | califica | — | — | ahora − 1 hora | `null` |
+  | l | pendiente | — | — | | `null` |
 
-  Su `when` conserva las 18 condiciones `old.<col> is distinct from new.<col>` de
-  `20261214120000_embudo_escritura.sql`:
-  - nombre, telefono, empresa, paso_embudo y calificacion;
-  - consentimiento_marketing y fecha_consentimiento;
-  - rol, tamano_empresa, proceso_principal, plazo, operaciones_mes y mutuarias;
-  - los 4 `utm_*` y etapa_venta.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C1 · cada combinación de calificación, cita y
+  asistencia da el segmento esperado»
+- **C2** · Dado el lead base con `creado_en` = `ahora` − 8 días y, aparte, `ahora` − 60 días (`califica`, con
+  consentimiento, sin citas y `correo_estado` nulo) · Cuando se llama `segmentoDe(lead, ahora)` y
+  `transicionSegmento(lead, ahora)` · Entonces el primero devuelve `"s3"` y el segundo exactamente
+  `{ correo_secuencia: "s3" }`, sin `correo_paso` ni `correo_estado`, en los dos casos.
+  · **Respuesta:** issue.md §Respuestas RF-62 · P1 (y RN-24 · P1)
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C2 · fuera de la ventana de S1 entra a s3»
+- **C3** · Dado el lead base con `consentimiento_marketing` en `false` y, aparte, en `null`, combinado con:
+  - cada `calificacion` de `CALIFICACIONES` (`src/lib/lead.ts`);
+  - citas `[]` o `[cita futura]`.
 
-  Y suma las 9 de correo: correo_secuencia, correo_paso, correo_estado, correo_ultimo_envio, correo_ultima_apertura,
-  correo_ultimo_clic, correo_clics, correo_agendo_desde e interes.
-  · **Respuesta:** issue.md §Respuestas RF-61 · P2
-  · **Verifica:** `src/lib/migracion-campana-segmentos.test.ts` › «C2 · el trigger de copia suma las 9 columnas de correo»
-- **C3** · Dado el mismo archivo · Cuando la prueba lee su texto · Entonces define
-  `create or replace function public.importar_estado_s1(p_filas jsonb)`, con `set search_path = ''`. La función:
-  - actualiza `public.leads` uniendo por `lower(email)`;
-  - toca solo las filas con `correo_secuencia is null and correo_estado is null`;
-  - escribe `correo_secuencia = 's1'` y las columnas `correo_paso`, `correo_estado`, `correo_ultimo_envio`,
-    `correo_ultima_apertura`, `correo_ultimo_clic`, `correo_clics`, `correo_agendo_desde` e `interes`;
-  - con `correo_estado` `baja` o `queja`, deja además `consentimiento_marketing = false`.
+  · Cuando se llama `segmentoDe` · Entonces devuelve `"ninguna"` en todos los casos.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C3 · sin consentimiento queda en ninguna»
+- **C4** · Dado el producto de:
+  - `consentimiento_marketing` ∈ {`true`, `false`, `null`};
+  - `calificacion` ∈ `CALIFICACIONES`;
+  - citas ∈ {ninguna, cita futura, `agendada` con `inicio` = `ahora` − 3 días, `hecha`, `cancelada`};
+  - `asistio` ∈ {`true`, `false`, `null`};
+  - (`correo_secuencia`, `correo_estado`) ∈ {(nulo, nulo), (`s1`, `activo`), (`s1`, `terminado`), (`s1`, `agendo`),
+    (`s2`, `terminado`), (`s3`, nulo), (`se`, `activo`), (`se`, `terminado`)};
+  - `lead_eventos` ∈ {`[]`, `[{ correo_secuencia: "s3" }]`}.
 
-  El archivo trae también:
-  - `revoke execute on function public.importar_estado_s1(jsonb) from public, anon, authenticated`;
-  - `grant execute on function public.importar_estado_s1(jsonb) to service_role`.
+  · Cuando se llama `segmentoDe` dos veces con cada combinación · Entonces cada resultado es `null` o un `string`
+  incluido en `SEGMENTOS` (nunca un arreglo), y las dos llamadas dan lo mismo.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C4 · nunca devuelve dos segmentos»
+- **C5** · Dado el lead base con `oferta = 'escritura'`, sin SE, con `correo_secuencia` nulo y, aparte, `'s3'` · Cuando
+  se llama `segmentoDe` · Entonces devuelve `null` en los dos casos.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C5 · la oferta escritura sin SE no se toca»
+- **C6** · Dado un lead con `oferta = 'escritura'`, `correo_secuencia = 'se'`, `etapa_venta = 'calificado'` y
+  `lead_eventos = [{ correo_secuencia: "s3" }]` · Cuando se llama `segmentoDe` en cada caso · Entonces devuelve:
+  - (a) `correo_estado = 'activo'`, `correo_paso = 1` → `null`;
+  - (b) como (a), pero con `oferta = 'diagnostico'` y una cita futura → `null`;
+  - (c) `correo_estado = 'terminado'`, `correo_paso = 3` → `"s3"`, y `transicionSegmento` devuelve exactamente
+    `{ correo_secuencia: "s3" }`;
+  - (d) como (c), con `lead_eventos = [{ correo_secuencia: "s4" }]` → `"s3"`;
+  - (e) como (c), con `lead_eventos` `[]` y, aparte, `[{ correo_secuencia: null }]` → `null`;
+  - (f) como (c), con `etapa_venta = 'demo_hecha'` → `null`; y con `etapa_venta = 'demo_hecha'` y `correo_paso = 5` →
+    `"s3"`;
+  - (g) como (c), con `etapa_venta = 'cliente'` y, aparte, `'prueba'` → `null`;
+  - (h) como (c), con `consentimiento_marketing = false` → `"ninguna"`;
+  - (i) como (e), con `consentimiento_marketing = false` → `null`.
 
-  · **Respuesta:** issue.md §Respuestas RF-61 · P1 y P2
-  · **Verifica:** `src/lib/migracion-campana-segmentos.test.ts` › «C3 · la copia es por email y nunca pisa un estado»
-- **C4** · Dado el mismo archivo y `docs/brain/migraciones-aplicadas.md` · Cuando la prueba los lee · Entonces:
-  - la migración inserta en `public.salidas` la fila `destino = 'crm'`, `tipo = 'importar_estado_s1'`,
-    `clave = 'crm:importar_estado_s1'`, con `on conflict (clave) do nothing`;
-  - el registro trae la fila `` `supabase/migrations/20261230120000_campana_segmentos.sql` | pendiente | — ``.
+  · **Respuesta:** issue.md §Respuestas RF-62 · P2
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C6 · mientras dura SE no se toca y al terminar vuelve a s3»
+- **C7** · Dado un lead con:
+  - `oferta = 'escritura'`, `calificacion = 'califica'` y `consentimiento_marketing = true`;
+  - sin citas, `correo_estado` nulo y `etapa_venta` nulo;
+  - `creado_en` = `ahora` − 1 día.
+
+  · Cuando se llama `siguienteCorreoSe(lead, ahora)` de `@/lib/correos/secuencia-escritura` · Entonces:
+  - con `correo_secuencia` `'s3'`, `'s4'` y `'ninguna'` devuelve `1`;
+  - con `'s1'` y `'s2'` devuelve `null`;
+  - con `'s3'` y `creado_en` = `ahora` − 8 días devuelve `null`;
+  - `marcaDelEnvio(lead con 's3', 1, ahora)` devuelve `correo_secuencia: "se"`, `correo_clics: 0` e
+    `interes: "frio"`.
+
+  · **Respuesta:** issue.md §Respuestas RF-62 · P2
+  · **Verifica:** `src/lib/correos/secuencia-escritura.test.ts` › «RF-62 · C7 · quien viene de s3 o s4 entra a SE»
+
+**La pasada que lo guarda** (en todos, salvo C13 y C14, el `fetch` simulado responde a la comprobación de la
+importación con la salida `importar_estado_s1` en `hecha`)
+- **C8** · Dado un `fetch` simulado cuya lectura de `leads` devuelve el lead `L1`:
+  - id `11111111-1111-4111-8111-111111111111`;
+  - `calificacion = 'no_es_momento'` y `correo_secuencia` nulo.
+
+  · Cuando corre `pasadaSegmentos({ supabase, fetchImpl, sleep, ahora, logger })` · Entonces:
+  - hubo un `GET` a `<url>/rest/v1/leads?…` cuya URL contiene `diagnostico`, `terminado`, `citas(` y `lead_eventos(` y
+    no contiene `email`, `nombre` ni `prueba@example.com`;
+  - hubo un `PATCH` a `<url>/rest/v1/leads?id=eq.11111111-1111-4111-8111-111111111111`, con el header `apikey` de la
+    config y el cuerpo JSON exactamente `{"correo_secuencia":"s3"}`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C8 · guarda el segmento que cambió»
+- **C9** · Dado una lectura que devuelve dos leads:
+  - uno con `correo_secuencia = 's4'` y `calificacion = 'no_es_para_ti'`;
+  - otro con `calificacion = 'pendiente'`.
+
+  · Cuando corre `pasadaSegmentos` · Entonces `fetch` no recibe ningún `PATCH`.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C9 · sin cambio no escribe»
+- **C10** · Dado la lectura de C8 · Cuando corre `pasadaSegmentos` · Entonces ninguna llamada a `fetch` con método
+  distinto de `GET` va a una URL que contenga `/rest/v1/lead_eventos` o `/rest/v1/salidas`. La fila del historial y la
+  copia al CRM las deja la base.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C10 · la app no escribe el historial ni la cola a mano»
+- **C11** · Dado el archivo `supabase/migrations/20261230120000_campana_segmentos.sql` · Cuando se lee su texto en
+  minúsculas · Entonces:
+  - contiene `alter table public.lead_eventos` con `add column if not exists correo_secuencia text`;
+  - la última `create or replace function public.leads_registrar_evento()` inserta en `public.lead_eventos` las
+    columnas `lead_id, paso_embudo, calificacion, etapa_venta, oferta, correo_secuencia`, con `new.correo_secuencia`;
+  - el último `create trigger leads_evento_cambio` tiene en su `when`
+    `old.correo_secuencia is distinct from new.correo_secuencia`, junto a las 4 condiciones de
+    `20261214120000_embudo_escritura.sql:141-144` (`paso_embudo`, `calificacion`, `etapa_venta`, `oferta`).
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C11 · cada cambio de segmento deja su fila en lead_eventos»
+- **C12** · Dado el mismo archivo · Cuando se lee en minúsculas · Entonces el último `create trigger leads_crm_cambio`
+  tiene en su `when` `old.correo_secuencia is distinct from new.correo_secuencia` y ejecuta
+  `public.leads_encolar_crm()`.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C12 · cada cambio de segmento encola la copia al CRM»
+- **C13** · Dado que la comprobación de la importación responde, en tres casos, `[]`, `[{"estado":"pendiente"}]` y
+  `[{"estado":"fallida"}]` · Cuando corre `pasadaSegmentos` · Entonces, en los tres casos:
+  - no hay ningún `GET` a una URL con `lead_eventos(`;
+  - no hay ningún `PATCH`;
+  - `logger.log` recibe un JSON con `"evento":"segmentos_esperando_importacion"`;
+  - la promesa se resuelve sin lanzar.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C13 · el segmento espera la copia del estado de S1»
+- **C14** · Dado:
+  - la importación `hecha`;
+  - una lectura de `leads` que responde 400 con el cuerpo
+    `{"code":"42703","message":"column lead_eventos_1.correo_secuencia does not exist"}`.
+
+  · Cuando corre `pasadaSegmentos` · Entonces:
+  - no hay ningún `PATCH`;
+  - `logger.log` recibe un JSON con `"evento":"segmentos_sin_migracion"`;
+  - la promesa se resuelve sin lanzar.
 
   · **Respuesta:** issue.md §Respuestas INT-1 · P1
-  · **Verifica:** `src/lib/migracion-campana-segmentos.test.ts` › «C4 · encola una sola importación y queda en el registro»
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C14 · sin la migración no escribe y lo deja en el log»
+- **C15** · Dado un `fetch` simulado que responde 500 a la lectura de `leads`, todas las veces · Cuando corre
+  `pasadaSegmentos` · Entonces:
+  - la promesa se resuelve sin lanzar;
+  - no hay ningún `PATCH`;
+  - `logger.error` recibe un JSON con `"evento":"segmentos_supabase_fallido"` y `"status":500`;
+  - ningún log contiene `prueba@example.com` ni `Cliente Prueba`.
 
-**Copia del estado de S1 (una vez, antes de que el motor decida)**
-- **C5** · Dado HubSpot simulado con dos páginas de búsqueda:
-  - página 1: `ana@empresa-prueba.cl`, con secuencia `s1`, paso `"3"`, estado `activo`, último envío `1766750400000`
-    (milisegundos), última apertura `1766836800000`, clics `"1"` e interés `tibio`; trae además
-    `paging.next.after = "1"`;
-  - página 2: `beto@empresa-prueba.cl`, con estado `pendiente-raro`, que no es opción; sin `paging`.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C15 · si Supabase no lee, la pasada sigue sin escribir»
+- **C16** · Dado:
+  - una lectura con dos leads que cambian: `L1` de C8 → `s3`, y `L2` (id `22222222-2222-4222-8222-222222222222`,
+    `calificacion = 'no_es_para_ti'`) → `s4`;
+  - un `fetch` que responde 500 al `PATCH` de `L1` y 204 al de `L2`.
 
-  · Cuando se llama `estadoCorreoS1()` del adaptador de HubSpot · Entonces:
-  - hace dos `POST https://api.hubapi.com/crm/v3/objects/contacts/search` con `Authorization: Bearer <token>`, el filtro
-    `iapro_email_estado` `HAS_PROPERTY`, y en `properties` el email y las 9 propiedades `iapro_email_*` e
-    `iapro_interes`;
-  - el segundo `POST` lleva `after: "1"`;
-  - devuelve un solo elemento, el de Ana: `email` en minúsculas, `paso: 3`, `estado: "activo"`, `ultimoEnvio` y
-    `ultimaApertura` en ISO 8601, `clics: 1` e `interes: "tibio"`;
-  - Beto no aparece.
+  · Cuando corre `pasadaSegmentos` · Entonces:
+  - hubo `PATCH` a los dos leads;
+  - `logger.error` recibe un JSON con `"evento":"segmento_no_marcado"`, el `lead_id` de `L1` y `"status":500`;
+  - ningún log contiene el email ni el nombre.
 
-  · **Respuesta:** issue.md §Respuestas RF-61 · P1 y P2
-  · **Verifica:** `src/lib/proveedores/hubspot-crm.test.ts` › «C5 · lee el estado de S1 página por página y descarta valores que no son opción»
-- **C6** · Dado:
-  - una salida `crm` `importar_estado_s1` `pendiente` con 0 intentos;
-  - un `ProveedorCrm` simulado cuyo `estadoCorreoS1()` devuelve el estado de Ana.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C16 · un PATCH fallido no detiene a los demás»
+- **C17** · Dado `manejarPendientesSalidas` con:
+  - secreto y firma válidos, Supabase configurado, `crm: null` y `sitio` vacío;
+  - un `fetch` simulado que responde la importación `hecha` y, a la lectura de segmentos, devuelve `L1` de C8.
 
-  · Cuando corre `manejarPendientesSalidas` con firma válida · Entonces, en este orden:
-  1. `estadoCorreoS1()` se llama una sola vez.
-  2. Un `POST <supabase>/rest/v1/rpc/importar_estado_s1` lleva el email solo en el cuerpo (`p_filas`), en ninguna URL.
-  3. Un `PATCH` deja la salida `hecha`.
+  · Cuando se llama · Entonces:
+  - responde `status` 200 con `body.salidas`;
+  - `fetch` recibió el `GET` de C8 y el `PATCH` con `{"correo_secuencia":"s3"}`.
 
-  El log trae `s1_importado` con cantidades y sin ningún email.
-  · **Respuesta:** issue.md §Respuestas RF-61 · P1
-  · **Verifica:** `src/lib/salidas.test.ts` › «C6 · la importación copia por email y cierra la salida»
-- **C7** · Dado esa misma salida `pendiente` con 2 intentos · Cuando corre la pasada · Entonces:
-  - con `crm = null`, o con un `ProveedorCrm` sin `estadoCorreoS1`: la salida sigue `pendiente` con 2 intentos, y no se
-    llama la función;
-  - con un `estadoCorreoS1()` que lanza: la salida queda con 3 intentos, y no se llama la función;
-  - con la función respondiendo 503 dos veces: la salida queda con 3 intentos y no queda `hecha`;
-  - con 4 intentos y un fallo: la salida queda `fallida`;
-  - con la salida ya `hecha`: una pasada nueva no vuelve a llamar a `estadoCorreoS1()`.
-
-  · **Verifica:** `src/lib/salidas.test.ts` › «C7 · sin CRM espera y un fallo suma un intento»
-- **C8** · S1 no decide sin la copia hecha:
-  - **(a)** Dado `filaLeadS1(AHORA)` · Cuando corre `pasadaSecuenciaDiagnostico` con `importacionS1Hecha = false`
-    · Entonces el `fetch` simulado no recibe ninguna llamada y queda el log `s1_esperando_importacion`.
-  - **(b)** Dado `manejarPendientesSalidas` con sitio y secreto, el lead de (a) disponible en la lectura de `leads` y la
-    salida `crm:importar_estado_s1` en cada uno de estos casos: `pendiente`, `fallida`, sin fila, y con su lectura
-    respondiendo 500 · Cuando corre la pasada · Entonces:
-    - se hace un `GET` a `/rest/v1/salidas` filtrado por la clave `crm:importar_estado_s1`, después de la pasada `crm`;
-    - en ninguno de los cuatro casos hay un `POST` a `/rest/v1/salidas` con clave `secuencia:%:s1-e%`;
-    - con la salida `hecha`, sí hay uno, con clave `secuencia:<id>:s1-e1`.
-
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C8 · S1 no decide sin la importación hecha» y
-  `src/lib/salidas.test.ts` › «C8 · la cola le pasa a S1 el estado de la importación»
-
-**Motor de S1 sobre Supabase** (en todos, `importacionS1Hecha = true`)
-- **C9** · Dado `filaLeadS1(AHORA)`, y otra vez con `correo_secuencia = "s1"` (el segmento de RF-62 ya calculado) y
-  `correo_estado` nulo · Cuando corre `pasadaSecuenciaDiagnostico` · Entonces, en los dos casos:
-  - se hace un solo `GET` a `/rest/v1/leads`, con `citas(` en su `select`;
-  - se encola una salida `destino = correo`, `tipo = secuencia`, con `clave = secuencia:<id>:s1-e1`;
-  - su carga trae `destinatario = ana@empresa-prueba.cl` y `etiqueta = s1-e1`, y su `asunto`, `html` y `texto` son
-    iguales a los que arma `armarCorreoS1(1, …)` con los datos de Ana;
-  - la carga no contiene `+56900000000`;
-  - después, un `PATCH` a `leads?id=eq.<id>` deja `correo_secuencia = s1`, `correo_paso = 1`,
-    `correo_estado = activo`, `correo_ultimo_envio = AHORA`, `correo_clics = 0` e `interes = frio`;
-  - por último, un `POST` a `correo_eventos` guarda `codigo = s1-e1`, `tipo = enviado`.
-
-  · **Respuesta:** issue.md §Respuestas RN-25 · P2 (fixture del bloque 1)
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C9 · S1 con el estado en Supabase: entra y recibe s1-e1»
-- **C10** · Dado `filaLeadS1(AHORA, cambios)`, con un solo cambio por caso:
-  - `oferta = escritura`;
-  - `calificacion = no_es_momento`;
-  - `consentimiento_marketing = false`;
-  - `citas: [{ estado: "agendada" }]`;
-  - `citas: [{ estado: "hecha" }]`;
-  - `creado_en = AHORA − 1 hora`;
-  - `creado_en = AHORA − 8 días`;
-  - `correo_estado = terminado`;
-  - `correo_secuencia = se`.
-
-  · Cuando corre la pasada · Entonces, en ninguno de los 9 casos, se encola una salida ni se escribe en `leads`.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C10 · RN-09 y RN-19: quién no entra»
-- **C11** · Dado un lead con `correo_secuencia = s1`, `correo_estado = activo` y `correo_paso = n − 1`. Su
-  `correo_ultimo_envio` va según el mínimo de RN-10 para el correo `n`: 2, 2, 3, 3, 4 y 7 días, para n = 2 a 7.
-  · Cuando corre la pasada con `AHORA` 1 minuto antes de cumplir el mínimo, y otra vez justo al cumplirlo
-  · Entonces:
-  - la primera no encola nada;
-  - la segunda encola `s1-e<n>` y deja `correo_paso = n`;
-  - con `n = 7`, deja `correo_estado = terminado`;
-  - con `correo_paso = 7`, no se encola nada.
-
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C11 · RN-10: los mismos mínimos y el 7 termina»
-- **C12** · Dado `filaLeadS1` · Cuando corre la pasada el sábado 26-dic-2026 a las 10:00 de Chile, y el martes
-  29-dic-2026 a las 18:00 de Chile · Entonces ninguna de las dos hace un `GET`, un `POST` ni un `PATCH` a Supabase.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C12 · RN-11: fuera del horario hábil no hace nada»
-- **C13** · Dado un lead `s1` `activo` con `correo_paso = 1` y `correo_ultimo_envio` de 2 días antes
-  · Cuando se encola `s1-e2` · Entonces:
-  - el `html` contiene
-    `https://sitio-prueba.cl/agendar?t=<firmarToken(id, "agendar", secreto)>&utm_source=email&utm_medium=s1&utm_campaign=secuencia-s1&utm_content=s1-e2`;
-  - el `html` contiene también `https://sitio-prueba.cl/email/baja?t=<firmarToken(id, "baja", secreto)>`;
-  - `cabeceras` es `List-Unsubscribe: <https://sitio-prueba.cl/api/email/baja?t=<token de baja>>` y
-    `List-Unsubscribe-Post: List-Unsubscribe=One-Click`;
-  - ninguna URL de la carga contiene `ana@empresa-prueba.cl` ni `Ana`.
-
-  Aquí `id` es el uuid del lead.
-  · **Respuesta:** issue.md §Respuestas RF-61 · P3
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C13 · RN-13: enlaces con token del lead y sus UTM»
-- **C14** · Dado un lead `s1` `activo` con `correo_paso = 4`, en tres casos:
-  - (a) con una cita `agendada`;
-  - (b) con `consentimiento_marketing = false`;
-  - (c) con `interes = caliente`, `correo_ultimo_clic` de 8 días antes y sin cita.
-
-  · Cuando corre la pasada · Entonces:
-  - (a) un `PATCH` con el filtro `correo_secuencia=eq.s1&correo_estado=eq.activo` deja `correo_estado = agendo` y
-    `correo_agendo_desde = s1-e4`, y no se encola ningún correo;
-  - (b) un `PATCH` deja `correo_estado = baja`, y no se encola ningún correo;
-  - (c) un `PATCH` deja `interes = tibio`.
-
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C14 · RN-14 y RN-12: agendar, retirar el consentimiento y el interés que baja»
-- **C15** · Dado `filaLeadS1(AHORA)` · Cuando corre la pasada · Entonces:
-  - (a) con el `POST` a `salidas` respondiendo 500: no hay `PATCH` a `leads` ni `POST` a `correo_eventos`, y queda el
-    log `secuencia_no_encolada`, sin el email;
-  - (b) con el encolado bien, el `PATCH` a `leads` respondiendo 500 y una segunda pasada con el mismo estado: la segunda
-    pide la misma `clave = secuencia:<id>:s1-e1`, con `Prefer: resolution=ignore-duplicates`.
-
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «C15 · RO-06: un fallo a mitad de camino no duplica el correo»
-- **C16** · Dado el repositorio con el cambio
-  · Cuando se corre `git diff origin/dev...HEAD -- src/content/email-s1.ts ':(exclude).fabrica'`
-  · Entonces la salida está vacía.
-  · **Verifica:** el comando, con salida vacía: los textos y los tiempos de S1 no cambian (issue «Notas»).
-
-**Copia al CRM**
-- **C17** · Dado una fila de `leads` con:
-  - email;
-  - `correo_secuencia = s1`, `correo_paso = 3` y `correo_estado = activo`;
-  - `correo_ultimo_envio`, `correo_ultima_apertura` y `correo_ultimo_clic`;
-  - `correo_clics = 2`, `correo_agendo_desde = null` e `interes = tibio`.
-
-  · Cuando el adaptador de HubSpot hace `upsertContacto` · Entonces el cuerpo del batch upsert:
-  - trae `iapro_email_secuencia: "s1"`, `iapro_email_paso: "3"`, `iapro_email_estado: "activo"`,
-    `iapro_email_ultimo_envio`, `iapro_email_ultima_apertura`, `iapro_email_ultimo_clic` (las tres en ISO 8601),
-    `iapro_email_clics: "2"` e `iapro_interes: "tibio"`;
-  - no trae `iapro_email_agendo_desde`;
-  - conserva las propiedades que hoy manda.
-
-  · **Respuesta:** issue.md §Respuestas RF-61 · P2 y P4
-  · **Verifica:** `src/lib/proveedores/hubspot-crm.test.ts` › «C17 · encola la copia al CRM: escribe las propiedades de correo»
-- **C18** · Dado tres filas:
-  - una con `correo_secuencia = se` y `correo_estado = convertido`;
-  - otra con `correo_secuencia = ninguna` y `correo_estado = baja`;
-  - otra sin ninguna columna de correo.
-
-  · Cuando el adaptador hace `upsertContacto` de cada una · Entonces:
-  - la primera no envía ninguna propiedad `iapro_email_*` ni `iapro_interes`;
-  - la segunda envía `iapro_email_secuencia: "ninguna"` e `iapro_email_estado: "baja"`;
-  - la tercera no envía ninguna propiedad `iapro_email_*`;
-  - ningún valor enviado está fuera de las opciones de Spec §2.1.1.
-
-  · **Verifica:** `src/lib/proveedores/hubspot-crm.test.ts` › «C18 · solo valores que son opción en HubSpot»
-- **C19** · Dado una salida `crm` `upsert_contacto` `pendiente` de un lead que no nace hecha · Cuando corre la pasada
-  `crm` · Entonces:
-  - el `GET` de la pasada pide, dentro de `leads(...)`, las 9 columnas: correo_secuencia, correo_paso, correo_estado,
-    correo_ultimo_envio, correo_ultima_apertura, correo_ultimo_clic, correo_clics, correo_agendo_desde e interes;
-  - el `upsertContacto` del `ProveedorCrm` simulado recibe esos valores.
-
-  · **Respuesta:** issue.md §Respuestas RF-61 · P2
-  · **Verifica:** `src/lib/salidas.test.ts` › «C19 · la pasada crm lleva el estado de correo al adaptador»
-
-**RF-36 y RF-37 con S1 en Supabase**
-- **C20** · Dado un evento de Brevo `click` de `ana@empresa-prueba.cl` con `tags: ["s1-e2"]`, enlace
-  `https://sitio-prueba.cl/agendar?t=x` y `ts_event` 10 minutos después de su `correo_ultimo_envio`
-  · Cuando llega a `manejarEventoBrevo` con el Bearer válido · Entonces:
-  - un `POST <supabase>/rest/v1/rpc/lead_correo_por_email` lleva el email en el cuerpo;
-  - un `POST` a `correo_eventos` guarda `codigo = s1-e2`, `tipo = clic`;
-  - un `PATCH` a `leads` suma 1 a `correo_clics` y deja `correo_ultimo_clic` e `interes = caliente`;
-  - la respuesta es 200, y ningún `fetch` va a `api.hubapi.com`.
-
-  Con el mismo clic 1 minuto después del envío, no se escribe nada y la respuesta es 200.
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «C20 · un clic con etiqueta s1-e2 queda en Supabase»
-- **C21** · Dado cinco eventos de Ana:
-  - (a) `spam`, con `tags: ["s1-e3"]`;
-  - (b) `hard_bounce`, con `tags: ["s1-e3"]`;
-  - (c) `unsubscribed`, con `tags: ["s1-e3"]`;
-  - (d) un `click` sin etiqueta `s1-e*` ni `se-e*`;
-  - (e) `opened`, con `tags: ["s1-e3"]` y `ts_event` fijo.
-
-  · Cuando llegan a `manejarEventoBrevo` · Entonces:
-  - (a) guarda `correo_eventos` con tipo `queja`, y un `PATCH` sin condición de estado deja `correo_estado = queja` y
-    `consentimiento_marketing = false`;
-  - (b) el `PATCH` lleva `correo_estado=eq.activo` en el filtro y deja `rebote`;
-  - (c) deja `baja` y `consentimiento_marketing = false`;
-  - (d) responde 200 sin ningún `fetch`;
-  - (e) guarda `correo_eventos` con `codigo = s1-e3` y tipo `apertura`, y un `PATCH` a `leads` deja solo
-    `correo_ultima_apertura` con la fecha del evento en ISO 8601, sin tocar `correo_clics` ni `interes`.
-
-  Ningún caso hace un `fetch` a `api.hubapi.com`.
-  · **Respuesta:** issue.md §Respuestas RF-61 · P2 (caso e)
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «C21 · rebote, queja, baja y apertura de S1 quedan en Supabase»
-- **C22** · Dado un lead S1 con `correo_paso = 3` y un token `firmarToken(<uuid del lead>, "baja", secreto)`
-  · Cuando se llama `manejarBaja` · Entonces:
-  - un `PATCH` a `leads?id=eq.<uuid>` deja `correo_estado = baja` y `consentimiento_marketing = false`;
-  - un `POST` a `correo_eventos` guarda `codigo = s1-e3`, `tipo = baja`;
-  - la respuesta es 200, sin llamadas a HubSpot.
-
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «C22 · RF-37: baja con el token de un correo nuevo»
-- **C23** · Dado un token `firmarToken("101", "baja", secreto)` de un correo ya enviado por el motor viejo
-  · Cuando se llama `manejarBaja` · Entonces:
-  - (a) con HubSpot devolviendo el contacto 101 con email `ana@empresa-prueba.cl` y Supabase con su lead:
-    - un `GET .../crm/v3/objects/contacts/101?` pide solo `email`;
-    - luego `rpc/lead_correo_por_email` lleva el email en el cuerpo;
-    - un `PATCH` al lead deja `baja` y `consentimiento_marketing = false`;
-    - responde 200, sin ningún upsert a HubSpot;
-  - (b) igual que (a), pero sin lead en Supabase: un upsert a HubSpot con exactamente
-    `{ email, iapro_consentimiento_marketing: "false" }`, y responde 200;
-  - (c) con HubSpot respondiendo 503: responde 502.
-
-  · **Verifica:** `src/lib/email/rutas.test.ts` › «C23 · RF-37: baja con el token de un correo viejo»
-
-**Retiro de RF-34 y RF-35**
-- **C24** · Dado el repositorio con el cambio
-  · Cuando se corre `test -e src/app/api/email/pendientes/route.ts || test -e src/app/api/email/enviado/route.ts || test -e src/lib/email/secuencia.ts || echo retiradas`
-  · Entonces imprime `retiradas`.
-  · **Verifica:** el comando y su salida.
-- **C25** · Dado el repositorio con el cambio
-  · Cuando se corre `grep -rnE "manejarPendientesEmail|manejarEnviadoEmail|/api/email/(pendientes|enviado)|@/lib/email/secuencia" src/lib src/app README.md`
-  · Entonces la salida está vacía.
-  · **Verifica:** el comando, con salida vacía.
-- **C26** · Dado el repositorio con el cambio
-  · Cuando se corre `grep -rlE "iapro_email_|iapro_interes" src --include=*.ts --include=*.tsx | sort`
-  · Entonces imprime exactamente dos líneas: `src/lib/proveedores/hubspot-crm.test.ts` y
-  `src/lib/proveedores/hubspot-crm.ts`.
-  · **Verifica:** el comando y su salida (criterio de la Spec RF-61: «solo aparece en el adaptador del CRM»).
-- **C27** · Dado el repositorio con el cambio
-  · Cuando se corre `pnpm vitest run src/lib/email/rutas.test.ts src/lib/email/n8n.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/correos/secuencia-escritura.test.ts src/lib/recordatorios.test.ts src/lib/salidas-rutas.test.ts`
-  · Entonces todos pasan:
-  - el `describe` «RF-38 · lead de /agendar» de `rutas.test.ts` queda igual;
-  - la prueba de copia de `embudo-email-envios` (RF-39) y la guardia RN-15 siguen en verde;
-  - SE (RF-53, RN-19 y RN-20) no cambia de comportamiento;
-  - los recordatorios (§2.4) no cambian.
-
-  · **Verifica:** el comando, con 0 fallos. Antes, `test -d node_modules || pnpm install --frozen-lockfile`.
+  Con la firma inválida responde 401 y no hay ninguna llamada a `/rest/v1/leads`.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C17 · la misma pasada de la cola recalcula el segmento»
+- **C18** · Dado el escenario de C17, pero con `sitio = 'https://sitio-prueba.cl'` · Cuando se llama
+  `manejarPendientesSalidas` · Entonces el `PATCH` del segmento de `L1` aparece en las llamadas a `fetch` antes que
+  cualquier `GET` a `/rest/v1/leads` cuya URL contenga `oferta=eq.escritura` (la lectura de SE).
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C18 · el segmento se decide antes que el correo»
+- **C19** · Dado el texto de `src/lib/correos/segmentos.ts` · Cuando se lee · Entonces no contiene `@/lib/hubspot`,
+  `@/lib/email/rutas`, `@/lib/proveedores`, `api.hubapi.com` ni `HUBSPOT_TOKEN`, y `src/lib/n8n-sin-negocio.test.ts`
+  sigue en verde sin cambios.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RF-62 · C19 · el segmento no habla con el CRM». Además,
+  `git diff --name-only --diff-filter=A origin/dev...HEAD -- 'src/app/api' 'n8n' ':(exclude).fabrica'` no imprime
+  nada: no hay ruta ni workflow nuevos.
 
 ## 6. Riesgos y supuestos
-**Riesgo de datos** (irreversible en producción):
-- La migración escribe en `leads` de producción cuando se aplica, antes de mezclar a `main` (**Respuesta:** INT-1 · P1;
-  RO-02). La función solo copia a filas sin estado de correo, y nunca borra.
-- El trigger rehecho suma una salida `crm` por cada cambio de correo, apertura incluida, y cada salida escribe en el
-  único portal de HubSpot, que es el real. Un valor fuera de las opciones haría fallar el upsert entero: lo cubre C18.
-- La pasada de S1 manda correos reales a personas reales. Un error en los mínimos o en la copia reenviaría un correo ya
-  recibido: lo cubren C8 y C11.
-
-**Riesgo de orden de despliegue:**
-- Con la migración aplicada y el código viejo corriendo, la salida `importar_estado_s1` espera: la pasada vieja solo
-  entrega `upsert_contacto`, `negocio` y `mover_negocio`.
-- Con el código nuevo y la migración sin aplicar:
-  - S1 espera, porque no hay fila de importación (C8 b);
-  - pero la lectura de la pasada `crm` pediría `correo_ultima_apertura`, que todavía no existe. PostgREST respondería
-    error y la pasada `crm` se saltaría entera, con su log; correo y redes seguirían (`src/lib/salidas.ts:385`).
-
-  Por eso, en este bloque, el orden de INT-1 · P1 (la migración antes de mezclar a `main`) es obligatorio. En `dev` no
-  pasa: Supabase solo tiene sus variables en production (skill `plataforma-datos`).
-- Al desplegar el código nuevo, la primera pasada copia el último estado de HubSpot, y recién entonces S1 decide.
-- `embudo-email-envios` sigue publicado hasta que Sergio lo despublique. Llama a rutas que ya no existen y recibe 404,
-  así que no envía nada (plan §4). Hasta ese paso, puede terminar en error cada 10 minutos.
-- En `dev` no hay `HUBSPOT_TOKEN`: la importación espera `pendiente` y S1 no envía nada en `dev` (C7 y C8).
-
-**Riesgo de seguridad:**
-- El email viaja solo en cuerpos (la RPC, la búsqueda y el batch), nunca en una URL.
-- Los logs nuevos (`s1_importado`, `s1_esperando_importacion`) llevan cantidades e ids, nunca emails.
-- `salidas.ts` sigue sin importar `hubspot.ts` ni un adaptador concreto (guardias C7 y C8 de `n8n-sin-negocio.test.ts`):
-  llama a `estadoCorreoS1()` por la interfaz `ProveedorCrm`.
-
-**Nivel esperado: alto.**
-- Lo sube `supabase/migrations/20261230120000_campana_segmentos.sql` (`riesgo.reglas_proyecto`).
-- Además son de nivel medio:
-  - `src/lib/salidas.ts` y `src/lib/supabase.ts`;
-  - `src/app/api/**`, con dos archivos borrados;
-  - `src/lib/**/*hubspot*`, que además cambia qué se escribe en HubSpot (skill `plataforma-datos`);
-  - un total de líneas que pasa el límite.
-- El plan pide riesgo alto en toda la tanda (plan §1: «Riesgo alto siempre»).
-
-**Supuestos**
-- **S1 · Una migración SQL no puede leer HubSpot** (premisa medida, FA-48). Hoy el estado de S1 vive solo en el portal:
-  - `src/lib/email/rutas.ts:226-251` lo busca con `buscarContactos`;
-  - `src/lib/email/secuencia.ts:174-197` lo escribe con `upsertContact`.
-
-  Por eso la migración define la copia por email y encola la salida que la pide, y la app lee HubSpot con su adaptador.
-  Confirmado por **Respuesta:** RF-61 · P1.
-- **S2 · Tokens.** Los correos nuevos de S1 firman el uuid del lead (RN-13 corregida, **Respuesta:** RF-61 · P3). Los
-  tokens numéricos de correos ya enviados siguen valiendo en `/agendar` (RF-38, sin cambios) y en la baja (C23). Fuente:
-  `src/lib/email/rutas.ts:99` (`esContactoHubspot`).
-- **S3 · Quién escribe `correo_ultima_apertura`.** La respuesta P2 pide que «la cola la escriba» y que la propiedad siga
-  al día en el CRM. Se lee así:
-  - la medición de RF-36 escribe la columna con la fecha de cada apertura de `s1-e<n>` (C21 e), igual que hoy
-    `src/lib/email/secuencia.ts:235` escribe la propiedad;
-  - la salida `crm` la copia a `iapro_email_ultima_apertura` (C2, C17).
-- **S4 · La pasada de S1 no lee la cola.** `pasadaSecuenciaDiagnostico` recibe `importacionS1Hecha` en vez de consultar
-  `salidas`, porque RN-25 C3 (`01-spec-RN-25.md:119-122`) exige que la pasada de S1 no haga ningún `GET` a
-  `/rest/v1/salidas`. La consulta la hace `manejarPendientesSalidas` (C8 b).
-- **S5 · Entrada con o sin segmento.** La entrada a S1 acepta `correo_secuencia` nulo (este bloque, sin segmentos) o
-  `s1` (ya calculado por RF-62), siempre con `correo_estado` nulo (C9). Así calzan este bloque y `01-spec-RN-24.md` S6.
-- **S6 · Leads de SE.** La copia no escribe propiedades de correo cuando `correo_secuencia = se`, por dos razones:
-  - las opciones de `iapro_email_secuencia` (`s1 · s2 · s3 · s4 · ninguna`) no incluyen `se`, y las de
-    `iapro_email_estado` no incluyen `convertido` (Spec §2.1.1);
-  - el estado de SE vive solo en Supabase (RF-53).
-- **S7 · `asistio` no dispara la copia.** El diseño §4 la nombra, pero no tiene propiedad en HubSpot (Spec §2.1.1:
-  «la asistencia … se guarda en Supabase (RF-63)»).
-- **S8 · Eventos sin etiqueta.** Un evento de Brevo sin etiqueta `s1-e*` ni `se-e*` se acusa con 200 y no se escribe
-  (RF-36: «lo demás se acusa con 200 sin escribir»). Los correos del motor viejo ya iban con la etiqueta `s1-e<n>`
-  (RF-39).
-- **S9 · La cita que saca de S1** es una `agendada` o `hecha` en `citas` (RN-24 y RF-53), en vez de `iapro_cita_estado`.
-  Las dos ofertas escriben en `citas` desde RF-47 (`src/lib/calendly-webhook.ts:238`).
-- **S10 · Contactos sin fila en `leads`.** Los que tienen estado de S1 en HubSpot pero no fila en `leads` (por ejemplo,
-  los creados el 27-nov, antes de Supabase) no se crean. La función los cuenta en `sin_lead`, el log `s1_importado`
-  muestra la cifra y Sergio la ve en la última tanda.
+- **Riesgo de datos (irreversible):**
+  - En cuanto el código llega a `main` con la migración aplicada y la importación `hecha`, la primera pasada escribe
+    `leads.correo_secuencia` en todos los leads del Diagnóstico que cambian. No hay vuelta atrás salvo a mano.
+  - Por la Respuesta RF-62 · P1, eso incluye pasar a `s3` a todos los leads `califica` con consentimiento, sin cita y
+    sin estado de S1 creados hace más de 7 días.
+  - Cada cambio deja una fila en `lead_eventos` y encola un `upsert_contacto` al único portal de HubSpot, el real. La
+    primera pasada puede encolar tantas salidas `crm` como leads cambien, y la cola entrega 50 por pasada.
+- **Riesgo de orden:** si el segmento escribiera antes de la copia del estado de S1, `importar_estado_s1` saltaría esa
+  fila y el lead perdería su paso de S1 (issue «Notas»). Por eso la pasada espera la importación (C13) y corre después
+  de `pasadaCrm` (C17, C18).
+- **Riesgo de correo:** con C7, una persona de `s3` o `s4` creada hace menos de 7 días que pide `escritura` y califica
+  recibe `se-e1`. RN-25 (bloque 3) impide dos correos de marketing con menos de 2 días entre ellos (Respuesta
+  RF-62 · P2).
+- **Riesgo de volumen:** la lectura trae los leads del Diagnóstico y los de SE terminada. Si el constructor pone un
+  tope por pasada, el orden y el tope son técnicos, pero ningún lead puede quedar fuera de la página para siempre.
+- **Nivel esperado: alto.** Lo sube `supabase/migrations/**` (`riesgo.reglas_proyecto`); `src/lib/salidas.ts` es medio
+  por sí solo. El juicio de la skill `plataforma-automatizacion` lo confirma: cambiar lo que un trigger de `leads` encola
+  es al menos medio. Nada lo sube más, porque alto ya es el máximo. Ninguna ruta del candado.
+- **S1** · «`s1` quien cumple RN-09» se lee como entrar **o** seguir en S1: quien va `activo` en `s1` sigue en `s1`
+  aunque ya no esté en la ventana (C1 h). · Fuente: diseño §3, tabla «Cuándo sale» de S1.
+- **S2** · `null` significa «no se toca». Un lead sin ninguna condición que se cumpla conserva su `correo_secuencia`,
+  por ejemplo uno creado hace menos de 2 horas (C1 k). · Fuente: RN-24 («un solo segmento a la vez»).
+- **S3** · La excepción de SE es solo a RN-19: el resto de la entrada de RF-53 sigue igual. Una persona de `s3` o `s4`
+  cuyo lead se creó hace más de 7 días no entra a SE (C7). · Fuente: Respuesta RF-62 · P2 («la única excepción a
+  RN-19») y RF-53 («creado hace más de 2 horas y menos de 7 días»).
+- **S4** · «SE terminó» = `correo_estado = 'terminado'`, `etapa_venta` distinta de `prueba` y `cliente`, y además
+  `correo_paso` ≥ 5 o `etapa_venta` distinta de `demo_agendada` y `demo_hecha`. · Fuente:
+  - RF-53: `se-e3` «cierra la rama», y quien llega a `demo_hecha` todavía recibe `se-e4` y `se-e5`;
+  - `ETAPAS_CONVERTIDAS` en `secuencia-escritura.ts:62`: `prueba` y `cliente` no reciben prospección.
+- **S5** · «Estuvo en `s3` o `s4`» se mide con una fila de `lead_eventos` con ese `correo_secuencia` (C11). Antes de esta
+  tanda nadie tiene segmento, así que no hay historial que falte. · Fuente: RF-62 («cada cambio de segmento deja su fila
+  en `lead_eventos`»).
+- **S6** · `ninguna` no es una secuencia y no cierra la entrada a SE (C7). · Fuente: RN-24 («`ninguna` sin
+  `consentimiento_marketing`») y RN-19 («una sola secuencia a la vez»).
+- **S7** · La comprobación de la importación es la de RF-61: la salida `crm` con clave `crm:importar_estado_s1`
+  (`01-spec-RF-61.md` C4 y C8). Si la spec rehecha de RF-61 cambia la clave o expone una función, esta pasada usa esa,
+  sin copiarla. · Fuente: issue «Notas» («antes de que el motor nuevo decida») y Respuesta INT-1 · P1.
+- **S8** · La pasada guarda lo que devuelve `transicionSegmento` de RN-24, no solo `correo_secuencia`. · Fuente:
+  `01-spec-RN-24.md` S7.
 
 ## 7. Preguntas abiertas
-Ninguna. Las preguntas P1 a P6 de la versión anterior las contestó Sergio (`issue.md:20-25`) y están aplicadas arriba:
-- P1 en C3, C5, C6 y S1;
-- P2 en C1 a C3, C5, C17, C19, C21 (e) y S3;
-- P3 en C13 y S2;
-- P4 en §3 SÍ «Copia al CRM»;
-- P5 en §3 NO;
-- P6 en §2.
+- P1 · Una persona de `s3` o `s4` cuyo lead se creó hace más de 7 días pide `escritura` y califica. Con S3 no entra a
+  SE, porque la ventana de RF-53 se mide desde `creado_en`. ¿Debe medirse desde que pidió `escritura`? · **Bloquea:**
+  no (S3: se aplica RF-53 tal cual; la Respuesta RF-62 · P2 solo exceptúa RN-19) · **Se resuelve con:** Spec §6.6 RF-53
+  y el texto de RN-24 que la sesión local escriba al cerrar la tanda.
 
 ## 8. Fuera de la Spec
-- Despublicar `embudo-email-envios` en el n8n **iapro** · **PRODUCCIÓN** y aplicar la migración en Supabase son pasos de
-  Sergio en la última tanda (diseño §9.1 y §9.2), no de este bloque.
-- Cambiar la columna «Estado» de RF-61, RF-34 y RF-35 en la Spec lo hace una sesión local al cerrar la tanda
-  (**Respuesta:** INT-1 · P2), no este bloque.
-- Poner al día `docs/email/secuencia-s1.md` y `docs/brain/infra-y-cuentas.md` (la fila de `embudo-email-envios`) con el
-  motor nuevo: el issue no lo pide y no son fuente normativa.
+- La excepción de SE (Respuesta RF-62 · P2) y la entrada a `s3` fuera de la ventana (Respuesta RF-62 · P1) todavía no
+  están en el texto de RN-24 de la Spec. Mandan las respuestas, y la Spec la ajusta una sesión local al cerrar la tanda
+  (Respuesta INT-1 · P2).
+- Los nombres `SEGMENTOS`, `pasadaSegmentos` y los eventos de log (`segmentos_esperando_importacion`,
+  `segmentos_sin_migracion`, `segmentos_supabase_fallido`, `segmento_no_marcado`) son contrato técnico de esta spec,
+  no de producto.
+
+---
+
+<!-- 01-spec-RN-24.md -->
+# Spec · tarea 151 · RN-24 · un solo segmento por persona y sus transiciones
+
+Estado: LISTA
+
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #151 (tanda, bloque 2 «segmentos y
+  transiciones», junto con RF-62) · **Rehecha con las «Respuestas» del issue** (`issue.md:26-34`, DF-047) y alineada
+  con `01-spec-RF-62.md` rehecha (choque que registró `01-spec-INT-1.md` §7 P1).
+
+## 1. Objetivo
+La app decide, con una regla pura y sin red, en qué segmento de correo de marketing está cada lead del Diagnóstico
+(`s1`, `s2`, `s3`, `s4` o `ninguna`). Cada lead está en uno solo a la vez. La regla también dice qué cambia en
+`leads.correo_*` cuando la persona pasa de un segmento a otro: agenda, cancela o termina S1 o S2. Así S2, S3 y S4 tienen
+sobre qué correr, nadie recibe dos secuencias y nadie con la casilla de marketing marcada queda olvidado.
+
+## 2. Contexto (fuentes)
+- Spec §2.7 · **RN-24** (el requisito; Verifica: `src/lib/correos/segmentos.test.ts` «RN-24»). Sin ⚠ en el mapa.
+- Spec §2.6 · RN-09 (quién entra a S1: `califica`, con consentimiento, sin cita `agendada`, sin estado de correo, creado
+  entre 2 horas y 7 días antes) · RN-14 (quien agenda sale con `agendo` y su último correo en `correo_agendo_desde`;
+  quien retira el consentimiento queda `baja`).
+- Spec §6.6 · RF-53 (entrada a SE) · RN-19 (una sola secuencia a la vez; nadie revive). RN-24 la extiende al Diagnóstico.
+- Spec §2.7 · RF-62 (mismo bloque y mismo archivo, `01-spec-RF-62.md`): calcula y **guarda** el segmento, y es dueña de
+  tres piezas que esta spec usa sin redefinir:
+  - la **excepción de SE** en `segmentoDe` (su §3 y C6): para `correo_secuencia = 'se'` decide ella, **antes** de la
+    lista de esta spec; «SE terminó» es su S4 y «estuvo en `s3` o `s4`» su S5 (fila de `lead_eventos` con ese
+    `correo_secuencia`);
+  - la **entrada a SE** desde `s3`, `s4` o `ninguna` en `siguienteCorreoSe` (su C7 y S3: el resto de RF-53 sigue igual,
+    con `correo_estado` nulo y la ventana desde `leads.creado_en`);
+  - `pasadaSegmentos`, su lectura, la espera de la importación y sus logs (C8 a C18).
+- Spec §2.7 · RF-64 (al terminar S2 pasa a S3) · RF-61 (bloque 1: el motor de S1 sobre Supabase y la importación
+  `importar_estado_s1`).
+- **Respuestas del responsable** (`issue.md` §Respuestas):
+  - RN-24 · P1 (`issue.md:28`) y RF-62 · P1 (`:26`), decisión D9: quien califica, aceptó marketing, no tiene cita y
+    quedó fuera de la ventana de RN-09 va a `s3`.
+  - RN-24 · P2 (`:29`): solo una cita con fecha futura lleva a `s2` desde `s3`.
+  - RN-24 · P3 (`:30`): quien cancela con la ventana de RN-09 cerrada y sin correos de S1 pasa a `s3`.
+  - RN-24 · P4 (`:31`): un rebote con el consentimiento todavía en `true` no cambia de segmento (eso es RN-27, #153).
+  - RF-62 · P2 (`:27`), decisión D10: de `s3` o `s4` a SE y, al terminarla, de vuelta a `s3`. «Va en RN-24» se refiere
+    al texto de la Spec; en el código lo construye la excepción de RF-62 (arriba). Esta spec solo fija que su lista no la
+    deshace (C17).
+  - INT-1 · P1 (`:34`): orden de la migración y de la pasada (ver §6).
+- Diseño `docs/campana-marketing/01-diseno-construccion.md` §3: tabla de segmentos en las líneas 97-103 y transiciones
+  en las líneas 107-116. El issue pide usarlo como supuesto; manda la Spec. La copia del diseño en la rama trae solo D1 a
+  D8 (§0, líneas 20-29). D9 y D10 se toman de las Respuestas.
+- Código medido (FA-48):
+  - `src/lib/correos/segmentos.ts` no existe (Glob `src/lib/correos/*`: solo `secuencia-escritura.ts` y su prueba).
+  - `citas` tiene `estado` (`agendada` · `cancelada` · `hecha`), `inicio`, `oferta` y `reservada_en`
+    (`supabase/migrations/20261214120000_embudo_escritura.sql:24-35`). Hoy nadie escribe `hecha` (Grep en `src/`).
+  - Un lead es una fila por email y «la oferta más reciente manda» (`20261214120000_embudo_escritura.sql:4`;
+    `src/lib/supabase.ts:50`).
+  - La ventana de RN-09 la exportan `ENTRADA_HASTA_MS` y `ENTRADA_DESDE_MS` (`secuencia-escritura.ts:43-44`). RF-61
+    borra `src/lib/email/secuencia.ts`, que hoy repite esas mismas constantes. `TOTAL_CORREOS_S1 = 7` está en
+    `src/content/email-s1.ts:12`.
+
+## 3. Alcance
+**SÍ**
+- `segmentoDe(lead, ahora)` en `src/lib/correos/segmentos.ts`. Es una función pura que devuelve **un** valor: `"s1"`,
+  `"s2"`, `"s3"`, `"s4"`, `"ninguna"` o `null` («no se toca»).
+  - Si `correo_secuencia = 'se'`, decide la excepción de SE de RF-62 y esta lista no se mira.
+  - En otro caso gana la primera regla de esta lista que calza:
+    1. `oferta` distinta de `diagnostico` → `null`. También vale para quien ya volvió de SE a `s3`.
+    2. `consentimiento_marketing` distinto de `true` → `"ninguna"`.
+    3. `correo_estado` en `baja`, `rebote`, `queja` o `convertido` → `null` (nadie revive · RN-19, RN-14).
+    4. En `s2` con `correo_estado = terminado` (terminó S2): con una cita `agendada` futura → `"s2"` (reagendó); sin
+       ella → `"s3"`.
+    5. En `s3`: con una cita `agendada` futura → `"s2"`; sin ella → `"s3"`. Una cita vieja no lo saca de S3.
+    6. Alguna cita `agendada` o `hecha` → `"s2"`.
+    7. `calificacion = no_es_para_ti` → `"s4"`.
+    8. `calificacion = no_es_momento` → `"s3"`.
+    9. `calificacion` distinta de `califica` → `null`.
+    10. En `s1` con `correo_estado = terminado` → `"s3"`.
+    11. Canceló y venía de S1 o S2 → `"s1"` si le quedan correos de S1; si no, `"s3"`.
+    12. En `s1` con `correo_estado = activo` → `"s1"`.
+    13. `correo_estado` nulo y creado hace menos de 2 horas → `null` (todavía no entra a S1 · RN-09).
+    14. `correo_estado` nulo y creado entre 2 horas y 7 días antes de `ahora`, ambos bordes incluidos → `"s1"` (RN-09).
+    15. Lo demás → `"s3"`. Es quien califica y no tiene cita ni S1 por delante (D9).
+
+  Definiciones que usa la lista:
+  - **Cita `agendada` futura:** estado `agendada` con `inicio` nulo o posterior a `ahora`.
+  - **En `sX`:** `correo_secuencia = 'sX'`.
+  - **Canceló:** tiene al menos una cita `cancelada` y ninguna `agendada` ni `hecha`.
+  - **Venía de S1 o S2:** `correo_secuencia` es `s1` o `s2`.
+  - **Le quedan correos de S1:** se cumple una de estas dos condiciones:
+    - `correo_estado = agendo`, `correo_agendo_desde = 's1-e<correo_paso>'` y `correo_paso` entre 1 y
+      `TOTAL_CORREOS_S1 − 1`;
+    - `correo_estado` nulo y el lead creado hace 7 días o menos.
+- `transicionSegmento(lead, ahora)`: función pura que devuelve **solo los campos que cambian** respecto del lead. Si no
+  cambia nada, o si `segmentoDe` es `null`, devuelve `null`. Solo puede devolver `correo_secuencia`, `correo_estado` y
+  `correo_agendo_desde`:
+  - a `"ninguna"`: `correo_secuencia = 'ninguna'`, y `correo_estado = 'baja'` si estaba `activo` (RN-14).
+  - a `"s2"`:
+    - `correo_secuencia = 's2'`;
+    - `correo_estado = 'agendo'` si el estado no es nulo ni `agendo`;
+    - si venía de `s1` con `correo_paso` ≥ 1: `correo_agendo_desde = 's1-e<correo_paso>'` (RN-14).
+  - a `"s1"`: `correo_secuencia = 's1'`, y `correo_estado = 'activo'` si estaba `agendo`. Retoma en el mismo paso:
+    `correo_paso` no cambia.
+  - a `"s3"` o `"s4"`: solo `correo_secuencia`. Incluye la vuelta de SE a `s3` de RF-62 (su C6 c).
+- `pasadaSegmentos` (de RF-62) guarda **todo** lo que devuelve `transicionSegmento` en un solo `PATCH` por lead, no solo
+  `correo_secuencia` (`01-spec-RF-62.md` S8).
+- Ni la pasada de segmentos ni la importación de RF-61 pueden quitarle a alguien su paso de S1: mientras la salida
+  `importar_estado_s1` exista sin estar `hecha`, `pasadaSegmentos` no escribe en `leads` (`01-spec-RF-62.md` C13). Esta
+  spec lo prueba con un lead que la regla 15 movería a `s3` (C19).
+- Las funciones nuevas reciben el reloj (`ahora`) y no hacen ninguna llamada de red. La ventana se importa de las
+  constantes exportadas (`ENTRADA_HASTA_MS` y `ENTRADA_DESDE_MS`, de donde las deje RF-61) y el total, de
+  `TOTAL_CORREOS_S1`, sin repetir los números.
+
+**NO**
+- La excepción de SE en `segmentoDe` (cuándo SE terminó, quién vuelve a `s3`, quién queda en `ninguna` al volver) y la
+  entrada a SE desde `s3`, `s4` o `ninguna` en `siguienteCorreoSe`: son de RF-62 (`01-spec-RF-62.md` §3, C6 y C7, mismo
+  bloque). Esta spec no toca `src/lib/correos/secuencia-escritura.ts`.
+- La lectura de `pasadaSegmentos`, su orden en la pasada de la cola, sus logs y el camino sin migración (RF-62, C8 a
+  C18), y los triggers de `lead_eventos` y `leads_crm_cambio` (RF-62 C11 y C12; RF-61).
+- Mandar correos de S1 y decidir qué correo de S1 toca (RF-61, bloque 1 de esta tanda). La frecuencia de 2 días es
+  RN-25 (bloque 3).
+- Los correos de S2, la marca de asistencia y el paso de S2 a S3 a los 15 días sin respuesta (→ #152 · Spec §2.7
+  RF-63, RF-64, RN-26). #152 aún no tiene spec; su issue pide «Requisitos: RF-63, RF-64, RN-26», copiado en
+  `docs/campana-marketing/02-plan-construccion-tandas.md:157`. Esta spec solo lee el `correo_estado = terminado` que
+  deje S2.
+- Los correos de S3 y S4, la pausa de los 90 días, el boletín y su formulario, y la baja definitiva con rebote o queja
+  (→ #153 · Spec §2.7 RF-65, RF-66, RN-27). #153 aún no tiene spec; su issue pide «Requisitos: RF-65, RF-66, RN-27»
+  (`02-plan-construccion-tandas.md:175`).
+- Marcar una cita como `hecha`. Nadie lo escribe hoy y RN-24 no lo pide.
+- Tocar `src/lib/calificacion.ts`, una migración o un texto de `src/content/`.
+- Escribir `correo_agendo_desde` al agendar desde `s3` o `s4` (§8).
+
+## 4. Archivos a tocar
+| Ruta | Acción | Qué |
+|---|---|---|
+| `src/lib/correos/segmentos.ts` | crear | la lista de precedencia de `segmentoDe` (después de la excepción de SE de RF-62) y `transicionSegmento`; `pasadaSegmentos` (RF-62) guarda lo que devuelve `transicionSegmento` |
+| `src/lib/correos/segmentos.test.ts` | crear | pruebas «RN-24 · C1» a «RN-24 · C19» |
+
+## 5. Criterios de aceptación
+**Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 151`; no se repiten abajo):
+CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/151/` · CE2 ninguna línea agregada con un
+secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas).
+
+**Del cambio.** Lead base de todos los casos, salvo que el Dado diga otra cosa (el mismo `ahora` de
+`01-spec-RF-62.md`):
+- id `22222222-2222-4222-8222-222222222222`, email `prueba@example.com`, nombre `Cliente Prueba`;
+- `oferta = "diagnostico"`, `calificacion = "califica"` y `consentimiento_marketing = true`;
+- sin citas y sin `lead_eventos`;
+- `correo_secuencia`, `correo_estado`, `correo_paso`, `correo_agendo_desde` y `etapa_venta` nulos;
+- `creado_en` = `ahora` − 1 día, con `ahora = 2027-01-05T15:00:00.000Z`.
+
+**Consentimiento y otra oferta**
+- **C1** · Dado el lead base con `consentimiento_marketing = false`, una cita `agendada`, `correo_secuencia = 's1'` y
+  `correo_estado = activo` · Cuando se llaman `segmentoDe(lead, ahora)` y `transicionSegmento(lead, ahora)` · Entonces:
+  - devuelven `"ninguna"` y `{ correo_secuencia: "ninguna", correo_estado: "baja" }`;
+  - con `consentimiento_marketing = null` y `correo_estado = agendo`, devuelven `"ninguna"` y
+    `{ correo_secuencia: "ninguna" }`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C1 · sin consentimiento queda en ninguna y gana a la cita y a S1»
+- **C2** · Dado el lead base con `oferta = escritura`, en tres casos:
+  - (a) `correo_secuencia = 'se'` y `correo_estado = activo`;
+  - (b) sin secuencia ni estado;
+  - (c) `correo_secuencia = 's3'`, estado nulo y `lead_eventos = [{ correo_secuencia: "s3" }]`.
+
+  · Cuando se llaman las dos funciones · Entonces las dos devuelven `null` en los tres casos. La persona sale del
+  Diagnóstico mientras SE dura, y quien espera a SE no se mueve.
+  · **Respuesta:** issue.md §Respuestas RF-62 · P2
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C2 · la oferta escritura no se toca mientras dura SE»
+
+**S1 y la entrada por RN-09**
+- **C3** · Dado el lead base · Cuando se llama `segmentoDe` con `creado_en` = hace 3 días, hace 2 horas y hace 1 hora
+  · Entonces:
+  - devuelve `"s1"`, `"s1"` y `null`;
+  - `transicionSegmento` del primero devuelve exactamente `{ correo_secuencia: "s1" }`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C3 · s1 quien cumple RN-09»
+- **C4** · Dado el lead base con `creado_en` = hace 8 días y, en un segundo caso, hace 60 días · Cuando se llaman las dos
+  funciones · Entonces devuelven `"s3"` y exactamente `{ correo_secuencia: "s3" }` en los dos casos.
+  · **Respuesta:** issue.md §Respuestas RN-24 · P1
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C4 · fuera de la ventana de RN-09 y sin cita va a s3»
+- **C5** · Dado el lead base con `correo_secuencia = 's1'`, `correo_estado = activo`, `correo_paso = 3` y `creado_en` =
+  hace 20 días · Cuando se llaman las dos funciones · Entonces devuelven `"s1"` y `null`.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C5 · quien va en S1 sigue en S1 fuera de la ventana»
+
+**S2: agendar**
+- **C6** · Dado el lead base con `correo_secuencia = 's1'`, `correo_estado = activo`, `correo_paso = 3` y una cita
+  `agendada` con `inicio` = mañana · Cuando se llaman las dos funciones · Entonces:
+  - `segmentoDe` devuelve `"s2"`;
+  - `transicionSegmento` devuelve exactamente
+    `{ correo_secuencia: "s2", correo_estado: "agendo", correo_agendo_desde: "s1-e3" }`;
+  - con `correo_estado = agendo` y `correo_agendo_desde = "s1-e3"` ya escritos (el motor de S1 pasó antes),
+    `transicionSegmento` devuelve exactamente `{ correo_secuencia: "s2" }`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C6 · quien agenda pasa a s2 y sale de S1 con agendo_desde»
+- **C7** · Dado el lead base con `creado_en` = hace 1 hora y una cita `hecha` · Cuando se llaman las dos funciones ·
+  Entonces devuelven `"s2"` y exactamente `{ correo_secuencia: "s2" }`.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C7 · una cita hecha también es s2»
+- **C8** · Dado el lead base con una cita `agendada`, en tres casos:
+  - `calificacion = no_es_para_ti`;
+  - `calificacion = no_es_momento`;
+  - `califica`, con `correo_secuencia = 's1'`, `correo_estado = terminado` y `correo_paso = 7`.
+
+  · Cuando se llama `segmentoDe` · Entonces:
+  - los tres devuelven `"s2"`, un solo `string` y nunca un arreglo;
+  - el tercero, con `transicionSegmento`, devuelve
+    `{ correo_secuencia: "s2", correo_estado: "agendo", correo_agendo_desde: "s1-e7" }`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C8 · la cita gana sobre la calificación: nunca dos segmentos»
+
+**S3 y S4**
+- **C9** · Dado el lead base sin citas y, en un segundo caso, solo con citas `cancelada` · Cuando se llama `segmentoDe`
+  con `calificacion = no_es_para_ti` y con `calificacion = no_es_momento` · Entonces:
+  - devuelve `"s4"` y `"s3"`;
+  - `transicionSegmento` devuelve `{ correo_secuencia: "s4" }` y `{ correo_secuencia: "s3" }`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C9 · s4 no es para ti y s3 todavía no es el momento»
+- **C10** · Dado el lead base con `correo_secuencia = 's1'`, `correo_estado = terminado`, `correo_paso = 7`, sin citas y
+  `creado_en` = hace 30 días · Cuando se llaman las dos funciones · Entonces devuelven `"s3"` y exactamente
+  `{ correo_secuencia: "s3" }`.
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C10 · terminó S1 sin agendar pasa a s3»
+- **C11** · Dado el lead base con `correo_secuencia = 's2'`, `correo_estado = terminado` y una cita `agendada` con
+  `inicio` = hace 20 días · Cuando se llama `segmentoDe` · Entonces:
+  - devuelve `"s3"`;
+  - si además tiene otra cita `agendada` con `inicio` = en 2 días, devuelve `"s2"`, y `transicionSegmento` devuelve
+    exactamente `{ correo_estado: "agendo" }`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C11 · terminó S2 pasa a s3 y reagendar lo devuelve a s2»
+- **C12** · Dado el lead base con `calificacion = no_es_momento`, `correo_secuencia = 's3'` y `correo_estado = pausado`
+  · Cuando se llama `segmentoDe` en tres casos:
+  - (a) con una cita `agendada` con `inicio` = hace 30 días;
+  - (b) con una cita `agendada` con `inicio` = en 3 días;
+  - (c) con una cita `agendada` con `inicio` nulo.
+
+  · Entonces:
+  - devuelve `"s3"`, `"s2"` y `"s2"`;
+  - para (b), `transicionSegmento` devuelve exactamente `{ correo_secuencia: "s2", correo_estado: "agendo" }`.
+
+  · **Respuesta:** issue.md §Respuestas RN-24 · P2
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C12 · desde s3 solo una cita futura lleva a s2»
+
+**Cancelar**
+- **C13** · Dado el lead base con `creado_en` = hace 20 días, `correo_estado = agendo`, `correo_paso = 3`,
+  `correo_agendo_desde = 's1-e3'`, una sola cita `cancelada` y `correo_secuencia = 's2'` (en un segundo caso, `'s1'`)
+  · Cuando se llaman las dos funciones · Entonces:
+  - `segmentoDe` devuelve `"s1"`;
+  - `transicionSegmento` devuelve `{ correo_secuencia: "s1", correo_estado: "activo" }`, y en el segundo caso solo
+    `{ correo_estado: "activo" }`;
+  - `correo_paso` no aparece en el resultado.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C13 · cancela y le quedan correos: vuelve a s1 en su paso»
+- **C14** · Dado el lead base con `correo_secuencia = 's2'` y una sola cita `cancelada`, en tres casos:
+  - (a) `correo_estado = agendo`, `correo_paso = 7` y `correo_agendo_desde = 's1-e7'`;
+  - (b) estado y paso nulos, creado hace 10 días;
+  - (c) igual que (b), pero creado hace 3 días.
+
+  · Cuando se llama `segmentoDe` · Entonces:
+  - devuelve `"s3"`, `"s3"` y `"s1"`;
+  - para (c), `transicionSegmento` devuelve exactamente `{ correo_secuencia: "s1" }`.
+
+  · **Respuesta:** issue.md §Respuestas RN-24 · P3
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C14 · cancela sin correos de S1 pendientes pasa a s3»
+
+**Nadie revive y nadie queda olvidado**
+- **C15** · Dado el lead base con `correo_secuencia = 's1'` y una cita `agendada` (consentimiento `true`), con
+  `correo_estado` en `rebote`, `baja`, `queja` y `convertido` · Cuando se llaman las dos funciones con el `fetch` global
+  espiado · Entonces:
+  - los cuatro devuelven `null` y `null`;
+  - `fetch` no se llamó ninguna vez.
+
+  · **Respuesta:** issue.md §Respuestas RN-24 · P4
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C15 · nadie revive y la regla no usa la red»
+- **C16** · Dado el lead base con `correo_secuencia = 's1'`, `correo_estado = agendo`, `correo_paso = 4`,
+  `correo_agendo_desde = 's1-e4'`, **ninguna** cita y `creado_en` = hace 40 días (agendó antes de que existiera `citas`)
+  · Cuando se llaman las dos funciones · Entonces devuelven `"s3"` y exactamente `{ correo_secuencia: "s3" }`.
+  · **Respuesta:** issue.md §Respuestas RN-24 · P1 (D9)
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C16 · con consentimiento y sin nada por delante va a s3»
+
+**Después de volver de SE (D10)**
+- **C17** · Dado el lead base con `oferta = escritura`, `correo_secuencia = 's3'`, `correo_estado = terminado`,
+  `correo_paso = 3` y `lead_eventos = [{ correo_secuencia: "s3" }, { correo_secuencia: "se" }, { correo_secuencia: "s3" }]`
+  (ya volvió de SE por la excepción de RF-62) · Cuando se llaman las dos funciones · Entonces:
+  - devuelven `null` y `null`;
+  - también devuelven `null` y `null` con `consentimiento_marketing = false`, y con una cita `agendada` con `inicio` =
+    en 2 días;
+  - con `oferta = diagnostico` (pidió de nuevo el Diagnóstico) y sin citas, devuelven `"s3"` y `null`.
+
+  · **Respuesta:** issue.md §Respuestas RF-62 · P2
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C17 · la lista de RN-24 no deshace la vuelta de SE a s3»
+
+**Lo que la pasada de RF-62 guarda**
+- **C18** · Dado un `fetch` simulado con estas respuestas:
+  - la comprobación de la salida `importar_estado_s1` devuelve `[{"estado":"hecha"}]`;
+  - la lectura de `leads` devuelve dos leads:
+    - L1, el lead de C6 (`s1`, `activo`, `correo_paso = 3`, cita `agendada` mañana);
+    - L2 (id `33333333-3333-4333-8333-333333333333`), `oferta = escritura`, `correo_secuencia = 'se'`,
+      `correo_estado = terminado`, `correo_paso = 3`, `etapa_venta = 'calificado'` y
+      `lead_eventos = [{ correo_secuencia: "s3" }]` (el caso de `01-spec-RF-62.md` C6 c).
+
+  · Cuando corre `pasadaSegmentos({ supabase, fetchImpl, sleep, ahora, logger })` · Entonces:
+  - hubo un `PATCH` a `/rest/v1/leads?id=eq.22222222-2222-4222-8222-222222222222` con el cuerpo JSON exactamente
+    `{"correo_secuencia":"s2","correo_estado":"agendo","correo_agendo_desde":"s1-e3"}`;
+  - hubo un `PATCH` a `/rest/v1/leads?id=eq.33333333-3333-4333-8333-333333333333` con el cuerpo exactamente
+    `{"correo_secuencia":"s3"}`;
+  - la URL del `GET` a `/rest/v1/leads` contiene `citas(` con `inicio` dentro de su selección;
+  - ninguna URL contiene `prueba@example.com`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C18 · la pasada guarda la transición completa»
+- **C19** · Dado el `fetch` de C18, pero con L1 cambiado por el lead base con `creado_en` = hace 20 días (la regla 15 lo
+  pasaría a `s3`) y la comprobación de `importar_estado_s1` devolviendo `[{"estado":"pendiente"}]` (en un segundo caso,
+  `[{"estado":"fallida"}]`) · Cuando corre `pasadaSegmentos` · Entonces:
+  - la promesa se resuelve sin lanzar;
+  - no hay ningún `PATCH` a `/rest/v1/leads`;
+  - `logger.log` recibe un JSON con `"evento":"segmentos_esperando_importacion"`;
+  - ningún log contiene `prueba@example.com` ni `Cliente Prueba`.
+
+  · **Verifica:** `src/lib/correos/segmentos.test.ts` › «RN-24 · C19 · nadie pierde su paso: el segmento espera la importación»
+
+## 6. Riesgos y supuestos
+- **Riesgo de datos:**
+  - Las dos funciones son puras.
+  - Lo que se escribe en `leads` lo hace la pasada de RF-62 en la base de producción, en cuanto el código llegue a
+    `main`.
+  - Con D9 (regla 15), la primera pasada pasa a `s3` a todos los leads `califica` con consentimiento que hoy no tienen
+    nada por delante. Eso puede ser cientos de `PATCH`, y cada uno encola una salida `crm` (trigger de RF-61 y RF-62).
+    No tiene vuelta atrás salvo a mano.
+  - El peor caso es poner `s3` a quien va a mitad de S1 antes de la importación. La importación solo copia a filas con
+    `correo_secuencia` y `correo_estado` nulos (RF-61 · C3), así que esa persona perdería su paso. C19 (y
+    `01-spec-RF-62.md` C13) lo impiden.
+  - Además, Sergio aplica la migración antes de mezclar a `main` (Respuesta INT-1 · P1, `issue.md:34`; RO-02).
+- **Riesgo de producto:** decide quién recibe correos de marketing. La lista no toca a nadie con `oferta = escritura` ni
+  a nadie en SE (C2, C17): SE, que está en producción, sigue igual por este lado.
+- **Nivel esperado:**
+  - El script da `bajo` para estos dos archivos: `src/lib/correos/**` no está en `riesgo.reglas_proyecto`.
+  - El revisor-riesgo debería subirlo a `medio`, porque cambia lo que la cola encola (skill
+    `plataforma-automatizacion`: lo que un trigger de `leads` encola).
+  - El bloque 2 sale `alto` por `supabase/migrations/**` (RF-62 y RF-61), y la tanda completa también.
+- **Coordinación dentro del bloque 2:** `segmentos.ts` es de RF-62 y de RN-24. Esta versión reemplaza a la anterior, que
+  chocaba con RF-62 (`01-spec-INT-1.md` §7 P1). Ahora:
+  - «viene del Diagnóstico» y «SE terminó» son los de RF-62 (S4 y S5); esta spec ya no define «historial del
+    Diagnóstico» por `lead_eventos.oferta`;
+  - sin consentimiento y en SE terminada, decide RF-62 (C6 h e i); la regla 2 de aquí solo vale fuera de SE;
+  - la entrada a SE es la de RF-62 (C7): `correo_estado` nulo y ventana desde `leads.creado_en`; esta spec ya no la
+    cuenta desde la entrada a la oferta;
+  - la regla «SE no terminó → `null`» vive solo en la excepción de RF-62.
+- **S1** · «Venía de S1 o S2» (regla 11) se lee como `correo_secuencia` `s1` o `s2`. RF-61 importa el estado de S1 con
+  `correo_secuencia = 's1'`. Fuente: Spec RF-61; diseño §3, línea 112.
+- **S2** · Un lead de S1 en `agendo` y **sin** filas en `citas` va a `s3` (C16). Agendó antes de RF-47, ya tuvo su
+  reunión y hoy no recibe nada. Es el mismo caso de la Respuesta RN-24 · P1 (D9: «dieron el consentimiento y hoy no
+  reciben nada»), y el diseño §3 manda a S3 a quien terminó S2 (línea 101).
+- **S3** · Mientras alguien está en `s2` y antes del fin de su cita, `correo_paso` y `correo_agendo_desde` conservan lo
+  que dejó S1, porque S2 no manda nada en esa ventana (RN-26). Si #152 reusa `correo_paso` para contar S2, tiene que
+  conservar esta lectura de «le quedan correos». Fuente: Spec RN-26; diseño §3, línea 112 («retoma en el paso donde
+  estaba»).
+- **S4** · «Terminó S2» se lee como `correo_secuencia = 's2'` y `correo_estado = 'terminado'`, igual que S1 y SE
+  (`src/lib/correos/secuencia-escritura.ts:231`). Fuente: Spec RF-64.
+- **S5** · Entrar a `s2` deja `correo_estado = agendo` aunque venga de `terminado` o de `pausado`. Así la regla 4 no
+  saca a la persona apenas llega, y «reagenda → vuelve a S2 desde cero» (diseño §3, línea 100). Fuente: RN-14 y diseño
+  §3.
+- **S6** · El motor de S1 (RF-61) toma como entrada a S1 a quien tiene `correo_secuencia = 's1'` y `correo_estado`
+  nulo dentro de la ventana de RN-09 (C3 y C14 c). Lo prueba el bloque de integración.
+- **S7** · La pasada guarda lo que devuelve `transicionSegmento`, no solo `correo_secuencia` (C18). Si guardara solo el
+  segmento, quien agenda desde S1 quedaría `s2` con `correo_estado = activo` y el motor de S1 le seguiría mandando
+  correos. Fuente: RN-14 («quien agenda sale con `agendo`»); `01-spec-RF-62.md` S8 cita este supuesto.
+- **S8** · Quien volvió de SE a `s3` conserva `oferta = escritura`, y la regla 1 lo deja quieto (C17). Recibirá lo que
+  #153 mande a `s3` según cómo lea a esos leads (P1). Fuente: Respuesta RF-62 · P2 («al terminar SE vuelve a `s3`»).
+
+## 7. Preguntas abiertas
+- P1 · Una persona de `s3` o `s4` que pide la oferta `escritura` y no califica allí, o que no alcanza a entrar a SE en
+  su ventana, queda con `oferta = escritura` y conserva `s3` o `s4` (C2 c). Lo mismo quien volvió de SE a `s3` (C17).
+  ¿Debe seguir recibiendo S3 o el boletín cuando exista #153? Supuesto: sí, porque su segmento no cambia. ·
+  **Bloquea:** no · **Se resuelve con:** Spec RN-24, RF-65 y RF-66; #153.
+- P2 · Quien llegó a `s3` después de S2 tiene una cita del Diagnóstico que quedó `agendada` (nadie escribe `hecha`), y
+  RF-53 no deja entrar a SE a quien tiene una cita `agendada` o `hecha`. Así, esa persona no entra a SE aunque pida la
+  oferta. Supuesto: la regla de citas de RF-53 queda igual (`01-spec-RF-62.md` §3: «todas las demás condiciones de
+  RF-53 siguen iguales»). · **Bloquea:** no · **Se resuelve con:** Spec RF-53 y Respuesta RF-62 · P2.
+- La pregunta de la versión anterior sobre desde cuándo contar la ventana de 7 días de SE para quien viene de `s3` o
+  `s4` es la misma que `01-spec-RF-62.md` P1, con su supuesto (desde `leads.creado_en`). No se repite aquí.
+
+## 8. Fuera de la Spec
+- La excepción a RN-19 de la Respuesta RF-62 · P2 (D10) y la regla 15 (D9) no están todavía en el texto de la Spec (RN-24
+  y RN-19), ni en la copia del diseño §0 de esta rama. La Spec la actualiza una sesión local al cerrar la tanda
+  (Respuesta INT-1 · P2, `issue.md:35`). Aquí no se toca `docs/_md/`.
+- `correo_agendo_desde` al agendar desde `s3` o `s4`. El diseño (§3, línea 109, «cualquiera → s2») pide guardar el
+  último correo recibido, pero RN-24 solo lo pide al salir de S1 (RN-14), y los códigos de S3 y S4 aún no existen
+  (RF-65, RF-66). Aquí no se escribe.
+- El paso de `s2` a `s3` a los 15 días sin respuesta de asistencia (diseño §3, líneas 118-120) es de S2 (#152).
