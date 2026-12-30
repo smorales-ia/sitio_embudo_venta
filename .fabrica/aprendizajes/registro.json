@@ -25,10 +25,10 @@
   "barrido": {
     "version_fabrica": "1.1.15",
     "ultimo": "2026-12-30",
-    "ultimo_completo": "2026-12-29",
-    "tipo": "ligero",
-    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida · sembrar una batería propia rompe scripts/fabrica/bateria.check.mjs:89 (supone la batería de la fábrica): va como pedido a la fábrica (2026-12-29)",
-    "nota_ligero": "2026-12-30 (dos corridas): frenos.mjs barrido pidió completo (la segunda vez porque el brain cambió en dev: 4e3fa00, Spec §2.7 campaña de email marketing), pero este proyecto no trae batería ciega (se quitó a propósito en 8440636; bateria.mjs preguntas sale con ENOENT): va como barrido ligero, sin batería ni brain:check/spec:check; sin tareas ni sesiones pendientes"
+    "ultimo_completo": "2026-12-30",
+    "tipo": "completo",
+    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json en origin/dev (se sembró en 32ce730 y se quitó en 8440636 el 2026-12-29 porque scripts/fabrica/bateria.check.mjs:84-95 exige la batería de la fábrica); bateria.mjs preguntas sale 1 con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ (2026-12-30) · espera la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada) · hallazgo en el PR «Aprendizajes · reglas»",
+    "nota_completo": "2026-12-30: barrido completo sin batería · sin tareas ni sesiones pendientes · brain:check 0 errores, 42 avisos (tamaño de agentes de la fábrica y citas ADR del núcleo, firma factory/agentes-sobre-60-lineas, archivos de la fábrica que esta copia no edita) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.15) · sin duplicados, contradicciones, datos vencidos ni olvido (la RO más vieja es del 2026-12-07) · bitácora 363 líneas"
   },
   "firmas": {
     "migraciones/ro-02": {
