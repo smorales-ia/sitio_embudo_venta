@@ -425,6 +425,186 @@ describe("etapas de venta", () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// RF-61 · el estado de S1: se lee una vez desde HubSpot y después se copia hacia allá desde Supabase
+// ---------------------------------------------------------------------------------------------
+
+const PROPIEDADES_CORREO = [
+  "iapro_email_secuencia",
+  "iapro_email_paso",
+  "iapro_email_estado",
+  "iapro_email_ultimo_envio",
+  "iapro_email_ultima_apertura",
+  "iapro_email_ultimo_clic",
+  "iapro_email_clics",
+  "iapro_email_agendo_desde",
+  "iapro_interes",
+];
+/** Opciones de las propiedades de selección en el portal (Spec §2.1.1). */
+const OPCIONES_CORREO: Record<string, string[]> = {
+  iapro_email_secuencia: ["s1", "s2", "s3", "s4", "ninguna"],
+  iapro_email_estado: ["activo", "terminado", "agendo", "baja", "rebote", "queja", "pausado"],
+  iapro_interes: ["frio", "tibio", "caliente"],
+};
+
+/** Las propiedades que viajaron en el upsert del contacto al hacer `upsertContacto(fila)`. */
+async function propiedadesEnviadas(fila: Record<string, string | number | boolean | null>) {
+  const fetchImpl = crearFetch();
+  // Supabase entrega `correo_paso` y `correo_clics` como números.
+  await adaptador(fetchImpl).upsertContacto(fila as unknown as LeadRow);
+  const envios = llamadasDe(fetchImpl).filter((l) => l.url === HUBSPOT_UPSERT_URL);
+  expect(envios).toHaveLength(1);
+  return JSON.parse(envios[0].body ?? "{}").inputs[0].properties as Record<string, string>;
+}
+const clavesDeCorreo = (props: Record<string, string>) =>
+  Object.keys(props).filter((k) => k.startsWith("iapro_email_") || k === "iapro_interes");
+
+describe("RF-61 · estado de correo en el adaptador de HubSpot", () => {
+  it("C5 · lee el estado de S1 página por página y descarta valores que no son opción", async () => {
+    const ENVIO = 1766750400000;
+    const APERTURA = 1766836800000;
+    const URL_BUSQUEDA = `${BASE}/crm/v3/objects/contacts/search`;
+    const paginas = [
+      {
+        results: [
+          {
+            properties: {
+              email: "Ana@Empresa-Prueba.cl",
+              iapro_email_secuencia: "s1",
+              iapro_email_paso: "3",
+              iapro_email_estado: "activo",
+              iapro_email_ultimo_envio: String(ENVIO),
+              iapro_email_ultima_apertura: String(APERTURA),
+              iapro_email_clics: "1",
+              iapro_interes: "tibio",
+            },
+          },
+        ],
+        paging: { next: { after: "1" } },
+      },
+      {
+        results: [
+          {
+            properties: {
+              email: "beto@empresa-prueba.cl",
+              iapro_email_secuencia: "s1",
+              iapro_email_estado: "pendiente-raro",
+            },
+          },
+        ],
+      },
+    ];
+    let pagina = 0;
+    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
+      String(url) === URL_BUSQUEDA ? json(200, paginas[pagina++] ?? { results: [] }) : json(404, {}),
+    );
+
+    const crm = adaptador(fetchImpl);
+    expect(crm.estadoCorreoS1, "el adaptador ofrece estadoCorreoS1").toBeTypeOf("function");
+    const r = await crm.estadoCorreoS1!();
+
+    const llamadas = llamadasDe(fetchImpl);
+    expect(llamadas).toHaveLength(2);
+    for (const l of llamadas) {
+      expect(l.method).toBe("POST");
+      expect(l.url).toBe(URL_BUSQUEDA);
+      expect(l.headers.Authorization).toBe(`Bearer ${TOKEN}`);
+      const cuerpo = JSON.parse(l.body ?? "{}");
+      expect(cuerpo.filterGroups[0].filters).toContainEqual(
+        expect.objectContaining({ propertyName: "iapro_email_estado", operator: "HAS_PROPERTY" }),
+      );
+      expect(cuerpo.properties).toEqual(expect.arrayContaining(["email", ...PROPIEDADES_CORREO]));
+    }
+    expect(JSON.parse(llamadas[0].body ?? "{}")).not.toHaveProperty("after");
+    expect(JSON.parse(llamadas[1].body ?? "{}").after).toBe("1");
+
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({
+      email: "ana@empresa-prueba.cl",
+      paso: 3,
+      estado: "activo",
+      ultimoEnvio: new Date(ENVIO).toISOString(),
+      ultimaApertura: new Date(APERTURA).toISOString(),
+      clics: 1,
+      interes: "tibio",
+    });
+  });
+
+  it("C17 · encola la copia al CRM: escribe las propiedades de correo", async () => {
+    const props = await propiedadesEnviadas({
+      email: "prueba@estudio.cl",
+      nombre: "Cliente Prueba",
+      empresa: "Estudio Prueba",
+      calificacion: "califica",
+      consentimiento_marketing: true,
+      correo_secuencia: "s1",
+      correo_paso: 3,
+      correo_estado: "activo",
+      correo_ultimo_envio: "2026-12-27T13:00:00.000Z",
+      correo_ultima_apertura: "2026-12-28T13:00:00.000Z",
+      correo_ultimo_clic: "2026-12-28T13:05:00.000Z",
+      correo_clics: 2,
+      correo_agendo_desde: null,
+      interes: "tibio",
+    });
+    expect(props).toMatchObject({
+      iapro_email_secuencia: "s1",
+      iapro_email_paso: "3",
+      iapro_email_estado: "activo",
+      iapro_email_ultimo_envio: "2026-12-27T13:00:00.000Z",
+      iapro_email_ultima_apertura: "2026-12-28T13:00:00.000Z",
+      iapro_email_ultimo_clic: "2026-12-28T13:05:00.000Z",
+      iapro_email_clics: "2",
+      iapro_interes: "tibio",
+      // Lo que ya mandaba se conserva.
+      email: "prueba@estudio.cl",
+      firstname: "Cliente Prueba",
+      company: "Estudio Prueba",
+      iapro_calificacion: "califica",
+      iapro_consentimiento_marketing: "true",
+    });
+    expect(props).not.toHaveProperty("iapro_email_agendo_desde");
+  });
+
+  it("C18 · solo valores que son opción en HubSpot", async () => {
+    const se = await propiedadesEnviadas({
+      email: "prueba@estudio.cl",
+      correo_secuencia: "se",
+      correo_paso: 2,
+      correo_estado: "convertido",
+      correo_ultimo_envio: "2026-12-27T13:00:00.000Z",
+      correo_clics: 1,
+      interes: "caliente",
+    });
+    expect(se.email).toBe("prueba@estudio.cl");
+    expect(clavesDeCorreo(se)).toEqual([]);
+
+    const baja = await propiedadesEnviadas({
+      email: "prueba@estudio.cl",
+      correo_secuencia: "ninguna",
+      correo_estado: "baja",
+    });
+    expect(baja).toMatchObject({ iapro_email_secuencia: "ninguna", iapro_email_estado: "baja" });
+
+    const sinCorreo = await propiedadesEnviadas({ email: "prueba@estudio.cl", nombre: "Cliente Prueba" });
+    expect(sinCorreo.firstname).toBe("Cliente Prueba");
+    expect(Object.keys(sinCorreo).filter((k) => k.startsWith("iapro_email_"))).toEqual([]);
+
+    const raro = await propiedadesEnviadas({
+      email: "prueba@estudio.cl",
+      correo_secuencia: "s1",
+      correo_estado: "pendiente-raro",
+      interes: "helado",
+    });
+    expect(raro.iapro_email_secuencia).toBe("s1");
+    for (const props of [se, baja, sinCorreo, raro]) {
+      for (const [clave, opciones] of Object.entries(OPCIONES_CORREO)) {
+        if (props[clave] !== undefined) expect(opciones, clave).toContain(props[clave]);
+      }
+    }
+  });
+});
+
 probarContratoCrm("hubspot", (escenario) =>
   adaptador(escenario === "arriba" ? crearFetch() : crearFetchCaido()),
 );
