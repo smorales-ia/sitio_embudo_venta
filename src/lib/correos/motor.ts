@@ -25,6 +25,17 @@ export const codigoCorreoS1 = (numero: number) => `s1-e${numero}`;
 /** Milisegundos de una fecha de Supabase (ISO 8601); NaN si no sirve. */
 export const aMs = (valor: string | null | undefined): number => (valor ? Date.parse(valor) : Number.NaN);
 
+/** El paso en que va la secuencia (`leads.correo_paso`); 0 si todavía no empezó. */
+export const paso = (valor: number | null | undefined): number =>
+  typeof valor === "number" && Number.isInteger(valor) && valor > 0 ? valor : 0;
+
+/** Una cita en estos estados significa que la persona ya agendó: no entra a la secuencia o sale de ella (RN-14, RF-53). */
+export const CITA_OCUPA: ReadonlySet<string> = new Set(["agendada", "hecha"]);
+
+/** True si alguna de las `citas` del lead ocupa (`agendada` o `hecha`). */
+export const yaAgendo = (citas: ReadonlyArray<{ estado?: string | null }> | null | undefined): boolean =>
+  (citas ?? []).some((c) => CITA_OCUPA.has(c.estado ?? ""));
+
 /** RN-11: los correos salen de lunes a viernes, de 9:00 a 18:00, hora de Chile. */
 export function enHorarioHabil(ahora: Date): boolean {
   const partes = new Intl.DateTimeFormat("en-US", {

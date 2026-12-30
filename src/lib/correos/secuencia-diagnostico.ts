@@ -22,7 +22,9 @@ import {
   codigoCorreoS1,
   enHorarioHabil,
   interesDecaido,
+  paso,
   TIBIO_DURA_MS,
+  yaAgendo,
 } from "@/lib/correos/motor";
 import {
   RUTA_BAJA_API,
@@ -46,11 +48,14 @@ export const ENTRADA_HASTA_MS = 2 * HORA;
 /** RN-10: espera mínima, en días corridos, desde el correo anterior enviado. */
 export const ESPERA_DIAS_S1: Readonly<Record<number, number>> = { 2: 2, 3: 2, 4: 3, 5: 3, 6: 4, 7: 7 };
 
-/** Leads por pasada (Spec RF-44: el mismo tope de la cola). */
+/** Correos encolados por pasada (Spec RF-44: el mismo tope de la cola). Las transiciones no se topan. */
 export const MAX_LEADS_POR_PASADA = 50;
 
-/** Una cita en estos estados significa que la persona ya agendó (S9 de la spec: `citas`, como RF-53). */
-const CITA_OCUPA: ReadonlySet<string> = new Set(["agendada", "hecha"]);
+/**
+ * Filas leídas por pasada. El motor de HubSpot leía hasta 50 páginas de 100 contactos y solo topaba los correos: aquí
+ * la página es más grande que el tope de correos para que quien va a mitad de S1 no quede fuera (RF-61).
+ */
+export const MAX_LEADS_LEIDOS = 1000;
 
 // ---------------------------------------------------------------------------------------------
 // Lectura de `leads` con sus `citas` (PostgREST, una sola petición)
@@ -123,7 +128,7 @@ function urlLeads(config: SupabaseConfig, ahora: Date): string {
     `select=${COLUMNAS_LEAD},citas(estado)`,
     `or=(${ramas.join(",")})`,
     "order=creado_en.desc",
-    `limit=${MAX_LEADS_POR_PASADA}`,
+    `limit=${MAX_LEADS_LEIDOS}`,
   ].join("&");
   return `${config.url}/rest/v1/leads?${filtros}`;
 }
@@ -131,12 +136,6 @@ function urlLeads(config: SupabaseConfig, ahora: Date): string {
 // ---------------------------------------------------------------------------------------------
 // La decisión (pura): qué correo le toca a un lead y qué cambia en su estado
 // ---------------------------------------------------------------------------------------------
-
-/** El paso en que va la secuencia; 0 si todavía no empezó. */
-const paso = (valor: number | null | undefined): number =>
-  typeof valor === "number" && Number.isInteger(valor) && valor > 0 ? valor : 0;
-
-const yaAgendo = (citas: FilaLeadS1["citas"]) => (citas ?? []).some((c) => CITA_OCUPA.has(c.estado ?? ""));
 
 /**
  * El número del correo de S1 que le toca al lead ahora, o null (RN-09 y RN-10). No mira el horario hábil: eso lo
@@ -270,7 +269,8 @@ const urlLead = (config: SupabaseConfig, id: string) => `${config.url}/rest/v1/l
 
 /**
  * Encola el correo y, solo si quedó encolado, marca el lead y registra el evento (RO-06): si el `PATCH` falla, la
- * pasada siguiente vuelve con la misma clave y la salida no se duplica.
+ * pasada siguiente vuelve con la misma clave y la salida no se duplica. Dice si el correo quedó en la cola, que es lo
+ * que cuenta para el tope de la pasada.
  */
 async function entregar(
   lead: FilaLeadS1,
@@ -279,7 +279,7 @@ async function entregar(
   deps: PasadaSecuenciaDiagnosticoDeps,
   op: OpcionesSalidas,
   logger: Logger,
-): Promise<void> {
+): Promise<boolean> {
   const codigo = codigoCorreoS1(numero);
   const clave = `secuencia:${lead.id}:${codigo}`;
   const comun = { clave, lead_id: lead.id, codigo };
@@ -289,7 +289,7 @@ async function entregar(
     carga = armarSalidaS1({ lead, numero, sitio: deps.sitio, secreto: deps.secreto });
   } catch {
     aLosLogs(logger, "secuencia_no_armada", comun);
-    return;
+    return false;
   }
 
   const encolada = await encolarSalida(
@@ -299,13 +299,13 @@ async function entregar(
   );
   if (!encolada.ok) {
     aLosLogs(logger, "secuencia_no_encolada", { ...comun, status: encolada.status ?? null });
-    return;
+    return false;
   }
 
   const marca = await pedirSupabase(urlLead(deps.supabase, lead.id), "PATCH", deps.supabase, op, marcaDelEnvioS1(numero, ahora));
   if (!marca.ok) {
     aLosLogs(logger, "secuencia_no_marcada", { ...comun, status: marca.status ?? null });
-    return;
+    return true;
   }
 
   const evento = await pedirSupabase(
@@ -317,6 +317,7 @@ async function entregar(
     "return=minimal",
   );
   if (!evento.ok) aLosLogs(logger, "secuencia_sin_evento", { ...comun, status: evento.status ?? null });
+  return true;
 }
 
 /**
@@ -370,13 +371,16 @@ export async function pasadaSecuenciaDiagnostico(deps: PasadaSecuenciaDiagnostic
     return;
   }
 
+  let encolados = 0;
   for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
     const fila = filaLeadSchema.safeParse(cruda);
     if (!fila.success) continue;
     // RN-14: la salida se aplica antes de elegir el correo; quien sale hoy no recibe ninguno.
     if (await aplicarTransicion(fila.data, ahora, deps, op, logger)) continue;
+    // El tope es de correos (RF-44), no de filas: llegar a él no corta la pasada, las transiciones siguen corriendo.
+    if (encolados >= MAX_LEADS_POR_PASADA) continue;
     const numero = siguienteCorreoS1(fila.data, ahora);
     if (numero === null) continue;
-    await entregar(fila.data, numero, ahora, deps, op, logger);
+    if (await entregar(fila.data, numero, ahora, deps, op, logger)) encolados += 1;
   }
 }

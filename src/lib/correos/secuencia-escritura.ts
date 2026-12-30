@@ -22,12 +22,15 @@ import { armarCorreoSe, codigoCorreoSe, TOTAL_CORREOS_SE } from "@/content/email
 import { primerNombre } from "@/content/email-s1";
 import { enlaceEntradaSaas, SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
 import {
+  aMs,
   clicNoCuenta,
   codigoCorreoS1,
   enHorarioHabil,
   interesDecaido,
   interesTrasClic,
+  paso,
   tipoEventoBrevo,
+  yaAgendo,
 } from "@/lib/correos/motor";
 import { firmarToken } from "@/lib/email/token";
 import type { Utm } from "@/lib/lead";
@@ -55,9 +58,6 @@ export const MAX_LEADS_POR_PASADA = 50;
 
 /** De estos estados nadie vuelve (RN-19); quién sale y con qué estado lo deciden `transicionSe` y `salidaSe`. */
 const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "convertido"]);
-
-/** Una cita en estos estados significa que la persona ya agendó: no entra a la secuencia (RF-53). */
-const CITA_OCUPA: ReadonlySet<string> = new Set(["agendada", "hecha"]);
 
 /** Quien llegó a estas etapas ya convirtió: no recibe ningún correo de prospección (RF-53 · RN-19). */
 const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
@@ -133,7 +133,8 @@ export type FilaLeadSe = z.infer<typeof filaLeadSchema>;
  * El `or=` y el orden importan: la página son 50 leads, así que ninguna fila permanentemente inelegible puede ocupar
  * un cupo. Por eso cada rama del `or=` lleva su propio tope: quien no empezó la secuencia solo cuenta dentro de la
  * ventana de 7 días desde `creado_en` (quien agendó conserva `correo_estado` nulo para siempre), y quien está en
- * `demo_hecha` solo mientras le quede algún correo por recibir (`correo_paso < 5`). El orden es por `creado_en.desc`
+ * `demo_hecha` solo mientras le quede algún correo de SE por recibir (`correo_paso < 5` de SE; desde RF-61 el paso
+ * de otra secuencia, como la S1, no cuenta). El orden es por `creado_en.desc`
  * para que un lead nuevo entre siempre en la página y `se-e1` nunca deje de salir.
  */
 function urlLeads(config: SupabaseConfig, ahora: Date): string {
@@ -143,7 +144,7 @@ function urlLeads(config: SupabaseConfig, ahora: Date): string {
     "oferta=eq.escritura",
     "calificacion=eq.califica",
     "consentimiento_marketing=is.true",
-    `or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE})))`,
+    `or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,and(etapa_venta.eq.demo_hecha,or(correo_secuencia.is.null,correo_secuencia.neq.se,correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE})))`,
     "order=creado_en.desc",
     `limit=${MAX_LEADS_POR_PASADA}`,
   ].join("&");
@@ -153,15 +154,6 @@ function urlLeads(config: SupabaseConfig, ahora: Date): string {
 // ---------------------------------------------------------------------------------------------
 // La decisión (pura): qué correo le toca a un lead ahora
 // ---------------------------------------------------------------------------------------------
-
-/** Milisegundos de una fecha ISO de Supabase; NaN si no sirve. */
-const aMs = (valor: string | null | undefined): number => (valor ? Date.parse(valor) : Number.NaN);
-
-/** El paso en que va la secuencia; 0 si todavía no empezó. */
-const paso = (valor: number | null | undefined): number =>
-  typeof valor === "number" && Number.isInteger(valor) && valor > 0 ? valor : 0;
-
-const yaAgendo = (citas: FilaLeadSe["citas"]) => (citas ?? []).some((c) => CITA_OCUPA.has(c.estado ?? ""));
 
 /** Momento de la fila más reciente de `lead_eventos` que dejó al lead en `demo_hecha` (S5); NaN si no hay ninguna. */
 function momentoDemoHecha(eventos: FilaLeadSe["lead_eventos"]): number {
@@ -187,7 +179,8 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
   if (ETAPAS_CONVERTIDAS.has(lead.etapa_venta ?? "")) return null;
 
   const ahoraMs = ahora.getTime();
-  const enCurso = paso(lead.correo_paso);
+  // Desde RF-61 `correo_paso` también guarda el paso de S1: solo cuenta si la secuencia es SE (C27: SE no cambia).
+  const enCurso = lead.correo_secuencia === "se" ? paso(lead.correo_paso) : 0;
   const ultimo = aMs(lead.correo_ultimo_envio);
   const esperoElMinimo = Number.isNaN(ultimo) || ahoraMs - ultimo >= MINIMO_ENTRE_CORREOS_MS;
 
