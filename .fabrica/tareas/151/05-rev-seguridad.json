@@ -1,0 +1,39 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": "2/4",
+  "vuelta": 1,
+  "revisado": {
+    "diff": "git diff 9edf2b5...HEAD -- ':(exclude).fabrica' (bloque 2: 6 archivos; el bloque 1 ya fue revisado en bloques/1)",
+    "archivos_leidos_enteros": [
+      "src/lib/correos/segmentos.ts",
+      "src/lib/correos/segmentos.test.ts",
+      "src/lib/correos/secuencia-escritura.ts",
+      "src/lib/correos/secuencia-escritura.test.ts",
+      "src/lib/salidas.ts",
+      "supabase/migrations/20261230120000_campana_segmentos.sql"
+    ],
+    "comprobado": [
+      "Secretos: ninguna clave, token, Bearer, x-api-key, URL de webhook ni .env en el diff del bloque ni en .fabrica/tareas/151; el test usa el marcador sb_secret_x y un ref de Supabase inventado (abcdefghijklmnopqrst), igual que salidas.test.ts y supabase.test.ts; el ref de producción no aparece en src/.",
+      "Cliente: ningún componente \"use client\" importa @/lib/salidas, @/lib/supabase, @/lib/hubspot, @/lib/registroLead ni @/lib/correos/segmentos; sin NEXT_PUBLIC_ nuevas.",
+      "Capa de servidor: sin ruta nueva (git diff --name-only --diff-filter=A origin/dev...HEAD -- src/app/api n8n vacío); pasadaSegmentos corre solo dentro de manejarPendientesSalidas después de verificarEntrada (secreto, firma HMAC sobre el cuerpo crudo, Supabase) — con firma inválida responde 401 sin ninguna llamada a /rest/v1/leads (RF-62 · C17).",
+      "Datos personales: la lectura de segmentos no pide email ni nombre (COLUMNAS, segmentos.ts:216-227); los logs segmentos_* y segmento_no_marcado llevan solo evento, status, intentos y lead_id (uuid); codigoDelError (salidas.ts:96-100) lee el cuerpo del 4xx solo para extraer code y lo descarta, no lo registra.",
+      "Inyección: filtros PostgREST con literales fijos; el id del lead va con encodeURIComponent en el PATCH (segmentos.ts:309).",
+      "Base de producción: tests con fetch simulado (vi.fn) y sleep inyectado; la migración sigue pendiente en docs/brain/migraciones-aplicadas.md (RO-02) y la aplica el responsable a mano antes de main; nada escribe en lead_eventos ni salidas desde la app (RF-62 · C10): lo hacen los triggers.",
+      "Migración: leads_registrar_evento() conserva security definer y set search_path = '' y suma el revoke execute from public, anon, authenticated que la versión original no tenía (endurece); RLS sin políticas nuevas; sin grant nuevo a lead_eventos.",
+      "n8n no decide: segmentos.ts no importa @/lib/hubspot, @/lib/email/rutas ni @/lib/proveedores y no nombra api.hubapi.com ni HUBSPOT_TOKEN (RF-62 · C19); sin cambios en n8n/.",
+      "Ley 21.719: segmentoDe devuelve ninguna cuando consentimiento_marketing no es true antes de cualquier segmento (segmentos.ts:134) y la vuelta de SE a s3 también lo exige (línea 128); la entrada a SE desde s3/s4/ninguna sigue exigiendo consentimiento true (secuencia-escritura.ts:181).",
+      "Permisos de la fábrica: .claude/, .github/, hooks y guardia sin cambios en el bloque.",
+      "Adjuntos: la tarea no trae adjuntos (no existe .fabrica/tareas/151/adjuntos); ningún dato de cliente real en código, tests ni informes (solo prueba@example.com y Cliente Prueba)."
+    ]
+  },
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/segmentos.ts",
+      "linea": 44,
+      "detalle": "filaSegmentoSchema valida `id` como `z.string().min(1)` y ese valor se interpola en el filtro del PATCH (`leads?id=eq.<id>`, línea 309). Hoy no hay riesgo: el id sale de la columna uuid de Supabase y va con encodeURIComponent. Es solo una capa defensiva menos que en `hechaSchema` de salidas.ts (línea 684), que usa `z.uuid()`.",
+      "sugerencia": "Usar `z.uuid()` para `id`, como `hechaSchema`: una fila con un id que no sea uuid se salta en el safeParse y nunca llega a la URL del PATCH. Opcional."
+    }
+  ]
+}
