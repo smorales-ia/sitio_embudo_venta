@@ -1931,7 +1931,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "regla",
-      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio · fuga 2026-12-16 (#66: plataforma-datos y stack-app atrás de RNF-08; su corrección espera una sesión con permiso sobre .claude/skills) · #87 (17-dic): las skills ya se corrigieron en 75e83b2; queda CLAUDE.md:11 («§6, pendiente de construir»), propuesta en el PR «Aprendizajes · reglas» · fuga en #142 (2026-12-30): la tanda E cambió el dominio de los enlaces (R1) y el trabajo de embudo-salidas (RN-23) sin revisar reglas-proyecto ni plataforma-automatizacion; propuestas [.claude] en el PR de reglas",
+      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio · fuga 2026-12-16 (#66: plataforma-datos y stack-app atrás de RNF-08; su corrección espera una sesión con permiso sobre .claude/skills) · #87 (17-dic): las skills ya se corrigieron en 75e83b2; queda CLAUDE.md:11 («§6, pendiente de construir»), propuesta en el PR «Aprendizajes · reglas» · fuga en #142 (2026-12-30): la tanda E cambió el dominio de los enlaces (R1) y el trabajo de embudo-salidas (RN-23) sin revisar reglas-proyecto ni plataforma-automatizacion; el cambio de .claude/skills quedó negado en la nube (AM9): va como duda para Sergio en el PR «Aprendizajes · reglas»; el índice sí entró como propuesta",
       "origen": "barrido",
       "alias": [
         "spec/llamadas-hubspot-por-lead",
