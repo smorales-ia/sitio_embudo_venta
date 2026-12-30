@@ -10,6 +10,7 @@
  * Sin dependencias de Next.js ni de una herramienta concreta, para probarla con fetch, reloj y logger simulados.
  */
 import { z } from "zod";
+import { pasadaSegmentos } from "@/lib/correos/segmentos";
 import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
 import { pasadaSecuenciaEscritura } from "@/lib/correos/secuencia-escritura";
 import { verificarFirma, type RespuestaRuta } from "@/lib/firma";
@@ -88,7 +89,15 @@ export interface OpcionesSalidas {
 
 export type ResultadoSupabase =
   | { ok: true; status: number; attempts: number; datos: unknown }
-  | { ok: false; status?: number; attempts: number; error: string };
+  /** `codigo`: el `code` que PostgREST trae en el cuerpo de su error (p. ej. `42703`, columna que no existe), si vino. */
+  | { ok: false; status?: number; attempts: number; error: string; codigo?: string };
+
+/** El `code` del cuerpo de un error de PostgREST, o undefined. Nunca lanza ni deja el cuerpo en ninguna parte. */
+async function codigoDelError(res: Response): Promise<string | undefined> {
+  const cuerpo = (await res.json().catch(() => null)) as unknown;
+  const r = z.object({ code: z.string() }).safeParse(cuerpo);
+  return r.success ? r.data.code : undefined;
+}
 
 const esperaPorDefecto = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const ESPERA_REINTENTO_MS = 300;
@@ -126,7 +135,10 @@ export async function pedirSupabase(
         return { ok: true, status: res.status, attempts: intento + 1, datos };
       }
       ultimo = { ok: false, status: res.status, attempts: intento + 1, error: `Supabase respondió ${res.status}` };
-      if (res.status !== 429 && res.status < 500) return ultimo;
+      if (res.status !== 429 && res.status < 500) {
+        const codigo = await codigoDelError(res);
+        return codigo === undefined ? ultimo : { ...ultimo, codigo };
+      }
     } catch {
       ultimo = { ok: false, attempts: intento + 1, error: "Error de red con Supabase" };
     }
@@ -422,9 +434,10 @@ async function entregarImportacionS1(
 
 /**
  * Si la copia del estado de S1 ya está hecha (Spec RF-61): solo con la salida `crm:importar_estado_s1` en `hecha`. Sin
- * su fila (la migración no está aplicada), con otro estado o si Supabase no responde, S1 espera.
+ * su fila (la migración no está aplicada), con otro estado o si Supabase no responde, S1 espera. La usa también la
+ * pasada de segmentos (RF-62), que tampoco escribe antes de esa copia.
  */
-async function importacionS1Hecha(config: SupabaseConfig, op: OpcionesSalidas, logger: Logger): Promise<boolean> {
+export async function importacionS1Hecha(config: SupabaseConfig, op: OpcionesSalidas, logger: Logger): Promise<boolean> {
   const lectura = await pedirSupabase(
     urlSalidas(config, `select=estado&clave=eq.${CLAVE_IMPORTAR_S1}&limit=1`),
     "GET",
@@ -625,6 +638,21 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
 
   await pasadaCrm(config, deps.crm, ahora, op, logger);
 
+  // Se mira después de la pasada `crm`, que pudo hacer ahora la copia del estado de S1 (RF-61). Sin esa copia, ni el
+  // segmento ni la S1 deciden nada: nadie pierde su paso en la secuencia.
+  const importada = await importacionS1Hecha(config, op, logger);
+
+  // El segmento de correo de cada lead (Spec RF-62 · RN-24) se decide antes que el correo, y no necesita la dirección
+  // del sitio: aunque las secuencias esperen, el segmento no.
+  await pasadaSegmentos({
+    supabase: config,
+    ahora,
+    fetchImpl: deps.fetchImpl,
+    sleep: deps.sleep,
+    logger,
+    importacionS1Hecha: importada,
+  });
+
   // Secuencias SE de la oferta `escritura` (Spec RF-53) y S1 del Diagnóstico (RF-61): la app decide y arma, y el correo
   // sale por esta misma cola en la pasada siguiente. Sin la dirección del sitio no se pueden firmar los enlaces: la
   // cola sigue, las secuencias esperan.
@@ -639,8 +667,8 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
       logger,
     };
     await pasadaSecuenciaEscritura(secuencia);
-    // S1 decide solo con el estado ya copiado desde el CRM; se mira después de la pasada `crm`, que pudo hacerlo ahora.
-    await pasadaSecuenciaDiagnostico({ ...secuencia, importacionS1Hecha: await importacionS1Hecha(config, op, logger) });
+    // S1 decide solo con el estado ya copiado desde el CRM (la misma comprobación de arriba).
+    await pasadaSecuenciaDiagnostico({ ...secuencia, importacionS1Hecha: importada });
   } else {
     logger.error(JSON.stringify({ evento: "secuencia_sin_config", falta: "sitio" }));
   }

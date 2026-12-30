@@ -6,7 +6,9 @@
 --    cambio del estado de correo encole su copia al CRM (las 9 propiedades iapro_email_* e iapro_interes);
 -- 3) importar_estado_s1(p_filas): copia por email a leads el estado de S1 que la app lee una vez desde el CRM
 --    (Respuesta RF-61 · P1). Solo toca filas sin estado de correo, nunca pisa uno y no borra nada;
--- 4) la unica salida crm que pide esa copia (clave fija: volver a correr la migracion no la repite).
+-- 4) la unica salida crm que pide esa copia (clave fija: volver a correr la migracion no la repite);
+-- 5) el segmento de correo en el historial (Spec RF-62): lead_eventos.correo_secuencia, leads_registrar_evento() que
+--    la copia y leads_evento_cambio, que tambien dispara cuando cambia correo_secuencia. Sus 4 condiciones siguen.
 -- RLS sigue activo y sin politicas; la funcion corre con los permisos de quien la llama y solo service_role la
 -- ejecuta (como lead_correo_por_email).
 
@@ -116,3 +118,36 @@ grant execute on function public.importar_estado_s1(jsonb) to service_role;
 insert into public.salidas (destino, tipo, clave)
 values ('crm', 'importar_estado_s1', 'crm:importar_estado_s1')
 on conflict (clave) do nothing;
+
+-- RF-62: cada cambio de segmento deja su fila en lead_eventos. La app no escribe el historial: lo deja este trigger
+-- (lead_eventos solo tiene select para service_role). La copia al CRM la encola leads_crm_cambio (arriba).
+alter table public.lead_eventos
+  add column if not exists correo_secuencia text;
+
+create or replace function public.leads_registrar_evento()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.lead_eventos (lead_id, paso_embudo, calificacion, etapa_venta, oferta, correo_secuencia)
+  values (new.id, new.paso_embudo, new.calificacion, new.etapa_venta, new.oferta, new.correo_secuencia);
+  return null;
+end;
+$$;
+
+revoke execute on function public.leads_registrar_evento() from public, anon, authenticated;
+
+drop trigger if exists leads_evento_cambio on public.leads;
+create trigger leads_evento_cambio
+  after update on public.leads
+  for each row
+  when (
+    old.paso_embudo is distinct from new.paso_embudo
+    or old.calificacion is distinct from new.calificacion
+    or old.etapa_venta is distinct from new.etapa_venta
+    or old.oferta is distinct from new.oferta
+    or old.correo_secuencia is distinct from new.correo_secuencia
+  )
+  execute function public.leads_registrar_evento();

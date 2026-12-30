@@ -63,6 +63,13 @@ const ESTADOS_FUERA: ReadonlySet<string> = new Set(["baja", "rebote", "queja", "
 const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set(["prueba", "cliente"]);
 
 /**
+ * `correo_secuencia` con el que todavía se entra a SE: SE misma y los segmentos del Diagnóstico que no son una
+ * secuencia en curso (Spec RF-62 · Respuesta P2: `s3` y `s4` pasan a SE y vuelven a `s3` al terminarla; `ninguna` no
+ * es una secuencia). `s1` y `s2` la siguen cerrando (RN-19).
+ */
+const SEGMENTOS_ABIERTOS_A_SE: ReadonlySet<string> = new Set(["se", "s3", "s4", "ninguna"]);
+
+/**
  * Ruta de API de la baja en un clic (RFC 8058), repetida a propósito: el valor canónico es `RUTA_BAJA` de
  * `src/lib/email/rutas.ts:40`, pero ese módulo importa `@/lib/hubspot`, así que importarlo metería al CRM en el grafo
  * de la cola de salida (skill `plataforma-automatizacion`: `src/lib/salidas.ts` no importa HubSpot ni un adaptador).
@@ -200,7 +207,8 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
   if (!estado) {
     // RN-19: un lead está en una sola secuencia a la vez, así que quien ya anda en otra (la S1 del Diagnóstico,
     // con su estado en Supabase desde RF-61) no entra a SE. Quien ya está activo allá termina sus correos (P1).
-    if (lead.correo_secuencia && lead.correo_secuencia !== "se") return null;
+    // La única excepción (Spec RF-62 · Respuesta P2): quien está en el segmento `s3` o `s4`, o en `ninguna`, sí entra.
+    if (lead.correo_secuencia && !SEGMENTOS_ABIERTOS_A_SE.has(lead.correo_secuencia)) return null;
     if (yaAgendo(lead.citas)) return null;
     const creado = aMs(lead.creado_en);
     if (Number.isNaN(creado)) return null;
