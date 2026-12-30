@@ -44,7 +44,7 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 - **Sin propiedades nuevas** (decisión D3 del 14-dic-2026): la oferta `escritura` no crea `iapro_oferta`; se sabe por
   Supabase y por el negocio en el único pipeline del plan gratis, renombrado «Escritura en un clic» (etapas Lead · Demo
   agendada · Demo hecha · Prueba · Cliente · Perdido). El adaptador busca pipeline y etapas por etiqueta (RF-43,
-  RF-51); el pipeline lo crea el responsable en la última tanda.
+  RF-51); el pipeline ya existe: el responsable renombró el único del plan gratis el 22-dic-2026, con esas seis etapas.
 - Cada lead es un **contacto** de HubSpot (portal `52065410`, cuenta de iapro), escrito después de Supabase. Si
   HubSpot falla, el lead queda en Supabase con `hubspot_sincronizado = false` y completo en los logs de Railway.
 - Las puertas a HubSpot son solo de servidor y pasan por `src/lib/hubspot.ts` (contactos) y por el adaptador
