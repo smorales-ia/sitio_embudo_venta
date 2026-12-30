@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "296c325f80a21985e4a8d8e6f7d66a00365bf4cb",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)" },
+    { "nombre": "lint", "ok": true, "resumen": "eslint sin errores (exit 0)" },
+    { "nombre": "test", "ok": true, "resumen": "54/54 archivos y 649/649 pruebas en verde (TZ=UTC; incluye src/lib/integracion-redes.test.ts)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "node --test: 0 fallos, 28 omitidas (exit 0)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores, 42 avisos, 117 archivos revisados (exit 0)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha fd5ebac9b9e3bffa); refs OK (exit 0)" },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores (exit 0)" }
+  ],
+  "fecha": "2026-12-29T22:40:31Z"
+}

@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/api/social/meta/route.ts",
+      "linea": 28,
+      "detalle": "`await request.text()` lee el cuerpo entero en memoria antes de verificar la firma y sin tope de tamaño: un POST sin firma válida igual se carga completo antes del 401. Es el mismo patrón de las otras 11 rutas de webhook del repo (`grep -rn 'request.text()' src/app/api` → 12), así que no es una regresión de este bloque y el aprobador puede descartarlo como «ya existía en la rama de integración». Lo que sí está bien y se verificó: el orden secreto (503) → firma HMAC-SHA256 del cuerpo crudo con `timingSafeEqual` y largo comprobado (`src/lib/social.ts:89-96`) → Supabase (503) → JSON (400) → zod → límite por minuto; el reto `hub.challenge` solo se devuelve con el token correcto, comparado en tiempo constante (`social.ts:84-86`, `:123`), con `text/plain` y `no-store`; los ids que viajan a la API Graph pasan por `idMeta` (`^[0-9_]+$`, `social.ts:158`); los logs llevan solo evento, paso, red, tipo, estado e intentos (`social.ts:279-290`, C15 en verde); `interacciones.id_externo` es `unique` en la migración (línea 84), así que dos entregas simultáneas del mismo aviso no duplican la salida ni la fila.",
+      "sugerencia": "En una tarea aparte y para todas las rutas de webhook a la vez: rechazar con 413 un `content-length` mayor a un tope razonable (los avisos de Meta y n8n pesan pocos KB) antes de `request.text()`, o leer el cuerpo con un límite. No toca este bloque."
+    }
+  ]
+}

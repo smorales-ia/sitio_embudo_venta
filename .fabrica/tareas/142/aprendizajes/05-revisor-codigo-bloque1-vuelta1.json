@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T21:02:13Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La política promete borrar a los 90 días y la purga diseñada solo cubre interacciones: las salidas social guardan el id de la cuenta sin plazo",
+      "firma": "spec/retencion-en-cola-de-salida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-23", "RF-60"],
+      "evidencia": [
+        { "ruta": "content/legal/privacidad.md", "linea": 52 },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 115, "extracto": "grant select, insert, update on public.citas, public.salidas, public.publicaciones, public.interacciones" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba de la migración: interacciones_purgar() borra también las salidas con destino social de más de 90 días.",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

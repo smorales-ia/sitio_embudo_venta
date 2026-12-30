@@ -130,3 +130,86 @@ describe("RF-44 · workflow embudo-salidas", () => {
     });
   });
 });
+
+describe("RN-23 · embudo-salidas llama a la purga de interacciones", () => {
+  const NODO_PURGA = "Purga de interacciones";
+  const conexiones = (textoJson ? JSON.parse(textoJson).connections : {}) as Record<string, unknown>;
+  const nodoPurga = workflow.nodes.find((n) => n.name === NODO_PURGA);
+  const codigoPurga = nodoPurga?.parameters.jsCode ?? "";
+  const hacia = (nodo: string) => ({ main: [[{ node: nodo, type: "main", index: 0 }]] });
+
+  it("RN-23 · C11 · embudo-salidas llama a la purga una vez al día sin decidir nada", () => {
+    const disparos = workflow.nodes.filter((n) => n.type === "n8n-nodes-base.scheduleTrigger");
+    const codigos = workflow.nodes.filter((n) => n.type === "n8n-nodes-base.code");
+    expect(disparos).toHaveLength(2);
+    expect(codigos).toHaveLength(2);
+
+    expect(disparos[0].parameters.rule).toEqual({ interval: [{ field: "minutes", minutesInterval: 10 }] });
+    expect(codigos[0].name).toBe("Pasada de salidas");
+    expect(conexiones[disparos[0].name]).toEqual(hacia("Pasada de salidas"));
+
+    expect(disparos[1].parameters.rule).toEqual({
+      interval: [{ field: "days", daysInterval: 1, triggerAtHour: 4, triggerAtMinute: 0 }],
+    });
+    expect(codigos[1].name).toBe(NODO_PURGA);
+    expect(conexiones[disparos[1].name]).toEqual(hacia(NODO_PURGA));
+
+    for (const trozo of ["/api/interacciones/purgar", "X-Iapro-Firma", "$env.APP_URL", "$env.N8N_HMAC_SECRET"]) {
+      expect(codigoPurga).toContain(trozo);
+    }
+    expect(bloque(codigoPurga)).toBe(bloque(leer("n8n/codigo/salidas.mjs")));
+    for (const prohibido of ["90", "days", "rpc/", "supabase"]) {
+      expect(codigoPurga.toLowerCase()).not.toContain(prohibido);
+    }
+  });
+
+  it("RN-23 · C12 · el nodo de purga firma, llama y falla si la app no responde ok", async () => {
+    expect(codigoPurga).not.toBe("");
+    type Peticion = { method?: string; url?: string; headers?: Record<string, string>; body?: unknown };
+    type Nodo = (this: unknown, env: Record<string, string>, requerir: (m: string) => unknown) => Promise<unknown>;
+    const AsyncFunction = (async () => {}).constructor as unknown as new (...args: string[]) => Nodo;
+    const env = { APP_URL: "https://app-prueba.cl/", N8N_HMAC_SECRET: SECRETO };
+    const requerir = (m: string) => {
+      if (m !== "crypto") throw new Error(`módulo no esperado: ${m}`);
+      return crypto;
+    };
+    const ejecutar = async (responder: () => unknown) => {
+      const peticiones: Peticion[] = [];
+      const contexto = {
+        helpers: {
+          httpRequest: async (p: Peticion) => {
+            peticiones.push(p);
+            return responder();
+          },
+        },
+      };
+      const resultado = new AsyncFunction("$env", "require", codigoPurga).call(contexto, env, requerir);
+      return { resultado, peticiones };
+    };
+
+    const bien = await ejecutar(() => ({ ok: true, borradas: 2 }));
+    expect(await bien.resultado).toEqual([{ json: { borradas: 2 } }]);
+    expect(bien.peticiones).toHaveLength(1);
+    const [peticion] = bien.peticiones;
+    expect(peticion.method).toBe("POST");
+    expect(peticion.url).toBe("https://app-prueba.cl/api/interacciones/purgar");
+    expect(
+      verificarFirma({
+        cuerpo: String(peticion.body ?? ""),
+        firma: peticion.headers?.["X-Iapro-Firma"],
+        secreto: SECRETO,
+        ahora: new Date(),
+      }),
+    ).toBe(true);
+
+    const noOk = await ejecutar(() => ({ ok: false }));
+    await expect(noOk.resultado).rejects.toThrow();
+    expect(noOk.peticiones).toHaveLength(1);
+
+    const caida = await ejecutar(() => {
+      throw new Error("500");
+    });
+    await expect(caida.resultado).rejects.toThrow();
+    expect(caida.peticiones).toHaveLength(1);
+  });
+});

@@ -1,0 +1,39 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": 3,
+  "vuelta": 1,
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "n8n/codigo/publicaciones.mjs",
+      "linea": 117,
+      "detalle": "`const via = transporte[publicacion.red]` indexa un objeto literal con un valor que llega por red (la respuesta de la app, que n8n no verifica con firma). Con una `red` que sea una propiedad heredada de `Object.prototype` (`constructor`, `toString`, `hasOwnProperty`…) `via` no es `undefined`: `transporte[\"constructor\"]` es `Object`, `await Object(publicacion)` devuelve la publicación (truthy) y `String(idExterno)` da `\"[object Object]\"`, que se confirma a `/api/publicaciones/hecha` como `idExterno` válido (pasa `max(500)`) y deja la fila `publicada` sin haber publicado nada. Hoy no es explotable: la app solo emite `instagram` o `facebook` (`src/lib/publicaciones.ts:33` tipa `RedPublicacion`) y la lista viaja por HTTPS desde la propia app; se anota porque el bloque corre en n8n con el token de página y el mismo código se copia al JSON del workflow (línea 26). `n8n/codigo/salidas.mjs:47` tiene el mismo patrón con `BORDE_RESPUESTA[salida.red]`, pero ahí la clave se valida antes con `cargaSocialSchema` (`src/lib/salidas.ts:187`).",
+      "sugerencia": "`const via = Object.hasOwn(transporte, publicacion.red) ? transporte[publicacion.red] : undefined;` (o un `Map`), cambiando el bloque puro y la copia del JSON a la vez para que C15 siga en verde. Opcional, no frena el bloque."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/publicaciones.ts",
+      "linea": 167,
+      "detalle": "`destinatario = deps.emailDueno?.trim()` solo comprueba que `EMAIL_AVISOS_DUENO` no esté vacío; no valida que sea un correo. Si la variable de Railway trae un valor mal escrito, `encolarSalida` (línea 173) inserta igual la salida, la fila de `publicaciones` queda `asistida` (línea 196) y recién al entregar `armarSalida` la rechaza (`src/lib/salidas.ts:177`, `destinatario: emailSchema`): la salida gasta sus 5 intentos y queda `fallida`, y el aviso con el texto y el enlace no llega ni queda en los logs, porque el log `publicacion_aviso_sin_destinatario` (línea 169) solo sale con el valor vacío. Es el mismo patrón de RF-48 (`src/lib/avisos.ts:146`), así que no es un defecto nuevo del bloque sino deuda compartida; no expone ningún dato (el valor nunca va al log, C5 lo prueba) pero puede perder un aviso al dueño por una configuración que nadie avisa.",
+      "sugerencia": "Validar el destinatario con `emailSchema` de `src/lib/lead.ts` (el mismo que usa la cola) y, si no pasa, tratarlo como «sin destinatario»: log `publicacion_aviso_sin_destinatario` con `asunto` y `texto`, y la fila `asistida`. Si se cambia aquí, vale la pena una tarea corta que haga lo mismo en `src/lib/avisos.ts:146`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "n8n/codigo/publicaciones.mjs",
+      "linea": 130,
+      "detalle": "La confirmación a `/api/publicaciones/hecha` se intenta una sola vez por publicación (`try { await pedirApp(...) } catch { sinConfirmar++ }`). Si falla por un corte de red o un 502 de la app (por ejemplo el de C12, Supabase sin responder el `PATCH`), el video ya está publicado en Meta pero la fila sigue `programada`, y la pasada de la hora siguiente vuelve a subirlo: una publicación duplicada en Instagram o Facebook, que no se deshace sola. La spec lo acepta como riesgo (§6 «Riesgo de datos», lo mismo que `embudo-salidas` con los DM) y deja el rastro pedido (log `publicacion_sin_guardar` con los ids en `src/lib/publicaciones.ts:318` y la ejecución de n8n en error, C20), así que ningún criterio se incumple. Se anota porque la ventana se achica mucho sin migración ni estado nuevo.",
+      "sugerencia": "Reintentar la confirmación una vez en la misma pasada (por ejemplo con `esperar(3000)` entre los dos intentos, ya inyectada) antes de contarla en `sinConfirmar`; y que el PR diga en «Pendientes» que una ejecución de `embudo-publicaciones` en error exige mirar la fila antes de la hora siguiente. Opcional, no frena el bloque."
+    }
+  ],
+  "revisado": {
+    "diff": "git diff origin/dev...HEAD · los 10 archivos del bloque 3 leídos enteros: src/lib/publicaciones.ts, src/content/publicaciones.ts, src/app/api/publicaciones/{pendientes,hecha}/route.ts, n8n/codigo/publicaciones.mjs, n8n/codigo/publicaciones.d.mts, n8n/workflows/pruebas/embudo-publicaciones.json, src/lib/publicaciones.test.ts, src/lib/publicaciones-n8n.test.ts y la línea nueva de src/lib/n8n-sin-negocio.test.ts; además firma.ts, salidas.ts, supabase.ts, avisos.ts y email-s1.ts (escapar) por ser lo que el bloque reutiliza",
+    "secretos": "ninguno en los archivos del bloque ni en 02-pruebas.md, 03-construccion.md ni las capturas bloque3 (Grep de sb_secret_, eyJ…, x-api-key, hooks.slack, EAA…, Bearer): los únicos hits son valores de prueba obvios (`sb_secret_x`, `token-prueba`, `prueba-prueba-prueba`). El JSON del workflow no contiene `credentials` (C15) y lee el token solo por `$env.META_PAGE_TOKEN`; `graph.facebook.com` aparece en src/ solo en publicaciones-n8n.test.ts, que la guardia C9 exime (n8n-sin-negocio.test.ts:78); sin `HUBSPOT_TOKEN` ni `api.hubapi.com` en n8n (C16)",
+    "cliente": "no aplica: ningún archivo con \"use client\", ningún componente ni NEXT_PUBLIC_* nuevo; las dos rutas son Route Handlers de servidor sin `export const runtime` (C14)",
+    "servidor": "verificarEntrada (publicaciones.ts:82-87): secreto → firma HMAC sobre el cuerpo crudo con timingSafeEqual (firma.ts:59) → Supabase, y recién después JSON.parse + zod (hecha: z.uuid(), exactamente uno de idExterno/error, max 500 en idExterno; z.object descarta campos desconocidos); respuestas de error siempre `{ ok: false }` sin detalle; cada PATCH lleva `estado=eq.programada` (idempotente, C11); el reloj de las firmas de n8n avanza con la pasada para no vencer la tolerancia de 180 s en un Reel lento (publicaciones.mjs:46, desvío declarado en 03-construccion.md)",
+    "inyeccion": "ids a PostgREST con encodeURIComponent, validados como uuid en `hecha` y leídos de la propia base en `pendientes`; HTML del aviso con `escapar` (&, <, >, \", ') sobre rótulo y valor (content/publicaciones.ts:59, C13 prueba `&lt;b&gt;`); la ruta de Graph se arma con ids que da Meta, no la persona; sin dangerouslySetInnerHTML, rutas de archivo ni comandos",
+    "datos_produccion": "tests con fetch/httpRequest simulados y ref inventado (`abcdefghijklmnopqrst.supabase.co`), nunca el proyecto real; escrituras: PATCH condicionado a `programada` e INSERT en `salidas` con on_conflict=clave + ignore-duplicates (RO-06, C7); rastro de lo irreversible con solo ids (`publicacion_sin_guardar`, RO-04, C12); los logs llevan nombres de campos (C4) y nunca el correo del dueño (C5 lo afirma) ni el token ni la respuesta de Meta (C19, C20); el aviso al dueño lleva solo texto de marketing, enlace con utm_* y hora, sin datos personales; sin migración ni cambio de RLS o grants",
+    "factory": "sin cambios en .claude/, .github/, hooks, scripts/fabrica ni .env*; la línea nueva en n8n-sin-negocio.test.ts suma un workflow a la lista vigilada (amplía la guardia, no la debilita)",
+    "adjuntos": "el pedido no trae adjuntos (sin carpeta .fabrica/tareas/142/adjuntos ni 00-adjuntos.md; issue.md sin sección de adjuntos)"
+  }
+}

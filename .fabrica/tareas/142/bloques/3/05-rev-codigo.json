@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "n8n/codigo/publicaciones.mjs",
+      "linea": 102,
+      "detalle": "Un Reel que nunca termina de procesarse gasta 29 esperas de 10 s (290 s) más 32 llamadas antes de confirmar el error. Si el nodo Code del n8n de producción corta antes (límite de las tareas, habitualmente 300 s, sin medir en esa instancia), la confirmación no sale, la fila sigue 'programada', queda primera por programada_para y cada pasada vuelve a cortarse: las publicaciones posteriores no salen. Los 30 intentos vienen de S4 y C19, y el constructor ya lo anotó.",
+      "sugerencia": "No cambiar el código en esta vuelta (lo fijan S4 y C19). Llevar a INT-1 y al PR, como paso de la activación, revisar que el tiempo máximo de ejecución del nodo Code del n8n iapro · PRODUCCIÓN sea de al menos 600 s (variable N8N_RUNNERS_TASK_TIMEOUT)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "n8n/codigo/publicaciones.mjs",
+      "linea": 131,
+      "detalle": "La confirmación se intenta una sola vez. Si falla por un corte breve, el video ya publicado se vuelve a publicar en la pasada siguiente, y el error final no dice qué fila ni qué id de Meta quedaron sueltos (C20 pide el mensaje sin ids). Con la app caída tampoco existe el log 'publicacion_sin_guardar' (RO-04). La spec §6 acepta el riesgo.",
+      "sugerencia": "Para una tarea posterior (cambia C20, que está bajo candado): reintentar una vez la confirmación, que es idempotente, y dejar en el historial de n8n el id de la fila y el de Meta de lo que quedó sin confirmar."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/publicaciones.ts",
+      "linea": 82,
+      "detalle": "verificarEntrada (y sinConfig, línea 63) repiten casi letra por letra las de src/lib/salidas.ts:465-477; solo cambia el nombre del evento. La spec §3 prohíbe tocar salidas.ts en este bloque.",
+      "sugerencia": "Sin cambio ahora. Cuando una tarea pueda tocar salidas.ts, mover la verificación de entrada firmada a un helper común (junto a src/lib/firma.ts) que reciba el nombre del evento."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/publicaciones.ts",
+      "linea": 196,
+      "detalle": "RO-06 pide probar un fallo en cada escritura intermedia seguido del reintento. C7 cubre el fallo del POST a salidas, pero ninguna prueba cubre que el POST salga bien y falle el PATCH a 'asistida'. El código se comporta bien (misma clave, el reintento la cierra).",
+      "sugerencia": "Solo si se abre otra vuelta de pruebas: un caso en src/lib/publicaciones.test.ts con parche: 500 en la fila de LinkedIn y una segunda llamada sana que repita la clave y deje 'asistida'."
+    }
+  ]
+}

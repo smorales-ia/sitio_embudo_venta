@@ -1,0 +1,33 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": 2,
+  "vuelta": 1,
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql",
+      "linea": 51,
+      "detalle": "`grant delete on public.interacciones to service_role` amplía lo que la clave del servidor (SUPABASE_SECRET_KEY) puede hacer sobre `interacciones`: hasta hoy tenía select, insert y update (migración 20261214120000, líneas 115-116) y desde esta migración puede borrar también por PostgREST (`DELETE /rest/v1/interacciones`), no solo a través de `interacciones_purgar()`. Es la consecuencia directa de la decisión de la spec (S5 y C8: la función corre con los permisos de quien la llama y `security definer` está prohibido), igual que `lead_correo_por_email`, así que no es un defecto del constructor; se deja escrito porque es un permiso de borrado nuevo sobre una tabla de producción que no se deshace solo. Sin riesgo de secretos: la clave sigue solo en Railway y la función queda revocada a `public`, `anon` y `authenticated` (línea 49) con `set search_path = ''` (línea 34).",
+      "sugerencia": "Nada que cambiar en este bloque. Que el bloque 5 (RN-23), al llamar la purga, registre en el log cuántas filas devolvió la función y nunca borre `interacciones` por la tabla directa; y que el PR diga en «Pendientes» que la migración da ese permiso de borrado cuando Sergio la aplique."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "docs/embudo-escritura/publicaciones.md",
+      "linea": 5,
+      "detalle": "El dominio `https://iapro.cl` de la cabecera, de los 10 enlaces de la tabla (líneas 12-19) y de las 10 tuplas de la migración (líneas 17-26 del .sql) sigue la respuesta R1 de Sergio, pero choca con la skill `reglas-proyecto` (`.claude/skills/reglas-proyecto/SKILL.md` línea 63: «Se lanza con el dominio de Railway; `iapro.cl` … llega cuando el DNS salga de HostGator») y con TBD-03, todavía `pendiente` en `docs/brain/spec-mapa.md` línea 177. Por regla gana la skill y se reporta; la spec ya lo midió (S7, P2) y el constructor lo anotó. No es un riesgo de seguridad en sí: los enlaces solo llevan los cuatro `utm_*` (sin dato personal, C1) y Sergio comprobó el 29-dic-2026 que el dominio responde, pero la fábrica no puede verificarlo (no lee producción) y un enlace publicado hacia un dominio que no apunte a la app no se puede corregir después (R1).",
+      "sugerencia": "Que INT-1 (o Sergio) actualice la línea 63 de la skill `reglas-proyecto` y la fila TBD-03 de la Spec para que digan que `iapro.cl` ya apunta a la app; y que el PR lleve en «Pendientes» la comprobación de que `https://iapro.cl/escritura` responde antes de programar la primera publicación."
+    }
+  ],
+  "revisado": {
+    "diff": "git diff origin/dev...HEAD -- . ':(exclude).fabrica' · 5 archivos; los del bloque 2: docs/embudo-escritura/publicaciones.md, supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql, docs/brain/migraciones-aplicadas.md, src/lib/publicaciones-tabla.test.ts (content/legal/privacidad.md es del bloque 1, ya revisado)",
+    "secretos": "ninguno en las líneas agregadas (grep de sb_secret_, Bearer, x-api-key, EAA…, eyJ…, webhooks, NEXT_PUBLIC_*): el único hit es `Bearer token-prueba` en 01-spec-RF-58.md, valor de prueba obvio",
+    "datos_personales": "ninguno en los archivos fuera de .fabrica (correos, RUT, teléfonos); las tuplas de la migración son textos de marketing y enlaces con solo utm_*",
+    "cliente": "no aplica: el diff no toca src/app, src/components ni ningún archivo con \"use client\"",
+    "servidor": "no aplica: ningún Route Handler ni src/lib sin test tocado; el test no llama red ni base (lee archivos y corre `git diff` local)",
+    "inyeccion": "la migración solo trae literales fijos, sin texto de usuario; la función usa `public.interacciones` calificada con search_path vacío",
+    "datos_produccion": "la migración se aplica a mano (RO-02) con su fila `pendiente` en el registro (migraciones-aplicadas.md línea 18); el insert es idempotente por (red, utm_content) y no toca columnas, RLS ni políticas (C8 verde en el gate); ningún test ni script escribe a <ref>.supabase.co",
+    "factory": "sin cambios en .claude/, .github/, hooks, scripts/fabrica ni .env*",
+    "adjuntos": "el pedido no trae adjuntos (sin carpeta .fabrica/tareas/142/adjuntos)"
+  }
+}

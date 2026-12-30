@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/publicaciones.ts",
+      "linea": 59,
+      "detalle": "El diff del bloque 3 no trae pantallas, componentes ni estilos; lo único visible es el HTML del aviso de publicación asistida (correo al dueño). En él, el enlace va como texto plano, mientras el aviso al dueño de src/content/email-escritura.ts muestra los enlaces como <a>. Además, un salto de línea en el texto de la publicación se perdería en el HTML (hoy los textos cargados son de una línea).",
+      "sugerencia": "Mejora opcional: usar un <a> para el enlace cuando empiece con http(s), como enlaceHtml en email-escritura.ts, y conservar los saltos de línea del texto (white-space:pre-wrap o <br>)."
+    }
+  ]
+}

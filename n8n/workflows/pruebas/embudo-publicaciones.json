@@ -1,0 +1,56 @@
+{
+  "name": "embudo-publicaciones",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "7e2a4c9d-1b53-4f86-a0d7-3c5e8b1f0001",
+      "name": "Cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pasada de publicaciones (Spec RF-58): cada hora pide a la app las publicaciones vencidas de Instagram y Facebook,\n// sube cada video con la API Graph de Meta (Reel con contenedor y publicar; video de la página) y confirma cada una.\n// No decide nada: qué se publica y cuándo lo decide la app (RN-15). LinkedIn no pasa por aquí (TBD-18).\n// Si una confirmación no llega, la pasada termina en error y se ve en el historial de ejecuciones.\n// Variables del servicio n8n: APP_URL, N8N_HMAC_SECRET y META_PAGE_TOKEN (token de la página).\nconst crypto = require(\"crypto\");\n\n// <bloque-puro publicaciones>\n/** Encabezado X-Iapro-Firma: `t=<unix>,v1=<hex>` sobre `<t>.<cuerpo>`, igual que src/lib/firma.ts. */\nfunction firmar(crypto, cuerpo, secreto, ahoraMs) {\n  const t = Math.floor(ahoraMs / 1000);\n  const v1 = crypto.createHmac(\"sha256\", secreto).update(`${t}.${cuerpo}`).digest(\"hex\");\n  return `t=${t},v1=${v1}`;\n}\n\nconst GRAPH = \"https://graph.facebook.com/v21.0\";\n/** Espera entre dos consultas del contenedor del Reel, y cuántas consultas se hacen como máximo. */\nconst ESPERA_CONTENEDOR_MS = 10000;\nconst MAX_CONSULTAS_CONTENEDOR = 30;\n\n/** Video de la página de Facebook (ruta sin host ni versión, y cuerpo). */\nfunction videoFacebook(publicacion) {\n  return { ruta: \"/me/videos\", cuerpo: { file_url: publicacion.video, description: publicacion.texto } };\n}\n\n/** Contenedor del Reel de Instagram en la cuenta `cuentaIg`. */\nfunction contenedorInstagram(cuentaIg, publicacion) {\n  return {\n    ruta: `/${cuentaIg}/media`,\n    cuerpo: { media_type: \"REELS\", video_url: publicacion.video, caption: publicacion.texto },\n  };\n}\n\n/** Publicación del contenedor ya procesado. */\nfunction publicarInstagram(cuentaIg, contenedorId) {\n  return { ruta: `/${cuentaIg}/media_publish`, cuerpo: { creation_id: contenedorId } };\n}\n\n/**\n * Pasada de cada hora: pide a la app las publicaciones vencidas, sube cada una a Meta y confirma cada una con su id o\n * con un error corto (solo el estado HTTP de Meta, nunca su respuesta ni el token). Si alguna confirmación no llega,\n * sigue con las demás y al final lanza, para que la ejecución de n8n termine en error: esa fila sigue `programada` y\n * la pasada siguiente puede volver a publicarla. Las firmas parten de `ahoraMs` y suman el tiempo que lleva la pasada.\n */\nasync function pasadaPublicaciones({ httpRequest, crypto, app, secreto, token, ahoraMs, esperar }) {\n  const inicio = Date.now();\n  const reloj = () => ahoraMs + (Date.now() - inicio);\n  const leer = (res) => (typeof res === \"string\" ? JSON.parse(res || \"{}\") : res || {});\n  const estadoHttp = (e) => (e && (e.httpCode || (e.response && e.response.status))) || null;\n  const propio = (mensaje) => Object.assign(new Error(mensaje), { propio: true });\n\n  const pedirApp = async (ruta, cuerpo) =>\n    leer(\n      await httpRequest({\n        method: \"POST\",\n        url: app + ruta,\n        headers: { \"Content-Type\": \"application/json\", \"X-Iapro-Firma\": firmar(crypto, cuerpo, secreto, reloj()) },\n        body: cuerpo,\n      }),\n    );\n\n  const meta = async (method, ruta, cuerpo) => {\n    const peticion = { method, url: GRAPH + ruta, headers: { Authorization: \"Bearer \" + token }, json: true };\n    if (cuerpo !== undefined) {\n      peticion.headers[\"Content-Type\"] = \"application/json\";\n      peticion.body = cuerpo;\n    }\n    return leer(await httpRequest(peticion));\n  };\n\n  let datos;\n  try {\n    datos = await pedirApp(\"/api/publicaciones/pendientes\", \"\");\n  } catch (e) {\n    throw new Error(`La app no entregó las publicaciones (estado ${estadoHttp(e) || \"sin dato\"})`);\n  }\n  const lista = Array.isArray(datos.publicaciones) ? datos.publicaciones : [];\n  if (lista.length === 0) return { publicaciones: 0 };\n\n  let cuentaIg = null;\n  const cuentaInstagram = async () => {\n    if (!cuentaIg) {\n      const res = await meta(\"GET\", \"/me?fields=instagram_business_account\");\n      const cuenta = res.instagram_business_account && res.instagram_business_account.id;\n      if (!cuenta) throw propio(\"Meta no devolvió la cuenta de Instagram de la página\");\n      cuentaIg = String(cuenta);\n    }\n    return cuentaIg;\n  };\n\n  // Transporte por red (tabla, no un nodo Switch): cada uno devuelve el id que da Meta.\n  const transporte = {\n    facebook: async (publicacion) => {\n      const p = videoFacebook(publicacion);\n      return (await meta(\"POST\", p.ruta, p.cuerpo)).id;\n    },\n    instagram: async (publicacion) => {\n      const cuenta = await cuentaInstagram();\n      const c = contenedorInstagram(cuenta, publicacion);\n      const contenedor = (await meta(\"POST\", c.ruta, c.cuerpo)).id;\n      if (!contenedor) throw propio(\"Meta no devolvió el contenedor del video\");\n      let listo = false;\n      for (let consulta = 0; consulta < MAX_CONSULTAS_CONTENEDOR && !listo; consulta++) {\n        if (consulta > 0) await esperar(ESPERA_CONTENEDOR_MS);\n        const { status_code } = await meta(\"GET\", `/${contenedor}?fields=status_code`);\n        if (status_code === \"ERROR\" || status_code === \"EXPIRED\") throw propio(\"Meta no pudo procesar el video\");\n        listo = status_code === \"FINISHED\";\n      }\n      if (!listo) throw propio(\"Meta no terminó de procesar el video\");\n      const p = publicarInstagram(cuenta, contenedor);\n      return (await meta(\"POST\", p.ruta, p.cuerpo)).id;\n    },\n  };\n\n  const resultados = [];\n  let sinConfirmar = 0;\n  for (const publicacion of lista) {\n    const via = transporte[publicacion.red];\n    let confirmacion;\n    try {\n      if (!via) throw propio(\"Red sin transporte en n8n\");\n      const idExterno = await via(publicacion);\n      if (!idExterno) throw propio(\"Meta no devolvió el id de la publicación\");\n      confirmacion = { id: publicacion.id, idExterno: String(idExterno) };\n    } catch (e) {\n      const estado = estadoHttp(e);\n      const error = e && e.propio ? e.message : estado ? `Meta respondió ${estado}` : \"Meta no respondió\";\n      confirmacion = { id: publicacion.id, error };\n    }\n    let confirmada = true;\n    try {\n      await pedirApp(\"/api/publicaciones/hecha\", JSON.stringify(confirmacion));\n    } catch {\n      confirmada = false;\n      sinConfirmar++;\n    }\n    resultados.push({ id: publicacion.id, publicada: !confirmacion.error, confirmada });\n  }\n  if (sinConfirmar > 0) {\n    const cuantas = sinConfirmar === 1 ? \"1 publicación\" : `${sinConfirmar} publicaciones`;\n    throw new Error(`La pasada de publicaciones terminó con ${cuantas} sin confirmar`);\n  }\n  return { publicaciones: lista.length, resultados };\n}\n// </bloque-puro>\n\nconst app = String($env.APP_URL || \"\").replace(/[/]+$/, \"\");\nconst resumen = await pasadaPublicaciones({\n  httpRequest: (peticion) => this.helpers.httpRequest(peticion),\n  crypto,\n  app,\n  secreto: $env.N8N_HMAC_SECRET,\n  token: $env.META_PAGE_TOKEN,\n  ahoraMs: Date.now(),\n  esperar: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),\n});\nreturn [{ json: resumen }];\n"
+      },
+      "id": "7e2a4c9d-1b53-4f86-a0d7-3c5e8b1f0002",
+      "name": "Pasada de publicaciones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cada hora": {
+      "main": [
+        [
+          {
+            "node": "Pasada de publicaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "active": false
+}

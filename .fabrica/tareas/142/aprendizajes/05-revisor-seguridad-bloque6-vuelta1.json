@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-29T23:05:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carpeta de una tarea · FA-135", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "INT-1 · §3 Alcance · §5 C1-C9 · §6 S2 y S4", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "seccion": "Archivos (ninguno de código) · Notas", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/02-pruebas.md", "seccion": "Cn → test · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/142/issue.md", "seccion": "Notas (secretos de Meta) · Respuestas R1-R7", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/1/05-rev-seguridad.json", "seccion": "veredicto y hallazgos (para no duplicar)", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/2/05-rev-seguridad.json", "seccion": "ídem", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/3/05-rev-seguridad.json", "seccion": "ídem", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/4/05-rev-seguridad.json", "seccion": "ídem (cuerpo sin tope ya anotado)", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/bloques/5/05-rev-seguridad.json", "seccion": "ídem", "util": "si" },
+      { "ruta": "src/lib/integracion-redes.test.ts", "seccion": "entero (684 líneas)", "util": "si" },
+      { "ruta": "src/lib/social.ts", "seccion": "verificarFirmaMeta · igualesSeguro · manejarWebhookMeta (orden secreto → firma → JSON)", "util": "si" },
+      { "ruta": "src/lib/publicaciones.ts", "seccion": "verificarEntrada · logs solo con ids y campos", "util": "si" },
+      { "ruta": "src/lib/interacciones.ts", "seccion": "CAMPOS_INTERACCION · manejarPurgaInteracciones", "util": "si" },
+      { "ruta": "src/app/api/social/meta/route.ts", "util": "si" },
+      { "ruta": "src/app/api/publicaciones/pendientes/route.ts", "util": "si" },
+      { "ruta": "src/app/api/publicaciones/hecha/route.ts", "util": "si" },
+      { "ruta": "src/app/api/interacciones/purgar/route.ts", "util": "si" },
+      { "ruta": "n8n/codigo/publicaciones.mjs", "seccion": "meta(): Bearer solo en n8n; errores sin la respuesta de Meta", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase línea 94: fetchImpl ?? fetch resuelto en cada llamada", "util": "si" },
+      { "ruta": "vitest.config.mts", "seccion": "include src/**/*.test.ts", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "repo · plataformas (hosts de Meta y HubSpot)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un test de integración que afirma «ningún log contiene los secretos ni datos de la persona» con secretos de randomBytes hace medible la revisión de seguridad de toda una tanda.",
+      "sintoma": "En los bloques 1 a 5 cada revisor tuvo que leer a mano cada logger.error para comprobar que no saliera un valor de la carga; en el bloque de integración eso ya lo mide un caso.",
+      "causa_raiz": "La spec INT-1 pidió C8 (Supabase caído → 502 sin datos ni secretos) y C4 (firmas cruzadas → 401; META_PAGE_TOKEN ausente de src/) como criterios de integración; el test los implementa con secretos distintos generados en cada corrida, así que una fuga a un log o a un mensaje de error falla el test sin que nadie tenga que leerlo.",
+      "prevencion": "Que la plantilla de la spec de integración de una tanda (skill spec-factory §Tanda) pida siempre un criterio «con la base caída: estado de error, ningún secreto ni dato personal en logs ni en el mensaje de la pasada» y otro «cada puerta rechaza la firma de la otra» cuando la tanda agrega webhooks o rutas firmadas.",
+      "firma": "tests/logs-sin-secretos-integracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-redes.test.ts", "linea": 22, "extracto": "const secreto = () => crypto.randomBytes(24).toString(\"hex\"); … N8N, META_APP, META_VERIFY, TOKEN_PAGINA (cuatro valores distintos por corrida)" },
+        { "ruta": "src/lib/integracion-redes.test.ts", "linea": 670, "extracto": "const prohibidos = [\"persona.prueba\", PERSONA_IG, \"Quiero la ESCRITURA\", DUENO, N8N, META_APP, META_VERIFY, TOKEN_PAGINA]; for (const texto of [...registradas, (error as Error).message]) … not.toContain(prohibido)" },
+        { "ruta": "src/lib/integracion-redes.test.ts", "linea": 495, "extracto": "rechazos: /api/social/meta con firmaN8n y con firmaMeta(…, N8N); las tres rutas de n8n con firmaMeta y con firmaN8n(…, META_APP) → 401 y sin llamadas a Supabase" },
+        { "ruta": "src/lib/integracion-redes.test.ts", "linea": 534, "extracto": "const nombreToken = [\"META\", \"PAGE\", \"TOKEN\"].join(\"_\"); expect(fuentes.filter((r) => leer(`src/${r}`).includes(nombreToken))).toEqual([]);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -L 'sin datos de la persona ni secretos' .fabrica/tareas/*/01-spec-INT-1.md sobre tandas que agreguen rutas en src/app/api/**",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Para asegurar que un test con rutas reales no habla con la red hay que comprobar dónde se resuelve fetch: si el módulo lo captura al importar, el stub de beforeAll llega tarde.",
+      "sintoma": "El test importa @/lib/interacciones y @/lib/social al cargar el archivo (antes de beforeAll) y recién en beforeAll hace vi.stubGlobal(\"fetch\", …) y vi.stubEnv(\"SUPABASE_URL\", host inventado).",
+      "causa_raiz": "pedirSupabase resuelve `opciones.fetchImpl ?? fetch` dentro de la función, en cada llamada (src/lib/salidas.ts:94), así que el stub posterior sí lo intercepta; si hubiera sido `const f = fetch` a nivel de módulo, las rutas habrían intentado resolver el host inventado por DNS y, con una variable real en el entorno, el de producción.",
+      "prevencion": "Al revisar un test que importa rutas reales y simula fetch con vi.stubGlobal, leer la línea donde la librería toma `fetch` (grep 'fetchImpl ?? fetch' o '= fetch') y confirmar que es en tiempo de llamada; además, el test debe fijar SUPABASE_URL a un host inventado para que ni un fallo del stub apunte a producción.",
+      "firma": "tests/fetch-stub-en-tiempo-de-llamada",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-redes.test.ts", "linea": 249, "extracto": "vi.stubGlobal(\"fetch\", vi.fn(fetchSimulado)); vi.stubEnv(\"SUPABASE_URL\", SB_URL); (SB_URL = https://abcdefghijklmnopqrst.supabase.co)" },
+        { "ruta": "src/lib/salidas.ts", "linea": 94, "extracto": "const fetchImpl = opciones.fetchImpl ?? fetch;" },
+        { "ruta": "src/lib/integracion-redes.test.ts", "linea": 166, "extracto": "if (url.startsWith(SB_URL)) return supabase(…); return new Response(\"host no esperado\", { status: 404 });" },
+        { "comando": "git diff origin/dev...HEAD -- ':(exclude).fabrica' | grep -c ymoppdobhtffxoojkskt", "extracto": "0 (la ref del proyecto de producción no aparece en el diff)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'const [a-zA-Z]+ = fetch;|= globalThis\\.fetch' src/lib/*.ts (debe no devolver nada)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "En el bloque de integración de una tanda, leer primero los 05-rev-seguridad.json de bloques/<k>/ evita repetir hallazgos ya anotados y deja la revisión centrada en lo que solo la integración muestra.",
+      "sintoma": "Las cinco revisiones previas ya habían anotado como bajas el cuerpo sin tope antes de la firma, el grant delete a service_role y la confirmación única de n8n; volver a listarlas aquí habría sido ruido para el aprobador.",
+      "causa_raiz": "La referencia dice que los informes de bloques cerrados viven en bloques/<k>/ y no se tocan; su lectura no está en la lista de lecturas del revisor de seguridad, pero es la única forma de saber qué está ya dicho.",
+      "prevencion": "En modo tanda, el revisor de seguridad del bloque de integración lee los 05-rev-seguridad.json de bloques/1..n-1 antes de escribir el suyo y solo reporta lo nuevo o lo que la integración revela (cruce de firmas, fuga en logs de extremo a extremo).",
+      "firma": "factory/revision-integracion-sin-repetir",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/bloques/4/05-rev-seguridad.json", "extracto": "aprobado · baja src/app/api/social/meta/route.ts:28 · request.text() antes de verificar la firma y sin tope (patrón de las otras rutas firmadas)" },
+        { "ruta": ".fabrica/tareas/142/bloques/2/05-rev-seguridad.json", "extracto": "aprobado · baja supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql:51 · grant delete on public.interacciones to service_role" },
+        { "comando": "git diff --name-status 8f5ab58..HEAD", "extracto": "A src/lib/integracion-redes.test.ts (único archivo fuera de .fabrica en el bloque 6)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

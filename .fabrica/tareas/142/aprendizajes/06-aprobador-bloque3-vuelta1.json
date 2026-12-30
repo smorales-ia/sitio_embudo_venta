@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T21:50:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 · §5 C1-C21 · §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "seccion": "Desvíos · Notas para el director", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/05-rev-ui.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 3 (RF-58) listo en vuelta 1: gate verde en 272e38f sin cambios de código hasta HEAD, 4 revisores aprobados solo con bajas, C1-C21 con su test o comando y tests del candado intactos entre 33b263e y 272e38f",
+      "firma": "factory/aprobacion-bloque-sin-medias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-58", "RN-15", "RO-04", "RO-06"],
+      "evidencia": [
+        { "comando": "git diff --stat 272e38f4aa05532052527c496c81ef63595a7ab6 HEAD", "extracto": "solo archivos de .fabrica/tareas/142/" },
+        { "comando": "git diff 33b263e 272e38f --stat -- src/lib/publicaciones.test.ts src/lib/publicaciones-n8n.test.ts src/lib/n8n-sin-negocio.test.ts", "extracto": "sin cambios" },
+        { "comando": "grep -c \"export const runtime\" src/app/api/publicaciones/pendientes/route.ts src/app/api/publicaciones/hecha/route.ts", "extracto": "0 y 0" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Un sondeo largo dentro de un nodo Code de n8n (hasta 300 s por Reel) puede chocar con el tiempo máximo de ejecución del nodo; la confirmación no sale y la fila se vuelve a publicar. Debe ir a los pasos de activación del PR",
+      "firma": "n8n/tiempo-maximo-nodo-code",
+      "alcance": "plataforma:n8n",
+      "evidencia": [
+        { "ruta": "n8n/codigo/publicaciones.mjs", "linea": 102 },
+        { "ruta": ".fabrica/tareas/142/05-rev-codigo.json" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

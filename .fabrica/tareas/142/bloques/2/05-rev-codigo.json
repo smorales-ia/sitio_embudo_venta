@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql",
+      "linea": 39,
+      "detalle": "Pendiente heredado del bloque 1 que sigue abierto. La politica (content/legal/privacidad.md:52 y :68) promete borrar a los 90 dias el identificador de la cuenta, e interacciones_purgar() solo borra de interacciones. Las salidas 'social' (01-spec-RF-59.md C8 y C12) guardan en carga.id el id de la cuenta o del comentario y en clave el id del comentario o mensaje, sin plazo. El descarte de bloques/1/06-aprobacion.json lo mandaba al bloque 2, o si no al bloque 5 o INT-1, y la spec de este bloque no lo recogio. RF-57 se cumple tal como esta escrita y hoy no se junta ningun dato (webhook sin activar).",
+      "sugerencia": "El constructor no cambia nada en este bloque: C8 (candado) exige un solo 'delete from' y que esta sea la unica migracion del diff. El aprobador lo descarta aqui con esa razon y deja escrito, para INT-1 y los Pendientes del PR, que antes de activar el webhook de Meta hay que purgar tambien public.salidas (destino = 'social', creado_en de mas de 90 dias), con grant delete a service_role. Ojo: una migracion nueva en esta misma rama pone en rojo C8 (src/lib/publicaciones-tabla.test.ts:258), asi que primero la etapa de pruebas tiene que relajar esa linea, o va en una tarea aparte despues de mezclar la tanda."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql",
+      "linea": 10,
+      "detalle": "El comentario dice 'La llama embudo-salidas una vez al dia', pero esa llamada aun no existe (la construye el bloque 5). La migracion no se edita despues de aplicada, y si el bloque 5 queda parcial el comentario afirma algo falso.",
+      "sugerencia": "Cambiar 'La llama embudo-salidas una vez al dia; no se llama aqui.' por 'Esta migracion solo la define; la llamada diaria desde embudo-salidas es de RN-23.' (sin las palabras que C6 y C8 prohiben)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "docs/embudo-escritura/publicaciones.md",
+      "linea": 31,
+      "detalle": "La seccion 2 termina en 'La app decide (01 §11)', pero 01 §11 (lineas 263-266) todavia dice que cualquier comentario en una publicacion de la tabla recibe respuesta y DM, lo contrario de R7. La spec deja §11 fuera del alcance.",
+      "sugerencia": "Escribir 'La app decide (01 §11; en que comentarios se responden manda esta seccion)'. No cambia ningun trozo que mire C4."
+    }
+  ]
+}

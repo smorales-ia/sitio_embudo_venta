@@ -1,0 +1,27 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/publicaciones.ts",
+      "linea": 59,
+      "detalle": "El aviso es para pegar el texto, pero en la versión HTML un texto con saltos de línea se junta en un solo párrafo. Las 8 filas cargadas hoy son de una sola línea; afecta a textos futuros.",
+      "sugerencia": "Conservar los saltos en el HTML, por ejemplo con <p style=\"white-space:pre-wrap\">, sin cambiar rótulos ni el texto plano."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/publicaciones.ts",
+      "linea": 54,
+      "detalle": "El aviso trae los datos pero no dice qué hacer con ellos. El paso «el enlace va en el primer comentario» solo se deduce del final del texto de la publicación. La spec (C5) fija rótulos y asunto y no pide una línea de instrucción: queda para que Sergio decida, no para agregarla en esta vuelta.",
+      "sugerencia": "Si Sergio la quiere, con el texto aprobado en el documento: «Publica el texto en LinkedIn con el video y pega el enlace en el primer comentario.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/publicaciones.ts",
+      "linea": 308,
+      "detalle": "Una publicación que queda fallida (o una incompleta, línea 240, que sigue programada) solo deja un log: la pasada de n8n termina bien y Sergio no se entera de que no salió. La spec pide solo el log (supuesto S2), así que no es un incumplimiento.",
+      "sugerencia": "Anotarlo en los pendientes del PR como decisión de Sergio: recibir o no un correo cuando una publicación no sale."
+    }
+  ]
+}

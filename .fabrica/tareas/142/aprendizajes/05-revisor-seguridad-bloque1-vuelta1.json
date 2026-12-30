@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-29T21:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1 y 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 Alcance · §5 C1-C6", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "content/legal/privacidad.md", "seccion": "§4 y §5 (archivo entero)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Carril sin-codigo con un solo .md legal: la revisión de seguridad se reduce a secretos, datos reales y permisos de la fábrica en el diff; nada que mirar de cliente, servidor ni inyección.",
+      "causa_raiz": "El diff de la tarea contra origin/dev fuera de .fabrica/ es content/legal/privacidad.md con 2 líneas agregadas y 0 borradas; no hay .env, adjuntos ni archivos de .claude/ o .github/.",
+      "prevencion": "En un carril sin-codigo, barrer con grep las líneas agregadas del diff completo (incluida .fabrica/tareas/) buscando patrones de token, correo, RUT y teléfono, y clasificar cada hit como valor de prueba obvio o dato real antes de dar aprobado.",
+      "firma": "secretos/diff-sin-codigo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-60", "RN-23"],
+      "evidencia": [
+        { "comando": "git diff --stat origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "content/legal/privacidad.md | 2 ++ · 1 file changed, 2 insertions(+)" },
+        { "comando": "git diff origin/dev...HEAD | grep -E '^\\+' | grep -inE 'sb_secret_|Bearer [A-Za-z0-9]|x-api-key:|EAA[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\\.'", "extracto": "1 hit: 'Authorization: Bearer token-prueba' en 01-spec-RF-58.md (valor de prueba, no secreto)" },
+        { "comando": "git diff origin/dev...HEAD | grep -E '^\\+' | grep -noE '<correo>|<RUT>|<telefono +56 9>'", "extracto": "Solo dueno@ejemplo.cl, avisos@ejemplo.cl, cliente.prueba@ejemplo.cl y +56 9 1111 1111 en las specs de bloques 2-5: valores de prueba obvios" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica' | grep -vE '\\.md$' → vacío confirma el carril sin-codigo",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "La política promete borrar comentarios y mensajes a los 90 días antes de que exista la purga (bloque 5 de la misma tanda): la promesa y el mecanismo viajan en el mismo PR, así que no es hallazgo, pero el aprobador de INT-1 debe comprobar que el bloque 5 no quedó PARCIAL.",
+      "causa_raiz": "RF-60 exige publicar la política antes de activar el webhook de RF-59; la purga (RN-23, interacciones_purgar) es del bloque 5. Si el bloque 5 quedara parcial, la política diría algo que la app no cumple.",
+      "prevencion": "En la integración (INT-1) revisar que 'interacciones_purgar' existe en una migración y que el texto de privacidad.md líneas 52 y 68 sigue siendo coherente con el plazo que la purga aplica.",
+      "firma": "spec/promesa-legal-antes-del-mecanismo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-60", "RN-23"],
+      "evidencia": [
+        { "ruta": "content/legal/privacidad.md", "linea": 52, "extracto": "… y los borramos a los 90 días | Estados Unidos e Irlanda |" },
+        { "ruta": "content/legal/privacidad.md", "linea": 68, "extracto": "- Comentarios y mensajes que nos dejas en Instagram y Facebook: 90 días desde que los recibimos." },
+        { "ruta": ".fabrica/tareas/142/01-spec.md", "linea": 67, "extracto": "La migración con interacciones_purgar() y la purga a 90 días (→ #142 bloques 2 y 5 · Spec §6.9 RF-57 y RN-23)." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rl 'interacciones_purgar' supabase/migrations/ → al menos 1 archivo al cerrar la tanda",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T18:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RN-23, RF-57..60, §6.9", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.9 líneas 350-361, §3-§5 líneas 196-245", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "parcial" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§4.1", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§11, §12.8, §15", "util": "si" },
+      { "ruta": "docs/embudo-escritura/06-videos-y-sesiones.md", "seccion": "§2, §3", "util": "si" },
+      { "ruta": "docs/embudo-escritura/05-fabrica-lista.md", "seccion": "línea 45", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase, cargaSocialSchema, verificarEntrada", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" },
+      { "ruta": "src/lib/salidas-n8n.test.ts", "seccion": "C20-C22", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "C2", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-57.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-60.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Quién llama a interacciones_purgar() y cómo, si n8n no tiene la clave de Supabase?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md", "docs/embudo-escritura/01-diseno-construccion.md §15"],
+        "respuesta_hallada_en": "issue.md §Respuestas R2 (embudo-salidas una vez al día) más la regla de oro de la skill: ruta firmada de la app"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RN-23 no dice quién dispara la purga; R2 lo fija (embudo-salidas a diario). La Spec y la skill plataforma-automatizacion deben recogerlo al cerrar la tanda.",
+      "firma": "spec/purga-interacciones-disparo",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 360, "extracto": "`interacciones` se purga a los 90 días (`interacciones_purgar()`)" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 407, "extracto": "programada en Supabase con `pg_cron` o llamada por `embudo-salidas` una vez al día" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-23"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La recepción dijo que decisiones-equipo.md y la Spec §6 contradicen R2 sobre la purga; ninguno de los dos fija quién la llama.",
+      "firma": "spec/premisa-recepcion-purga",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/00-recepcion.md", "linea": 65, "extracto": "Hoy `docs/decisiones-equipo.md` y Spec §6 dicen otra cosa; R2 manda." },
+        { "comando": "Grep 'interacciones|90 d' docs/decisiones-equipo.md", "extracto": "No matches found" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep del término en el documento que la recepción cita antes de escribir una contradicción.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Al sumar un nodo a un workflow con prueba de copia, las pruebas toman el primer scheduleTrigger y el primer nodo Code: el nodo nuevo va después.",
+      "firma": "tests/n8n-primer-nodo",
+      "evidencia": [
+        { "ruta": "src/lib/salidas-n8n.test.ts", "linea": 32, "extracto": "workflow.nodes.find((n) => n.type === \"n8n-nodes-base.code\")" },
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 343, "extracto": "workflow.nodes.find((n) => n.type === \"n8n-nodes-base.code\")" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Correr salidas-n8n.test.ts e integracion-cerebro.test.ts tras cambiar el JSON.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "plataforma:n8n"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La recepción puso el aviso de LinkedIn en el bloque de RN-23, pero la Spec lo asigna a RF-58 y RF-59; la integración debe confirmar que tiene dueño.",
+      "firma": "spec/aviso-linkedin-dueno",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 355, "extracto": "Para `linkedin` sin app aprobada (TBD-18) la fila queda `asistida` y se encola un correo a `EMAIL_AVISOS_DUENO`" },
+        { "ruta": ".fabrica/tareas/142/00-recepcion.md", "linea": 27, "extracto": "| 5 | purga a 90 días y aviso de LinkedIn | RN-23 | no |" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-58", "RF-59"]
+    }
+  ]
+}

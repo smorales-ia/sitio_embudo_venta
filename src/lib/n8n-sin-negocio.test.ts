@@ -90,6 +90,7 @@ describe("RN-15 · n8n transporta, la app decide", () => {
     for (const f of [
       "embudo-crm-etapas.json",
       "embudo-email-envios.json",
+      "embudo-publicaciones.json", // RF-58 · C21
       "embudo-recordatorios.json",
       "embudo-salidas.json",
       "supabase-despierto.json",

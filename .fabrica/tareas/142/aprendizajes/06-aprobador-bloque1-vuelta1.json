@@ -1,0 +1,55 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T21:05:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-57.md", "seccion": "interacciones_purgar()", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec-RF-59.md", "seccion": "C8 · C12", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "grants", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 1 listo en vuelta 1; la media de rev-codigo se descarta por alcance y se arrastra al bloque 2 (purga de salidas social a 90 días)",
+      "firma": "spec/retencion-en-cola-de-salida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-23", "RF-60", "RF-57"],
+      "evidencia": [
+        { "ruta": "content/legal/privacidad.md", "linea": 52 },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 115, "extracto": "grant select, insert, update on public.citas, public.salidas, public.publicaciones, public.interacciones" },
+        { "comando": "git diff --numstat origin/dev...HEAD -- content/legal/privacidad.md", "extracto": "2\t0\tcontent/legal/privacidad.md" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En el bloque 2, prueba de la migración: interacciones_purgar() borra también las salidas con destino social de más de 90 días.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "En una tanda, un hallazgo real que pertenece a otro bloque no tiene campo propio en 06-aprobacion.json: solo cabe en descartes con la razón y el bloque destino",
+      "firma": "factory/hallazgo-de-otro-bloque-en-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/06-aprobacion.json" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

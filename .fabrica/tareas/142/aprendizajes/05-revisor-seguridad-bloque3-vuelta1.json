@@ -1,0 +1,155 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-29T21:55:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 Alcance · §5 C1-C21 · §6 Riesgos S1-S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "seccion": "Desvíos (reloj de las firmas)", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila «Capa de servidor»: sin RO propia, manda stack-app", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase · armarSalida · encolarSalida · manejarHechaSalida (patrón que el bloque copia)", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "seccion": "encolarAlDueno (línea 146): mismo trato de EMAIL_AVISOS_DUENO", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "escapar (línea 313)", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C9 y filtro de archivos (línea 78: exime *.test.ts)", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "peticionMeta: patrón de índice por red", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "leccion",
+      "resumen": "Un bloque de n8n que elige el transporte con `objeto[valorQueLlegaPorRed]` acepta claves heredadas (`constructor`, `toString`): hay que usar Object.hasOwn o un Map.",
+      "sintoma": "`transporte[publicacion.red]` con `red = \"constructor\"` devuelve `Object`, no `undefined`; la pasada confirma a la app un `idExterno` `\"[object Object]\"` y la fila queda `publicada` sin publicar.",
+      "causa_raiz": "Un objeto literal hereda de Object.prototype; el guardián `if (!via)` solo cubre claves ausentes. Hoy la app tipa `red` a instagram|facebook, por eso no es explotable, pero el bloque corre con el token de página y confía en la respuesta de la app sin firma.",
+      "prevencion": "En un bloque puro de n8n, toda tabla indexada con un valor externo se consulta con `Object.hasOwn(tabla, clave)` o es un `Map`; el revisor-seguridad lo busca con grep de `\\[[a-z]+\\.[a-z]+\\]` en n8n/codigo.",
+      "firma": "n8n/indice-objeto-sin-hasown",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RF-58", "RN-15"],
+      "evidencia": [
+        { "ruta": "n8n/codigo/publicaciones.mjs", "linea": 117, "extracto": "const via = transporte[publicacion.red];" },
+        { "ruta": "n8n/codigo/salidas.mjs", "linea": 47, "extracto": "BORDE_RESPUESTA[salida.red] (aquí la clave ya pasó por cargaSocialSchema en la app)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE '\\b[a-zA-Z_]+\\[[a-zA-Z_]+\\.[a-zA-Z_]+\\]' n8n/codigo/*.mjs → cada hit debe estar precedido por Object.hasOwn o ser un Map",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "`EMAIL_AVISOS_DUENO` se usa como destinatario sin validar que sea un correo: un valor mal escrito encola una salida que la cola rechaza al entregar y el aviso se pierde sin log.",
+      "sintoma": "publicaciones.ts:167 solo hace trim; la salida se inserta, la fila queda `asistida`, y `armarSalida` (salidas.ts:177, emailSchema) la marca fallida tras 5 intentos; el log `publicacion_aviso_sin_destinatario` solo sale con el valor vacío.",
+      "causa_raiz": "Se copió el patrón de RF-48 (`src/lib/avisos.ts:146`), que tiene la misma laguna: la validación del correo vive solo en la entrega (`cargaCorreoSchema`), no en quien encola.",
+      "prevencion": "Quien encola un correo valida el destinatario con el mismo `emailSchema` que usará la cola y, si no pasa, lo trata como «sin destinatario» (log con asunto y texto). Vale para avisos.ts y publicaciones.ts.",
+      "firma": "api/destinatario-dueno-sin-validar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-58", "RF-48", "RO-06"],
+      "evidencia": [
+        { "ruta": "src/lib/publicaciones.ts", "linea": 167, "extracto": "const destinatario = deps.emailDueno?.trim();" },
+        { "ruta": "src/lib/avisos.ts", "linea": 146, "extracto": "const destinatario = deps.emailDueno?.trim();" },
+        { "ruta": "src/lib/salidas.ts", "linea": 177, "extracto": "destinatario: emailSchema," }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'emailDueno?.trim()' src/lib/*.ts → cada hit debe ir seguido de emailSchema.safeParse en el mismo bloque",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Una pasada firmada que puede durar más que la tolerancia de la firma (Reel: hasta 300 s frente a 180 s) debe recalcular `t` en cada petición, no al inicio; el constructor lo resolvió con un reloj que suma el tiempo transcurrido.",
+      "sintoma": "Con `ahoraMs` fijo, la confirmación de una publicación lenta llegaría con 401 y la fila se volvería a publicar en la pasada siguiente (desvío declarado en 03-construccion.md).",
+      "causa_raiz": "Las notas del probador fijaban `ahoraMs` como parámetro para que las pruebas fueran deterministas; el sondeo del contenedor de Instagram (30 × 10 s) supera TOLERANCIA_FIRMA_S.",
+      "prevencion": "Toda spec de un workflow con esperas o sondeos declara cuánto puede tardar la pasada y, si supera la tolerancia de `src/lib/firma.ts`, exige que la firma se calcule por petición (`reloj()`), con una prueba que lo afirme.",
+      "firma": "n8n/firma-reloj-por-peticion",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RF-58", "RF-44"],
+      "evidencia": [
+        { "ruta": "n8n/codigo/publicaciones.mjs", "linea": 46, "extracto": "const reloj = () => ahoraMs + (Date.now() - inicio);" },
+        { "ruta": "src/lib/firma.ts", "linea": 14, "extracto": "export const TOLERANCIA_FIRMA_S = 180;" },
+        { "ruta": ".fabrica/tareas/142/03-construccion.md", "linea": 30, "extracto": "Reloj de las firmas en la pasada de n8n: … un Reel puede tardar hasta 30 × 10 s = 300 s y la tolerancia de la firma es 180 s" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "Cuando n8n crea algo irreversible (publicar un video) y la confirmación a la app falla una vez, la fila sigue `programada` y la hora siguiente lo publica de nuevo: un reintento de la confirmación en la misma pasada achica la ventana sin migración.",
+      "sintoma": "publicaciones.mjs:130-135 confirma una sola vez; con un 502 de la app (C12) el video ya salió en Meta y la pasada siguiente lo repite.",
+      "causa_raiz": "La tabla no tiene estado «en curso» ni columna de intentos (§3 NO de la spec) y la spec aceptó el riesgo como lo hace embudo-salidas con los DM; la mitigación barata (reintentar la confirmación) no se pidió.",
+      "prevencion": "En una spec de workflow que crea algo que no se deshace, pedir siempre un reintento de la confirmación en la misma pasada (la espera ya viene inyectada) y una prueba que lo afirme; dejar el riesgo residual en «Pendientes» del PR.",
+      "firma": "api/confirmacion-sin-reintento-duplica",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-04", "RF-58"],
+      "evidencia": [
+        { "ruta": "n8n/codigo/publicaciones.mjs", "linea": 130, "extracto": "try { await pedirApp(\"/api/publicaciones/hecha\", JSON.stringify(confirmacion)); } catch { confirmada = false; sinConfirmar++; }" },
+        { "ruta": ".fabrica/tareas/142/01-spec.md", "linea": 265, "extracto": "Riesgo de datos (irreversible): … si la confirmación a `/api/publicaciones/hecha` se pierde, la fila sigue `programada` y la pasada de la hora siguiente la vuelve a publicar." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Rutas firmadas para n8n construidas sobre el patrón de salidas.ts: firma sobre el cuerpo crudo antes de parsear, token de Meta solo en $env, logs con nombres de campos; el barrido de secretos salió limpio.",
+      "causa_raiz": "El bloque copió `verificarEntrada` y `manejarHechaSalida` de `src/lib/salidas.ts` y el modelo de bloque puro de `crm-etapas.mjs`, así que las propiedades de seguridad ya probadas se heredaron.",
+      "prevencion": "Una ruta firmada nueva parte de `verificarEntrada` de salidas.ts (o la extrae a firma.ts) en vez de reescribir el orden secreto → firma → base.",
+      "firma": "secretos/rutas-firmadas-n8n-limpias",
+      "alcance": "plataforma:n8n",
+      "reglas_relacionadas": ["RF-58", "RF-44", "RN-15"],
+      "evidencia": [
+        { "ruta": "src/lib/publicaciones.ts", "linea": 82, "extracto": "function verificarEntrada(...) { if (!deps.secreto) return sinConfig(...); if (!verificarFirma({ cuerpo: deps.cuerpo, ... })) return fallo(401); if (!deps.supabase) return sinConfig(...); }" },
+        { "comando": "Grep (herramienta) de sb_secret_|eyJ…|x-api-key|hooks.slack|EAA… sobre n8n/**, src/app/api/publicaciones/**, src/lib/publicaciones*.ts, src/content/publicaciones.ts y los informes del bloque", "extracto": "1 hit: `key: \"sb_secret_x\"` en src/lib/publicaciones.test.ts:13 (valor de prueba obvio)" },
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -E '^\\.env|^\\.claude/|^\\.github/|hooks'", "extracto": "sin hits" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts src/lib/publicaciones-n8n.test.ts → C9, C10, C15 y C16 en verde",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-06",
+      "tipo": "leccion",
+      "resumen": "El guardia de comandos bloquea un `grep` de Bash que nombre patrones de secretos (x-api-key, sb_secret_…); el barrido de secretos del revisor se hace con la herramienta Grep, que no pasa por el guardia.",
+      "sintoma": "Un comando de Bash con `grep -rn -i \"sb_secret_\\|Bearer \\|x-api-key\\|hooks.slack\\|webhook\"` fue denegado: «nombrar una variable secreta en un comando la expone».",
+      "causa_raiz": "El guardia (`.claude/hooks/guardia-comandos.mjs`) lee los patrones del comando como si fueran valores; la referencia (FA-135) ya dice leer con Read y Grep, pero el prompt del revisor dice «Bash solo para leer (git diff, git log, grep)».",
+      "prevencion": "El revisor de seguridad busca patrones de secretos con la herramienta Grep (glob sobre los archivos del bloque) y deja Bash para git diff/git log; si el prompt del agente lo dice así, se ahorra un comando denegado por tarea.",
+      "firma": "comandos/grep-secretos-bloqueado-por-guardia",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "grep -rn -i '<patrones de secretos>' <archivos del bloque>", "extracto": "PreToolUse:Bash hook error: Bloqueado por el guardia de comandos (.claude/hooks/guardia-comandos.mjs): nombrar una variable secreta en un comando la expone: el código que la necesita ya la lee del entorno." }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
