@@ -1,0 +1,18 @@
+{
+  "id": "148",
+  "titulo": "[lección a código] pnpm test da un falso rojo en Windows: un test compara literales con salto de línea contra un archivo",
+  "rama": "fabrica/148-falso-rojo-windows-salto-linea",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-30T02:29:02.308Z",
+      "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE"
+    }
+  ]
+}
