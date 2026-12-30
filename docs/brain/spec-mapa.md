@@ -5,7 +5,7 @@
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
 - **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` · versión del cuerpo **0.4.0** · 391 líneas
-- **sha256:** `5d7b7bd24101e515`
+- **sha256:** `2a5797366f404e19`
 - **Portada + historial de versiones:** líneas 1–15; nota metodológica y cambios entre versiones: 16–22.
   Es historia (22 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
@@ -120,7 +120,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-50 | Vista `embudo_metrica` en la migración de RF-42: por mes (`A |  | 325 (§6.4) |  |  | 1 |
 | RF-51 | Cada lead de la oferta con `etapa_venta = demo_agendada` tie |  | 335 (§6.5) |  | §6.1 | 1 |
 | RF-52 | `POST /api/crm/etapas` (firma `X-Iapro-Firma`, `N8N_HMAC_SEC |  | 336 (§6.5) |  | §6.2 | 1 |
-| RF-53 | Secuencia SE de 5 correos con el estado solo en Supabase (`l |  | 346 (§6.6) |  | §2.7 ×2 · §5 · §6.1 | 2 |
+| RF-53 | Secuencia SE de 5 correos con el estado solo en Supabase (`l |  | 346 (§6.6) |  | §2.6 · §2.7 ×2 · §5 · §6.1 | 2 |
 | RF-54 | `src/lib/enlaces-saas.ts` arma el enlace de entrada al SaaS: |  | 359 (§6.7) |  | §6.1 ×2 · §6.4 ×2 · §6.6 · §6.7 | 1 |
 | RF-55 | `POST /api/conversion`, firmado con `X-Iapro-Firma` (HMAC-SH |  | 360 (§6.7) |  | §4 · §6.1 ×2 · §6.2 · §6.5 ×2 · §6.6 · §6.7 | 1 |
 | RF-56 | `/escritura/videos` muestra los dos videos de YouTube con fa |  | 370 (§6.8) |  | §6.1 · §6.2 | 1 |
@@ -128,7 +128,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-58 | Publicar: `publicaciones` guarda cada publicación con su enl |  | 381 (§6.9) |  | §5 · §6.1 · §6.2 |  |
 | RF-59 | Respuesta automática: `GET /api/social/meta` responde `hub.c |  | 382 (§6.9) |  | §3 · §4 · §5 · §6.1 ×2 · §6.2 | 3 |
 | RF-60 | `content/legal/privacidad.md` lista a Meta también como prov |  | 229 (§3) |  | §6.9 | 1 |
-| RF-61 | Un solo motor de correo (cierra TBD-20): la secuencia S1 (§2 | retirada | 204 (§2.7 · retirada) |  | §2.1.1 · §2.6 · §2.7 · §5 ×2 | 1 |
+| RF-61 | Un solo motor de correo (cierra TBD-20): la secuencia S1 (§2 |  | 204 (§2.7) |  | §2.1.1 · §2.6 ×3 · §2.7 · §5 ×2 | 1 |
 | RF-62 | `src/lib/correos/segmentos.ts` calcula el segmento de cada l |  | 205 (§2.7) |  | §2.1.1 |  |
 | RF-63 | Asistencia a la reunión en un clic, sin tocar el CRM: 30 min |  | 206 (§2.7) |  | §1.1 · §2.1.1 |  |
 | RF-64 | Segmento S2 (agendó): ningún correo antes de la cita (RN-26) |  | 207 (§2.7) |  |  |  |
@@ -151,7 +151,7 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RN-10 | Cada correo espera un mínimo de días corridos desde el anter |  | 188 (§2.6) |  | §2.6 ×2 · §2.7 |  |
 | RN-11 | Los correos salen de lunes a viernes, de 9:00 a 18:00, hora  |  | 189 (§2.6) |  | §2.6 ×2 · §2.7 · §6.6 |  |
 | RN-12 | Se mide por el clic. Un clic no cuenta si llega menos de 2 m |  | 190 (§2.6) |  | §2.1.1 ×2 · §2.6 · §6.6 |  |
-| RN-13 | Los enlaces de los correos llevan un token `<id de HubSpot>. |  | 191 (§2.6) |  | §2.6 · §2.7 · §6.6 · §6.7 |  |
+| RN-13 | Los enlaces de los correos llevan un token `<id del lead>.<f |  | 191 (§2.6) |  | §2.6 · §2.7 · §6.6 · §6.7 |  |
 | RN-14 | Quien agenda sale de la secuencia (`agendo`, con el último c |  | 192 (§2.6) |  | §2.6 ×2 · §2.7 | 1 |
 | RN-15 | Toda decisión del embudo se calcula en la app a partir de Su |  | 313 (§6.3) |  | §2.7 · §5 | 1 |
 | RN-16 | Si Supabase, el CRM, la agenda, el correo o la red fallan, l |  | 314 (§6.3) |  |  |  |

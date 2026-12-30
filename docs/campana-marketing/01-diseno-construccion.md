@@ -26,6 +26,8 @@ fábrica las puede cambiar sola.
 | **D5** | **La asistencia se marca en un clic desde un correo, no en el CRM** | El pedido dejaba a Sergio marcando `iapro_asistio` en HubSpot después de cada reunión. Un clic en un botón del aviso que ya le llega es menos trabajo, no gasta la última propiedad libre y deja el dato donde se decide (Supabase) |
 | **D6** | **S1 se queda como está: 7 correos** | La sección 4 del pedido repetía el diseño del 26-nov-2026 (4 correos en 10 días). Esos 7 correos ya están escritos, aprobados por Sergio el 4-dic-2026 y publicados en producción: cambiarlos ahora sería rehacer trabajo terminado sin ninguna razón de negocio |
 | **D7** | **El boletín de S4 es el mismo boletín mensual del pie del sitio (cierra TBD-16)** | Dos boletines serían dos listas, dos bajas y dos textos para lo mismo: un caso real y una idea, una vez al mes |
+| **D9** | **El lead viejo que calificó y aceptó marketing, sin cita y fuera de la ventana de 7 días de RN-09, entra a `s3`** | Son los leads que ya estaban guardados cuando se encendió S1: dieron el consentimiento y hoy no reciben nada. S3 es la puerta más suave (contenido cada 15 días, sin venta, con pausa automática a los 90 días sin clic). Responde también la pregunta abierta del pedido: la campaña parte con los leads ya guardados, no solo con los nuevos |
+| **D10** | **Quien está en `s3` o `s4` del Diagnóstico y después pide la oferta `escritura` y califica, pasa a SE** | Pidió algo más específico y con venta propia. Sale del segmento del Diagnóstico mientras dure SE y vuelve a `s3` al terminarla. RN-25 ya impide que reciba dos correos con menos de 2 días. Es la única excepción a RN-19 |
 | **D8** | **Ningún secreto nuevo, ninguna cuenta nueva, ningún workflow nuevo** | Brevo, su dominio autenticado (`correo.iapro.cl`), `BREVO_API_KEY`, `BREVO_WEBHOOK_TOKEN` y `embudo-salidas` ya están en producción desde diciembre. Lo único que Sergio pega en la última tanda es la migración de Supabase |
 
 ---
@@ -113,6 +115,8 @@ herramienta externa.
 | `s2` | `s3` | Cancela y ya no le quedan correos de S1, o terminó S2 | `lead_eventos` |
 | `s3` | `pausado` | 90 días corridos sin ningún clic válido | `correo_estado = pausado`; no se le vuelve a escribir |
 | `pausado` | `s3` | Un clic válido, o vuelve a entrar por el formulario | `correo_estado = activo` |
+| sin segmento | `s3` | Calificó, aceptó marketing, no tiene cita y su ventana de 7 días de RN-09 ya cerró (D9) | `lead_eventos`; parte en el primer correo quincenal, nunca en la invitación |
+| `s3` o `s4` | `se` | Pide la oferta `escritura` y califica (D10) | Al terminar SE vuelve a `s3` |
 | cualquiera | fuera | Baja, rebote duro o queja de spam | `correo_estado` y `consentimiento_marketing = false` (RN-27) |
 
 **La asistencia no cambia el segmento:** decide qué rama de S2 corre. Sin respuesta a la asistencia después de 72
@@ -134,6 +138,7 @@ Migración `supabase/migrations/20261230120000_campana_segmentos.sql`. Todo lo d
 | `asistio_aviso_en` | `leads` · timestamptz | Cuándo salió el aviso al dueño | Que el aviso salga una sola vez por cita |
 | `correo_pausado_en` | `leads` · timestamptz | Cuándo se pausó por desinterés | Regla de los 90 días de S3 (RF-65) |
 | `boletin_ultimo_envio` | `leads` · timestamptz | Último boletín enviado | Que el boletín salga una vez al mes (RF-66) |
+| `correo_ultima_apertura` | `leads` · timestamptz | Última apertura registrada | Que `iapro_email_ultima_apertura` del CRM no quede con una fecha vieja que parece actual. Solo referencia: ninguna decisión la lee (RN-12) |
 
 Valores de `correo_secuencia`: `s1` · `s2` · `s3` · `s4` · `se` (la de la oferta `escritura`) · `ninguna`.
 Valores de `correo_estado` (ya existentes): `activo` · `terminado` · `agendo` · `baja` · `rebote` · `queja` ·
