@@ -2,7 +2,7 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "revision",
+  "etapa": "aprobacion",
   "vueltas": 3,
   "riesgo": null,
   "bloqueo": null,
@@ -109,6 +109,12 @@
       "resultado": "verde",
       "fecha": "2026-12-30T22:09:49.149Z",
       "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-30T22:14:49.099Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
     }
   ],
   "tanda": {
@@ -129,7 +135,7 @@
           "RF-61"
         ],
         "base": true,
-        "etapa": "revision",
+        "etapa": "aprobacion",
         "resultado": null,
         "vueltas": 3,
         "causa": null,

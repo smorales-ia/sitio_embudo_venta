@@ -6,8 +6,15 @@
       "severidad": "baja",
       "archivo": ".claude/skills/plataforma-datos/SKILL.md",
       "linea": 79,
-      "detalle": "La skill dice que las 9 propiedades iapro_email_* e iapro_interes «las escribe solo src/lib/email/rutas.ts». Desde este bloque las escribe el adaptador src/lib/proveedores/hubspot-crm.ts (propiedadesDeCorreo, líneas 143-162) desde leads.correo_*, por la Respuesta RF-61 · P4, y rutas.ts ya no las nombra (C26 verificado: solo hubspot-crm.ts y su test). La intención de la regla se conserva (solo servidor, solo por hubspot.ts y su adaptador, valores que son opción del portal), pero la letra quedó vieja. Ningún agente toca .claude/: es del responsable o del bibliotecario.",
+      "detalle": "Sigue vigente desde la vuelta 2: la skill dice que las 9 propiedades iapro_email_* e iapro_interes «las escribe solo src/lib/email/rutas.ts». Desde este bloque las escribe el adaptador src/lib/proveedores/hubspot-crm.ts (propiedadesDeCorreo, líneas 143-162) desde leads.correo_*, por la Respuesta RF-61 · P4, y rutas.ts ya no las nombra (C26: solo hubspot-crm.ts y su test). La intención de la regla se conserva (solo servidor, solo por hubspot.ts y su adaptador, solo valores que son opción del portal), pero la letra quedó vieja. Ningún agente toca .claude/: es del responsable o del bibliotecario.",
       "sugerencia": "Al cerrar la tanda, cambiar esa frase por «Las escribe solo el adaptador src/lib/proveedores/hubspot-crm.ts, desde leads.correo_* (RF-61)». No bloquea este bloque."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/hubspot-crm.ts",
+      "linea": 396,
+      "detalle": "estadoCorreoS1() se apoya en buscarContactos (src/lib/hubspot.ts:167 y :180-205), que corta en 50 páginas de 100 contactos y devuelve ok: true sin avisar que quedó lista incompleta. Si el portal tuviera más de 5000 contactos con iapro_email_estado, la salida importar_estado_s1 se cerraría «hecha» (src/lib/salidas.ts:495-497) con parte del estado sin copiar, y esos leads entrarían a S1 desde el correo 1 (correo repetido a personas reales; riesgo de datos que la spec §6 nombra). Hoy el portal está lejos de esa cifra y la copia corre una sola vez, por eso es baja. hubspot.ts está en «Alcance NO» de la spec.",
+      "sugerencia": "Para una tarea aparte: que buscarContactos devuelva una marca `truncado` cuando agota MAX_PAGINAS con `paging.next.after` presente, y que estadoCorreoS1() lance en ese caso para que la salida sume un intento en vez de cerrarse con datos incompletos. No bloquea este bloque."
     }
   ]
 }
