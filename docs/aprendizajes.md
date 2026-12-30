@@ -324,3 +324,40 @@ sumó ~3 h en cuatro pasadas.
   (`tests/integracion-nace-verde`, ya enviada). La forma del token está escrita dos veces, en el servidor y en el
   navegador (`secretos/forma-de-token-duplicada`, deuda baja). 16 capturas traen un resumen de más de 200 caracteres
   y la de recepción no trae el número del issue.
+
+### 2026-12-29 — Tarea #142 · Tanda E de escritura: publicaciones, respuesta automática en redes y privacidad (RF-57 a RF-60, RN-23, INT-1)
+**Contexto:** tanda de 6 bloques, riesgo alto, 1 vuelta por bloque, 6 gates verdes y 0 rojos, auditoría PASA; PR #143,
+ya en `dev`. Duró ~6 h y la fase de pruebas se llevó ~3,8 h (incluye dos esperas de la tanda).
+- **La política promete borrar a los 90 días lo que la cola sigue guardando:** la purga diaria solo borra
+  `interacciones`, y las salidas «social» de la cola guardan el id de la cuenta y el texto sin plazo. El revisor de
+  código lo vio en el bloque 1, el aprobador lo mandó «a otro bloque» dos veces y ninguno lo construyó; quedó en
+  «Pendientes» del PR, antes de suscribir el webhook de Meta. Firma `spec/retencion-en-cola-de-salida` (issue pedido).
+  El lado de la fábrica (un descarte que pasa a otro bloque de la tanda se pierde) suma a
+  `tanda/choque-entre-specs-hermanas`, ya enviada.
+- **El script de riesgo dejó en «bajo» el código que responde solo en Instagram y Facebook** (`src/lib/social.ts`) y
+  el revisor lo subió a alto a mano; es la cuarta vez de la misma familia. Firma `factory/riesgo-lib-que-encola-salidas`
+  (issue pedido).
+- **Dos skills de proyecto quedaron atrás** por respuestas del issue: el dominio de los enlaces ya es `iapro.cl` (R1) y
+  `embudo-salidas` también pide la purga cada día a las 4:00 (R2); seis capturas de cuatro agentes lo anotaron. Es una
+  fuga de RO-01 (`spec/skills-atrasadas`): van como propuestas en el PR de reglas.
+- **Dos cruces con Meta no los puede ver el gate:** si el id del video de Facebook es el mismo que trae el aviso de un
+  comentario, y si Meta acepta el mensaje directo a quien solo comentó (puede pedir la respuesta privada por
+  comentario). Se confirman con la primera publicación real. Firmas `api/meta-id-video-distinto-de-post` y
+  `api/meta-respuesta-privada`. El sondeo del Reel dentro de un nodo Code puede chocar con el tiempo máximo de n8n
+  (`n8n/tiempo-maximo-nodo-code`) y, si la confirmación a la app falla, el video se publica dos veces
+  (`api/confirmacion-sin-reintento-duplica`, riesgo aceptado en la spec).
+- **Seis decisiones quedaron abiertas** (aviso de comentarios de LinkedIn, palabra clave en la Spec, filas de la
+  política, el enlace del mensaje espontáneo, el asunto del aviso de LinkedIn y quién hace el adaptador de redes): van
+  juntas como issue pedido. Firma `spec/decisiones-tanda-e-escritura`. La Spec sigue sin marcar lo construido porque su
+  ruta está bajo candado (`factory/spec-en-ruta-fija-del-candado`, ya enviada).
+- Al buzón de la fábrica: la firma de n8n se recalcula en cada petición si la pasada dura más de 180 s
+  (`n8n/firma-reloj-por-peticion`), una tabla indexada con un valor de red usa `Object.hasOwn`
+  (`n8n/indice-objeto-sin-hasown`), los webhooks leen el cuerpo sin tope (`api/webhook-cuerpo-sin-tope`), una RPC que
+  borra no se reintenta a ciegas tras un corte (`api/rpc-destructiva-con-timeout-corto`), el `fetch` simulado se
+  comprueba en tiempo de llamada (`tests/fetch-stub-en-tiempo-de-llamada`) y el guardia frenó un grep de patrones de
+  claves (`comandos/grep-secretos-bloqueado-por-guardia`).
+- Sembrar el Supabase de mentira leyendo la migración del bloque dejó un solo test que cruza los cuatro requisitos:
+  es el patrón para el check ya pedido (`tests/modelo-supabase-en-memoria-copiado-por-tanda`). Dos premisas se
+  afirmaron sin medir (`metodo/premisa-medida`, dos fugas) y el candado volvió a frenar un `grep -r` sobre `src`
+  (`comandos/candado-grep-carpeta`, fuga). `estado.mjs pedido` se negó otra vez en la integración
+  (`tanda/pedido-en-integracion`, 4.ª tarea). Una captura no trae el número del issue.
