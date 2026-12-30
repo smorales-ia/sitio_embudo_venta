@@ -166,6 +166,7 @@ Quien va a mitad de S1 sigue en su paso, y HubSpot queda como copia al día para
 | `src/lib/salidas.ts` | modificar | tipo `importar_estado_s1` en la pasada `crm`; columnas de correo en la lectura del lead; lectura del estado de la importación y llamada a `pasadaSecuenciaDiagnostico` |
 | `src/lib/salidas.test.ts` | modificar | C6, C7, C8 (b) y C19 |
 | `src/lib/salidas-rutas.test.ts` | modificar | solo si una prueba existente cuenta las llamadas a `fetch` y la lectura nueva del estado de la importación la mueve |
+| `src/lib/integracion-cerebro.test.ts` | modificar | solo dos ajustes que exigen C6, C7, C1 y C19: en «C13 · una salida de negocio con el CRM sin pipeline espera pendiente», la lista `tipo=in.(…)` debe contener `upsert_contacto`, `negocio` y `mover_negocio` (la misma forma de `src/lib/salidas.test.ts`), y en «C9 · cada columna que la cola usa existe en las migraciones», el barrido lee también `supabase/migrations/20261230120000_campana_segmentos.sql`; ningún otro caso cambia |
 | `src/lib/supabase.ts` | modificar | solo si `LeadRow` debe admitir números (`correo_paso`, `correo_clics`) |
 | `src/lib/proveedores/crm.ts` | modificar | método opcional `estadoCorreoS1()` en `ProveedorCrm` |
 | `src/lib/proveedores/hubspot-crm.ts` | modificar | `estadoCorreoS1()` y la copia de las 9 propiedades de correo en `upsertContacto` |

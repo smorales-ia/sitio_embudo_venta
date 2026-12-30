@@ -19,7 +19,10 @@
       { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm, manejarPendientesSalidas", "util": "si" },
       { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads, pasadaSecuenciaEscritura", "util": "si" },
       { "ruta": "src/lib/email/secuencia.ts", "seccion": "propiedadesEvento", "util": "si" },
-      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" }
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "seccion": "pendientes 1 a 3 (vuelta 2)", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "C13 líneas 671-676, C9 líneas 682-742", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "líneas 204-216 (unión de las §4 de la tanda)", "util": "si" }
     ],
     "no_encontrado": [
       {
@@ -117,6 +120,22 @@
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": false,
       "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-07",
+      "tipo": "leccion",
+      "resumen": "Vuelta 2: la §4 de RF-61 no traía src/lib/integracion-cerebro.test.ts, aunque C6/C7 (sumar importar_estado_s1 al filtro tipo=in.(…)) y C1/C19 (correo_ultima_apertura en otra migración) rompían dos aserciones literales de ese test de integración, que INT-1 manda correr tal cual. Al medir la premisa, el redactor debe buscar con Grep los tests de integración existentes que fijan literales que el cambio altera (filtros de URL, listas de migraciones) y ponerlos en la §4 con su ajuste acotado.",
+      "firma": "factory/spec-tests-integracion-literales-en-cuatro",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "linea": 7, "extracto": "src/lib/integracion-cerebro.test.ts no está en la §4 de ninguna spec de la tanda" },
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 673, "extracto": "const tipos = /tipo=in\\.\\(([^)]*)\\)/.exec(lectura?.url ?? \"\")" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar 151 da CE1 ok con el test cambiado",
+      "severidad": "media",
       "confianza": "medida",
       "alcance": "factory"
     }

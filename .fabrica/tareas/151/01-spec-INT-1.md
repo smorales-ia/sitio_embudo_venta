@@ -7,6 +7,8 @@ Estado: LISTA
   de los bloques. `01-spec-RN-24.md` se rehízo para calzar con `01-spec-RF-62.md` y renumeró sus criterios (C1 a C19):
   esta versión cita los números nuevos. Con eso se cerró el choque que la versión anterior dejaba en §7 P1, y C6 se rehízo
   porque la entrada a SE desde `s3` ahora cuenta la ventana desde `leads.creado_en` (`01-spec-RF-62.md` C7 y S3).
+- **Vuelta 2:** solo suma en §3 NO la excepción de `src/lib/integracion-cerebro.test.ts` (dos aserciones que el bloque 1
+  ajusta). Para que C12 no la contradiga, ese archivo sale del segundo comando de C12 y sigue en el primero.
 
 ## 1. Objetivo
 Probar juntas las piezas que los bloques 1 a 3 construyen por separado:
@@ -114,8 +116,19 @@ correo repetido.
 - Cambiar la columna «Estado» de las filas en `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` o correr
   `pnpm spec:mapa`: lo hace una sesión local al cerrar la tanda, y el candado de `docs/_md/**` sigue igual
   (**Respuesta:** INT-1 · P2).
-- Modificar `src/lib/integracion-cerebro.test.ts`, `integracion-escritura.test.ts`, `integracion-seguimiento.test.ts`,
-  `integracion-conversion.test.ts` ni `integracion-redes.test.ts`: se corren tal cual (C12).
+- Modificar `src/lib/integracion-escritura.test.ts`, `integracion-seguimiento.test.ts`, `integracion-conversion.test.ts`
+  ni `integracion-redes.test.ts`: se corren tal cual (C12).
+- Modificar `src/lib/integracion-cerebro.test.ts` más allá de su **única excepción**, que hace el bloque 1 (su fila va en
+  la §4 de `01-spec-RF-61.md`) porque la tanda vuelve falsas dos de sus aserciones:
+  - su C13 (línea 673) deja de exigir el texto literal `tipo=in.(upsert_contacto,negocio,mover_negocio)` y pasa a exigir
+    que la lista de `tipo=in.(…)` contenga `upsert_contacto`, `negocio` y `mover_negocio`, con la misma forma de
+    `src/lib/salidas.test.ts:361-362`, porque `01-spec-RF-61.md` C6 y C7 suman `importar_estado_s1` a esa lista;
+  - su C9 (líneas 682-728) lee también `supabase/migrations/20261230120000_campana_segmentos.sql` (con su `try/catch`,
+    como la migración de negocios) y la suma a la condición «existe», porque `01-spec-RF-61.md` C1 crea ahí
+    `leads.correo_ultima_apertura` y C19 la lee en la pasada `crm`.
+
+  Nada más del archivo cambia, el barrido de C9 no se afloja, y el archivo se corre como los demás (primer comando de
+  C12). Fuente: pendientes 1 a 3 de la aprobación de la vuelta 1 de esta tarea.
 - Aplicar la migración en Supabase, despublicar `embudo-email-envios` en el n8n **iapro** · **PRODUCCIÓN** o hablar con
   HubSpot real: pasos de Sergio (§6).
 
@@ -382,12 +395,13 @@ CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/151/` · CE2 ninguna
 - **C12** · Dado la rama con los cuatro bloques · Cuando corren, después de
   `test -d node_modules || pnpm install --frozen-lockfile`:
   - `pnpm vitest run src/lib/integracion-campana.test.ts src/lib/correos src/lib/migracion-campana-segmentos.test.ts src/lib/salidas.test.ts src/lib/salidas-rutas.test.ts src/lib/salidas-n8n.test.ts src/lib/proveedores src/lib/email src/lib/n8n-sin-negocio.test.ts src/lib/recordatorios.test.ts src/lib/recordatorios-n8n.test.ts src/lib/avisos.test.ts src/lib/integracion-cerebro.test.ts src/lib/integracion-escritura.test.ts src/lib/integracion-seguimiento.test.ts src/lib/integracion-conversion.test.ts src/lib/integracion-redes.test.ts`;
-  - `git diff --name-only origin/dev...HEAD -- 'n8n' 'src/content' 'src/lib/recordatorios.ts' 'src/lib/avisos.ts' 'src/app/api/recordatorios' 'src/app/api/email/brevo/route.ts' 'src/app/api/email/baja/route.ts' 'src/app/agendar' 'src/lib/email/token.ts' 'src/lib/hubspot.ts' 'src/lib/registroLead.ts' 'supabase/migrations/20261128200000_leads.sql' 'supabase/migrations/20261214120000_embudo_escritura.sql' 'src/lib/integracion-cerebro.test.ts' 'src/lib/integracion-escritura.test.ts' 'src/lib/integracion-seguimiento.test.ts' 'src/lib/integracion-conversion.test.ts' 'src/lib/integracion-redes.test.ts' ':(exclude).fabrica'`.
+  - `git diff --name-only origin/dev...HEAD -- 'n8n' 'src/content' 'src/lib/recordatorios.ts' 'src/lib/avisos.ts' 'src/app/api/recordatorios' 'src/app/api/email/brevo/route.ts' 'src/app/api/email/baja/route.ts' 'src/app/agendar' 'src/lib/email/token.ts' 'src/lib/hubspot.ts' 'src/lib/registroLead.ts' 'supabase/migrations/20261128200000_leads.sql' 'supabase/migrations/20261214120000_embudo_escritura.sql' 'src/lib/integracion-escritura.test.ts' 'src/lib/integracion-seguimiento.test.ts' 'src/lib/integracion-conversion.test.ts' 'src/lib/integracion-redes.test.ts' ':(exclude).fabrica'`.
 
   · Entonces:
-  - el primero termina sin ningún `failed`;
+  - el primero termina sin ningún `failed` (incluye `src/lib/integracion-cerebro.test.ts`, con la excepción de §3 NO);
   - el segundo no imprime nada: no cambian los textos de S1 y de SE, n8n, los recordatorios y avisos de la cita, las
     rutas de RF-36 a RF-38, las migraciones aplicadas ni las integraciones de las tandas anteriores.
+    `src/lib/integracion-cerebro.test.ts` no va en este comando: lo modifica el bloque 1 (§3 NO).
 
   · **Verifica:** los dos comandos exactos de arriba. Son comandos y no tests porque miden la suite y el diff de la rama.
 
