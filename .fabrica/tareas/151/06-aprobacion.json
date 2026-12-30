@@ -1,0 +1,11 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "pendientes": [
+    "[probador-rojo] src/lib/integracion-cerebro.test.ts:673 — C13 (INT-1 de RF-51) exige el texto literal «tipo=in.(upsert_contacto,negocio,mover_negocio)», y RF-61 · C6/C7 (spec §3 SÍ «Copia del estado de S1») obligan a sumar importar_estado_s1 a esa lista. Cambiar la aserción a la misma forma de src/lib/salidas.test.ts:361-362: extraer la lista de tipo=in.(…) y exigir que contenga upsert_contacto, negocio y mover_negocio. Solo esa línea; el resto del caso queda igual — verifica: pnpm exec vitest run src/lib/integracion-cerebro.test.ts deja «C13 · una salida de negocio con el CRM sin pipeline espera pendiente» en verde",
+    "[probador-rojo] src/lib/integracion-cerebro.test.ts:682-728 — C9 busca «add column if not exists <col>» solo en tres migraciones fijas, y RF-61 · C1 crea leads.correo_ultima_apertura en supabase/migrations/20261230120000_campana_segmentos.sql, que RF-61 · C19 obliga a leer dentro de leads(...) en la pasada crm. Leer también esa migración (igual que crmNegocioSql, con su try/catch) y sumarla a la condición «existe» de la línea 727. No se afloja nada más del barrido — verifica: el mismo vitest deja «C9 · cada columna que la cola usa existe en las migraciones» en verde y pnpm test queda en 640/640",
+    "[probador-rojo] .fabrica/tareas/151/01-spec-RF-61.md §4 — src/lib/integracion-cerebro.test.ts no está en la §4 de ninguna spec de la tanda y 01-spec-INT-1.md:117-118 dice que se corre tal cual; sin una fila «modificar · solo C13:673 y la lista de migraciones de C9», el cambio de arriba rompe CE1 en la auditoría. El director suma esa fila a la §4 de RF-61 (y la excepción en el §3 NO de INT-1) antes de relanzar probador-rojo — verifica: node scripts/fabrica/alcance.mjs verificar 151 da CE1 ok con el test cambiado",
+    "[gate] la revisión de la vuelta 1 quedó «omitida» por el gate rojo: en la vuelta 2 corren revisor-seguridad y revisor-codigo (carril sin-ui) sobre el diff completo antes de volver al aprobador — verifica: existen 05-rev-seguridad.json y 05-rev-codigo.json con su captura -bloque1-vuelta2"
+  ],
+  "descartes": []
+}
