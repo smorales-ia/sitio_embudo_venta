@@ -58,7 +58,25 @@ Los casos de `motor.test.ts` y de `secuencia-diagnostico.test.ts` no se han ejec
 - C26 · `grep -rlE "iapro_email_|iapro_interes" src …` · búsqueda en el repo. Mis tests no suman archivos a esa lista.
 - C27 · `pnpm vitest run …` de la spec · es correr la suite ya existente.
 
+## Vuelta 2 · pendientes [probador-rojo] de `06-aprobacion.json`
+| Pendiente | Archivo de test | Caso | Antes fallaba con | Cambio |
+|---|---|---|---|---|
+| 1 | `src/lib/integracion-cerebro.test.ts` | «C13 · una salida de negocio con el CRM sin pipeline espera pendiente» | no contiene `tipo=in.(upsert_contacto,negocio,mover_negocio)` porque la lista suma `importar_estado_s1` | exige que la lista contenga los tres tipos (forma de RF-51 · C3) |
+| 2 | ídem | «C9 · cada columna que la cola usa existe en las migraciones» | `leads.correo_ultima_apertura: expected false to be true` | lee además `20261230120000_campana_segmentos.sql` |
+
+Son aserciones viejas puestas al día: el código de la vuelta 1 ya existe, así que ahora pasan (no hay rojo nuevo).
+
+- `pnpm exec vitest run src/lib/integracion-cerebro.test.ts` → 14 pasados, 0 fallidos.
+- `pnpm exec vitest run` → 56 archivos, 640 pasados, 0 fallidos.
+- `pnpm typecheck` sin errores · `eslint` del archivo tocado sin avisos.
+
+**Pendiente 3, sin hacer (es del director):** `src/lib/integracion-cerebro.test.ts` sigue sin fila en la §4 de
+`01-spec-RF-61.md` y `01-spec-INT-1.md` §3 NO (líneas 117-118) sigue diciendo que no se modifica. `alcance.mjs
+verificar 151` mira solo lo commiteado (`base...HEAD`): hoy da CE1 OK, pero con este cambio commiteado y sin esa fila
+CE1 va a fallar en la auditoría.
+
 ## Candado (el constructor no puede editarlos)
+- `src/lib/integracion-cerebro.test.ts` (vuelta 2)
 - `src/lib/migracion-campana-segmentos.test.ts`
 - `src/lib/correos/motor.test.ts`
 - `src/lib/correos/secuencia-diagnostico.test.ts`
