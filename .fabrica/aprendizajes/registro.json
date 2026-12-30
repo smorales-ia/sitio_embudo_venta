@@ -28,7 +28,7 @@
     "ultimo_completo": "2026-12-29",
     "tipo": "ligero",
     "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json (bateria.mjs preguntas sale 1 con ENOENT); sin puntaje en esta corrida · sembrar una batería propia rompe scripts/fabrica/bateria.check.mjs:89 (supone la batería de la fábrica): va como pedido a la fábrica (2026-12-29)",
-    "nota_ligero": "2026-12-30: frenos.mjs barrido pidió completo, pero este proyecto no trae batería ciega (se quitó a propósito en 8440636; bateria.mjs preguntas sale con ENOENT): va como barrido ligero, sin batería ni brain:check/spec:check"
+    "nota_ligero": "2026-12-30 (dos corridas): frenos.mjs barrido pidió completo (la segunda vez porque el brain cambió en dev: 4e3fa00, Spec §2.7 campaña de email marketing), pero este proyecto no trae batería ciega (se quitó a propósito en 8440636; bateria.mjs preguntas sale con ENOENT): va como barrido ligero, sin batería ni brain:check/spec:check; sin tareas ni sesiones pendientes"
   },
   "firmas": {
     "migraciones/ro-02": {
