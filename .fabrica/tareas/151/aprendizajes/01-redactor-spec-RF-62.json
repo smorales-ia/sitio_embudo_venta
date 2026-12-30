@@ -2,33 +2,35 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-30T18:00:00.000Z",
+  "fecha": "2026-12-30T19:40:00.000Z",
   "paso": "spec",
   "issue": 151,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/issue.md", "seccion": "Respuestas", "util": "si" },
       { "ruta": ".fabrica/tareas/151/00-recepcion.md", "util": "si" },
       { "ruta": ".fabrica/tareas/151/contexto.md", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.7, RF-62, RN-24, RN-16, RN-19", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 172-221)", "util": "si" },
-      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4, §7 a §10", "util": "si" },
-      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 y §5 (issues #151, #152, #153)", "util": "si" },
-      { "ruta": "supabase/migrations/20261128200000_leads.sql", "seccion": "lead_eventos y grants", "util": "si" },
-      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "triggers leads_evento_cambio y leads_crm_cambio", "util": "si" },
-      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
-      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas", "util": "si" },
-      { "ruta": "src/lib/email/secuencia.ts", "seccion": "puedeRecibir, siguienteCorreo, transicion", "util": "parcial" }
+      { "ruta": ".fabrica/tareas/151/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "seccion": "C3, C4, C8 (importación y su espera)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "seccion": "§3 precedencia y transicionSegmento", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "§6 riesgos encontrados al medir", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.6, §2.7, §6.6, RF-62, RN-24, RN-19, RF-53", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (172-221), §6.6 (342-352)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4", "util": "parcial" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "issues #152 y #153 (140-180)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "columnas, leads_registrar_evento, triggers", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "COLUMNAS_LEAD, urlLeads, siguienteCorreoSe, marcaDelEnvio", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas (440-549)", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Qué segmento tiene un lead califica con consentimiento que nunca entró a S1 (más de 7 días)?",
-        "donde_busco": ["Spec §2.7 RN-24", "docs/campana-marketing/01-diseno-construccion.md §3"]
+        "pregunta": "¿Dónde están las decisiones D9 y D10 que citan las Respuestas del issue?",
+        "donde_busco": ["docs/campana-marketing/01-diseno-construccion.md §0 (solo D1 a D8)"]
       },
       {
-        "pregunta": "¿Quién escribe lead_eventos cuando cambia correo_secuencia?",
-        "donde_busco": ["Spec §2.7 RF-62", "docs/campana-marketing/01-diseno-construccion.md §4"],
-        "respuesta_hallada_en": "supabase/migrations/20261128200000_leads.sql:98 (solo grant select: tiene que ser un trigger; hoy no mira correo_secuencia)"
+        "pregunta": "¿Desde cuándo se mide la ventana de 7 días de SE para quien viene de s3 o s4 del Diagnóstico?",
+        "donde_busco": ["Spec §6.6 RF-53", "issue.md §Respuestas RF-62 · P2", "docs/campana-marketing/01-diseno-construccion.md §3"]
       }
     ]
   },
@@ -36,66 +38,66 @@
     {
       "id": "redactor-spec-01",
       "tipo": "decision_de_producto_pendiente",
-      "resumen": "RN-24 no da segmento a un lead califica con la casilla que nunca entró a S1 (más de 7 días): la spec lo deja sin tocar (P1).",
-      "firma": "spec/segmento-sin-condicion",
+      "resumen": "La respuesta RF-62 · P2 deja entrar a SE a quien viene de s3 o s4, pero RF-53 mide la ventana de 7 días desde creado_en: un lead antiguo del Diagnóstico nunca entra. La spec aplica RF-53 tal cual (S3, P1).",
+      "firma": "spec/ventana-se-desde-diagnostico",
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "s1 quien cumple RN-09; s2 ...; s3 quien tiene calificacion = no_es_momento o terminó S1 o S2 sin agendar" }
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 346, "extracto": "sin correo_estado, creado hace más de 2 horas y menos de 7 días" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 213, "extracto": "return edad >= ENTRADA_HASTA_MS && edad <= ENTRADA_DESDE_MS ? 1 : null;" }
       ],
       "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C7 de 01-spec-RF-62.md (s3 con creado_en de 8 días devuelve null)",
       "severidad": "baja",
       "confianza": "medida",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-24", "RN-09"]
+      "reglas_relacionadas": ["RF-53", "RN-19", "RN-24"]
     },
     {
       "id": "redactor-spec-02",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "Con el segmento guardado, quien está en s3 o s4 del Diagnóstico ya no entra a SE si vuelve por escritura (RN-19); antes sí entraba (P2).",
-      "firma": "spec/segmento-cruza-ofertas",
-      "evidencia": [
-        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 208, "extracto": "if (lead.correo_secuencia && lead.correo_secuencia !== \"se\") return null;" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 205, "extracto": "RF-62 ... lo guarda en leads.correo_secuencia; un lead sin consentimiento_marketing queda en ninguna" }
-      ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "C15 de 01-spec-RF-62.md (ninguna no cierra la entrada a SE; s3 sí)",
-      "severidad": "media",
-      "confianza": "medida",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-19", "RN-24", "RF-53"]
-    },
-    {
-      "id": "redactor-spec-03",
-      "tipo": "leccion",
-      "resumen": "La Spec pide fila en lead_eventos por cada cambio de segmento, pero la app no tiene permiso de escritura en esa tabla: va por trigger en la migración.",
-      "firma": "spec/historial-por-trigger",
-      "evidencia": [
-        { "ruta": "supabase/migrations/20261128200000_leads.sql", "linea": 98, "extracto": "grant select on public.lead_eventos to service_role;" },
-        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 140, "extracto": "when ( old.paso_embudo is distinct from new.paso_embudo ... or old.oferta is distinct from new.oferta )" }
-      ],
-      "destino_sugerido": "dato_brain",
-      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "C9 y C10 de 01-spec-RF-62.md leen la migración de la campaña",
-      "severidad": "media",
-      "confianza": "medida",
-      "alcance": "proyecto"
-    },
-    {
-      "id": "redactor-spec-04",
       "tipo": "dato_brain_falso",
-      "resumen": "La recepción dice que las tandas B y C no tienen número; el plan dice que son los issues #152 y #153.",
-      "firma": "spec/hermanos-con-numero",
+      "resumen": "Las Respuestas citan las decisiones D9 y D10 «del diseño», pero el diseño de la copia del repo solo trae D1 a D8; también RN-13 sigue con el id de HubSpot aunque la respuesta RF-61 · P3 dice que el PR #158 lo corrigió.",
+      "firma": "spec/diseno-atrasado-respecto-de-respuestas",
       "evidencia": [
-        { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "linea": 148, "extracto": "Ya creado (30-dic-2026): issue #152" },
-        { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "linea": 166, "extracto": "Ya creado (30-dic-2026): issue #153" }
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 29, "extracto": "| **D8** | **Ningún secreto nuevo, ninguna cuenta nueva, ningún workflow nuevo** |" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 191, "extracto": "RN-13 | Los enlaces de los correos llevan un token `<id de HubSpot>.<firma>`" }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": false,
       "severidad": "baja",
-      "confianza": "medida",
+      "confianza": "inferida",
       "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "La pasada de segmentos tiene que esperar la importación del estado de S1: importar_estado_s1 solo copia a filas con correo_secuencia nulo, y un segmento escrito antes haría perder el paso de S1 (más aún con la respuesta RF-62 · P1, que manda a s3 a los leads fuera de la ventana).",
+      "firma": "spec/segmento-espera-importacion",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "linea": 194, "extracto": "toca solo las filas con `correo_secuencia is null and correo_estado is null`" },
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 16, "extracto": "la migración copia ... a leads.correo_* por email antes de que el motor nuevo decida" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C13 de 01-spec-RF-62.md",
+      "severidad": "alta",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RF-61"]
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "En una tanda, dos specs del mismo bloque (RF-62 y RN-24) definían la misma función (segmentoDe) con precedencias distintas; al reescribir, cada spec debe dueña de funciones distintas y la otra solo suma excepciones nombradas, para que el 01-spec.md compuesto no se contradiga.",
+      "firma": "tanda/misma-funcion-dos-specs",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "linea": 292, "extracto": "Las dos precedencias de `segmentoDe` (`01-spec-RF-62.md` §3 y `01-spec-RN-24.md` §3) no son iguales" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
     }
   ]
 }

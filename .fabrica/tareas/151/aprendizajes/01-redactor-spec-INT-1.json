@@ -2,117 +2,104 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-30T20:00:00.000Z",
+  "fecha": "2026-12-30T22:30:00.000Z",
   "paso": "spec",
   "issue": 151,
   "lecturas": {
     "archivos": [
-      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo, §Candado", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/issue.md", "seccion": "§Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/tanda.md", "util": "parcial" },
       { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "util": "si" },
       { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "seccion": "versión rehecha y renumerada (C1 a C19)", "util": "si" },
       { "ruta": ".fabrica/tareas/151/01-spec-RN-25.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/142/01-spec-INT-1.md", "seccion": "forma de una spec de integración", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 172-221), §2.1.1 (líneas 109-117)", "util": "si" },
-      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4, §9 y §10", "util": "si" },
-      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 Tanda A y §6", "util": "si" },
-      { "ruta": "src/lib/salidas.ts", "seccion": "armarSalida, pasadaCrm, manejarPendientesSalidas", "util": "si" },
-      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo, manejarBaja, leadDelToken", "util": "si" },
-      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe, entregar, pasadaSecuenciaEscritura", "util": "si" },
-      { "ruta": "n8n/codigo/salidas.mjs", "util": "si" },
-      { "ruta": "src/lib/integracion-conversion.test.ts", "seccion": "modelo de triggers (líneas 172-230)", "util": "si" },
-      { "ruta": "src/app/api/salidas/pendientes/route.ts", "util": "si" },
-      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" }
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "versión anterior", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads (137-149), siguienteCorreoSe (178-223), marcaDelEnvio (226-239)", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "orden de etapas", "util": "parcial" }
     ],
-    "no_encontrado": [
-      {
-        "pregunta": "¿Qué impide que la pasada de segmentos escriba correo_secuencia en un lead de S1 antes de que la importación copie su estado?",
-        "donde_busco": [".fabrica/tareas/151/01-spec-RF-62.md §3", ".fabrica/tareas/151/01-spec-RF-61.md C3 y C8", "docs/campana-marketing/01-diseno-construccion.md §1 y §2"],
-        "respuesta_hallada_en": "Nada en las specs de los bloques: la cubre INT-1 · C3 con el pedido de issue.md:16 («Nadie puede perder su paso»)"
-      }
-    ]
+    "no_encontrado": []
   },
   "items": [
     {
       "id": "redactor-spec-01",
       "tipo": "leccion",
-      "resumen": "La pasada de segmentos de RF-62 no espera la importación de RF-61, y la importación salta filas con correo_secuencia: un lead de S1 en su ventana de 7 días podía perder su paso y recibir s1-e1 otra vez.",
-      "firma": "spec/tanda-orden-de-pasadas-importacion",
+      "resumen": "Cuando una spec hermana de la tanda se rehace para alinearse con otra, INT-1 no basta con renumerar citas: hay que volver a pasar cada dato sembrado por las reglas nuevas. Al alinear RN-24 con RF-62, la entrada a SE desde s3 pasó a contar la ventana desde leads.creado_en y Olga (40 días) dejó de poder entrar a SE: el C6 anterior de INT-1 se volvió incumplible y hubo que rehacerlo con otra persona (Carla).",
+      "firma": "spec/int-1-fixture-tras-realinear-hermanas",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "linea": 60, "extracto": "`manejarPendientesSalidas` (`src/lib/salidas.ts`) llama a `pasadaSegmentos` en cada pasada firmada" },
-        { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "linea": 194, "extracto": "toca solo las filas con `correo_secuencia is null and correo_estado is null`" },
-        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 16, "extracto": "Nadie puede perder su paso en la secuencia" }
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "linea": 79, "extracto": "Todas las demás condiciones de RF-53 siguen iguales: oferta, calificación, consentimiento, sin cita, `correo_estado` nulo y ventana desde `creado_en`." },
+        { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "linea": 334, "extracto": "la entrada a SE es la de RF-62 (C7): `correo_estado` nulo y ventana desde `leads.creado_en`" }
       ],
-      "destino_sugerido": "test",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "src/lib/integracion-campana.test.ts › «INT-1 · C3»",
-      "severidad": "alta",
-      "confianza": "inferida",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-61", "RF-62", "RN-24"]
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
     },
     {
       "id": "redactor-spec-02",
-      "tipo": "regla_contradictoria",
-      "resumen": "RF-62 dice que pasadaSegmentos guarda solo correo_secuencia y RN-24 S7 que usa transicionSegmento (con agendo y correo_agendo_desde): según el orden de las pasadas se pierde RN-14 al agendar.",
-      "firma": "spec/tanda-dos-specs-un-patch",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Sigue abierta la ventana de 2 horas a 7 días para entrar a SE desde s3 o s4: las dos specs del bloque 2 ya la cuentan desde leads.creado_en (supuesto), pero la Respuesta RF-62 · P2 no lo dice. Con esa lectura, casi nadie de s3 por D9 (más de 7 días) entrará nunca a SE. Si Sergio la contesta al revés, INT-1 · C6 se rehace.",
+      "firma": "producto/ventana-entrada-se-desde-s3",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "linea": 58, "extracto": "hace un `PATCH` a ese lead con `{ \"correo_secuencia\": <segmento> }`" },
-        { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "linea": 168, "extracto": "`RF-62` usa estas dos funciones (no las duplica) para guardar el segmento" }
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "linea": 381, "extracto": "¿Debe medirse desde que pidió `escritura`?" },
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 27, "extracto": "sí, entra a SE y sale del segmento del Diagnóstico mientras dure" }
       ],
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "src/lib/integracion-campana.test.ts › «INT-1 · C1» (Felipe queda s2, agendo, s1-e3)",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
       "severidad": "media",
       "confianza": "medida",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-62", "RN-24", "RN-14"]
+      "reglas_relacionadas": ["RF-53", "RN-24", "RN-19"]
     },
     {
       "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Respuesta RF-62 · P2 cuenta con RN-25 para que quien pasa de s3 o s4 a SE no reciba dos correos seguidos, pero con la entrada de RF-53 (correo_estado nulo) nadie que ya recibió un correo de S1 puede entrar a SE en la tanda A: el choque solo será posible cuando #153 mande correos a s3 y s4, y entonces habrá que decidir si esos correos dejan correo_estado (y cierran la entrada a SE) o no.",
+      "firma": "producto/entrada-se-tras-correos-s3",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 205, "extracto": "if (!estado) {" },
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 27, "extracto": "RN-25 ya impide que reciba dos correos con menos de 2 días." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "INT-1 · C6: Olga (s3, correo_estado terminado) no recibe se-e1",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RF-53", "RF-65"]
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_contradictoria",
+      "resumen": "01-spec-RF-61.md S4 justifica que la pasada de S1 no lea la cola citando RN-25 C3 (01-spec-RN-25.md:119-122), pero la RN-25 vigente no tiene ese requisito: C3 solo prohíbe URLs con api.hubapi.com, aviso_cita o recordatorio, y las líneas citadas son el fixture. El diseño (importacionS1Hecha) sigue valiendo; la cita quedó vieja.",
+      "firma": "spec/cita-vieja-entre-hermanas",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "linea": 549, "extracto": "porque RN-25 C3 (`01-spec-RN-25.md:119-122`) exige que la pasada de S1 no haga ningún `GET` a `/rest/v1/salidas`" },
+        { "ruta": ".fabrica/tareas/151/01-spec-RN-25.md", "linea": 145, "extracto": "ninguna URL pedida al `fetch` simulado contiene `api.hubapi.com`, `aviso_cita` ni `recordatorio`" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61", "RN-25"]
+    },
+    {
+      "id": "redactor-spec-05",
       "tipo": "dato_brain_falso",
       "resumen": "Al mezclar la tanda, la skill plataforma-datos queda falsa: dice que las iapro_email_* las escribe solo src/lib/email/rutas.ts y que el estado de S1 sigue en HubSpot hasta TBD-20; plataforma-automatizacion lista embudo-email-envios y RF-34/RF-35 como vigentes.",
       "firma": "brain/skill-datos-s1-en-hubspot",
       "evidencia": [
-        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "`iapro_email_clics` · `iapro_email_agendo_desde` · `iapro_interes`. Las escribe solo `src/lib/email/rutas.ts`." },
-        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "el de la S1 (§2.6) sigue en HubSpot hasta TBD-20. Una tarea no mezcla los dos modelos." },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 269, "extracto": "| TBD-20 | ~~Migrar el estado de la secuencia S1 … | cerrado (30-dic-2026) | Pasa a RF-61" }
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "Las escribe solo `src/lib/email/rutas.ts`." },
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "el de la S1 (§2.6) sigue en HubSpot hasta TBD-20" }
       ],
       "destino_sugerido": "claude_carpeta",
       "verificable_con_codigo": false,
       "severidad": "media",
       "confianza": "medida",
       "alcance": "proyecto"
-    },
-    {
-      "id": "redactor-spec-04",
-      "tipo": "dato_brain_falso",
-      "resumen": "El mapa de la Spec marca RF-61 como «retirada» aunque su fila dice «pendiente»: el generador parece leer «quedan retiradas» dentro del texto de la fila.",
-      "firma": "brain/spec-mapa-estado-en-texto",
-      "evidencia": [
-        { "ruta": "docs/brain/spec-mapa.md", "linea": 131, "extracto": "| RF-61 | Un solo motor de correo (cierra TBD-20): la secuencia S1 (§2 | retirada | 204 (§2.7 · retirada) |" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 204, "extracto": "… migración `supabase/migrations/20261230120000_campana_segmentos.sql` | pendiente |" }
-      ],
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep \"^\\| RF-61\" docs/brain/spec-mapa.md debe mostrar «pendiente» tras pnpm spec:mapa",
-      "severidad": "baja",
-      "confianza": "medida",
-      "alcance": "factory"
-    },
-    {
-      "id": "redactor-spec-05",
-      "tipo": "leccion",
-      "resumen": "El redactor no tiene Bash: los grep y git diff de los Verifica (C10) no se pudieron correr antes de escribirlos, como pide spec-factory; se copió la forma ya probada en la INT-1 de #142.",
-      "firma": "spec/verifica-sin-bash",
-      "evidencia": [
-        { "ruta": ".claude/skills/spec-factory/SKILL.md", "extracto": "Si es un grep o un comando, córrelo antes de escribirlo: un criterio es código y tiene bugs (FA-16)." }
-      ],
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": false,
-      "severidad": "baja",
-      "confianza": "medida",
-      "alcance": "factory"
     }
   ]
 }

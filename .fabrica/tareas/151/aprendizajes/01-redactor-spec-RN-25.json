@@ -2,27 +2,28 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-30T18:00:00.000Z",
+  "fecha": "2026-12-30T19:30:00.000Z",
   "paso": "spec",
   "issue": 151,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
-      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "parcial" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RN-25, RN-08, RN-10, RN-24, RF-61, RF-53", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 170-221), RN-08 l.163, RF-53 l.346", "util": "si" },
-      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4 y §10", "util": "si" },
-      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
-      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "fixtures y C1 a C9", "util": "si" },
-      { "ruta": "src/lib/avisos.ts", "util": "si" },
-      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" },
-      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+      { "ruta": ".fabrica/tareas/151/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "seccion": "§3, §4, §5 Datos de las pruebas, C8 a C15", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "seccion": "entrada a SE (C15, S4)", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "citas a RN-25", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas §2.7, RF-61, RF-64 a RF-66, RN-24, RN-25", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 (líneas 198-221)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§4 y §10", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 tandas B y C, §5 issues #152 y #153", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe (líneas 170-233)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "fixtures y C8", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Qué dato de Supabase dice el último correo de marketing de una persona sumando todas las secuencias?",
-        "donde_busco": ["docs/campana-marketing/01-diseno-construccion.md §4", "Spec §2.7"],
-        "respuesta_hallada_en": "leads.correo_ultimo_envio, una fila por email (supabase/migrations/20261128200000_leads.sql:8) y escrito por marcaDelEnvio (src/lib/correos/secuencia-escritura.ts:232)"
+        "pregunta": "¿Quién hace que el boletín de S4 (boletin_ultimo_envio) cuente para RN-25?",
+        "donde_busco": ["Spec §2.7 RN-25 y RF-66", "docs/campana-marketing/02-plan-construccion-tandas.md:175-177 (cuerpo de #153)", "docs/campana-marketing/01-diseno-construccion.md §4"],
+        "respuesta_hallada_en": "Nadie lo nombra: la Spec obliga por RN-25, pero el cuerpo de #153 no lo dice; la spec de RN-25 lo deja como supuesto S5"
       }
     ]
   },
@@ -30,7 +31,7 @@
     {
       "id": "redactor-spec-01",
       "tipo": "leccion",
-      "resumen": "La entrada se-e1 de SE no mira correo_ultimo_envio: RF-53 dice mínimo 2 días entre correos, pero solo se-e4 lo aplica.",
+      "resumen": "La entrada se-e1 de SE no mira correo_ultimo_envio: RF-53 pide mínimo 2 días entre correos, pero la entrada no lo aplica.",
       "firma": "spec/frecuencia-entrada-secuencia",
       "evidencia": [
         { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 205, "extracto": "if (!estado) { ... return edad >= ENTRADA_HASTA_MS && edad <= ENTRADA_DESDE_MS ? 1 : null; }" },
@@ -47,31 +48,69 @@
     {
       "id": "redactor-spec-02",
       "tipo": "leccion",
-      "resumen": "El nombre del bloque 3 («frecuencia y copia al CRM») junta RN-25 con la copia crm, que es texto de RF-61 del bloque 1.",
-      "firma": "spec/bloque-nombre-vs-rf",
+      "resumen": "Un criterio negativo amplio («ningún GET a /rest/v1/salidas») chocaba con la pasada de S1, que lee la salida importar_estado_s1 de otro bloque.",
+      "firma": "spec/criterio-negativo-amplio-en-tanda",
+      "sintoma": "La versión anterior de C3 prohibía todo GET a /rest/v1/salidas?; RF-61 · C8 obliga a la misma pasada a mirar el estado de importar_estado_s1.",
+      "solucion": "C3 ahora prohíbe solo las URL que nombran api.hubapi.com, aviso_cita o recordatorio.",
+      "prevencion": "En una tanda, antes de escribir un «ninguna llamada a X», leer qué lecturas exige a la misma función la spec del bloque que la crea.",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/151/00-recepcion.md", "linea": 26, "extracto": "| 3 | frecuencia y copia al CRM | RN-25 | no |" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 204, "extracto": "cada cambio de estado encola una salida `crm` que las escribe" }
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "linea": 244, "extracto": "- C8 · Dado un lead que cumple todo para recibir s1-e1 (C9), y la salida importar_estado_s1 en cualquiera de estos estados" }
       ],
-      "destino_sugerido": "ninguno",
+      "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,
-      "severidad": "baja",
+      "severidad": "media",
       "confianza": "medida",
       "alcance": "factory"
     },
     {
       "id": "redactor-spec-03",
       "tipo": "decision_tomada",
-      "resumen": "La spec de RN-25 se escribió antes que la de RF-61, que crea el archivo donde se prueba; los criterios de S1 dependen de su fixture.",
-      "firma": "spec/tanda-orden-de-specs",
+      "resumen": "boletin_ultimo_envio no se suma a la lectura de SE: el código puede llegar antes que la migración (INT-1 · P1) y PostgREST fallaría con una columna inexistente.",
+      "firma": "spec/columna-nueva-antes-de-migracion",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/151/tanda.md", "linea": 19, "extracto": "| RF-61 | 1 | falta | — |" }
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 34, "extracto": "si las columnas nuevas no existen todavía, la pasada de segmentos no escribe nada ... así el código puede llegar primero sin romper nada" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 89, "extracto": "\"correo_ultimo_envio\"," }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida",
-      "alcance": "factory"
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RF-66"]
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El cuerpo de #153 no dice que el boletín (boletin_ultimo_envio) cuenta para RN-25; conviene agregarlo antes de ponerle la etiqueta.",
+      "firma": "spec/boletin-cuenta-para-frecuencia",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "linea": 175, "extracto": "Requisitos: RF-65, RF-66, RN-27" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 214, "extracto": "Frecuencia máxima de un correo de marketing cada 2 días por persona, sumando **todos** los segmentos y las dos ofertas" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RF-66"]
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "dato_brain_falso",
+      "resumen": "En esta rama el mapa de la Spec sigue marcando RF-61 como «retirada», aunque la respuesta RF-61 · P6 dice que el PR #158 lo arregló.",
+      "firma": "brain/mapa-estado-rf-61",
+      "evidencia": [
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 131, "extracto": "| RF-61 | Un solo motor de correo (cierra TBD-20): la secuencia S1 (§2 | retirada | 204 (§2.7 · retirada) |" },
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 25, "extracto": "RF-61 · P6: arreglado en el PR #158 ... el mapa la muestra `pendiente`" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/spec-mapa.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep '^\\| RF-61' docs/brain/spec-mapa.md tras traer dev a la rama: la columna de estado no dice «retirada»",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61"]
     }
   ]
 }
