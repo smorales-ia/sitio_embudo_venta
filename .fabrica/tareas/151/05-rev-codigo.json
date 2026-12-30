@@ -5,37 +5,30 @@
     {
       "severidad": "alta",
       "archivo": "src/lib/correos/secuencia-escritura.ts",
-      "linea": 190,
-      "detalle": "SE entra en bucle con la vuelta a s3 (RF-62 C6 d/f · RF-53). Un lead que venía de s3/s4, tuvo su demo y recibió se-e5 queda se/terminado/paso 5; pasadaSegmentos lo pasa a correo_secuencia='s3'. En la misma pasada la lectura de SE (línea 154, rama demo_hecha, `correo_secuencia.neq.se`) lo vuelve a admitir y, como la secuencia ya no es 'se', enCurso = 0 (línea 190), así que siguienteCorreoSe devuelve 4 pasados 2 días. encolarSalida ignora la clave repetida y responde ok: no se reenvía, pero marcaDelEnvio deja se/paso 4/activo con correo_clics=0 e interes='frio' y escribe otro correo_eventos 'enviado'; luego se-e5, terminado, s3, y así sin fin. Ensucia métricas, historial y copia al CRM, y ocupa un cupo de los 50 de la página. SE está en producción y antes de este bloque ese lead quedaba fuera para siempre.",
-      "sugerencia": "En la rama demo_hecha de siguienteCorreoSe, antes de calcular: `if (estado === \"terminado\" && lead.correo_secuencia !== \"s1\" && paso(lead.correo_paso) === TOTAL_CORREOS_SE) return null;` (transicionSegmento no toca correo_paso ni correo_estado, así que la señal sobrevive al cambio a s3; S1 termina en paso 7 y no choca con RF-61 C27). Además, en urlLeads (línea 154) que la rama demo_hecha no admita esas filas (p. ej. `or(correo_paso.is.null,correo_paso.lt.5,correo_paso.gt.5)`), comprobando que el helper admiteLaLectura de la prueba entienda el operador. Pedir a probador-rojo el caso: SE completa devuelta a s3 con demo_hecha no encola ni marca nada en la pasada siguiente. El archivo está en §4; el «no tocar otras reglas de SE» de la spec no cubre este efecto de la propia RF-62."
+      "linea": 164,
+      "detalle": "La lectura nueva de SE deja fuera a quien terminó la S1 y nunca estuvo en SE. Camino: S1 completa (correo_paso 7, terminado) con oferta diagnostico; pasadaSegmentos lo pasa a s3 (RN-24, regla 10); después pide la oferta escritura (el upsert cambia oferta y conserva correo_*) y llega a demo_hecha. La fila s3/terminado/7 no calza con ninguna rama de `leQuedaSe` (paso no nulo ni < 5, secuencia no nula, y secuencia s3 con estado terminado), así que la pasada nunca la lee y no salen se-e4 ni se-e5 (RF-53), aunque siguienteCorreoSe daría 4. Es una regresión de esta vuelta: con 0160be4 la rama `correo_secuencia.neq.se` la admitía, y el pendiente del aprobador pedía no bloquear a quien viene de S1 (RF-61 · C27). No es un caso raro: es el recorrido de todo el que completa la S1 sin agendar y luego pasa a escritura, sin necesidad de S2 ni S3 como dice 03-construccion §Desvíos. La prueba C27 no lo ve porque usa correo_secuencia s1. Los comentarios de las líneas 150-154 y 159 afirman lo contrario de lo que hace el filtro.",
+      "sugerencia": "Excluir solo el paso con que SE termina: en la línea 164 usar `and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado,correo_paso.gte.${TOTAL_CORREOS_SE + 1}))`. s3/terminado/7 (S1) entra y s3/terminado/5 (SE completa) sigue fuera; `gte` numérico ya lo entienden admiteLaLectura y los Supabase en memoria de integración, así que no hace falta tocar pruebas congeladas. Ajustar los dos comentarios. Pedir a probador-rojo el caso: oferta escritura, s3/terminado/paso 7, demo_hecha, sin fila `se` en lead_eventos; la lectura lo admite y se encola se-e4."
     },
     {
-      "severidad": "media",
-      "archivo": "supabase/migrations/20261230120000_campana_segmentos.sql",
-      "linea": 134,
-      "detalle": "Cada cambio de correo_secuencia inserta ahora en lead_eventos una fila que arrastra etapa_venta. Dos lectores suponen que cada fila con etapa_venta='demo_hecha' es el momento de la demo: la vista embudo_metrica (20261214120000_embudo_escritura.sql:217-220, count distinct por mes) vuelve a contar la demo hecha en cada mes en que el lead cambia de segmento, y momentoDemoHecha (src/lib/correos/secuencia-escritura.ts:166-172, usa Math.max) corre el reloj de se-e4 al último cambio de segmento.",
-      "sugerencia": "La prueba C11 exige copiar new.etapa_venta, así que se arregla en los lectores: en esta migración, `create or replace view public.embudo_metrica` (con security_invoker = true y las mismas columnas) donde la rama demo_hecha sea `select e.lead_id, min(e.creado_en), 'demo_hecha' from public.lead_eventos e where e.etapa_venta = 'demo_hecha' group by e.lead_id`; y en momentoDemoHecha usar Math.min (las etapas solo avanzan) ajustando su comentario."
-    },
-    {
-      "severidad": "media",
-      "archivo": "src/lib/correos/segmentos.ts",
-      "linea": 28,
-      "detalle": "Constantes con dos fuentes (FA-55, FA-125): ESTADOS_FUERA (línea 28) y ETAPAS_CONVERTIDAS (línea 31) son copias literales de src/lib/correos/secuencia-escritura.ts:60 y :63, y ULTIMO_CORREO_SE = 5 (línea 37) repite TOTAL_CORREOS_SE de src/content/email-escritura.ts. Si cambia una, segmentos y SE decidirían distinto sobre quién salió o terminó.",
-      "sugerencia": "Exportar ESTADOS_FUERA y ETAPAS_CONVERTIDAS desde un solo lugar (motor.ts o secuencia-escritura.ts) e importarlas en los dos; reemplazar ULTIMO_CORREO_SE por TOTAL_CORREOS_SE importado de @/content/email-escritura."
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 206,
+      "detalle": "terminoSeCompleta exige correo_estado terminado. Si quien terminó SE y volvió a s3 pide otra vez el Diagnóstico y agenda, pasadaSegmentos le deja s2/agendo (paso 5); si después vuelve a la oferta escritura en demo_hecha, recibe de nuevo se-e4. Es un camino muy poco probable.",
+      "sugerencia": "Quitar la condición `lead.correo_estado === \"terminado\"`: secuencia distinta de se, paso >= TOTAL_CORREOS_SE y SE en el historial bastan para saber que ya recibió se-e5."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/segmentos.ts",
-      "linea": 309,
-      "detalle": "El PATCH va sin condición sobre el estado leído. Si entre la lectura y la escritura (hasta 200 PATCH en serie) Brevo marca un rebote, un cambio con correo_estado 'activo' o 'agendo' lo pisa y revive al lead (RN-19). La baja y la queja quedan protegidas por el consentimiento en false; el rebote no.",
-      "sugerencia": "Cuando el cambio trae correo_estado, agregar al filtro `&correo_estado=eq.<estado leído>`, como aplicarTransicion de S1 y SE. Las pruebas del candado comparan la URL exacta (segmentos.test.ts:112), así que requiere que probador-rojo las ajuste; si no, dejarlo anotado como pendiente."
+      "linea": 304,
+      "detalle": "Sigue de la vuelta 1: el PATCH no condiciona correo_estado al leído, así que un rebote que llegue entre la lectura y la escritura puede quedar pisado por activo o agendo (RN-19).",
+      "sugerencia": "Cuando el cambio trae correo_estado, agregar `&correo_estado=eq.<estado leído>` al filtro. Cambia la URL que fija segmentos.test.ts, así que requiere a probador-rojo; si no, queda como deuda."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/segmentos.ts",
-      "linea": 203,
-      "detalle": "El comentario dice que se lee hasta la última página y que ningún lead queda fuera para siempre, pero MAX_PAGINAS corta en 20 (20 000 leads) sin log. Además, una fila que no pasa el esquema se salta en silencio (líneas 272-275).",
-      "sugerencia": "Ajustar el comentario al tope real y dejar un logger.log (solo conteo, sin datos personales) al llegar al tope de páginas o al descartar filas."
+      "linea": 199,
+      "detalle": "Sigue de la vuelta 1: el comentario promete leer hasta la última página, pero MAX_PAGINAS corta en 20 sin log, y una fila que no pasa el esquema se salta en silencio (líneas 268-271).",
+      "sugerencia": "Ajustar el comentario al tope real y dejar un log solo con el conteo al llegar al tope o al descartar filas."
     }
   ]
 }
