@@ -34,8 +34,8 @@ dice, con versión exacta. **Next.js 16 cambia APIs**: antes de usar una, lee su
 - **Servidor:** `src/app/api/**/route.ts` y `src/lib/` sin `"use client"`. Rutas: `POST /api/lead` (Spec §2.1) y, desde
   la Spec 0.2.0 §2.4, `POST /api/calendly` (webhook de Calendly), `GET /api/recordatorios/pendientes` y
   `POST /api/recordatorios/enviado` (para n8n); §2.6, `POST /api/email/*`; y, desde la Spec 0.4.0 §6,
-  `POST /api/salidas/*` (ya construida) y, pendientes, `POST /api/crm/etapas`, `POST /api/publicaciones/*`, `POST /api/conversion`
-  (para el SaaS) y `GET|POST /api/social/meta` (webhook de Meta). Las pantallas nuevas de §6 son `/escritura`,
+  `POST /api/salidas/*`, `POST /api/crm/etapas`, `POST /api/publicaciones/*`, `POST /api/conversion` (para el SaaS)
+  y `GET|POST /api/social/meta` (webhook de Meta), todas ya construidas. Las pantallas nuevas de §6 son `/escritura`,
   `/escritura/empezar`, `/escritura/gracias` y `/escritura/videos`.
 - **Sin sesión de usuario:** la landing es pública y no hay sesión ni middleware. Por eso cada Route Handler valida todo
   con zod, ignora campos desconocidos y nunca devuelve detalles internos. `POST /api/lead` tiene campo trampa. Las rutas
