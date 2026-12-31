@@ -1948,6 +1948,122 @@
       ],
       "tarea": 148,
       "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "tests/guardiana-nueva-tras-mezcla",
+      "alcance": "factory",
+      "resumen": "Gate rojo en el bloque 2 por una lectura de un test del bloque 1 sin normalizar el fin de línea; el guardián #148 llegó con la mezcla de dev al empezar el bloque 2.",
+      "sintoma": "pnpm test: 1 falla de 796, src/lib/fin-de-linea.test.ts:54 (C1) señala src/lib/correos/secuencia-diagnostico.test.ts:1024.",
+      "causa_raiz": "La línea 1024 la escribió el probador-rojo del bloque 1 (commit 1b56196), cuando el guardián todavía no estaba en la rama. El director mezcló dev (2630129, trae #148) al abrir el bloque 2 y el probador-rojo del bloque 2 corrió solo los 3 archivos de su bloque, no la suite completa, así que nadie vio el rojo hasta el gate. El archivo está en el candado del constructor: solo lo puede arreglar el probador-rojo.",
+      "prevencion": "Después de mezclar la rama de integración en una tanda, el probador-rojo corre la suite completa (pnpm test) además de sus archivos, y anota en 02-pruebas.md cualquier falla en un test ya bajo candado para arreglarlo en la misma etapa.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/153/aprendizajes/06-aprobador-bloque2-vuelta1.json",
+          "linea": 29
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-diagnostico.test.ts",
+          "linea": 1024
+        }
+      ],
+      "tarea": 153,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/dependencia-tanda-no-verificable",
+      "alcance": "factory",
+      "resumen": "Una tanda que espera a otra mezclada en dev no puede comprobarlo desde la recepción sin git: se deja como duda.",
+      "sintoma": "El issue #153 pide empezar cuando la tanda B esté mezclada en dev; el estado de #152 dice cerrada pero con bloques parciales.",
+      "causa_raiz": "La recepción solo lee archivos; no hay forma de confirmar una mezcla en el repo desde su herramienta.",
+      "prevencion": "El director o el estado podrían leer el estado de la tanda dependiente antes de lanzar la siguiente.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/153/aprendizajes/00-recepcion.json",
+          "linea": 48
+        },
+        {
+          "ruta": ".fabrica/tareas/152/tanda.md",
+          "linea": 5
+        }
+      ],
+      "tarea": 153,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "secretos/insertar-solo-si-no-existe-con-ignore-duplicates",
+      "alcance": "plataforma:supabase",
+      "resumen": "Hallazgo baja: entre `lead_por_email` vacío y el upsert con `merge-duplicates` hay una carrera de milisegundos en que un alta simultánea por /empezar quedaría pisada con `no_es_para_ti` y `s4`.",
+      "sintoma": "Lo declaró el constructor en 03-construccion.md §Notas; no hay prueba que lo cubra porque exige dos peticiones concurrentes.",
+      "causa_raiz": "«Insertar solo si no existe» se implementó como «buscar y después upsert»; PostgREST tiene `Prefer: resolution=ignore-duplicates` que hace la inserción condicional en una sola petición atómica.",
+      "prevencion": "Cuando un flujo necesita «crear solo si no existe» sobre PostgREST, usar `ignore-duplicates` en vez de buscar-y-upsert; la búsqueda previa sirve para elegir el camino, no para garantizar la condición.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/153/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json",
+          "linea": 87
+        },
+        {
+          "ruta": "src/lib/registroLead.ts",
+          "linea": 93
+        },
+        {
+          "ruta": "src/lib/supabase.ts",
+          "linea": 102
+        },
+        {
+          "ruta": ".fabrica/tareas/153/03-construccion.md",
+          "linea": 46
+        }
+      ],
+      "tarea": 153,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "tanda/spec-de-bloque-sin-salida",
+      "alcance": "factory",
+      "resumen": "En una tanda, el 01-spec.md compuesto del bloque no se recompone cuando el redactor rehace la spec de la RF a mitad del bloque: queda sin el criterio nuevo y con el archivo en «Alcance NO».",
+      "sintoma": "Vuelta 3: 01-spec-RN-27.md trae C14 y secuencia-diagnostico.ts en §4, pero 01-spec.md (de las 17:18) no; rev-codigo lo anotó como baja y alcance.mjs da CE1 OK solo porque une las §4 de todas las specs.",
+      "causa_raiz": "estado.mjs compone 01-spec.md solo al empezar el bloque (componerSpec desde empezarBloque); un relanzamiento del redactor «· solo <RF>» dentro del bloque no lo vuelve a componer.",
+      "prevencion": "Que estado.mjs recomponga 01-spec.md del bloque cuando cambia un 01-spec-<RF>.md de ese bloque (o que el director lo pida tras relanzar al redactor dentro de un bloque).",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/153/aprendizajes/06-aprobador-bloque1-vuelta3.json",
+          "linea": 29
+        },
+        {
+          "ruta": ".fabrica/tareas/153/01-spec-RN-27.md",
+          "linea": 158
+        }
+      ],
+      "tarea": 153,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "secretos/postgrest-filtros-solo-constantes",
+      "alcance": "plataforma:supabase",
+      "resumen": "En PostgREST `col=not.in.(…)` descarta las filas con `col` nulo: un filtro «cualquiera salvo los estados de salida» necesita `or=(col.is.null,col.not.in.(…))`, y un filtro `eq.activo` en un…",
+      "sintoma": "El bloque de integración (01-spec-INT-1 C5 y C6) midió que el rebote duro de S2 o S3 con `correo_estado=eq.activo` no cambiaría ninguna fila: S3 corre con estado nulo, `terminado`, `agendo` o `pausado`.",
+      "causa_raiz": "SE y S1 siempre están `activo` mientras corren; los segmentos de la campaña no cambian el estado al enviar, así que el filtro heredado era un falso «seguro» que en la práctica no escribía nada.",
+      "prevencion": "Al revisar una escritura condicionada en Supabase, preguntar qué valores puede tener la columna del filtro en ese segmento (incluido NULL) y si un rebote o una baja que no escribe nada deja a alguien recibiendo correo: ese es el riesgo de datos, no la escritura de más.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/153/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 60
+        },
+        {
+          "ruta": "src/lib/correos/secuencia-escritura.ts",
+          "linea": 402
+        },
+        {
+          "ruta": "src/lib/email/rutas.test.ts",
+          "linea": 910
+        },
+        {
+          "ruta": ".fabrica/tareas/153/01-spec.md",
+          "linea": 50
+        }
+      ],
+      "tarea": 153,
+      "version_fabrica": "1.1.19"
     }
   ]
 }

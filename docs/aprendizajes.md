@@ -475,3 +475,26 @@ la entrega era modificar pruebas existentes y el candado no deja que ningún age
 - Los comandos de un criterio que la ceguera veta (FA-137) tumbaron la spec dos veces; la regla local quedó en
   `docs/brain/reglas/comandos.md` (PR #168) y la spec rehecha la aplicó. El probador-rojo volvió a querer copiar `src`
   a un temporal (fuga de `comandos/candado-grep-carpeta`).
+
+### 2026-12-31 — Tarea #153 · Tanda C de la campaña de correo: S3, S4 y el boletín mensual (RF-65, RF-66, RF-97, RN-27)
+**Contexto:** tanda de 5 bloques, riesgo alto, auditoría PASA, PR #191 (ya en `dev`). El gate quedó rojo 2 de 9 veces
+y el aprobador pidió otra vuelta 4 veces (bloques 1, 2 y 3). Duró ~4,9 h, de las que ~2,2 h fueron pruebas.
+- **Una regla nueva dejó en rojo una prueba vieja fuera de la §4:** RN-27 saca de la baja a quien vuelve a marcar la
+  casilla y `segmentos.test.ts` (RN-24 · C15, de #151) afirmaba lo contrario. Costó una vuelta. Suma a
+  `tests/pruebas-que-fijan-comportamiento-viejo` (ya enviada; 4.ª tarea con gate rojo por esto).
+- **Volver a un correo ya enviado repite la clave de la salida:** el supuesto «quien sale de la baja recibe S1 desde
+  el correo 1» chocaba con la clave idempotente de la cola, que no mandaba nada y marcaba enviado. Costó otra vuelta;
+  ahora se retoma en el paso siguiente. 3.ª tarea de `spec/clave-salida-depende-actualizado` (propuesta RO-08).
+- **La guardiana del fin de línea (#148) llegó con la mezcla de `dev`** y dejó en rojo un test del bloque 1 en el
+  bloque 2. Costó una vuelta. Al buzón (`tests/guardiana-nueva-tras-mezcla`).
+- El formulario del pie marcaba la casilla obligatoria solo con `aria-invalid` (no se ve) y sus filas no llegaban a
+  44 px. Costó una vuelta del bloque 3 (`ui/casilla-invalida-sin-marca-visible`).
+- La spec vio antes de construir dos errores que la copia de S1 habría traído: el filtro `eq.activo` no saca a nadie
+  de S2 a S4 tras un rebote y la baja se rotulaba como de SE. Los corrigió el bloque 4.
+- Al buzón: la spec compuesta del bloque que no se rehace (`tanda/spec-de-bloque-sin-salida`, 2.ª tarea), `not.in`
+  de PostgREST que descarta los nulos, la carrera entre buscar por email y el upsert, y la recepción que no puede
+  comprobar sin git que la tanda anterior ya entró. El candado negó 5 comandos que nombraban `src` o `node_modules`
+  (5 fugas de FA-135) y el guardia frenó dos rutas de solo lectura.
+- Decisiones para Sergio: los códigos de S3 y del boletín (Spec y diseño no coinciden), los textos de los casos, la
+  pausa sin enlace y volver a suscribir sin confirmar por correo (`spec/decisiones-campana-correo-c` y
+  `spec/bolet-sin-doble-optin`, issues pedidos). Riesgo: `proyecto/riesgo-correo-marketing-sin-regla` (issue pedido).
