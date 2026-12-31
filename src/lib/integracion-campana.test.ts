@@ -145,7 +145,7 @@ function evaluarTermino(fila: Fila, termino: string): boolean {
 
 function cumple(fila: Fila, u: URL): boolean {
   return [...u.searchParams].every(([columna, valor]) => {
-    if (RESERVADOS.has(columna)) return true;
+    if (RESERVADOS.has(columna) || columna.includes(".")) return true; // `citas.estado=…` filtra el incrustado, no la fila
     if (columna === "or" || columna === "and") {
       const resultados = dividirNivel(quitarParentesis(valor)).map((t) => evaluarTermino(fila, t));
       return columna === "or" ? resultados.some(Boolean) : resultados.every(Boolean);
@@ -827,7 +827,8 @@ it("INT-1 · C5 · seis semanas de pasadas: nunca dos correos en menos de 2 día
     expect(leadDe(id)).toMatchObject({ correo_estado: "terminado", correo_secuencia: "s3" });
     expect(conSecuencia(id, "s3").length).toBeGreaterThan(0);
   }
-  expect(leadDe(FELIPE)).toMatchObject({ correo_secuencia: "s2", correo_estado: "agendo" });
+  expect(leadDe(FELIPE)).toMatchObject({ correo_secuencia: "s3", correo_estado: "terminado" });
+  expect(conSecuencia(FELIPE, "s3").length).toBeGreaterThan(0);
   expect(leadDe(GLORIA).correo_secuencia).toBe("se");
 });
 

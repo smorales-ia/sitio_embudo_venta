@@ -2,8 +2,8 @@
   "id": "152",
   "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
   "rama": "fabrica/152-campana-correo-b-s2",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -181,6 +181,12 @@
       "resultado": "reanudada",
       "fecha": "2026-12-31T12:57:16.465Z",
       "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T13:01:22.621Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
     }
   ],
   "tanda": {
@@ -260,9 +266,9 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
