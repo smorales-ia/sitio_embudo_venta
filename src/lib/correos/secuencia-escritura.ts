@@ -55,6 +55,12 @@ export const ESPERA_DIAS_SE: Readonly<Record<number, number>> = { 2: 3, 3: 7, 4:
 export const MAX_LEADS_POR_PASADA = 50;
 
 /**
+ * Error de PostgreSQL de columna que no existe: la migración de la campaña todavía no está aplicada. Lo usan esta
+ * lectura y la de los segmentos (`segmentos.ts`).
+ */
+export const COLUMNA_QUE_NO_EXISTE = "42703";
+
+/**
  * De estos estados nadie vuelve (RN-19); quién sale y con qué estado lo deciden `transicionSe` y `salidaSe`. También
  * los usa el segmento de correo del Diagnóstico (`segmentos.ts`, RN-24 · RN-14): una sola lista para las dos reglas.
  */
@@ -153,8 +159,10 @@ export type FilaLeadSe = z.infer<typeof filaLeadSchema>;
  * con que SE termina): la señal «ya estuvo en SE» del historial la aplica `siguienteCorreoSe`. El orden es por `creado_en.desc`
  * para que un lead nuevo entre siempre en la página y `se-e1` nunca deje de salir.
  */
-function urlLeads(config: SupabaseConfig, ahora: Date): string {
+function urlLeads(config: SupabaseConfig, ahora: Date, conSegmento: boolean = true): string {
   const desde = new Date(ahora.getTime() - ENTRADA_DESDE_MS).toISOString();
+  // Sin la migración de la campaña (`20261230120000`), `lead_eventos.correo_secuencia` no existe: la lectura la omite.
+  const eventos = conSegmento ? "etapa_venta,correo_secuencia,creado_en" : "etapa_venta,creado_en";
   // Con paso 5 o más solo queda SE si el paso es de otra secuencia. En `s3` y `terminado`, el paso exacto con que SE
   // termina (5) es el de quien volvió de SE a `s3`; cualquier otro paso es de la S1 (que termina en 7) y sí entra.
   const leQuedaSe = [
@@ -164,7 +172,7 @@ function urlLeads(config: SupabaseConfig, ahora: Date): string {
     `and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado,correo_paso.gte.${TOTAL_CORREOS_SE + 1}))`,
   ].join(",");
   const filtros = [
-    `select=${COLUMNAS_LEAD},citas(estado),lead_eventos(etapa_venta,correo_secuencia,creado_en)`,
+    `select=${COLUMNAS_LEAD},citas(estado),lead_eventos(${eventos})`,
     "oferta=eq.escritura",
     "calificacion=eq.califica",
     "consentimiento_marketing=is.true",
@@ -654,7 +662,14 @@ export async function pasadaSecuenciaEscritura(deps: PasadaSecuenciaDeps): Promi
   if (!enHorarioHabil(ahora)) return;
 
   const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
-  const lectura = await pedirSupabase(urlLeads(deps.supabase, ahora), "GET", deps.supabase, op);
+  let lectura = await pedirSupabase(urlLeads(deps.supabase, ahora), "GET", deps.supabase, op);
+  // Spec RF-62 · INT-1 · Respuesta P1: el código puede llegar antes que la migración. Sin la columna
+  // `lead_eventos.correo_secuencia` (42703) SE lee como antes de RF-62 y sigue enviando; nadie pudo volver todavía de
+  // SE a `s3`, porque sin la migración la pasada de segmentos no escribe nada.
+  if (!lectura.ok && lectura.codigo === COLUMNA_QUE_NO_EXISTE) {
+    logger.log(JSON.stringify({ evento: "secuencia_sin_migracion" }));
+    lectura = await pedirSupabase(urlLeads(deps.supabase, ahora, false), "GET", deps.supabase, op);
+  }
   if (!lectura.ok) {
     aLosLogs(logger, "secuencia_supabase_fallido", { status: lectura.status ?? null, intentos: lectura.attempts });
     return;

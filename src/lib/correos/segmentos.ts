@@ -16,7 +16,7 @@ import { TOTAL_CORREOS_S1 } from "@/content/email-s1";
 import { TOTAL_CORREOS_SE } from "@/content/email-escritura";
 import { aMs, codigoCorreoS1, paso, yaAgendo } from "@/lib/correos/motor";
 import { ENTRADA_DESDE_MS, ENTRADA_HASTA_MS } from "@/lib/correos/secuencia-diagnostico";
-import { ESTADOS_FUERA, ETAPAS_CONVERTIDAS } from "@/lib/correos/secuencia-escritura";
+import { COLUMNA_QUE_NO_EXISTE, ESTADOS_FUERA, ETAPAS_CONVERTIDAS } from "@/lib/correos/secuencia-escritura";
 import { importacionS1Hecha, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
 
@@ -205,9 +205,6 @@ const MAX_PAGINAS = 20;
  * por `creado_en.desc` atiende primero a los nuevos.
  */
 export const MAX_CAMBIOS_POR_PASADA = 200;
-
-/** Error de PostgreSQL de columna que no existe: la migración de la campaña todavía no está aplicada. */
-const COLUMNA_QUE_NO_EXISTE = "42703";
 
 const COLUMNAS = [
   "id",
