@@ -2,10 +2,14 @@
   "id": "148",
   "titulo": "[lección a código] pnpm test da un falso rojo en Windows: un test compara literales con salto de línea contra un archivo",
   "rama": "fabrica/148-falso-rojo-windows-salto-linea",
-  "etapa": "construccion",
+  "etapa": "bloqueada",
   "vueltas": 1,
   "riesgo": null,
-  "bloqueo": null,
+  "bloqueo": {
+    "etapa": "construccion",
+    "motivo": "construccion: el candado cierra los 12 tests a modificar porque candado.mjs (testsDeEtapa2/rutasDeTests) lee todas las rutas .test.ts de 02-pruebas.md, no solo su sección Candado, y el aviso y la lista de C1 de ese informe los nombran",
+    "fecha": "2026-12-31T14:28:48.863Z"
+  },
   "espera": null,
   "historial": [
     {
@@ -78,6 +82,12 @@
       "etapa": "construccion",
       "resultado": "reanudada",
       "fecha": "2026-12-31T14:22:56.838Z",
+      "sesion": "cse_012gisQNZg6TSZBhsrjHStVx"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: el candado cierra los 12 tests a modificar porque candado.mjs (testsDeEtapa2/rutasDeTests) lee todas las rutas .test.ts de 02-pruebas.md, no solo su sección Candado, y el aviso y la lista de C1 de ese informe los nombran",
+      "fecha": "2026-12-31T14:28:48.863Z",
       "sesion": "cse_012gisQNZg6TSZBhsrjHStVx"
     }
   ],

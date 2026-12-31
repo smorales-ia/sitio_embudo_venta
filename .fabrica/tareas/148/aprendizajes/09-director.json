@@ -3,15 +3,19 @@
   "issue": 148,
   "agente": "director",
   "modelo": "claude-opus-5-5",
-  "sesion": "cse_019NUukBeJxak493PZDrie7t",
-  "fecha": "2026-12-31T03:10:00Z",
+  "sesion": "cse_012gisQNZg6TSZBhsrjHStVx",
+  "fecha": "2026-12-31T14:45:00Z",
   "paso": "construccion",
   "operacion": {
-    "minutos": 34,
+    "minutos": 54,
     "relanzados": [
       {
         "agente": "redactor-spec",
         "motivo": "avanzar spec RECHAZADO por formato: C3 usaba git archive (FA-137); se relanzó con «Reintento: termina desde ahí»"
+      },
+      {
+        "agente": "redactor-spec",
+        "motivo": "spec vieja tras la mezcla de dev (12 → 15 lecturas): se relanzó en etapa construccion con «actualiza la spec» para no construir sobre criterios imposibles"
       }
     ],
     "bloqueos_guardia": []
@@ -77,6 +81,44 @@
       ],
       "destino_sugerido": "issue_fabrica",
       "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-04",
+      "tipo": "leccion",
+      "resumen": "candado.mjs pone bajo candado toda ruta .test.ts de 02-pruebas.md, no solo la sección «Candado»: si el informe nombra los tests a modificar, el constructor no puede tocarlos.",
+      "firma": "candado/lee-todo-el-informe-de-pruebas",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "constructor #148 vuelta 1",
+          "extracto": "«src/lib/<x>.test.ts es un test de la etapa 2 (bajo candado)» en las 15 ediciones; 02-pruebas.md da 18 rutas"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-05",
+      "tipo": "leccion",
+      "resumen": "No hay camino en estado.mjs para volver a la etapa spec cuando la mezcla deja la spec vieja en construcción; hubo que relanzar redactor-spec fuera de su etapa.",
+      "firma": "estado/sin-vuelta-a-spec-tras-mezcla",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs ver 148",
+          "extracto": "etapa: construccion · motivo: 01-spec.md está vieja"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": true,
       "severidad": "media",
       "confianza": "medida"
     }
