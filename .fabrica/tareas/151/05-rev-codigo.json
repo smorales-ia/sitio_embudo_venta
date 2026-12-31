@@ -1,33 +1,33 @@
 {
   "revisor": "codigo",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "hallazgos": [
     {
-      "severidad": "alta",
+      "severidad": "baja",
       "archivo": "src/lib/correos/secuencia-escritura.ts",
-      "linea": 164,
-      "detalle": "La lectura nueva de SE deja fuera a quien terminó la S1 y nunca estuvo en SE. Camino: S1 completa (correo_paso 7, terminado) con oferta diagnostico; pasadaSegmentos lo pasa a s3 (RN-24, regla 10); después pide la oferta escritura (el upsert cambia oferta y conserva correo_*) y llega a demo_hecha. La fila s3/terminado/7 no calza con ninguna rama de `leQuedaSe` (paso no nulo ni < 5, secuencia no nula, y secuencia s3 con estado terminado), así que la pasada nunca la lee y no salen se-e4 ni se-e5 (RF-53), aunque siguienteCorreoSe daría 4. Es una regresión de esta vuelta: con 0160be4 la rama `correo_secuencia.neq.se` la admitía, y el pendiente del aprobador pedía no bloquear a quien viene de S1 (RF-61 · C27). No es un caso raro: es el recorrido de todo el que completa la S1 sin agendar y luego pasa a escritura, sin necesidad de S2 ni S3 como dice 03-construccion §Desvíos. La prueba C27 no lo ve porque usa correo_secuencia s1. Los comentarios de las líneas 150-154 y 159 afirman lo contrario de lo que hace el filtro.",
-      "sugerencia": "Excluir solo el paso con que SE termina: en la línea 164 usar `and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado,correo_paso.gte.${TOTAL_CORREOS_SE + 1}))`. s3/terminado/7 (S1) entra y s3/terminado/5 (SE completa) sigue fuera; `gte` numérico ya lo entienden admiteLaLectura y los Supabase en memoria de integración, así que no hace falta tocar pruebas congeladas. Ajustar los dos comentarios. Pedir a probador-rojo el caso: oferta escritura, s3/terminado/paso 7, demo_hecha, sin fila `se` en lead_eventos; la lectura lo admite y se encola se-e4."
+      "linea": 160,
+      "detalle": "El comentario dice que en s3 y terminado el paso 5 es de quien volvió de SE y que cualquier otro paso es de la S1. No siempre: quien viene de S1 con paso 5 (agendó, pasó a s2 y luego a s3) tampoco entra a la lectura. El hueco ya está en 03-construccion (Deuda), pero el comentario no lo dice.",
+      "sugerencia": "Sumar una frase al comentario: «Queda fuera también el caso raro de un paso 5 de S1 que llegó a s3 desde s2; se acepta porque la lectura no mira el historial»."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/secuencia-escritura.ts",
-      "linea": 206,
-      "detalle": "terminoSeCompleta exige correo_estado terminado. Si quien terminó SE y volvió a s3 pide otra vez el Diagnóstico y agenda, pasadaSegmentos le deja s2/agendo (paso 5); si después vuelve a la oferta escritura en demo_hecha, recibe de nuevo se-e4. Es un camino muy poco probable.",
-      "sugerencia": "Quitar la condición `lead.correo_estado === \"terminado\"`: secuencia distinta de se, paso >= TOTAL_CORREOS_SE y SE en el historial bastan para saber que ya recibió se-e5."
+      "linea": 208,
+      "detalle": "Sigue de la vuelta 2: terminoSeCompleta exige correo_estado terminado; quien terminó SE, volvió a s3, agendó (s2/agendo) y vuelve a escritura en demo_hecha recibiría otra vez se-e4. Camino muy poco probable, y la constructora explica en 03-construccion por qué quitar la condición abre otro caso.",
+      "sugerencia": "Dejarlo como deuda en «Pendientes» del PR."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/segmentos.ts",
       "linea": 304,
-      "detalle": "Sigue de la vuelta 1: el PATCH no condiciona correo_estado al leído, así que un rebote que llegue entre la lectura y la escritura puede quedar pisado por activo o agendo (RN-19).",
-      "sugerencia": "Cuando el cambio trae correo_estado, agregar `&correo_estado=eq.<estado leído>` al filtro. Cambia la URL que fija segmentos.test.ts, así que requiere a probador-rojo; si no, queda como deuda."
+      "detalle": "Sigue de las vueltas anteriores: el PATCH no condiciona correo_estado al leído, así que un rebote que llegue entre la lectura y la escritura puede quedar pisado (RN-19).",
+      "sugerencia": "Deuda del PR: agregar `&correo_estado=eq.<estado leído>` cuando el cambio trae correo_estado; cambia la URL que fija segmentos.test.ts, así que requiere a probador-rojo."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/segmentos.ts",
       "linea": 199,
-      "detalle": "Sigue de la vuelta 1: el comentario promete leer hasta la última página, pero MAX_PAGINAS corta en 20 sin log, y una fila que no pasa el esquema se salta en silencio (líneas 268-271).",
+      "detalle": "Sigue de las vueltas anteriores: el comentario promete leer hasta la última página, pero MAX_PAGINAS corta en 20 sin log, y una fila que no pasa el esquema se salta en silencio (líneas 268-271).",
       "sugerencia": "Ajustar el comentario al tope real y dejar un log solo con el conteo al llegar al tope o al descartar filas."
     }
   ]

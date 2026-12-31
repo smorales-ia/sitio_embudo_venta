@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T01:05:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Vueltas", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "RF-62 §3, C7, C19; RN-24 §3", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "Archivos de la vuelta 3, pendientes atendidos, deuda", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "seccion": "pendientes y deuda de la vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "seccion": "vuelta 2 (lo ya comprobado)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3, 5", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "TOTAL_CORREOS_SE (línea 241)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un filtro PostgREST armado con template literal se revisa por cada interpolación: si todas son constantes numéricas o literales fijos del módulo, no hay inyección; solo entra al informe si alguna viene de un dato externo.",
+      "prevencion": "Al revisar un `or=(…)` o `select=` de PostgREST, listar cada `${…}` y rastrear su origen; una constante exportada de `src/content/` o `src/lib/` cierra el punto sin hallazgo, un valor de una fila leída o del cuerpo de una petición exige `encodeURIComponent` o zod antes.",
+      "firma": "plataforma-supabase/filtro-postgrest-interpolaciones",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-53", "RF-62"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 166, "extracto": "`and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado,correo_paso.gte.${TOTAL_CORREOS_SE + 1}))`" },
+        { "ruta": "src/content/email-escritura.ts", "linea": 241, "extracto": "export const TOTAL_CORREOS_SE = 5;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "En la vuelta 3 de un bloque, el diff de la vuelta es chico pero las comprobaciones de rama completa (secretos, cliente, .env, .claude, .github, rutas nuevas) se repiten igual: el estado se consulta en el turno, no se hereda del informe anterior.",
+      "prevencion": "Dos diffs por vuelta: `git diff <commit de la aprobación anterior>...HEAD` para leer entero lo tocado, y `git diff origin/dev...HEAD` (toda la rama) para los grep de secretos y permisos; el informe dice cuál se usó para qué.",
+      "firma": "metodo/revision-vuelta-tardia-dos-diffs",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat 30862d6...HEAD -- ':(exclude).fabrica'", "extracto": "2 files changed, 30 insertions(+), 4 deletions(-)" },
+        { "comando": "git diff -U0 origin/dev...HEAD -- ':(exclude).fabrica' | grep -E '^\\+' | grep -iE 'sb_secret_[a-z0-9]{6,}|pat-|eyJ|x-api-key|Bearer [A-Za-z0-9_.-]{16,}'", "extracto": "(sin coincidencias)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una deuda `baja` de seguridad que el aprobador ya anotó se repite en cada vuelta con la misma línea mientras el código no cambie, para que el PR la lleve a «Pendientes» y no se pierda al sobrescribir el 05.",
+      "firma": "metodo/deuda-baja-se-repite-por-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 40, "extracto": "id: z.string().min(1)," },
+        { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "linea": 16, "extracto": "[rev-seguridad · baja] src/lib/correos/segmentos.ts:40 — `id` con z.string().min(1); z.uuid(), como hechaSchema de salidas.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

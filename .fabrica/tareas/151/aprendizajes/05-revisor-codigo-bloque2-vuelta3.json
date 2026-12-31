@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T00:46:27Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "§Deuda", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "leccion",
+      "resumen": "Cuando varias secuencias comparten correo_paso, un filtro por número de paso solo aproxima de qué secuencia es",
+      "causa_raiz": "leads guarda un solo correo_paso y correo_estado para S1 y SE; la lectura de SE infiere el origen por el valor del paso.",
+      "solucion": "Excluir solo el paso final de SE y dejar la señal exacta (historial) a la función pura.",
+      "prevencion": "Probar los lectores de una columna compartida con el estado que deja cada secuencia que la escribe.",
+      "firma": "tests/columna-compartida-entre-secuencias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53", "RF-61", "RN-24"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 166, "extracto": "and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado,correo_paso.gte.${TOTAL_CORREOS_SE + 1}))" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
