@@ -1,41 +1,20 @@
 {
   "revisor": "ui",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "hallazgos": [
-    {
-      "severidad": "media",
-      "archivo": "src/components/BoletinPie.tsx",
-      "linea": 148,
-      "detalle": "Si la persona marca privacidad pero no la casilla de marketing, se ve «Revisa los campos marcados para continuar.» y ningún campo queda marcado a la vista: la casilla solo recibe aria-invalid, sin ningún estilo para ese estado (const casilla, línea 30) ni texto propio. Con mouse o toque, el foco programático no garantiza anillo visible.",
-      "sugerencia": "Dar estilo visible al estado inválido, sin texto nuevo (S6): por ejemplo un contorno o fondo en la fila cuando errores.consentimientoMarketing (ring-2 ring-error-soft rounded-brand)."
-    },
-    {
-      "severidad": "media",
-      "archivo": "src/components/BoletinPie.tsx",
-      "linea": 30,
-      "detalle": "A 375 px las filas de las casillas no llegan a 44 px de alto de toque: la casilla mide 20 px (size-5) y la etiqueta de privacidad ocupa una sola línea de 24 px (medido en las clases, sin foto). /empezar usa el mismo patrón (ContactStep.tsx), pero este formulario es nuevo y va en la Home y /documentos, que son de teléfono.",
-      "sugerencia": "Dar a cada fila un blanco de 44 px: etiqueta con min-h-11 o py-2.5, y ajustar el margen superior de la casilla para que siga alineada."
-    },
     {
       "severidad": "baja",
       "archivo": "src/components/BoletinPie.tsx",
       "linea": 29,
-      "detalle": "focus-visible:outline-accent no tiene efecto: la regla de foco de globals.css está fuera de @layer y gana a las utilidades. En el pie azul marino, el email y las casillas muestran el anillo --brand-focus (#c2410c, cerca de 3:1) y no el naranjo de fondos oscuros que usan los enlaces vecinos (.fondo-oscuro no incluye input).",
-      "sugerencia": "Sumar input a la lista de .fondo-oscuro :where(...) en globals.css (archivo fuera de la tabla de la spec), o usar la variante importante de la utilidad en las dos constantes."
+      "detalle": "Sigue de la vuelta 1: focus-visible:outline-accent (líneas 29 y 32) no tiene efecto porque la regla de foco de globals.css está fuera de @layer y gana a las utilidades. En el pie azul marino, el email y las casillas muestran el anillo --brand-focus (cerca de 3:1) y no el naranjo de fondos oscuros.",
+      "sugerencia": "Sumar input a la lista de .fondo-oscuro :where(...) en globals.css (fuera de la tabla de la spec), en otra tarea."
     },
     {
       "severidad": "baja",
       "archivo": "src/components/BoletinPie.tsx",
-      "linea": 51,
-      "detalle": "Al pasar a «listo» se desmonta el formulario: el foco de teclado se pierde y el role=status nace ya con su texto, por lo que algunos lectores de pantalla no lo anuncian.",
+      "linea": 56,
+      "detalle": "Sigue de la vuelta 1: al pasar a «listo» se desmonta el formulario; el foco de teclado se pierde y el role=status nace ya con su texto, por lo que algunos lectores de pantalla no lo anuncian.",
       "sugerencia": "Mantener montado el contenedor role=status, o mover el foco al aviso (tabIndex -1)."
-    },
-    {
-      "severidad": "baja",
-      "archivo": "src/components/SiteFooter.tsx",
-      "linea": 31,
-      "detalle": "El boletín «Un caso real de IA aplicada a PyMEs» también aparece en el pie de /escritura, porque esRutaDelSitio la incluye. La spec lo pide así en §3 (SÍ) y C12, pero su §1 solo nombra la Home y /documentos. No es un defecto del código; es un aviso para Sergio.",
-      "sugerencia": "Anotarlo en los pendientes del PR para que Sergio confirme si lo quiere en /escritura."
     }
   ]
 }

@@ -1,6 +1,12 @@
 {
   "revisor": "codigo",
   "veredicto": "aprobado",
+  "vuelta": 2,
+  "pendientes_comprobados": [
+    "[rev-ux] casilla de marketing inválida a la vista: atendido en src/components/BoletinPie.tsx:34 y :152 (ring-2 ring-error-soft solo con errores.consentimientoMarketing; token en src/app/globals.css:21; aria-invalid sigue en :159; sin texto nuevo). Comprobado leyendo el código; no queda prueba en el repo que fije la clase.",
+    "[rev-ui] blanco de toque de 44 px: atendido en src/components/BoletinPie.tsx:135 y :163 (min-h-11 py-2.5 en las dos etiquetas) y :32 (casilla con mt-3). Comprobado leyendo el código, sin medir en navegador.",
+    "Alcance de la vuelta 2: en src/ solo cambió BoletinPie.tsx (git diff 2d00264 HEAD -- src); ningún test del candado tocado. Gate en verde sobre f9af353 (04-gate.json, 820/820)."
+  ],
   "hallazgos": [
     {
       "severidad": "baja",
