@@ -378,3 +378,31 @@ ya en `dev`. Duró ~6 h y la fase de pruebas se llevó ~3,8 h (incluye dos esper
   como error (`factory/alcance-ce3-aviso`, 2.ª tarea; ahora con su prevención). Un enlace calculado desde la ruta
   actual no es una redirección abierta si solo elige entre rutas fijas (`ui/href-desde-pathname`). La recepción no
   halló en el índice del brain la fila del encabezado del sitio: propuesta de índice.
+
+### 2026-12-31 — Tarea #151 · Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)
+**Contexto:** riesgo alto, tanda de 4 bloques (RF-61, RF-62, RN-24, RN-25) más la integración; 7 gates verdes y 1
+rojo, 4 vueltas extra del aprobador (bloques 1 y 2, tres vueltas cada uno), auditoría PASA; PR #155, ya en `dev`.
+Duró ~9,3 h y el gate se llevó ~4,5 h. La migración `20261230120000_campana_segmentos.sql` ya figura aplicada.
+- **Cambiar una columna o un trigger que otra secuencia ya lee costó casi todas las vueltas.** Al pasar S1 a las
+  columnas `correo_*` de `leads`, SE empezó a leer el paso de S1; al devolver un lead de SE a `s3` se le reabrió una
+  rama terminada; un filtro dejó fuera a quien terminó S1; y el trigger de `lead_eventos` empezó a repetir filas que
+  la vista `embudo_metrica` y el reloj de `se-e4` leen como hechos nuevos. Las specs cuidaron al otro motor solo
+  corriendo su suite vieja, que no tenía filas del motor nuevo. Firma `metodo/buscar-lectores-antes-de-cambiar`
+  (2.ª tarea, costo alto): propuesta RO-07 en el PR de reglas. Lo general viaja al buzón
+  (`spec/columna-compartida-entre-motores`, `factory/exclusion-sin-gemelo-de-presencia`).
+- **El motor nuevo de S1 copió de SE un tope de 50 filas leídas**; el viejo topaba los envíos. Con más de 50 activos,
+  los antiguos no avanzaban (`spec/tope-de-lectura-al-reemplazar-motor`, al buzón).
+- **El gate quedó rojo por `src/lib/integracion-cerebro.test.ts`**, que ninguna §4 nombraba y fijaba la lista de tipos
+  de la cola y las migraciones donde busca columnas (`tests/pruebas-que-fijan-comportamiento-viejo`, al buzón).
+- **Una columna nueva en un select corta una pasada si el código llega antes que la migración** (PostgREST responde
+  42703). Se resolvió leyendo otra vez sin la columna; RO-02 ya pide la migración aplicada antes de `main`
+  (`datos/select-columna-antes-de-migracion`, al buzón).
+- **La skill `plataforma-datos` quedó atrás** (fuga de RO-01): dice que solo `src/lib/email/rutas.ts` escribe las
+  propiedades `iapro_email_*`, y hoy solo las nombra el adaptador del CRM. Va como duda: en la nube no se edita
+  `.claude/skills`.
+- El email sigue en la URL de la lectura del contacto en HubSpot (3.ª tarea): issue pedido para leerlo por el cuerpo
+  (`api/email-en-url-hubspot`). Las decisiones abiertas de la tanda van en un issue pedido de producto
+  (`spec/decisiones-campana-correo-a`). El candado volvió a negar copiar `src` a un temporal (2 fugas de
+  `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda (`tanda/pedido-en-integracion`,
+  5.ª tarea). Al buzón también: el bloque de integración arregló un bloque cerrado sin regla que lo prevea, el diff por
+  bloque de una tanda y dos avisos para `riesgo.mjs` (ruta borrada que n8n llama; migración pendiente).
