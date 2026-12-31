@@ -2,7 +2,7 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "aprobacion",
+  "etapa": "riesgo",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -283,10 +283,22 @@
       "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-31T01:50:33.878Z",
       "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T01:52:48.556Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-31T01:52:48.568Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
     }
   ],
   "tanda": {
-    "fase": "construccion",
+    "fase": "integracion",
     "rfs": [
       "RF-61",
       "RF-62",
@@ -401,12 +413,16 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
+          "docs/brain/infra-y-cuentas.md",
+          "docs/guias/tus-pasos.md",
+          "src/lib/correos/secuencia-escritura.ts",
+          "src/lib/correos/segmentos.ts",
           "src/lib/integracion-campana.test.ts"
         ]
       }
