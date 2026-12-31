@@ -1,11 +1,12 @@
 {
-  "decision": "otra_vuelta",
-  "vuelta": 1,
-  "pendientes": [
-    "[gate] src/lib/integracion-escritura.test.ts:513 y src/lib/integracion-seguimiento.test.ts:570 — el gate (sha add6341) está rojo por 6 fallos que provoca este cambio, no por una falla ajena: las dos pruebas de integración fijan las salidas de antes de #173. El código cumple §3 SÍ, C1 y C6 (calendly-webhook.ts l. 297-302 y 339-358), así que no se toca. Antes de la etapa 2, el redactor suma las dos rutas a §4 de 01-spec.md con la acción «modificar (solo ajustar cuentas a S2 y C6)», para que CE1 siga en verde — verifica: `node scripts/fabrica/alcance.mjs verificar 173` sin fallo de CE1 y las dos rutas en la tabla §4",
-    "[probador-rojo] src/lib/integracion-escritura.test.ts:513 (C7), :548 (C8), :608 (C10), :629 y :633 (C11); :647 (C12) cae en cascada — estas pruebas contradicen Spec §6.1, S2 y #173 C6/C1. Cada reserva de escritura encola además `mover_negocio:<lead>:demo_agendada:<cita>` y la cancelación desde `demo_agendada` encola `mover_negocio:<lead>:lead:<cita>`. Hay que sumar esas salidas a `resumenSalidas()` y a las cuentas de `bd.salidas` y de `destino === \"crm\"`, con la clave exacta de cada una (no solo el número), sin tocar las aserciones de `negocio:<lead>` ni las de los avisos — verifica: `pnpm exec vitest run src/lib/integracion-escritura.test.ts` 0 fallos",
-    "[probador-rojo] src/lib/integracion-seguimiento.test.ts:570-572 (INT-1 · C1) — la prueba afirma que no hay ninguna salida `mover_negocio` y que `moverNegocio` no se llama, lo que contradice S2 y #173 C6. Hay que agregar `mover_negocio:<LEAD>:demo_agendada:<INV1>` a `clavesDeLaTanda()` en su posición y aceptar la entrega de `moverNegocio(\"9001\", \"demo_agendada\")`; se mantiene «una sola creación del negocio» — verifica: `pnpm exec vitest run src/lib/integracion-seguimiento.test.ts` 0 fallos y después `pnpm test` completo en verde",
-    "[gate] vuelta 2 — con el gate en verde corren revisor-seguridad y revisor-codigo (carril sin-ui). En la vuelta 1 se saltaron porque el gate estaba rojo (estado.json: «revision omitida»), así que esta aprobación no evalúa hallazgos de revisores — verifica: existen 05-rev-seguridad.json y 05-rev-codigo.json con sus capturas `-vuelta2`"
-  ],
-  "descartes": []
+  "decision": "listo",
+  "vuelta": 2,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salidas.ts:498 — pasadaCrm no conserva el orden de dos mover_negocio del mismo lead si el primero falla de forma pasajera y el segundo sale bien (media)",
+      "razon": "Ya existía en la rama de integración: el diff de src/lib/salidas.ts contra origin/dev solo cambia la clave de encolarMoverNegocio (l. 810-824); el bucle de pasadaCrm (l. 467-530) y entregarNegocio (l. 348-355) están igual en dev y ya entregaban sin orden por lead los mover_negocio de RF-55 (src/lib/conversion.ts:166, prueba → cliente). Ordenar la entrega por lead es una regla nueva de la cola, compartida con RF-51 y RF-55: queda fuera del alcance SÍ de 01-spec §3, que solo cambia la clave y lo que encola calendly-webhook.ts. El caso exige un fallo pasajero del CRM con dos movimientos pendientes a la vez y el responsable puede mover el negocio a mano. Va como issue aparte (deuda), no en esta tarea"
+    }
+  ]
 }
