@@ -1,3 +1,4 @@
 {
-  "_leeme": "Desvíos declarados de esta copia respecto de la fábrica (FB-06): ruta → motivo. Cada entrada es un archivo de la fábrica que este proyecto cambió a propósito; la próxima actualización de la fábrica lo pisa si el arreglo no entra también a smorales-ia/fabrica."
+  "_leeme": "Desvíos declarados de esta copia respecto de la fábrica (FB-06): ruta → motivo. Cada entrada es un archivo de la fábrica que este proyecto cambió a propósito; la próxima actualización de la fábrica lo pisa si el arreglo no entra también a smorales-ia/fabrica.",
+  "scripts/brain/spec-mapa.mjs": "El sha del mapa se calcula sobre el texto con el fin de línea normalizado, no sobre los bytes crudos (#148, 31-dic-2026). Hasheando los bytes crudos, en Windows con core.autocrlf la Spec está en CRLF en el disco y en LF en el repositorio: «pnpm spec:check» da un falso rojo y «pnpm spec:mapa» desde el PC escribe el sha del CRLF y rompe el gate (pasó en 85dcaff y en el PR #139). Pendiente: el mismo arreglo tiene que entrar a smorales-ia/fabrica o la próxima actualización lo pisa."
 }
