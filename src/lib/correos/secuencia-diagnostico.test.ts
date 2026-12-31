@@ -1,8 +1,13 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { armarCorreoS2 } from "@/content/email-campana";
 import { armarCorreoS1 } from "@/content/email-s1";
 import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
+import { pasadaSegmentos, segmentoDe, transicionSegmento } from "@/lib/correos/segmentos";
 import { firmarToken } from "@/lib/email/token";
+import { leadDelContacto } from "@/lib/embudo";
+import { leadSchema } from "@/lib/lead";
+import { toLeadRow } from "@/lib/supabase";
 
 // RF-61 · el motor de S1 sobre Supabase: la app decide leyendo `leads`, arma y encola. Supabase simulado, reloj
 // inyectado, datos inventados.
@@ -812,5 +817,192 @@ describe("RN-26 · S2: silencio hasta el fin de la cita y ramas por asistencia (
     unaSalida(otra.f, "s2-e2");
     const fallida = salidas(roto).find((c) => c.body?.lead_id === ID);
     expect(salidas(otra.f)[0].body?.clave).toBe(fallida?.body?.clave);
+  });
+});
+
+describe("RN-27 · la baja manda: solo se sale de ella marcando la casilla otra vez", () => {
+  // Martes 5 de enero de 2027, 11:00 en Chile (hábil).
+  const HOY = new Date("2027-01-05T14:00:00.000Z");
+  const ID_L = "00000000-0000-4000-8000-000000000027";
+  const ID_OTRO = "00000000-0000-4000-8000-000000000028";
+  const HACE_TRES_DIAS = "2027-01-02T14:00:00Z";
+
+  /** El lead `L` de la spec; `cambios` pisa cualquier campo. */
+  const lead = (cambios: Record<string, unknown> = {}) => ({
+    id: ID_L,
+    oferta: "diagnostico",
+    calificacion: "califica",
+    consentimiento_marketing: false as boolean | null,
+    correo_secuencia: "ninguna",
+    correo_estado: "baja" as string | null,
+    correo_paso: 3 as number | null,
+    correo_agendo_desde: null,
+    etapa_venta: null,
+    creado_en: "2026-12-01T13:00:00Z",
+    citas: [] as Array<{ estado: string; inicio: string }>,
+    lead_eventos: [],
+    ...cambios,
+  });
+
+  /** La misma fila como la leen las pasadas, con sus datos personales. */
+  const fila = (cambios: Record<string, unknown> = {}) => ({
+    ...lead(),
+    email: EMAIL,
+    nombre: "Ana Prueba",
+    empresa: "Empresa Prueba",
+    telefono: TELEFONO,
+    ...cambios,
+  });
+
+  const ningunaSalida = (f: F) => {
+    expect(salidas(f)).toHaveLength(0);
+    expect(parches(f)).toHaveLength(0);
+    expect(eventos(f)).toHaveLength(0);
+  };
+
+  async function segmentos(f: F) {
+    const logger = { log: vi.fn(), error: vi.fn() };
+    await pasadaSegmentos({
+      supabase: SB,
+      ahora: HOY,
+      importacionS1Hecha: true,
+      fetchImpl: f,
+      sleep: vi.fn(async () => {}),
+      logger,
+    });
+    return logger;
+  }
+
+  it("RN-27 · C1 · sin la casilla, la baja se queda", () => {
+    const contacto = {
+      nombre: "Ana Prueba",
+      email: EMAIL,
+      empresa: "Empresa Prueba",
+      consentimientoMarketing: false,
+    };
+    const row = toLeadRow(
+      leadSchema.parse(leadDelContacto(contacto, "2027-01-05T14:00:00.000Z", null, "diagnostico")),
+    );
+    expect(row.consentimiento_marketing).toBe(false);
+    expect(Object.keys(row).filter((k) => k.startsWith("correo_"))).toEqual([]);
+
+    expect(transicionSegmento(lead(), HOY)).toBeNull();
+    expect(transicionSegmento(lead({ correo_secuencia: "s1" }), HOY)).toStrictEqual({ correo_secuencia: "ninguna" });
+  });
+
+  it("RN-27 · C2 · ningún correo para quien está en baja", async () => {
+    const enS1ConCasilla = fila({
+      correo_secuencia: "s1",
+      consentimiento_marketing: true,
+      creado_en: HACE_TRES_DIAS,
+    });
+    const enS2 = fila({
+      id: ID_OTRO,
+      correo_secuencia: "s2",
+      citas: [{ estado: "agendada", inicio: "2027-01-04T13:00:00Z" }],
+    });
+    const f = supabaseSimulado([enS1ConCasilla, enS2]);
+    await pasada(f, { ahora: HOY });
+    expect(lecturasLeads(f).length).toBeGreaterThan(0);
+    ningunaSalida(f);
+
+    // Gemelo de presencia: la primera fila, fuera de la baja y sin correos enviados, sí recibe.
+    const sinBaja = supabaseSimulado([{ ...enS1ConCasilla, correo_estado: null, correo_paso: null }]);
+    await pasada(sinBaja, { ahora: HOY });
+    expect(salidas(sinBaja)).toHaveLength(1);
+  });
+
+  it("RN-27 · C3 · con la casilla marcada otra vez sale de la baja", () => {
+    const marcada = (cambios: Record<string, unknown> = {}) => lead({ consentimiento_marketing: true, ...cambios });
+    const casos = [
+      { motivo: "(a) pasada la ventana", l: marcada(), esperado: { correo_secuencia: "s3", correo_estado: null } },
+      {
+        motivo: "(b) dentro de los 7 días",
+        l: marcada({ creado_en: HACE_TRES_DIAS }),
+        esperado: { correo_secuencia: "s1", correo_estado: null },
+      },
+      {
+        motivo: "(c) no es para ti",
+        l: marcada({ calificacion: "no_es_para_ti", correo_secuencia: "s4" }),
+        esperado: { correo_estado: null },
+      },
+      {
+        motivo: "(d) no es el momento",
+        l: marcada({ calificacion: "no_es_momento" }),
+        esperado: { correo_secuencia: "s3", correo_estado: null },
+      },
+    ];
+    for (const { motivo, l, esperado } of casos) {
+      const cambio = transicionSegmento(l, HOY);
+      expect(cambio, motivo).toStrictEqual(esperado);
+      expect(cambio, motivo).not.toHaveProperty("calificacion");
+    }
+    expect(segmentoDe(marcada(), HOY)).toBe("s3");
+  });
+
+  it("RN-27 · C4 · rebote, queja, convertido y SE no cambian", () => {
+    const casos = [
+      ...["rebote", "queja", "convertido"].map((correo_estado) =>
+        lead({ consentimiento_marketing: true, correo_estado }),
+      ),
+      lead({ consentimiento_marketing: true, oferta: "escritura", correo_secuencia: "se" }),
+      lead({ consentimiento_marketing: null }),
+    ];
+    expect(casos).toHaveLength(5);
+    for (const l of casos) {
+      expect(transicionSegmento(l, HOY), JSON.stringify(l)).toBeNull();
+    }
+  });
+
+  it("RN-27 · C5 · la pasada de segmentos guarda la vuelta", async () => {
+    const filas = [fila({ consentimiento_marketing: true }), fila({ id: ID_OTRO })];
+    const f = supabaseSimulado(filas);
+    await segmentos(f);
+
+    const marcas = parches(f);
+    expect(marcas).toHaveLength(1);
+    expect(marcas[0].url).toBe(`${REST}/leads?id=eq.${ID_L}`);
+    expect(marcas[0].body).toStrictEqual({ correo_secuencia: "s3", correo_estado: null });
+    for (const { url } of llamadas(f)) {
+      expect(url).not.toContain("@");
+      expect(url).not.toContain("%40");
+    }
+
+    const conFallo = supabaseSimulado(filas, { patch: 500 });
+    const logger = await segmentos(conFallo);
+    const logs = textoLogs(logger);
+    const fallos = logs
+      .split("\n")
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+      .filter((l) => l.evento === "segmento_no_marcado");
+    expect(fallos).toHaveLength(1);
+    expect(fallos[0]).toMatchObject({ lead_id: ID_L });
+    expect(logs).not.toContain(EMAIL);
+    expect(logs).not.toContain("Ana");
+  });
+
+  it("RN-27 · C6 · el celular nunca va en un correo", async () => {
+    const f = supabaseSimulado([
+      fila({
+        consentimiento_marketing: true,
+        correo_estado: null,
+        correo_secuencia: "s1",
+        correo_paso: null,
+        creado_en: HACE_TRES_DIAS,
+      }),
+    ]);
+    await pasada(f, { ahora: HOY });
+
+    expect(salidas(f)).toHaveLength(1);
+    expect(salidas(f)[0].body).toMatchObject({ clave: `secuencia:${ID_L}:s1-e1` });
+    for (const [url, init] of f.mock.calls) {
+      const peticion = `${decodeURIComponent(String(url))} ${String(init?.body ?? "")}`;
+      for (const prohibido of [TELEFONO, TELEFONO.slice(1), "telefono"]) {
+        expect(peticion).not.toContain(prohibido);
+      }
+    }
+    for (const ruta of ["../../content/email-campana.ts", "./segmentos.ts", "./secuencia-diagnostico.ts"]) {
+      expect(readFileSync(new URL(ruta, import.meta.url), "utf8"), ruta).not.toMatch(/telefono|celular/);
+    }
   });
 });
