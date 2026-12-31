@@ -2,8 +2,8 @@
   "id": "173",
   "titulo": "Demo cancelada: el negocio del CRM debe volver a «Lead»",
   "rama": "fabrica/173-demo-cancelada-negocio-vuelve-lead",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -42,6 +42,12 @@
       "etapa": "pruebas",
       "resultado": "reanudada",
       "fecha": "2026-12-31T15:22:54.159Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T15:26:06.664Z",
       "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
     }
   ],

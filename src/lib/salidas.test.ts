@@ -501,6 +501,60 @@ describe("RF-51 · negocio y movimientos por la cola", () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// #173 · el movimiento del negocio lleva la cita en su clave y la entrega acepta volver atrás
+// ---------------------------------------------------------------------------------------------
+describe("#173 · movimiento del negocio por cita", () => {
+  it("#173 · C8 · la clave del movimiento lleva la cita y cada ciclo cuenta", async () => {
+    const ok = vi.fn<typeof fetch>(async () => new Response(null, { status: 201 }));
+    const opciones = { fetchImpl: ok, sleep: sinEspera };
+    const lead = "00000000-0000-4000-8000-000000000001";
+    const inv1 = "https://api.calendly.com/scheduled_events/EV1/invitees/INV1";
+    const inv2 = "https://api.calendly.com/scheduled_events/EV2/invitees/INV2";
+    await encolarMoverNegocio({ leadId: lead, etapa: "lead", cita: inv1 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "lead", cita: inv1 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "lead", cita: inv2 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "demo_agendada", cita: inv2 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "prueba" }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "calificado", cita: inv1 }, SB, opciones);
+
+    expect(ok).toHaveBeenCalledTimes(5);
+    const cuerpos = ok.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>);
+    expect(cuerpos.map((c) => c.clave)).toEqual([
+      `mover_negocio:${lead}:lead:${inv1}`,
+      `mover_negocio:${lead}:lead:${inv1}`,
+      `mover_negocio:${lead}:lead:${inv2}`,
+      `mover_negocio:${lead}:demo_agendada:${inv2}`,
+      `mover_negocio:${lead}:prueba`,
+    ]);
+    // la cita solo entra en la clave: la fila sigue siendo la de siempre
+    expect(cuerpos[0]).toEqual({
+      destino: "crm",
+      tipo: "mover_negocio",
+      clave: `mover_negocio:${lead}:lead:${inv1}`,
+      carga: { etapa: "lead" },
+      lead_id: lead,
+    });
+    for (const [url, init] of ok.mock.calls) {
+      expect(String(url)).toBe(`${SB.url}/rest/v1/salidas?on_conflict=clave`);
+      expect(init?.method).toBe("POST");
+      expect((init?.headers as Record<string, string>).Prefer).toBe("resolution=ignore-duplicates,return=minimal");
+    }
+  });
+
+  it("#173 · C9 · mover_negocio a lead mueve el negocio guardado", async () => {
+    const f = supabaseSimulado({ crm: [filaNegocio(6, "mover_negocio", 0, "lead", leadConNegocio)] });
+    const crm = crmNegocios();
+    await pasada(f, { crm });
+
+    expect(crm.moverNegocio).toHaveBeenCalledTimes(1);
+    expect(crm.moverNegocio).toHaveBeenCalledWith("9001", "lead");
+    expect(crm.crearNegocio).not.toHaveBeenCalled();
+    expect(parches(f)).toHaveLength(1);
+    expect(parcheDe(f, 6)[0].body).toEqual({ estado: "hecha", hecha_en: "2026-12-15T13:00:00.000Z", id_externo: "9001" });
+  });
+});
+
 describe("RF-44 · alta de salidas y migración", () => {
   const entrada = {
     destino: "correo",

@@ -241,6 +241,21 @@ describe("adaptador de HubSpot", () => {
     expect(patches[0].headers.Authorization).toBe(`Bearer ${TOKEN}`);
   });
 
+  it("#173 · C10 · mueve el negocio a la etapa de etiqueta Lead", async () => {
+    const fetchImpl = crearFetch();
+    await adaptador(fetchImpl).moverNegocio("9001", "lead");
+
+    const llamadas = llamadasDe(fetchImpl);
+    const patches = llamadas.filter((l) => l.method === "PATCH");
+    expect(patches).toHaveLength(1);
+    expect(patches[0].url).toBe("https://api.hubapi.com/crm/v3/objects/deals/9001");
+    expect(JSON.parse(patches[0].body ?? "{}")).toEqual({ properties: { dealstage: "s-lead" } });
+    expect(patches[0].headers.Authorization).toBe(`Bearer ${TOKEN}`);
+    // gemelo de presencia: el pipeline sí se consultó; nada crea una etapa ni una propiedad
+    expect(llamadas.filter((l) => l.method === "GET" && l.url === URL_PIPELINES)).toHaveLength(1);
+    expect(llamadas.filter((l) => l.method === "POST" && /\/crm\/v3\/(pipelines|properties)/.test(l.url))).toHaveLength(0);
+  });
+
   it("C11 · busca el pipeline por etiqueta una sola vez", async () => {
     const fetchImpl = crearFetch();
     const crm = adaptador(fetchImpl);
