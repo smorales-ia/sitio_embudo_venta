@@ -34,7 +34,7 @@
     "tipo": "ligero",
     "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json en origin/dev (se quitó en 8440636 el 2026-12-29 porque scripts/fabrica/bateria.check.mjs:84-95 exige la batería de la fábrica); bateria.mjs preguntas sale 1 con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ (2026-12-31) · espera la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada)",
     "nota_completo": "2026-12-31: barrido completo sin batería · tarea #172 procesada (14 ítems: 4 firmas nuevas, 8 ocurrencias sumadas, 1 pedido al buzón, 1 issue pedido) · brain:check 0 errores, 42 avisos (los mismos del 2026-12-30: tamaño de agentes de la fábrica y citas ADR del núcleo) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.15) · sin duplicados, contradicciones, datos vencidos ni olvido (máxima RO-6, la más vieja del 2026-12-07) · bitácora 380 líneas",
-    "nota_ligero": "2026-12-31: barrido ligero · tarea #173 procesada (29 ítems: 6 firmas nuevas, 2 fugas, 2 pedidos al buzón, 2 issues pedidos, 1 propuesta RO-08) · respuestas-fabrica sin cambio de versión (1.1.19)"
+    "nota_ligero": "2026-12-31: barrido ligero · tarea #148 procesada (16 ítems: 5 firmas nuevas, 1 fuga, 3 pedidos al buzón, 0 issues pedidos, 1 propuesta de índice) · respuestas-fabrica sin cambio de versión (1.1.19)"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -15065,13 +15065,13 @@
     "vueltas_extra_promedio": 0.3,
     "gates_rojos_por_tarea": 0.2,
     "auditorias_falla": 1,
-    "fugas_30d": 8,
-    "no_encontrado_por_tarea": 6.1,
+    "fugas_30d": 7,
+    "no_encontrado_por_tarea": 6.3,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 27,
+    "fugas": 28,
     "fabrica": {
-      "enviadas": 92,
+      "enviadas": 95,
       "respondidas": 0,
       "fugas_fa": 0
     },
