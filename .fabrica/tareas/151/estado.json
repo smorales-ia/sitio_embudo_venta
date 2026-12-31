@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue bloque 4/4 «integración»",
+    "desde": "2026-12-31T01:29:43.859Z",
+    "ultima": "2026-12-31T01:29:43.859Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -247,6 +251,12 @@
       "resultado": "bloque 4/4 «integración»: empieza",
       "fecha": "2026-12-31T01:29:30.364Z",
       "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/4 «integración»",
+      "fecha": "2026-12-31T01:29:43.859Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
     }
   ],
   "tanda": {
@@ -346,7 +356,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "54ea2cb4bb20608477fdc08938cacf0a8766b498",
         "archivos": [
           "docs/brain/reglas/comandos.md",
           "src/lib/correos/frecuencia.test.ts",
