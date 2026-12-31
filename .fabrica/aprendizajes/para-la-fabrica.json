@@ -1840,6 +1840,42 @@
       ],
       "tarea": 152,
       "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "api/encolar-antes-patch-0-filas",
+      "alcance": "plataforma:supabase",
+      "resumen": "Encolar antes de un PATCH condicionado deja una ventana: el PATCH puede tocar 0 filas, PostgREST responde 204 con return=minimal y la salida ya encolada sale igual sin compensación.",
+      "sintoma": "La salida que mueve el negocio a «Lead» se encola y después el PATCH condicionado a la etapa anterior puede no tocar ninguna fila si la etapa cambió entre la lectura y el PATCH; el negocio igual vuelve a «Lead».",
+      "causa_raiz": "La regla de encolar antes de escribir el dato que lo condiciona no distingue el caso de 0 filas: con Prefer return=minimal PostgREST responde 204 tanto si tocó 1 fila como 0.",
+      "prevencion": "Cuando una salida depende de que un PATCH condicionado toque una fila, pedir return=representation con select mínimo y, con 0 filas, encolar la compensación o dejar un log con los ids.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/173/aprendizajes/05-revisor-seguridad-vuelta2.json",
+          "linea": 55
+        }
+      ],
+      "tarea": 173,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "spec/criterio-log-sin-medir-respaldo",
+      "alcance": "factory",
+      "resumen": "Un criterio «ninguna línea del logger lleva el email» chocó con un log de respaldo que ya existía y la tarea no podía tocar; la prueba tuvo que saltarlo.",
+      "sintoma": "La spec pidió que ningún log del camino llevara el email, pero un aviso de respaldo anterior ya escribe los datos del lead cuando falta un destinatario; la prueba lo excluyó con un comentario.",
+      "causa_raiz": "La spec redactó el criterio sobre todo el logger sin medir qué eventos ya emite ese camino.",
+      "prevencion": "Al redactar un criterio de «ningún log con dato personal», buscar antes los eventos que emite el camino y acotar el criterio a los logs que la tarea agrega o nombrar la excepción de respaldo.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/173/aprendizajes/08-auditor-ciego.json",
+          "linea": 33
+        },
+        {
+          "ruta": ".fabrica/tareas/173/aprendizajes/02-probador-rojo.json",
+          "linea": 19
+        }
+      ],
+      "tarea": 173,
+      "version_fabrica": "1.1.19"
     }
   ]
 }
