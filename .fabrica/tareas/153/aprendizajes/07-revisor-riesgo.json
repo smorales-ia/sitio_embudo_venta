@@ -1,0 +1,87 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T19:00:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Tanda", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 1 (ley 21.719)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§6 Riesgos y supuestos (nivel esperado alto)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/bloques/3/06-aprobacion.json", "seccion": "descartes (4, todos baja)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/bloques/5/04-gate.json", "seccion": "sha 4c6e5d1 · 7 pasos en verde", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "scripts/fabrica/riesgo.mjs", "seccion": "#409 REGLA_DESPUES_DEL_GATE · RE_GATE_TAREA", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "seccion": "altaBoletinSinPisar", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "seccion": "saleDeLaBaja", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "En una tanda, riesgo.mjs compara contra el 04-gate.json de cada bloque viejo y suma 52 motivos «cambió después del gate» aunque el gate del último bloque cubre el código final",
+      "sintoma": "52 de 54 motivos del script son «cambió después del gate» contra los sha de los bloques 1 a 4; git diff 4c6e5d1..HEAD fuera de .fabrica está vacío (gate del bloque 5 en verde sobre el código final)",
+      "causa_raiz": "RE_GATE_TAREA acepta bloques/<k>/04-gate.json y cada uno se evalúa por separado; un bloque posterior siempre cambia archivos de los anteriores",
+      "solucion": "Sin cambio en esta tarea: el nivel no baja (la tanda ya es alta). El ruido tapa los motivos que importan en el PR",
+      "prevencion": "En una tanda, mirar solo el gate más reciente (el de mayor k o el último commit) para la regla #409",
+      "firma": "factory/riesgo-gate-tanda-ruido",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "src/lib/supabase.ts — medio — cambió después del gate (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json) … idem 8e55b88, f9af353, 8c36024" },
+        { "comando": "git diff --stat 4c6e5d1..HEAD ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs, si estado.json trae «tanda», quedarse con el 04-gate.json de bloques/<k> con mayor k (o el de la carpeta raíz si existe) para REGLA_DESPUES_DEL_GATE; caso en riesgo.check.mjs con dos gates de bloque donde solo el último coincide con head → 0 motivos #409",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El juicio marca alto los correos de marketing nuevos (src/lib/correos/**) y la salida de la baja (segmentos.ts), que ninguna regla de riesgo.reglas_proyecto cubre",
+      "sintoma": "secuencia-diagnostico.ts (S3, invitaciones, boletín), segmentos.ts (saleDeLaBaja) y email/rutas.ts (eventos de Brevo que sacan del marketing) solo suben por líneas o por #409, no por lo que hacen",
+      "causa_raiz": "reglas_proyecto vigila supabase.ts, registroLead.ts, salidas.ts y n8n, pero no la lógica que decide a quién se le manda un correo real",
+      "solucion": "El nivel de esta tanda ya era alto por el script; el juicio lo confirma con su propio motivo",
+      "prevencion": "Sumar la regla para que una tarea suelta (no tanda) sobre esos archivos no salga baja",
+      "firma": "proyecto/riesgo-correo-marketing-sin-regla",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-65", "RF-66", "RF-97", "RN-27"],
+      "evidencia": [
+        { "ruta": "factory.config.json", "extracto": "reglas_proyecto: content/legal/**, src/config/empresa.ts, …, src/lib/supabase.ts, src/lib/registroLead.ts, src/lib/salidas.ts (sin src/lib/correos/** ni src/lib/email/**)" },
+        { "ruta": "src/lib/correos/segmentos.ts", "extracto": "if (saleDeLaBaja(lead)) return segmentoDe({ ...lead, correo_estado: null }, ahora);" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Agregar a riesgo.reglas_proyecto: { nivel: medio, patron: src/lib/correos/**, motivo: «decide a quién se le manda un correo de marketing real», excepto_tests: true } y { nivel: medio, patron: src/lib/email/rutas.ts, motivo: «eventos de Brevo que sacan o miden marketing», excepto_tests: true }; con OK del responsable (FA-03)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El alta del boletín del pie vuelve a suscribir a marketing a un email existente (incluso dado de baja) sin doble confirmación: cualquiera que conozca el email puede hacerlo",
+      "sintoma": "registroLead.altaBoletinSinPisar hace PATCH consentimiento_marketing = true por email desde una ruta pública; segmentos.saleDeLaBaja saca de la baja a quien tiene baja + casilla en true",
+      "causa_raiz": "Es lo que piden RF-66 · P3 y RN-27; /empezar ya lo permitía por el upsert con merge-duplicates",
+      "solucion": "No es un cambio de código de esta tarea: pregunta para Sergio en el PR (ley 21.719, innegociable 1)",
+      "prevencion": "Si Sergio lo pide, confirmación por correo antes de sacar a alguien de la baja",
+      "firma": "proyecto/boletin-resuscripcion-sin-doble-confirmacion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RN-27", "RN-05"],
+      "evidencia": [
+        { "ruta": "src/lib/registroLead.ts", "extracto": "const cambios: LeadRow = { consentimiento_marketing: true }; … actualizarLeadPorId(busqueda.id, cambios, …)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "inferida"
+    }
+  ]
+}

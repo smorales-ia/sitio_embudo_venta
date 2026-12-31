@@ -2,9 +2,9 @@
   "id": "153",
   "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
   "rama": "fabrica/153-campana-correo-s3-s4-boletin",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "alto",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -331,6 +331,12 @@
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2026-12-31T19:48:06.786Z",
       "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-31T19:51:54.596Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
     }
   ],
   "tanda": {
@@ -451,7 +457,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "1fc1b0a30f0330b6739d38b8d0fc04b7680db8dd",
         "archivos": [
           "src/lib/integracion-asistencia.test.ts",
           "src/lib/integracion-campana-c.test.ts",
