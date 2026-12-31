@@ -15,7 +15,10 @@
       { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETIQUETA_ETAPA", "util": "si" },
       { "ruta": "src/lib/conversion.ts", "seccion": "encolarNegocio, leerLead l. 135", "util": "si" },
       { "ruta": "src/lib/calendly-webhook.test.ts", "seccion": "RF-47 · C5-C17, RF-48", "util": "si" },
-      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" }
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/06-aprobacion.json", "seccion": "pendientes 1-3 (vuelta 2)", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "nombres de las pruebas C7-C12", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "INT-1 · C1 l. 533-580", "util": "si" }
     ],
     "no_encontrado": []
   },
@@ -95,6 +98,27 @@
       "destino_sugerido": "issue_producto",
       "verificable_con_codigo": false,
       "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "Una spec que cambia lo que se encola en la cola salidas debe buscar con Grep las pruebas de integración de tandas anteriores que fijan esas salidas y sumarlas a §4; si no, el gate queda rojo y CE1 impide arreglarlas.",
+      "sintoma": "Vuelta 1 de #173: gate rojo con 6 fallos en src/lib/integracion-escritura.test.ts y src/lib/integracion-seguimiento.test.ts, que no estaban en §4.",
+      "causa_raiz": "Al medir la premisa (FA-48) solo se leyeron las pruebas unitarias del archivo tocado (calendly-webhook.test.ts), no las src/lib/integracion-*.test.ts que recorren el mismo webhook.",
+      "solucion": "Vuelta 2: las dos pruebas entran a §4 con la acción «modificar (solo ajustar cuentas a S2 y C6)», con su línea en SÍ y en NO y los criterios C13 y C14.",
+      "prevencion": "Antes de cerrar §4, Grep del nombre de la función o del tipo de salida que cambia (p. ej. manejarWebhookCalendly, mover_negocio) en src/lib/integracion-*.test.ts y sumar cada archivo que afirme cuentas o claves.",
+      "firma": "spec/pruebas-integracion-fuera-de-alcance",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-48"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/173/06-aprobacion.json", "linea": 5, "extracto": "el gate (sha add6341) está rojo por 6 fallos que provoca este cambio" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 571, "extracto": "expect(bd.salidas.filter((s) => s.tipo === \"mover_negocio\")).toEqual([]);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
       "confianza": "medida"
     }
   ]

@@ -50,6 +50,10 @@ lo entrega la propia app desde la cola de salida.
   `encolarMoverNegocio` acepta un `cita` opcional. Sin ese campo, la clave queda como hoy (`conversion.ts` no cambia).
 - La entrega ya existente de `mover_negocio` mueve el negocio a «Lead» (etapa anterior) sin rechazarlo. Lo fija una
   prueba de regresión.
+- Las dos pruebas de integración de tandas anteriores que fijan las salidas de antes de #173
+  (`src/lib/integracion-escritura.test.ts` y `src/lib/integracion-seguimiento.test.ts`) se ajustan a S2 y a C6/C1:
+  suman las salidas `mover_negocio` nuevas con su clave exacta y aceptan su entrega. Solo cambian las cuentas y las
+  claves esperadas de esas salidas; el resto de cada prueba queda igual.
 
 **NO**
 - Ninguna etapa, pipeline ni propiedad nueva en HubSpot, y ningún cambio a `ETIQUETA_ETAPA` (`src/lib/proveedores/crm.ts`),
@@ -63,6 +67,9 @@ lo entrega la propia app desde la cola de salida.
 - Los avisos de la demo (RF-48, `src/lib/avisos.ts`) y sus claves no cambian.
 - Ningún workflow de n8n ni archivo de `n8n/`: el destino `crm` lo entrega la app.
 - La Spec y el mapa no se tocan: §6.1 ya trae la decisión.
+- En las dos pruebas de integración no se tocan las aserciones de `negocio:<lead>` («una sola creación del negocio»,
+  RO-04), las de los avisos (RF-48) ni las de los correos; tampoco los simuladores, salvo lo que haga falta para
+  responder la lectura de la etapa del lead.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
@@ -72,10 +79,12 @@ lo entrega la propia app desde la cola de salida.
 | `src/lib/salidas.ts` | modificar | `encolarMoverNegocio` acepta `cita?: string`. Con él, la clave es `mover_negocio:<lead>:<etapa>:<cita>`; sin él, igual que hoy |
 | `src/lib/salidas.test.ts` | modificar | pruebas #173 · C8 y C9 |
 | `src/lib/proveedores/hubspot-crm.test.ts` | modificar | prueba #173 · C10 (solo la prueba, el adaptador no cambia) |
+| `src/lib/integracion-escritura.test.ts` | modificar (solo ajustar cuentas a S2 y C6) | «C7», «C8», «C10» y «C11» (l. 489–643; «C12» cae en cascada): cada reserva de escritura suma `mover_negocio:<lead>:demo_agendada:<cita>` y la cancelación desde `demo_agendada` suma `mover_negocio:<lead>:lead:<cita>`. Se suman a `resumenSalidas()` y a las cuentas de `bd.salidas` y de `destino === "crm"` con la clave exacta de cada una (C13). Las aserciones de `negocio:<lead>` y de los avisos no cambian |
+| `src/lib/integracion-seguimiento.test.ts` | modificar (solo ajustar cuentas a S2 y C6) | «INT-1 · C1» (l. 533–580): `clavesDeLaTanda()` suma `mover_negocio:<LEAD>:demo_agendada:<INV1>` en su posición y la prueba acepta la entrega `moverNegocio("9001", "demo_agendada")` en vez de afirmar que no hay `mover_negocio` (C14). «Una sola creación del negocio» (INT-1 · C4) se mantiene |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 173`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/173/` · CE2 ninguna línea agregada con un
+CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un
 secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
 
 **Del cambio** (solo lo propio de esta tarea). Datos inventados de las pruebas: lead `L1 = 00000000-0000-4000-8000-000000000001`,
@@ -167,6 +176,19 @@ siempre simulados (`fetchImpl` con `vi.fn`, o el `ProveedorCrm` simulado). Ningu
   `tipo: "mover_negocio"` son, en orden, `mover_negocio:<L1>:lead:<INV1>`, `mover_negocio:<L1>:demo_agendada:<INV2>` y
   `mover_negocio:<L1>:lead:<INV2>`. Las tres son distintas entre sí.
   · **Verifica:** `src/lib/calendly-webhook.test.ts` › «#173 · C12 · cancelar, reagendar y cancelar de nuevo mueven el negocio cada vez»
+- **C13** · Dada la integración de la oferta escritura con la base y la cola simuladas del archivo · Cuando se corren
+  sus pruebas «C7» a «C12» (reserva, aviso repetido, reprogramación y cancelación) · Entonces cada reserva de
+  escritura deja en `bd.salidas` la salida `mover_negocio:<lead>:demo_agendada:<cita>` y la cancelación desde
+  `demo_agendada` deja `mover_negocio:<lead>:lead:<cita>`, con su clave exacta en `resumenSalidas()` y en las cuentas
+  de `destino === "crm"`. El aviso de Calendly repetido no suma ninguna salida, y las aserciones de
+  `negocio:<lead>` y de los avisos siguen iguales.
+  · **Verifica:** `pnpm exec vitest run src/lib/integracion-escritura.test.ts` con 0 fallos.
+- **C14** · Dada la integración de la tanda de seguimiento con la base y el `ProveedorCrm` simulados del archivo ·
+  Cuando se corre «INT-1 · C1» · Entonces `clavesDeLaTanda()` trae `mover_negocio:<LEAD>:demo_agendada:<INV1>` en el
+  lugar en que se encola, `moverNegocio` se llama con `("9001", "demo_agendada")` y `crearNegocio` se llama 1 sola vez
+  (como en «INT-1 · C4»).
+  · **Verifica:** `pnpm exec vitest run src/lib/integracion-seguimiento.test.ts` con 0 fallos y, después, `pnpm test`
+  completo en verde.
 
 ## 6. Riesgos y supuestos
 - **Riesgo de datos (irreversible):** en producción, la cola `salidas` del proyecto `embudo-iapro` recibe filas
@@ -186,6 +208,11 @@ siempre simulados (`fetchImpl` con `vi.fn`, o el `ProveedorCrm` simulado). Ningu
 - **Riesgo RN-18, fuera de alcance:** si el responsable mueve el negocio a mano a «Demo hecha» y, antes de que RF-52 lo
   traiga a Supabase (cada hora), llega una cancelación o una reprogramación, la app lee `demo_agendada` y mueve el
   negocio. Es el mismo margen que ya tiene la cancelación de RF-47 con la etapa del lead.
+- **Riesgo de pruebas de otras tandas:** las dos pruebas de integración (`integracion-escritura`,
+  `integracion-seguimiento`) fijaban las salidas de antes de #173 y el gate de la vuelta 1 quedó rojo por eso. Se
+  ajustan solo las cuentas y las claves de las salidas `mover_negocio` (C13, C14). Si un ajuste necesitara cambiar una
+  aserción de `negocio:<lead>`, de los avisos o de los correos, sería señal de que el código rompió otra cosa y no se
+  ajusta la prueba.
 - **Nivel esperado: `medio`.** Lo sube `src/lib/salidas.ts` (`riesgo.reglas_proyecto`) y el juicio de las skills
   `plataforma-datos` («cambiar qué se escribe en HubSpot») y `plataforma-automatizacion` («cambiar lo que se encola»).
   Subiría a `alto` si el diff tocara `supabase/migrations/**`, `src/lib/proveedores/crm.ts` (las etiquetas del
@@ -196,9 +223,10 @@ siempre simulados (`fetchImpl` con `vi.fn`, o el `ProveedorCrm` simulado). Ningu
 - **S2** · Se acepta un movimiento redundante: la primera reserva y cada reprogramación de Calendly también encolan
   `mover_negocio` a `demo_agendada`, aunque el negocio ya esté o vaya a nacer en esa etapa. Eso cuesta una llamada más
   a HubSpot y, a veces, un intento fallido en la primera pasada porque el negocio aún no existe. A cambio, el resultado
-  final es el correcto aun si la persona cancela y reagenda antes de que el negocio exista. Si el movimiento se
-  encolara solo cuando hay `crm_negocio_id`, habría que agregar esa columna a `lead_por_email` (migración, alto) y la
-  carrera dejaría el negocio en «Lead» con una demo agendada. Fuente: `src/lib/salidas.ts` l. 320–331 y 379.
+  final queda en la etapa que pide la Spec §6.1 aun si la persona cancela y reagenda antes de que el negocio exista. Si
+  el movimiento se encolara solo cuando hay `crm_negocio_id`, habría que agregar esa columna a `lead_por_email`
+  (migración, alto) y la carrera dejaría el negocio en «Lead» con una demo agendada. Fuente: `src/lib/salidas.ts`
+  l. 320–331 y 379.
 - **S3** · El eco del CRM no deshace nada. Cuando el negocio llega a «Lead», RF-52 trae `etapa: "lead"` y
   `etapaAAplicar("calificado", "lead", "crm")` devuelve `null` porque no es avance (`src/lib/etapas.ts` l. 56–67,
   RN-18). Así no hay bucle.
