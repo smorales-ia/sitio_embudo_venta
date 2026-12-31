@@ -2,8 +2,8 @@
   "id": "153",
   "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
   "rama": "fabrica/153-campana-correo-s3-s4-boletin",
-  "etapa": "aprobacion",
-  "vueltas": 2,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -235,6 +235,18 @@
       "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-31T19:11:57.276Z",
       "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T19:13:15.108Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/5 «medición de S2, S3 y S4 en el webhook de Brevo»: empieza",
+      "fecha": "2026-12-31T19:13:15.131Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
     }
   ],
   "tanda": {
@@ -246,7 +258,7 @@
       "RF-97",
       "INT-1"
     ],
-    "bloque_actual": 3,
+    "bloque_actual": 4,
     "bloques": [
       {
         "k": 1,
@@ -299,8 +311,8 @@
           "RF-66"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 2,
         "causa": null,
         "commit": null,
@@ -333,12 +345,16 @@
           "RF-97"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/correos/secuencia-escritura.ts",
+          "src/lib/email/rutas.test.ts",
+          "src/lib/email/rutas.ts"
+        ]
       },
       {
         "k": 5,
