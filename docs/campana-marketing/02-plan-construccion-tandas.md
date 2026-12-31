@@ -111,6 +111,19 @@ preguntas**.
   integración). Dos sesiones.
 - **Lo que hace Sergio:** nada hasta la última tanda, donde confirma los casos.
 
+### Tanda D · el aviso cuando la copia de S1 se rinde (decidida el 30-dic-2026)
+
+- **Requisitos:** RF-96.
+- **Por qué existe:** la decidió Sergio al cerrar la tanda A, cuando el auditor dejó por escrito que si la salida
+  `importar_estado_s1` queda `fallida` tras sus 5 intentos, S1 se calla para todo el mundo y lo único que queda es una
+  línea en los logs. Se pensó para la tanda B, pero la B ya estaba etiquetada y corriendo cuando el requisito se
+  escribió, así que va en su propia tanda corta.
+- **Qué deja:** un correo a `EMAIL_AVISOS_DUENO`, una sola vez por salida, con el motivo y cómo reintentar.
+- **Bloques estimados:** 1. Es el trabajo más chico de la campaña: la cañería de avisos ya existe (`src/lib/avisos.ts`,
+  RF-63) y la salida ya tiene su estado `fallida`.
+- **Cuándo se etiqueta:** cuando cierre la B o la C; nunca dos tandas a la vez.
+- **Lo que hace Sergio:** nada. `EMAIL_AVISOS_DUENO` ya está puesta en Railway.
+
 **Duración estimada de cada tanda:** de medio día a dos días, según bloqueos, relevos (el Reanudador pasa cada hora) y
 el cupo de la cuenta.
 
