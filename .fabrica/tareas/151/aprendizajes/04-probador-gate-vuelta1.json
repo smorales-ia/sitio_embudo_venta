@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-30T20:32:11Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "gate-01",
+      "tipo": "error_gate",
+      "resumen": "El paso test queda en rojo: 638/640; dos pruebas de integracion-cerebro.test.ts fallan (C13 y C9).",
+      "causa_raiz": "C13 espera la lista de tipos de la cola sin importar_estado_s1; C9 no encuentra add column de correo_ultima_apertura en el bloque de leads que la prueba lee.",
+      "comando": "pnpm run test (con TZ=UTC)",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 673, "extracto": "expected '...salidas?...&tipo=in.(upsert_contacto,negocio,mover_negocio,importar_estado_s1)...' to contain 'tipo=in.(upsert_contacto,negocio,mover_negocio)'" },
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 728, "extracto": "AssertionError: leads.correo_ultima_apertura: expected false to be true" }
+      ],
+      "firma": "gate/test-integracion-cerebro-lista-literal",
+      "alcance": "proyecto",
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm run test debe quedar 640/640 tras alinear la aserción de C13 y la lectura de migraciones de C9 con la migración nueva.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "gate-02",
+      "tipo": "leccion",
+      "resumen": "pnpm run test:hooks tarda unos 21 minutos: una sola llamada de Bash de 10 min lo corta (exit 143) y deja el log a medias.",
+      "causa_raiz": "La suite de hooks del gate es la parte lenta (1049 pruebas); el límite de la herramienta Bash es de 10 min.",
+      "firma": "gate/test-hooks-largo-en-background",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm run test:hooks", "extracto": "EXIT=0 tras ~21 min; 1049 ok, 0 not ok" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-gate.md",
+      "verificable_con_codigo": false,
+      "propuesta_verificacion": "Lanzar test:hooks con nohup en segundo plano, guardar el log fuera del repo y sondear el marcador EXIT=.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

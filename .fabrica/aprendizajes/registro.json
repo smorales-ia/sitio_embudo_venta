@@ -2,7 +2,7 @@
   "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
   "version": 1,
   "semilla": "2026-12-07",
-  "actualizado": "2026-12-30",
+  "actualizado": "2026-12-31",
   "tareas_procesadas": [
     4,
     8,
@@ -19,16 +19,17 @@
     119,
     86,
     125,
-    142
+    142,
+    172
   ],
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.15",
-    "ultimo": "2026-12-30",
-    "ultimo_completo": "2026-12-30",
+    "ultimo": "2026-12-31",
+    "ultimo_completo": "2026-12-31",
     "tipo": "completo",
-    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json en origin/dev (se sembró en 32ce730 y se quitó en 8440636 el 2026-12-29 porque scripts/fabrica/bateria.check.mjs:84-95 exige la batería de la fábrica); bateria.mjs preguntas sale 1 con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ (2026-12-30) · espera la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada) · hallazgo en el PR «Aprendizajes · reglas»",
-    "nota_completo": "2026-12-30: barrido completo sin batería · sin tareas ni sesiones pendientes · brain:check 0 errores, 42 avisos (tamaño de agentes de la fábrica y citas ADR del núcleo, firma factory/agentes-sobre-60-lineas, archivos de la fábrica que esta copia no edita) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.15) · sin duplicados, contradicciones, datos vencidos ni olvido (la RO más vieja es del 2026-12-07) · bitácora 363 líneas"
+    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json en origin/dev (se quitó en 8440636 el 2026-12-29 porque scripts/fabrica/bateria.check.mjs:84-95 exige la batería de la fábrica); bateria.mjs preguntas sale 1 con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ (2026-12-31) · espera la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada)",
+    "nota_completo": "2026-12-31: barrido completo sin batería · tarea #172 procesada (14 ítems: 4 firmas nuevas, 8 ocurrencias sumadas, 1 pedido al buzón, 1 issue pedido) · brain:check 0 errores, 42 avisos (los mismos del 2026-12-30: tamaño de agentes de la fábrica y citas ADR del núcleo) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.15) · sin duplicados, contradicciones, datos vencidos ni olvido (máxima RO-6, la más vieja del 2026-12-07) · bitácora 380 líneas"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -974,10 +975,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/106/aprendizajes/08-auditor-ciego.json:62"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "auditor-ciego",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/08-auditor-ciego.json:23"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -1558,10 +1567,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/125/aprendizajes/03-constructor-bloque2-vuelta2.json:42"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/03-constructor-vuelta1.json:22"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-23",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -3125,7 +3142,8 @@
         "tests/rojo-por-asercion-webhook-supabase",
         "test/modulo-inexistente-import-en-el-caso",
         "tests/ensayo-con-alias",
-        "tests/modulo-por-crear-import-dinamico"
+        "tests/modulo-por-crear-import-dinamico",
+        "tests/rojo-por-export-nuevo"
       ],
       "ocurrencias": [
         {
@@ -3191,10 +3209,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/142/aprendizajes/02-probador-rojo-bloque5.json:18"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/02-probador-rojo.json:19"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-29",
+      "ultima_cita": "2026-12-31",
       "guarda": null
     },
     "tests/firma-no-fijada-por-la-spec": {
@@ -5740,7 +5766,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "ui/cliente-importa-lib-pura"
+      ],
       "ocurrencias": [
         {
           "issue": 74,
@@ -5749,10 +5777,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque7-vuelta1.json:90"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/05-revisor-seguridad-vuelta1.json:27"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-16",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": false
     },
@@ -6681,7 +6717,8 @@
       "alias": [
         "metodo/sha-del-gate-contra-git-log",
         "flujo/sha-del-gate-contra-head-solo-informes",
-        "factory/gate-sha-vigente-antes-de-listo"
+        "factory/gate-sha-vigente-antes-de-listo",
+        "factory/gate-sha-vigente"
       ],
       "ocurrencias": [
         {
@@ -6715,10 +6752,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/117/aprendizajes/06-aprobador-vuelta1.json:25"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/06-aprobador-vuelta1.json:19"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-22",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -7168,9 +7213,11 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura · propuesta en el PR «Aprendizajes · reglas»: secciones §Innegociables y §Móvil en la skill stack-app, que el revisor-ui cita y no existen · no viaja al buzón todavía: la captura no trae síntoma, causa ni prevención",
+      "destino_actual": "propuesta [.claude] pendiente (2026-12-31, 2.ª tarea: #106 y #172): secciones §Innegociables y §Móvil en la skill stack-app, que el agente revisor-ui (archivo de la fábrica) cita y no existen; la nube negó el permiso de editar .claude/skills/stack-app/SKILL.md (2026-12-31, igual que el 2026-12-22): va en el próximo barrido con ese permiso · no viaja al buzón todavía: sus capturas no traen síntoma, causa ni prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "factory/seccion-citada-inexistente"
+      ],
       "ocurrencias": [
         {
           "issue": 106,
@@ -7179,10 +7226,18 @@
           "tipo": "dato_brain_falso",
           "fuga": false,
           "captura": ".fabrica/tareas/106/aprendizajes/05-revisor-ui-vuelta1.json:25"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "revisor-ui",
+          "tipo": "puntero_roto",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/05-revisor-ui-vuelta1.json:26"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -9511,10 +9566,12 @@
     "factory/alcance-ce3-aviso": {
       "alcance": "factory",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "bitácora (2026-12-22) · no viaja al buzón todavía: su captura trae síntoma y causa, sin prevención (el script es de la fábrica: aquí no se toca)",
+      "escalon": "enviada",
+      "destino_actual": "bitácora (2026-12-22) · buzón de salida a la fábrica (2026-12-31): #172 trajo síntoma, causa y prevención (el script es de la fábrica: aquí no se toca)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "factory/ce3-avisos-en-linea-ok"
+      ],
       "ocurrencias": [
         {
           "issue": 112,
@@ -9523,10 +9580,18 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/112/aprendizajes/08-auditor-ciego.json:83"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/08-auditor-ciego.json:38"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-22",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -11803,7 +11868,9 @@
       "escalon": "captura",
       "destino_actual": "captura (cita de FA-138)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "nube/instalar-antes-de-vitest"
+      ],
       "ocurrencias": [
         {
           "issue": 142,
@@ -11812,10 +11879,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/142/aprendizajes/08-auditor-ciego.json:35"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/03-constructor-vuelta1.json:37"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-29",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -11840,40 +11915,147 @@
       "ultima_cita": "2026-12-29",
       "guarda": null,
       "verificable_con_codigo": false
+    },
+    "tests/componente-sin-prueba-vitest": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "bitacora",
+      "destino_actual": "bitácora (2026-12-31, #172) · una sola tarea: si se repite, propuesta RO en docs/brain/reglas/tests.md (un pedido de probar un componente .tsx se escribe como función pura de src/lib/ con su .test.ts, porque vitest.config.mts:10 solo recoge src/**/*.test.ts)",
+      "origen": "barrido",
+      "alias": [
+        "tests/vitest-include",
+        "tests/vitest-solo-ts"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "recepcion",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/00-recepcion.json:29"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/01-redactor-spec.json:24"
+        },
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/09-director.json:17"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "ui/href-desde-pathname": {
+      "alcance": "plataforma:nextjs",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae síntoma, causa y prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/05-revisor-seguridad-vuelta1.json:43"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "factory/riesgo-juicio-sin-subida": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "revisor-riesgo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/07-revisor-riesgo.json:20"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "ui/aria-label-fuera-de-content": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "bitacora",
+      "destino_actual": "bitácora (2026-12-31, #172) · issue pedido (AA7) · prueba que exija que los aria-label de src/components salgan de src/content/ (CLAUDE.md Innegociable 4); hoy hay 4 literales, anteriores a #172",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 172,
+          "fecha": "2026-12-31",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/172/aprendizajes/08-auditor-ciego.json:59"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
     }
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-30",
+    "fecha": "2026-12-31",
     "ventana_tareas": 10,
     "vueltas_promedio_aprobador": 1.1,
     "vueltas_extra_promedio": 0.1,
     "gates_rojos_por_tarea": 0.1,
     "auditorias_falla": 1,
     "fugas_30d": 6,
-    "no_encontrado_por_tarea": 7.8,
+    "no_encontrado_por_tarea": 7.9,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
     "fugas": 17,
     "fabrica": {
-      "enviadas": 68,
+      "enviadas": 69,
       "respondidas": 0,
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-29",
+      "fecha": "2026-12-30",
       "ventana_tareas": 10,
       "vueltas_promedio_aprobador": 1.1,
       "vueltas_extra_promedio": 0.1,
       "gates_rojos_por_tarea": 0.1,
-      "auditorias_falla": 2,
+      "auditorias_falla": 1,
       "fugas_30d": 6,
-      "no_encontrado_por_tarea": 9,
+      "no_encontrado_por_tarea": 7.8,
       "firmas_sin_canonizar": 0,
       "bateria_ciega": null,
-      "fugas": 13,
+      "fugas": 17,
       "fabrica": {
-        "enviadas": 61,
+        "enviadas": 68,
         "respondidas": 0,
         "fugas_fa": 0
       }
@@ -11882,7 +12064,7 @@
       "vueltas_extra_promedio": "=",
       "gates_rojos_por_tarea": "=",
       "fugas_30d": "=",
-      "no_encontrado_por_tarea": "↓ mejor",
+      "no_encontrado_por_tarea": "↑ peor",
       "bateria_ciega": "·"
     },
     "historial": [
@@ -12081,6 +12263,24 @@
         "fugas": 13,
         "fabrica": {
           "enviadas": 61,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
+      },
+      {
+        "fecha": "2026-12-30",
+        "ventana_tareas": 10,
+        "vueltas_promedio_aprobador": 1.1,
+        "vueltas_extra_promedio": 0.1,
+        "gates_rojos_por_tarea": 0.1,
+        "auditorias_falla": 1,
+        "fugas_30d": 6,
+        "no_encontrado_por_tarea": 7.8,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 17,
+        "fabrica": {
+          "enviadas": 68,
           "respondidas": 0,
           "fugas_fa": 0
         }
@@ -12286,6 +12486,14 @@
       "titulo": "Escritura en un clic: decisiones que quedaron abiertas al cerrar la tanda E (redes)",
       "cuerpo": "Qué pasó: la tanda E (#142, PR #143 ya en dev) se construyó con supuestos escritos en sus specs; quedan decisiones que solo tú puedes tomar (lista completa en «Preguntas de las specs» del PR #143):\n1. Comentario en LinkedIn: la Spec RF-59 pide avisarte por correo, pero nada trae ese comentario a la app (TBD-18). ¿Se saca esa oración o se define un canal? (01-redactor-spec-INT-1.json:36)\n2. La Spec RF-59 dice responder a todo comentario; tu respuesta R7 lo limitó a los que traen ESCRITURA. Hay que pasarlo a la Spec al marcar RF-57 a RF-60 y RN-23 como construidos (la fábrica no escribe la Spec). (01-redactor-spec-RF-59.json:41)\n3. Política de privacidad: ¿se agrega la fila de «comentarios y mensajes» en §2 y con qué base legal en §3? ¿Apruebas el texto de la fila de Meta? (01-redactor-spec-RF-60.json:39 y :59)\n4. Mensaje directo espontáneo: ¿qué utm_content lleva su enlace (hoy «dm») y cada mensaje nuevo vuelve a recibirlo? (01-redactor-spec-RF-59.json:75)\n5. Asunto del aviso de publicación asistida de LinkedIn (supuesto en src/content/publicaciones.ts). (01-redactor-spec-RF-58.json:54)\n6. ¿Quién construye el adaptador de redes (meta-social.ts)? (01-redactor-spec-RF-58.json:72)\n\nQué decides: cada punto en una línea; lo que cambie un texto se cambia solo en src/content/ o en content/legal/.",
       "pedido": "2026-12-30"
+    },
+    {
+      "clave": "ui/aria-label-fuera-de-content",
+      "tipo": "aprendizaje-a-codigo",
+      "firma": "ui/aria-label-fuera-de-content",
+      "titulo": "Que los textos para lectores de pantalla (aria-label) salgan de src/content/, con su prueba",
+      "cuerpo": "Qué pasó: en la tarea #172 el auditor vio que el texto accesible del logo («iapro, ir al inicio») está escrito a mano en el componente, fuera de src/content/, y la regla dice que un componente nunca escribe un texto propio (CLAUDE.md, Innegociable 4). Venía de antes de #172 y no era de su alcance (08-auditor-ciego.json:59).\nDónde: src/components/SiteHeader.tsx:21 y :57, src/components/funnel/ui.tsx:37 y src/components/LegalDocument.tsx:16.\nQué check: mover esos textos a src/content/ y agregar una prueba vitest en src/lib/ que lea los .tsx de src/components y falle si un aria-label lleva un texto escrito entre comillas en vez de una referencia a src/content/ (la idea del auditor: `grep -rn 'aria-label=\"' src/components` debe dar 0).",
+      "pedido": "2026-12-31"
     }
   ]
 }

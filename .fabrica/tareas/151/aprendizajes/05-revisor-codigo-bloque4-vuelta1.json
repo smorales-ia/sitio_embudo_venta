@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T01:47:50Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "leccion",
+      "resumen": "Sumar una columna nueva a un select compartido rompe la lectura entera si el código llega antes que la migración; hay que revisar cada select y PATCH, no solo el que pide el criterio",
+      "causa_raiz": "La respuesta «el código puede llegar primero sin romper nada» se tradujo en un criterio que solo mide la pasada de segmentos y SE; la pasada crm y la apertura de S1 siguen dependiendo de la columna.",
+      "prevencion": "Si una spec promete orden libre de despliegue, el criterio recorre todas las rutas que nombran columnas nuevas, con el modelo sin la migración.",
+      "firma": "metodo/columna-nueva-antes-de-migracion",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-61", "RO-02"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 60, "extracto": "\"correo_ultima_apertura\"," }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

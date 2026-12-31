@@ -6,11 +6,13 @@
  * reintentan aquí: las reintenta la cola de salida (Spec RF-44).
  */
 import {
+  buscarContactos,
   leerContactoPorEmail,
   leerContactoPorId,
   toHubSpotProperties,
   upsertContact,
   type HubSpotProperties,
+  type PropiedadesContacto,
   type UpsertOptions,
 } from "@/lib/hubspot";
 import { CALIFICACIONES, PASOS, PLAZOS, PROCESOS, ROLES, TAMANOS, type Lead } from "@/lib/lead";
@@ -19,6 +21,7 @@ import {
   CrmSinPipeline,
   ETIQUETA_ETAPA,
   PIPELINE_ESCRITURA,
+  type EstadoCorreoS1,
   type EtapaVenta,
   type NegocioModificado,
   type ProveedorCrm,
@@ -63,7 +66,8 @@ function opcionDe<T extends string>(opciones: readonly T[], valor: string | unde
 /**
  * Propiedades de HubSpot de una fila de `leads`, con las mismas reglas de toHubSpotProperties: solo las 17 que existen
  * en el portal, y un valor de selección que no es opción de HubSpot se omite (Respuesta RF-43 · P1: el rol de la
- * oferta escritura queda solo en Supabase). Las columnas sin propiedad (oferta, etapa_venta…) no se leen.
+ * oferta escritura queda solo en Supabase). Las columnas sin propiedad (oferta, etapa_venta…) no se leen. Desde RF-61
+ * se suman las 9 de correo, como copia de trabajo (`propiedadesDeCorreo`).
  */
 function propiedadesDeFila(fila: LeadRow, email: string): HubSpotProperties {
   const consentimiento = fila.consentimiento_marketing;
@@ -90,7 +94,96 @@ function propiedadesDeFila(fila: LeadRow, email: string): HubSpotProperties {
     },
   };
   // Sin paso válido toHubSpotProperties no escribe iapro_paso_embudo ni lifecyclestage (solo lee `paso` si viene).
-  return toHubSpotProperties(lead as Lead);
+  return { ...toHubSpotProperties(lead as Lead), ...propiedadesDeCorreo(fila) };
+}
+
+// ---------------------------------------------------------------------------------------------
+// RF-61 · el estado de correo: copia de trabajo en el CRM (las 9 propiedades de Spec §2.1.1)
+// ---------------------------------------------------------------------------------------------
+
+/** Opciones de las propiedades de selección de correo en el portal (Spec §2.1.1): otro valor haría fallar el upsert. */
+const SECUENCIAS_CRM = ["s1", "s2", "s3", "s4", "ninguna"] as const;
+const ESTADOS_CORREO_CRM = ["activo", "terminado", "agendo", "baja", "rebote", "queja", "pausado"] as const;
+const INTERESES_CRM = ["frio", "tibio", "caliente"] as const;
+/** `iapro_email_agendo_desde` es texto, pero solo guarda los códigos de S1 (Spec §2.1.1). */
+const CODIGO_S1 = /^s1-e[1-7]$/;
+
+/** Las 9 propiedades de correo, en el orden de Spec §2.1.1. */
+const PROPIEDADES_CORREO = [
+  "iapro_email_secuencia",
+  "iapro_email_paso",
+  "iapro_email_estado",
+  "iapro_email_ultimo_envio",
+  "iapro_email_ultima_apertura",
+  "iapro_email_ultimo_clic",
+  "iapro_email_clics",
+  "iapro_email_agendo_desde",
+  "iapro_interes",
+];
+
+/** Entero ≥ 0 de una columna (número de Supabase) o de una propiedad (texto de HubSpot); null si no sirve. */
+function entero(valor: unknown, maximo = Number.MAX_SAFE_INTEGER): number | null {
+  const n = typeof valor === "number" ? valor : typeof valor === "string" && /^\d+$/.test(valor.trim()) ? Number(valor) : NaN;
+  return Number.isInteger(n) && n >= 0 && n <= maximo ? n : null;
+}
+
+/** Fecha en ISO 8601 de una columna de Supabase o de una propiedad de HubSpot (ISO o milisegundos); null si no sirve. */
+function fechaIso(valor: unknown): string | null {
+  if (typeof valor !== "string" || valor.trim() === "") return null;
+  const texto = valor.trim();
+  const ms = /^\d+$/.test(texto) ? Number(texto) : Date.parse(texto);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
+/**
+ * Las propiedades de correo de una fila de `leads` (Respuestas RF-61 · P2 y P4). Solo se escriben si la secuencia es
+ * una opción del portal: un lead de SE (`se`, estado `convertido`) no se copia, porque su estado vive solo en Supabase
+ * (RF-53) y esos valores no son opción (S6). Dentro de eso, cada valor que no es opción ni dato válido se omite.
+ */
+function propiedadesDeCorreo(fila: LeadRow): HubSpotProperties {
+  const secuencia = opcionDe(SECUENCIAS_CRM, textoDe(fila, "correo_secuencia"));
+  if (!secuencia) return {};
+  const props: HubSpotProperties = { iapro_email_secuencia: secuencia };
+  const poner = (clave: string, valor: string | null | undefined) => {
+    if (valor !== null && valor !== undefined) props[clave] = valor;
+  };
+  const paso = entero(fila.correo_paso, 7);
+  const clics = entero(fila.correo_clics);
+  const agendo = textoDe(fila, "correo_agendo_desde");
+  poner("iapro_email_paso", paso === null ? null : String(paso));
+  poner("iapro_email_estado", opcionDe(ESTADOS_CORREO_CRM, textoDe(fila, "correo_estado")));
+  poner("iapro_email_ultimo_envio", fechaIso(fila.correo_ultimo_envio));
+  poner("iapro_email_ultima_apertura", fechaIso(fila.correo_ultima_apertura));
+  poner("iapro_email_ultimo_clic", fechaIso(fila.correo_ultimo_clic));
+  poner("iapro_email_clics", clics === null ? null : String(clics));
+  poner("iapro_email_agendo_desde", agendo && CODIGO_S1.test(agendo) ? agendo : null);
+  poner("iapro_interes", opcionDe(INTERESES_CRM, textoDe(fila, "interes")));
+  return props;
+}
+
+/**
+ * El estado de S1 de un contacto de HubSpot, validado; null si no es un estado de S1 que se pueda copiar (sin email,
+ * con una secuencia que no es `s1` o con un estado que no es opción).
+ */
+function estadoDeContacto(c: PropiedadesContacto): EstadoCorreoS1 | null {
+  const email = c.email?.trim().toLowerCase();
+  if (!email) return null;
+  const secuencia = c.iapro_email_secuencia?.trim();
+  if (secuencia && secuencia !== "s1") return null;
+  const estado = opcionDe(ESTADOS_CORREO_CRM, c.iapro_email_estado?.trim() || undefined);
+  if (!estado) return null;
+  const agendo = c.iapro_email_agendo_desde?.trim();
+  return {
+    email,
+    paso: entero(c.iapro_email_paso, 7),
+    estado,
+    ultimoEnvio: fechaIso(c.iapro_email_ultimo_envio),
+    ultimaApertura: fechaIso(c.iapro_email_ultima_apertura),
+    ultimoClic: fechaIso(c.iapro_email_ultimo_clic),
+    clics: entero(c.iapro_email_clics),
+    agendoDesde: agendo && CODIGO_S1.test(agendo) ? agendo : null,
+    interes: opcionDe(INTERESES_CRM, c.iapro_interes?.trim() || undefined) ?? null,
+  };
 }
 
 /** «<empresa> · Escritura en un clic»; sin empresa, con el nombre de la persona (Respuesta RF-43 · P2). */
@@ -291,6 +384,31 @@ export function crearProveedorCrmHubspot(opciones: OpcionesHubspotCrm): Proveedo
         if (email) resultado.push({ idExterno: negocio.id, etapa: negocio.etapa, email });
       }
       return resultado;
+    },
+
+    /**
+     * RF-61 · Respuesta P1: el estado de S1 de cada contacto que lo tiene, página por página, para copiarlo una sola
+     * vez a Supabase. Los emails viajan solo en el cuerpo de la respuesta; un contacto con un valor que no es opción
+     * queda fuera (y su lead entra a S1 desde cero, como cualquiera sin estado).
+     */
+    async estadoCorreoS1() {
+      exigirToken();
+      const r = await buscarContactos(
+        {
+          filtros: [{ propertyName: "iapro_email_estado", operator: "HAS_PROPERTY" }],
+          propiedades: ["email", ...PROPIEDADES_CORREO],
+        },
+        opcionesHubspot,
+      );
+      if (!r.ok) {
+        throw new Error(`HubSpot no devolvió el estado de S1 (estado ${r.status ?? "sin respuesta"}, ${r.attempts} intentos)`);
+      }
+      const estados: EstadoCorreoS1[] = [];
+      for (const contacto of r.contactos) {
+        const estado = estadoDeContacto(contacto);
+        if (estado) estados.push(estado);
+      }
+      return estados;
     },
   };
 }

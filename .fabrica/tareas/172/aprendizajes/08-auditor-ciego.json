@@ -1,0 +1,78 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 172,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T02:10:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA · Carril · Candado", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§6.1", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 fila «El logo lleva a la oferta en que estás»", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Tests y gate · Qué mira el auditor", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Textos y tono · Qué mira el auditor", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate · rutas", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Medir el gate yo mismo (typecheck, lint, test, build, hooks, spec:check) confirmó en verde una tarea de 3 archivos sin leer 04-gate.json.",
+      "firma": "metodo/auditor-mide-gate",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm test", "extracto": "Test Files 54 passed (54) · Tests 655 passed (655) · rc=0" },
+        { "comando": "pnpm build", "extracto": "rc=0 · /escritura/gracias, /escritura/videos, /gracias compilan" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "alcance.mjs verificar imprime en la línea «CE3 OK» los avisos [tamano] de brain:check pegados al OK; parece un error aunque el rc sea 0.",
+      "sintoma": "La salida dice «CE3 OK · brain:check sin errores:   [tamano] .claude/agents/revisor-ux.md — 61 líneas (máximo 60)» en una sola línea.",
+      "causa_raiz": "El script concatena el stdout del chequeo (que trae avisos de tamaño preexistentes en dev) al mensaje de OK.",
+      "prevencion": "Separar avisos de errores en la salida de CE3 (o listar los avisos en líneas aparte con prefijo «aviso»).",
+      "firma": "factory/ce3-avisos-en-linea-ok",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 172", "extracto": "CE3 OK · brain:check sin errores:   [tamano] .claude/agents/revisor-ux.md — 61 líneas (máximo 60)" },
+        { "comando": "pnpm brain:check", "extracto": "[tamano] en 6 agentes de .claude/agents/*.md · rc=0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un check.mjs que ejecute `alcance.mjs verificar` con avisos de brain:check y afirme que la línea CE3 no los contiene.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "El aria-label «iapro, ir al inicio» del encabezado es un literal en el componente, fuera de src/content/; preexistente en dev y fuera del alcance de #172.",
+      "sintoma": "src/components/SiteHeader.tsx:21 y :57 llevan el texto accesible escrito a mano.",
+      "causa_raiz": "La regla «un componente nunca escribe un texto propio» se aplicó a los textos visibles, no a los aria-label.",
+      "prevencion": "Un issue aparte que mueva los aria-label del encabezado a src/content/sitio.ts; no corresponde a esta tarea (spec §3 NO: ningún texto).",
+      "firma": "ui/aria-label-fuera-de-content",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/components/SiteHeader.tsx", "linea": 57, "extracto": "aria-label=\"iapro, ir al inicio\"" },
+        { "comando": "git diff origin/dev...HEAD -- src/components/SiteHeader.tsx", "extracto": "solo cambian el import (línea 8) y el href (línea 55); el aria-label no es de este diff" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'aria-label=\"' src/components | grep -v '{' → debe dar 0 si todos salen de src/content/",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

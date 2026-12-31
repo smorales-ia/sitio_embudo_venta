@@ -62,7 +62,10 @@ export const REGLA_TANDA_ILEGIBLE = 'estado.json ilegible: no se puede saber si 
 // #409: el gate de la tarea anota en 04-gate.json («sha») el commit que probó. Si un archivo de código del cambio
 // (fuera de .fabrica/tareas/) cambió entre ese sha y head, el gate no lo vio: sube a medio. Un 04-gate.json sin «sha»
 // (los de antes de #409) no se mira; uno con «sha» que no se puede comprobar, sí sube a medio.
-export const RE_GATE_TAREA = /^\.fabrica\/tareas\/[^/]+\/04-gate\.json$/i
+// El gate de un bloque de tanda vive en `bloques/<k>/04-gate.json` (allí lo mueve el estado al cerrar el bloque,
+// DF-041) y el de una sesión de reparación lleva sufijo (`04-gate-reparacion.json`, FA-187): mientras el patrón pedía
+// el archivo justo en la carpeta de la tarea, #409 quedaba apagado en silencio en TODA tanda y en toda reparación.
+export const RE_GATE_TAREA = /^\.fabrica\/tareas\/[^/]+\/(?:bloques\/[^/]+\/)?04-gate(?:-[^/]+)?\.json$/i
 export const RE_SHA = /^[0-9a-f]{7,40}$/i
 export const REGLA_DESPUES_DEL_GATE = 'cambió después del gate: el código que entra no es el que probó'
 export const REGLA_GATE_SIN_COMPROBAR = 'no pude comprobar si el código cambió después del gate'

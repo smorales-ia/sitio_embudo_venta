@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 172,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T02:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/172/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§6.1", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1", "util": "si" },
+      { "ruta": "src/components/SiteHeader.tsx", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "renderToStaticMarkup", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "El issue pide probar SiteHeader.tsx, pero vitest solo corre src/**/*.test.ts: la decisión del destino del logo sale a una función pura en src/lib/sitio.ts con su prueba.",
+      "causa_raiz": "Los componentes .tsx no tienen pruebas co-ubicadas que el gate corra; el issue nombra el componente como único archivo.",
+      "solucion": "inicioDeLaOferta(pathname) en src/lib/sitio.ts, probada en sitio.test.ts; el cableado del componente se verifica leyendo su texto (patrón ya usado en escritura.test.ts).",
+      "firma": "tests/componente-sin-prueba-vitest",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "vitest.config.mts", "linea": 10, "extracto": "include: [\"src/**/*.test.ts\"]" },
+        { "ruta": "src/components/SiteHeader.tsx", "linea": 55, "extracto": "href=\"/empezar\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/sitio.test.ts › «C6 · el encabezado del embudo usa inicioDeLaOferta»",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

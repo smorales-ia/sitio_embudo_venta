@@ -4,8 +4,8 @@
 > ubica. Para leer, usa `Read` con `offset` = línea inicial y `limit` = nº de líneas. Si algo choca, manda la Spec.
 > Si este mapa no calza con la Spec, el CI falla (`--check`): regenéralo en el mismo commit que cambia la Spec.
 
-- **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` · versión del cuerpo **0.4.0** · 513 líneas
-- **sha256:** `78c3a11dec17e046`
+- **Spec:** `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` · versión del cuerpo **0.4.0** · 516 líneas
+- **sha256:** `9bc99f3e3ed1ab55`
 - **Portada + historial de versiones:** líneas 1–17; nota metodológica y cambios entre versiones: 18–24.
   Es historia (24 líneas): no la leas para construir; usa la tabla de versiones si necesitas una.
 
@@ -33,27 +33,27 @@
 | §3 | Privacidad y consentimiento (ley 21.719) |  | 224 | 232 | 9 |
 | §4 | Requisitos no funcionales |  | 233 | 249 | 17 |
 | §5 | Pendientes |  | 250 | 281 | 32 |
-| §6 | Embudo de venta · Escritura en un clic (oferta `escritura`) |  | 282 | 400 | 119 |
-| §6.1 |   Decisiones de partida y orden del embudo |  | 286 | 298 | 13 |
-| §6.2 |   Rutas de la oferta |  | 299 | 312 | 14 |
-| §6.3 |   Cerebro: Supabase, adaptadores y cola de salida |  | 313 | 325 | 13 |
-| §6.4 |   Landing de venta, flujo por pasos, demo y avisos |  | 326 | 340 | 15 |
-| §6.5 |   CRM: seguimiento del negocio |  | 341 | 351 | 11 |
-| §6.6 |   Secuencia de correo de la oferta (SE) |  | 352 | 362 | 11 |
-| §6.7 |   Contratación, pago y bienvenida en línea: contrato embudo → SaaS |  | 363 | 375 | 13 |
-| §6.8 |   Página de videos |  | 376 | 385 | 10 |
-| §6.9 |   Contenido y redes: video, publicación y respuesta automática |  | 386 | 397 | 12 |
-| §6.10 |   Textos de la oferta |  | 398 | 400 | 3 |
-| §7 | Réplica autónoma del embudo (herramienta de verificación) |  | 401 | 513 | 113 |
-| §7.1 |   Decisiones de partida |  | 418 | 430 | 13 |
-| §7.2 |   Runner |  | 431 | 443 | 13 |
-| §7.3 |   Etapas del recorrido |  | 444 | 455 | 12 |
-| §7.4 |   Kit del caso y vía por fixture |  | 456 | 462 | 7 |
-| §7.5 |   Corrida automática |  | 463 | 469 | 7 |
-| §7.6 |   Comparación y ciclo de hallazgos |  | 470 | 477 | 8 |
-| §7.7 |   Lo que hace una persona: inventario, verificación y reparación |  | 478 | 485 | 8 |
-| §7.8 |   Cambios en la app que pide la réplica |  | 486 | 497 | 12 |
-| §7.9 |   Reglas de negocio de la réplica |  | 498 | 513 | 16 |
+| §6 | Embudo de venta · Escritura en un clic (oferta `escritura`) |  | 282 | 403 | 122 |
+| §6.1 |   Decisiones de partida y orden del embudo |  | 286 | 301 | 16 |
+| §6.2 |   Rutas de la oferta |  | 302 | 315 | 14 |
+| §6.3 |   Cerebro: Supabase, adaptadores y cola de salida |  | 316 | 328 | 13 |
+| §6.4 |   Landing de venta, flujo por pasos, demo y avisos |  | 329 | 343 | 15 |
+| §6.5 |   CRM: seguimiento del negocio |  | 344 | 354 | 11 |
+| §6.6 |   Secuencia de correo de la oferta (SE) |  | 355 | 365 | 11 |
+| §6.7 |   Contratación, pago y bienvenida en línea: contrato embudo → SaaS |  | 366 | 378 | 13 |
+| §6.8 |   Página de videos |  | 379 | 388 | 10 |
+| §6.9 |   Contenido y redes: video, publicación y respuesta automática |  | 389 | 400 | 12 |
+| §6.10 |   Textos de la oferta |  | 401 | 403 | 3 |
+| §7 | Réplica autónoma del embudo (herramienta de verificación) |  | 404 | 516 | 113 |
+| §7.1 |   Decisiones de partida |  | 421 | 433 | 13 |
+| §7.2 |   Runner |  | 434 | 446 | 13 |
+| §7.3 |   Etapas del recorrido |  | 447 | 458 | 12 |
+| §7.4 |   Kit del caso y vía por fixture |  | 459 | 465 | 7 |
+| §7.5 |   Corrida automática |  | 466 | 472 | 7 |
+| §7.6 |   Comparación y ciclo de hallazgos |  | 473 | 480 | 8 |
+| §7.7 |   Lo que hace una persona: inventario, verificación y reparación |  | 481 | 488 | 8 |
+| §7.8 |   Cambios en la app que pide la réplica |  | 489 | 500 | 12 |
+| §7.9 |   Reglas de negocio de la réplica |  | 501 | 516 | 16 |
 
 ## Historial de versiones (portada)
 
@@ -119,24 +119,24 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-39 | Workflow de n8n `embudo-email-envios`: cada 10 minutos llama |  | 185 (§2.6) |  |  | 1 |
 | RF-40 | `/documentos` es la landing de iapro Documentos de `docs/con |  | 52 (§1.2) |  | §1.1 | 1 |
 | RF-41 | Las URL del WordPress viejo no dan error: `/about`, `/servic |  | 53 (§1.2) |  | §1.1 | 1 |
-| RF-42 | Migración `supabase/migrations/20261214120000_embudo_escritu |  | 317 (§6.3) |  | §6.1 · §6.4 | 2 |
-| RF-43 | Adaptadores `src/lib/proveedores/`: interfaces `ProveedorCrm |  | 318 (§6.3) |  |  |  |
-| RF-44 | Cola de salida: `POST /api/salidas/pendientes` (firma `X-Iap |  | 319 (§6.3) |  | §2.7 · §5 · §6.1 ×2 · §6.2 · §7.1 | 2 |
-| RF-45 | `/escritura` es la landing de venta del diseño §7 con los te |  | 330 (§6.4) |  | §6.1 · §6.2 | 1 |
-| RF-46 | `/escritura/empezar` reutiliza `Funnel` con la oferta: mismo |  | 331 (§6.4) |  | §6.1 · §6.2 |  |
-| RF-47 | Agenda de la oferta con `calendlyUrlEscritura` de `src/confi |  | 332 (§6.4) |  | §6.1 · §6.5 · §7.3 |  |
-| RF-48 | Al reservar se encolan dos correos transaccionales (`salidas |  | 333 (§6.4) |  |  |  |
-| RF-49 | `/escritura/gracias`: tres pasos, la sección del video («Cóm |  | 334 (§6.4) |  | §6.1 · §6.2 |  |
-| RF-50 | Vista `embudo_metrica` en la migración de RF-42: por mes (`A |  | 335 (§6.4) |  |  | 1 |
-| RF-51 | Cada lead de la oferta con `etapa_venta = demo_agendada` tie |  | 345 (§6.5) |  | §6.1 | 1 |
-| RF-52 | `POST /api/crm/etapas` (firma `X-Iapro-Firma`, `N8N_HMAC_SEC |  | 346 (§6.5) |  | §6.2 | 1 |
-| RF-53 | Secuencia SE de 5 correos con el estado solo en Supabase (`l |  | 356 (§6.6) |  | §2.6 · §2.7 ×2 · §5 · §6.1 | 2 |
-| RF-54 | `src/lib/enlaces-saas.ts` arma el enlace de entrada al SaaS: |  | 369 (§6.7) |  | §6.1 ×2 · §6.4 ×2 · §6.6 · §6.7 | 1 |
-| RF-55 | `POST /api/conversion`, firmado con `X-Iapro-Firma` (HMAC-SH |  | 370 (§6.7) |  | §4 · §6.1 ×2 · §6.2 · §6.5 ×2 · §6.6 · §6.7 | 1 |
-| RF-56 | `/escritura/videos` muestra los dos videos de YouTube con fa |  | 380 (§6.8) |  | §6.1 · §6.2 | 1 |
-| RF-57 | Video de publicidad: guion de 45 a 60 s (dolor en 3 s, prueb |  | 390 (§6.9) |  | §6.1 | 1 |
-| RF-58 | Publicar: `publicaciones` guarda cada publicación con su enl |  | 391 (§6.9) |  | §5 · §6.1 · §6.2 |  |
-| RF-59 | Respuesta automática: `GET /api/social/meta` responde `hub.c |  | 392 (§6.9) |  | §3 · §4 · §5 · §6.1 ×2 · §6.2 | 3 |
+| RF-42 | Migración `supabase/migrations/20261214120000_embudo_escritu |  | 320 (§6.3) |  | §6.1 · §6.4 | 2 |
+| RF-43 | Adaptadores `src/lib/proveedores/`: interfaces `ProveedorCrm |  | 321 (§6.3) |  |  |  |
+| RF-44 | Cola de salida: `POST /api/salidas/pendientes` (firma `X-Iap |  | 322 (§6.3) |  | §2.7 · §5 · §6.1 ×2 · §6.2 · §7.1 | 2 |
+| RF-45 | `/escritura` es la landing de venta del diseño §7 con los te |  | 333 (§6.4) |  | §6.1 · §6.2 | 1 |
+| RF-46 | `/escritura/empezar` reutiliza `Funnel` con la oferta: mismo |  | 334 (§6.4) |  | §6.1 · §6.2 |  |
+| RF-47 | Agenda de la oferta con `calendlyUrlEscritura` de `src/confi |  | 335 (§6.4) |  | §6.1 ×2 · §6.5 · §7.3 |  |
+| RF-48 | Al reservar se encolan dos correos transaccionales (`salidas |  | 336 (§6.4) |  |  |  |
+| RF-49 | `/escritura/gracias`: tres pasos, la sección del video («Cóm |  | 337 (§6.4) |  | §6.1 · §6.2 |  |
+| RF-50 | Vista `embudo_metrica` en la migración de RF-42: por mes (`A |  | 338 (§6.4) |  |  | 1 |
+| RF-51 | Cada lead de la oferta con `etapa_venta = demo_agendada` tie |  | 348 (§6.5) |  | §6.1 | 1 |
+| RF-52 | `POST /api/crm/etapas` (firma `X-Iapro-Firma`, `N8N_HMAC_SEC |  | 349 (§6.5) |  | §6.2 | 1 |
+| RF-53 | Secuencia SE de 5 correos con el estado solo en Supabase (`l |  | 359 (§6.6) |  | §2.6 · §2.7 ×2 · §5 · §6.1 | 2 |
+| RF-54 | `src/lib/enlaces-saas.ts` arma el enlace de entrada al SaaS: |  | 372 (§6.7) |  | §6.1 ×2 · §6.4 ×2 · §6.6 · §6.7 | 1 |
+| RF-55 | `POST /api/conversion`, firmado con `X-Iapro-Firma` (HMAC-SH |  | 373 (§6.7) |  | §4 · §6.1 ×2 · §6.2 · §6.5 ×2 · §6.6 · §6.7 | 1 |
+| RF-56 | `/escritura/videos` muestra los dos videos de YouTube con fa |  | 383 (§6.8) |  | §6.1 · §6.2 | 1 |
+| RF-57 | Video de publicidad: guion de 45 a 60 s (dolor en 3 s, prueb |  | 393 (§6.9) |  | §6.1 | 1 |
+| RF-58 | Publicar: `publicaciones` guarda cada publicación con su enl |  | 394 (§6.9) |  | §5 · §6.1 · §6.2 |  |
+| RF-59 | Respuesta automática: `GET /api/social/meta` responde `hub.c |  | 395 (§6.9) |  | §3 · §4 · §5 · §6.1 ×2 · §6.2 | 3 |
 | RF-60 | `content/legal/privacidad.md` lista a Meta también como prov |  | 231 (§3) |  | §6.9 | 1 |
 | RF-61 | Un solo motor de correo (cierra TBD-20): la secuencia S1 (§2 |  | 206 (§2.7) |  | §2.1.1 · §2.6 ×3 · §2.7 · §5 ×2 | 1 |
 | RF-62 | `src/lib/correos/segmentos.ts` calcula el segmento de cada l |  | 207 (§2.7) |  | §2.1.1 · §7.3 |  |
@@ -144,35 +144,35 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RF-64 | Segmento S2 (agendó): ningún correo antes de la cita (RN-26) |  | 209 (§2.7) |  |  |  |
 | RF-65 | Segmento S3 (todavía no es el momento, o terminó S1 sin agen |  | 210 (§2.7) |  |  |  |
 | RF-66 | Segmento S4 (no es para ti) y boletín mensual (cierra TBD-16 |  | 211 (§2.7) |  | §5 ×2 | 2 |
-| RF-67 | Servicio `replica` y línea de comandos: `node replica/runner |  | 435 (§7.2) |  |  | 1 |
-| RF-68 | Etapas nombradas, encadenadas y extensibles: `entrada`, `con |  | 436 (§7.2) |  |  |  |
-| RF-69 | Navegador a 375 px (RNF-06) con filtro de red: el ancho del  |  | 437 (§7.2) |  |  |  |
-| RF-70 | Relectura y comparación por paso: cada dato que el runner es |  | 438 (§7.2) |  |  |  |
-| RF-71 | Reanudación por el estado del lead, no por un archivo: con ` |  | 439 (§7.2) |  |  |  |
-| RF-72 | Resumen legible y fila de datos: el resumen trae las seccion |  | 440 (§7.2) |  |  |  |
-| RF-73 | Limpiador de secretos: ningún secreto ni firma calculada apa |  | 441 (§7.2) |  |  |  |
-| RF-74 | Barreras antes de cada escritura, que fallan cerradas: ambie |  | 442 (§7.2) |  | §7.5 |  |
-| RF-75 | Etapa `entrada`: abre la ruta de entrada de la oferta del ca |  | 448 (§7.3) |  |  |  |
-| RF-76 | Etapa `contacto`: llena nombre, email de trabajo y empresa,  |  | 449 (§7.3) |  |  |  |
-| RF-77 | Etapa `preguntas`: responde las cuatro preguntas del caso, c |  | 450 (§7.3) |  |  |  |
-| RF-78 | Etapa `cita`: comprueba que la agenda carga en un `iframe` d |  | 451 (§7.3) |  |  |  |
-| RF-79 | Etapa `recordatorios`: con citas puestas en las ventanas jus |  | 452 (§7.3) |  |  |  |
-| RF-80 | Etapa `correos`: comprueba que la app segmenta bien al lead  |  | 453 (§7.3) |  |  |  |
-| RF-81 | Recorrido por oferta: el recorrido del caso declara `oferta` |  | 454 (§7.3) |  |  |  |
-| RF-82 | Kit del caso en `replica/casos/<caso>/kit/`: `ficha.json` (l |  | 460 (§7.4) |  | §7.9 |  |
-| RF-83 | Vía por fixture: por cada caso de `replica/casos/` hay una p |  | 461 (§7.4) |  | §7.9 |  |
-| RF-84 | Decisor de corrida: función pura, sin red ni secretos, alime |  | 467 (§7.5) |  |  |  |
-| RF-85 | Limpieza programada de los datos de prueba: una rutina del p |  | 468 (§7.5) |  |  |  |
-| RF-86 | Comparación con diez controles, cada uno exacto o con su tol |  | 474 (§7.6) |  |  |  |
-| RF-87 | Clasificación de hallazgos y cierre: cada hallazgo lleva cat |  | 475 (§7.6) |  |  |  |
-| RF-88 | Redactor de pedidos: convierte los hallazgos de una vuelta e |  | 476 (§7.6) |  | §7.7 |  |
-| RF-89 | Inventario verificable en `replica/humano/inventario.json`:  |  | 482 (§7.7) |  |  |  |
-| RF-90 | Verificación diaria de la configuración: una vez al día el v |  | 483 (§7.7) |  | §5 ×2 |  |
-| RF-91 | Reparación en tres niveles: lo marcado `programa` lo arregla |  | 484 (§7.7) |  |  |  |
-| RF-92 | `GET /api/salud` agrega `commit` con el valor de la variable |  | 493 (§7.8) |  |  | 1 |
-| RF-93 | Adaptador `espejo` del CRM (RNF-08): `CRM_PROVEEDOR=espejo`  |  | 494 (§7.8) |  |  |  |
-| RF-94 | `GET /api/salud` agrega el objeto `configuracion` con un boo |  | 495 (§7.8) |  |  |  |
-| RF-95 | Suscripción idempotente del webhook de Calendly al arrancar: |  | 496 (§7.8) |  | §7.7 | 2 |
+| RF-67 | Servicio `replica` y línea de comandos: `node replica/runner |  | 438 (§7.2) |  |  | 1 |
+| RF-68 | Etapas nombradas, encadenadas y extensibles: `entrada`, `con |  | 439 (§7.2) |  |  |  |
+| RF-69 | Navegador a 375 px (RNF-06) con filtro de red: el ancho del  |  | 440 (§7.2) |  |  |  |
+| RF-70 | Relectura y comparación por paso: cada dato que el runner es |  | 441 (§7.2) |  |  |  |
+| RF-71 | Reanudación por el estado del lead, no por un archivo: con ` |  | 442 (§7.2) |  |  |  |
+| RF-72 | Resumen legible y fila de datos: el resumen trae las seccion |  | 443 (§7.2) |  |  |  |
+| RF-73 | Limpiador de secretos: ningún secreto ni firma calculada apa |  | 444 (§7.2) |  |  |  |
+| RF-74 | Barreras antes de cada escritura, que fallan cerradas: ambie |  | 445 (§7.2) |  | §7.5 |  |
+| RF-75 | Etapa `entrada`: abre la ruta de entrada de la oferta del ca |  | 451 (§7.3) |  |  |  |
+| RF-76 | Etapa `contacto`: llena nombre, email de trabajo y empresa,  |  | 452 (§7.3) |  |  |  |
+| RF-77 | Etapa `preguntas`: responde las cuatro preguntas del caso, c |  | 453 (§7.3) |  |  |  |
+| RF-78 | Etapa `cita`: comprueba que la agenda carga en un `iframe` d |  | 454 (§7.3) |  |  |  |
+| RF-79 | Etapa `recordatorios`: con citas puestas en las ventanas jus |  | 455 (§7.3) |  |  |  |
+| RF-80 | Etapa `correos`: comprueba que la app segmenta bien al lead  |  | 456 (§7.3) |  |  |  |
+| RF-81 | Recorrido por oferta: el recorrido del caso declara `oferta` |  | 457 (§7.3) |  |  |  |
+| RF-82 | Kit del caso en `replica/casos/<caso>/kit/`: `ficha.json` (l |  | 463 (§7.4) |  | §7.9 |  |
+| RF-83 | Vía por fixture: por cada caso de `replica/casos/` hay una p |  | 464 (§7.4) |  | §7.9 |  |
+| RF-84 | Decisor de corrida: función pura, sin red ni secretos, alime |  | 470 (§7.5) |  |  |  |
+| RF-85 | Limpieza programada de los datos de prueba: una rutina del p |  | 471 (§7.5) |  |  |  |
+| RF-86 | Comparación con diez controles, cada uno exacto o con su tol |  | 477 (§7.6) |  |  |  |
+| RF-87 | Clasificación de hallazgos y cierre: cada hallazgo lleva cat |  | 478 (§7.6) |  |  |  |
+| RF-88 | Redactor de pedidos: convierte los hallazgos de una vuelta e |  | 479 (§7.6) |  | §7.7 |  |
+| RF-89 | Inventario verificable en `replica/humano/inventario.json`:  |  | 485 (§7.7) |  |  |  |
+| RF-90 | Verificación diaria de la configuración: una vez al día el v |  | 486 (§7.7) |  | §5 ×2 |  |
+| RF-91 | Reparación en tres niveles: lo marcado `programa` lo arregla |  | 487 (§7.7) |  |  |  |
+| RF-92 | `GET /api/salud` agrega `commit` con el valor de la variable |  | 496 (§7.8) |  |  | 1 |
+| RF-93 | Adaptador `espejo` del CRM (RNF-08): `CRM_PROVEEDOR=espejo`  |  | 497 (§7.8) |  |  |  |
+| RF-94 | `GET /api/salud` agrega el objeto `configuracion` con un boo |  | 498 (§7.8) |  |  |  |
+| RF-95 | Suscripción idempotente del webhook de Calendly al arrancar: |  | 499 (§7.8) |  | §7.7 | 2 |
 
 ### RN
 
@@ -192,30 +192,30 @@ repo/brain = extracción con Claude (SC07 en la Spec); `RF-09` de la Spec = acce
 | RN-12 | Se mide por el clic. Un clic no cuenta si llega menos de 2 m |  | 192 (§2.6) |  | §2.1.1 ×2 · §2.6 · §6.6 |  |
 | RN-13 | Los enlaces de los correos llevan un token `<id del lead>.<f |  | 193 (§2.6) |  | §2.6 · §2.7 · §6.6 · §6.7 |  |
 | RN-14 | Quien agenda sale de la secuencia (`agendo`, con el último c |  | 194 (§2.6) |  | §2.6 ×2 · §2.7 | 1 |
-| RN-15 | Toda decisión del embudo se calcula en la app a partir de Su |  | 323 (§6.3) |  | §2.7 · §5 | 1 |
-| RN-16 | Si Supabase, el CRM, la agenda, el correo o la red fallan, l |  | 324 (§6.3) |  |  |  |
-| RN-17 | Calificación de la oferta `escritura` (`src/lib/ofertas/escr |  | 339 (§6.4) |  | §7.3 |  |
-| RN-18 | Las etapas solo avanzan en el orden `lead` → `calificado` →  |  | 350 (§6.5) |  | §6.5 |  |
-| RN-19 | Un lead está en una sola secuencia a la vez. Sale de SE quie |  | 360 (§6.6) |  | §2.7 ×2 · §6.6 · §6.7 | 2 |
-| RN-20 | Se mide por el clic con las reglas de RN-12, pero el estado  |  | 361 (§6.6) |  | §6.6 |  |
-| RN-21 | El embudo nunca cobra, nunca crea cuentas ni guarda contrase |  | 374 (§6.7) |  |  |  |
-| RN-22 | Ningún script de Google (YouTube, Ads) se carga sin una acci |  | 384 (§6.8) |  | §5 |  |
-| RN-23 | De comentarios y mensajes se guardan solo el id de la plataf |  | 396 (§6.9) |  |  | 1 |
+| RN-15 | Toda decisión del embudo se calcula en la app a partir de Su |  | 326 (§6.3) |  | §2.7 · §5 | 1 |
+| RN-16 | Si Supabase, el CRM, la agenda, el correo o la red fallan, l |  | 327 (§6.3) |  |  |  |
+| RN-17 | Calificación de la oferta `escritura` (`src/lib/ofertas/escr |  | 342 (§6.4) |  | §7.3 |  |
+| RN-18 | Las etapas solo avanzan en el orden `lead` → `calificado` →  |  | 353 (§6.5) |  | §6.5 |  |
+| RN-19 | Un lead está en una sola secuencia a la vez. Sale de SE quie |  | 363 (§6.6) |  | §2.7 ×2 · §6.6 · §6.7 | 2 |
+| RN-20 | Se mide por el clic con las reglas de RN-12, pero el estado  |  | 364 (§6.6) |  | §6.6 |  |
+| RN-21 | El embudo nunca cobra, nunca crea cuentas ni guarda contrase |  | 377 (§6.7) |  |  |  |
+| RN-22 | Ningún script de Google (YouTube, Ads) se carga sin una acci |  | 387 (§6.8) |  | §5 |  |
+| RN-23 | De comentarios y mensajes se guardan solo el id de la plataf |  | 399 (§6.9) |  |  | 1 |
 | RN-24 | Una persona está en un solo segmento a la vez y lo decide la |  | 215 (§2.7) |  | §2.7 ×2 · §5 · §7.3 | 3 |
 | RN-25 | Frecuencia máxima de un correo de marketing cada 2 días por  |  | 216 (§2.7) |  |  |  |
 | RN-26 | S2 no manda ningún correo entre la reserva y el fin de la ci |  | 217 (§2.7) |  | §2.7 ×2 |  |
 | RN-27 | La baja manda: con `correo_estado = baja` la persona no vuel |  | 218 (§2.7) |  | §2.7 · §5 | 1 |
-| RN-28 | Nada de prueba toca `production`, el proyecto `embudo-iapro` |  | 502 (§7.9) |  | §7.1 | 1 |
-| RN-29 | El runner nunca reserva una hora en Calendly, nunca entrega  |  | 503 (§7.9) |  | §7.1 |  |
-| RN-30 | Marca del runner: todo lead suyo lleva email del dominio de  |  | 504 (§7.9) |  |  |  |
-| RN-31 | Toda acción del runner pasa por la pantalla. Las únicas exce |  | 505 (§7.9) |  | §7.1 |  |
-| RN-32 | Ningún secreto aparece en ninguna salida de la réplica, y ni |  | 506 (§7.9) |  | §4 |  |
-| RN-33 | Todo hallazgo tiene dueño y se arregla con una regla general |  | 507 (§7.9) |  |  |  |
-| RN-34 | La ficha sale de la Spec y de `src/content`: si la Spec y la |  | 508 (§7.9) |  |  |  |
-| RN-35 | La lista de diferencias que se esperan aunque todo esté bien |  | 509 (§7.9) |  |  |  |
-| RN-36 | Un paso humano que no esté en el inventario con su verificac |  | 510 (§7.9) |  | §7.1 · §7.8 |  |
-| RN-37 | Un hallazgo del runner no se cierra con la vía por fixture,  |  | 511 (§7.9) |  |  |  |
-| RN-38 | Un paso por ejecución: el decisor decide y termina. Las corr |  | 512 (§7.9) |  |  | 1 |
+| RN-28 | Nada de prueba toca `production`, el proyecto `embudo-iapro` |  | 505 (§7.9) |  | §7.1 | 1 |
+| RN-29 | El runner nunca reserva una hora en Calendly, nunca entrega  |  | 506 (§7.9) |  | §7.1 |  |
+| RN-30 | Marca del runner: todo lead suyo lleva email del dominio de  |  | 507 (§7.9) |  |  |  |
+| RN-31 | Toda acción del runner pasa por la pantalla. Las únicas exce |  | 508 (§7.9) |  | §7.1 |  |
+| RN-32 | Ningún secreto aparece en ninguna salida de la réplica, y ni |  | 509 (§7.9) |  | §4 |  |
+| RN-33 | Todo hallazgo tiene dueño y se arregla con una regla general |  | 510 (§7.9) |  |  |  |
+| RN-34 | La ficha sale de la Spec y de `src/content`: si la Spec y la |  | 511 (§7.9) |  |  |  |
+| RN-35 | La lista de diferencias que se esperan aunque todo esté bien |  | 512 (§7.9) |  |  |  |
+| RN-36 | Un paso humano que no esté en el inventario con su verificac |  | 513 (§7.9) |  | §7.1 · §7.8 |  |
+| RN-37 | Un hallazgo del runner no se cierra con la vía por fixture,  |  | 514 (§7.9) |  |  |  |
+| RN-38 | Un paso por ejecución: el decisor decide y termina. Las corr |  | 515 (§7.9) |  |  | 1 |
 
 ### RNF
 

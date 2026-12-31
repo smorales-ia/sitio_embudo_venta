@@ -1,0 +1,84 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T00:20:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Vueltas", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "RF-62 §3 y C6-C7, C11-C12; RN-24 §3", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "Pendientes atendidos, Desvíos, Notas de la migración", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "seccion": "pendientes y deuda de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "seccion": "vuelta 1 (lo ya comprobado)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3, 5", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "líneas 203-243 (vista embudo_metrica original)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Al rehacer una vista con create or replace en una migración nueva, se compara línea a línea con la original: security_invoker, columnas, orden y revoke/grant deben quedar iguales salvo el cambio pedido.",
+      "prevencion": "Un diff entre el bloque de la vista original (sed -n por líneas) y el de la migración nueva deja a la vista solo lo que cambió; si aparece algo más que la línea pedida, se revisa qué permiso o columna se movió.",
+      "firma": "plataforma-supabase/vista-rehecha-mismos-permisos",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-62"],
+      "evidencia": [
+        { "comando": "diff <(sed -n '203,243p' supabase/migrations/20261214120000_embudo_escritura.sql) <(sed -n '160,201p' supabase/migrations/20261230120000_campana_segmentos.sql)", "extracto": "16c16 select e.lead_id, e.creado_en → min(e.creado_en) · 18a19 + group by e.lead_id · nada más" },
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 161, "extracto": "with (security_invoker = true)" },
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 200, "extracto": "revoke all on public.embudo_metrica from anon, authenticated; grant select … to service_role;" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/migracion-campana-segmentos.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba sobre el texto: toda `create or replace view` de una migración posterior a la que creó la vista conserva `security_invoker = true` y va seguida del mismo `revoke all … from anon, authenticated` y `grant select … to service_role`.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Pedir una columna nueva en el select embebido de una lectura ya en producción (lead_eventos.correo_secuencia en la lectura de SE) convierte la migración en requisito también para ese flujo: sin ella, 42703 y el flujo se detiene.",
+      "causa_raiz": "El arreglo del pendiente del aprobador (nadie revive tras SE completa) necesitaba el historial, y el historial solo tiene la columna después de la migración pendiente.",
+      "prevencion": "Cuando un arreglo suma una columna nueva a una lectura que hoy funciona en producción, el informe de construcción y el PR deben nombrar ese flujo entre los que dependen del orden migración → despliegue, no solo el flujo nuevo.",
+      "firma": "plataforma-supabase/columna-nueva-en-lectura-viva",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-62", "RF-53"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 167, "extracto": "select=…,citas(estado),lead_eventos(etapa_venta,correo_secuencia,creado_en)" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 657, "extracto": "if (!lectura.ok) { aLosLogs(logger, \"secuencia_supabase_fallido\", …); return; }" },
+        { "ruta": ".fabrica/tareas/151/03-construccion.md", "linea": 30, "extracto": "Orden de despliegue. La lectura de SE ahora pide lead_eventos.correo_secuencia …" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/migraciones.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado del revisor-seguridad bloquea un comando que nombre «src/» como carpeta aunque sea solo lectura (grep -r): la búsqueda en código se hace con la herramienta Grep, y Bash queda para git diff/git log.",
+      "causa_raiz": "Un solo comando compuesto mezcló git diff (permitido) con grep -rl sobre src/ (bloqueado por FA-135).",
+      "solucion": "Separar: git diff/git log en Bash sin rutas de carpetas del código; búsquedas de «use client», refs de producción e imports con Grep.",
+      "firma": "factory/candado-grep-carpeta-codigo",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "grep -rl '\"use client\"' src/ | xargs grep -ln … (dentro de un comando compuesto)", "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src/» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

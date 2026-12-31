@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/sitio.ts",
+      "linea": 39,
+      "detalle": "La normalización de la barra final `.replace(/(.)\\/+$/, \"$1\")` queda escrita dos veces en el archivo (líneas 31 y 39): inicioDeLaOferta copia la de esRutaDelSitio.",
+      "sugerencia": "Opcional: extraer en sitio.ts una función interna `sinBarraFinal(pathname)` que devuelva `(pathname ?? \"\").replace(/(.)\\/+$/, \"$1\")` y usarla en esRutaDelSitio y en inicioDeLaOferta."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/SiteHeader.tsx",
+      "linea": 11,
+      "detalle": "El comentario del componente dice «En el sitio (Home y /documentos)», pero RUTAS_SITIO incluye también /escritura. Viene de antes de esta tarea; el archivo se toca ahora y el constructor ya lo anotó en 03-construccion.md.",
+      "sugerencia": "Opcional: cambiar a «En el sitio (RUTAS_SITIO: Home, /documentos y /escritura) lleva el logo y el menú; en el embudo, solo el wordmark \"iapro\", que lleva al inicio de su oferta»."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T01:36:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una columna nueva en un select de PostgREST detiene una pasada que ya está en producción si el código se despliega antes que la migración; se ve con un modelo que responde 42703.",
+      "sintoma": "La lectura de SE pide lead_eventos.correo_secuencia, que crea la migración de la campaña; sin ella responde 400 y SE no envía. Las pruebas por bloque pasaban en verde.",
+      "solucion": "La integración modela el esquema anterior a la migración y afirma que la pasada ya publicada sigue encolando.",
+      "firma": "datos/select-columna-antes-de-migracion",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-campana.test.ts",
+          "extracto": "{\"evento\":\"secuencia_supabase_fallido\",\"status\":400,\"intentos\":1}: expected [] to deeply equal [ se-e1 ] · 10 passed, 1 failed"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}

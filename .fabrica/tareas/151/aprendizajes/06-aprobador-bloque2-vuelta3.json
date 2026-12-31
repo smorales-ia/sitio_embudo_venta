@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T00:55:00Z",
+  "paso": "aprobacion-bloque2-vuelta-3",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "seccion": "pendientes de la vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "seccion": "Vuelta 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-b2-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Un pendiente con la expresión exacta a escribir y un caso gemelo de presencia pedido a probador-rojo en la misma vuelta cerraron el bloque en la vuelta 3 sin hallazgos nuevos de alta ni media.",
+      "sintoma": "Vuelta 3 del bloque 2: el constructor aplicó el filtro literal (correo_paso.gte.6) y el caso s3/terminado/7 pasó de rojo a verde; rev-codigo y rev-seguridad aprobaron con solo bajas.",
+      "solucion": "Pedir en un mismo turno el arreglo literal al constructor y, al probador-rojo, el caso del estado real al que llega el lead tras la transición (s3, no s1).",
+      "firma": "factory/exclusion-sin-gemelo-de-presencia",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 166, "extracto": "correo_paso.gte.${TOTAL_CORREOS_SE + 1}" },
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts src/lib/correos/segmentos.test.ts", "extracto": "Test Files 2 passed (2) · Tests 69 passed (69)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

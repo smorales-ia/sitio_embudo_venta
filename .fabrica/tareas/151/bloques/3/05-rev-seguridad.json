@@ -1,0 +1,27 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [],
+  "alcance_revisado": {
+    "tarea": 151,
+    "bloque": "3/4",
+    "vuelta": 1,
+    "diff": "3166f5e..HEAD (desde la mezcla de dev previa al bloque; origin/dev...HEAD trae además los bloques 1 y 2, ya revisados en bloques/1 y bloques/2)",
+    "archivos_de_codigo": [
+      "src/lib/correos/frecuencia.ts",
+      "src/lib/correos/frecuencia.test.ts",
+      "src/lib/correos/secuencia-diagnostico.ts",
+      "src/lib/correos/secuencia-diagnostico.test.ts",
+      "src/lib/correos/secuencia-escritura.ts",
+      "src/lib/correos/secuencia-escritura.test.ts"
+    ]
+  },
+  "verificado": [
+    "Secretos: ninguna clave, token, Bearer ni URL de webhook en las líneas agregadas (alcance.mjs verificar 151 → CE2 OK); los fixtures usan una ref de Supabase inventada (abcdefghijklmnopqrst) y la clave marcador sb_secret_x; la ref de producción no aparece en src/ ni en la carpeta de la tarea; ningún .env* en el diff.",
+    "Cliente: ningún archivo \"use client\" importa src/lib/correos, supabase, hubspot, registroLead ni salidas; ninguna NEXT_PUBLIC_ nueva en el diff.",
+    "Capa de servidor: el bloque no toca src/app/api/** ni src/lib/salidas.ts; la regla es pura (fecha y reloj inyectado), sin fetch, sin log nuevo y sin texto de usuario en una URL o consulta.",
+    "Datos: la regla solo devuelve null antes de elegir rama (secuencia-diagnostico.ts:151, secuencia-escritura.ts:225); no escribe en leads, salidas, correo_eventos, HubSpot ni n8n; una fecha futura también deja esperando (ahora - max >= 48 h da falso); las comprobaciones de consentimiento y calificación siguen antes de la regla en las dos funciones.",
+    "Plataformas: src/lib/n8n-sin-negocio.test.ts en verde (C5, C7, C8, C9, C10); MINIMO_ENTRE_CORREOS_MS desaparece de src/ y replica/; recordatorios.ts y avisos.ts no importan la regla (RN-08); 131 casos de correos, recordatorios y avisos en verde con TZ=UTC.",
+    "Factory: ningún cambio en .claude/, .github/, hooks, guardia ni scripts/fabrica; sin adjuntos en la tarea (no existe adjuntos/INDICE.md ni 00-adjuntos.md); los únicos datos de persona en informes y tests son valores de prueba obvios (ana/beto@empresa-prueba.cl, +56900000000, uuids 0000…/1111…)."
+  ]
+}

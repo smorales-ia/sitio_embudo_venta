@@ -1,0 +1,138 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 151,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T02:05:30Z",
+  "paso": "auditoria-tanda",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado · §Carril", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "seccion": "las cuatro clases de integración", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate · riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-61, RF-62, RN-24, RN-25, §2.7, §2.1.1", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 (200-223) · §2.1.1 (90-124)", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "HubSpot copia de trabajo · propiedades de email", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "regla de oro · cola de salida · workflows de hoy", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "pantalla y servidor · tests y gate", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué efecto tiene en la vista embudo_metrica (RF-50) que lead_eventos reciba filas por cambio de correo_secuencia?",
+        "donde_busco": ["docs/brain/reglas/migraciones.md", "docs/brain/reglas/salidas.md", ".fabrica/tareas/151/01-spec-RF-62.md"],
+        "respuesta_hallada_en": "supabase/migrations/20261230120000_campana_segmentos.sql:12-13 y :157-159 (comentario del constructor)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "La migración de la campaña rehace la vista embudo_metrica (RF-50) y ninguna spec de la tanda lo lista: RF-61 §3 dice «Solo agrega…».",
+      "sintoma": "supabase/migrations/20261230120000_campana_segmentos.sql:157-201 trae un create or replace view public.embudo_metrica que no está en la tabla §4 ni en el alcance SÍ de RF-61 ni de RF-62; el test de la migración no lo mira.",
+      "causa_raiz": "El trigger leads_evento_cambio pasa a disparar por correo_secuencia, así que cada cambio de segmento deja otra fila de lead_eventos con la misma etapa_venta y la vista original contaría demo_hecha otra vez en el mes del cambio. El constructor lo corrigió (min(creado_en) por lead) sin que la spec lo pidiera.",
+      "solucion": "El cambio es correcto y necesario; el responsable debe saber que la migración también cambia la métrica de producción antes de aplicarla. Queda anotado en 08-auditoria.md §Observaciones y §Pasos.",
+      "prevencion": "Cuando una spec agrega una condición a un trigger que alimenta una vista o métrica, la spec debe nombrar la vista afectada en §4 (o decir que no cambia) y pedir su prueba.",
+      "firma": "spec/trigger-afecta-vista-metrica",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-62", "RF-61"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 157, "extracto": "-- Metrica mensual (RF-50), la misma vista de 20261214120000_embudo_escritura.sql con un solo cambio: la demo hecha de cada lead es su primera fila de lead_eventos con esa etapa" },
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "linea": 75, "extracto": "Migración supabase/migrations/20261230120000_campana_segmentos.sql. Solo agrega: 6 columnas … el trigger leads_crm_cambio rehecho … la función … la fila única de salidas" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/migraciones.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test de texto de la migración: si el archivo trae `create or replace view`, la spec de la tarea debe nombrar esa vista (grep del nombre en 01-spec*.md).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "RF-61 · C25 y C26 (grep con «salida vacía» / «exactamente dos líneas») chocan con INT-1 · C7 y C10, que obligan al test de integración a nombrar lo mismo.",
+      "sintoma": "grep -rnE \"…/api/email/(pendientes|enviado)…\" src/lib src/app README.md imprime src/lib/integracion-campana.test.ts:1029-1030 (aserciones existsSync(...)=false que exige INT-1 · C10); grep -rlE \"iapro_email_|iapro_interes\" src imprime 3 archivos, no 2, por INT-1 · C7.",
+      "causa_raiz": "Los criterios de comando del bloque 1 se escribieron antes de existir el test de integración, y la spec de INT-1 (vuelta 2) no los excluyó ni los renombró.",
+      "solucion": "Se juzgó la sustancia (ningún uso de las rutas retiradas; iapro_email_* solo en el adaptador fuera de los tests) y se dejó constancia en 08-auditoria.md.",
+      "prevencion": "En una tanda, un criterio tipo grep de un bloque debe excluir `*integracion*.test.ts` (o `*.test.ts`) o la spec de INT-1 debe reescribir ese criterio al componerse.",
+      "firma": "spec/criterio-grep-vs-test-integracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-61"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -rnE \"manejarPendientesEmail|manejarEnviadoEmail|/api/email/(pendientes|enviado)|@/lib/email/secuencia\" src/lib src/app README.md", "extracto": "src/lib/integracion-campana.test.ts:1029:  expect(existsSync(new URL(\"src/app/api/email/pendientes/route.ts\", RAIZ))).toBe(false);\nsrc/lib/integracion-campana.test.ts:1030:  expect(existsSync(new URL(\"src/app/api/email/enviado/route.ts\", RAIZ))).toBe(false);" },
+        { "comando": "grep -rlE \"iapro_email_|iapro_interes\" src --include=*.ts --include=*.tsx | sort", "extracto": "src/lib/integracion-campana.test.ts\nsrc/lib/proveedores/hubspot-crm.test.ts\nsrc/lib/proveedores/hubspot-crm.ts" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Check de spec-factory en modo tanda: un criterio con «salida vacía» o «exactamente N líneas» sobre `grep … src` debe llevar `--exclude=*.test.ts` o citar el bloque INT-1.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "Tras RF-61 las skills plataforma-datos y plataforma-automatizacion quedan atrasadas: rutas.ts ya no escribe iapro_email_*, TBD-20 cerró y embudo-email-envios / RF-34 / RF-35 ya no son vigentes.",
+      "sintoma": "plataforma-datos: «Las escribe solo src/lib/email/rutas.ts» y «el de la S1 sigue en HubSpot hasta TBD-20»; plataforma-automatizacion lista embudo-email-envios entre «Los workflows de hoy». El código de la tanda hace lo contrario por Spec RF-61.",
+      "causa_raiz": "La skill describía el estado anterior y anticipaba TBD-20; nadie la actualiza dentro de la tarea porque .claude/ está fuera del alcance de la fábrica.",
+      "solucion": "No hay choque real (la propia skill decía «hasta TBD-20»); se reporta para que el bibliotecario o el responsable la pongan al día.",
+      "prevencion": "Al cerrar una tanda que retira rutas o workflows, el cierre debe listar qué frases de las skills de proyecto quedan falsas.",
+      "firma": "brain/skill-proyecto-atrasada-tras-tanda",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "Del email marketing (9, Spec §2.6; creadas el 28-nov-2026): … Las escribe solo `src/lib/email/rutas.ts`." },
+        { "ruta": "src/lib/email/rutas.ts", "extracto": "import { leerContactoPorId, upsertContact, type UpsertOptions } from \"@/lib/hubspot\"; — sin ninguna propiedad iapro_email_* (C26)" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"rutas.ts\\|TBD-20\\|embudo-email-envios\" .claude/skills/plataforma-datos/SKILL.md .claude/skills/plataforma-automatizacion/SKILL.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-04",
+      "tipo": "leccion",
+      "resumen": "Los nombres de «Criterio verificable» de la Spec RN-24 y RF-61 no coinciden literalmente con los tests construidos; INT-1 §6 ya prevé que una sesión local ajuste la Spec.",
+      "sintoma": "La Spec RN-24 pide «el lead viejo que califica va a s3» y «quien pide escritura sale de su segmento»; los tests equivalentes son RN-24 · C4/C16 y RN-24 · C2 + RF-62 · C7. RF-61 pide «encola la copia al CRM» en secuencia-diagnostico.test.ts y está en hubspot-crm.test.ts (C17).",
+      "firma": "spec/nombres-criterio-verificable-desfasados",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RF-61"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -rnE \"el lead viejo que califica va a s3|quien pide escritura sale de su segmento|encola la copia al CRM\" src/lib --include=*.test.ts", "extracto": "src/lib/correos/segmentos.test.ts:464:  it(\"RF-62 · C12 · cada cambio de segmento encola la copia al CRM\"\nsrc/lib/proveedores/hubspot-crm.test.ts:533:  it(\"C17 · encola la copia al CRM: escribe las propiedades de correo\"" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "spec:check podría avisar cuando un nombre entre «» de la columna «Criterio verificable» no aparece en ningún *.test.ts.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-05",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06 se aplicó en el motor de S1: encola primero y solo si quedó encolado marca el lead y registra el evento; un fallo a mitad repite la misma clave idempotente.",
+      "firma": "api/encolar-antes-de-marcar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 299, "extracto": "const encolada = await encolarSalida({ destino: \"correo\", tipo: \"secuencia\", clave, … }); if (!encolada.ok) { aLosLogs(logger, \"secuencia_no_encolada\", …); return false; } const marca = await pedirSupabase(urlLead(…), \"PATCH\", …)" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 362, "extracto": "it(\"C15 · RO-06: un fallo a mitad de camino no duplica el correo\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

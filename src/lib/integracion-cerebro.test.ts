@@ -670,7 +670,8 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
     expect(aHubspot(base).filter((l) => l.metodo === "POST" || l.metodo === "PATCH")).toHaveLength(0);
     // gemelos de presencia: la pasada leyó la cola del CRM con el tipo de negocio, el adaptador buscó el pipeline y lo dijo en su log
     const lectura = desde(base).find((l) => l.metodo === "GET" && l.url.includes("destino=eq.crm"));
-    expect(lectura?.url).toContain("tipo=in.(upsert_contacto,negocio,mover_negocio)");
+    const tipos = /tipo=in\.\(([^)]*)\)/.exec(lectura?.url ?? "")?.[1].split(",");
+    expect(tipos).toEqual(expect.arrayContaining(["upsert_contacto", "negocio", "mover_negocio"]));
     expect(aHubspot(base).some((l) => l.metodo === "GET" && l.url.endsWith("/crm/v3/pipelines/deals"))).toBe(true);
     expect(logsCola.slice(logs0).filter((t) => t.includes('"evento":"crm_sin_pipeline"')).length).toBeGreaterThanOrEqual(2);
   });
@@ -687,6 +688,13 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
       crmNegocioSql = leer("supabase/migrations/20261221120000_crm_negocio_id.sql").toLowerCase();
     } catch {
       // aún no existe: la columna nueva falla por su aserción, no por un error de lectura
+    }
+    // RF-61: correo_ultima_apertura llega en la migración de la campaña (la pasada `crm` la lee del lead)
+    let campanaSql = "";
+    try {
+      campanaSql = leer("supabase/migrations/20261230120000_campana_segmentos.sql").toLowerCase();
+    } catch {
+      // aún no existe: igual que la anterior
     }
     const bloqueSalidas = /create table if not exists public\.salidas \(([\s\S]*?)\n\);/.exec(nueva)?.[1] ?? "";
     const bloqueLeads = /create table if not exists public\.leads \(([\s\S]*?)\n\);/.exec(leadsSql)?.[1] ?? "";
@@ -724,7 +732,11 @@ describe("INT-1 · integración de la cola de salida (migración, adaptadores y 
     for (const c of columnasSalidas) expect(bloqueSalidas, `salidas.${c}`).toMatch(new RegExp(`\\b${c}\\b`));
     for (const c of columnasLeads) {
       const agregada = new RegExp(`add column if not exists ${c}\\b`);
-      const existe = new RegExp(`\\b${c}\\b`).test(bloqueLeads) || agregada.test(nueva) || agregada.test(crmNegocioSql);
+      const existe =
+        new RegExp(`\\b${c}\\b`).test(bloqueLeads) ||
+        agregada.test(nueva) ||
+        agregada.test(crmNegocioSql) ||
+        agregada.test(campanaSql);
       expect(existe, `leads.${c}`).toBe(true);
     }
   });

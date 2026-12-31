@@ -1,0 +1,94 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T21:00:00.000Z",
+  "paso": "spec",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/issue.md", "seccion": "Respuestas (líneas 18-35)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "seccion": "§3, C1 a C7, S3 a S8 (versión rehecha)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "§7 P1 (choque RF-62 / RN-24), C6, S6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "seccion": "versión anterior (punto de partida)", "util": "si" },
+      { "ruta": "src/lib/correos/", "seccion": "Glob: segmentos.ts no existe", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Desde cuándo se cuenta la ventana de 7 días de RF-53 para un lead de s3 o s4 que pide la oferta escritura?",
+        "donde_busco": ["Spec RF-53", "issue.md §Respuestas RF-62 · P2", ".fabrica/tareas/151/01-spec-RF-62.md P1"],
+        "respuesta_hallada_en": "Sin respuesta del responsable: la spec RF-62 rehecha supone desde leads.creado_en (su S3 y P1); RN-24 se alinea con ella"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La excepción a RN-19 (D10: de s3 o s4 a SE y vuelta a s3) y la regla «con consentimiento y sin nada por delante va a s3» (D9) no están en el texto de la Spec ni en el diseño de la rama.",
+      "firma": "spec/rn24-d9-d10-sin-texto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 27, "extracto": "Es la única excepción a RN-19 y va en RN-24. Decisión D10 del diseño." },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 29, "extracto": "la tabla §0 termina en D8" }
+      ],
+      "solucion": "La spec aplica las Respuestas (C4, C16, C17). La sesión local que cierra la tanda agrega D9 y D10 al texto de RN-24 (Respuesta INT-1 · P2).",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/segmentos.test.ts › «RN-24 · C4», «C16», «C17»",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RN-19", "RF-53"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Con la ventana de RF-53 contada desde leads.creado_en y correo_estado nulo (lectura de 01-spec-RF-62.md), D10 solo alcanza a quien está en s3 o s4 con menos de 7 días de creado; quien terminó S1 (terminado) o entró a s3 por D9 nunca entra a SE. Falta que el responsable confirme el alcance de D10.",
+      "firma": "spec/se-ventana-desde-oferta",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "linea": 381, "extracto": "P1 · Una persona de s3 o s4 cuyo lead se creó hace más de 7 días pide escritura y califica" },
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 27, "extracto": "RF-62 · P2: sí, entra a SE y sale del segmento del Diagnóstico mientras dure" }
+      ],
+      "solucion": "RN-24 deja la entrada a SE a RF-62 (C7) y no repite la pregunta: queda como 01-spec-RF-62.md P1 (no bloquea).",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/correos/secuencia-escritura.test.ts › «RF-62 · C7»",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53", "RN-24", "RN-19"]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_contradictoria",
+      "resumen": "Dos specs del mismo bloque (RF-62 y RN-24) definieron distinto la vuelta de SE a s3 y la entrada a SE porque cada una aplicó por su lado la misma Respuesta (D10). Se resolvió dejando una sola dueña por pieza: la excepción de SE y la entrada a SE en RF-62; la lista de precedencia y las transiciones en RN-24.",
+      "firma": "spec/bloque-dos-specs-misma-respuesta",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "linea": 435, "extracto": "01-spec-RF-62.md y 01-spec-RN-24.md definen distinto la vuelta de SE a s3, y sus criterios chocan" }
+      ],
+      "solucion": "En una tanda con dos RF en un bloque y un archivo compartido, el redactor de la segunda lee la primera rehecha y le cede por cita cada pieza que ella ya fija, en vez de redefinirla.",
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "La spec INT-1 cita criterios de RN-24 por número (C17 a C22) y su C6 depende de la ventana de SE contada desde la entrada a la oferta, que RN-24 ya no fija: INT-1 tiene que rehacerse con la numeración nueva (C17 a C19) y con la entrada a SE de RF-62 C7.",
+      "firma": "spec/int1-cita-numeracion-vieja",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "linea": 283, "extracto": "une RF-62 · C6 y C7 con RN-24 · C17, C18 y C19 (g)" }
+      ],
+      "solucion": "El director relanza el redactor con · solo INT-1 después de esta spec.",
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}
