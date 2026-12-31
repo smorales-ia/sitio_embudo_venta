@@ -256,6 +256,8 @@ export interface CasoS3 {
   asunto: string;
   caso: string;
   idea: string;
+  /** 1 = demostración (va como posibilidad); 2 = caso de un cliente real (solo sale confirmado, y solo en el boletín). */
+  pilar: 1 | 2;
   confirmado: boolean;
 }
 
@@ -280,81 +282,97 @@ export type CatalogoS3 = Readonly<Record<Proceso, readonly CasoS3[]>>;
 export const CATALOGO_S3: CatalogoS3 = {
   atencion: [
     {
+      // v01 · pilar 1
       asunto:
         "Lo que tus clientes preguntan fuera de horario",
       caso:
-        "Un ejemplo de lo que se puede hacer: en vez de que un mensaje de las once de la noche espere hasta la mañana, el cliente recibe al tiro el precio, las horas libres y dónde estás, y lo que el asistente no sabe queda anotado para que una persona lo tome al otro día.",
+        "Un ejemplo de lo que se puede hacer: en vez de que un mensaje de las once de la noche espere hasta la mañana, un asistente responde al tiro el precio, las horas libres y dónde estás. Lo que no sabe, lo deja anotado para que alguien de tu equipo conteste al otro día.",
       idea:
-        "Esta semana anota las cinco preguntas que más te llegan fuera de horario. Esa lista es la mitad del trabajo de cualquier asistente que pongas después.",
+        "Esta semana anota las cinco preguntas que más te llegan fuera de horario. Esa lista es un buen punto de partida.",
+      pilar: 1,
       confirmado: true,
     },
     {
+      // v07 · pilar 1
       asunto:
         "Las horas que quedan vacías porque nadie alcanzó a confirmar",
       caso:
-        "Un ejemplo de lo que se puede hacer: en vez de que alguien pase la mañana llamando para confirmar, el día antes cada cliente recibe su hora con dos opciones, confirmar o cambiar, y tu equipo llama solo a los que no contestaron.",
+        "Un ejemplo de lo que se puede hacer: en vez de que alguien pase la mañana llamando para confirmar, el día antes cada cliente recibe su hora con dos opciones, confirmar o cambiar. Tu equipo llama solo a los que no contestaron.",
       idea:
-        "Esta semana cuenta cuántas horas agendadas se cayeron sin aviso. Con ese número sabes si confirmar solo se paga o no.",
+        "Esta semana cuenta cuántas horas se perdieron porque alguien no llegó ni avisó. Con ese número sabes si vale la pena automatizar la confirmación.",
+      pilar: 1,
       confirmado: true,
     },
   ],
   documentos: [
     {
+      // v02 · pilar 1
       asunto:
-        "Cuánto se demora de verdad una cotización",
+        "¿Cuánto tarda en salir una cotización tuya?",
       caso:
-        "Un ejemplo de lo que se puede hacer: en vez de abrir la planilla de precios y copiar los datos a un documento en cada pedido, el pedido entra por un formulario, la cotización se arma sola con tus precios y tus condiciones, y alguien de tu equipo la revisa y la aprueba con un clic.",
+        "Un ejemplo de lo que se puede hacer: en vez de abrir la planilla de precios y copiar los datos a un documento en cada pedido, el pedido entra por un formulario y la cotización se arma sola con tus precios y tus condiciones. Alguien de tu equipo la revisa y la aprueba con un clic.",
       idea:
         "Esta semana mide cuánto pasa entre que llega un pedido y sale la cotización. Ese es el número que vas a querer comparar después.",
+      pilar: 1,
       confirmado: true,
     },
     {
+      // v06 · pilar 1
       asunto:
-        "El dato del cliente anterior que se quedó sin cambiar",
+        "El dato del cliente anterior que se puede quedar sin cambiar",
       caso:
-        "Un ejemplo de lo que se puede hacer: en vez de abrir el contrato anterior y cambiar a mano el nombre, el RUT, la dirección y los montos, los datos se ingresan una sola vez en un formulario y el contrato se arma solo desde tu plantilla aprobada, listo para que una persona lo revise y lo firme.",
+        "Un ejemplo de lo que se puede hacer: en vez de abrir el contrato anterior y cambiar a mano el nombre, el RUT, la dirección y los montos, los datos se ingresan una sola vez en un formulario. El contrato se arma solo desde tu plantilla aprobada y queda listo para que una persona lo revise y lo firme.",
       idea:
         "Esta semana elige la plantilla que más usas y deja escrito qué datos cambian siempre. Con eso basta para partir.",
+      pilar: 1,
       confirmado: true,
     },
     {
+      // v11 · pilar 2
       asunto:
         "Tasaciones: el informe que se armaba copiando a mano",
       caso:
         "Antes, en una empresa de tasaciones el tasador volvía de la propiedad y pasaba los datos, las fotos y los antecedentes a un documento, uno por uno. Hoy ingresa los datos una sola vez, el informe se arma solo con el formato de la empresa, y él revisa, ajusta su opinión profesional y firma.",
       idea:
         "Esta semana junta tres informes ya entregados y marca qué partes son siempre iguales. Eso es lo que se puede armar solo.",
+      pilar: 2,
       confirmado: false,
     },
   ],
   datos: [
     {
+      // v05 · pilar 1
       asunto:
-        "Lo que se acordó en la reunión y nadie anotó",
+        "Cuando nadie anota lo que se acordó en la reunión",
       caso:
         "Un ejemplo de lo que se puede hacer: en vez de salir de una reunión sin que nadie anote lo acordado, la videollamada se transcribe y al terminar llega un resumen corto con qué se habló, qué se acordó y quién hace cada tarea, con fecha.",
       idea:
-        "Esta semana, antes de grabar cualquier reunión, avísale al cliente y pídele permiso. Sin eso, nada de lo demás se puede hacer.",
+        "Esta semana, al terminar cada reunión, anota en tres líneas qué se acordó, quién hace qué y para cuándo, y mándaselo a quienes estuvieron. Si después quieres grabar para que el resumen salga solo, avisa antes para qué es y pide permiso a todos.",
+      pilar: 1,
       confirmado: true,
     },
     {
+      // v09 · pilar 1
       asunto:
         "Los pedidos que alguien vuelve a escribir en otra parte",
       caso:
-        "Un ejemplo de lo que se puede hacer: en vez de leer cada pedido de WhatsApp y copiarlo a la planilla, el cliente escribe con sus palabras, el pedido se ordena por producto y cantidad, y le llega un resumen para confirmar antes del despacho.",
+        "Un ejemplo de lo que se puede hacer: en vez de copiar a la planilla cada pedido de WhatsApp, el pedido se ordena solo por producto y cantidad, y el cliente recibe un resumen para confirmar antes del despacho. Lo que no se entiende, lo ve una persona.",
       idea:
-        "Esta semana junta diez pedidos tal como llegaron, sin corregirlos. Es lo primero que te va a pedir cualquiera que te ayude con esto.",
+        "Esta semana junta diez pedidos tal como llegaron, sin corregir lo que escribió el cliente. Borra nombres, teléfonos y direcciones antes de mostrárselos a alguien de afuera.",
+      pilar: 1,
       confirmado: true,
     },
   ],
   ventas: [
     {
+      // v04 · pilar 1
       asunto:
-        "La cotización que nadie volvió a seguir",
+        "Cuando nadie vuelve a seguir una cotización",
       caso:
-        "Un ejemplo de lo que se puede hacer: en vez de que el seguimiento quede para después y no llegue nunca, al mandar una cotización queda anotada la fecha; si a los tres días no hay respuesta sale un mensaje corto con tu firma, y si el cliente responde la conversación llega a tu vendedor con todo el historial.",
+        "Un ejemplo de lo que se puede hacer: en vez de que el seguimiento quede para después y no llegue nunca, al mandar una cotización queda anotada la fecha. Si a los tres días no hay respuesta sale un mensaje corto con tu firma, y si el cliente responde la conversación llega a tu vendedor con todo el historial.",
       idea:
         "Esta semana cuenta las cotizaciones del último mes que quedaron sin respuesta y nadie volvió a tocar. Ese es tu punto de partida.",
+      pilar: 1,
       confirmado: true,
     },
   ],
@@ -475,6 +493,21 @@ const VISTA_PREVIA_BOLETIN = "Qué se automatizó, qué cambió y qué puedes co
 const CIERRE_BOLETIN = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
 
 /**
+ * El caso del boletín mensual (RF-66): solo un caso REAL, o sea una entrada del pilar 2 ya confirmada. El asunto
+ * promete «Un caso real de IA aplicada a PyMEs» y el pie del sitio promete lo mismo (`src/content/sitio.ts`), así que
+ * una demostración del pilar 1 no sirve acá: anunciada como caso real afirma un cliente que no existe, que es el
+ * defecto que los revisores encontraron en el PR #190. Sin ningún caso real confirmado va el bloque genérico, igual
+ * que antes de que el banco tuviera entradas. El quincenal de S3 sí usa las demostraciones: su asunto no promete un
+ * caso real (diseño §6.4, supuesto S7).
+ */
+function casoRealDelBoletin(n: number, catalogo: CatalogoS3): ContenidoS3 {
+  const reales = PROCESOS.flatMap((p) => catalogo[p]).filter((e) => e.pilar === 2 && e.confirmado);
+  const elegido = enRonda(reales, n);
+  if (!elegido) return genericoS3();
+  return { asunto: elegido.asunto, caso: elegido.caso, idea: elegido.idea };
+}
+
+/**
  * Arma el boletín del mes (diseño §6.6): el caso del mes y la idea para copiar, sin botón de agenda ni oferta. El
  * contenido es el de la rotación general del banco de S3, igual para todos (Respuesta RF-66 · P4): el mes `m` del año
  * `a` en Chile lleva la entrada `a × 12 + m − 1` entre las confirmadas; sin ninguna, el bloque genérico. El proceso de
@@ -482,7 +515,7 @@ const CIERRE_BOLETIN = "Recibes esto porque pediste casos de automatización. Te
  */
 export function armarCorreoBoletin(ahora: Date, d: DatosCorreo, catalogo: CatalogoS3 = CATALOGO_S3): CorreoArmado {
   const { anio, mes } = mesEnChile(ahora);
-  const contenido = contenidoS3(anio * 12 + mes - 1, undefined, catalogo);
+  const contenido = casoRealDelBoletin(anio * 12 + mes - 1, catalogo);
   const idea: Bloque = contenido.negrita ? { negrita: contenido.negrita, p: contenido.idea } : { p: contenido.idea };
   return armarMarketing(
     `${ASUNTO_BOLETIN}${MESES[mes - 1]}`,
