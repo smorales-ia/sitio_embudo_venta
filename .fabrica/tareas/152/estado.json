@@ -2,7 +2,7 @@
   "id": "152",
   "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
   "rama": "fabrica/152-campana-correo-b-s2",
-  "etapa": "auditoria",
+  "etapa": "pr",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -223,6 +223,12 @@
       "resultado": "alto",
       "fecha": "2026-12-31T13:16:10.606Z",
       "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "FALLA",
+      "fecha": "2026-12-31T13:24:55.071Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
     }
   ],
   "tanda": {
@@ -313,7 +319,12 @@
           "src/lib/integracion-campana.test.ts"
         ]
       }
-    ]
+    ],
+    "auditoria": {
+      "veredicto": "FALLA",
+      "integracion": "FALLA",
+      "desde": "2026-12-31T13:24:55.071Z"
+    }
   },
   "issue_huella": "21ef777395f09eac"
 }
