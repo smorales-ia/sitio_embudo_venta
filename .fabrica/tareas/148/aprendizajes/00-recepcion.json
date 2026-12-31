@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "issue": 148,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-30T03:00:00-03:00",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea, Candado, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/issue.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Fila de tests y de la capa de servidor", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "CRLF y spec-mapa", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-56, RN-22", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué tests de src/ leen código fuente con literales de salto de línea sin normalizar",
+        "donde_busco": ["docs/brain/INDICE.md", "Grep readFileSync en src/"],
+        "respuesta_hallada_en": "Grep sobre src/ con readFileSync y \\r\\n"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "leccion",
+      "resumen": "Un test que lee código fuente con indexOf de «\\n» falla en Windows con CRLF; normalizar al leer.",
+      "causa_raiz": "core.autocrlf true en Windows deja el archivo en CRLF; el literal con \\n no lo encuentra.",
+      "prevencion": "Los helpers leer() de tests de código fuente normalizan \\r\\n a \\n.",
+      "firma": "tests/fin-de-linea-crlf",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        { "ruta": "src/lib/escritura.test.ts", "linea": 416, "extracto": "expect(src).toBeLessThan(fuente.indexOf(\"\\n  }\\n\", rama));" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de readFileSync sin .replace(/\\r\\n/g) en src/**/*.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
