@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 152,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:10:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril · §Contrato de riesgo (sha del gate)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/estado.json", "seccion": "historial y tanda.bloques[0]", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "RF-64 §3 Alcance · §4 Archivos · C1..C12 · §6 S1..S5", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "tabla Cn → test · §Desvío de la spec (C8) · §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "§Archivos · §Desvíos · §Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "ok true, sha d97b955, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-codigo.json", "seccion": "aprobado, 4 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-seguridad.json", "seccion": "aprobado, sin hallazgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ux.json", "seccion": "aprobado, 4 bajas de texto del diseño", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ui.json", "seccion": "aprobado, sin hallazgos", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "archivo completo", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6 (170-177) y §6.3 (225-245)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "El test de C8 es más estrecho que la spec (no exige la empresa escapada en s2-e3) y es el correcto: el diseño §6.3 no nombra {empresa} y C1 prohíbe agregar texto.",
+      "sintoma": "La spec C8 pide que todos los HTML contengan &lt;b&gt;Hack&lt;/b&gt;; el probador-rojo lo declaró como desvío y exige la empresa escapada solo en s2-e1, s2-e2 y el aviso.",
+      "causa_raiz": "El redactor escribió C8 para «todos» sin cruzarlo con el cuerpo de s2-e3 del diseño, que no lleva la empresa; dos criterios de la misma spec (C1 tal cual y C8) quedaban incompatibles.",
+      "solucion": "Se acepta el test como está, sin prefijo [probador-rojo]: la skill reglas-proyecto (textos literales del documento) gana sobre la letra de C8, y el escape del nombre sí se exige en los cuatro HTML.",
+      "prevencion": "Un criterio de escape que dice «todos los correos» se contrasta con qué campos del lead nombra cada texto del diseño antes de fijarlo.",
+      "firma": "spec/criterio-escape-cruzar-con-texto-literal",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-64"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/152/02-pruebas.md", "extracto": "«C8 pide que todos los HTML contengan &lt;b&gt;Hack&lt;/b&gt;, pero s2-e3 no nombra la empresa (diseño §6.3) y C1 impide agregar texto.»" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 225, "extracto": "§6.3 s2-e3: cuerpo sin {empresa}" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "regla_aplicada",
+      "resumen": "C12 (sin vitest) se corrió literal en el turno de la decisión: el diff de email-s1.ts tiene una sola línea - y una sola +, ambas con ERRORES_CORREO_3.",
+      "solucion": "Diff de C12 y vitest de email-campana.test.ts y email-s1.test.ts corridos antes de decidir; además se comprobó que ningún archivo de código cambió entre el sha del gate (d97b955) y HEAD.",
+      "prevencion": "Un Cn verificado con un comando se corre literal y su salida va a la evidencia (FA-02, FA-111).",
+      "firma": "metodo/criterio-sin-test-se-corre-literal",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-64"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- src/content/email-s1.ts ':(exclude).fabrica' | grep -E '^[+-]' | grep -vE '^(\\+\\+\\+|---)'", "extracto": "-const ERRORES_CORREO_3: … / +export const ERRORES_CORREO_3: …" },
+        { "comando": "TZ=UTC pnpm exec vitest run src/content/email-campana.test.ts src/content/email-s1.test.ts", "extracto": "Test Files 2 passed (2) · Tests 19 passed (19)" },
+        { "comando": "git diff --stat d97b955..HEAD -- ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Los textos literales del diseño §6.1, §6.2 y §6.8 dicen «hoy» y prometen un resumen aunque la marca llegue tarde o el lead no tenga marketing; quedan como bajas para Sergio y los bloques 2 y 3.",
+      "sintoma": "revisor-ux levantó 4 bajas sobre textos del diseño: «hoy» con marca hasta 72 h, pantalla «asistió» que promete correo a quien no lo recibe, «lo dejamos tranquilo» frente a «te seguiré escribiendo», y s2-e3 sin frase de paso.",
+      "causa_raiz": "El diseño se escribió pensando en el caso feliz (marca el mismo día, lead con casilla de marketing).",
+      "solucion": "No son del constructor ni de este bloque (C1 obliga al literal); van al PR como preguntas para Sergio, junto con P1 y P2 de la spec.",
+      "prevencion": "El bloque 3 (RN-26) cruza los textos de S2 con sus tiempos y su segmento antes de construir.",
+      "firma": "spec/texto-literal-supone-caso-feliz",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-63", "RF-64", "RN-26"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/152/05-rev-ux.json", "extracto": "4 hallazgos baja en src/content/email-campana.ts líneas 39, 43, 85 y 139" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

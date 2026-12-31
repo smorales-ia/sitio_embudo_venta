@@ -2,8 +2,8 @@
   "id": "152",
   "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
   "rama": "fabrica/152-campana-correo-b-s2",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -61,6 +61,18 @@
       "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-31T12:07:56.878Z",
       "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T12:09:25.691Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/4 «asistencia en un clic: token, aviso y pantalla»: empieza",
+      "fecha": "2026-12-31T12:09:25.716Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
     }
   ],
   "tanda": {
@@ -71,7 +83,7 @@
       "RN-26",
       "INT-1"
     ],
-    "bloque_actual": 1,
+    "bloque_actual": 2,
     "bloques": [
       {
         "k": 1,
@@ -80,8 +92,8 @@
           "RF-64"
         ],
         "base": true,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -98,12 +110,23 @@
           "RF-63"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/app/api/cita/asistencia/route.ts",
+          "src/app/api/salidas/pendientes/route.ts",
+          "src/app/cita/asistencia/page.tsx",
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/lib/correos/asistencia.test.ts",
+          "src/lib/correos/asistencia.ts",
+          "src/lib/email/token.ts",
+          "src/lib/enlaces-saas.test.ts",
+          "src/lib/salidas.ts"
+        ]
       },
       {
         "k": 3,

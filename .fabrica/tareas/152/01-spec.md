@@ -1,209 +1,262 @@
-# Spec · bloque 1/4 · textos de S2 y del aviso de asistencia (tarea 152)
+# Spec · bloque 2/4 · asistencia en un clic: token, aviso y pantalla (tarea 152)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-64 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-63 · C1». -->
 
-- **Bloque:** 1/4 · **RF:** RF-64 · **Base:** sí
+- **Bloque:** 2/4 · **RF:** RF-63 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-64.md -->
-# Spec · tarea 152 · bloque 1 · RF-64 · textos de S2, del aviso de asistencia y de `/cita/asistencia`
+<!-- 01-spec-RF-63.md -->
+# Spec · tarea 152 · RF-63 · asistencia en un clic: token, aviso al dueño y pantalla (bloque 2 de la tanda)
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #152 (tanda, bloque 1 de 4, base)
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #152 · **Bloque:** 2/4 (no base)
 
 ## 1. Objetivo
-Dejar en `src/content/email-campana.ts` los textos literales que necesita la tanda B: los tres correos de S2
-(`s2-e1`, `s2-e2` y `s2-e3`), el aviso de asistencia que le llega a Sergio y las cinco pantallas de `/cita/asistencia`,
-con su prueba «tal cual» contra el diseño. Son la base: los bloques 2 (asistencia) y 3 (rama de S2) arman y envían
-estos textos, pero no escriben ninguno propio.
+Después de cada reunión del Diagnóstico, Sergio recibe un correo con los datos del lead y dos botones («Sí, asistió»
+y «No llegó»). Un clic deja la marca `leads.asistio` en Supabase y le muestra una pantalla de confirmación, sin tocar
+HubSpot ni dar de baja a nadie. Esa marca es la que elige la rama de S2 (RF-64, bloque 3).
 
 ## 2. Contexto (fuentes)
-- Spec RF-64 (§2.7): S2 tiene un correo si asistió (resumen y próximos pasos) y dos si no asistió (para reagendar, con
-  el enlace de `/agendar`).
-- Spec §2.7.1: los textos viven en `src/content/email-campana.ts`, literales de
-  `docs/campana-marketing/01-diseno-construccion.md` §6, con el mismo saludo, pie legal, baja y escape de HTML de §2.6.1,
-  y las variantes por proceso principal (6). Desde ahí salen también las pantallas de `/cita/asistencia`.
-- Spec §2.6.1 y `src/content/email-s1.ts`: el saludo, la firma, los bloques, el escape y el pie legal ya existen y se
-  exportan para reutilizarlos (`email-s1.ts:401`), igual que hace `src/content/email-escritura.ts`.
-- Spec RF-63 (§2.7): el aviso lleva el nombre, el email y dos botones, «Sí, asistió» y «No llegó».
-- Diseño `docs/campana-marketing/01-diseno-construccion.md`: §6 (líneas 170 a 177: reglas de lectura, tono, `{nombre}` es
-  el primer nombre, pie legal igual que en §2.6.1) · §6.1 `s2-e1` (179 a 201) · §6.2 `s2-e2` (203 a 223) · §6.3 `s2-e3`
-  (225 a 245) · §6.7 aviso de asistencia (314 a 320: no es marketing y no lleva baja) · §6.8 pantallas (322 a 338).
-- RO-03 (`docs/brain/reglas/tests.md`): la prueba «tal cual» compara cada texto con el documento del que de verdad
-  sale. Aquí es uno solo: el diseño §6.
-- Skill `reglas-proyecto` §Textos y tono: textos literales en `src/content/`, tuteo, sin exclamaciones.
-- El mapa no marca ⚠ en RF-63, RF-64 ni RN-26.
+- Spec §2.7 · **RF-63** (asistencia en un clic: aviso 30 min después del fin de cada cita `agendada`, a
+  `EMAIL_AVISOS_DUENO`, dos botones con el token de RN-13, `POST /api/cita/asistencia` idempotente que escribe
+  `leads.asistio` y `asistio_en`, nunca da de baja, `GET` solo muestra la pantalla; prueba en
+  `src/lib/correos/asistencia.test.ts`).
+- Spec §2.6 · **RN-13** (token `<id>.<firma>` con clave derivada de `N8N_HMAC_SECRET`, distinto por uso; ninguna URL
+  lleva el email ni el nombre).
+- Spec §2.7.1 (textos del aviso y de las pantallas de `/cita/asistencia` en `src/content/email-campana.ts`, literales
+  de `docs/campana-marketing/01-diseno-construccion.md` §6) · Spec §1.1 fila `/cita/asistencia` (solo para el dueño,
+  con token firmado; vive en `src/app/cita/asistencia/` y `src/app/api/cita/asistencia/route.ts`).
+- Spec §6.3 · **RF-44** (cola `salidas`, destino `correo`, idempotente por `clave`) y **RN-16** (si algo falla, el dato
+  queda pendiente o en los logs y nada se detiene).
+- Diseño de la campaña `docs/campana-marketing/01-diseno-construccion.md`: §0 D4 y D5 (sin propiedad de HubSpot; la
+  marca en un clic), §4 (columnas `asistio`, `asistio_en`, `asistio_aviso_en`), §5 (flujo, `POST` y no `GET`,
+  idempotencia, «Ya estaba marcada»), §6 (regla de `{nombre}` = primera palabra), §6.7 (aviso `aviso-asistencia`:
+  asunto, cuerpo, sin baja), §6.8 (pantallas literales), §8 (el aviso no lleva datos de más).
+- Migración ya aplicada `supabase/migrations/20261230120000_campana_segmentos.sql` (agrega `asistio`, `asistio_en`,
+  `asistio_aviso_en`; el trigger `leads_crm_cambio` no mira `asistio`, así que marcarla no encola nada al CRM).
+- Patrones del código que se reutilizan (FA-125): `src/lib/email/token.ts` (`firmarToken`, `leerToken`),
+  `src/lib/avisos.ts` (aviso al dueño por la cola), `src/app/email/baja/page.tsx` y `src/app/api/email/baja/route.ts`
+  (pantalla con botón que hace `POST` y vuelve con 303), `src/lib/recordatorios.ts` (`diaChile`, `horaChile`),
+  `src/lib/salidas.ts` (`encolarSalida`, `pedirSupabase`, `armarSalida`).
+- RO-03 (`docs/brain/reglas/tests.md`): un texto nuevo se prueba «tal cual» contra el diseño §6.7 y §6.8.
+- Skills de proyecto: `plataforma-automatizacion` (la cola, toda URL de correo con UTM, n8n no decide), `plataforma-datos`
+  (PostgREST con `fetch`, email nunca en la URL), `stack-app` (sin `runtime` en el Route Handler, tests en `src/lib/`).
+- El mapa no marca ⚠ en RF-63 ni en RN-13. Sin adjuntos. El issue no trae «Respuestas».
 
 ## 3. Alcance
 **SÍ**
-- `s2-e1` (asistió): asunto con y sin nombre, vista previa, saludo, el párrafo de agradecimiento con la empresa, la lista
-  numerada de 3 puntos, la frase por proceso (S1 de §6), el párrafo de cierre y la firma. Sin botón de agenda: el
-  diseño no lo trae.
-- `s2-e2` (no asistió, primer correo): asunto con y sin nombre, vista previa, cuerpo con «Una idea mientras tanto:» en
-  negrita y el botón «Elegir otra hora» al enlace de agenda.
-- `s2-e3` (no asistió, segundo correo): asunto, vista previa, cuerpo con el error común de su proceso (S2 de §6) y el
-  botón «Elegir una hora» al enlace de agenda.
-- Los tres correos de S2 llevan el pie legal de S1 con la baja y la política de privacidad, y escapan en el HTML lo que
-  viene del lead.
-- El código de cada correo (`s2-e1`, `s2-e2`, `s2-e3`), que el bloque 3 usa como `utm_content` y como etiqueta.
-- El aviso de asistencia al dueño: asunto, los datos del lead con su rótulo, la hora de la cita, los dos botones y la
-  línea final. Sin pie de marketing ni enlace de baja.
-- Los textos de las cinco pantallas de `/cita/asistencia` (antes de marcar con sus dos botones, marcado «asistió»,
-  marcado «no llegó», ya estaba marcada y enlace que no sirve). Los dos botones de la pantalla y del aviso salen del
-  mismo texto.
-- Exportar de `src/content/email-s1.ts` los errores del correo 3 (`ERRORES_CORREO_3`) para que `s2-e3` los reutilice
-  sin copiarlos, sin cambiar ningún texto de S1.
+- Un uso nuevo del token, `"asistencia"`, en `USOS_TOKEN`: un token de asistencia no sirve para baja, agendar ni saas,
+  y ninguno de esos sirve para asistencia.
+- La pasada del aviso, dentro de `POST /api/salidas/pendientes` (en el mismo bloque que ya exige `sitio` y `secreto`):
+  por cada cita de la oferta `diagnostico` en estado `agendada` cuyo fin (`inicio` + 30 min) pasó hace 30 min o más,
+  y cuyo lead no tiene `asistio_aviso_en` igual o posterior al `inicio` de esa cita, encola una salida `correo` a
+  `EMAIL_AVISOS_DUENO` y después escribe `leads.asistio_aviso_en`. La app vuelve a comprobar cada fila que lee
+  (estado, oferta, ventana y marca), no solo el filtro de la consulta (RN-15).
+- El aviso: asunto, datos (nombre, empresa, email, proceso principal y tamaño con la etiqueta del formulario, día y hora
+  de la cita en hora de Chile), los dos botones y la línea final de §6.7; sin enlace de baja, sin cabeceras de baja y
+  sin el teléfono.
+- Los dos botones apuntan a `<sitio>/cita/asistencia?t=<token asistencia>&r=si` y `…&r=no`, con
+  `utm_source=email&utm_content=aviso-asistencia`; ninguna URL lleva el email ni el nombre.
+- Sin `EMAIL_AVISOS_DUENO` la pasada no lee nada y lo deja en los logs; si Supabase o la cola fallan, lo deja en los
+  logs, no escribe `asistio_aviso_en` y la pasada siguiente lo reintenta sin duplicar (misma `clave`).
+- `POST /api/cita/asistencia` (Route Handler nuevo, solo `POST`): con un token de asistencia válido y `r` = `si` o
+  `no`, escribe `asistio` (`true`/`false`) y `asistio_en` solo si `asistio` todavía es nulo; la segunda vez responde
+  «ya marcada» sin escribir. Nunca toca `correo_estado` ni `consentimiento_marketing`, ni llama a otro host que Supabase.
+- Desde el formulario de la pantalla (`origen=pagina`) responde 303 a `/cita/asistencia?resultado=…`; sin `origen`,
+  responde JSON con su código (como `POST /api/email/baja`).
+- La pantalla `/cita/asistencia` (`GET`): pinta uno de los cinco casos de §6.8 según `resultado` y el token; en «Antes
+  de marcar» muestra los dos botones como formularios `POST`. Nunca lee ni escribe Supabase. No se indexa.
+- Si al construir este bloque falta en `src/content/email-campana.ts` algún texto de §6.7 o §6.8 (lo deja el bloque 1,
+  RF-64, según la tabla de bloques de la tanda y el «Orden sugerido» del issue, punto 1), este bloque lo agrega literal
+  desde el diseño, con su prueba «tal cual» (RO-03). Si ya está, no lo duplica ni lo cambia.
 
 **NO**
-- Cuándo sale cada correo de S2 (2 horas después del fin, 3 días), el silencio entre la reserva y el fin de la cita,
-  «sin marca no sale nada», el paso a S3 al terminar S2 o a los 15 días, y armar los enlaces de agenda con su token y sus
-  UTM (`utm_source=email`, `utm_medium=s2`, `utm_content=<código>`) (→ #152 bloque 3 · RN-26 · Spec RF-64, RN-26 y
-  §2.7.1; lo pide el cuerpo del issue, copiado en `docs/campana-marketing/02-plan-construccion-tandas.md:158`: «4 rama de
-  S2 con s2-e1, s2-e2 y s2-e3»). Ver P5.
-- El token de asistencia, cuándo se encola el aviso, la ruta `POST /api/cita/asistencia` y la pantalla
-  `src/app/cita/asistencia/` que muestra estos textos (→ #152 bloque 2 · RF-63 · Spec RF-63; mismo cuerpo, misma
-  línea: «2 aviso al dueño y token de asistencia · 3 POST /api/cita/asistencia y la pantalla /cita/asistencia»).
-- Los textos de S3, S4 y el boletín (diseño §6.4 a §6.6) (→ #153 · Spec RF-65 y RF-66; su cuerpo, copiado en
-  `docs/campana-marketing/02-plan-construccion-tandas.md:176`, pide «1 textos y rotación de casos por proceso (base)»).
-- Cambiar un texto, un asunto o la lógica de S1 (`email-s1.ts`) o de la oferta `escritura` (`email-escritura.ts`).
-- Escribir frases por proceso que el diseño no trae (P1, P2): ningún texto se inventa.
-- Tocar la Spec, el diseño o `docs/brain/`; dependencias nuevas.
+- La rama de S2 y sus correos `s2-e1`, `s2-e2`, `s2-e3`, el silencio hasta el fin de la cita y el paso a S3 a los 15
+  días (bloques 1 y 3 de esta misma tanda: RF-64 y RN-26).
+- Volver `asistio` a nulo cuando la persona reagenda (RF-63 no lo dice; ver P1).
+- Ninguna migración nueva (las tres columnas ya existen), ningún workflow ni cambio en `n8n/`, ninguna propiedad ni
+  salida `crm` de HubSpot (Spec §2.7, D4).
+- Avisos de la oferta `escritura` (su demo tiene sus propios avisos, RF-48) ni de citas `cancelada` o `hecha`.
+- Tocar `src/lib/avisos.ts`, `src/lib/calendly-webhook.ts`, `src/lib/correos/segmentos.ts` ni los textos de S2.
+- Cambiar `docs/campana-marketing/`, la Spec o `docs/brain/INDICE.md`.
+- Dependencias nuevas.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/content/email-campana.ts` | crear | textos de S2, del aviso y de las pantallas; armado de los correos y del aviso reutilizando los ayudantes de `email-s1.ts` |
-| `src/content/email-campana.test.ts` | crear | pruebas de C1 a C10 |
-| `src/content/email-s1.ts` | modificar | solo exportar `ERRORES_CORREO_3`; ningún texto cambia |
+| `src/lib/email/token.ts` | modificar | agregar el uso `"asistencia"` a `USOS_TOKEN` (y su comentario) |
+| `src/lib/enlaces-saas.test.ts` | modificar | la línea que fija `USOS_TOKEN` exacto pasa a la lista con `"asistencia"` (hoy `["agendar", "baja", "saas"]`, línea 73) |
+| `src/lib/correos/asistencia.ts` | crear | la pasada del aviso, el armado del aviso, la marca (`manejarAsistencia`) y el caso de la pantalla (`armarPantallaAsistencia`), con `fetch`, reloj y logger inyectados |
+| `src/lib/correos/asistencia.test.ts` | crear | pruebas de C1..C16 |
+| `src/lib/salidas.ts` | modificar | `PendientesSalidasDeps` recibe `emailDueno`; `manejarPendientesSalidas` llama a la pasada del aviso dentro del bloque con `sitio` y `secreto` |
+| `src/app/api/salidas/pendientes/route.ts` | modificar | pasa `emailDueno: process.env.EMAIL_AVISOS_DUENO` |
+| `src/app/api/cita/asistencia/route.ts` | crear | `POST` que lee el formulario o la query, llama a `manejarAsistencia` y responde 303 o JSON |
+| `src/app/cita/asistencia/page.tsx` | crear | la pantalla de §6.8, con los formularios `POST` y `robots: noindex` |
+| `src/content/email-campana.ts` | modificar | solo si falta un texto de §6.7 o §6.8 (ver §3 SÍ, último punto) |
+| `src/content/email-campana.test.ts` | modificar | solo junto con la fila de arriba: la prueba «tal cual» del texto agregado |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 152`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un
-secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca `plantillas/produccion/**`).
+CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/152/` · CE2 ninguna línea agregada con un
+secreto · CE3 `brain:check` sin errores · CE4 no aplica (no hay plantillas copia de producción).
 
-**Del cambio** (solo lo propio de este bloque). Datos de ejemplo comunes: `DATOS` = nombre «Ana», empresa «Empresa
-Prueba», proceso `documentos`, tamaño `11-50`, `enlaceAgenda` = `https://sitio-prueba.cl/agendar?t=1.abc&utm_content=s2-e2`,
-`enlaceBaja` = `https://sitio-prueba.cl/email/baja?t=1.def`, `enlacePrivacidad` = `https://sitio-prueba.cl/legal/privacidad`
-(la forma de `DatosCorreo` de `email-s1.ts`). Los correos se arman con `armarCorreoS2(numero, datos)` (1, 2 o 3), que
-devuelve `{ asunto, vistaPrevia, texto, html }`; el aviso, con `armarAvisoAsistencia(datos)`, que devuelve
-`{ asunto, texto, html }`; las pantallas son el objeto `pantallaAsistencia`.
+Datos inventados de todas las pruebas: lead `11111111-1111-4111-8111-111111111111`, nombre «Ana Prueba», empresa
+«Empresa Prueba», email `ana@ejemplo.cl`, teléfono `+56911111111`, `proceso_principal = documentos`,
+`tamano_empresa = 2-10`; cita `22222222-2222-4222-8222-222222222222`, `oferta = diagnostico`, `estado = agendada`,
+`inicio = 2027-01-05T13:00:00Z` (10:00 en Chile); `emailDueno` = `dueno@ejemplo.cl`; sitio
+`https://sitio.ejemplo.cl`; secreto `secreto-de-prueba`. `fetch`, reloj y logger simulados siempre.
 
-- **C1** · Dado el diseño `docs/campana-marketing/01-diseno-construccion.md` leído del disco y normalizado (sin los
-  marcadores `>` del inicio de línea, sin `**`, con `[texto](enlace)` reducido a `texto` y cada salto de línea con sus
-  espacios convertido en un solo espacio) · Cuando se recorre cada texto fijo de `email-campana.ts` (asuntos, vistas
-  previas, párrafos, ítems de la lista, rótulos de botón, línea final del aviso y los 11 textos de `pantallaAsistencia`),
-  con `{nombre}` y `{empresa}` tal como los escribe el diseño · Entonces cada uno aparece en ese diseño normalizado; los
-  textos que vienen de `email-s1.ts` (pie legal, firma, `ERRORES_CORREO_3`) no entran a esta prueba
-  · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C1 · cada texto de email-campana.ts está tal cual en el diseño §6»
-- **C2** · Dado `DATOS` · Cuando se arma `armarCorreoS2(1, DATOS)` · Entonces el asunto es «Ana, lo que vimos hoy y por
-  dónde partir», la vista previa es «Tu resumen en tres puntos y el siguiente paso.», el texto empieza con «Hola Ana:»,
-  contiene «lo que conversamos sobre Empresa Prueba», la lista «1. La tarea que más horas te quita hoy.», «2. Cómo se
-  puede hacer sin que nadie la repita a mano.» y «3. Por cuál conviene partir, y por qué esa primero.» en ese orden, la
-  frase «En tu caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la
-  plantilla.», el párrafo que empieza «Si quieres avanzar, respóndeme este correo» y «Equipo iapro», y **no** contiene
-  `enlaceAgenda` · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C2 · s2-e1 asistió: resumen sin botón de agenda»
-- **C3** · Dado `DATOS` con proceso `atencion`, y después con `datos`, `ventas`, `contenido`, `otro` y sin proceso ·
-  Cuando se arma `armarCorreoS2(1, …)` · Entonces el texto no contiene «En tu caso, el primer paso» y, tras «3. Por cuál
-  conviene partir, y por qué esa primero.», el bloque siguiente es el que empieza «Si quieres avanzar, respóndeme»
-  (supuesto S1) · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C3 · s2-e1 solo lleva la frase por proceso que el diseño escribe»
-- **C4** · Dado `DATOS` · Cuando se arma `armarCorreoS2(2, DATOS)` · Entonces el asunto es «Ana, ¿lo dejamos para otro
-  día?», la vista previa es «Tu hora quedó libre. Elegir otra toma un minuto.», el texto contiene «Te esperamos hoy y no
-  alcanzaste a entrar. Pasa, no hay problema.», «las 3 tareas de Empresa Prueba que más horas se llevan», «Una idea
-  mientras tanto: la tarea que más conviene automatizar» y «Elegir otra hora: » seguido de `enlaceAgenda`; el HTML
-  contiene `<strong>Una idea mientras tanto:</strong>` y
-  `href="https://sitio-prueba.cl/agendar?t=1.abc&amp;utm_content=s2-e2"` · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C4 · s2-e2 no asistió: reagendar con el botón»
-- **C5** · Dado `DATOS` con cada uno de los 6 valores de `PROCESOS` (`src/lib/lead.ts`) y sin proceso · Cuando se arma
-  `armarCorreoS2(3, …)` · Entonces el asunto es «Última vez que te escribo por esto», la vista previa es «Dejo tu hora
-  disponible para otra persona.», el texto contiene «No te escribo más por la reunión.», el bloque
-  `ERRORES_CORREO_3[proceso].bloque` de `email-s1.ts` (el de `otro` si no hay proceso; supuesto S2), «Te voy a seguir
-  escribiendo de vez en cuando» y «Elegir una hora: » seguido de `enlaceAgenda`
-  · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C5 · s2-e3 no asistió: el error común de su proceso y el último botón»
-- **C6** · Dado `DATOS` con nombre «» y empresa «» · Cuando se arman los correos 1 a 3 · Entonces el texto de cada uno
-  empieza con «Hola:», el asunto de `s2-e1` es «Lo que vimos hoy y por dónde partir», el de `s2-e2` es «¿Lo dejamos para
-  otro día?», `s2-e1` contiene «sobre tu empresa,» y `s2-e2` contiene «las 3 tareas de tu empresa» (supuesto S3), y
-  ninguno contiene la secuencia «de  », «sobre ,» ni «sobre  »
-  · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C6 · sin nombre ni empresa los textos siguen bien escritos»
-- **C7** · Dado `DATOS` · Cuando se arma cada correo 1 a 3 · Entonces el texto contiene `enlaceBaja`, `enlacePrivacidad` y
-  la razón social de `src/config/empresa.ts`, y el HTML contiene «date de baja con un clic» (el mismo pie de §2.6.1)
-  · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C7 · los tres correos llevan el pie legal con la baja»
-- **C8** · Dado `DATOS` con nombre `<img src=x onerror="alert(1)">` y empresa `<b>Hack</b>` · Cuando se arman los correos
-  1 a 3 y el aviso · Entonces ningún HTML contiene `<img src=x` ni `<b>Hack</b>` y todos contienen
-  `&lt;b&gt;Hack&lt;/b&gt;` · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C8 · escapa lo que viene del lead en el HTML»
-- **C9** · Dado cada combinación de los 6 `PROCESOS` más «sin proceso», con y sin nombre y empresa · Cuando se arman los
-  correos 1 a 3 y el aviso · Entonces el asunto, la vista previa y el texto no contienen `!`, `¡`, `{`, `}`,
-  `[DATO REAL` ni `[Variante`; además `codigoCorreoS2(1)`, `(2)` y `(3)` devuelven `s2-e1`, `s2-e2` y `s2-e3`,
-  `TOTAL_CORREOS_S2` vale 3 y `armarCorreoS2(4, DATOS)` lanza un error
-  · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C9 · sin exclamaciones ni marcadores, y solo tres correos»
-- **C10** · Dado `{ nombre: "Ana", empresa: "Empresa Prueba", email: "prueba@ejemplo.cl", proceso: "documentos", tamano:
-  "11-50", hora: "lunes 4 de enero, 10:00", enlaceAsistio: "https://sitio-prueba.cl/cita/asistencia?t=1.si",
-  enlaceNoLlego: "https://sitio-prueba.cl/cita/asistencia?t=1.no" }` · Cuando se arma `armarAvisoAsistencia(…)` ·
-  Entonces el asunto es «¿Asistió Ana de Empresa Prueba?»; el texto contiene, cada uno con su rótulo (supuesto S4),
-  «Ana», «Empresa Prueba», «prueba@ejemplo.cl», «Cotizaciones, contratos o documentos», «11 a 50» (las etiquetas de
-  `preguntas` de `src/content/landing.ts`) y «lunes 4 de enero, 10:00»; contiene «Sí, asistió: » seguido de
-  `enlaceAsistio` y «No llegó: » seguido de `enlaceNoLlego`; su última línea es «Si no aprietas nada, no se le manda
-  ningún correo.»; ni el texto ni el HTML contienen «date de baja», «Recibes este correo porque» ni `/email/baja`
-  (diseño §6.7: no es marketing); y sin empresa el asunto es «¿Asistió Ana?» (supuesto S3)
-  · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C10 · el aviso de asistencia lleva los datos, los dos botones y no lleva baja»
-- **C11** · Dado `pantallaAsistencia` · Cuando se leen sus cinco casos (`antes`, `asistio`, `noLlego`, `yaMarcada`,
-  `invalido`) · Entonces cada uno tiene `titulo` y `texto` no vacíos; `antes.titulo` es «¿Asistió a la reunión?»,
-  `yaMarcada.titulo` es «Ya estaba marcada», `invalido.titulo` es «Este enlace ya no sirve»; y `antes.botones` es
-  `["Sí, asistió", "No llegó"]`, el mismo arreglo (`toBe`) que usan los botones de `armarAvisoAsistencia`
-  · **Verifica:** `src/content/email-campana.test.ts` › «RF-64 · C11 · las pantallas de /cita/asistencia y los botones comparten el texto»
-- **C12** · Dado el diff del bloque · Cuando se corre
-  `git diff origin/dev...HEAD -- src/content/email-s1.ts ':(exclude).fabrica'` · Entonces cada línea que empieza con
-  `+` o `-` (sin contar las cabeceras `+++` y `---`) contiene `ERRORES_CORREO_3`, y
-  `pnpm vitest run src/content/email-s1.test.ts` termina en verde · **Verifica:** esos dos comandos (no hay prueba vitest
-  que mire un diff; en esta sesión no hubo terminal para correr el primero)
+**Token (RN-13)**
+- **C1** · Dado `firmarToken(lead, "asistencia", secreto)` · Cuando se lee con `leerToken` · Entonces devuelve el id
+  del lead con el uso `"asistencia"` y `null` con `"baja"`, `"agendar"` y `"saas"`; y un token firmado con `"baja"`,
+  `"agendar"` o `"saas"` leído con `"asistencia"` devuelve `null`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C1 · un token de baja no sirve para marcar asistencia, ni al revés»
+
+**El aviso al dueño (pasada de la cola)**
+- **C2** · Dado la cita de ejemplo y el lead con `asistio_aviso_en = null` · Cuando corre la pasada con
+  `ahora = 2027-01-05T14:00:00Z` (fin + 30 min) · Entonces hace un `POST` a `…/rest/v1/salidas?on_conflict=clave` con
+  `destino = "correo"`, `tipo = "aviso_asistencia"`, `clave = "aviso_asistencia:22222222-2222-4222-8222-222222222222"`,
+  `lead_id` del lead, `carga.destinatario = "dueno@ejemplo.cl"` y `carga.etiqueta = "aviso-asistencia"`; y después un
+  `PATCH` a `…/rest/v1/leads?id=eq.11111111-1111-4111-8111-111111111111` cuyo cuerpo es exactamente
+  `{ "asistio_aviso_en": "2027-01-05T14:00:00.000Z" }`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C2 · el aviso sale a los 30 minutos del fin de la cita»
+- **C3** · Dado la misma cita · Cuando corre la pasada con `ahora = 2027-01-05T13:59:00Z` · Entonces no hay ningún
+  `POST` a `salidas` ni `PATCH` a `leads`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C3 · antes de los 30 minutos del fin no sale»
+- **C4** · Dado una primera pasada que ya encoló el aviso y dejó `asistio_aviso_en = 2027-01-05T14:00:00Z` · Cuando
+  corre una segunda pasada a las `2027-01-05T14:10:00Z` con esa fila · Entonces no hay ningún `POST` a `salidas`; y si la
+  primera pasada encoló pero su `PATCH` respondió 500, la segunda vuelve a hacer el `POST` con la misma `clave`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C4 · el aviso sale una sola vez por cita»
+- **C5** · Dado la pasada de C2 · Cuando se mira la carga encolada · Entonces `asunto` es «¿Asistió Ana de Empresa
+  Prueba?»; `texto` y `html` contienen «Ana Prueba», «Empresa Prueba», `ana@ejemplo.cl`, «Cotizaciones, contratos o
+  documentos», «2 a 10», «10:00», «Sí, asistió», «No llegó» y «Si no aprietas nada, no se le manda ningún correo.»; ni
+  `texto` ni `html` contienen `+56911111111` ni `/email/baja`; la carga no tiene la clave `cabeceras`, y `armarSalida`
+  sobre esa fila devuelve `cabeceras` igual a `{}`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C5 · el aviso lleva los datos y los botones, sin baja ni teléfono»
+- **C6** · Dado la carga de C5 · Cuando se extraen los dos enlaces de `html` · Entonces ambos empiezan con
+  `https://sitio.ejemplo.cl/cita/asistencia?`, llevan `r=si` y `r=no` respectivamente, `utm_source=email`,
+  `utm_content=aviso-asistencia` y un `t` para el que `leerToken(t, "asistencia", secreto)` devuelve el id del lead;
+  ninguno contiene `ana@ejemplo.cl` ni «Ana»
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C6 · los dos botones llevan el token de asistencia»
+- **C7** · Dado tres citas leídas: una con `oferta = escritura`, una con `estado = cancelada` y una que terminó hace más
+  de 72 horas (`inicio = 2027-01-01T13:00:00Z`, `ahora = 2027-01-05T14:00:00Z`) · Cuando corre la pasada · Entonces no
+  hay ningún `POST` a `salidas` (la app las descarta aunque la consulta las devuelva)
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C7 · ni escritura, ni canceladas, ni citas viejas»
+- **C8** · Dado `emailDueno` vacío o ausente · Cuando corre `manejarPendientesSalidas` con `sitio` y `secreto` · Entonces
+  ninguna llamada de `fetch` va a `…/rest/v1/citas` para el aviso, ningún `POST` a `salidas` lleva
+  `tipo = "aviso_asistencia"`, el logger recibe una línea con `"evento":"aviso_asistencia_sin_destinatario"` y la
+  respuesta sigue siendo 200 con `salidas`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C8 · sin EMAIL_AVISOS_DUENO no se lee ni se encola nada»
+- **C9** · Dado `emailDueno` configurado y la lectura de `citas` respondiendo 500 dos veces (o el `POST` a `salidas`
+  respondiendo 500 dos veces) · Cuando corre `manejarPendientesSalidas` · Entonces responde 200, no hay ningún `PATCH`
+  con `asistio_aviso_en`, el logger recibe una línea con `"evento":"aviso_asistencia_supabase_fallido"` (lectura) o
+  `"evento":"aviso_asistencia_no_encolado"` (cola), y ninguna línea del logger contiene `ana@ejemplo.cl`,
+  `dueno@ejemplo.cl` ni «Ana Prueba»
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C9 · si Supabase falla, la cola sigue y nada queda marcado»
+
+**La marca (`POST /api/cita/asistencia`)**
+- **C10** · Dado un token de asistencia válido del lead y `r = si`, con Supabase devolviendo una fila al `PATCH` ·
+  Cuando se llama a `manejarAsistencia` con `ahora = 2027-01-05T14:20:00Z` · Entonces hace un solo `PATCH` a una URL que
+  contiene `leads?id=eq.11111111-1111-4111-8111-111111111111` y `asistio=is.null`, con cuerpo exactamente
+  `{ "asistio": true, "asistio_en": "2027-01-05T14:20:00.000Z" }`, y responde 200 con `estado = "marcada"`; con `r = no`
+  el cuerpo lleva `"asistio": false`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C10 · el clic escribe asistio y asistio_en»
+- **C11** · Dado el lead ya marcado: el `PATCH` condicionado devuelve `[]` y la lectura del lead devuelve su fila ·
+  Cuando se llama otra vez a `manejarAsistencia` (con `r = si` o con `r = no`) · Entonces responde 200 con
+  `estado = "ya_marcada"`, y cada `PATCH` que se hizo lleva `asistio=is.null` en su URL
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C11 · dos clics dejan una sola marca»
+- **C12** · Dado un token alterado, uno de otro secreto o uno firmado con `"baja"` · Cuando se llama a `manejarAsistencia`
+  · Entonces responde 401 y `fetch` no se llamó; con un token válido y `r = talvez`, responde 400 sin `fetch`; con un
+  token válido de un uuid que no tiene lead (`PATCH` y lectura devuelven `[]`), responde 404
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C12 · 401 con token inválido»
+- **C13** · Dado cualquier llamada de C10 a C12 · Cuando se revisan todas las llamadas de `fetch` · Entonces todas van a
+  la URL de Supabase de la configuración, ninguna a `/rest/v1/salidas`, y ningún cuerpo contiene las claves
+  `correo_estado` ni `consentimiento_marketing`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C13 · marcar asistencia nunca da de baja ni toca el CRM»
+- **C14** · Dado sin secreto o sin configuración de Supabase · Cuando se llama a `manejarAsistencia` · Entonces responde
+  503, el logger recibe `"evento":"asistencia_sin_config"` con el nombre de lo que falta y `fetch` no se llamó; y con el
+  `PATCH` respondiendo 500 dos veces responde 502 con `"evento":"asistencia_supabase_fallido"`, sin el email del lead en
+  el log
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C14 · sin configuración o con Supabase caído no marca»
+- **C15** · Dado el Route Handler · Cuando se llama a su `POST` con un formulario `t=<token válido>&r=si&origen=pagina`
+  (con el `fetch` global simulado por `vi.stubGlobal` y las variables por `vi.stubEnv`) · Entonces responde 303 con
+  `Location` `/cita/asistencia?resultado=asistio`; con `r=no`, `resultado=no_llego`; ya marcada, `resultado=ya_marcada`;
+  token inválido, `resultado=invalido`; con Supabase caído (502) o sin configuración (503), `Location` es
+  `/cita/asistencia?t=<el mismo token>` (vuelve a «Antes de marcar» para reintentar); y sin `origen` responde JSON con el
+  código de `manejarAsistencia` (401 con token inválido). El módulo `src/app/api/cita/asistencia/route.ts` no exporta
+  `GET` ni `runtime`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C15 · la ruta responde 303 a la pantalla y no tiene GET»
+
+**La pantalla (`GET /cita/asistencia`)**
+- **C16** · Dado `armarPantallaAsistencia` · Cuando se llama con cada entrada · Entonces devuelve título y texto
+  literales del diseño §6.8 y si van los botones: sin `resultado` y con token de asistencia válido → «¿Asistió a la
+  reunión?», su texto y los botones «Sí, asistió» y «No llegó»; `resultado=asistio` → «Listo, quedó como asistió»;
+  `resultado=no_llego` → «Listo, quedó como no llegó»; `resultado=ya_marcada` → «Ya estaba marcada»;
+  `resultado=invalido`, sin token o con un token de baja → «Este enlace ya no sirve»; solo el primer caso trae botones.
+  Y el archivo `src/app/cita/asistencia/page.tsx` contiene `method="post"`, `action="/api/cita/asistencia"`, los campos
+  ocultos `t` y `origen` (valor `pagina`), un botón `name="r"` con `value="si"` y otro con `value="no"`, e `index: false`;
+  y no contiene `supabase` ni `fetch(`
+  · **Verifica:** `src/lib/correos/asistencia.test.ts` › «C16 · la pantalla muestra cada caso y el GET no escribe»
 
 ## 6. Riesgos y supuestos
-- **Riesgo:** ninguna escritura en la base, en HubSpot ni en n8n: son textos y funciones puras. Nada de secretos ni de
-  `NEXT_PUBLIC_`. Nivel esperado del bloque: **bajo** (`src/content/**`, sin regla de `riesgo.reglas_proyecto`). La tanda
-  entera sale al menos **medio** por los bloques 2 y 3 (`src/app/api/**`, `src/lib/salidas.ts`), y el plan
-  (`docs/campana-marketing/02-plan-construccion-tandas.md` §1) pide tratarla como **alta** (correo saliente que el gate no
-  verifica): el juicio del revisor-riesgo puede subirla, nunca bajarla. Lo subiría aquí cambiar un texto de S1 o de
-  `escritura`, o tocar `content/legal/`.
-- **Riesgo de producto:** estos textos los recibe una persona real cuando los bloques 2 y 3 los encolen. Por eso cada
-  texto fijo pasa por C1 y ninguna frase por proceso se inventa (S1, S2).
-- **S1** · La frase por proceso de `s2-e1` es la del ejemplo del diseño para `documentos` (§6.1, líneas 193 y 194). Para
-  `atencion`, `datos`, `ventas`, `contenido`, `otro` y sin proceso el diseño no trae texto, así que el correo sale sin esa
-  frase, como pide el propio diseño para un `[DATO REAL]` que falta: «si no hay dato se borra la frase entera» (§6, línea
-  175). Fuente: diseño §6 y §6.1. Ver P1.
-- **S2** · El «error común de su proceso» de `s2-e3` (§6.3, línea 236: «de los guiones de `docs/contenido/`») es el bloque
-  ya aprobado de `ERRORES_CORREO_3` de `email-s1.ts` (líneas 110 a 141): sale de los mismos guiones del Pilar 3
-  (`docs/contenido/guiones.md` v21, v22, v23, v25, v26 y v28) y Sergio lo aprobó con S1 el 4-dic-2026. Sin proceso va el
-  de `otro`, igual que en S1 (`email-s1.ts:216`). Ver P2.
-- **S3** · Sin empresa, «{empresa}» se cambia por «tu empresa» en `s2-e1` y `s2-e2`, como ya hace S1 (`email-s1.ts:183`
-  a 187); sin nombre, el asunto usa la forma «Sin nombre» del diseño (§6.1 y §6.2) y el saludo es «Hola:» (S1). El
-  aviso sin empresa quita « de {empresa}» del asunto. Ver P3.
-- **S4** · Los rótulos del aviso son los nombres de los datos de §6.7 con mayúscula inicial («Nombre», «Empresa»,
-  «Email», «Proceso principal», «Tamaño», «Hora de la cita»), como los de `avisoDueno` de `email-escritura.ts:42` a 56; el
-  proceso y el tamaño se muestran con su etiqueta de `src/content/landing.ts`. La hora llega ya escrita en hora de Chile:
-  la formatea el bloque 2. Ver P4.
-- **S5** · El texto que trae `email-campana.ts` está en primera persona en `s2-e1` y `s2-e3` («respóndeme», «te escribo»)
-  y firma «Equipo iapro»: es así en el diseño y no se corrige aquí.
+- **Riesgo de datos (irreversible):** en producción, cada aviso es un correo real a Sergio (no se retira una vez que n8n
+  lo entrega) y cada clic escribe `leads.asistio` en el proyecto `embudo-iapro`. El `PATCH` condicionado a
+  `asistio=is.null` impide pisar una marca; la `clave` por cita impide un segundo correo. Las pruebas nunca hablan con
+  Supabase, n8n ni Brevo (`fetch` simulado).
+- **Al encender:** la primera pasada en producción encola un aviso por cada cita `agendada` del Diagnóstico que terminó
+  en las últimas 72 horas (S1): pueden llegar varios juntos. Es lo que pide RF-63 para «cada cita agendada».
+- **Seguridad:** el token no lleva datos personales; la ruta valida el token antes de leer la base y valida `r` con zod;
+  el `GET` no escribe (los antivirus de correo abren los enlaces, diseño §5 y §10). Los logs llevan `lead_id`, nunca
+  email ni nombre. `EMAIL_AVISOS_DUENO` no es secreta, pero su valor tampoco va a un log.
+- **Nivel esperado: medio.** Lo suben solos `src/app/api/cita/asistencia/route.ts` y
+  `src/app/api/salidas/pendientes/route.ts` (`src/app/api/**`) y `src/lib/salidas.ts` (`riesgo.reglas_proyecto`).
+  Carril `completo` (hay pantalla). Lo subiría a **alto**: tocar `supabase/migrations/**`, `n8n/**`, un `CLAUDE.md`,
+  `docs/brain/INDICE.md` o `docs/_md/**`, o cambiar lo que un trigger de `leads` encola.
+- **Pruebas existentes:** como la pasada del aviso solo lee con `emailDueno` (C8) y ninguna prueba actual lo pasa, las
+  de `src/lib/salidas.test.ts` y `src/lib/integracion-*.test.ts` que cuentan llamadas de `fetch` no cambian. La única
+  prueba existente que cambia es la de `USOS_TOKEN` exacto (`src/lib/enlaces-saas.test.ts:73`).
+- **S1 · Ventana de 72 horas:** el aviso solo sale para citas cuyo fin fue hace entre 30 minutos y 72 horas. Fuente:
+  RF-64 («sin respuesta a `asistio` después de 72 horas, no sale ninguno»): un aviso más tarde ya no cambia nada, y evita
+  avisos de reuniones viejas al encender. Ver P2.
+- **S2 · Fin de la cita = `inicio` + 30 min:** la tabla `citas` no tiene fin; fuente: diseño §5 paso 1 y el evento de 30
+  min de Calendly (skill `plataforma-automatizacion` §Calendly).
+- **S3 · Solo la oferta `diagnostico`:** RF-63 está en §2.7, la campaña del Diagnóstico (RF-62 calcula segmentos solo de
+  esa oferta); la demo de `escritura` tiene sus avisos propios (RF-48).
+- **S4 · «Una sola vez por cita»** se mide con la `clave` `aviso_asistencia:<id de la cita>` y con `asistio_aviso_en`
+  igual o posterior al `inicio` de esa cita (diseño §4: `asistio_aviso_en` existe «para que el aviso salga una sola vez
+  por cita»). Una cita nueva del mismo lead tiene su propio aviso.
+- **S5 · La respuesta va aparte del token** (`r = si|no`): RN-13 da un token por uso y el diseño §5 pide «otro
+  propósito» para asistencia, no uno por botón. La primera respuesta manda; la segunda, sea cual sea, ve «Ya estaba
+  marcada» (diseño §5).
+- **S6 · UTM en los botones:** `utm_source=email` y `utm_content=aviso-asistencia` (código del diseño §6.7), por la regla
+  de la skill `plataforma-automatizacion` («toda URL que se mande por correo lleva sus UTM»). Sin `utm_medium`: el aviso
+  no es de ningún segmento (§2.7.1 lo define como `<segmento>`).
+- **S7 · Sin `EMAIL_AVISOS_DUENO`** no se marca `asistio_aviso_en`: el aviso sale cuando se configure, dentro de la
+  ventana de S1. Mismo criterio que `src/lib/avisos.ts` (`aviso_dueno_sin_destinatario`).
+- **S8 · Error del servidor al marcar:** el diseño §6.8 no trae texto para «no se pudo guardar». La ruta vuelve a la
+  pantalla «Antes de marcar» con el mismo token para reintentar, sin texto inventado. Ver P3.
+- **S9 · Textos:** los de §6.7 y §6.8 los deja el bloque 1 en `src/content/email-campana.ts`; ni la página ni
+  `asistencia.ts` escriben un texto propio. Los rótulos de los datos del cuerpo del aviso (el diseño §6.7 nombra los
+  campos, no sus rótulos) son los que deje el bloque 1; las pruebas de este bloque solo exigen los valores. El botón en
+  vuelo no aplica: es un formulario HTML sin JavaScript, como `/email/baja`.
 
 ## 7. Preguntas abiertas
-- P1 · ¿Qué frase con «el primer paso concreto de su proceso» lleva `s2-e1` para `atencion`, `datos`, `ventas`,
-  `contenido` y `otro`? El diseño solo escribe la de `documentos` · **Bloquea:** no (S1: mientras no estén, el correo sale
-  sin esa frase) · **Se resuelve con:** Sergio las escribe en `docs/campana-marketing/01-diseno-construccion.md` §6.1, o
-  responde en el issue que quedan así.
-- P2 · ¿`s2-e3` reutiliza el error del correo 3 de S1 (puede repetir lo que la persona ya leyó si pasó por S1 antes de
-  agendar) o lleva otro, más corto («en dos líneas», §6.3)? · **Bloquea:** no (S2) · **Se resuelve con:** respuesta de
-  Sergio en el issue o el texto en el diseño §6.3.
-- P3 · Sin empresa: ¿«tu empresa» en `s2-e1` y `s2-e2`, y el asunto del aviso «¿Asistió Ana?»? · **Bloquea:** no (S3) ·
-  **Se resuelve con:** `email-s1.ts:183` a 187 (precedente aprobado).
-- P4 · ¿Rótulos del aviso como en S4? · **Bloquea:** no · **Se resuelve con:** diseño §6.7 y `email-escritura.ts:42` a 56.
-- P5 · Reparto de RF-64 en la tanda: este bloque lleva solo sus textos; el comportamiento que la Spec pone en RF-64 (un
-  correo si asistió, dos si no, nada sin marca después de 72 horas, el paso a S3 y sus cuatro casos de
-  `src/lib/correos/secuencia-diagnostico.test.ts`) tiene que estar en el SÍ de la spec de RN-26 (bloque 3), junto con el
-  paso de `s2` a `s3` que dejan a #152 las specs de #151 (RF-62 y RN-24) · **Bloquea:** no · **Se resuelve con:** la tabla
-  de bloques de la tanda (bloque 3, «rama de S2 y silencio hasta el fin de la cita») y el cuerpo del issue
-  (`docs/campana-marketing/02-plan-construccion-tandas.md:158`).
+- P1 · Cuando la persona reagenda después de una reunión ya marcada, ¿quién vuelve `asistio` a nulo para que el aviso de
+  la cita nueva se pueda marcar? Hoy, en ese caso, el clic de la cita nueva muestra «Ya estaba marcada». · **Bloquea:** no ·
+  **Se resuelve con:** diseño §3 («Reagenda → vuelve a S2 desde cero») y la spec del bloque 3 (RN-26) o la de
+  integración; RF-63 no lo dice.
+- P2 · ¿El aviso de una reunión que terminó hace más de 72 horas debe salir igual? Supuesto S1: no. · **Bloquea:** no ·
+  **Se resuelve con:** Spec RF-64 (72 horas) y diseño §3.
+- P3 · ¿Qué texto ve Sergio si el clic no se pudo guardar porque Supabase no respondió? Supuesto S8: vuelve a la pantalla
+  con los botones, sin texto nuevo. · **Bloquea:** no · **Se resuelve con:** diseño §6.8 (no trae ese caso).
+- P4 · Si el lead no tiene empresa, el asunto «¿Asistió {nombre} de {empresa}?» queda cojo. ¿Se omite «de {empresa}»? ·
+  **Bloquea:** no · **Se resuelve con:** diseño §6.7; lo decide el texto del bloque 1 (las pruebas de este bloque usan un
+  lead con empresa).
 
 ## 8. Fuera de la Spec
-- Nada del issue queda fuera: los textos de este bloque están en la Spec §2.7.1 y en el diseño §6. Solo faltan en el
-  diseño las frases por proceso de P1 y P2 (no se inventan).
+- Un segundo aviso al dueño cuando una reunión queda varios días sin marcar: ni la Spec ni el diseño lo piden; no entra.
+- Medir la «Respuesta de asistencia» (diseño §7): es una lectura de Sergio sobre Supabase, sin código en esta tanda.
