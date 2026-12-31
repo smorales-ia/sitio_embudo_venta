@@ -2,7 +2,7 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** revision · **Bloque en curso:** 4/4 «integración»
+- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 4/4 «integración»
 - **Bloques:** 4 · listos 2 · parciales 1 · bloqueados 0 · por hacer 1
 - **Reparación pendiente (FA-187):** bloque 3 (aprobacion: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)) — la tanda siguiente no parte hasta resolverlos.
 
@@ -12,7 +12,7 @@
 | 1 | textos de S2 y del aviso de asistencia | RF-64 | sí | cerrada | listo | 1 | — |
 | 2 | asistencia en un clic: token, aviso y pantalla | RF-63 | no | cerrada | listo | 2 | — |
 | 3 | rama de S2 y silencio hasta el fin de la cita | RN-26 | no | bloqueada | PARCIAL | 1 | aprobacion: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe) |
-| 4 | integración | INT-1 | no | revision | — | 1 | — |
+| 4 | integración | INT-1 | no | aprobacion | — | 1 | — |
 
 ## Specs de la fase «solo specs»
 | RF | Bloque | Spec | Causa |

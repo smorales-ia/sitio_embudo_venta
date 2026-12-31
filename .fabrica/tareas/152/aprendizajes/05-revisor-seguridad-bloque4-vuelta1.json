@@ -1,0 +1,97 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T13:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda · Vueltas · Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§3 SÍ (unión de la marca) · §5 C3, C7, C10, C11 · §6 S2", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Archivos · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/152/bloques/2/05-rev-seguridad.json", "seccion": "comprobado (para no repetir lo del bloque cerrado)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/bloques/3/05-rev-seguridad.json", "seccion": "hallazgo baja del PATCH sin condición", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (leerDatos, Prefer, cabeceras)", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "leerToken · timingSafeEqual", "util": "si" },
+      { "ruta": "src/app/api/cita/asistencia/route.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "seccion": "columnas asistio* · trigger leads_crm_cambio", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reemplazar una marca ya escrita en PostgREST va con un PATCH condicionado al valor leído (compare-and-set) y ese valor pasa por encodeURIComponent: el `+` de un timestamptz sin codificar se vuelve espacio",
+      "firma": "api/patch-compare-and-set-timestamptz",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-63", "RN-26"],
+      "sintoma": "La marca de asistencia pasó a ser por reunión: el primer PATCH (`asistio=is.null`) ya no basta cuando la marca es de una cita anterior y hay que sobrescribirla sin que dos clics simultáneos dejen dos escrituras",
+      "causa_raiz": "Una escritura idempotente por «campo nulo» deja de serlo cuando el mismo campo tiene que reescribirse; la condición tiene que ser el valor exacto que se leyó",
+      "solucion": "asistencia.ts:351 condiciona el segundo PATCH a `id=eq.<uuid>&asistio_en=eq.${encodeURIComponent(marcaPrevia)}` con `select=id` y `return=representation`; 0 filas → `ya_marcada`. C7 revisa que cada PATCH de la marca lleve `asistio=is.null` o `asistio_en=eq.`",
+      "prevencion": "Al revisar un PATCH que reemplaza un valor existente, pedir las dos cosas: la condición sobre el valor leído y la codificación del valor en la URL (timestamptz trae `+00:00`)",
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 351, "extracto": "`${config.url}/rest/v1/leads?id=eq.${id}&asistio_en=eq.${encodeURIComponent(marcaPrevia)}&select=id`" },
+        { "ruta": "src/lib/integracion-asistencia.test.ts", "linea": 711, "extracto": "for (const l of marcas) expect(decodeURIComponent(l.url)).toMatch(/asistio=is\\.null|asistio_en=eq\\./);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'eq\\.\\$\\{' src/lib/**/*.ts y comprobar que cada valor interpolado en un filtro `eq.` vaya por encodeURIComponent",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un valor leído de la base que vuelve como filtro de URL conviene validarlo por forma (ISO estricta), no solo con Date.parse: endurecimiento, no fuga",
+      "firma": "api/valor-de-la-base-vuelve-a-la-url",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-63"],
+      "sintoma": "`marcaDeReunionAnterior` devuelve el string `asistio_en` tal cual si `Date.parse` da un número finito, y ese string entra al filtro `asistio_en=eq.<valor>`",
+      "causa_raiz": "El valor viene de PostgREST (columna timestamptz), así que el constructor lo trató como confiable; la comprobación se hizo por parseo y no por forma",
+      "solucion": "Hallazgo baja en 05-rev-seguridad.json: hoy no hay inyección (origen servidor + encodeURIComponent); se sugiere una expresión ISO estricta o devolver `new Date(enMarca).toISOString()`",
+      "prevencion": "Cuando un dato de la base vuelve a una URL de la base, validarlo por forma antes de interpolarlo aunque vaya codificado",
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 373, "extracto": "if (typeof marca !== \"string\" || typeof aviso !== \"string\") return null;" },
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 377, "extracto": "return enAviso > enMarca ? marca : null;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/integracion-asistencia.test.ts -t 'C7' tras endurecer la forma: debe seguir en verde",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "En un test de integración con `fetch` global simulado, la garantía de «sin red real» se lee en dos líneas: el host no simulado lanza y `afterEach` exige vacía la lista de fallos del modelo",
+      "firma": "tests/fetch-global-sin-red-verificable",
+      "alcance": "plataforma:vitest",
+      "sintoma": "Un test de 848 líneas con `vi.stubGlobal(\"fetch\", …)`: revisar que ninguna ruta real llegue a una API exige saber qué pasa con un host que el modelo no conoce",
+      "causa_raiz": "Un stub global que devolviera algo genérico para cualquier URL ocultaría una llamada a un host real; el patrón de este repo lanza y lo anota",
+      "solucion": "Confirmado en integracion-asistencia.test.ts:240-244 (throw + `fallosDelModelo.push`) y 262-264 (`afterEach(() => expect(fallosDelModelo).toEqual([]))`); el mismo patrón ya está en los cinco `integracion-*.test.ts` de origin/dev",
+      "prevencion": "Al revisar un test con fetch global, buscar primero el `else`/`throw` del dispatcher y el `afterEach` que lo afirma; sin esas dos piezas, pedirlas como hallazgo media",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-asistencia.test.ts", "linea": 241, "extracto": "throw new Error(`llamada a un host no simulado: ${url}`);" },
+        { "ruta": "src/lib/integracion-asistencia.test.ts", "linea": 263, "extracto": "expect(fallosDelModelo).toEqual([]);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'host no simulado|fallosDelModelo' src/lib/integracion-*.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
