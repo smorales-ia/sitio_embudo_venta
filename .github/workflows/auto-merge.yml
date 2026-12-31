@@ -122,7 +122,10 @@ jobs:
           set -uo pipefail
           if [ "$HEAD_REF" = "$RAMA_REGISTRO" ]; then
             carril=registro
-          elif git diff --name-only "${BASE_SHA}...${HEAD_SHA}" -- '.fabrica/tareas/*/estado.json' | grep -q .; then
+          # Mismo cuidado que en fabrica-al-dia: sin tubería. `grep -q` cortaba al primer match y `git diff` moría con
+          # SIGPIPE (141); con `pipefail` ese 141 era el código del pipeline y el `elif` daba falso aunque el PR sí
+          # trajera la carpeta de la tarea. Latente: solo revienta cuando el diff pasa del buffer de la tubería.
+          elif [ -n "$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}" -- '.fabrica/tareas/*/estado.json')" ]; then
             carril=tarea
           else
             carril=ninguno
