@@ -2,7 +2,7 @@
   "_descripcion": "Libro mayor del aprendizaje de la fábrica en este repo (DF-012). Lo escribe solo el bibliotecario en su barrido; nació como semilla de instalar.mjs (una lección por cada RO vigente).",
   "version": 1,
   "semilla": "2026-12-07",
-  "actualizado": "2026-12-30",
+  "actualizado": "2026-12-31",
   "tareas_procesadas": [
     4,
     8,
@@ -25,11 +25,11 @@
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.15",
-    "ultimo": "2026-12-30",
-    "ultimo_completo": "2026-12-30",
+    "ultimo": "2026-12-31",
+    "ultimo_completo": "2026-12-31",
     "tipo": "completo",
-    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json en origin/dev (se sembró en 32ce730 y se quitó en 8440636 el 2026-12-29 porque scripts/fabrica/bateria.check.mjs:84-95 exige la batería de la fábrica); bateria.mjs preguntas sale 1 con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ (2026-12-30) · espera la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada) · hallazgo en el PR «Aprendizajes · reglas»",
-    "nota_completo": "2026-12-30: barrido completo sin batería · sin tareas ni sesiones pendientes · brain:check 0 errores, 42 avisos (tamaño de agentes de la fábrica y citas ADR del núcleo, firma factory/agentes-sobre-60-lineas, archivos de la fábrica que esta copia no edita) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.15) · sin duplicados, contradicciones, datos vencidos ni olvido (la RO más vieja es del 2026-12-07) · bitácora 363 líneas"
+    "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json en origin/dev (se quitó en 8440636 el 2026-12-29 porque scripts/fabrica/bateria.check.mjs:84-95 exige la batería de la fábrica); bateria.mjs preguntas sale 1 con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ (2026-12-31) · espera la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada)",
+    "nota_completo": "2026-12-31: barrido completo sin batería · tarea #172 procesada (14 ítems: 4 firmas nuevas, 8 ocurrencias sumadas, 1 pedido al buzón, 1 issue pedido) · brain:check 0 errores, 42 avisos (los mismos del 2026-12-30: tamaño de agentes de la fábrica y citas ADR del núcleo) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.15) · sin duplicados, contradicciones, datos vencidos ni olvido (máxima RO-6, la más vieja del 2026-12-07) · bitácora 381 líneas"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -12026,36 +12026,36 @@
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2026-12-30",
+    "fecha": "2026-12-31",
     "ventana_tareas": 10,
     "vueltas_promedio_aprobador": 1.1,
     "vueltas_extra_promedio": 0.1,
     "gates_rojos_por_tarea": 0.1,
     "auditorias_falla": 1,
     "fugas_30d": 6,
-    "no_encontrado_por_tarea": 7.8,
+    "no_encontrado_por_tarea": 7.9,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
     "fugas": 17,
     "fabrica": {
-      "enviadas": 68,
+      "enviadas": 69,
       "respondidas": 0,
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-29",
+      "fecha": "2026-12-30",
       "ventana_tareas": 10,
       "vueltas_promedio_aprobador": 1.1,
       "vueltas_extra_promedio": 0.1,
       "gates_rojos_por_tarea": 0.1,
-      "auditorias_falla": 2,
+      "auditorias_falla": 1,
       "fugas_30d": 6,
-      "no_encontrado_por_tarea": 9,
+      "no_encontrado_por_tarea": 7.8,
       "firmas_sin_canonizar": 0,
       "bateria_ciega": null,
-      "fugas": 13,
+      "fugas": 17,
       "fabrica": {
-        "enviadas": 61,
+        "enviadas": 68,
         "respondidas": 0,
         "fugas_fa": 0
       }
@@ -12064,7 +12064,7 @@
       "vueltas_extra_promedio": "=",
       "gates_rojos_por_tarea": "=",
       "fugas_30d": "=",
-      "no_encontrado_por_tarea": "↓ mejor",
+      "no_encontrado_por_tarea": "↑ peor",
       "bateria_ciega": "·"
     },
     "historial": [
@@ -12263,6 +12263,24 @@
         "fugas": 13,
         "fabrica": {
           "enviadas": 61,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
+      },
+      {
+        "fecha": "2026-12-30",
+        "ventana_tareas": 10,
+        "vueltas_promedio_aprobador": 1.1,
+        "vueltas_extra_promedio": 0.1,
+        "gates_rojos_por_tarea": 0.1,
+        "auditorias_falla": 1,
+        "fugas_30d": 6,
+        "no_encontrado_por_tarea": 7.8,
+        "firmas_sin_canonizar": 0,
+        "bateria_ciega": null,
+        "fugas": 17,
+        "fabrica": {
+          "enviadas": 68,
           "respondidas": 0,
           "fugas_fa": 0
         }
