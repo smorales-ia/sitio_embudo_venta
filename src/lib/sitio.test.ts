@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
 import { documentos, home, menuSitio, pieSitio, whatsapp } from "@/content/sitio";
-import { enlaceAgendar, esRutaDelSitio } from "@/lib/sitio";
+import { enlaceAgendar, esRutaDelSitio, inicioDeLaOferta } from "@/lib/sitio";
 
 describe("sitio · botones de agendar (RF-01, RF-40)", () => {
   it("conservan los UTM con que llega la visita", () => {
@@ -43,6 +43,43 @@ describe("sitio · rutas con menú y footer del sitio", () => {
     for (const ruta of ["/empezar", "/gracias", "/agendar", "/legal/privacidad", null]) {
       expect(esRutaDelSitio(ruta)).toBe(false);
     }
+  });
+});
+
+describe("sitio · destino del wordmark del embudo (Spec §6.1, #172)", () => {
+  it("C1 · en /escritura/empezar el wordmark lleva a /escritura", () => {
+    expect(inicioDeLaOferta("/escritura/empezar")).toBe("/escritura");
+  });
+
+  it("C2 · en /escritura/gracias el wordmark lleva a /escritura", () => {
+    expect(inicioDeLaOferta("/escritura/gracias")).toBe("/escritura");
+  });
+
+  it("C3 · en /empezar y /gracias el wordmark sigue llevando a /empezar", () => {
+    for (const ruta of ["/empezar", "/gracias"]) {
+      expect(inicioDeLaOferta(ruta), ruta).toBe("/empezar");
+    }
+  });
+
+  it("C4 · cualquier ruta bajo /escritura lleva a /escritura", () => {
+    for (const ruta of ["/escritura/videos", "/escritura/empezar/", "/escritura"]) {
+      expect(inicioDeLaOferta(ruta), ruta).toBe("/escritura");
+    }
+  });
+
+  it("C5 · el resto del sitio lleva a /empezar", () => {
+    const rutas = ["/agendar", "/legal/privacidad", "/", "/escrituras", "/escritura-otra", null, undefined];
+    for (const ruta of rutas) {
+      expect(inicioDeLaOferta(ruta), String(ruta)).toBe("/empezar");
+    }
+  });
+
+  it("C6 · el encabezado del embudo usa inicioDeLaOferta", () => {
+    const encabezado = readFileSync(new URL("../components/SiteHeader.tsx", import.meta.url), "utf8");
+    expect(encabezado).toMatch(/import\s*\{[^}]*\binicioDeLaOferta\b[^}]*\}\s*from "@\/lib\/sitio"/);
+    expect(encabezado).toContain("href={inicioDeLaOferta(pathname)}");
+    expect(encabezado).not.toContain('href="/empezar"');
+    expect(encabezado).toContain('href="/"');
   });
 });
 
