@@ -1,0 +1,77 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T20:10:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carril · §Candado", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.7, RF-65, RF-66, RF-97, RN-27", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 y §2.7.1 (líneas 200-225)", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo, gate, riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "regla_aplicada",
+      "resumen": "En una tanda, el gate de la cabeza y los comandos de INT-1 (C14, C15) medidos una sola vez sostienen el veredicto; todo en verde.",
+      "firma": "metodo/auditoria-tanda-gate-unico",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm test", "extracto": "Test Files 65 passed (65) · Tests 844 passed (844)" },
+        { "comando": "pnpm typecheck && pnpm lint && pnpm build", "extracto": "exit 0 · 0 errores de lint (28 avisos) · build ok" },
+        { "comando": "TZ=UTC pnpm vitest run <22 objetivos de INT-1 · C15>", "extracto": "Test Files 29 passed (29) · Tests 478 passed (478)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "los comandos de arriba sobre la cabeza de la rama",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "El alta «solo casilla» a HubSpot se arma con `as unknown as Lead` sin `paso`: funciona porque el mapeo omite undefined, pero es una mentira de tipos.",
+      "sintoma": "src/lib/registroLead.ts construye un Lead parcial con un cast doble para que toHubSpotProperties no mande lifecyclestage, paso ni calificación.",
+      "causa_raiz": "toHubSpotProperties exige Lead completo y la spec de RF-66 dejó hubspot.ts como «modificar solo si hace falta»; el constructor eligió el cast para no tocarlo.",
+      "prevencion": "Cuando un dato debe viajar parcial a un adaptador, aceptar Partial<Lead> (o un tipo propio) en el mapeo en vez de forzar el tipo; la spec puede pedirlo en §4.",
+      "firma": "api/lead-parcial-cast",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/registroLead.ts", "linea": 530, "extracto": "const soloConsentimiento = (lead: Lead): Lead => ({ email, consentimientoMarketing, fechaConsentimiento }) as unknown as Lead;" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 14, "extracto": "const set = (clave, valor) => { if (valor === undefined) return; … }" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'as unknown as Lead' src/lib",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Los correos de S3 salen como `s3-e<n>` (Spec RF-97) y el boletín como `boletin-<aaaa-mm>` (diseño §6.6); el webhook mide ambas familias, pero la Spec y el diseño siguen sin coincidir.",
+      "firma": "spec/codigos-s3-s4-dos-familias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-65", "RF-66"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 737, "extracto": "const CODIGO_S3 = /^s3-(?:e[1-9]\\d*|c[1-9]\\d*|invita)$/; const CODIGO_S4 = /^(?:s4-e[1-9]\\d*|boletin-\\d{4}-(?:0[1-9]|1[0-2]))$/;" },
+        { "ruta": ".fabrica/tareas/153/01-spec-RF-97.md", "linea": 215, "extracto": "P1 · ¿Los códigos … son los del diseño §6.4 a §6.6 o los de RF-97? · decisión de Sergio." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
