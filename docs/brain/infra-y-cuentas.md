@@ -129,6 +129,8 @@ Un nombre distinto rompe el movimiento de etapas sin que ninguna prueba lo avise
 pipeline (por ejemplo para el Diagnóstico), hay que subir a Starter; y no se crean propiedades nuevas, que el plan
 gratis va en 9 de 10 usadas.
 
+**La clave del CRM (comprobado el 30-dic-2026).** El `HUBSPOT_TOKEN` de la app **ya no vive donde dice la pantalla vieja**: HubSpot migró las *aplicaciones privadas* a **claves de servicio** y en este portal «Aplicaciones anteriores» responde «no están disponibles en esta cuenta». La clave es `Embudo iapro` (`https://app.hubspot.com/service-keys/52065410`, id `63842655`) y tiene **cinco** permisos: `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read`, `crm.objects.deals.write` y `crm.schemas.deals.read`. Los de negocios **ya están desde el 22-dic-2026**, el mismo día del 502 de la tarea #117: la causa de ese incidente está cerrada y no hay que volver a marcarla como pendiente (RO-05). HubSpot avisa en esa misma pantalla que la clave llamó a **versiones de la API que dejan de estar disponibles después de septiembre de 2027**: hay tiempo, pero queda anotado. El valor de la clave no se mira desde una sesión; los pasos, en [../guias/tus-pasos.md](../guias/tus-pasos.md) §2a.
+
 Decisiones ya tomadas: el cerebro es Supabase, n8n solo transporta, ManyChat queda
 descartado (RF-59 usa la API de Meta), un solo pipeline de HubSpot sin propiedades nuevas, y el embudo nunca cobra ni
 crea cuentas.
