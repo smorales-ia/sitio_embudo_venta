@@ -86,7 +86,7 @@ function enOrden(texto: string, fragmentos: string[]) {
 
 describe("RF-48 · avisos de la demo", () => {
   it("RF-48 · C1 · los textos de email-escritura.ts están tal cual en el diseño §12.6", async () => {
-    const diseno = readFileSync(join(process.cwd(), "docs/embudo-escritura/01-diseno-construccion.md"), "utf8");
+    const diseno = readFileSync(join(process.cwd(), "docs/embudo-escritura/01-diseno-construccion.md"), "utf8").replace(/\r\n/g, "\n");
     const plantillas = [
       "Tu demo de Escritura en un clic quedó agendada",
       "Hola {nombre}.",

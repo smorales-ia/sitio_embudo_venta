@@ -652,11 +652,11 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
     expect(rutaGracias("escritura")).toBe("/escritura/gracias");
 
     // El componente y la página los usan (no se pueden renderizar con vitest en ambiente node).
-    const componente = readFileSync("src/components/funnel/AgendaCorreo.tsx", "utf8");
+    const componente = readFileSync("src/components/funnel/AgendaCorreo.tsx", "utf8").replace(/\r\n/g, "\n");
     expect(componente).toContain("agendaDeOferta(");
     expect(componente).toContain("rutaGracias(");
     expect(componente).not.toContain('router.push("/gracias")');
-    const pagina = readFileSync("src/app/agendar/page.tsx", "utf8");
+    const pagina = readFileSync("src/app/agendar/page.tsx", "utf8").replace(/\r\n/g, "\n");
     expect(pagina).toContain("supabase");
     expect(pagina).toContain("oferta");
   });

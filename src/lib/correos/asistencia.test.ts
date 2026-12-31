@@ -609,7 +609,7 @@ describe("RF-63 · la pantalla /cita/asistencia", () => {
       expect(p.botones ?? [], JSON.stringify(entrada)).toHaveLength(0);
     }
 
-    const pagina = readFileSync(new URL("../../app/cita/asistencia/page.tsx", import.meta.url), "utf8");
+    const pagina = readFileSync(new URL("../../app/cita/asistencia/page.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     expect(pagina).toContain('method="post"');
     expect(pagina).toContain('action="/api/cita/asistencia"');
     const campos = pagina.match(/<input[^>]*>/g) ?? [];

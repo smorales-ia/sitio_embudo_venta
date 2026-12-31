@@ -13,7 +13,7 @@ import { enlaceAgendar, esRutaDelSitio } from "@/lib/sitio";
 import nextConfig from "../../next.config";
 
 const raiz = new URL("../../", import.meta.url);
-const leer = (ruta: string): string => (existsSync(new URL(ruta, raiz)) ? readFileSync(new URL(ruta, raiz), "utf8") : "");
+const leer = (ruta: string): string => (existsSync(new URL(ruta, raiz)) ? readFileSync(new URL(ruta, raiz), "utf8").replace(/\r\n/g, "\n") : "");
 
 const diseno = readFileSync(new URL("docs/embudo-escritura/01-diseno-construccion.md", raiz), "utf8").replace(
   /\r\n/g,

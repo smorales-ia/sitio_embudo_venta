@@ -10,7 +10,7 @@ const normalizar = (t: string) => t.replace(/\r\n/g, "\n").toLowerCase().replace
 
 function leer(ruta: string): string {
   try {
-    return readFileSync(new URL(ruta, RAIZ), "utf8");
+    return readFileSync(new URL(ruta, RAIZ), "utf8").replace(/\r\n/g, "\n");
   } catch {
     return ""; // aún no existe: cada criterio falla por su aserción, no por un error de lectura
   }

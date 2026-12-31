@@ -75,7 +75,7 @@ describe("sitio · destino del wordmark del embudo (Spec §6.1, #172)", () => {
   });
 
   it("C6 · el encabezado del embudo usa inicioDeLaOferta", () => {
-    const encabezado = readFileSync(new URL("../components/SiteHeader.tsx", import.meta.url), "utf8");
+    const encabezado = readFileSync(new URL("../components/SiteHeader.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     expect(encabezado).toMatch(/import\s*\{[^}]*\binicioDeLaOferta\b[^}]*\}\s*from "@\/lib\/sitio"/);
     expect(encabezado).toContain("href={inicioDeLaOferta(pathname)}");
     expect(encabezado).not.toContain('href="/empezar"');
