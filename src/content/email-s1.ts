@@ -107,7 +107,7 @@ const GENERICO_CORREO_2: Variante = {
   confirmado: true,
 };
 
-export const ERRORES_CORREO_3: Record<Proceso, Omit<Variante, "confirmado">> = {
+const ERRORES_CORREO_3: Record<Proceso, Omit<Variante, "confirmado">> = {
   atencion: {
     asunto: "El asistente que no deja hablar con nadie",
     bloque:
