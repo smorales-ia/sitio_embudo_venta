@@ -6,11 +6,7 @@
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · desbloqueada: el candado ya no cierra todos los tests: la carpeta .fabrica/tareas/79/ recuperó su estado.json (etapa «cerrada») en el PR #184, commit 1801b78, mezclado en dev y ahora traído a esta rama; comprobado con testsDeEtapa2, que devuelve todos:false y 0 rutas cerradas. Queda por rehacer la otra mitad del motivo antes de construir: 01-spec.md está vieja (C1, C2, C4 y §4 dicen 12 lecturas y en dev son 15); el recuento ya está hecho en 02-pruebas.md y en src/lib/fin-de-linea.test.ts, que falla con las 15",
-    "desde": "2026-12-31T13:52:26.811Z",
-    "ultima": "2026-12-31T13:52:26.811Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -77,6 +73,12 @@
       "resultado": "desbloqueada: el candado ya no cierra todos los tests: la carpeta .fabrica/tareas/79/ recuperó su estado.json (etapa «cerrada») en el PR #184, commit 1801b78, mezclado en dev y ahora traído a esta rama; comprobado con testsDeEtapa2, que devuelve todos:false y 0 rutas cerradas. Queda por rehacer la otra mitad del motivo antes de construir: 01-spec.md está vieja (C1, C2, C4 y §4 dicen 12 lecturas y en dev son 15); el recuento ya está hecho en 02-pruebas.md y en src/lib/fin-de-linea.test.ts, que falla con las 15",
       "fecha": "2026-12-31T13:52:26.811Z",
       "sesion": "cse_012gisQLbfMQynud2ETbeA5n"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T14:22:56.838Z",
+      "sesion": "cse_012gisQNZg6TSZBhsrjHStVx"
     }
   ],
   "desbloqueos": [
