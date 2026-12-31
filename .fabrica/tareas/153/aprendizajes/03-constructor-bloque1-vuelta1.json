@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T17:30:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Interfaz que fijan las pruebas", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "parcial" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.2 a §6.5", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "ayudantes de armado y varianteCorreo2", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Una regla nueva que abre una excepción a otra anterior rompe la prueba vieja que fijaba la regla general; la spec no la puso en §4",
+      "sintoma": "segmentos.test.ts › RN-24 · C15 (baja con consentimiento true → null) falla tras construir RN-27, que exige que ese mismo lead salga de la baja",
+      "causa_raiz": "El código medido de la spec (FA-48) buscó quién escribe baja pero no qué pruebas existentes afirman el comportamiento que RN-27 cambia",
+      "solucion": "No se tocó (fuera de §4, CE1); se reporta para que el director o el aprobador agreguen el archivo a la spec y quiten «baja» de ese caso",
+      "prevencion": "Al redactar una regla que cambia una existente, grep de la regla vieja en los *.test.ts y listar en §4 las pruebas que la fijan",
+      "firma": "spec/prueba-vieja-contradice-regla-nueva",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run",
+          "extracto": "FAIL src/lib/correos/segmentos.test.ts > RN-24 · C15 · nadie revive y la regla no usa la red · baja: expected 's2' to be null · Tests 1 failed | 777 passed (778)"
+        },
+        { "ruta": "src/lib/correos/segmentos.test.ts", "linea": 620 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El redactor corre pnpm exec vitest run tras un borrador mental del cambio, o grep del estado/regla vieja en src/**/*.test.ts, y lista los archivos en §4",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el armado de S3 reutiliza saludo, bloques, firma, escape y pie de email-s1.ts y la idea de s2-e2, sin duplicar textos",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [{ "ruta": "src/content/email-campana.ts" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: lo que falta fuera de §4 (la prueba vieja de RN-24 · C15) se avisa en el informe y no se cambia",
+      "firma": "metodo/fuera-de-alcance-se-avisa",
+      "alcance": "factory",
+      "evidencia": [{ "ruta": ".fabrica/tareas/153/03-construccion.md" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Un tipo Partial con valores de tipos distintos no admite asignar por clave unión; se arma el objeto con Object.fromEntries",
+      "firma": "tests/typescript-clave-union",
+      "alcance": "plataforma:typescript",
+      "evidencia": [{ "ruta": "src/lib/correos/segmentos.ts", "comando": "pnpm typecheck" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm typecheck",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

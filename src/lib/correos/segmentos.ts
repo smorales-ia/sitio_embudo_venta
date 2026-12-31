@@ -59,8 +59,14 @@ const filaSegmentoSchema = z.object({
 /** Una fila de `leads` con lo que el segmento necesita. */
 export type FilaSegmento = z.infer<typeof filaSegmentoSchema>;
 
-/** Lo que `transicionSegmento` puede cambiar en `leads`. */
-export type CambioSegmento = Partial<Record<"correo_secuencia" | "correo_estado" | "correo_agendo_desde", string>>;
+/**
+ * Lo que `transicionSegmento` puede cambiar en `leads`. `correo_estado: null` es la salida de la baja (Spec RN-27).
+ */
+export type CambioSegmento = Partial<{
+  correo_secuencia: string;
+  correo_estado: string | null;
+  correo_agendo_desde: string;
+}>;
 
 // ---------------------------------------------------------------------------------------------
 // La regla (pura)
@@ -109,6 +115,17 @@ const estuvoEnS3oS4 = (lead: FilaSegmento): boolean =>
   (lead.lead_eventos ?? []).some((e) => e.correo_secuencia === "s3" || e.correo_secuencia === "s4");
 
 /**
+ * Volvió a marcar la casilla tras darse de baja (Spec RN-27): todo camino que escribe `baja` deja también
+ * `consentimiento_marketing = false`, así que `baja` con el consentimiento en true solo existe si la marcó otra vez
+ * (en `/empezar` o en el alta del pie). Vale solo para la oferta `diagnostico`: SE sigue con sus reglas (RN-19).
+ */
+const saleDeLaBaja = (lead: FilaSegmento): boolean =>
+  lead.oferta === "diagnostico" &&
+  (lead.correo_secuencia ?? null) !== "se" &&
+  lead.correo_estado === "baja" &&
+  lead.consentimiento_marketing === true;
+
+/**
  * El segmento del lead ahora, o null («no se toca»). Devuelve siempre un solo valor.
  *
  * Primero la excepción de SE (Spec RF-62 · Respuesta P2): quien está en SE no se toca mientras dure y, al terminarla,
@@ -128,7 +145,9 @@ export function segmentoDe(lead: FilaSegmento, ahora: Date): Segmento | null {
   if (lead.oferta !== "diagnostico") return null;
   // 2. Sin consentimiento de marketing.
   if (lead.consentimiento_marketing !== true) return "ninguna";
-  // 3. Nadie revive.
+  // 3. Nadie revive, salvo quien marcó otra vez la casilla tras darse de baja (Spec RN-27): sale de la baja y le toca
+  // el segmento de ese mismo lead sin estado. `rebote`, `queja` y `convertido` siguen fuera aunque la marque.
+  if (saleDeLaBaja(lead)) return segmentoDe({ ...lead, correo_estado: null }, ahora);
   if (estado !== null && ESTADOS_FUERA.has(estado)) return null;
   const futura = tieneCitaFutura(lead, ahora);
   // 4. Terminó S2: reagendó o pasa a S3.
@@ -161,15 +180,19 @@ export function segmentoDe(lead: FilaSegmento, ahora: Date): Segmento | null {
 
 /**
  * Solo los campos de `leads` que cambian al llevar al lead a su segmento, o null si no cambia nada (o si
- * `segmentoDe` es null). Nunca toca `correo_paso`: quien vuelve a S1 retoma en el mismo paso.
+ * `segmentoDe` es null). Nunca toca `correo_paso`: quien vuelve a S1 retoma en el mismo paso. Quien sale de la baja
+ * (Spec RN-27) deja `correo_estado = null` y se trata como un lead sin estado; su calificación no se toca.
  */
 export function transicionSegmento(lead: FilaSegmento, ahora: Date): CambioSegmento | null {
   const destino = segmentoDe(lead, ahora);
   if (destino === null) return null;
   const secuencia = lead.correo_secuencia ?? null;
-  const estado = lead.correo_estado ?? null;
+  const estadoActual = lead.correo_estado ?? null;
+  const sale = destino !== "ninguna" && saleDeLaBaja(lead);
+  const estado = sale ? null : estadoActual;
 
   const propuesto: CambioSegmento = { correo_secuencia: destino };
+  if (sale) propuesto.correo_estado = null; // RN-27
   if (destino === "ninguna") {
     if (estado === "activo") propuesto.correo_estado = "baja"; // RN-14
   } else if (destino === "s2") {
@@ -182,13 +205,14 @@ export function transicionSegmento(lead: FilaSegmento, ahora: Date): CambioSegme
 
   const actual: Record<keyof CambioSegmento, string | null> = {
     correo_secuencia: secuencia,
-    correo_estado: estado,
+    correo_estado: estadoActual,
     correo_agendo_desde: lead.correo_agendo_desde ?? null,
   };
-  const cambios: CambioSegmento = {};
-  for (const clave of Object.keys(propuesto) as Array<keyof CambioSegmento>) {
-    if (propuesto[clave] !== actual[clave]) cambios[clave] = propuesto[clave];
-  }
+  const cambios: CambioSegmento = Object.fromEntries(
+    (Object.keys(propuesto) as Array<keyof CambioSegmento>)
+      .filter((clave) => propuesto[clave] !== actual[clave])
+      .map((clave) => [clave, propuesto[clave]]),
+  );
   return Object.keys(cambios).length > 0 ? cambios : null;
 }
 
