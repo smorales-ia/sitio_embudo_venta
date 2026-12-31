@@ -2,9 +2,9 @@
   "id": "152",
   "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
   "rama": "fabrica/152-campana-correo-b-s2",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "alto",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -217,6 +217,12 @@
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2026-12-31T13:13:27.080Z",
       "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-31T13:16:10.606Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
     }
   ],
   "tanda": {
@@ -300,7 +306,7 @@
         "resultado": "parcial",
         "vueltas": 1,
         "causa": "aprobacion: INT-1 · C12 no se puede cumplir a la letra: la línea de cumple() en integracion-campana.test.ts es necesaria y no nombra a FELIPE; la spec debe admitirla",
-        "commit": null,
+        "commit": "9991c75c3805993b87f2629b26bb4f389ff0d4b9",
         "archivos": [
           "src/lib/correos/asistencia.ts",
           "src/lib/integracion-asistencia.test.ts",
