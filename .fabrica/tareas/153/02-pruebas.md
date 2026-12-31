@@ -66,6 +66,17 @@ src/content` dio **237 pasadas, 0 fallidas**.
 
 Ninguno. C16 se mide con sus dos comandos (el primero hoy en rojo por INT-1 · C2, C5 y C6).
 
+## Vuelta 2 · pendiente `[probador-rojo]` de `06-aprobacion.json`
+
+El gate quedó en rojo por `fin de línea (#148) · C1` (`src/lib/fin-de-linea.test.ts`, que llegó con la mezcla de `dev`):
+la lectura de `RN-27 · C6` en `secuencia-diagnostico.test.ts:1024` no normalizaba `\r\n`. Se agregó
+`.replace(/\r\n/g, "\n")`; lo que afirma la prueba no cambia. No hay caso nuevo.
+
+- `pnpm exec vitest run src/lib/fin-de-linea.test.ts src/lib/correos/secuencia-diagnostico.test.ts`
+  → **47 pasadas, 0 fallidas** (salida 0).
+- `pnpm typecheck` en verde y `pnpm exec eslint` del archivo tocado sin avisos.
+- Ninguna otra lectura de texto de un test queda sin normalizar (lo afirma C1, que barre `src/**/*.test.ts`).
+
 ## Candado
 
 - `src/lib/correos/secuencia-diagnostico.test.ts`

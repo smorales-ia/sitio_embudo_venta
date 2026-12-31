@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T18:25:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "seccion": "paso test", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "Tests que creo mal, Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Candado, Comandos y resumen", "util": "si" },
+      { "ruta": "src/lib/fin-de-linea.test.ts", "seccion": "C1 (guardián #148)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "seccion": "línea 1024 (RN-27 del bloque 1)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Gate rojo en el bloque 2 por una lectura de un test del bloque 1 sin normalizar el fin de línea; el guardián #148 llegó con la mezcla de dev al empezar el bloque 2.",
+      "sintoma": "pnpm test: 1 falla de 796, src/lib/fin-de-linea.test.ts:54 (C1) señala src/lib/correos/secuencia-diagnostico.test.ts:1024.",
+      "causa_raiz": "La línea 1024 la escribió el probador-rojo del bloque 1 (commit 1b56196), cuando el guardián todavía no estaba en la rama. El director mezcló dev (2630129, trae #148) al abrir el bloque 2 y el probador-rojo del bloque 2 corrió solo los 3 archivos de su bloque, no la suite completa, así que nadie vio el rojo hasta el gate. El archivo está en el candado del constructor: solo lo puede arreglar el probador-rojo.",
+      "solucion": "Pendiente [probador-rojo]: agregar .replace(/\\r\\n/g, \"\\n\") a esa lectura.",
+      "prevencion": "Después de mezclar la rama de integración en una tanda, el probador-rojo corre la suite completa (pnpm test) además de sus archivos, y anota en 02-pruebas.md cualquier falla en un test ya bajo candado para arreglarlo en la misma etapa.",
+      "firma": "factory/mezcla-integracion-sin-suite-completa",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 1024, "extracto": "expect(readFileSync(new URL(ruta, import.meta.url), \"utf8\"), ruta).not.toMatch(/telefono|celular/);" },
+        { "ruta": ".fabrica/tareas/153/04-gate.json", "extracto": "1 falla de 796 (795 ok) … Falla C1 de fin-de-linea: src/lib/fin-de-linea.test.ts:54" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-rojo.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Tras la mezcla de integración, pnpm test en la etapa 2 sale 0 salvo los rojos que la propia etapa declara en su tabla Cn.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

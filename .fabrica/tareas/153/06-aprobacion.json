@@ -1,0 +1,8 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "pendientes": [
+    "[probador-rojo] src/lib/correos/secuencia-diagnostico.test.ts:1024 — agregar .replace(/\\r\\n/g, \"\\n\") justo después de readFileSync(new URL(ruta, import.meta.url), \"utf8\") (dentro del expect, antes de la coma que sigue con «ruta»); no cambia lo que se afirma (la búsqueda de /telefono|celular/ da lo mismo con cualquier fin de línea) — verifica: pnpm exec vitest run src/lib/fin-de-linea.test.ts src/lib/correos/secuencia-diagnostico.test.ts sale 0, y Grep de 'readFileSync' en src/**/*.test.ts sin '.replace' después de '\"utf8\")' no devuelve nada"
+  ],
+  "descartes": []
+}

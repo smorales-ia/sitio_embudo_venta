@@ -1021,7 +1021,7 @@ describe("RN-27 · la baja manda: solo se sale de ella marcando la casilla otra 
       }
     }
     for (const ruta of ["../../content/email-campana.ts", "./segmentos.ts", "./secuencia-diagnostico.ts"]) {
-      expect(readFileSync(new URL(ruta, import.meta.url), "utf8"), ruta).not.toMatch(/telefono|celular/);
+      expect(readFileSync(new URL(ruta, import.meta.url), "utf8").replace(/\r\n/g, "\n"), ruta).not.toMatch(/telefono|celular/);
     }
   });
 
