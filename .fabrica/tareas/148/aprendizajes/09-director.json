@@ -3,17 +3,23 @@
   "issue": 148,
   "agente": "director",
   "modelo": "claude-opus-5-5",
-  "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE",
-  "fecha": "2026-12-30T02:45:00Z",
-  "paso": "spec",
+  "sesion": "cse_019NUukBeJxak493PZDrie7t",
+  "fecha": "2026-12-31T03:10:00Z",
+  "paso": "construccion",
   "operacion": {
-    "minutos": 16,
+    "minutos": 34,
     "relanzados": [
-      { "agente": "redactor-spec", "motivo": "avanzar spec RECHAZADO por formato: C3 usaba git archive (FA-137); se relanzó con «Reintento: termina desde ahí»" }
+      {
+        "agente": "redactor-spec",
+        "motivo": "avanzar spec RECHAZADO por formato: C3 usaba git archive (FA-137); se relanzó con «Reintento: termina desde ahí»"
+      }
     ],
     "bloqueos_guardia": []
   },
-  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": []
+  },
   "items": [
     {
       "id": "director-01",
@@ -21,13 +27,56 @@
       "resumen": "Sin terminal, redactor-spec escribe comandos que la ceguera veta (git archive, find -exec, git show sin excluir .fabrica) y falla 2 veces; debe poder validar su spec o tener la lista.",
       "firma": "spec/criterio-comando-vetado-ceguera",
       "alcance": "factory",
-      "reglas_relacionadas": ["FA-137"],
+      "reglas_relacionadas": [
+        "FA-137"
+      ],
       "fuga": false,
       "evidencia": [
-        { "comando": "node scripts/fabrica/estado.mjs avanzar 148 spec ok", "extracto": "C3: «git archive» … C3: «find -exec» … «git show» mostraría también los informes de .fabrica/tareas/ (FA-137: reescribe ese criterio)" }
+        {
+          "comando": "node scripts/fabrica/estado.mjs avanzar 148 spec ok",
+          "extracto": "C3: «git archive» … C3: «find -exec» … «git show» mostraría también los informes de .fabrica/tareas/ (FA-137: reescribe ese criterio)"
+        }
       ],
       "destino_sugerido": "skill",
       "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "Una carpeta de tarea en dev sin estado.json ni 02-pruebas.md (la 79) hace que candado.mjs la tome por activa y cierre todos los tests a las tareas siguientes.",
+      "firma": "candado/carpeta-sin-estado-cierra-todo",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "ls .fabrica/tareas/79/",
+          "extracto": "03-construccion.md 05-rev-seguridad.json aprendizajes"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-03",
+      "tipo": "leccion",
+      "resumen": "Una tarea que espera días vuelve con la spec vieja tras la mezcla (líneas y cantidad de casos): falta un paso para rehacer la spec si la mezcla toca su §4.",
+      "firma": "espera/spec-vieja-tras-mezcla",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "probador-rojo #148",
+          "extracto": "15 lecturas sin normalizar, la spec dice 12"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": false,
       "severidad": "media",
       "confianza": "medida"
     }

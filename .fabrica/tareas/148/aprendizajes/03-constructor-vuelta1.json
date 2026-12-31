@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "issue": 148,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T03:05:00Z",
+  "paso": "construccion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/02-pruebas.md", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "testsDeEtapa2", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué hace el candado con una carpeta de tarea sin estado.json?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md"],
+        "respuesta_hallada_en": ".claude/hooks/candado.mjs:177-195 (la cuenta como activa y, sin 02-pruebas.md, bloquea todos los tests)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Una carpeta de tarea huérfana en dev (.fabrica/tareas/79 sin estado.json ni 02-pruebas.md) deja bajo candado todos los tests de cualquier tarea.",
+      "sintoma": "Las 15 ediciones de tests de #148 salieron negadas con «bajo candado: la tarea 79 no tiene una lista de tests legible en 02-pruebas.md».",
+      "causa_raiz": "testsDeEtapa2 toma una carpeta sin estado.json como activa (etapa null) y, sin 02-pruebas.md, pone todos = true. La carpeta 79 llegó a dev con solo informes 03/05 y capturas.",
+      "solucion": "Pendiente del director: estado.json en cerrada para la 79 o quitar la carpeta.",
+      "prevencion": "Que el candado ignore una carpeta sin estado.json, o que el cierre de una tarea siempre deje su estado.json en la rama de integración.",
+      "firma": "factory/candado-carpeta-sin-estado",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 184, "extracto": "try { etapa = JSON.parse(readFileSync(join(dir, id, 'estado.json'), 'utf8'))?.etapa ?? null } catch { /* sin estado: activa */ }" },
+        { "comando": "git ls-files .fabrica/tareas/79", "extracto": ".fabrica/tareas/79/03-construccion.md · 05-rev-seguridad.json · aprendizajes/03-constructor-vuelta1.json · 03-constructor-vuelta2.json · 05-revisor-seguridad-vuelta1.json (sin estado.json)" }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": ".claude/hooks/candado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en el check del candado: una carpeta de tarea sin estado.json no pone todos = true.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Un permiso negado por el candado no se reintenta ni se rodea: se diagnostica leyendo el hook y se declara BLOQUEADO.",
+      "firma": "factory/permiso-negado-no-se-reintenta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "Edit src/lib/escritura.test.ts (y 14 más)", "extracto": "Bloqueado por el candado del constructor: … la tarea 79 no tiene una lista de tests legible en 02-pruebas.md" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Volví a medir la premisa antes de construir (FA-48): el barrido da 15 lecturas sin normalizar, no las 12 de la spec.",
+      "firma": "spec/lista-de-barrido-vieja",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/fin-de-linea.test.ts", "extracto": "expected [ 'src/lib/avisos.test.ts:89', …(14) ] to deeply equal []" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
