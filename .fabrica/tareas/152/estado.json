@@ -2,8 +2,8 @@
   "id": "152",
   "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
   "rama": "fabrica/152-campana-correo-b-s2",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -157,6 +157,18 @@
       "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-31T12:52:26.880Z",
       "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "PARCIAL bloque 3/4 «rama de S2 y silencio hasta el fin de la cita»: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)",
+      "fecha": "2026-12-31T12:55:35.075Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/4 «integración»: empieza",
+      "fecha": "2026-12-31T12:55:35.103Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
     }
   ],
   "tanda": {
@@ -167,7 +179,7 @@
       "RN-26",
       "INT-1"
     ],
-    "bloque_actual": 3,
+    "bloque_actual": 4,
     "bloques": [
       {
         "k": 1,
@@ -219,10 +231,10 @@
           "RN-26"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "bloqueada",
+        "resultado": "parcial",
         "vueltas": 1,
-        "causa": null,
+        "causa": "aprobacion: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)",
         "commit": null,
         "archivos": [
           "src/lib/correos/secuencia-diagnostico.test.ts",
@@ -236,12 +248,16 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/correos/asistencia.ts",
+          "src/lib/integracion-asistencia.test.ts",
+          "src/lib/integracion-campana.test.ts"
+        ]
       }
     ]
   },

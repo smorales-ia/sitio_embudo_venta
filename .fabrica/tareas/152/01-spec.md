@@ -1,245 +1,424 @@
-# Spec · bloque 3/4 · rama de S2 y silencio hasta el fin de la cita (tarea 152)
+# Spec · bloque 4/4 · integración (tarea 152)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RN-26 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «INT-1 · C1». -->
 
-- **Bloque:** 3/4 · **RF:** RN-26 · **Base:** no
+- **Bloque:** 4/4 · **RF:** INT-1 · **Base:** no
 
 ---
 
-<!-- 01-spec-RN-26.md -->
-# Spec · tarea 152 · bloque 3 · RN-26 · rama de S2 y silencio hasta el fin de la cita
+<!-- 01-spec-INT-1.md -->
+# Spec · tarea 152 · INT-1 · integración de la tanda B (S2, asistencia en un clic y correos de la cita)
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #152 (tanda B, bloque 3 de 4)
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #152 (tanda, bloque 4 de 4: integración)
 
 ## 1. Objetivo
-Quien agendó el Diagnóstico (segmento `s2`) no recibe ningún correo de marketing entre la reserva y el fin de su
-cita, porque esa ventana es de los recordatorios. Después del fin, la app mira la marca de asistencia y decide qué
-correos de S2 salen por la cola (`s2-e1`, o `s2-e2` y `s2-e3`) y cuándo termina S2 para que el segmento pase a `s3`.
-Así quien agendó recibe lo que corresponde a lo que pasó en la reunión, sin depender de n8n ni del CRM.
+Probar juntas las piezas que los bloques 1 a 3 construyen por separado. El recorrido completo es este:
+- desde la reserva hasta el fin de la cita no sale ningún correo de marketing;
+- a los 30 minutos del fin le llega a Sergio el aviso;
+- su clic en `/cita/asistencia` deja la marca;
+- la rama de S2 manda justo lo que la pantalla le prometió (un correo, dos o ninguno);
+- al terminar, el lead pasa a `s3`.
+
+Además une lo que dos bloques se dejaron uno al otro: quien reagenda tiene que poder marcarse de nuevo en la reunión
+nueva, porque si no S2 de su segunda cita nunca sale.
 
 ## 2. Contexto (fuentes)
-- Spec §2.7 · **RN-26** (S2 calla entre la reserva y el fin de la cita; un correo de marketing nunca reemplaza a un
-  recordatorio ni al revés) y **RF-64** (las ramas: `asistio = true` → un correo a las 2 horas del fin;
-  `asistio = false` → dos correos, a las 2 horas y a los 3 días, con el enlace de `/agendar`; sin respuesta a
-  `asistio` después de 72 horas no sale ninguno; al terminar pasa a S3). RF-64 nombra las pruebas en
-  `src/lib/correos/secuencia-diagnostico.test.ts` («S2 calla antes de la cita», «asistió: un solo correo», «no asistió:
-  dos correos», «sin marca de asistencia no manda nada») y RN-26 nombra «RN-26».
-- Spec §2.7 · RN-24 (`s2` = cita `agendada` o `hecha`; «terminó S2» lleva a `s3`) · RN-25 (un correo de marketing cada
-  2 días por persona; RN-11 y RN-10 siguen valiendo) · RF-61 (el modelo de RF-53: cola `correo` tipo `secuencia`,
-  horario hábil, tokens) · §2.7.1 (textos en `src/content/email-campana.ts`; cada enlace lleva `utm_source=email`,
-  `utm_medium=<segmento>`, `utm_content=<código del correo>`).
-- Spec §2.6 · RN-11 (lunes a viernes, 9:00 a 18:00, hora de Chile) · RN-13 (token `<id>.<firma>`, distinto para agendar
-  y para la baja; ninguna URL lleva el email ni el nombre) · §2.4 RN-06, RN-07, RN-08 (los recordatorios).
-- Diseño `docs/campana-marketing/01-diseno-construccion.md` (la Spec manda sobre él, línea 10): §3 fila S2 (línea 102:
-  «Reagenda → vuelve a S2 desde cero · termina → S3»), transiciones (líneas 113 y 115), «La asistencia no cambia el
-  segmento» y «a los 15 días pasa a S3 igual» (líneas 122-124); §5 (línea 156: la cita termina en su inicio + 30 min;
-  línea 166); §6 (líneas 172-177: pie legal, baja y escape de §2.6.1); §6.1 a §6.3 (líneas 179-245: códigos, momentos
-  y asuntos de `s2-e1`, `s2-e2`, `s2-e3`); §8 (línea 362: el celular nunca sale).
-- Cuerpo del issue #152, «Notas»: «S2 no manda NADA entre la reserva y el fin de la cita (RN-26) … Sin respuesta de
-  asistencia no sale ningún correo, y a los 15 días el lead pasa a S3 igual. Todo con fetch y reloj simulados.»
-- Specs hermanas de la tanda A (#151): `01-spec-RN-24.md` S3 (línea 342: si #152 reusa `correo_paso` para S2 tiene que
-  conservar la lectura de «le quedan correos»), S4 (línea 346: «terminó S2» = `correo_secuencia = 's2'` y
-  `correo_estado = 'terminado'`), S5 (línea 348: entrar a `s2` deja `correo_estado = agendo`) y C11 (terminó S2 → `s3`;
-  reagendar → `s2`); `01-spec-RF-62.md` línea 120 deja a #152 «el paso de `s2` a `s3` al terminar S2 o a los 15 días
-  sin marca de asistencia».
-- Código medido (FA-48): `src/lib/correos/secuencia-diagnostico.ts` solo tiene S1 (no hay rama S2); la regla 4 de
-  `segmentos.ts` ya lleva `s2` + `terminado` a `s3`, y `transicionSegmento` deja `correo_estado` nulo o `agendo` al
-  entrar a `s2`; `calendly-webhook.ts:77` y `:320`: una reprogramación crea otra fila en `citas` y cancela la vieja.
-- RO-03 (`docs/brain/reglas/tests.md`) para los textos: es del bloque 1. RO-06 (`docs/brain/reglas/salidas.md`):
-  encolar antes de marcar, con clave recalculable.
-- Sin ⚠ en el mapa para RF-64 ni RN-26. Sin adjuntos. La sección «Respuestas» del issue está vacía.
+- **Specs de la tanda** (esta spec las cita por `<RF> · Cn` y no las redefine):
+  - `.fabrica/tareas/152/01-spec-RF-64.md` (bloque 1, base). Los textos y sus funciones son `armarCorreoS2(n, datos)`
+    (C2 a C9), `armarAvisoAsistencia(datos)` (C10) y `pantallaAsistencia` (C11). Los botones de la pantalla y los del
+    aviso salen del mismo arreglo (C11).
+  - `.fabrica/tareas/152/01-spec-RF-63.md` (bloque 2). Trae el uso de token `"asistencia"` (C1) y la pasada del aviso
+    dentro de `POST /api/salidas/pendientes`, con clave `aviso_asistencia:<id de la cita>` y `asistio_aviso_en` (C2 a C9).
+    Después vienen `manejarAsistencia` con su `PATCH` condicionado a `asistio=is.null` (C10 a C14), la ruta
+    `POST /api/cita/asistencia` con su 303 (C15) y `armarPantallaAsistencia` (C16).
+  - `.fabrica/tareas/152/01-spec-RN-26.md` (bloque 3). Trae la rama S2 de `pasadaSecuenciaDiagnostico`: silencio (C1),
+    asistió (C2), no asistió (C3), sin marca (C4), los 15 días (C5), enlaces y cabeceras (C6), quién no recibe (C7), RN-11
+    y RN-25 (C8), reagendar (C9) y el fallo al encolar (C10).
+- **Spec §2.7**: RF-63, RF-64 y RN-26, más RN-24 (`s2` y «terminó S2 → `s3`») y RN-25. **§2.7.1**: textos, y cada enlace
+  con `utm_source=email`, `utm_medium=<segmento>` y `utm_content=<código>`. **§1.1**: la fila `/cita/asistencia` («solo
+  para el dueño, con token firmado»). **§2.6**: RN-11, RN-13, RF-37 (baja) y RF-38 (`/agendar`). **§6.3**: RF-44 (cola
+  `salidas`, `armarSalida`), RN-16. Por el mapa, sin ⚠ en RF-63, RF-64 ni RN-26.
+- **Diseño** `docs/campana-marketing/01-diseno-construccion.md`:
+  - §3: línea 102, «Reagenda → vuelve a S2 desde cero · termina → S3»; línea 113, «Reprograma la cita · El contador de
+    S2 vuelve a 0»; líneas 122-124, la asistencia no cambia el segmento y a los 15 días pasa a S3 igual.
+  - §4, línea 138: `asistio_aviso_en` existe «que el aviso salga una sola vez por cita».
+  - §5: dos clics dejan una sola marca, y el `GET` no escribe.
+  - §6.7: el aviso no es marketing y no lleva baja.
+  - §6.8, líneas 328-338: las cinco pantallas. «Ya estaba marcada» dice «Esta reunión ya tenía respuesta», y las
+    promesas de cada pantalla son «En un par de horas le llega el resumen», «Le vamos a escribir dos veces» y «Si no
+    marcas nada, no se le escribe».
+- **Cuerpo del issue** («Notas»): «un token de baja o de agenda no sirve para marcar asistencia, y al revés tampoco», «un
+  GET nunca marca nada», «sale una sola vez por cita (asistio_aviso_en) y no lleva enlace de baja», «S2 no manda NADA
+  entre la reserva y el fin de la cita», «a los 15 días el lead pasa a S3 igual», «Todo con fetch y reloj simulados».
+- **Lo que las specs de la tanda dejan a esta:**
+  - `01-spec-RN-26.md` §7 P2: «INT-1 tiene que unir RF-63 con C9 de esta spec».
+  - `01-spec-RF-63.md` §7 P1: quién vuelve a dejar marcable la asistencia cuando la persona reagenda. Se responde con
+    C7 y con §3 SÍ.
+  - Lo que #151 deja a #152 (Grep `→ #152`: el paso de `s2` a `s3` al terminar S2 o a los 15 días sin marca,
+    `01-spec-RF-62.md:120` y `01-spec-RN-24.md:114`) lo construyen RN-26 · C2, C3 y C5 con `segmentos.ts:135`, y esta
+    spec lo recorre en C4 a C6.
+- **Código medido (FA-48):**
+  - `manejarPendientesSalidas` (`src/lib/salidas.ts:591-677`) hace la pasada en este orden: primero lee y arma las
+    salidas `correo` y `social`, después `pasadaCrm`, `pasadaSegmentos` y al final, con `sitio` y `secreto`,
+    `pasadaSecuenciaDiagnostico`. Por eso lo que una pasada encola sale armado en la siguiente.
+  - `segmentoDe` (`src/lib/correos/segmentos.ts:135`): `s2` + `terminado` → `s3`, salvo con una cita futura.
+  - `armarSalida` (`salidas.ts:256-274`): `cabeceras` vacías → `{}`, y `etiqueta` → `tags` en `mensajeBrevoSalida`
+    (`n8n/codigo/salidas.mjs:19`).
+  - `manejarBaja` (`src/lib/email/rutas.ts:185-191`) responde 400 a un token que no es de baja, y `leadDelToken`
+    (`:264-271`) solo acepta el de agendar.
+  - `src/lib/integracion-campana.test.ts:830` (INT-1 de #151) exige que Felipe, con una cita `agendada` el 31-dic-2026
+    y sin marca, siga `s2`/`agendo` el 5-feb-2027. RN-26 · C5 lo deja `terminado` a los 15 días y `segmentos.ts:135` lo
+    pasa a `s3`, así que esa aserción se vuelve falsa con esta tanda.
+  - El modelo de Supabase en memoria, con los triggers leídos de la migración, está en `integracion-campana.test.ts`
+    (líneas 61-200). Es el patrón; no se importa, porque es un archivo de pruebas.
+- Sin adjuntos ni ADR del tema. La sección «Respuestas» del issue está vacía. RO-06 (`docs/brain/reglas/salidas.md`):
+  encolar antes de marcar.
 
 ## 3. Alcance
 **SÍ**
-- Una rama S2 dentro de la pasada del Diagnóstico (`pasadaSecuenciaDiagnostico`, que ya corre en
-  `POST /api/salidas/pendientes`), para los leads con `correo_secuencia = 's2'`, `consentimiento_marketing = true` y
-  `correo_estado` nulo o `agendo` («S2 en curso»). Con cualquier otro estado (`terminado`, `baja`, `rebote`, `queja`,
-  `convertido`, `activo`, `pausado`) no encola ni escribe nada.
-- **Cita actual:** entre las citas del lead con `estado` `agendada` o `hecha`, la de `inicio` más tardío. **Fin** =
-  `inicio` + 30 minutos (diseño §5, línea 156). Sin cita actual o con `inicio` nulo, S2 calla.
-- **Silencio (RN-26):** antes del fin + 2 horas de la cita actual no se encola ningún correo de S2, tenga la marca que
-  tenga.
-- **Marca válida:** `asistio` no nulo con `asistio_en` ≥ `inicio` de la cita actual y ≤ fin + 72 horas. Una marca
-  anterior al inicio es de otra cita y no cuenta; una posterior a las 72 horas cuenta como «sin respuesta» (RF-64).
-- **Lo ya enviado de S2 para la cita actual:** las filas de `correo_eventos` del lead con `tipo = enviado`, `codigo`
-  `s2-e1`, `s2-e2` o `s2-e3` y `en` ≥ fin de la cita actual, leídas en la misma fila de `leads` (embed
-  `correo_eventos(codigo,tipo,en)`). Lo enviado para una cita anterior no cuenta: reagendar empieza S2 desde cero.
-- **Rama asistió** (`asistio = true`, marca válida): `s2-e1` desde el fin + 2 horas, una sola vez; al encolarlo, S2
-  termina (`correo_estado = terminado`).
-- **Rama no asistió** (`asistio = false`, marca válida): primero `s2-e2` desde el fin + 2 horas; después `s2-e3` desde
-  el fin + 3 días, solo si `s2-e2` ya salió para esta cita; al encolar `s2-e3`, S2 termina.
-- **Sin marca válida:** no sale ningún correo; desde el fin + 15 días S2 termina (`correo_estado = terminado`) sin
-  encolar nada.
-- Cada correo cumple RN-25 (`puedeRecibirMarketing` con `correo_ultimo_envio`) y RN-11 (la pasada ya no corre fuera del
-  horario hábil).
-- El correo se arma con los textos del bloque 1 (`src/content/email-campana.ts`), el primer nombre, la empresa y el
-  proceso principal del lead: destinatario = email del lead, etiqueta = código, cabeceras `List-Unsubscribe` y
-  `List-Unsubscribe-Post` iguales a las de S1; `s2-e2` y `s2-e3` llevan
-  `<sitio>/agendar?t=<token agendar>&utm_source=email&utm_medium=s2&utm_content=<código>`. Ningún enlace lleva el email,
-  el nombre ni el teléfono.
-- Salida `correo` tipo `secuencia` con clave `secuencia:<id del lead>:<código>:<id de la cita actual>`; solo si quedó
-  encolada, `PATCH` del lead (`correo_ultimo_envio`, y `correo_estado = terminado` en el último correo de la rama) y
-  fila `correo_eventos` `{ lead_id, codigo, tipo: "enviado", en }` (RO-06, el mismo orden que S1).
-- S2 nunca escribe `correo_paso`, `correo_agendo_desde`, `correo_secuencia`, `asistio`, `asistio_en` ni
-  `asistio_aviso_en`.
-- Camino de error (RN-16): si encolar falla, el lead no se marca ni se registra el evento, queda un log JSON con
-  `lead_id` y código (sin email ni nombre) y la pasada sigue con los demás.
+- Un test de integración nuevo, `src/lib/integracion-asistencia.test.ts`, con estas piezas:
+  - un Supabase en memoria con las tablas `leads`, `citas`, `salidas`, `correo_eventos` y `lead_eventos`, los filtros de
+    PostgREST que usan las rutas (`eq`, `is`, `in`, `lt`, `gte`, `or`), los incrustados (`citas(...)`,
+    `correo_eventos(...)`) y `on_conflict` con `ignore-duplicates`;
+  - el trigger `leads_evento_cambio` simulado con la lista de columnas leída de
+    `supabase/migrations/20261230120000_campana_segmentos.sql`, como en `integracion-campana.test.ts`;
+  - `fetch` global, reloj (`vi.setSystemTime`) y logger simulados, con `CRM_PROVEEDOR=ninguno`;
+  - las rutas reales `src/app/api/salidas/pendientes/route.ts`, `src/app/api/salidas/hecha/route.ts`,
+    `src/app/api/cita/asistencia/route.ts` y `src/app/api/email/baja/route.ts`, más `armarPantallaAsistencia`,
+    `leadDelToken` y `mensajeBrevoSalida`.
+- Las cuatro clases de la skill `spec-factory` §Tanda: `estados` (C1, C4, C5, C6, C7, C11 y C12), `documentos` (C2 y
+  C8), `navegación` (C3 y C9) y `permisos` (C10).
+- **La unión que falta (RF-63 · C11 con RN-26 · C9):** la marca de asistencia es **por reunión**. En
+  `manejarAsistencia` (`src/lib/correos/asistencia.ts`):
+  - cuando el `PATCH` condicionado a `asistio=is.null` no cambia ninguna fila y la lectura del lead muestra
+    `asistio_aviso_en` posterior a `asistio_en`, la marca leída es de una reunión anterior (después de ella salió un
+    aviso nuevo);
+  - en ese caso se escribe la nueva con un segundo `PATCH` condicionado a `asistio_en=eq.<valor leído>`, para que dos
+    clics simultáneos dejen una sola marca, y responde `estado = "marcada"`;
+  - en cualquier otro caso responde `"ya_marcada"`, como hoy.
+
+  Fuente: diseño §6.8 «Esta reunión ya tenía respuesta», §4 línea 138 y §3 líneas 102 y 113; Spec RF-63 («cada cita
+  `agendada`» tiene su aviso con dos botones). Sigue valiendo RF-63 · C10 y C11 para la misma reunión.
+- `src/lib/integracion-campana.test.ts`: solo la aserción de Felipe de su C5 (línea 830) pasa a lo que dice RF-64 («Al
+  terminar, pasa a S3») con RN-26 · C5 (C12).
+- Lo que la tanda no debía cambiar sigue igual y en verde (C13).
 
 **NO**
-- Los textos de `s2-e1`, `s2-e2`, `s2-e3` y su prueba «tal cual» en `src/content/email-campana.ts` (bloque 1 de esta
-  tanda, RF-64). Este bloque solo los usa.
-- El aviso al dueño, el token de asistencia, `POST /api/cita/asistencia` y la pantalla `/cita/asistencia` (bloque 2 de
-  esta tanda, RF-63). Este bloque solo lee `asistio` y `asistio_en`.
-- Mover el segmento: el paso de `s2` a `s3` lo hace `segmentos.ts` al ver `terminado` (#151, ya construido). No se
-  toca `src/lib/correos/segmentos.ts`.
-- Los correos de S3 que llegan después (→ #153 · Spec §2.7 RF-65; #153 aún no tiene spec y su cuerpo, copiado en
-  `docs/campana-marketing/02-plan-construccion-tandas.md:176`, pide «2 S3 cada 15 días»).
-- Los recordatorios de la cita (§2.4): `src/lib/recordatorios.ts` y `src/content/recordatorios.ts` no cambian.
-- «Contrata o responde → fuera (lo marca Sergio)» (diseño §3, línea 102): no tiene requisito en la Spec (§8).
-- Cambiar S1, SE, `frecuencia.ts`, `motor.ts`, `salidas.ts`, una migración, un workflow de n8n o `src/app/api/**`.
-- Contar los correos de S2 en el tope de 50 por pasada de S1 o cambiar ese tope.
+- Rehacer un bloque. Si falla un criterio de RF-64, RF-63 o RN-26 que esta spec no cambia, se arregla en su bloque.
+  Del código de un bloque, esta spec solo toca la condición de «ya marcada» de `manejarAsistencia` (§3 SÍ).
+- Borrar o volver a nulo `asistio` al reagendar desde `src/lib/calendly-webhook.ts`, ni escribir `asistio*` desde la
+  pasada del aviso o desde S2. La unión se hace solo en la marca.
+- Cualquier comportamiento nuevo: otro correo, otro texto, otra columna, una migración, una propiedad u opción de HubSpot,
+  otra ruta o un workflow de n8n (Spec §2.7: «ni ningún workflow nuevo de n8n»).
+- Los correos de S3 que siguen a S2 (→ #153 · Spec §2.7 RF-65; su cuerpo, copiado en
+  `docs/campana-marketing/02-plan-construccion-tandas.md:176`, pide «2 S3 cada 15 días»). Aquí solo se mide que el lead
+  llega a `s3`.
+- Cambiar otra línea de `src/lib/integracion-campana.test.ts` o cualquier línea de las demás integraciones
+  (`integracion-cerebro`, `-escritura`, `-seguimiento`, `-conversion`, `-redes`). Si otra prueba existente falla por la
+  tanda, es hallazgo para el aprobador, no se ajusta aquí.
+- Cambiar la columna «Estado» de RF-63, RF-64 y RN-26 en `docs/_md/` o correr `pnpm spec:mapa` (candado de `docs/_md/**`;
+  lo hace una sesión local al cerrar la tanda, §6).
+- Encender nada: configurar `EMAIL_AVISOS_DUENO` en Railway es un paso de Sergio (§6).
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/lib/correos/secuencia-diagnostico.ts` | modificar | rama S2 dentro de `pasadaSecuenciaDiagnostico`: lectura de los leads en S2 con `citas(id,estado,inicio)`, `asistio`, `asistio_en` y `correo_eventos(codigo,tipo,en)`; decisión, armado y entrega |
-| `src/lib/correos/secuencia-diagnostico.test.ts` | modificar | `describe("RN-26 · S2 …")` con los casos C1..C10 |
+| `src/lib/integracion-asistencia.test.ts` | crear | tests de C1 a C11: recorrido de la tanda con Supabase en memoria, reloj, logger y las rutas reales |
+| `src/lib/correos/asistencia.ts` | modificar | solo la condición de «ya marcada» de `manejarAsistencia`: marca por reunión (§3 SÍ) |
+| `src/lib/integracion-campana.test.ts` | modificar | solo la aserción de Felipe en su C5 (línea 830), que pasa a `s3` (C12) |
 
 ## 5. Criterios de aceptación
-**Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar <N>`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto · CE3
-`brain:check` sin errores · CE4 no aplica (no hay plantillas copia de producción).
+**Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 152`; no se repiten abajo):
+CE1 el diff solo trae archivos de §4, de las §4 de los bloques 1 a 3 y de `.fabrica/tareas/152/` · CE2 ninguna línea
+agregada con un secreto · CE3 `brain:check` sin errores · CE4 no aplica (no hay plantillas copia de producción).
 
-**Del cambio.** Datos comunes (inventados): lead `ID = 00000000-0000-4000-8000-000000000001`, email
-`ana@empresa-prueba.cl`, nombre «Ana Prueba», empresa «Empresa Prueba», proceso `ventas`, teléfono `+56900000000`,
-`oferta = diagnostico`, `calificacion = califica`, `consentimiento_marketing = true`, `correo_secuencia = 's2'`,
-`correo_estado = 'agendo'`, `correo_paso = 3`, `correo_agendo_desde = 's1-e3'`, `interes` nulo, `correo_ultimo_envio =
-2026-12-24T14:00:00Z`, una cita `{ id: CITA_1, estado: "agendada", inicio: 2026-12-28T13:00:00Z }` (lunes 10:00 de
-Chile; fin 13:30Z) y `correo_eventos: []`. La pasada es `pasadaSecuenciaDiagnostico` con `importacionS1Hecha: true`,
-`sitio = https://sitio-prueba.cl`, `secreto`, `fetch` simulado que devuelve esas filas a todo `GET /rest/v1/leads?` y
-reloj inyectado. Todos los `ahora` caen en horario hábil de Chile salvo C8 (a). «Ninguna salida» = ningún
-`POST /rest/v1/salidas`, ningún `PATCH /rest/v1/leads` y ningún `POST /rest/v1/correo_eventos` para ese lead.
+**Datos de las pruebas** (inventados):
 
-- **C1** · Dado el lead común en cuatro casos: (a) `ahora` = 2026-12-21T14:00:00Z (cita futura, `asistio` nulo);
-  (b) `ahora` = 2026-12-28T13:20:00Z (cita en curso); (c) `asistio = true`, `asistio_en` = 2026-12-28T14:10:00Z y
-  `ahora` = 2026-12-28T15:29:00Z (fin + 1 h 59 min); (d) `asistio = true`, `asistio_en` = 2026-12-20T15:00:00Z (de otra
-  cita), cita con `inicio` = 2027-01-04T13:00:00Z y `ahora` = 2026-12-29T13:00:00Z · Cuando corre la pasada · Entonces
-  en los cuatro casos no hay ninguna salida para el lead, y ninguna llamada va a una URL que contenga `recordatorio` o
-  `api.hubapi.com`.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C1 · S2 calla antes de la cita»
-- **C2** · Dado el lead común con `asistio = true` y `asistio_en` = 2026-12-28T14:10:00Z, en dos casos (`correo_estado`
-  `agendo` y nulo) · Cuando corre la pasada con `ahora` = 2026-12-28T15:35:00Z · Entonces:
-  - hay un solo `POST /rest/v1/salidas` con `destino: "correo"`, `tipo: "secuencia"`, `lead_id: ID`,
-    `clave: "secuencia:<ID>:s2-e1:<CITA_1>"`, `carga.etiqueta: "s2-e1"`, `carga.destinatario: "ana@empresa-prueba.cl"`
-    y `carga.asunto: "Ana, lo que vimos hoy y por dónde partir"`, y `carga.texto` contiene «Empresa Prueba»;
-  - un solo `PATCH` del lead con cuerpo exacto `{ correo_ultimo_envio: "2026-12-28T15:35:00.000Z", correo_estado:
-    "terminado" }` (sin `correo_paso` ni `correo_agendo_desde`);
-  - un `POST /rest/v1/correo_eventos` con `{ lead_id: ID, codigo: "s2-e1", tipo: "enviado", en:
-    "2026-12-28T15:35:00.000Z" }`;
-  - con `nombre` nulo, el asunto es «Lo que vimos hoy y por dónde partir»;
-  - con `correo_eventos: [{ codigo: "s2-e1", tipo: "enviado", en: "2026-12-28T15:35:00Z" }]` y la misma hora, ninguna
-    salida.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C2 · asistió: un solo correo»
-- **C3** · Dado el lead común con `asistio = false` y `asistio_en` = 2026-12-28T14:10:00Z · Cuando corre la pasada en
-  cuatro momentos · Entonces:
-  - (i) sin eventos y `ahora` = 2026-12-28T15:35:00Z: una salida con clave `"secuencia:<ID>:s2-e2:<CITA_1>"`,
-    `carga.etiqueta: "s2-e2"` y `carga.asunto: "Ana, ¿lo dejamos para otro día?"`; el `PATCH` es exactamente
-    `{ correo_ultimo_envio: "2026-12-28T15:35:00.000Z" }`;
-  - (ii) con el evento `s2-e2` en 2026-12-28T15:35:00Z, `correo_ultimo_envio` = 2026-12-28T15:35:00Z y `ahora` =
-    2026-12-30T14:00:00Z (antes del fin + 3 días): ninguna salida;
-  - (iii) lo mismo con `ahora` = 2026-12-31T14:00:00Z: una salida con clave `"secuencia:<ID>:s2-e3:<CITA_1>"`,
-    `carga.etiqueta: "s2-e3"` y `carga.asunto: "Última vez que te escribo por esto"`; el `PATCH` es exactamente
-    `{ correo_ultimo_envio: "2026-12-31T14:00:00.000Z", correo_estado: "terminado" }`;
-  - (iv) sin eventos y `ahora` = 2026-12-31T14:00:00Z: la única salida es `s2-e2`, nunca `s2-e3`.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C3 · no asistió: dos correos»
-- **C4** · Dado el lead común con `ahora` = 2026-12-31T14:00:00Z en dos casos: (a) `asistio` y `asistio_en` nulos;
-  (b) `asistio = true` con `asistio_en` = 2026-12-31T13:31:00Z (fin + 72 h + 1 min) · Cuando corre la pasada ·
-  Entonces en los dos casos no hay ninguna salida para el lead.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C4 · sin marca de asistencia no manda nada»
-- **C5** · Dado el lead común con `asistio` nulo · Cuando corre la pasada con `ahora` = 2027-01-12T13:25:00Z (fin +
-  14 días 23 h 55 min) y después con `ahora` = 2027-01-12T13:35:00Z · Entonces la primera no hace ningún `PATCH`, y la
-  segunda hace un solo `PATCH` al lead con cuerpo exacto `{ correo_estado: "terminado" }`, sin ningún `POST` a
-  `salidas` ni a `correo_eventos`. Con el caso (b) de C4 a esas dos horas pasa lo mismo.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C5 · a los 15 días sin marca S2 termina»
-- **C6** · Dado el lead común con `asistio = false` y `asistio_en` = 2026-12-28T14:10:00Z · Cuando la pasada encola
-  `s2-e2` (`ahora` = 2026-12-28T15:35:00Z) y, en otra corrida con el evento `s2-e2`, `s2-e3` (`ahora` =
-  2026-12-31T14:00:00Z) · Entonces, leyendo el HTML con `&amp;` cambiado por `&`:
-  - el HTML de cada uno contiene `https://sitio-prueba.cl/agendar?t=<firmarToken(ID, "agendar", secreto)>`, y ese
-    enlace lleva `utm_source=email`, `utm_medium=s2` y `utm_content=s2-e2` (o `s2-e3`);
-  - `carga.cabeceras` es exactamente `{ "List-Unsubscribe": "<https://sitio-prueba.cl/api/email/baja?t=<firmarToken(ID,
-    "baja", secreto)>>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }`, también en `s2-e1` (caso de C2);
-  - ninguna URL del HTML, del texto ni de las cabeceras (sin el valor de `t=`) contiene `@`, `%40` ni «Ana»;
-  - el JSON de la carga no contiene `+56900000000`.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C6 · enlaces de S2 con token y UTM»
-- **C7** · Dado el lead común con `asistio = true`, `asistio_en` = 2026-12-28T14:10:00Z y `ahora` =
-  2026-12-28T15:35:00Z, en cinco variantes: (a) `consentimiento_marketing = false`; (b) `correo_estado = 'baja'`;
-  (c) `correo_estado = 'terminado'`; (d) `correo_secuencia = 's3'`; (e) la única cita es `cancelada` · Cuando corre la
-  pasada · Entonces ninguna variante tiene salida para el lead.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C7 · quién no recibe S2»
-- **C8** · Dado el lead común con `asistio = true` y `asistio_en` = 2026-12-28T14:10:00Z, en dos casos:
-  (a) `ahora` = 2026-12-28T22:00:00Z (lunes 19:00 de Chile); (b) `correo_ultimo_envio` = 2026-12-27T13:00:00Z y `ahora`
-  = 2026-12-28T15:35:00Z · Cuando corre la pasada · Entonces ninguno tiene salida; y en (b), con `ahora` =
-  2026-12-29T13:05:00Z, sale `s2-e1`.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C8 · RN-11 y RN-25 también en S2»
-- **C9** · Dado el lead común con dos citas, `{ id: CITA_1, estado: "agendada", inicio: 2026-12-21T13:00:00Z }` y
-  `{ id: CITA_2, estado: "agendada", inicio: 2026-12-28T13:00:00Z }`, `asistio = false`, `asistio_en` =
-  2026-12-28T14:10:00Z y los eventos `s2-e2` (2026-12-21T15:35:00Z) y `s2-e3` (2026-12-24T14:00:00Z) · Cuando corre la
-  pasada con `ahora` = 2026-12-28T15:35:00Z · Entonces hay una sola salida, con clave
-  `"secuencia:<ID>:s2-e2:<CITA_2>"` y `carga.etiqueta: "s2-e2"`.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C9 · reagendar vuelve a S2 desde cero»
-- **C10** · Dado el caso (i) de C3 y el `fetch` simulado que responde 500 a `POST /rest/v1/salidas` · Cuando corre la
-  pasada · Entonces no hay `PATCH` al lead ni `POST` a `correo_eventos`, y los logs tienen un JSON con `lead_id` y
-  `s2-e2` que no contiene `ana@empresa-prueba.cl` ni «Ana»; y corriendo otra vez con `fetch` sano, la salida lleva la
-  misma clave `"secuencia:<ID>:s2-e2:<CITA_1>"`.
-  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-26 · C10 · un fallo al encolar no marca ni duplica»
-- **C11** · Dado el diff de la tarea · Cuando se corre
-  `git diff origin/dev...HEAD --stat -- src/lib/recordatorios.ts src/content/recordatorios.ts src/lib/correos/segmentos.ts src/lib/correos/frecuencia.ts ':(exclude).fabrica'`
-  · Entonces la salida está vacía: los recordatorios, el segmento y RN-25 no cambian (RN-26: «un correo de marketing
-  nunca reemplaza a un recordatorio ni al revés»).
-  · **Verifica:** ese comando (no es vitest: mide que el diff no toque esos archivos).
+*Configuración*
+- Supabase: `https://abcdefghijklmnopqrst.supabase.co`.
+- Variables de entorno, con `vi.stubEnv`: `SITIO_URL = https://sitio-prueba.cl`, `EMAIL_AVISOS_DUENO = dueno@ejemplo.cl`
+  y `CRM_PROVEEDOR = ninguno`.
+- `N8N_HMAC_SECRET` y `SUPABASE_SECRET_KEY` se generan en el test con `randomBytes`, nunca escritos en el archivo.
+- El modelo nace con la salida `crm:importar_estado_s1` en estado `hecha`.
+
+*Leads*
+- Valores comunes: `oferta = diagnostico`, `calificacion = califica`, `consentimiento_marketing = true`,
+  `proceso_principal = documentos`, `tamano_empresa = 2-10`, `correo_secuencia = s1`, `correo_estado = activo`,
+  `correo_paso = 3`, `correo_ultimo_envio = 2026-12-22T13:00:00Z`, `asistio`, `asistio_en` y `asistio_aviso_en` nulos,
+  y `telefono = +56900000000`.
+- Ids `00000000-0000-4000-8000-0000000000NN`:
+
+  | NN | Nombre · email · empresa | Cita (`agendada`, creada el 2026-12-24T12:00:00Z) |
+  |---|---|---|
+  | 01 | Ana Prueba · `ana@ejemplo.cl` · Empresa Prueba | `CITA_A`, inicio 2026-12-28T13:00:00Z (lunes 10:00 en Chile) |
+  | 02 | Beto Prueba · `beto@ejemplo.cl` · Taller Prueba | `CITA_B`, mismo inicio |
+  | 03 | Carla Prueba · `carla@ejemplo.cl` · Estudio Prueba | `CITA_C`, mismo inicio |
+  | 04 | Dani Prueba · `dani@ejemplo.cl` · Oficina Prueba | `CITA_D1`, mismo inicio. El 2026-12-29T13:00:00Z el modelo suma `CITA_D2`, inicio 2027-01-04T13:00:00Z (lunes) |
+
+*Acciones*
+- **«P(t)»** = `POST /api/salidas/pendientes` firmado a la hora `t`. Después, cada salida `correo` que devolvió se
+  confirma en `POST /api/salidas/hecha` con `idExterno` `brevo-<n>`.
+- **«Clic(lead, r, t)»** se hace a la hora `t`:
+  1. se toma la URL del botón `r` (`si` o `no`) del HTML del último aviso `aviso_asistencia` de ese lead;
+  2. se llama a `armarPantallaAsistencia` con sus parámetros de búsqueda;
+  3. se hace `POST /api/cita/asistencia` con el formulario `t=<su t>&r=<r>&origen=pagina`.
+
+*Horas (todas en hora hábil de Chile)*
+- T0 2026-12-24T14:00Z · T1 2026-12-28T13:20Z · T2 14:00Z · T3 14:10Z · clics a las 14:20Z · T4 15:20Z · T5 15:40Z · T6
+  15:50Z.
+- T7 2026-12-30T14:00Z · T8 2026-12-31T14:00Z · T9 2026-12-31T14:10Z.
+- T10 2027-01-04T14:00Z · T11 14:10Z · T12 15:40Z · T13 15:50Z.
+- T14 2027-01-12T13:25Z · T15 13:35Z · T16 13:45Z.
+
+*Atajos*
+- «Códigos S2 de X» = las claves `secuencia:<id de X>:s2-e%` de `salidas`, ordenadas por `creado_en`.
+- «Avisos de X» = las salidas con `tipo = aviso_asistencia` y `lead_id` de X.
+
+**Del cambio:**
+- **C1** · Dado el modelo recién sembrado · Cuando corren P(T0) y P(T1) · Entonces:
+  - tras P(T0), los cuatro leads quedan `correo_secuencia = s2`, `correo_estado = agendo` y `correo_agendo_desde = s1-e3`;
+  - en las dos pasadas no existe ninguna salida con clave `secuencia:%` ni ninguna con `tipo = aviso_asistencia`;
+  - ninguna llamada de `fetch` va a una URL que contenga `recordatorio` o `api.hubapi.com`.
+
+  · **Integración:** estados (une RN-24 de #151 y `segmentos.ts` con RN-26 · C1 y RF-63 · C3)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C1 · desde la reserva hasta el fin de la cita no sale nada»
+- **C2** · Dado el estado tras C1 · Cuando corren P(T2) y P(T3), y la salida de aviso de Ana que devuelve P(T3) se pasa
+  por `mensajeBrevoSalida(salida, "marketing@ejemplo.cl", "respuestas@ejemplo.cl")` · Entonces:
+  - P(T2) deja una sola salida de aviso por lead, con clave `aviso_asistencia:<id de su cita>`, y cada lead queda con
+    `asistio_aviso_en = 2026-12-28T14:00:00.000Z`;
+  - P(T3) no crea ninguna salida de aviso nueva y devuelve las cuatro armadas;
+  - el mensaje de Ana tiene:
+    - `to[0].email = "dueno@ejemplo.cl"`, `tags: ["aviso-asistencia"]` y `headers` igual a `{}`;
+    - `subject` «¿Asistió Ana de Empresa Prueba?»;
+  - su `textContent`:
+    - contiene «Ana Prueba», `ana@ejemplo.cl`, «Cotizaciones, contratos o documentos», «2 a 10» y «10:00»;
+    - contiene «Sí, asistió: » y «No llegó: », cada uno seguido de una URL que empieza con
+      `https://sitio-prueba.cl/cita/asistencia?` y lleva `r=si` o `r=no`, `utm_source=email` y
+      `utm_content=aviso-asistencia`;
+    - su última línea no vacía es «Si no aprietas nada, no se le manda ningún correo.»;
+  - los dos rótulos son los dos elementos de `pantallaAsistencia.antes.botones`;
+  - ni el mensaje ni la carga de la salida contienen `+56900000000`, `/email/baja` ni «date de baja».
+
+  · **Integración:** documentos (une RF-64 · C10 y C11 con RF-63 · C2, C4, C5 y C6, y RF-44 `armarSalida`)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C2 · el aviso sale una vez por cita, armado para Brevo y sin baja»
+- **C3** · Dado el estado tras C2 · Cuando se hacen Clic(Ana, si, 14:20Z) y Clic(Beto, no, 14:20Z), y a T4
+  Clic(Ana, no, T4) · Entonces:
+  - en los tres clics, `armarPantallaAsistencia` con los parámetros del enlace devuelve el título «¿Asistió a la
+    reunión?», el texto de `pantallaAsistencia.antes` y los botones «Sí, asistió» y «No llegó»;
+  - el clic de Ana responde 303 con `Location` `/cita/asistencia?resultado=asistio`, y `armarPantallaAsistencia` con
+    `resultado=asistio` da «Listo, quedó como asistió»;
+  - el de Beto responde 303 con `Location` `/cita/asistencia?resultado=no_llego`, y esa pantalla da «Listo, quedó como no
+    llegó»;
+  - el segundo de Ana responde 303 con `Location` `/cita/asistencia?resultado=ya_marcada`, y esa pantalla da «Ya estaba
+    marcada»;
+  - el modelo queda así:
+    - Ana con `asistio = true` y `asistio_en = 2026-12-28T14:20:00.000Z`, igual que antes del segundo clic;
+    - Beto con `asistio = false`;
+    - ninguno cambió `correo_estado` ni `consentimiento_marketing`.
+
+  · **Integración:** navegación (une RF-63 · C6, C10, C11, C15 y C16 con RF-64 · C11; el salto es del correo a
+  `/cita/asistencia` y de su formulario a la pantalla de resultado)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C3 · del botón del aviso a la pantalla de resultado»
+- **C4** · Dado el estado tras C3 · Cuando corren P(T4), P(T5), P(T6) y, siguiendo el calendario de «Datos», todas las
+  pasadas hasta P(T16) · Entonces:
+  - P(T4) no crea ninguna salida `secuencia:<Ana>:%`;
+  - P(T5) crea `secuencia:<Ana>:s2-e1:<CITA_A>`, deja a Ana `correo_estado = terminado` y agrega a `correo_eventos`
+    `{ codigo: "s2-e1", tipo: "enviado" }`;
+  - P(T6) la devuelve armada, y Ana queda `correo_secuencia = s3`, con una fila de `lead_eventos` con
+    `correo_secuencia = s3`;
+  - al final, los códigos S2 de Ana son exactamente `["s2-e1"]` y Ana tiene un solo aviso.
+
+  Así se cumple lo que promete la pantalla `asistio` («En un par de horas le llega el resumen»).
+
+  · **Integración:** estados (une RF-63 · C10 con RN-26 · C2, RF-64 · C2 y `segmentos.ts:135`)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C4 · asistió: un resumen y pasa a s3»
+- **C5** · Dado el estado tras C3 · Cuando corren las pasadas de T4 a T16 · Entonces:
+  - Beto recibe `s2-e2` en P(T5) con clave `secuencia:<Beto>:s2-e2:<CITA_B>`;
+  - P(T7) no crea nada para él;
+  - P(T8) crea `secuencia:<Beto>:s2-e3:<CITA_B>` y lo deja `correo_estado = terminado`;
+  - tras P(T9), Beto queda `correo_secuencia = s3`, con su fila de `lead_eventos`;
+  - al final, sus códigos S2 son exactamente `["s2-e2", "s2-e3"]` y tiene un solo aviso.
+
+  Así se cumple lo que promete la pantalla `noLlego` («Le vamos a escribir dos veces … y después lo dejamos tranquilo»).
+
+  · **Integración:** estados (une RF-63 · C10 con RN-26 · C3 y RF-64 · C4 y C5)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C5 · no llegó: dos correos y pasa a s3»
+- **C6** · Dado el estado tras C3 (Carla sin clic) · Cuando corren las pasadas de T4 a T16 · Entonces:
+  - Carla no tiene ningún código S2 y tiene un solo aviso;
+  - tras P(T14) sigue `correo_secuencia = s2` y `correo_estado = agendo`;
+  - P(T15) le hace un `PATCH` con cuerpo exacto `{ "correo_estado": "terminado" }`;
+  - tras P(T16), Carla queda `correo_secuencia = s3`, con su fila de `lead_eventos`.
+
+  Así se cumplen el aviso («Si no aprietas nada, no se le manda ningún correo.») y el diseño §3 («a los 15 días pasa a
+  S3 igual»).
+
+  · **Integración:** estados (une RF-63 · C4 con RN-26 · C4 y C5 y `segmentos.ts:135`)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C6 · sin clic no sale nada y a los 15 días pasa a s3»
+- **C7** · Dado el estado tras C3 más Clic(Dani, no, 14:20Z) · Cuando corren las pasadas de T4 a T16, con
+  Clic(Dani, si, T7) y Clic(Dani, si, 2027-01-04T14:20Z) · Entonces:
+  - P(T5) crea `secuencia:<Dani>:s2-e2:<CITA_D1>`;
+  - el clic de T7, antes de la reunión nueva, responde 303 con `resultado=ya_marcada`, y Dani sigue con `asistio = false`
+    y su `asistio_en` de 2026-12-28;
+  - P(T8) no crea `s2-e3` para Dani, porque su cita actual es `CITA_D2`, que es futura;
+  - P(T10) crea la salida `aviso_asistencia:<CITA_D2>`, y su `asistio_aviso_en` queda `2027-01-04T14:00:00.000Z`;
+  - el clic de las 14:20Z del 4 de enero responde 303 con `resultado=asistio`, y Dani queda `asistio = true` y
+    `asistio_en = 2027-01-04T14:20:00.000Z`;
+  - cada `PATCH` de la marca lleva en su URL `asistio=is.null` o `asistio_en=eq.`;
+  - P(T12) crea `secuencia:<Dani>:s2-e1:<CITA_D2>`;
+  - tras P(T13), Dani queda `correo_secuencia = s3`;
+  - al final, los códigos S2 de Dani son exactamente `["s2-e2", "s2-e1"]` y tiene exactamente dos avisos.
+
+  · **Integración:** estados (une RF-63 · C4 y C11 con RN-26 · C9; diseño §3 líneas 102 y 113, y §6.8 «Esta reunión ya
+  tenía respuesta»)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C7 · quien reagenda se marca de nuevo y recibe S2 de su cita nueva»
+- **C8** · Dado las salidas de S2 que devolvieron P(T6) y P(T9) · Cuando se pasan por `mensajeBrevoSalida` · Entonces:
+  - el mensaje `s2-e1` de Ana tiene `to[0].email = "ana@ejemplo.cl"` y `tags: ["s2-e1"]`;
+  - su `subject` es «Ana, lo que vimos hoy y por dónde partir»;
+  - sus `headers` traen `List-Unsubscribe` con `https://sitio-prueba.cl/api/email/baja?t=` y `List-Unsubscribe-Post`;
+  - su `htmlContent` contiene «date de baja con un clic»;
+  - los de Beto tienen `subject` «Beto, ¿lo dejamos para otro día?» (`s2-e2`) y «Última vez que te escribo por esto»
+    (`s2-e3`);
+  - cada uno de los de Beto lleva en `htmlContent` (con `&amp;` cambiado por `&`) una URL que empieza con
+    `https://sitio-prueba.cl/agendar?t=`, con `utm_source=email`, `utm_medium=s2` y su `utm_content`;
+  - ningún mensaje de S2 va a `dueno@ejemplo.cl`, ningún aviso va a un email de lead, y ninguna carga de `salidas`
+    contiene `+56900000000`.
+
+  · **Integración:** documentos (une RF-64 · C2, C4, C5 y C7 con RN-26 · C2, C3 y C6, y RF-44 `armarSalida`)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C8 · los correos de S2 salen armados para Brevo, con baja y UTM»
+- **C9** · Dado el mensaje `s2-e2` de Beto de C8 · Cuando se toma su URL `https://sitio-prueba.cl/agendar?t=…` y se llama
+  a `leadDelToken(<su t>, …)` con el secreto y el Supabase del modelo · Entonces devuelve
+  `{ ok: true, nombre: "Beto Prueba", email: "beto@ejemplo.cl", oferta: "diagnostico" }`, y ninguna URL de los mensajes
+  de C2 y C8 (sin el valor de `t=`) contiene `@`, `%40`, «Ana» ni «Beto».
+
+  · **Integración:** navegación (une RN-26 · C6 con RF-38; el salto es de `s2-e2` a `/agendar`)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C9 · el botón de reagendar lleva a la agenda de quien no llegó»
+- **C10** · Dado el estado tras C9 (cada `t` sale de los mensajes de C2, C8 y C9) · Cuando se llaman:
+  - (a) `POST /api/cita/asistencia` con el formulario `origen=pagina` y el `t` de agendar de Beto, y lo mismo con el `t`
+    de baja de Ana;
+  - (b) `POST /api/cita/asistencia` con el `t` de agendar de Beto y sin `origen`;
+  - (c) `POST /api/email/baja?t=<el t del aviso de Ana>`;
+  - (d) `leadDelToken(<el t del aviso de Ana>, …)`;
+  - (e) `armarPantallaAsistencia` con el enlace del aviso de Ana;
+  - (f) `POST /api/salidas/pendientes` con `X-Iapro-Firma` calculada con otra clave.
+
+  · Entonces:
+  - (a) responde 303 a `/cita/asistencia?resultado=invalido`;
+  - (b) responde 401;
+  - (c) responde 400;
+  - (d) devuelve `{ ok: false }`;
+  - (e) no hace ninguna llamada de `fetch`;
+  - (f) responde 401 sin ninguna llamada a `https://abcdefghijklmnopqrst.supabase.co`;
+  - el modelo queda igual que antes de las seis llamadas (Ana sigue `consentimiento_marketing = true`);
+  - el módulo `src/app/api/cita/asistencia/route.ts` no exporta `GET`.
+
+  · **Integración:** permisos (une RF-63 · C1, C12, C15 y C16 con RN-13, RF-37, RF-38 y la firma de RF-44; la interfaz
+  no tiene sesión ni roles, ver §6 S1)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C10 · cada token abre solo su puerta y el GET no escribe»
+- **C11** · Dado el estado tras C1 y el `fetch` hacia Supabase respondiendo 500 a todo · Cuando:
+  1. corre P(T2);
+  2. vuelve Supabase y corren P(T2 + 1 min) y P(T3);
+  3. Supabase cae otra vez y se hace Clic(Ana, si, 14:20Z);
+  4. vuelve Supabase y se repite el clic.
+
+  · Entonces:
+  - P(T2) responde 502, sin escribir ningún `asistio_aviso_en`;
+  - tras (2), Ana tiene exactamente un aviso, con clave `aviso_asistencia:<CITA_A>`;
+  - el clic de (3) responde 303 con `Location` `/cita/asistencia?t=<el mismo t>`, y `armarPantallaAsistencia` con eso
+    vuelve a «¿Asistió a la reunión?» con sus dos botones;
+  - el clic de (4) responde 303 con `resultado=asistio`;
+  - ninguna línea que recibieron `console.log` ni `console.error` contiene un email de lead, `dueno@ejemplo.cl`, «Ana
+    Prueba», `+56900000000` ni el valor de los dos secretos.
+
+  · **Integración:** estados (camino de error: RN-16 y RO-06; une RF-63 · C9, C14 y C15)
+  · **Verifica:** `src/lib/integracion-asistencia.test.ts` › «INT-1 · C11 · con Supabase caído nada se marca ni se duplica y Sergio puede reintentar»
+- **C12** · Dado `src/lib/integracion-campana.test.ts` con la tanda B · Cuando corre su caso «INT-1 · C5 · seis semanas
+  de pasadas…» · Entonces:
+  - Felipe termina con `correo_secuencia = s3`, `correo_estado = terminado` y una fila de `lead_eventos` con
+    `correo_secuencia = s3`;
+  - sigue sin códigos de correo (`codigosDe(FELIPE)` igual a `[]`, la aserción de la línea 825);
+  - el caso pasa.
+
+  Además, con `git diff origin/dev...HEAD -- src/lib/integracion-campana.test.ts ':(exclude).fabrica'`, cada línea que
+  empieza con `+` o `-` (sin las cabeceras `+++` y `---`) contiene `FELIPE`.
+
+  · **Integración:** estados (une RN-26 · C5 con `segmentos.ts:135` y el INT-1 de #151; Spec RF-64 «Al terminar, pasa a
+  S3»)
+  · **Verifica:** `pnpm vitest run src/lib/integracion-campana.test.ts` en verde y ese `git diff`
+- **C13** · Dado la rama con los cuatro bloques · Cuando corren, después de
+  `test -d node_modules || pnpm install --frozen-lockfile`, estos dos comandos:
+  - `pnpm vitest run src/lib/integracion-asistencia.test.ts src/lib/integracion-campana.test.ts src/lib/correos src/content/email-campana.test.ts src/content/email-s1.test.ts src/lib/email src/lib/enlaces-saas.test.ts src/lib/salidas.test.ts src/lib/salidas-rutas.test.ts src/lib/salidas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/recordatorios.test.ts src/lib/recordatorios-n8n.test.ts src/lib/avisos.test.ts src/lib/calendly-webhook.test.ts src/lib/integracion-cerebro.test.ts src/lib/integracion-escritura.test.ts src/lib/integracion-seguimiento.test.ts src/lib/integracion-conversion.test.ts src/lib/integracion-redes.test.ts`
+  - `git diff --name-only origin/dev...HEAD -- 'n8n' 'supabase/migrations' 'content/legal' 'docs/_md' 'src/lib/recordatorios.ts' 'src/content/recordatorios.ts' 'src/lib/avisos.ts' 'src/lib/calendly-webhook.ts' 'src/lib/correos/segmentos.ts' 'src/lib/correos/frecuencia.ts' 'src/lib/correos/motor.ts' 'src/lib/correos/secuencia-escritura.ts' 'src/content/email-escritura.ts' 'src/app/api/email' 'src/app/agendar' 'src/lib/integracion-cerebro.test.ts' 'src/lib/integracion-escritura.test.ts' 'src/lib/integracion-seguimiento.test.ts' 'src/lib/integracion-conversion.test.ts' 'src/lib/integracion-redes.test.ts' ':(exclude).fabrica'`
+
+  · Entonces:
+  - el primero termina sin ningún `failed`;
+  - el segundo no imprime nada: no cambian n8n, las migraciones, los legales, la Spec, los recordatorios y avisos de la
+    cita (RN-26: «un correo de marketing nunca reemplaza a un recordatorio ni al revés»), el segmento, RN-25, SE, las
+    rutas de §2.6, `/agendar` ni las integraciones de las tandas anteriores.
+
+  · **Verifica:** los dos comandos exactos de arriba. Son comandos y no tests porque miden la suite y el diff de la rama.
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** la pasada escribe en el Supabase de producción (`leads`, `salidas`, `correo_eventos`) cada 10
-  minutos, y cada salida `correo` termina en un correo real que n8n manda con Brevo: un error manda correos de más o a
-  quien no debía, y eso no se deshace. Lo contienen la clave por cita (C2, C9, C10), el silencio (C1) y los estados que
-  no reciben (C7). Las pruebas usan solo `fetch` simulado (skill `plataforma-datos`).
-- **Nivel esperado:** el script da **bajo** para estos dos archivos (`src/lib/correos/**` no está en
-  `riesgo.reglas_proyecto`); el juicio lo sube a **medio** porque cambia lo que la cola de salida manda (skill
-  `plataforma-automatizacion`, «revisor-riesgo»). La tanda entera queda en medio por el `src/app/api/**` del bloque 2.
-  Lo subiría a alto tocar `supabase/migrations/**`, `n8n/**` o `docs/_md/**`.
-- **S1** · «Fin de la cita» = `inicio` + 30 minutos. Fuente: diseño §5, línea 156; el evento es de 30 min (skill
-  `plataforma-automatizacion` §Calendly).
-- **S2** · `s2-e2` sale a las 2 horas **del fin** (Spec RF-64: «a las 2 horas y a los 3 días», justo después de «a las
-  2 horas del fin»), no «de la hora reservada» como dice el título del diseño §6.2 (línea 203): la Spec manda sobre el
-  diseño (diseño, línea 10). Son 30 minutos de diferencia.
-- **S3** · «Sin respuesta a `asistio` después de 72 horas, no sale ninguno» se cuenta desde el fin, y una marca que
-  llega después de las 72 horas cuenta como sin respuesta (C4 b). Fuente: Spec RF-64; los asuntos de §6.1 y §6.2 hablan
-  de «hoy». Ver P1.
-- **S4** · Los 15 días se cuentan desde el fin de la cita, igual que las 72 horas. Fuente: diseño §3, líneas 122-124.
-- **S5** · S2 no reusa `correo_paso`: lo enviado se lee de `correo_eventos`. Así se conserva la lectura de «le quedan
-  correos de S1» de `segmentos.ts` (#151 `01-spec-RN-24.md` S3). Fuente: Spec RN-24 («quien cancela … vuelve a s1 si le
-  quedan correos»).
-- **S6** · Una marca de asistencia es de la cita actual si `asistio_en` ≥ su `inicio`: `asistio` vive en `leads`, una
-  por lead, y reagendar no la borra. Fuente: diseño §3, línea 102 («Reagenda → vuelve a S2 desde cero») y §4, línea 136.
-- **S7** · S2 corre dentro de `pasadaSecuenciaDiagnostico`, así que hereda su guarda de la importación de S1
-  (`importacionS1Hecha`) y del horario hábil: el cierre a los 15 días (C5) también se guarda solo en horario hábil.
-  Fuente: `src/lib/correos/secuencia-diagnostico.ts:362-369`.
-- **S8** · Los textos y la función que arma cada correo los deja el bloque 1 (base). Si un asunto no calza con el
-  diseño §6.1 a §6.3, gana el diseño (RO-03) y es hallazgo del bloque 1.
+- **Riesgo de datos (irreversible):** esta spec solo agrega un test en memoria y la condición de la marca; nunca habla
+  con el proyecto `embudo-iapro`, con el n8n **iapro** · **PRODUCCIÓN** ni con Brevo. Lo irreversible lo traen los
+  bloques, y en producción se ve así:
+  - cada aviso es un correo real a Sergio;
+  - cada clic escribe `leads.asistio`;
+  - cada salida `secuencia` de S2 es un correo real a un lead.
+
+  Con la unión de §3, un clic en un aviso **puede reemplazar** la marca de una reunión anterior del mismo lead, pero
+  solo si después de esa marca salió un aviso nuevo. Lo contienen el `PATCH` condicionado a `asistio_en=eq.<valor
+  leído>` y la marca válida de RN-26 (`asistio_en` ≥ inicio de la cita actual).
+- **Nivel esperado:** **medio** por el script. Lo suben `src/app/api/cita/asistencia/route.ts` y
+  `src/app/api/salidas/pendientes/route.ts` (`src/app/api/**`), y `src/lib/salidas.ts` (`riesgo.reglas_proyecto`).
+  - El juicio del revisor-riesgo puede subirlo a **alto**: la tanda cambia lo que la cola manda (skill
+    `plataforma-automatizacion`, «revisor-riesgo»), y el plan `docs/campana-marketing/02-plan-construccion-tandas.md` §1
+    pide tratarla como alta porque el gate no verifica el correo que sale.
+  - Este bloque solo sería bajo para el script (`src/lib/correos/**` y tests) y medio por juicio, porque cambia qué
+    escribe el clic.
+  - Lo subiría tocar `supabase/migrations/**`, `n8n/**`, `docs/_md/**` o `docs/brain/INDICE.md`.
+- **Pasos fuera del PR:**
+  1. Sergio pone `EMAIL_AVISOS_DUENO` en las variables de Railway de producción, si aún no está. Sin ella no sale ningún
+     aviso (RF-63 · C8) y, sin marca, S2 no manda nada y a los 15 días el lead pasa a `s3`.
+  2. Al encenderse, la primera pasada manda un aviso por cada cita del Diagnóstico que terminó en las últimas 72 horas
+     (`01-spec-RF-63.md` §6, S1).
+  3. Al cerrar la tanda, una sesión local cambia en la Spec la columna «Estado» de RF-63, RF-64 y RN-26 (§2.7) y corre
+     `pnpm spec:mapa`.
+- **S1 · `permisos` sin roles:** la interfaz no tiene sesión ni roles (skill `stack-app` §Pantalla y servidor). La Spec
+  §1.1 dice «solo para el dueño, con token firmado». La clase se verifica con lo que protege cada puerta: el token de
+  asistencia, los de agendar y de baja, que no se cruzan, y la firma HMAC de la cola (C10). Es el mismo criterio que
+  `.fabrica/tareas/151/01-spec-INT-1.md` S2.
+- **S2 · La marca es por reunión y se reconoce por el aviso:** una marca es de una reunión anterior si después de ella
+  salió un aviso nuevo (`asistio_aviso_en` > `asistio_en`). Así no hace falta que el token lleve el id de la cita: RN-13
+  firma solo el id del lead. Fuente: diseño §4 línea 138 y §6.8. Un clic tardío en el aviso de la reunión anterior,
+  hecho después de que salió el aviso de la nueva, marca la nueva. Es el caso raro y queda en P1.
+- **S3 · El modelo en memoria no es la base:** filtros, incrustados y `on_conflict` se simulan como en
+  `src/lib/integracion-campana.test.ts`. Si el modelo y la migración se separan, manda la migración: por eso las columnas
+  del trigger se leen del archivo.
+- **S4 · Fechas:** todas las horas caen de lunes a viernes entre 9:00 y 18:00 de Chile, y ninguna es feriado (el 25 de
+  diciembre y el 1 de enero quedan fuera del calendario de pasadas de «Datos»). Si el calendario de feriados de RN-11
+  marcara otro día, la pasada siguiente hábil hace lo mismo, y los criterios miden «al final» y no la fecha exacta, salvo
+  los cortes de T4/T5, T7/T8 y T14/T15, que son a propósito.
+- **S5 · Orden de los bloques:** si un bloque quedó PARCIAL, el criterio que lo une falla y lo dice; no se arregla aquí
+  (§3 NO), salvo la unión de la marca, que es de esta spec.
 
 ## 7. Preguntas abiertas
-- P1 · Si Sergio marca la asistencia después de las 72 horas del fin, ¿no sale ningún correo (como se escribió, C4 b) o
-  sale igual apenas marca? · **Bloquea:** no · **Se resuelve con:** Spec RF-64 («sin respuesta a `asistio` después de
-  72 horas, no sale ninguno y el lead espera»).
-- P2 · Para el bloque de integración: si el bloque 2 no deja marcar la asistencia de una cita nueva del mismo lead (por
-  ejemplo, responde «Ya estaba marcada»), quien reagenda nunca recibe S2 de su segunda cita y pasa a `s3` a los 15
-  días. INT-1 tiene que unir RF-63 con C9 de esta spec. · **Bloquea:** no · **Se resuelve con:** Spec RF-63 («el aviso
-  sale una sola vez por cita») y diseño §3, línea 102.
+- P1 · Si Sergio aprieta tarde el botón del aviso de una reunión anterior, después de que ya salió el aviso de la
+  reunión nueva del mismo lead, ese clic marca la reunión nueva (S2). ¿Basta así, o el enlace del aviso tiene que
+  nombrar su reunión? · **Bloquea:** no · **Se resuelve con:** diseño §6.8 («Puede que … sea de otra reunión») y Spec
+  RN-13 (el token firma el lead). Hoy el token no lleva la cita.
+- P2 · El aviso usa en el asunto el primer nombre («¿Asistió Ana de …?», diseño §6) y en el cuerpo el nombre completo
+  («Ana Prueba», RF-63 · C5), y `armarAvisoAsistencia` recibe un solo `nombre` (RF-64 · C10). C2 exige las dos cosas a
+  la vez. Quién corta la primera palabra lo decide el constructor del bloque 1 o 2. · **Bloquea:** no · **Se resuelve
+  con:** diseño §6 («`{nombre}` es la primera palabra») y §6.7.
 
 ## 8. Fuera de la Spec
-- «Contrata o responde → fuera (lo marca Sergio)» (diseño §3, línea 102): la Spec no tiene un requisito ni un dato para
-  esa salida de S2.
+- Un segundo aviso cuando una reunión queda varios días sin marcar, o una pantalla para corregir una marca equivocada:
+  ni la Spec ni el diseño lo piden.
+- Medir la «Respuesta de asistencia» y las «Reagendadas desde S2» (diseño §7): son lecturas de Sergio sobre Supabase,
+  sin código en esta tanda.
+- Poner al día la skill `plataforma-automatizacion` (su tabla de la cola no nombra el tipo `aviso_asistencia` ni la rama
+  S2). `.claude/` está fuera del alcance de la fábrica: lo recoge el bibliotecario o Sergio.
