@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue bloque 4/4 «integración»",
+    "desde": "2026-12-31T12:55:52.739Z",
+    "ultima": "2026-12-31T12:55:52.739Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -169,6 +173,12 @@
       "resultado": "bloque 4/4 «integración»: empieza",
       "fecha": "2026-12-31T12:55:35.103Z",
       "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/4 «integración»",
+      "fecha": "2026-12-31T12:55:52.739Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
     }
   ],
   "tanda": {
@@ -235,7 +245,7 @@
         "resultado": "parcial",
         "vueltas": 1,
         "causa": "aprobacion: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)",
-        "commit": null,
+        "commit": "b9739c33905d9d07ae788ec26e438d9af8cafc7b",
         "archivos": [
           "src/lib/correos/secuencia-diagnostico.test.ts",
           "src/lib/correos/secuencia-diagnostico.ts"
