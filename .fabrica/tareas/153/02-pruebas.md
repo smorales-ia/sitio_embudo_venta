@@ -67,6 +67,23 @@ avisos.
 Falta, fuera de mi alcance: `segmentos.test.ts` no está en §4 de `01-spec-RN-27.md` ni de `01-spec.md`. CE1 lee solo
 el diff ya commiteado, así que su OK de hoy no cubre este cambio: al commitearlo fallará si §4 no lo trae.
 
+## Vuelta 3 · pendiente del aprobador
+
+| Cn | Test | Nombre del caso | Falla con |
+|---|---|---|---|
+| C14 | S | quien vuelve dentro de los 7 días retoma S1 donde iba | `expected [ 'secuencia:…027:s1-e1' ]` en vez de `…:s1-e4` |
+
+El caso cubre: paso 3 y espera cumplida → `s1-e4` (PATCH sin `correo_clics` ni `interes`); una hora antes de
+`ESPERA_DIAS_S1[4]` → nada; secuencia completa (`TOTAL_CORREOS_S1`) → nada.
+
+`pnpm exec vitest run src/lib/correos/secuencia-diagnostico.test.ts src/lib/correos/segmentos.test.ts
+src/content/email-campana.test.ts` → **84 pasadas, 1 fallida** (C14). `pnpm typecheck` en verde; eslint sin avisos.
+
+La spec todavía no lo recoge: `01-spec.md` y `01-spec-RN-27.md` no traen C14, `secuencia-diagnostico.ts` no está en
+su §4 (el «Alcance NO» lo excluye) y S1/P3 dicen lo contrario («desde el correo 1»). Gana la skill
+`plataforma-automatizacion`: la clave `secuencia:<lead>:s1-e<n>` es idempotente y repetir `s1-e1` no manda nada. Antes
+de construir hay que actualizar la spec (primer pendiente de `06-aprobacion.json`).
+
 ## Candado
 
 - `src/lib/correos/secuencia-diagnostico.test.ts`

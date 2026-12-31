@@ -3,7 +3,7 @@
   "issue": 153,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-31T20:00:00Z",
+  "fecha": "2026-12-31T22:00:00Z",
   "paso": "spec",
   "lecturas": {
     "archivos": [
@@ -13,9 +13,12 @@
       { "ruta": "docs/contenido/guiones.md", "seccion": "cabecera e índice", "util": "parcial" },
       { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
       { "ruta": "src/lib/correos/segmentos.test.ts", "seccion": "RN-24 · C15 (líneas 616-629)", "util": "si" },
-      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "transicionS1 y pasadaSecuenciaDiagnostico", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "siguienteCorreoS1, marcaDelEnvioS1, transicionS1 y la clave de entregar (líneas 154-209, 557)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "seccion": "RN-27 · C14 (líneas 1009-1051)", "util": "si" },
       { "ruta": "src/content/email-campana.ts", "util": "si" },
       { "ruta": "src/content/email-s1.ts", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "seccion": "pendiente 1 de la vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Vuelta 3", "util": "si" },
       { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "util": "si" },
       { "ruta": ".fabrica/tareas/153/01-spec-RF-65.md", "util": "si" },
       { "ruta": ".fabrica/tareas/153/01-spec-INT-1.md", "util": "si" },
@@ -55,14 +58,15 @@
     {
       "id": "redactor-spec-02",
       "tipo": "decision_de_producto_pendiente",
-      "resumen": "RN-27 dice que la casilla marcada otra vez «saca de baja», pero ni la Spec ni el diseño dicen a qué estado vuelve ni si S1 parte de cero.",
-      "solucion": "Supuesto S1: correo_estado vuelve a null y RN-24 decide el segmento sin tocar la calificación (coherente con la Respuesta RF-66 · P3); P3 sigue para Sergio, no bloquea.",
+      "resumen": "RN-27 dice que la casilla marcada otra vez «saca de baja», pero ni la Spec ni el diseño dicen a qué estado vuelve ni en qué correo de S1 sigue quien ya había recibido algunos.",
+      "solucion": "Supuesto S1: correo_estado vuelve a null y RN-24 decide el segmento sin tocar la calificación ni correo_paso; en s1 retoma en correo_paso + 1 con la espera de RN-10 (P3 cerrada por la idempotencia de la cola, C14). Conviene que la Spec lo diga en RN-27.",
       "firma": "spec/rn27-vuelta-de-la-baja",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-27", "RN-24"],
+      "reglas_relacionadas": ["RN-27", "RN-24", "RN-10"],
       "evidencia": [
         { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 220 },
-        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 120 }
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 120 },
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 183 }
       ],
       "destino_sugerido": "issue_producto",
       "verificable_con_codigo": false,
@@ -117,6 +121,26 @@
       ],
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "El supuesto S1 decía que quien sale de la baja recibe S1 otra vez desde el correo 1, sin seguir al estado hasta la pasada de correo: la clave idempotente de la cola lo hace imposible y el lead quedaba marcado en el paso 1 sin recibir nada.",
+      "sintoma": "06-aprobacion.json vuelta 2, pendiente 1: siguienteCorreoS1 (secuencia-diagnostico.ts:163-171) da 1 a un lead sin estado con correo_paso 3; la clave secuencia:<lead>:s1-e1 ya existe y ignore-duplicates no manda nada. El archivo estaba en el NO de la spec.",
+      "solucion": "§4 suma secuencia-diagnostico.ts (solo la rama sin estado), S1 reescrito, P3 cerrada con «retoma en correo_paso + 1» y C14 nuevo; C1 a C13 sin cambios.",
+      "prevencion": "Cuando un supuesto devuelve un dato a un estado anterior (null, el paso 1), seguir ese estado por cada pasada que lo lee y contrastar con la idempotencia de la cola (skill plataforma-automatizacion) antes de escribir la consecuencia.",
+      "firma": "factory/supuesto-de-vuelta-sin-seguir-la-cola",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-27", "RN-10", "RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 170 },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 557 },
+        { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "linea": 5 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
       "severidad": "media",
       "confianza": "medida"
     }

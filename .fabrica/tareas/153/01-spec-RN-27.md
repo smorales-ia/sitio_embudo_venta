@@ -5,6 +5,8 @@ Estado: LISTA
 - **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #153 (tanda, bloque 1 de 5, base)
 - **Vuelta de specs con respuestas** (`issue.md` §Respuestas, DF-047): las cuatro respuestas son de RF-66; aquí mandan
   RF-66 · P3 (en S1 y C3) y RF-66 · P4 (en el SÍ, S6 y C13). Ninguna respuesta toca las preguntas de este bloque.
+- **Reintento** (pendiente 1 de la aprobación, vuelta 2): suma `src/lib/correos/secuencia-diagnostico.ts` a §4,
+  reescribe S1, cierra P3 («retoma en `correo_paso + 1`») y agrega C14. C1 a C13 no cambian ni de número ni de texto.
 
 ## 1. Objetivo
 Quien se dio de baja de los correos de marketing no vuelve a ningún segmento del Diagnóstico aunque llene el formulario
@@ -22,7 +24,10 @@ S3 y el boletín, con su prueba «tal cual».
 - **Spec RN-24** (§2.7): el segmento lo decide la app (`segmentoDe` en `src/lib/correos/segmentos.ts`); `ninguna` sin
   `consentimiento_marketing`. **RF-62**: lo guarda la pasada de segmentos de la cola, sin ruta nueva. **RN-14** (§2.6):
   la baja pone el consentimiento en `false`. **RN-05** (§1.3) y **RF-22** (§3): sin privacidad no se guarda nada; la
-  casilla de marketing guarda su fecha.
+  casilla de marketing guarda su fecha. **RN-10** (§2.6): la espera mínima entre correos de S1 (`ESPERA_DIAS_S1`).
+- **Skill `plataforma-automatizacion`** (§La cola de salida): «`clave` es única y hace la salida idempotente … repetir la
+  misma clave **no** crea otra fila ni manda nada dos veces». La clave de S1 es `secuencia:<lead>:s1-e<n>`
+  (`secuencia-diagnostico.ts:14` y `:557`). Manda sobre la spec (S1, P3).
 - **Spec RF-65** (§2.7) y **§2.7.1**: S3 manda «un caso y una idea según el proceso principal» cada 15 días y una
   invitación cada 2 meses; textos en `src/content/email-campana.ts`, literales del diseño §6, con el saludo, el pie
   legal, la baja y el escape de §2.6.1; «un caso real solo se usa con `confirmado: true`; mientras tanto va el bloque
@@ -60,6 +65,11 @@ S3 y el boletín, con su prueba «tal cual».
   - La pasada de correo no saca a nadie de la baja: `pasadaSecuenciaDiagnostico` (`secuencia-diagnostico.ts:652-665`)
     no llama a la de segmentos y `transicionS1` (línea 202) solo mira a quien está `activo` en `s1`. La vuelta es solo
     de la pasada de segmentos.
+  - La rama sin estado de `siguienteCorreoS1` (`secuencia-diagnostico.ts:163-171`) solo mira la ventana de entrada de
+    RN-09 y devuelve `1` aunque `correo_paso` ya traiga un número. A quien sale de la baja con `correo_paso = 3` le
+    tocaría otra vez `s1-e1`, cuya clave ya existe: la cola la ignora (`ignore-duplicates`), no sale nada y la marca
+    igual anota el paso 1 (`marcaDelEnvioS1`, línea 183). `segmentos.ts:183` ya dice «quien vuelve a S1 retoma en el
+    mismo paso» y la rama `activo` (líneas 173-179) ya calcula el paso siguiente con `ESPERA_DIAS_S1`.
   - Ni `src/content/email-campana.ts` ni `src/lib/correos/segmentos.ts` ni `src/lib/correos/secuencia-diagnostico.ts`
     nombran `telefono` ni `celular` (Grep); las lecturas de `leads` de esas pasadas no piden esa columna
     (`segmentos.ts:209-220`).
@@ -93,6 +103,10 @@ S3 y el boletín, con su prueba «tal cual».
   `correo_secuencia` que RN-24 da a ese mismo lead ya sin estado (S1). Vale igual si la casilla la marcó en `/empezar`
   o en el alta del pie (Respuesta RF-66 · P3: conserva su calificación y recibe lo de su segmento). Hasta esa pasada,
   la de correo no le manda nada.
+- **Retoma S1 donde iba:** en la pasada de correo, un lead en `s1` sin estado y con `correo_paso` de 1 o más recibe el
+  correo `correo_paso + 1` cuando pasaron `ESPERA_DIAS_S1[correo_paso + 1]` días desde `correo_ultimo_envio` (RN-10,
+  igual que la rama `activo`), y nada si ya recibió los `TOTAL_CORREOS_S1`; con `correo_paso` vacío sigue entrando por
+  `s1-e1` con la ventana de RN-09 de hoy (S1, C14).
 - `rebote`, `queja` y `convertido` siguen fuera aunque el consentimiento sea `true` (RN-27 solo nombra la baja), y un
   lead de la oferta `escritura` no cambia (S2).
 - **El celular nunca sale:** ninguna carga de una salida `correo` ni ninguna lectura de `leads` de las pasadas de
@@ -128,18 +142,21 @@ S3 y el boletín, con su prueba «tal cual».
 - Variantes por tamaño de empresa de S3 (diseño §6.4 «y el tamaño»): el diseño no trae ningún texto para ellas (P1).
 - Sacar de `rebote` o `queja` a quien vuelve a marcar la casilla, o cambiar SE (`secuencia-escritura.ts`) y su lista
   `ESTADOS_FUERA`.
+- En `src/lib/correos/secuencia-diagnostico.ts`, nada fuera de la rama sin estado de `siguienteCorreoS1`: ni la
+  ventana de entrada de quien no tiene paso (C6), ni la rama `activo`, ni `marcaDelEnvioS1`, ni `transicionS1`, ni S2,
+  ni la lectura de `leads` (`urlLeads`, `COLUMNAS_LEAD`).
 - Cambiar `src/lib/embudo.ts`, `src/lib/lead.ts`, `src/lib/supabase.ts`, `src/lib/registroLead.ts`, `src/app/api/**`,
-  `src/lib/salidas.ts`, `src/lib/correos/secuencia-diagnostico.ts`, una migración, `n8n/**`, HubSpot o
-  `content/legal/privacidad.md` (Brevo ya está, TBD-12).
+  `src/lib/salidas.ts`, una migración, `n8n/**`, HubSpot o `content/legal/privacidad.md` (Brevo ya está, TBD-12).
 - Cambiar un texto de S1 (`email-s1.ts`), de S2 o del aviso de asistencia; tocar la Spec, el diseño, `guiones.md` o
   `docs/brain/`.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/lib/correos/segmentos.ts` | modificar | `segmentoDe` / `transicionSegmento` (y el tipo `CambioSegmento`): la salida de `baja` con el consentimiento marcado otra vez (oferta `diagnostico`); `correo_estado` puede quedar `null` |
+| `src/lib/correos/segmentos.ts` | modificar | `segmentoDe` / `transicionSegmento` (y el tipo `CambioSegmento`): la salida de `baja` con el consentimiento marcado otra vez (oferta `diagnostico`); `correo_estado` puede quedar `null`. De paso, el comentario de `ESTADOS_FUERA` (línea 29) nombra la excepción de RN-27 (`saleDeLaBaja`) |
 | `src/lib/correos/segmentos.test.ts` | modificar | solo «RN-24 · C15 · nadie revive y la regla no usa la red»: deja de afirmar `baja` → `null` (su lead base es `diagnostico` con `consentimiento_marketing: true`, el caso que RN-27 saca de la baja); la lista queda `rebote`, `queja`, `convertido`, con un comentario que remite a RN-27 · C1, C3 y C4 de `secuencia-diagnostico.test.ts` |
-| `src/lib/correos/secuencia-diagnostico.test.ts` | modificar | `describe("RN-27 · …")` con C1 a C6 |
+| `src/lib/correos/secuencia-diagnostico.ts` | modificar | solo la rama sin estado de `siguienteCorreoS1`: con `correo_paso` ≥ 1, `null` si ya llegó a `TOTAL_CORREOS_S1` y, si no, `correo_paso + 1` cuando pasaron `ESPERA_DIAS_S1[correo_paso + 1]` días desde `correo_ultimo_envio` (la regla de la rama `activo`); con paso vacío, la ventana de entrada de hoy (C14) |
+| `src/lib/correos/secuencia-diagnostico.test.ts` | modificar | `describe("RN-27 · …")` con C1 a C6 y C14 |
 | `src/content/email-campana.ts` | modificar | textos de S3 (§6.4 y §6.5), banco con `confirmado`, rotación por proceso y general, armado de los dos correos |
 | `src/content/email-campana.test.ts` | modificar | pruebas de C7 a C13 |
 
@@ -245,26 +262,44 @@ pasadas, la fila trae además `email: "ana@empresa-prueba.cl"`, `nombre: "Ana Pr
   · **Respuesta:** issue.md §Respuestas RF-66 · P4 (el mismo banco que S3, en el mismo orden para todos; sin proceso, la
   rotación general)
   · **Verifica:** `src/content/email-campana.test.ts` › «RN-27 · C13 · la rotación general, igual para todos»
+- **C14** · Dado el `fetch` simulado que responde a `GET /rest/v1/leads?` con `L` ya fuera de la baja:
+  `consentimiento_marketing: true`, `correo_secuencia: "s1"`, `correo_estado: null`, `correo_paso: 3`,
+  `creado_en: "2027-01-02T14:00:00Z"` y `correo_ultimo_envio: "2027-01-02T14:00:00Z"` (hace `ESPERA_DIAS_S1[4]` = 3
+  días) · Cuando corre `pasadaSecuenciaDiagnostico` · Entonces (a) hay un solo `POST /rest/v1/salidas` y su `clave` es
+  `secuencia:00000000-0000-4000-8000-000000000027:s1-e4` (ninguna clave termina en `s1-e1`), un solo `PATCH`, a
+  `/rest/v1/leads?id=eq.00000000-0000-4000-8000-000000000027`, con cuerpo exacto `{ correo_secuencia: "s1",
+  correo_paso: 4, correo_estado: "activo", correo_ultimo_envio: "2027-01-05T14:00:00.000Z" }` (sin `correo_clics` ni
+  `interes`) y un solo `POST /rest/v1/correo_eventos` con `codigo: "s1-e4"` y `tipo: "enviado"`; (b) con
+  `correo_ultimo_envio: "2027-01-02T15:00:00Z"` (una hora antes del mínimo de RN-10, ya pasados los 2 días de RN-25)
+  hay ninguna salida; (c) con `correo_paso: 7` (`TOTAL_CORREOS_S1`) y `correo_ultimo_envio: "2026-12-26T14:00:00Z"`
+  hay ninguna salida. C6 (`correo_paso: null` → `s1-e1`) no cambia
+  · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-27 · C14 · quien vuelve dentro de los 7 días retoma S1 donde iba»
 
 ## 6. Riesgos y supuestos
 - **Riesgo de datos y legal (ley 21.719):** la pasada de segmentos escribe en `leads` del Supabase de producción en cada
   pasada de la cola, y el trigger `leads_crm_cambio` copia el cambio a HubSpot. Sacar de `baja` a quien no volvió a
   marcar la casilla haría que le lleguen correos de marketing a alguien que los rechazó, y eso no se deshace. Lo
   contiene que solo sale de `baja` con `consentimiento_marketing = true`, valor que ningún camino de baja deja (§2,
-  código medido), y C1, C2 y C4. Las pruebas usan solo `fetch` simulado; ninguna toca Supabase, HubSpot ni Brevo. El
-  envío real empieza en la última tanda (diseño §9).
+  código medido), y C1, C2 y C4. La pasada de correo encola salidas `correo` en la cola de producción y marca `leads`:
+  la retoma de S1 (C14) manda el correo siguiente solo a quien ya tiene la casilla en `true` (la guarda de la línea 155
+  no cambia) y nunca repite un correo ya enviado; un error en el cálculo del paso dejaría a la persona sin el resto de
+  S1 o le adelantaría un correo, por eso C14 fija los dos bordes (espera y fin). Las pruebas usan solo `fetch`
+  simulado; ninguna toca Supabase, HubSpot ni Brevo. El envío real empieza en la última tanda (diseño §9).
 - **Nivel esperado:** el script da **bajo** para estos archivos (`src/lib/correos/**` y `src/content/**` no están en
-  `riesgo.reglas_proyecto`); el juicio lo sube a **medio** porque cambia quién vuelve a recibir correos de la cola
-  (skill `plataforma-automatizacion`, «revisor-riesgo»). La tanda entera es **alta**: el plan
+  `riesgo.reglas_proyecto`); el juicio lo sube a **medio** porque cambia quién vuelve a recibir correos de la cola y
+  cuál le toca (skill `plataforma-automatizacion`, «revisor-riesgo»). La tanda entera es **alta**: el plan
   `docs/campana-marketing/02-plan-construccion-tandas.md` §1 la fija «riesgo alto siempre» (correo saliente que el gate
   no verifica) y el bloque 3 toca la capa de servidor. Lo subiría tocar `supabase/migrations/**`, `n8n/**`,
   `src/lib/salidas.ts` o `content/legal/`.
-- **S1** · «La saca de `baja`» = `correo_estado` vuelve a `null`, como quien nunca recibió nada, y el segmento lo decide
-  RN-24 con ese lead en la misma pasada, sin tocar su calificación. Consecuencia: quien vuelve dentro de los 7 días de
-  RN-09 y califica entra a `s1` y recibe otra vez desde `s1-e1` (C3 b, C6); quien vuelve después entra a `s3` por el
-  quincenal; quien es `no_es_para_ti` vuelve a `s4`. Quien estaba en `baja` y se suscribe desde el pie queda igual
-  (Respuesta RF-66 · P3: solo se guarda la casilla con su fecha). Fuente: Spec RN-27 y RN-24, Respuesta RF-66 · P3; el
-  diseño no trae la transición de vuelta (§3, línea 120). Ver P3.
+- **S1** · «La saca de `baja`» = `correo_estado` vuelve a `null` y el segmento lo decide RN-24 con ese lead en la misma
+  pasada, sin tocar su calificación ni su `correo_paso` (`segmentos.ts:183`). Consecuencia: quien vuelve dentro de los
+  7 días de RN-09 y califica entra a `s1` (C3 b) y **retoma en `correo_paso + 1`**, con la espera de RN-10 desde su
+  último correo, y no recibe nada si ya tenía los 7 (C14); quien nunca recibió un correo (`correo_paso` vacío) entra por
+  `s1-e1` (C6); quien vuelve después de los 7 días entra a `s3` por el quincenal; quien es `no_es_para_ti` vuelve a
+  `s4`. Quien estaba en `baja` y se suscribe desde el pie queda igual (Respuesta RF-66 · P3: solo se guarda la casilla
+  con su fecha). Fuente: Spec RN-27, RN-24 y RN-10, Respuesta RF-66 · P3 y la skill `plataforma-automatizacion` (la
+  clave `secuencia:<lead>:s1-e<n>` es idempotente: repetir `s1-e1` no manda nada, así que «otra vez desde el correo 1»
+  no puede pasar); el diseño no trae la transición de vuelta (§3, línea 120).
 - **S2** · RN-27 vale para los segmentos del Diagnóstico (`s1` a `s4`, Spec §2.7); SE de la oferta `escritura` sigue
   con sus reglas (RN-19), y `rebote`, `queja` y `convertido` siguen fuera (RN-27 solo nombra la baja). Fuente: Spec
   §2.7 párrafo de entrada y RN-27.
@@ -294,8 +329,10 @@ pasadas, la fila trae además `email: "ana@empresa-prueba.cl"`, `nombre: "Ana Pr
 - P2 · Códigos de S3: el diseño los llama `s3-c<n>` y `s3-invita` y RF-97 los llama `s3-e<n>`; los fija el bloque 2
   (RF-65) · **Bloquea:** no para este bloque (no fija códigos) · **Se resuelve con:** Spec RF-97 contra el diseño
   §6.4 y §6.5; `.fabrica/tareas/153/01-spec-RF-97.md` §7 P1.
-- P3 · Quien vuelve a marcar la casilla dentro de los 7 días de RN-09, ¿recibe S1 desde el correo 1 (como se
-  escribió, S1) o retoma donde iba? · **Bloquea:** no · **Se resuelve con:** Spec RN-27 («la saca de `baja`») y RN-24.
+- P3 · **Cerrada.** Quien sale de la baja y vuelve a `s1` retoma en `correo_paso + 1` (S1, C14). La resuelve la skill
+  `plataforma-automatizacion`, que manda sobre esta spec: la clave `secuencia:<lead>:s1-e<n>` es idempotente con
+  `ignore-duplicates`, así que repetir `s1-e1` no manda nada; `segmentos.ts:183` ya dice «quien vuelve a S1 retoma en el
+  mismo paso».
 - P4 · ¿Quien quedó en `queja` (marcó spam) y vuelve a marcar la casilla también vuelve? RN-27 solo nombra la baja;
   aquí sigue fuera (S2) · **Bloquea:** no · **Se resuelve con:** Spec RN-27 y RN-14.
 

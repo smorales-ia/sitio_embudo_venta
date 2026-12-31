@@ -2,8 +2,8 @@
   "id": "153",
   "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
   "rama": "fabrica/153-campana-correo-s3-s4-boletin",
-  "etapa": "aprobacion",
-  "vueltas": 2,
+  "etapa": "construccion",
+  "vueltas": 3,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -91,6 +91,12 @@
       "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-31T17:43:35.260Z",
       "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 3",
+      "fecha": "2026-12-31T17:45:59.778Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
     }
   ],
   "tanda": {
@@ -111,9 +117,9 @@
           "RN-27"
         ],
         "base": true,
-        "etapa": "aprobacion",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 2,
+        "vueltas": 3,
         "causa": null,
         "commit": null,
         "archivos": [

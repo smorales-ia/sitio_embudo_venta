@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { armarCorreoS2 } from "@/content/email-campana";
-import { armarCorreoS1 } from "@/content/email-s1";
-import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
+import { armarCorreoS1, TOTAL_CORREOS_S1 } from "@/content/email-s1";
+import { ESPERA_DIAS_S1, pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
 import { pasadaSegmentos, segmentoDe, transicionSegmento } from "@/lib/correos/segmentos";
 import { firmarToken } from "@/lib/email/token";
 import { leadDelContacto } from "@/lib/embudo";
@@ -1004,5 +1004,49 @@ describe("RN-27 · la baja manda: solo se sale de ella marcando la casilla otra 
     for (const ruta of ["../../content/email-campana.ts", "./segmentos.ts", "./secuencia-diagnostico.ts"]) {
       expect(readFileSync(new URL(ruta, import.meta.url), "utf8"), ruta).not.toMatch(/telefono|celular/);
     }
+  });
+
+  it("RN-27 · C14 · quien vuelve dentro de los 7 días retoma S1 donde iba", async () => {
+    // Salió de la baja: casilla marcada, sin estado, con 3 correos ya recibidos y el alta hace 3 días.
+    const deVuelta = (cambios: Record<string, unknown> = {}) =>
+      fila({
+        consentimiento_marketing: true,
+        correo_secuencia: "s1",
+        correo_estado: null,
+        correo_paso: 3,
+        creado_en: HACE_TRES_DIAS,
+        correo_ultimo_envio: hace(ESPERA_DIAS_S1[4] * DIA, HOY),
+        ...cambios,
+      });
+
+    const f = supabaseSimulado([deVuelta()]);
+    await pasada(f, { ahora: HOY });
+    expect(salidas(f).map((c) => c.body?.clave)).toEqual([`secuencia:${ID_L}:s1-e4`]);
+    const marcas = parches(f);
+    expect(marcas).toHaveLength(1);
+    expect(marcas[0].url).toBe(`${REST}/leads?id=eq.${ID_L}`);
+    // Sin `correo_clics` ni `interes`: no es el correo 1, no estrena contadores.
+    expect(marcas[0].body).toStrictEqual({
+      correo_secuencia: "s1",
+      correo_paso: 4,
+      correo_estado: "activo",
+      correo_ultimo_envio: HOY.toISOString(),
+    });
+    expect(eventos(f)).toHaveLength(1);
+    expect(eventos(f)[0].body).toMatchObject({ lead_id: ID_L, codigo: "s1-e4", tipo: "enviado" });
+
+    // Una hora antes del mínimo de RN-10 (ya pasados los 2 días de RN-25) todavía no sale nada.
+    const antes = supabaseSimulado([deVuelta({ correo_ultimo_envio: hace(ESPERA_DIAS_S1[4] * DIA - HORA, HOY) })]);
+    await pasada(antes, { ahora: HOY });
+    expect(lecturasS1(antes)).toHaveLength(1);
+    ningunaSalida(antes);
+
+    // Con la secuencia completa no vuelve a empezar.
+    const completa = supabaseSimulado([
+      deVuelta({ correo_paso: TOTAL_CORREOS_S1, correo_ultimo_envio: hace(10 * DIA, HOY) }),
+    ]);
+    await pasada(completa, { ahora: HOY });
+    expect(lecturasS1(completa)).toHaveLength(1);
+    ningunaSalida(completa);
   });
 });
