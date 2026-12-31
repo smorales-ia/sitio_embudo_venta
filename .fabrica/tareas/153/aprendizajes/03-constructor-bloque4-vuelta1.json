@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T19:20:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§3 SÍ/NO · §5 C1..C11 · §6 S6", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Notas para el constructor", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "salidaSe · aplicarSalidaSe · codigoDeLaBaja · medirEventoSe", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "codigoCorreoS3 · filtros or= de PostgREST", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el filtro del rebote de S2 a S4 arma su lista de estados excluidos desde ESTADOS_FUERA y sigue la forma or=(...is.null,...) que ya usa secuencia-diagnostico.ts, en vez de escribir otra lista",
+      "firma": "codigo/reutilizar-estados-fuera",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 67 },
+        { "comando": "pnpm exec vitest run src/lib/email/rutas.test.ts", "extracto": "Tests 35 passed (35)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Una tabla patrón → secuencia sirve a la vez al reconocimiento del código y a su segmento: así un código nuevo no puede medirse sin tener segmento, y el orden (SE primero) queda como antes",
+      "firma": "codigo/tabla-unica-codigo-segmento",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 64 passed (64) · Tests 831 passed (831)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Se corrió la suite completa y no solo el archivo de la tarea: cambiar el filtro de aplicarSalidaSe podía romper las integraciones que emulan PostgREST",
+      "firma": "tests/emulador-postgrest-filtros-modelados",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 64 passed (64)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
