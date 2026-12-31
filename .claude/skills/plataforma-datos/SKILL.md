@@ -44,7 +44,7 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
 - **Sin propiedades nuevas** (decisión D3 del 14-dic-2026): la oferta `escritura` no crea `iapro_oferta`; se sabe por
   Supabase y por el negocio en el único pipeline del plan gratis, renombrado «Escritura en un clic» (etapas Lead · Demo
   agendada · Demo hecha · Prueba · Cliente · Perdido). El adaptador busca pipeline y etapas por etiqueta (RF-43,
-  RF-51); el pipeline lo crea el responsable en la última tanda.
+  RF-51); el pipeline ya existe: el responsable renombró el único del plan gratis el 22-dic-2026, con esas seis etapas.
 - Cada lead es un **contacto** de HubSpot (portal `52065410`, cuenta de iapro), escrito después de Supabase. Si
   HubSpot falla, el lead queda en Supabase con `hubspot_sincronizado = false` y completo en los logs de Railway.
 - Las puertas a HubSpot son solo de servidor y pasan por `src/lib/hubspot.ts` (contactos) y por el adaptador
@@ -95,6 +95,11 @@ Spec §2.1 y §2.5, `docs/decisiones-equipo.md` («Propiedades de HubSpot» y «
   portal si tienen token. Por eso el ambiente dev de Railway va **sin** `HUBSPOT_TOKEN` (sus leads quedan en los logs)
   salvo que Sergio decida otra cosa. Sin token, `crearProveedorCrm` devuelve `null` y la salida `crm` espera
   `pendiente` en la cola: no gasta intentos ni termina `fallida` por una configuración ausente (issue #79).
+
+- **Ambiente `dev` y la réplica (Spec §7):** `dev` tiene su propio proyecto de Supabase, `embudo-iapro-pruebas`
+  (TBD-22), y el CRM se reemplaza por el adaptador `espejo` (`CRM_PROVEEDOR=espejo`, RF-93), que guarda en
+  `hubspot_espejo` de esa misma base lo que iría al portal. Nada de prueba entra al proyecto `embudo-iapro` ni al
+  portal `52065410` (RN-28), y los secretos de `dev` son valores propios, distintos de los de `production` (RNF-11).
 
 ## Nunca en tests ni en la fábrica
 - Nunca una llamada real a HubSpot: los tests inyectan `fetchImpl` y `sleep` simulados (ver `src/lib/hubspot.test.ts`).

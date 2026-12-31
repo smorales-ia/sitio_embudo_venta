@@ -1280,6 +1280,150 @@
       ],
       "tarea": 125,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "n8n/indice-objeto-sin-hasown",
+      "alcance": "plataforma:n8n",
+      "resumen": "Un bloque puro de n8n que elige el transporte con objeto[valor que llega por red] acepta claves heredadas (constructor, toString): se consulta con Object.hasOwn o un Map.",
+      "sintoma": "`transporte[publicacion.red]` con `red = \"constructor\"` devuelve `Object`, no `undefined`; la pasada confirma a la app un `idExterno` `\"[object Object]\"` y la fila queda `publicada` sin publicar.",
+      "causa_raiz": "Un objeto literal hereda de Object.prototype; el guardián `if (!via)` solo cubre claves ausentes. Hoy la app tipa `red` a instagram|facebook, por eso no es explotable, pero el bloque corre con el token de página y confía en la respuesta de la app sin firma.",
+      "prevencion": "En un bloque puro de n8n, toda tabla indexada con un valor externo se consulta con `Object.hasOwn(tabla, clave)` o es un `Map`; el revisor-seguridad lo busca con grep de `\\[[a-z]+\\.[a-z]+\\]` en n8n/codigo.",
+      "evidencia": [
+        {
+          "ruta": "n8n/codigo/publicaciones.mjs",
+          "linea": 117
+        },
+        {
+          "ruta": "n8n/codigo/salidas.mjs",
+          "linea": 47
+        },
+        {
+          "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json",
+          "linea": 33
+        }
+      ],
+      "tarea": 142,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "n8n/firma-reloj-por-peticion",
+      "alcance": "plataforma:n8n",
+      "resumen": "Una pasada firmada de n8n que puede durar más que la tolerancia de la firma (Reel: hasta 300 s frente a 180 s) recalcula t en cada petición, no al inicio.",
+      "sintoma": "Con `ahoraMs` fijo, la confirmación de una publicación lenta llegaría con 401 y la fila se volvería a publicar en la pasada siguiente (desvío declarado en 03-construccion.md).",
+      "causa_raiz": "Las notas del probador fijaban `ahoraMs` como parámetro para que las pruebas fueran deterministas; el sondeo del contenedor de Instagram (30 × 10 s) supera TOLERANCIA_FIRMA_S.",
+      "prevencion": "Toda spec de un workflow con esperas o sondeos declara cuánto puede tardar la pasada y, si supera la tolerancia de `src/lib/firma.ts`, exige que la firma se calcule por petición (`reloj()`), con una prueba que lo afirme.",
+      "evidencia": [
+        {
+          "ruta": "n8n/codigo/publicaciones.mjs",
+          "linea": 46
+        },
+        {
+          "ruta": "src/lib/firma.ts",
+          "linea": 14
+        },
+        {
+          "ruta": ".fabrica/tareas/142/03-construccion.md",
+          "linea": 30
+        },
+        {
+          "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json",
+          "linea": 75
+        }
+      ],
+      "tarea": 142,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "comandos/grep-secretos-bloqueado-por-guardia",
+      "alcance": "factory",
+      "resumen": "El guardia de comandos denegó un grep de Bash que buscaba patrones de claves; el prompt del revisor de seguridad dice usar grep en Bash y la referencia dice usar la herramienta Grep.",
+      "sintoma": "Un comando de Bash con un grep -rn -i que buscaba patrones de claves (prefijo de clave de Supabase, encabezado de autorización, clave de API y URL de webhook) fue denegado: «nombrar una variable secreta en un comando la expone». En el bloque siguiente un grep -E parecido sobre un git diff sí pasó.",
+      "causa_raiz": "El guardia (`.claude/hooks/guardia-comandos.mjs`) lee los patrones del comando como si fueran valores; la referencia (FA-135) ya dice leer con Read y Grep, pero el prompt del revisor dice «Bash solo para leer (git diff, git log, grep)».",
+      "prevencion": "El revisor de seguridad busca patrones de secretos con la herramienta Grep (glob sobre los archivos del bloque) y deja Bash para git diff/git log; si el prompt del agente lo dice así, se ahorra un comando denegado por tarea.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json",
+          "linea": 135
+        }
+      ],
+      "tarea": 142,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "api/webhook-cuerpo-sin-tope",
+      "alcance": "plataforma:nextjs",
+      "resumen": "Los Route Handlers de webhook leen el cuerpo entero con request.text() antes de verificar la firma y sin tope de tamaño; Next.js 16 no pone un límite por defecto en App Router.",
+      "sintoma": "`src/app/api/social/meta/route.ts:28` (y las otras 11) cargan en memoria cualquier POST, firmado o no, antes del 401.",
+      "causa_raiz": "Cada ruta copia el patrón «cuerpo crudo → firma» que exige la skill `plataforma-automatizacion`, y la skill no dice nada del tamaño del cuerpo.",
+      "prevencion": "Un ayudante único (`leerCuerpoAcotado(request, maxBytes)`) que rechace con 413 por `content-length` o al superar el tope mientras lee, usado por todas las rutas de webhook; la skill `stack-app` §Pantalla y servidor lo nombra.",
+      "evidencia": [
+        {
+          "ruta": "src/app/api/social/meta/route.ts",
+          "linea": 28
+        },
+        {
+          "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 55
+        }
+      ],
+      "tarea": 142,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "api/rpc-destructiva-con-timeout-corto",
+      "alcance": "plataforma:supabase",
+      "resumen": "Una RPC que borra en producción reutiliza el ayudante de la cola (8 s de tope y 1 reintento): un borrado lento se repite y el log puede decir «fallido» cuando sí se borró.",
+      "sintoma": "`src/lib/interacciones.ts:79` llama a `interacciones_purgar` con `pedirSupabase`, que en `src/lib/salidas.ts:107` corta a 8 s y en 115-118 reintenta tras el corte.",
+      "causa_raiz": "El ayudante se diseñó para lecturas y escrituras cortas de la cola; nadie midió cuánto tarda la primera purga real, y la spec (C9) solo pidió el reintento en 5xx y red.",
+      "prevencion": "Una escritura irreversible por RPC lleva su propio tope de tiempo y, si el corte llega, no se reintenta a ciegas: se registra `interrumpida` y se vuelve a pedir en la pasada siguiente. El rastro de lo irreversible no debe poder decir «falló» cuando ocurrió.",
+      "evidencia": [
+        {
+          "ruta": "src/lib/interacciones.ts",
+          "linea": 79
+        },
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 107
+        },
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 116
+        },
+        {
+          "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque5-vuelta1.json",
+          "linea": 143
+        }
+      ],
+      "tarea": 142,
+      "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "tests/fetch-stub-en-tiempo-de-llamada",
+      "alcance": "plataforma:vitest",
+      "resumen": "Un test que importa rutas reales y simula fetch en beforeAll solo es seguro si la librería toma fetch en cada llamada y no al importar; además fija un host inventado.",
+      "sintoma": "El test importa @/lib/interacciones y @/lib/social al cargar el archivo (antes de beforeAll) y recién en beforeAll hace vi.stubGlobal(\"fetch\", …) y vi.stubEnv(\"SUPABASE_URL\", host inventado).",
+      "causa_raiz": "pedirSupabase resuelve `opciones.fetchImpl ?? fetch` dentro de la función, en cada llamada (src/lib/salidas.ts:94), así que el stub posterior sí lo intercepta; si hubiera sido `const f = fetch` a nivel de módulo, las rutas habrían intentado resolver el host inventado por DNS y, con una variable real en el entorno, el de producción.",
+      "prevencion": "Al revisar un test que importa rutas reales y simula fetch con vi.stubGlobal, leer la línea donde la librería toma `fetch` (grep 'fetchImpl ?? fetch' o '= fetch') y confirmar que es en tiempo de llamada; además, el test debe fijar SUPABASE_URL a un host inventado para que ni un fallo del stub apunte a producción.",
+      "evidencia": [
+        {
+          "ruta": "src/lib/integracion-redes.test.ts",
+          "linea": 249
+        },
+        {
+          "ruta": "src/lib/salidas.ts",
+          "linea": 94
+        },
+        {
+          "ruta": "src/lib/integracion-redes.test.ts",
+          "linea": 166
+        },
+        {
+          "ruta": ".fabrica/tareas/142/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json",
+          "linea": 67
+        }
+      ],
+      "tarea": 142,
+      "version_fabrica": "1.1.15"
     }
   ]
 }
