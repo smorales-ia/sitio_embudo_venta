@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Lead } from "@/lib/lead";
+import { leadDelContacto } from "@/lib/embudo";
+import { leadSchema, type Lead } from "@/lib/lead";
 import {
   cabecerasSupabase,
   estadoSalud,
@@ -225,5 +226,45 @@ describe("toLeadRow con oferta (RF-42)", () => {
       paso_embudo: "agendado",
       oferta: "diagnostico",
     });
+  });
+});
+
+describe("RF-66 · la fila del alta del boletín", () => {
+  const F = "2027-02-01T12:59:00.000Z";
+  const A = new Date("2027-02-01T13:00:00.000Z");
+
+  it("RF-66 · C2 · la fila del alta del boletín", () => {
+    const lead = leadSchema.parse({
+      email: "pedro@ejemplo.cl",
+      paso: "contacto",
+      aceptaPrivacidad: true,
+      consentimientoMarketing: true,
+      fechaConsentimiento: F,
+      calificacion: "no_es_para_ti",
+      correoSecuencia: "s4",
+    });
+    expect(toLeadRow(lead, A)).toStrictEqual({
+      email: "pedro@ejemplo.cl",
+      paso_embudo: "contacto",
+      calificacion: "no_es_para_ti",
+      consentimiento_marketing: true,
+      fecha_consentimiento: F,
+      privacidad_aceptada_en: "2027-02-01T13:00:00.000Z",
+      correo_secuencia: "s4",
+    });
+
+    const delEmbudo = leadSchema.parse(
+      leadDelContacto(
+        {
+          nombre: "Pedro Prueba",
+          email: "pedro@ejemplo.cl",
+          empresa: "Empresa Prueba",
+          consentimientoMarketing: true,
+        },
+        F,
+        null,
+      ),
+    );
+    expect(toLeadRow(delEmbudo, A)).not.toHaveProperty("correo_secuencia");
   });
 });

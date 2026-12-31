@@ -2,8 +2,8 @@
   "id": "153",
   "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
   "rama": "fabrica/153-campana-correo-s3-s4-boletin",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -187,6 +187,12 @@
       "resultado": "bloque 3/5 «S4 y boletín mensual, con su alta desde el pie del sitio»: empieza",
       "fecha": "2026-12-31T18:33:10.728Z",
       "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T18:38:56.476Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
     }
   ],
   "tanda": {
@@ -232,7 +238,7 @@
         "resultado": "listo",
         "vueltas": 2,
         "causa": null,
-        "commit": null,
+        "commit": "a50979ae447451ef5bdc6db5904207c2d96c26d8",
         "archivos": [
           "src/content/email-campana.test.ts",
           "src/content/email-campana.ts",
@@ -251,9 +257,9 @@
           "RF-66"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [

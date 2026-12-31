@@ -738,7 +738,9 @@ it("INT-1 · C2 · cada segmento queda guardado con su fila de historial", async
   expect(conSecuencia(FELIPE, "s2").length).toBeGreaterThan(0);
   expect(conSecuencia(HUGO, "s3").length).toBeGreaterThan(0);
   expect(conSecuencia(OLGA, "s3").length).toBeGreaterThan(0);
-  for (const id of [CARLA, DANI, EVA, HUGO, OLGA]) expect(codigosSinS3(id)).toEqual([]);
+  for (const id of [CARLA, EVA, HUGO, OLGA]) expect(codigosSinS3(id)).toEqual([]);
+  // RF-66: Dani (`s4`) recibe el boletín del mes y ningún otro correo.
+  expect(codigosDe(DANI)).toEqual(["boletin-2026-12"]);
   // RF-65: quien entra a `s3` sin un correo reciente recibe `s3-e1`; a Olga (ayer) la frena RN-25.
   for (const id of [CARLA, HUGO]) expect(codigosS3(id)).toEqual(["s3-e1"]);
   for (const id of [DANI, EVA, OLGA]) expect(codigosS3(id)).toEqual([]);
@@ -831,8 +833,13 @@ it("INT-1 · C5 · seis semanas de pasadas: nunca dos correos en menos de 2 día
   expect(deGloria.every((c) => /^se-e\d$/.test(c))).toBe(true);
   expect(new Set(deGloria).size).toBe(deGloria.length);
 
-  for (const id of [CARLA, DANI, EVA, FELIPE, HUGO, OLGA]) expect(codigosSinS3(id)).toEqual([]);
+  for (const id of [CARLA, EVA, FELIPE, HUGO, OLGA]) expect(codigosSinS3(id)).toEqual([]);
   for (const id of [DANI, EVA]) expect(codigosS3(id)).toEqual([]);
+  // RF-66: Dani solo recibe el boletín, uno por mes calendario.
+  const boletines = codigosDe(DANI);
+  expect(boletines.length).toBeGreaterThan(0);
+  for (const codigo of boletines) expect(codigo).toMatch(/^boletin-\d{4}-\d{2}$/);
+  expect(new Set(boletines).size).toBe(boletines.length);
   // RF-65: en `s3`, correlativos y con 15 días o más entre uno y otro.
   for (const id of [ANA, BETO, CARLA, FELIPE, HUGO, IVAN, OLGA]) {
     const s3 = codigosS3(id);

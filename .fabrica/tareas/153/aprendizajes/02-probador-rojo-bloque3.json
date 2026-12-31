@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T18:50:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Otra spec usó un id de ejemplo («lead-s4») que firmarToken rechaza: en las pruebas va un uuid inventado",
+      "firma": "spec/datos-de-prueba-invalidos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-13", "RF-66"],
+      "evidencia": [
+        { "ruta": "src/lib/email/token.ts", "extracto": "if (!ID.test(id)) throw new Error(\"El ID debe ser numérico o un uuid\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "La implementación desechable en una copia destapó dos pruebas que habrían bloqueado al constructor: un tope de lecturas viejo y una lectura sin normalizar el fin de línea",
+      "firma": "tests/secuencia-nueva-rompe-aserciones-previas",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run (en la copia temporal)",
+          "extracto": "antes de ajustar: Tests 2 failed | 818 passed (820) · «expected 4 to be less than or equal to 3» y fin-de-linea.test.ts «sitio.test.ts:213» · después: 820 passed (820)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

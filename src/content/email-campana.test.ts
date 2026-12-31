@@ -5,7 +5,9 @@ import {
   CATALOGO_S3,
   TOTAL_CORREOS_S2,
   armarAvisoAsistencia,
+  armarCorreoBoletin,
   armarCorreoS2,
+  codigoBoletin,
   armarInvitacionS3,
   armarQuincenalS3,
   codigoCorreoS2,
@@ -528,5 +530,104 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
 
     // Con el catálogo real, sin proceso sale lo mismo que arma C11.
     expect(contenidoS3(0, undefined, CATALOGO_S3)).toEqual(contenidoS3(0, undefined));
+  });
+});
+
+describe("RF-66 · textos del boletín mensual", () => {
+  const VISTA_PREVIA = "Qué se automatizó, qué cambió y qué puedes copiar.";
+  const LINEA_FINAL = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
+  const COMIENZO_ASUNTO = "Un caso real de IA aplicada a PyMEs · ";
+  const FEBRERO = new Date("2027-02-01T13:00:00.000Z");
+
+  const caso = (id: string, confirmado = true): CasoS3 => ({
+    asunto: `Asunto ${id}`,
+    caso: `Caso ${id}.`,
+    idea: `Idea ${id}.`,
+    confirmado,
+  });
+  const catalogo = (cambios: Partial<Record<Proceso, CasoS3[]>>) => ({
+    atencion: [],
+    documentos: [],
+    datos: [],
+    ventas: [],
+    contenido: [],
+    otro: [],
+    ...cambios,
+  });
+
+  it("RF-66 · C13 · los textos del boletín están tal cual en el diseño §6.6", () => {
+    const diseno = disenoNormalizado();
+    const c = armarCorreoBoletin(FEBRERO, DATOS);
+    expect(c.asunto.startsWith(COMIENZO_ASUNTO)).toBe(true);
+    expect(c.vistaPrevia).toBe(VISTA_PREVIA);
+    expect(c.texto).toContain(LINEA_FINAL);
+    for (const texto of [COMIENZO_ASUNTO.trim(), VISTA_PREVIA, LINEA_FINAL]) expect(diseno).toContain(texto);
+  });
+
+  it("RF-66 · C14 · el boletín sin botón de agenda ni oferta", () => {
+    const prueba = catalogo({
+      atencion: [{ asunto: "Asunto de prueba", caso: "Caso de prueba.", idea: "Idea de prueba.", confirmado: true }],
+    });
+    const c = armarCorreoBoletin(FEBRERO, DATOS, prueba);
+
+    expect(c.asunto).toBe("Un caso real de IA aplicada a PyMEs · febrero");
+    expect(c.vistaPrevia).toBe(VISTA_PREVIA);
+    const posiciones = [
+      "Hola Ana:",
+      "Caso de prueba.",
+      "Idea de prueba.",
+      "Equipo iapro",
+      LINEA_FINAL,
+      DATOS.enlaceBaja,
+      DATOS.enlacePrivacidad,
+    ].map((t) => c.texto.indexOf(t));
+    expect(posiciones).not.toContain(-1);
+    expect(posiciones).toEqual([...posiciones].sort((a, b) => a - b));
+    expect(c.html).toContain("Caso de prueba.");
+    expect(c.html).toContain("Idea de prueba.");
+    for (const prohibido of [DATOS.enlaceAgenda, "/agendar", "Elegir", "agendar", "Agendar", "Asunto de prueba"]) {
+      expect(c.texto, prohibido).not.toContain(prohibido);
+      expect(c.html, prohibido).not.toContain(prohibido);
+    }
+    expect(armarCorreoBoletin(FEBRERO, { ...DATOS, nombre: "" }, prueba).texto.startsWith("Hola:")).toBe(true);
+  });
+
+  it("RF-66 · C15 · la rotación general, igual para todos", () => {
+    const prueba = catalogo({
+      atencion: [caso("A1"), caso("A2", false)],
+      documentos: [caso("D1")],
+      ventas: [caso("V1")],
+    });
+    for (const [mes, id] of ["A1", "D1", "V1", "A1"].entries()) {
+      const ahora = new Date(Date.UTC(2027, mes, 15, 13));
+      const conProceso = armarCorreoBoletin(ahora, DATOS, prueba);
+      const sinProceso = armarCorreoBoletin(ahora, { ...DATOS, proceso: undefined }, prueba);
+      expect(conProceso.texto, `mes ${mes + 1}`).toContain(`Caso ${id}.`);
+      expect(conProceso.texto, `mes ${mes + 1}`).toContain(`Idea ${id}.`);
+      expect(conProceso.texto).not.toContain("A2");
+      expect(sinProceso.html).toBe(conProceso.html);
+    }
+
+    const sinConfirmados = catalogo({ atencion: [caso("A1", false)], ventas: [caso("V1", false)] });
+    const generico = contenidoS3(0, undefined, catalogo({}));
+    const c = armarCorreoBoletin(FEBRERO, DATOS, sinConfirmados);
+    expect(c.texto).toContain(generico.caso);
+    expect(c.texto).toContain(generico.idea);
+    expect(c.texto).not.toContain("Caso A1.");
+  });
+
+  it("RF-66 · C16 · el mes en hora de Chile y el escape", () => {
+    expect(codigoBoletin(FEBRERO)).toBe("boletin-2027-02");
+    expect(codigoBoletin(new Date("2027-03-01T02:30:00.000Z"))).toBe("boletin-2027-02");
+    expect(codigoBoletin(new Date("2027-12-10T13:00:00.000Z"))).toBe("boletin-2027-12");
+
+    const c = armarCorreoBoletin(FEBRERO, {
+      ...DATOS,
+      nombre: '<img src=x onerror="alert(1)">',
+      empresa: "<b>Hack</b>",
+    });
+    expect(c.html).not.toContain("<img src=x");
+    expect(c.html).toContain("&lt;img src=x");
+    for (const texto of [c.asunto, c.vistaPrevia, c.texto]) expect(texto).not.toMatch(/[!¡{}[]/);
   });
 });

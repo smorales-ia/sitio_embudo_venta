@@ -152,8 +152,8 @@ describe("RF-61 · S1 sobre Supabase", () => {
       expect(decodeURIComponent(lecturas[0].url)).toContain("citas(");
       // Todo se lee de `leads` con sus tablas embebidas: nada se pide aparte ni por lead.
       expect(llamadas(f).filter((c) => c.metodo === "GET")).toHaveLength(lecturasLeads(f).length);
-      // Una de S1, una de S2 y, desde RF-65, una de S3.
-      expect(lecturasLeads(f).length).toBeLessThanOrEqual(3);
+      // Una de S1, una de S2, desde RF-65 una de S3 y, desde RF-66, una de S4.
+      expect(lecturasLeads(f).length).toBeLessThanOrEqual(4);
 
       const encoladas = salidas(f);
       expect(encoladas).toHaveLength(1);
@@ -1486,5 +1486,235 @@ describe("RF-65 · S3: un correo cada 15 días, la invitación cada 2 meses y la
       expect(url).not.toContain("@");
       expect(url).not.toContain("%40");
     }
+  });
+});
+
+describe("RF-66 · S4: el boletín mensual", () => {
+  // Lunes 1 de febrero de 2027, 10:00 en Chile.
+  const A = new Date("2027-02-01T13:00:00.000Z");
+  // La spec usa `id: "lead-s4"`, que `firmarToken` rechaza (RN-13: número o uuid): aquí va su uuid inventado.
+  const ID_B = "00000000-0000-4000-8000-000000000066";
+  const EMAIL_B = "pedro@ejemplo.cl";
+  const CLAVE = (mes: string, id = ID_B) => `secuencia:${id}:boletin-${mes}`;
+
+  const boletin = (cambios: Record<string, unknown> = {}) => ({
+    id: ID_B,
+    email: EMAIL_B,
+    nombre: "Pedro Prueba",
+    empresa: null,
+    oferta: "diagnostico",
+    calificacion: "no_es_para_ti",
+    proceso_principal: null,
+    consentimiento_marketing: true,
+    correo_secuencia: "s4",
+    correo_estado: null,
+    correo_ultimo_envio: null,
+    boletin_ultimo_envio: "2027-01-04T14:00:00Z" as string | null,
+    citas: [],
+    correo_eventos: [],
+    ...cambios,
+  });
+
+  const lecturasS4 = (f: F) =>
+    lecturasLeads(f).filter((c) => decodeURIComponent(c.url).includes("correo_secuencia=eq.s4"));
+  const boletines = (f: F) =>
+    salidas(f).filter((c) => (c.body?.carga as Carga).etiqueta.startsWith("boletin-"));
+
+  async function correr(cambios: Record<string, unknown> = {}, ahora = A) {
+    const f = supabaseSimulado([boletin(cambios)]);
+    const logger = await pasada(f, { ahora });
+    return { f, logger };
+  }
+
+  /** La única salida de la pasada es el boletín del mes. */
+  function unBoletin(f: F, mes: string, motivo = mes) {
+    expect(salidas(f), motivo).toHaveLength(1);
+    expect(salidas(f)[0].body, motivo).toMatchObject({ clave: CLAVE(mes), lead_id: ID_B });
+  }
+
+  /** La lectura de S4 se hizo y no encoló nada. */
+  function sinBoletin(f: F, motivo: string) {
+    expect(lecturasS4(f), motivo).toHaveLength(1);
+    expect(boletines(f), motivo).toHaveLength(0);
+  }
+
+  it("RF-66 · C17 · S4 recibe solo el boletín", async () => {
+    const { f } = await correr();
+
+    expect(lecturasS4(f)).toHaveLength(1);
+    const url = decodeURIComponent(lecturasS4(f)[0].url);
+    expect(url).toContain("consentimiento_marketing=is.true");
+    expect(lecturasS4(f)[0].url).not.toContain("@");
+    expect(lecturasS4(f)[0].url).not.toContain("%40");
+
+    expect(salidas(f)).toHaveLength(1);
+    expect(salidas(f)[0].body).toMatchObject({
+      destino: "correo",
+      tipo: "secuencia",
+      lead_id: ID_B,
+      clave: CLAVE("2027-02"),
+    });
+    const carga = cargaDe(f);
+    expect(carga.etiqueta).toBe("boletin-2027-02");
+    expect(carga.destinatario).toBe(EMAIL_B);
+    expect(carga.asunto).toBe("Un caso real de IA aplicada a PyMEs · febrero");
+    expect(Object.keys(carga).sort()).toEqual([
+      "asunto",
+      "cabeceras",
+      "destinatario",
+      "etiqueta",
+      "html",
+      "nombre",
+      "texto",
+    ]);
+
+    expect(parches(f)).toHaveLength(1);
+    expect(parches(f)[0].url).toBe(`${REST}/leads?id=eq.${ID_B}`);
+    expect(parches(f)[0].body).toStrictEqual({
+      correo_ultimo_envio: A.toISOString(),
+      boletin_ultimo_envio: A.toISOString(),
+    });
+    expect(eventos(f)).toHaveLength(1);
+    expect(eventos(f)[0].body).toStrictEqual({
+      lead_id: ID_B,
+      codigo: "boletin-2027-02",
+      tipo: "enviado",
+      en: A.toISOString(),
+    });
+
+    // Orden (RO-06): primero se encola, después se marca y al final el evento.
+    const escrituras = llamadas(f)
+      .filter((c) => c.metodo !== "GET")
+      .map((c) => c.url);
+    expect(escrituras).toEqual([salidas(f)[0].url, parches(f)[0].url, eventos(f)[0].url]);
+  });
+
+  it("RF-66 · C18 · el boletín no lleva llamado a agendar", async () => {
+    const { f } = await correr();
+    unBoletin(f, "2027-02");
+    const carga = cargaDe(f);
+    for (const prohibido of ["/agendar", "Elegir", "agendar"]) {
+      expect(carga.html, prohibido).not.toContain(prohibido);
+      expect(carga.texto, prohibido).not.toContain(prohibido);
+    }
+    expect(carga.texto).toContain(`${SITIO}/email/baja?t=`);
+    expect(carga.html).toContain(`${SITIO}/email/baja?t=`);
+    expect(carga.cabeceras["List-Unsubscribe"]).toContain("/api/email/baja?t=");
+    expect(carga.cabeceras["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+  });
+
+  it("RF-66 · C19 · un solo boletín por mes calendario", async () => {
+    const enviado = { boletin_ultimo_envio: "2027-02-01T13:00:00Z" };
+    const mismoMes = await correr(enviado, new Date("2027-02-26T13:00:00.000Z"));
+    sinBoletin(mismoMes.f, "26 de febrero");
+
+    const marzo = await correr(enviado, new Date("2027-03-01T13:00:00.000Z"));
+    unBoletin(marzo.f, "2027-03");
+    expect(cargaDe(marzo.f).asunto).toBe("Un caso real de IA aplicada a PyMEs · marzo");
+
+    const primero = await correr({ boletin_ultimo_envio: null });
+    unBoletin(primero.f, "2027-02", "sin boletín previo");
+  });
+
+  it("RF-66 · C20 · RN-25 también en el boletín", async () => {
+    const unDia = await correr({ boletin_ultimo_envio: null, correo_ultimo_envio: "2027-01-31T13:00:00Z" });
+    sinBoletin(unDia.f, "1 día");
+
+    const dosDias = await correr({ boletin_ultimo_envio: null, correo_ultimo_envio: "2027-01-30T13:00:00Z" });
+    unBoletin(dosDias.f, "2027-02", "2 días");
+
+    const otroMes = await correr(
+      { boletin_ultimo_envio: "2027-03-31T13:00:00Z", correo_ultimo_envio: null },
+      new Date("2027-04-01T13:00:00.000Z"),
+    );
+    sinBoletin(otroMes.f, "otro mes, 1 día");
+  });
+
+  it("RF-66 · C21 · quién recibe el boletín y quién no", async () => {
+    const no: Array<Record<string, unknown>> = [
+      ...["baja", "rebote", "queja", "convertido", "pausado"].map((correo_estado) => ({ correo_estado })),
+      { consentimiento_marketing: false },
+      { correo_secuencia: "s3" },
+      { correo_secuencia: "ninguna" },
+    ];
+    for (const cambios of no) {
+      const { f } = await correr(cambios);
+      sinBoletin(f, JSON.stringify(cambios));
+    }
+
+    const si: Array<Record<string, unknown>> = [
+      { correo_estado: "activo" },
+      { correo_estado: "terminado" },
+      { correo_estado: "agendo" },
+      { oferta: "escritura" },
+    ];
+    for (const cambios of si) {
+      const { f } = await correr(cambios);
+      expect(boletines(f), JSON.stringify(cambios)).toHaveLength(1);
+      expect(boletines(f)[0].body?.clave, JSON.stringify(cambios)).toBe(CLAVE("2027-02"));
+    }
+  });
+
+  it("RF-66 · C22 · horario hábil e importación también en S4", async () => {
+    // Gemelo: en horario hábil y con la importación hecha, S4 sí se lee.
+    const habil = await correr();
+    expect(lecturasS4(habil.f)).toHaveLength(1);
+
+    const sabado = await correr({}, new Date("2027-02-06T13:00:00.000Z"));
+    expect(lecturasS4(sabado.f)).toHaveLength(0);
+    expect(salidas(sabado.f)).toHaveLength(0);
+
+    const sinImportacion = supabaseSimulado([boletin()]);
+    await pasada(sinImportacion, { ahora: A, importacionS1Hecha: false });
+    expect(lecturasS4(sinImportacion)).toHaveLength(0);
+    expect(salidas(sinImportacion)).toHaveLength(0);
+  });
+
+  it("RF-66 · C23 · si Supabase o la cola fallan nadie se queda esperando", async () => {
+    const lecturaRota = (status: number, cuerpo: string) =>
+      vi.fn<typeof fetch>(async (url, init) => {
+        const u = String(url);
+        if ((init?.method ?? "GET") === "GET") {
+          if (decodeURIComponent(u).includes("correo_secuencia=eq.s4")) return new Response(cuerpo, { status });
+          return Response.json([]);
+        }
+        return new Response(null, { status: 201 });
+      });
+
+    for (const [status, cuerpo, evento] of [
+      [400, JSON.stringify({ code: "42703" }), "secuencia_sin_migracion"],
+      [500, "{}", "secuencia_supabase_fallido"],
+    ] as const) {
+      const f = lecturaRota(status, cuerpo);
+      const logger = await pasada(f, { ahora: A });
+      expect(boletines(f), evento).toHaveLength(0);
+      const lineas = textoLogs(logger)
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => JSON.parse(l) as Record<string, unknown>)
+        .filter((l) => l.secuencia === "s4");
+      expect(lineas.map((l) => l.evento), evento).toEqual([evento]);
+      expect(textoLogs(logger)).not.toContain(EMAIL_B);
+      expect(textoLogs(logger)).not.toContain("Pedro");
+    }
+
+    const roto = supabaseSimulado([boletin()], { salidas: 500 });
+    await pasada(roto, { ahora: A });
+    expect(salidas(roto).length).toBeGreaterThan(0);
+    for (const s of salidas(roto)) expect(s.body?.clave).toBe(CLAVE("2027-02"));
+    expect(parches(roto)).toHaveLength(0);
+    expect(eventos(roto)).toHaveLength(0);
+
+    const sano = await correr();
+    unBoletin(sano.f, "2027-02");
+  });
+
+  it("RF-66 · C24 · tope de 50 boletines por pasada", async () => {
+    const uid = (i: number) => `00000000-0000-4000-8000-${String(6600 + i).padStart(12, "0")}`;
+    const f = supabaseSimulado(Array.from({ length: 51 }, (_, i) => boletin({ id: uid(i) })));
+    await pasada(f, { ahora: A });
+    expect(salidas(f).map((c) => (c.body?.carga as Carga).etiqueta)).toEqual(
+      Array.from({ length: 50 }, () => "boletin-2027-02"),
+    );
   });
 });
