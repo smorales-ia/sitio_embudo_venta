@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 483,
+      "detalle": "El comentario de urlLeadsS3 dice que los embebidos traen «los envíos de S3», pero el filtro correo_eventos.tipo=eq.enviado trae también los de S1, S2 y SE (la app los separa con CODIGO_S3). El resultado es correcto; la lectura trae filas de más.",
+      "sugerencia": "Agregar el filtro \"correo_eventos.codigo=like.s3-e*\" junto al de tipo y reemplazar el comentario de la línea 482, o corregir el comentario de la línea 470 para que diga «todos los envíos»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 574,
+      "detalle": "Dos comentarios quedaron viejos con S3: «Lo que S1 y S2 necesitan del lead» (línea 574) y «Lo usan S1 y S2» en entregarCorreo (línea 694). S3 usa las dos cosas.",
+      "sugerencia": "Escribir «S1, S2 y S3» en ambos."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 840,
+      "detalle": "La lista de estados «en curso» de S3 se arma dos veces con la misma expresión (líneas 475 y 840).",
+      "sugerencia": "Declarar una constante junto a ESTADOS_S3_EN_CURSO (por ejemplo const S3_EN_CURSO_PGRST) y usarla en urlLeadsS3 y en pasadaS3."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.test.ts",
+      "linea": 1353,
+      "detalle": "lecturaCompleta mira las columnas y que aparezca «pausado», pero ninguna prueba de RF-65 afirma la ventana de 30 días de los pausados (S3_REACTIVA_VENTANA_MS) ni el orden por correo_ultimo_envio: el Supabase simulado devuelve las filas sin filtrar, así que un cambio en ese filtro no pondría nada en rojo. Es opcional (archivo del candado: solo probador-rojo).",
+      "sugerencia": "Si hay otra vuelta, afirmar en C9 que la URL decodificada contiene «correo_ultimo_clic.gte.2026-12-13T13:00:00.000Z» y «order=correo_ultimo_envio.asc.nullsfirst»."
+    }
+  ]
+}

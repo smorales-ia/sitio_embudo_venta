@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 153,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T18:45:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Candado por agente · FA-141", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§3 SÍ (quién recibe, pausa, reactivación) · §5 C7-C15 · §6 riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "seccion": "pendiente de la vuelta 1 → 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/aprendizajes/05-revisor-seguridad-bloque1-vuelta3.json", "seccion": "qué se revisó en el bloque 1, para no repetir y usar tuberías sin scratchpad", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "versión 3 · alcance", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad · Reglas (UTM sin dato personal, RN-13)", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Pantalla y servidor", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "escapar, saludo, bloqueHtml, pieHtml (313-369)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (110-149): cabeceras y qué devuelve en error", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "S3 pausa y reactiva con la condición de estado en el filtro del PATCH: una baja, rebote, queja o convertido que llegó entre la lectura y la escritura nunca se pisa (RN-27).",
+      "causa_raiz": "Una secuencia que escribe correo_estado puede devolver a marketing a quien se dio de baja si el PATCH va solo por id. Se revisó la URL de cada escritura de estado, no solo el cuerpo.",
+      "solucion": "La pausa lleva `correo_secuencia=eq.s3&or=(correo_estado.is.null,correo_estado.in.(terminado,agendo,activo))` y la reactivación `correo_secuencia=eq.s3&correo_estado=eq.pausado`; además decisionS3 corta con consentimiento_marketing !== true y la lectura filtra consentimiento_marketing=is.true.",
+      "prevencion": "Al revisar una secuencia nueva, leer las tres capas juntas: filtro de la lectura, guardas de la decisión pura y condición del PATCH. Si una escritura de estado va sin condición, es al menos media.",
+      "firma": "secretos/patch-de-estado-condicionado-no-pisa-baja",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-27", "RF-65"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 480, "extracto": "`or=(correo_estado.is.null,correo_estado.in.(${enCurso}),and(correo_estado.eq.pausado,or(correo_ultimo_clic.gte.${reciente},fecha_consentimiento.gte.${reciente})))`" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 519, "extracto": "if (!lead.email || lead.correo_secuencia !== \"s3\" || lead.consentimiento_marketing !== true) return null;" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 851, "extracto": "const condicion = pausa ? `correo_secuencia=eq.s3&or=(correo_estado.is.null,correo_estado.in.(${enCurso}))` : \"correo_secuencia=eq.s3&correo_estado=eq.pausado\";" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 1393, "extracto": "RF-65 · C11 · quién recibe S3 y quién no: baja, rebote, queja, convertido y consentimiento false no reciben s3-e<k>" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya existe: RF-65 · C7 (filtro del PATCH de pausa), C9 (filtro correo_estado=eq.pausado) y C11 (estados que no reciben).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Los logs de S3 llevan solo evento, secuencia, lead_id, clave, código y status; el test C13 afirma que ni el email ni el nombre aparecen en lo que recibe el logger.",
+      "causa_raiz": "Una lectura de PostgREST que falla tienta a volcar la fila o el cuerpo del error al log. pedirSupabase devuelve solo status, attempts, error y codigo, y aLosLogs recibe un objeto armado a mano.",
+      "solucion": "Verificado con grep de aLosLogs/logger.log en el archivo (686, 716-744, 783, 798, 833-835, 859, 909, 925, 942) y con C13 (test:1456), que recorre el texto de los logs buscando el email y el nombre.",
+      "prevencion": "Para cualquier pasada que lea Supabase: afirmar en el test que el texto completo del logger no contiene ninguno de los datos personales de las filas simuladas. Es barato y vigila todas las ramas de error a la vez.",
+      "firma": "secretos/logs-de-pasada-sin-datos-personales",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-65"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 686, "extracto": "const aLosLogs = (logger: Logger, evento: string, datos: Record<string, unknown>) => logger.error(JSON.stringify({ evento, ...datos }));" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 835, "extracto": "aLosLogs(logger, \"secuencia_supabase_fallido\", { secuencia: \"s3\", status: lectura.status ?? null, intentos: lectura.attempts });" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 1456, "extracto": "for (const dato of [EMAIL_L, \"beto@ejemplo.cl\", \"Ana Prueba\"]) expect(textoLogs(logger)).not.toContain(dato);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya existe: RF-65 · C13.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El quincenal y la invitación de S3 se revisan por el armador que reutilizan: armarMarketing pasa nombre, empresa, asunto y enlaces por escapar() de email-s1.ts; nada del lead llega crudo al HTML.",
+      "causa_raiz": "El riesgo de inyección en un correo no está en la plantilla nueva sino en si concatena HTML por su cuenta. S3 solo aporta bloques y los entrega a armarMarketing → bloqueHtml/saludo/pieHtml.",
+      "solucion": "Leídas las funciones de escape (email-s1.ts:313-369): el href del botón y de la baja va con escapar(), conDatos reemplaza {empresa} antes de escapar, y el asunto va escapado en el <title>. primerNombre parte por el primer token sin espacios (52-53), así que el asunto de la invitación no puede llevar saltos de línea.",
+      "prevencion": "Al revisar textos de correo nuevos, buscar que el archivo de contenido no construya `<` ni `href=` con datos del lead fuera del armador común; si lo hace, es alta.",
+      "firma": "secretos/plantilla-de-correo-reutiliza-escape-comun",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-65", "RN-13"],
+      "evidencia": [
+        { "ruta": "src/content/email-campana.ts", "linea": 329, "extracto": "export function armarQuincenalS3(contenido: ContenidoS3, d: DatosCorreo): CorreoArmado { … return armarMarketing(contenido.asunto, VISTA_PREVIA_QUINCENAL_S3, [{ p: contenido.caso }, idea], d, CIERRE_QUINCENAL_S3);" },
+        { "ruta": "src/content/email-s1.ts", "linea": 345, "extracto": "function bloqueHtml(b: Bloque, d: DatosCorreo): string { if (\"boton\" in b) { return `<p …><a href=\"${escapar(d.enlaceAgenda)}\" …>${escapar(conDatos(b.boton, d))}</a></p>`; }" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 1241, "extracto": "expect(carga.html).toContain(`utm_source=email&amp;utm_medium=s3&amp;utm_content=s3-e${n}`);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE '<[a-z]+[^>]*\\$\\{' src/content/email-campana.ts fuera de armarMarketing y armarAvisoAsistencia debe salir vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "El sha de 04-gate.json (8e55b88) y HEAD solo difieren en .fabrica/: se revisó lo que el gate probó. El barrido de secretos fue con tuberías, sin archivo en el scratchpad (lección del bloque 1).",
+      "solucion": "`git diff 8e55b88..HEAD --name-only | grep -v '^.fabrica/'` sin salida; `git diff origin/dev...HEAD | grep -E '^\\+' | grep -iE <patrones>` encadenado, sin volcar a disco.",
+      "firma": "factory/sha-del-gate-igual-al-codigo-revisado",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff 8e55b88..HEAD --name-only | grep -v '^\\.fabrica/'", "extracto": "(ninguno) · exit 1" },
+        { "ruta": ".fabrica/tareas/153/04-gate.json", "linea": 3, "extracto": "\"sha\": \"8e55b88460172b6cbbf4052006d05c931a7b091a\"" },
+        { "comando": "git diff origin/dev...HEAD ':(exclude).fabrica' | grep -E '^\\+' | grep -iE 'sb_secret|pat-|Bearer [A-Za-z0-9]|x-api-key|hooks\\.slack|eyJ…|ghp_|xkeysib-|NEXT_PUBLIC_(HUBSPOT|SUPABASE|BREVO|N8N|META)'", "extracto": "(ninguna coincidencia en el código; en .fabrica/ solo los placeholders sb_secret_x, secreto-de-prueba y el barrido del bloque 1 que los nombra)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya lo mide scripts/fabrica/riesgo.mjs (#409).",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

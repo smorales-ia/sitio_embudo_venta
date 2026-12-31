@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 278,
+      "detalle": "Este bloque activa el envío de S3 y el banco de casos sigue vacío: todos los quincenales salen iguales (mismo asunto, caso e idea) cada 15 días hasta que haya casos confirmados. Es lo que ordenan la Spec §2.7.1 y el supuesto S3 de RN-27, no un defecto del código.",
+      "sugerencia": "Sin cambio de código. Dejarlo en los pendientes del PR: antes de activar el envío, Sergio debe tener casos escritos en el diseño §6.4 y confirmados."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 541,
+      "detalle": "El quincenal no trae ningún enlace de contenido (solo baja y privacidad), así que en los primeros 90 días la única ocasión de clic válido es la invitación s3-e5 (día 60). Quien lee todos los correos y no aprieta ese botón queda pausado sin saberlo. El código cumple RF-65 y el diseño §6.4.",
+      "sugerencia": "Sin cambio de código. Decisión de producto para Sergio en los pendientes del PR: si la pausa a los 90 días sigue así o el quincenal debe ofrecer algo que se pueda abrir con un clic (sin botón de agenda)."
+    }
+  ]
+}
