@@ -1,0 +1,117 @@
+{
+  "id": "148",
+  "titulo": "[lección a código] pnpm test da un falso rojo en Windows: un test compara literales con salto de línea contra un archivo",
+  "rama": "fabrica/148-falso-rojo-windows-salto-linea",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-30T02:29:02.308Z",
+      "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T02:30:13.292Z",
+      "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "BLOQUEADO: spec: avanzar rechazó 01-spec.md por formato dos veces seguidas (FA-137: C3 usa git archive, find -exec y git show sin excluir .fabrica, que el auditor ciego no puede correr)",
+      "fecha": "2026-12-30T02:38:56.317Z",
+      "sesion": "cse_019NUukAZkq5CXkeoaGzwgTE"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "desbloqueada: FA-137 en C3: la regla de como escribir el comando de un criterio para que el auditor ciego lo pueda correr quedo en docs/brain/reglas/comandos.md (PR #168, mergeado en dev y mezclado en esta rama)",
+      "fecha": "2026-12-30T23:12:17.362Z",
+      "sesion": "cse_012gisQNRo53H4iwAvTjtpS1"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "reanudada",
+      "fecha": "2026-12-30T23:13:51.884Z",
+      "sesion": "cse_019NUukAE3vG3fcpCz3E1ryF"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-30T23:17:43.212Z",
+      "sesion": "cse_019NUukAE3vG3fcpCz3E1ryF"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: archivos reservados por #151 (tanda): src/lib/email/rutas.test.ts",
+      "fecha": "2026-12-30T23:17:58.667Z",
+      "sesion": "cse_019NUukAE3vG3fcpCz3E1ryF"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T02:53:20.161Z",
+      "sesion": "cse_019NUukBeJxak493PZDrie7t"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T02:55:48.049Z",
+      "sesion": "cse_019NUukBeJxak493PZDrie7t"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: el candado cierra todos los tests porque .fabrica/tareas/79/ entró a dev sin estado.json ni 02-pruebas.md (candado.mjs testsDeEtapa2); además la spec quedó vieja tras la mezcla (15 lecturas, no 12)",
+      "fecha": "2026-12-31T02:58:15.804Z",
+      "sesion": "cse_019NUukBeJxak493PZDrie7t"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "desbloqueada: el candado ya no cierra todos los tests: la carpeta .fabrica/tareas/79/ recuperó su estado.json (etapa «cerrada») en el PR #184, commit 1801b78, mezclado en dev y ahora traído a esta rama; comprobado con testsDeEtapa2, que devuelve todos:false y 0 rutas cerradas. Queda por rehacer la otra mitad del motivo antes de construir: 01-spec.md está vieja (C1, C2, C4 y §4 dicen 12 lecturas y en dev son 15); el recuento ya está hecho en 02-pruebas.md y en src/lib/fin-de-linea.test.ts, que falla con las 15",
+      "fecha": "2026-12-31T13:52:26.811Z",
+      "sesion": "cse_012gisQLbfMQynud2ETbeA5n"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T14:22:56.838Z",
+      "sesion": "cse_012gisQNZg6TSZBhsrjHStVx"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "BLOQUEADO: construccion: el candado cierra los 12 tests a modificar porque candado.mjs (testsDeEtapa2/rutasDeTests) lee todas las rutas .test.ts de 02-pruebas.md, no solo su sección Candado, y el aviso y la lista de C1 de ese informe los nombran",
+      "fecha": "2026-12-31T14:28:48.863Z",
+      "sesion": "cse_012gisQNZg6TSZBhsrjHStVx"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "fuera de la fabrica: Sergio la saco el 31-dic-2026 (2 de 3 desbloqueos gastados) porque la entrega ES modificar 12 pruebas existentes y el candado esta hecho para que ningun agente las toque. Hecha a mano en el PC, con 17 lecturas (dev sumo dos despues de la spec) y el guardian src/lib/fin-de-linea.test.ts tal cual lo dejo el probador: https://github.com/smorales-ia/sitio_embudo_venta/pull/196",
+      "fecha": "2026-12-31T17:35:59Z",
+      "sesion": "local_982503138065"
+    }
+  ],
+  "desbloqueos": [
+    {
+      "fecha": "2026-12-30T23:12:17.362Z",
+      "arreglo": "FA-137 en C3: la regla de como escribir el comando de un criterio para que el auditor ciego lo pueda correr quedo en docs/brain/reglas/comandos.md (PR #168, mergeado en dev y mezclado en esta rama)",
+      "bloqueo": {
+        "etapa": "spec",
+        "motivo": "spec: avanzar rechazó 01-spec.md por formato dos veces seguidas (FA-137: C3 usa git archive, find -exec y git show sin excluir .fabrica, que el auditor ciego no puede correr)",
+        "fecha": "2026-12-30T02:38:56.317Z"
+      }
+    },
+    {
+      "fecha": "2026-12-31T13:52:26.811Z",
+      "arreglo": "el candado ya no cierra todos los tests: la carpeta .fabrica/tareas/79/ recuperó su estado.json (etapa «cerrada») en el PR #184, commit 1801b78, mezclado en dev y ahora traído a esta rama; comprobado con testsDeEtapa2, que devuelve todos:false y 0 rutas cerradas. Queda por rehacer la otra mitad del motivo antes de construir: 01-spec.md está vieja (C1, C2, C4 y §4 dicen 12 lecturas y en dev son 15); el recuento ya está hecho en 02-pruebas.md y en src/lib/fin-de-linea.test.ts, que falla con las 15",
+      "bloqueo": {
+        "etapa": "construccion",
+        "motivo": "construccion: el candado cierra todos los tests porque .fabrica/tareas/79/ entró a dev sin estado.json ni 02-pruebas.md (candado.mjs testsDeEtapa2); además la spec quedó vieja tras la mezcla (15 lecturas, no 12)",
+        "fecha": "2026-12-31T02:58:15.804Z"
+      }
+    }
+  ],
+  "issue_huella": "f586d23be82b1046"
+}

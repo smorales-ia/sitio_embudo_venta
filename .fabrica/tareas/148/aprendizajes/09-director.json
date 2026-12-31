@@ -1,0 +1,126 @@
+{
+  "version": 3,
+  "issue": 148,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_012gisQNZg6TSZBhsrjHStVx",
+  "fecha": "2026-12-31T14:45:00Z",
+  "paso": "construccion",
+  "operacion": {
+    "minutos": 54,
+    "relanzados": [
+      {
+        "agente": "redactor-spec",
+        "motivo": "avanzar spec RECHAZADO por formato: C3 usaba git archive (FA-137); se relanzó con «Reintento: termina desde ahí»"
+      },
+      {
+        "agente": "redactor-spec",
+        "motivo": "spec vieja tras la mezcla de dev (12 → 15 lecturas): se relanzó en etapa construccion con «actualiza la spec» para no construir sobre criterios imposibles"
+      }
+    ],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Sin terminal, redactor-spec escribe comandos que la ceguera veta (git archive, find -exec, git show sin excluir .fabrica) y falla 2 veces; debe poder validar su spec o tener la lista.",
+      "firma": "spec/criterio-comando-vetado-ceguera",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "FA-137"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs avanzar 148 spec ok",
+          "extracto": "C3: «git archive» … C3: «find -exec» … «git show» mostraría también los informes de .fabrica/tareas/ (FA-137: reescribe ese criterio)"
+        }
+      ],
+      "destino_sugerido": "skill",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "Una carpeta de tarea en dev sin estado.json ni 02-pruebas.md (la 79) hace que candado.mjs la tome por activa y cierre todos los tests a las tareas siguientes.",
+      "firma": "candado/carpeta-sin-estado-cierra-todo",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "ls .fabrica/tareas/79/",
+          "extracto": "03-construccion.md 05-rev-seguridad.json aprendizajes"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-03",
+      "tipo": "leccion",
+      "resumen": "Una tarea que espera días vuelve con la spec vieja tras la mezcla (líneas y cantidad de casos): falta un paso para rehacer la spec si la mezcla toca su §4.",
+      "firma": "espera/spec-vieja-tras-mezcla",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "probador-rojo #148",
+          "extracto": "15 lecturas sin normalizar, la spec dice 12"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-04",
+      "tipo": "leccion",
+      "resumen": "candado.mjs pone bajo candado toda ruta .test.ts de 02-pruebas.md, no solo la sección «Candado»: si el informe nombra los tests a modificar, el constructor no puede tocarlos.",
+      "firma": "candado/lee-todo-el-informe-de-pruebas",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "constructor #148 vuelta 1",
+          "extracto": "«src/lib/<x>.test.ts es un test de la etapa 2 (bajo candado)» en las 15 ediciones; 02-pruebas.md da 18 rutas"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": true,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-05",
+      "tipo": "leccion",
+      "resumen": "No hay camino en estado.mjs para volver a la etapa spec cuando la mezcla deja la spec vieja en construcción; hubo que relanzar redactor-spec fuera de su etapa.",
+      "firma": "estado/sin-vuelta-a-spec-tras-mezcla",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs ver 148",
+          "extracto": "etapa: construccion · motivo: 01-spec.md está vieja"
+        }
+      ],
+      "destino_sugerido": "issue_fabrica",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
