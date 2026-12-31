@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { sitio } from "@/content/landing";
 import { menuSitio } from "@/content/sitio";
-import { esRutaDelSitio } from "@/lib/sitio";
+import { esRutaDelSitio, inicioDeLaOferta } from "@/lib/sitio";
 
 /**
  * Encabezado. En el sitio (Home y /documentos) lleva el logo y el menú; en el embudo, solo el wordmark "iapro"
@@ -52,7 +52,7 @@ export function SiteHeader() {
     <header className="px-4 pt-5 pb-2">
       <div className="mx-auto flex max-w-xl items-center">
         <Link
-          href="/empezar"
+          href={inicioDeLaOferta(pathname)}
           className="text-2xl font-extrabold tracking-tight text-primary"
           aria-label="iapro, ir al inicio"
         >

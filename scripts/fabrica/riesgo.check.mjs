@@ -10,8 +10,8 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import {
-  buscarGitDeGitHubDesktop, elegirGit, evaluar, globARegex, leerJson, MARCA_SIN_REVISION, parsearNameStatus, parsearNumstat, principal, reglaDeRuta,
-  RODAJE_ADJUNTOS,
+  buscarGitDeGitHubDesktop, contextoGate, elegirGit, evaluar, globARegex, leerJson, MARCA_SIN_REVISION, parsearNameStatus, parsearNumstat, principal,
+  RE_GATE_TAREA, reglaDeRuta, RODAJE_ADJUNTOS,
 } from './riesgo.mjs'
 import { MARCA_CON_REVISION, MARCA_SIN_REVISION as MARCA_DE_ADJUNTOS } from './adjuntos.mjs'
 
@@ -407,6 +407,22 @@ test('#409: un archivo del cambio que cambió después del gate sube a medio; lo
   assert.equal(evaluar([{ estado: 'R100', rutaAnterior: 'lib/x.ts', ruta: 'lib/y.ts' }, m(GATE)], { gate: [{ archivo: GATE, sha: SHA, rutas: ['lib/x.ts'] }] }).nivel, 'medio')
 })
 
+test('#409: el gate de un bloque de tanda y el de una reparación también se miran', () => {
+  // Hasta #409 el patrón pedía 04-gate.json justo en la carpeta de la tarea, y el gate de un bloque de tanda vive en
+  // `bloques/<k>/04-gate.json` (ahí lo mueve el estado, DF-041): la comprobación quedaba apagada en silencio en TODA
+  // tanda, y también en una sesión de reparación, cuyos informes llevan sufijo (FA-187).
+  for (const r of ['.fabrica/tareas/300/04-gate.json', '.fabrica/tareas/300/bloques/3/04-gate.json',
+    '.fabrica/tareas/300/04-gate-reparacion.json', '.fabrica/tareas/300/bloques/3/04-gate-reparacion.json'])
+    assert.ok(RE_GATE_TAREA.test(r), r)
+  for (const r of ['.fabrica/tareas/300/05-rev-codigo.json', '.fabrica/tareas/300/bloques/3/x/04-gate.json',
+    '.fabrica/tareas/04-gate.json', 'components/04-gate.json', '.fabrica/tareas/300/bloques/3/04-gate.json.bak'])
+    assert.ok(!RE_GATE_TAREA.test(r), r)
+  // y el nivel sube igual que con el gate de una tarea suelta
+  const bloque = '.fabrica/tareas/300/bloques/3/04-gate.json'
+  const r = evaluar([m('components/a.tsx'), m(bloque)], { gate: [{ archivo: bloque, sha: SHA, rutas: ['components/a.tsx'] }] })
+  assert.deepEqual([r.nivel, r.motivos.map((x) => x.archivo)], ['medio', ['components/a.tsx']])
+})
+
 test('#409: lo que trajo una mezcla de la integración y el cambio no toca no cuenta', () => {
   const r = evaluar([m('components/a.tsx'), m(GATE)], { gate: [{ archivo: GATE, sha: SHA, rutas: ['components/de-otra-tarea.tsx', 'lib/otra.ts'] }] })
   assert.deepEqual([r.nivel, r.motivos], ['bajo', []])
@@ -576,6 +592,29 @@ test('#409 · git real: lee el sha de 04-gate.json y compara con head', { skip: 
     assert.ok(riesgo('pr').motivos.some((x) => x.archivo === GATE && /no pude comprobar/.test(x.regla)))
     gate({}); commit('gate sin sha')
     assert.equal(riesgo('pr').nivel, 'bajo', 'un gate sin «sha» (de antes de #409) no se mira')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('#409 · git real: contextoGate lee el sha del gate de un bloque de tanda', { skip: !hayGit && 'no hay git' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'riesgo-gate-bloque-'))
+  const g = (...args) => execFileSync(GIT, ['-c', 'user.name=prueba', '-c', 'user.email=p@ejemplo.cl', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], { cwd: dir, encoding: 'utf8' })
+  const escribir = (ruta, txt) => { mkdirSync(dirname(join(dir, ruta)), { recursive: true }); writeFileSync(join(dir, ruta), txt) }
+  const commit = (msg) => { g('add', '-A'); g('commit', '-q', '-m', msg); return g('rev-parse', 'HEAD').trim() }
+  const BLOQUE = '.fabrica/tareas/300/bloques/3/04-gate.json'
+  try {
+    g('init', '-q', '-b', 'base')
+    escribir('components/a.tsx', 'base\n')
+    const probado = commit('construcción del bloque 3')
+    escribir(BLOQUE, JSON.stringify({ ok: true, pasos: [], sha: probado }))
+    commit('gate del bloque 3')
+    escribir('components/a.tsx', 'arreglo sin gate\n')
+    commit('arreglo después del gate')
+    const ctx = contextoGate('HEAD', [m('components/a.tsx'), m(BLOQUE)], GIT, dir)
+    assert.equal(ctx.length, 1)
+    assert.equal(ctx[0].archivo, BLOQUE)
+    assert.ok(ctx[0].rutas.includes('components/a.tsx'), JSON.stringify(ctx[0].rutas))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

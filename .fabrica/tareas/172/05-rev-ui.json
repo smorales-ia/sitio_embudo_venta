@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/SiteHeader.tsx",
+      "linea": 54,
+      "detalle": "El wordmark del embudo mide unos 32 px de alto (text-2xl sin alto mínimo), bajo los 44 px de toque en celular. Ya venía así en la rama de integración: el diff solo cambia el destino y la spec deja los estilos fuera del alcance.",
+      "sugerencia": "No cambiar en esta tarea. En una tarea de estilo, agregar inline-flex min-h-11 items-center al enlace, como en el menú del sitio."
+    }
+  ]
+}

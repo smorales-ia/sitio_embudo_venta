@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "issue": 172,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T02:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/01-spec.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial" },
+      { "ruta": "src/components/SiteHeader.tsx", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuáles son las secciones «Innegociables» y «Móvil» de la skill stack-app que el revisor de UI debe aplicar (qué interfaces son de teléfono)?",
+        "donde_busco": [".claude/skills/stack-app/SKILL.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-ui-01",
+      "tipo": "puntero_roto",
+      "resumen": "El revisor-ui cita §Innegociables y §Móvil de stack-app y esas secciones no existen; lo de móvil solo está en «Qué mira cada agente aquí».",
+      "firma": "factory/seccion-citada-inexistente",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "grep -n \"Móvil\" .claude/skills/stack-app/SKILL.md", "extracto": "sin coincidencias" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Chequear que cada «§Sección» de skill de proyecto citada por un agente exista como encabezado.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
