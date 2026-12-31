@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "tarea": "152",
+  "agente": "probador-rojo",
+  "fecha": "2026-12-31",
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "El criterio del aviso pide el nombre completo en el cuerpo y el primer nombre en el asunto, y armarAvisoAsistencia del bloque 1 usa un solo campo nombre para ambos; el constructor debe resolverlo al armar.",
+      "firma": "spec/contrato-entre-bloques",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "cat src/content/email-campana.ts", "extracto": "const valores = { nombre: d.nombre.trim() || d.email.trim(), ... }; datos.nombre: d.nombre.trim()" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "El candado rechaza copiar la carpeta src al directorio temporal, así que el probador no pudo ensayar sus mocks en verde fuera del repo.",
+      "firma": "factory/candado-copia-temporal",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "cp -r src docs content package.json tsconfig.json vitest.config.mts <temporal>/copia/", "extracto": "Bloqueado por el candado de probador-rojo: «src» es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-03",
+      "tipo": "leccion",
+      "resumen": "Rojo del bloque 2: 18 casos fallan por el comportamiento que falta o por los módulos que la spec crea, y typecheck deja solo el TS2307 del módulo nuevo.",
+      "firma": "tests/rojo-por-modulo-nuevo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/asistencia.test.ts src/lib/enlaces-saas.test.ts", "extracto": "Test Files 2 failed (2) · Tests 18 failed | 6 passed (24)" },
+        { "comando": "pnpm typecheck", "extracto": "asistencia.test.ts(166,42): error TS2307: Cannot find module '@/lib/correos/asistencia'" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
