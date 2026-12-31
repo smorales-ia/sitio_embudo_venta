@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T15:56:44Z",
+  "paso": "gate",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Frenos y gate", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "comandos", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/01-spec.md", "seccion": "§4 y §5", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

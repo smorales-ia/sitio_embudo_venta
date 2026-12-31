@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T16:10:00Z",
+  "paso": "auditoria",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Criterios estándar · Candado · Dónde se compila", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/01-spec.md", "seccion": "§3 alcance · §5 C1–C14 · §6 S1–S5", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera (ruta de la Spec)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 fila «Demo cancelada: el negocio vuelve a «Lead»»", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reservaEnSupabase · cancelacionEnSupabase · manejarWebhookCalendly", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase · entregarNegocio · encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "seccion": "aLosLogs · encolarAlDueno (para juzgar la excepción de C3)", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "etapaTrasCancelarDemo", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETIQUETA_ETAPA", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio «ninguna línea del logger contiene el email» choca con un log de respaldo anterior (RF-48) que la tarea no puede tocar; la prueba tuvo que excluirlo.",
+      "sintoma": "C3 de la spec pide que ninguna línea del logger lleve el email, pero `aviso_dueno_sin_destinatario` (src/lib/avisos.ts:149) escribe el texto del correo al dueño con los datos del lead cuando falta EMAIL_AVISOS_DUENO. La prueba «#173 · C3» lo salta con un comentario.",
+      "causa_raiz": "La spec redactó el criterio sobre todo el logger sin medir qué logs ya emite el camino (el aviso al dueño sale aunque Supabase falle, RN-16).",
+      "solucion": "Se aceptó como OK con nota: el log es anterior a la rama (avisos.ts no está en el diff) y el alcance NO lo protege; las líneas que la tarea agrega no llevan el email.",
+      "prevencion": "Al redactar un criterio de «ningún log con dato personal», acotarlo a los logs que la tarea agrega o nombrar la excepción de respaldo ya existente, tras un grep de los eventos que emite el camino.",
+      "firma": "spec/criterio-log-sin-medir-respaldo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RN-16"],
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 149 },
+        { "ruta": "src/lib/calendly-webhook.test.ts", "linea": 920 },
+        { "comando": "git diff --stat origin/dev...HEAD -- src/lib/avisos.ts ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06 aplicada: la salida `mover_negocio` a Lead se encola antes del PATCH que deja al lead en `calificado`, y su clave lleva la cita para que cada ciclo cuente.",
+      "firma": "api/encolar-antes-de-escribir",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-16", "RN-18", "RF-47", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 357 },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 360 },
+        { "comando": "TZ=UTC pnpm test", "extracto": "Test Files  62 passed (62) · Tests  765 passed (765)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "calendly-webhook.test.ts › «#173 · C1» (orden de las 4 llamadas) y «#173 · C3» (sin PATCH si la cola falla).",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

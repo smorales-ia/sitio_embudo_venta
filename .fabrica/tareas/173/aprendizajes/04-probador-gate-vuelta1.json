@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T15:40:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Frenos y gate", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "comandos", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/01-spec.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "error_gate",
+      "resumen": "pnpm test rojo: 6 fallos en tests de integracion de tandas (C1, C7, C8, C10, C11, C12) por salidas de mas (mover_negocio)",
+      "firma": "tests/salidas-de-mas-en-integracion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06", "RN-18"],
+      "severidad": "alta",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm test (vitest run) sobre src/lib/integracion-escritura.test.ts y src/lib/integracion-seguimiento.test.ts",
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-escritura.test.ts", "linea": 513, "comando": "pnpm run test", "extracto": "AssertionError: expected [ { destino: 'crm', …(4) }, …(3) ] to deeply equal [ { destino: 'crm', …(4) }, …(2) ]: aparece clave mover_negocio:<lead>:demo_agendada:<invitee>" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 570, "comando": "pnpm run test", "extracto": "+ mover_negocio:11111111-1111-4111-8111-111111111111:demo_agendada:... en clavesDeLaTanda()" }
+      ]
+    },
+    {
+      "id": "probador-gate-02",
+      "tipo": "leccion",
+      "resumen": "Al cambiar lo que una tarea encola, las pruebas de integracion de tandas anteriores fijan el recuento exacto y se rompen fuera del alcance de la spec",
+      "firma": "tests/recuento-exacto-integracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "sintoma": "Los fallos aparecen solo en la suite completa, en archivos que la spec no lista en §4",
+      "causa_raiz": "La spec y el probador miraron solo los tests co-ubicados del archivo que cambia",
+      "prevencion": "Antes de cerrar la spec, buscar con Grep los tests que fijan el mismo recuento o tipo de salida, y listarlos en §4 o en Alcance NO",
+      "severidad": "media",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep del tipo de salida cambiado sobre src/lib/*integracion*.test.ts antes de cerrar la spec",
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-escritura.test.ts", "linea": 548, "comando": "pnpm run test", "extracto": "expected [ …(11), …(11), …(2) ] to have a length of 3 but got 4" }
+      ]
+    }
+  ]
+}
