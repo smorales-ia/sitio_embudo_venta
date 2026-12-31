@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T19:40:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§3 SÍ/NO · §4 · §5 C14 y C15", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Cn → test · Cn sin test", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/bloques/4/03-construccion.md", "seccion": "formato del informe del bloque anterior", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "esS3 (línea 530) · boletines de Dani (línea 841)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: antes de construir se midió la premisa; el bloque de integración ya estaba en verde (13 casos, C14 y C15), así que no se cambió ningún archivo de la app y el informe lo dice en vez de inventar trabajo",
+      "firma": "proceso/integracion-sin-construccion",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run <22 caminos de C15>", "extracto": "Test Files 29 passed (29) · Tests 478 passed (478)" },
+        { "comando": "git diff --name-only origin/dev...HEAD -- 'n8n' 'supabase/migrations' … ':(exclude).fabrica'", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El informe de construcción se escribió con «Estado: EN CURSO» antes de correr nada y se cerró en LISTA al final (AM5)",
+      "firma": "proceso/informe-en-curso-primero",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/03-construccion.md", "linea": 2 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "C15 se corrió con el comando exacto de la spec, no con el del probador (que sumaba fin-de-linea.test.ts): por eso los recuentos difieren (29/478 frente a 30/480) y se deja dicho para que nadie lo lea como una prueba perdida",
+      "firma": "tests/comando-exacto-de-la-spec",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/02-pruebas.md", "linea": 30 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
