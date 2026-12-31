@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "sha": "add6341e0c51151d657732d05e376c37cb2cdbbd",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": false, "resumen": "759/765 (Test Files 2 failed, 60 passed). Falla src/lib/integracion-escritura.test.ts:513 (C7, sobran salidas: aparece mover_negocio); tambien C8 :548, C10 :608, C11 :629, C12 :647 y src/lib/integracion-seguimiento.test.ts:570 (C1, aparece mover_negocio)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1055 pruebas, 1027 pass, 0 fail (28 omitidas)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores, 42 avisos" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa al dia; 117 archivos revisados, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build compilado; rutas generadas sin error (aviso metadataBase, no bloquea)" }
+  ],
+  "fecha": "2026-12-31T15:40:00Z"
+}
