@@ -12,14 +12,22 @@
  *
  * Nadie se queda sin avanzar (RN-16): si Supabase o la red fallan, el lead no avanza de paso y la pasada siguiente
  * reintenta con la misma clave (`secuencia:<lead>:s1-e<n>`), que hace la salida idempotente (RF-44, RO-06).
+ *
+ * En la misma pasada corre S2 (Spec RN-26 y RF-64 · §2.7), para quien agendó: calla entre la reserva y el fin de la
+ * cita más 2 horas (esa ventana es de los recordatorios de §2.4), y después decide por la marca de asistencia: `s2-e1`
+ * si asistió; `s2-e2` y, a los 3 días del fin, `s2-e3` si no llegó; nada sin marca, y a los 15 días del fin S2 termina
+ * igual. Al terminar queda `correo_estado = terminado` y `segmentos.ts` lleva el lead a `s3`. Lo enviado se lee de
+ * `correo_eventos` y la clave lleva la cita (`secuencia:<lead>:s2-e<n>:<cita>`): reagendar empieza S2 desde cero.
  * Sin dependencias de Next.js: fetch, reloj y logger se inyectan para probarla sin red.
  */
 import { z } from "zod";
-import { armarCorreoS1, primerNombre, TOTAL_CORREOS_S1 } from "@/content/email-s1";
+import { armarCorreoS2, codigoCorreoS2 } from "@/content/email-campana";
+import { armarCorreoS1, primerNombre, TOTAL_CORREOS_S1, type CorreoArmado, type DatosCorreo } from "@/content/email-s1";
 import { puedeRecibirMarketing } from "@/lib/correos/frecuencia";
 import {
   aMs,
   CALIENTE_DURA_MS,
+  CITA_OCUPA,
   codigoCorreoS1,
   enHorarioHabil,
   interesDecaido,
@@ -201,6 +209,165 @@ export function transicionS1(lead: FilaLeadS1): Record<string, unknown> | null {
 }
 
 // ---------------------------------------------------------------------------------------------
+// S2 (Spec RN-26 y RF-64): lectura de `leads` con sus `citas`, la asistencia y lo ya enviado
+// ---------------------------------------------------------------------------------------------
+
+/** Diseño §5: la cita dura 30 minutos; termina en su inicio más eso. */
+export const DURACION_CITA_MS = 30 * 60_000;
+/** RN-26 · RF-64: S2 calla hasta 2 horas después del fin de la cita; ahí sale `s2-e1` o `s2-e2`. */
+export const S2_SILENCIO_MS = 2 * HORA;
+/** RF-64: `s2-e3` sale desde los 3 días del fin, si `s2-e2` ya salió para esa cita. */
+export const S2_TERCERO_MS = 3 * DIA;
+/** RF-64: una marca de asistencia que llega después de las 72 horas del fin cuenta como «sin respuesta». */
+export const S2_MARCA_HASTA_MS = 72 * HORA;
+/** Diseño §3: sin marca, a los 15 días del fin S2 termina igual y el lead pasa a `s3`. */
+export const S2_CIERRE_MS = 15 * DIA;
+
+/** Los correos de S2 que cuentan como «ya enviados» (filas `enviado` de `correo_eventos`). */
+const CODIGOS_S2 = [1, 2, 3].map(codigoCorreoS2);
+
+/** «S2 en curso»: el estado que deja la entrada a `s2` (#151); con cualquier otro, S2 no hace nada. */
+const ESTADOS_S2_EN_CURSO: ReadonlySet<string> = new Set(["", "agendo"]);
+
+const COLUMNAS_LEAD_S2 = [
+  "id",
+  "email",
+  "nombre",
+  "empresa",
+  "consentimiento_marketing",
+  "proceso_principal",
+  "tamano_empresa",
+  "correo_secuencia",
+  "correo_estado",
+  "correo_ultimo_envio",
+  "asistio",
+  "asistio_en",
+].join(",");
+
+const filaLeadS2Schema = z.object({
+  id: z.string().min(1),
+  email: z.string().min(1),
+  nombre: z.string().nullable().optional(),
+  empresa: z.string().nullable().optional(),
+  consentimiento_marketing: z.boolean().nullable().optional(),
+  proceso_principal: z.string().nullable().optional(),
+  tamano_empresa: z.string().nullable().optional(),
+  correo_secuencia: z.string().nullable().optional(),
+  correo_estado: z.string().nullable().optional(),
+  correo_ultimo_envio: z.string().nullable().optional(),
+  asistio: z.boolean().nullable().optional(),
+  asistio_en: z.string().nullable().optional(),
+  citas: z
+    .array(
+      z.object({
+        id: z.string().nullable().optional(),
+        estado: z.string().nullable().optional(),
+        inicio: z.string().nullable().optional(),
+      }),
+    )
+    .nullable()
+    .optional(),
+  correo_eventos: z
+    .array(
+      z.object({
+        codigo: z.string().nullable().optional(),
+        tipo: z.string().nullable().optional(),
+        en: z.string().nullable().optional(),
+      }),
+    )
+    .nullable()
+    .optional(),
+});
+
+/** Una fila de `leads` con lo que S2 necesita, como la devuelve PostgREST. */
+export type FilaLeadS2 = z.infer<typeof filaLeadS2Schema>;
+
+/**
+ * Los leads en S2 con consentimiento y sin estado de salida. Los embebidos traen solo las citas que ocupan y los
+ * envíos de S2; la app vuelve a decidir todo igual (RN-15). Es otra petición a `leads`, aparte de la de S1, para no
+ * mezclar las ramas del `or=` de S1.
+ */
+function urlLeadsS2(config: SupabaseConfig): string {
+  const filtros = [
+    `select=${COLUMNAS_LEAD_S2},citas(id,estado,inicio),correo_eventos(codigo,tipo,en)`,
+    "correo_secuencia=eq.s2",
+    "consentimiento_marketing=is.true",
+    "or=(correo_estado.is.null,correo_estado.eq.agendo)",
+    `citas.estado=in.(${[...CITA_OCUPA].join(",")})`,
+    "correo_eventos.tipo=eq.enviado",
+    `correo_eventos.codigo=in.(${CODIGOS_S2.join(",")})`,
+    "order=creado_en.desc",
+    `limit=${MAX_LEADS_LEIDOS}`,
+  ].join("&");
+  return `${config.url}/rest/v1/leads?${filtros}`;
+}
+
+/** Lo que S2 hace con un lead en esta pasada: encolar un correo de la cita actual, terminar sin correo o nada. */
+export type DecisionS2 =
+  | { tipo: "correo"; numero: number; citaId: string; termina: boolean }
+  | { tipo: "terminar" }
+  | null;
+
+/**
+ * La cita actual del lead: entre las `agendada` o `hecha`, la de inicio más tardío. Si alguna de ellas no trae su id o
+ * un inicio que se pueda leer, no hay cita actual y S2 calla: no se sabe cuál es la última.
+ */
+function citaActual(citas: FilaLeadS2["citas"]): { id: string; inicio: number } | null {
+  let actual: { id: string; inicio: number } | null = null;
+  for (const c of citas ?? []) {
+    if (!CITA_OCUPA.has(c.estado ?? "")) continue;
+    const inicio = aMs(c.inicio);
+    if (!c.id || Number.isNaN(inicio)) return null;
+    if (!actual || inicio > actual.inicio) actual = { id: c.id, inicio };
+  }
+  return actual;
+}
+
+/**
+ * Qué le toca al lead en S2 ahora (Spec RN-26 y RF-64), o null. Función pura: no mira el horario hábil, que aplica
+ * la pasada. Antes del fin de la cita más 2 horas no hace nada, tenga la marca que tenga. Una marca cuenta si es de
+ * esta cita (desde su inicio) y llegó dentro de las 72 horas del fin; lo enviado cuenta si salió desde el fin.
+ */
+export function decisionS2(lead: FilaLeadS2, ahora: Date): DecisionS2 {
+  if (!lead.email || lead.correo_secuencia !== "s2" || lead.consentimiento_marketing !== true) return null;
+  if (!ESTADOS_S2_EN_CURSO.has(lead.correo_estado ?? "")) return null;
+  const cita = citaActual(lead.citas);
+  if (!cita) return null;
+  const fin = cita.inicio + DURACION_CITA_MS;
+  const ahoraMs = ahora.getTime();
+  // RN-26: entre la reserva y el fin de la cita (más 2 horas) solo hablan los recordatorios.
+  if (ahoraMs < fin + S2_SILENCIO_MS) return null;
+
+  const marcaEn = aMs(lead.asistio_en);
+  const marcaValida =
+    typeof lead.asistio === "boolean" && !Number.isNaN(marcaEn) && marcaEn >= cita.inicio && marcaEn <= fin + S2_MARCA_HASTA_MS;
+  if (!marcaValida) return ahoraMs >= fin + S2_CIERRE_MS ? { tipo: "terminar" } : null;
+
+  const enviados = new Set(
+    (lead.correo_eventos ?? [])
+      .filter((e) => e.tipo === "enviado" && aMs(e.en) >= fin)
+      .map((e) => e.codigo ?? ""),
+  );
+  let numero: number | null = null;
+  if (lead.asistio) {
+    if (!enviados.has(codigoCorreoS2(1))) numero = 1;
+  } else if (!enviados.has(codigoCorreoS2(2))) {
+    numero = 2;
+  } else if (!enviados.has(codigoCorreoS2(3)) && ahoraMs >= fin + S2_TERCERO_MS) {
+    numero = 3;
+  }
+  if (numero === null) return null;
+  // RN-25: un correo de marketing cada 2 días por persona, también en S2.
+  if (!puedeRecibirMarketing([lead.correo_ultimo_envio], ahora)) return null;
+  return { tipo: "correo", numero, citaId: cita.id, termina: numero !== 2 };
+}
+
+/** Lo que queda en `leads` al encolar un correo de S2: solo el envío y, con el último de la rama, el fin de S2. */
+export function marcaDelEnvioS2(termina: boolean, ahora: Date): Record<string, unknown> {
+  return { correo_ultimo_envio: ahora.toISOString(), ...(termina ? { correo_estado: "terminado" } : {}) };
+}
+
+// ---------------------------------------------------------------------------------------------
 // El armado: el correo que n8n va a enviar, con sus enlaces firmados (RN-13) y sus UTM
 // ---------------------------------------------------------------------------------------------
 
@@ -219,26 +386,35 @@ const utmCorreoS1 = (numero: number) =>
     utm_content: codigoCorreoS1(numero),
   }).toString();
 
+/** Los UTM de cada correo de S2 (Spec §2.7.1): `utm_medium` es el segmento y `utm_content` el código del correo. */
+const utmCorreoS2 = (codigo: string) =>
+  new URLSearchParams({ utm_source: "email", utm_medium: "s2", utm_content: codigo }).toString();
+
+/** Lo que S1 y S2 necesitan del lead para armar un correo. */
+type LeadCorreo = Pick<FilaLeadS1, "id" | "email" | "nombre" | "empresa" | "proceso_principal" | "tamano_empresa">;
+
 /**
- * Arma el correo `numero` de S1 para un lead. Los enlaces llevan token `<id>.<firma>` con el uuid del lead (RN-13,
- * Respuesta RF-61 · P3) y ninguna URL lleva el email ni el nombre.
+ * Arma un correo de la campaña del Diagnóstico para un lead, con su código como etiqueta. Los enlaces llevan token
+ * `<id>.<firma>` con el uuid del lead (RN-13, Respuesta RF-61 · P3) y ninguna URL lleva el email ni el nombre.
  */
-export function armarSalidaS1(entrada: {
-  lead: FilaLeadS1;
-  numero: number;
+function armarSalidaCorreo(entrada: {
+  lead: LeadCorreo;
+  codigo: string;
+  utm: string;
   sitio: string;
   secreto: string;
+  armar: (datos: DatosCorreo) => CorreoArmado;
 }): CorreoSecuencia & { nombre: string } {
-  const { lead, numero, sitio, secreto } = entrada;
+  const { lead, codigo, utm, sitio, secreto, armar } = entrada;
   // La página `/email/baja` para la persona y la ruta de API para la baja en un clic del lector (RFC 8058).
   const tokenBaja = firmarToken(lead.id, "baja", secreto);
   const nombre = primerNombre(lead.nombre);
-  const correo = armarCorreoS1(numero, {
+  const correo = armar({
     nombre,
     empresa: lead.empresa?.trim() ?? "",
     proceso: procesoDe(lead.proceso_principal),
     tamano: tamanoDe(lead.tamano_empresa),
-    enlaceAgenda: `${sitio}/agendar?t=${firmarToken(lead.id, "agendar", secreto)}&${utmCorreoS1(numero)}`,
+    enlaceAgenda: `${sitio}/agendar?t=${firmarToken(lead.id, "agendar", secreto)}&${utm}`,
     enlaceBaja: `${sitio}/email/baja?t=${tokenBaja}`,
     enlacePrivacidad: `${sitio}/legal/privacidad`,
   });
@@ -252,8 +428,44 @@ export function armarSalidaS1(entrada: {
       "List-Unsubscribe": `<${sitio}${RUTA_BAJA_API}?t=${tokenBaja}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
-    etiqueta: codigoCorreoS1(numero),
+    etiqueta: codigo,
   };
+}
+
+/** Arma el correo `numero` de S1 para un lead (RN-13: ver `armarSalidaCorreo`). */
+export function armarSalidaS1(entrada: {
+  lead: FilaLeadS1;
+  numero: number;
+  sitio: string;
+  secreto: string;
+}): CorreoSecuencia & { nombre: string } {
+  const { numero, ...resto } = entrada;
+  return armarSalidaCorreo({
+    ...resto,
+    codigo: codigoCorreoS1(numero),
+    utm: utmCorreoS1(numero),
+    armar: (datos) => armarCorreoS1(numero, datos),
+  });
+}
+
+/**
+ * Arma el correo `numero` de S2 (Spec RF-64) con los textos de `src/content/email-campana.ts`. `s2-e2` y `s2-e3` llevan
+ * el enlace a `/agendar` con su token y los UTM del segmento; el pie y la baja son los de S1.
+ */
+export function armarSalidaS2(entrada: {
+  lead: LeadCorreo;
+  numero: number;
+  sitio: string;
+  secreto: string;
+}): CorreoSecuencia & { nombre: string } {
+  const { numero, ...resto } = entrada;
+  const codigo = codigoCorreoS2(numero);
+  return armarSalidaCorreo({
+    ...resto,
+    codigo,
+    utm: utmCorreoS2(codigo),
+    armar: (datos) => armarCorreoS2(numero, datos),
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -274,30 +486,34 @@ const urlLead = (config: SupabaseConfig, id: string) => `${config.url}/rest/v1/l
 /**
  * Encola el correo y, solo si quedó encolado, marca el lead y registra el evento (RO-06): si el `PATCH` falla, la
  * pasada siguiente vuelve con la misma clave y la salida no se duplica. Dice si el correo quedó en la cola, que es lo
- * que cuenta para el tope de la pasada.
+ * que cuenta para el tope de la pasada. Lo usan S1 y S2, cada una con su clave, su armado y su marca.
  */
-async function entregar(
-  lead: FilaLeadS1,
-  numero: number,
+async function entregarCorreo(
+  correo: {
+    leadId: string;
+    codigo: string;
+    clave: string;
+    armar: () => CorreoSecuencia & { nombre: string };
+    marca: Record<string, unknown>;
+  },
   ahora: Date,
   deps: PasadaSecuenciaDiagnosticoDeps,
   op: OpcionesSalidas,
   logger: Logger,
 ): Promise<boolean> {
-  const codigo = codigoCorreoS1(numero);
-  const clave = `secuencia:${lead.id}:${codigo}`;
-  const comun = { clave, lead_id: lead.id, codigo };
+  const { leadId, codigo, clave } = correo;
+  const comun = { clave, lead_id: leadId, codigo };
 
-  let carga: ReturnType<typeof armarSalidaS1>;
+  let carga: CorreoSecuencia & { nombre: string };
   try {
-    carga = armarSalidaS1({ lead, numero, sitio: deps.sitio, secreto: deps.secreto });
+    carga = correo.armar();
   } catch {
     aLosLogs(logger, "secuencia_no_armada", comun);
     return false;
   }
 
   const encolada = await encolarSalida(
-    { destino: "correo", tipo: "secuencia", clave, carga: { ...carga }, leadId: lead.id },
+    { destino: "correo", tipo: "secuencia", clave, carga: { ...carga }, leadId },
     deps.supabase,
     op,
   );
@@ -306,7 +522,7 @@ async function entregar(
     return false;
   }
 
-  const marca = await pedirSupabase(urlLead(deps.supabase, lead.id), "PATCH", deps.supabase, op, marcaDelEnvioS1(numero, ahora));
+  const marca = await pedirSupabase(urlLead(deps.supabase, leadId), "PATCH", deps.supabase, op, correo.marca);
   if (!marca.ok) {
     aLosLogs(logger, "secuencia_no_marcada", { ...comun, status: marca.status ?? null });
     return true;
@@ -317,11 +533,85 @@ async function entregar(
     "POST",
     deps.supabase,
     op,
-    { lead_id: lead.id, codigo, tipo: "enviado", en: ahora.toISOString() },
+    { lead_id: leadId, codigo, tipo: "enviado", en: ahora.toISOString() },
     "return=minimal",
   );
   if (!evento.ok) aLosLogs(logger, "secuencia_sin_evento", { ...comun, status: evento.status ?? null });
   return true;
+}
+
+/** El correo `numero` de S1 con su clave `secuencia:<lead>:s1-e<n>`. */
+const entregar = (
+  lead: FilaLeadS1,
+  numero: number,
+  ahora: Date,
+  deps: PasadaSecuenciaDiagnosticoDeps,
+  op: OpcionesSalidas,
+  logger: Logger,
+): Promise<boolean> => {
+  const codigo = codigoCorreoS1(numero);
+  return entregarCorreo(
+    {
+      leadId: lead.id,
+      codigo,
+      clave: `secuencia:${lead.id}:${codigo}`,
+      armar: () => armarSalidaS1({ lead, numero, sitio: deps.sitio, secreto: deps.secreto }),
+      marca: marcaDelEnvioS1(numero, ahora),
+    },
+    ahora,
+    deps,
+    op,
+    logger,
+  );
+};
+
+/**
+ * Una pasada de S2 (Spec RN-26 y RF-64): lee los leads en S2, decide y encola el correo de la cita actual con la
+ * clave `secuencia:<lead>:s2-e<n>:<cita>`, o termina S2 sin correo a los 15 días sin marca. El cierre lleva su
+ * condición en el filtro, así que no pisa un cambio de segmento que llegó entre la lectura y el `PATCH`. S2 nunca
+ * escribe `correo_paso`, `correo_agendo_desde`, `correo_secuencia` ni la asistencia. Su tope de correos es propio: no
+ * gasta el de S1.
+ */
+async function pasadaS2(ahora: Date, deps: PasadaSecuenciaDiagnosticoDeps, op: OpcionesSalidas, logger: Logger) {
+  const lectura = await pedirSupabase(urlLeadsS2(deps.supabase), "GET", deps.supabase, op);
+  if (!lectura.ok) {
+    aLosLogs(logger, "secuencia_supabase_fallido", { secuencia: "s2", status: lectura.status ?? null, intentos: lectura.attempts });
+    return;
+  }
+
+  let encolados = 0;
+  for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
+    const fila = filaLeadS2Schema.safeParse(cruda);
+    if (!fila.success) continue;
+    const lead = fila.data;
+    const decision = decisionS2(lead, ahora);
+    if (!decision) continue;
+
+    if (decision.tipo === "terminar") {
+      const url = `${urlLead(deps.supabase, lead.id)}&correo_secuencia=eq.s2&or=(correo_estado.is.null,correo_estado.eq.agendo)`;
+      const r = await pedirSupabase(url, "PATCH", deps.supabase, op, { correo_estado: "terminado" });
+      if (!r.ok) aLosLogs(logger, "secuencia_s2_no_terminada", { lead_id: lead.id, status: r.status ?? null });
+      continue;
+    }
+
+    if (encolados >= MAX_LEADS_POR_PASADA) continue;
+    const { numero, citaId, termina } = decision;
+    const codigo = codigoCorreoS2(numero);
+    const entregado = await entregarCorreo(
+      {
+        leadId: lead.id,
+        codigo,
+        clave: `secuencia:${lead.id}:${codigo}:${citaId}`,
+        armar: () => armarSalidaS2({ lead, numero, sitio: deps.sitio, secreto: deps.secreto }),
+        marca: marcaDelEnvioS2(termina, ahora),
+      },
+      ahora,
+      deps,
+      op,
+      logger,
+    );
+    if (entregado) encolados += 1;
+  }
 }
 
 /**
@@ -355,9 +645,9 @@ async function aplicarTransicion(
 }
 
 /**
- * Una pasada de S1: lee los leads, guarda las salidas y el interés que bajó, decide qué correo le toca a cada uno y
- * lo encola. Sin la copia del estado desde el CRM, o fuera del horario hábil de Chile (RN-11), no hace nada. Nunca
- * lanza: lo que falle queda en los logs y se reintenta.
+ * Una pasada del Diagnóstico: S1 lee los leads, guarda las salidas y el interés que bajó, decide qué correo le toca
+ * a cada uno y lo encola; después corre S2 (`pasadaS2`). Sin la copia del estado desde el CRM, o fuera del horario
+ * hábil de Chile (RN-11), no hace nada. Nunca lanza: lo que falle queda en los logs y se reintenta.
  */
 export async function pasadaSecuenciaDiagnostico(deps: PasadaSecuenciaDiagnosticoDeps): Promise<void> {
   const logger = deps.logger ?? console;
@@ -369,6 +659,13 @@ export async function pasadaSecuenciaDiagnostico(deps: PasadaSecuenciaDiagnostic
   if (!enHorarioHabil(ahora)) return;
 
   const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
+  await pasadaS1(ahora, deps, op, logger);
+  // S2 corre aunque S1 haya tropezado: cada una lee su página y reintenta lo suyo.
+  await pasadaS2(ahora, deps, op, logger);
+}
+
+/** La parte de S1 de la pasada (RF-61). */
+async function pasadaS1(ahora: Date, deps: PasadaSecuenciaDiagnosticoDeps, op: OpcionesSalidas, logger: Logger) {
   const lectura = await pedirSupabase(urlLeads(deps.supabase, ahora), "GET", deps.supabase, op);
   if (!lectura.ok) {
     aLosLogs(logger, "secuencia_supabase_fallido", { secuencia: "s1", status: lectura.status ?? null, intentos: lectura.attempts });

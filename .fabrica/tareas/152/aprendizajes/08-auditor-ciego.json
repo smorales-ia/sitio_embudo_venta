@@ -1,0 +1,103 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T13:40:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carril · §Candado", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "gate y candado de comandos", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-63 · RF-64 · RN-26 · §2.7 · §1.1", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§1.1 · §2.6 RN-13 · §2.7 · §2.7.1", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§3 a §6.8", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate · riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "INT-1 · C12: el diff de integracion-campana.test.ts trae una línea sin FELIPE (cambio al modelo PostgREST en memoria) que la spec excluye.",
+      "sintoma": "git diff origin/dev...HEAD -- src/lib/integracion-campana.test.ts ':(exclude).fabrica' muestra tres líneas +/-; una cambia `cumple()` para ignorar columnas con punto.",
+      "causa_raiz": "La rama S2 filtra incrustados con columnas con punto (citas.estado=in.(…), correo_eventos.tipo=eq.enviado); el modelo en memoria de la tanda anterior trataba toda columna como filtro de la fila y dejaba vacía la lista, así que el test de #151 habría quedado rojo sin tocar el modelo. La spec de INT-1 decía que eso era hallazgo para el aprobador, no un ajuste.",
+      "solucion": "Lo decide el responsable o el aprobador: aceptar la línea con razón escrita (DF-003) o rehacer el bloque 4 sin tocar el modelo de integracion-campana.test.ts.",
+      "prevencion": "Cuando una spec de integración prohíbe tocar otra línea de un test compartido, el redactor debería medir antes (FA-48) si el código nuevo cambia la forma de las consultas que ese test simula; si sí, la spec abre esa fila explícitamente o deja el modelo en un módulo propio.",
+      "firma": "tests/modelo-postgrest-compartido-en-test",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-64", "RN-26"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 148, "extracto": "if (RESERVADOS.has(columna) || columna.includes(\".\")) return true; // `citas.estado=…` filtra el incrustado, no la fila" },
+        { "comando": "git diff origin/dev...HEAD -- src/lib/integracion-campana.test.ts ':(exclude).fabrica'", "extracto": "tres líneas +/-: la de RESERVADOS (sin FELIPE), la aserción de Felipe s3/terminado y conSecuencia(FELIPE, \"s3\")" },
+        { "ruta": ".fabrica/tareas/152/01-spec-INT-1.md", "linea": 334, "extracto": "cada línea que empieza con + o - … contiene FELIPE" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El criterio ya es un comando; el estado podría correrlo al cerrar el bloque de integración.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Sin nombre del lead, el asunto del aviso de asistencia usa su email; ni el diseño §6.7 ni la spec lo deciden.",
+      "sintoma": "email-campana.ts arma «¿Asistió <email> de <empresa>?» cuando nombre está vacío.",
+      "causa_raiz": "El diseño §6.7 solo cubre el caso con nombre; RF-64 S3 decide la empresa y no el nombre.",
+      "solucion": "Pregunta para Sergio: qué va en el asunto sin nombre (el email, «¿Asistió alguien de {empresa}?» u otro). Va solo al dueño, no afecta RN-13.",
+      "firma": "spec/texto-sin-dato-no-decidido",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/content/email-campana.ts", "linea": 232, "extracto": "const valores = { nombre: d.nombre.trim() || d.email.trim(), empresa: d.empresa.trim() };" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 318, "extracto": "Asunto: ¿Asistió {nombre} de {empresa}?" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "leccion",
+      "resumen": "El candado del auditor bloquea un `-- .` fuera de git diff (ls/xargs con «.»): nombrar rutas exactas o usar Grep.",
+      "sintoma": "Un comando con `git diff --name-only … -- . | xargs grep` fue rechazado: «“.” es una carpeta con archivos que auditor-ciego no puede escribir».",
+      "causa_raiz": "El candado lee el «.» como ruta de escritura cuando el comando no es el git diff literal de FA-137.",
+      "solucion": "Repetir con Grep (glob de los archivos del diff) y `ls` con rutas exactas.",
+      "prevencion": "En la definición del auditor: para buscar dentro de los archivos del diff, usar Grep con glob, no un pipe con «.».",
+      "firma": "factory/candado-punto-en-comando-auditor",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD --name-only -- . ':(exclude).fabrica' | xargs grep -nE …", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de auditor-ciego: «.» es una carpeta con archivos que auditor-ciego no puede escribir" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/auditor-ciego.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Medí el gate completo yo mismo (typecheck, lint, test con TZ=UTC, build, spec:check, test:hooks): todo verde en la cabeza b99272e.",
+      "firma": "metodo/gate-medido-por-el-auditor",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm test", "extracto": "Test Files 62 passed (62) · Tests 754 passed (754)" },
+        { "comando": "pnpm build", "extracto": "ƒ /api/cita/asistencia · ◐ /cita/asistencia" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

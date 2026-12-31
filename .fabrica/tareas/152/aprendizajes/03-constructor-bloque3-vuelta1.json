@@ -1,0 +1,75 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:50:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "Lo que los tests fijan además de la letra", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/contexto.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "util": "si" },
+      { "ruta": "src/lib/correos/motor.ts", "util": "si" },
+      { "ruta": "src/lib/correos/frecuencia.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06: S2 encola antes de marcar el lead y registrar el evento, con una clave recalculable por cita; un fallo al encolar no marca nada y el reintento usa la misma clave.",
+      "solucion": "El flujo encolar → PATCH → correo_eventos de S1 pasó a entregarCorreo y S2 lo usa con la clave secuencia:<lead>:s2-e<n>:<cita>.",
+      "firma": "api/encolar-antes-de-marcar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06", "RN-26"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/", "extracto": "Test Files 6 passed (6) · Tests 116 passed (116)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: S2 reutiliza el armado, la entrega, RN-25 (puedeRecibirMarketing), CITA_OCUPA y aMs de S1 en vez de copiar una segunda versión.",
+      "solucion": "armarSalidaCorreo y entregarCorreo genéricos; armarSalidaS1 y entregar de S1 los envuelven sin cambiar lo que mandan (los 13 casos de S1 siguen en verde).",
+      "firma": "codigo/reutilizar-antes-de-crear",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 61 passed (61) · Tests 743 passed (743)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Con un fetch simulado que devuelve las mismas filas a toda lectura de leads, cada rama de la pasada debe filtrar en la app la secuencia que le toca: la fila de S2 también le llega a S1.",
+      "sintoma": "Los tests de S1 y S2 entregan sus filas a cualquier GET /rest/v1/leads?, así que S1 ve las filas de S2 y viceversa.",
+      "solucion": "S2 parsea con su propio schema y decide por correo_secuencia = s2; S1 ya descartaba las filas de s2 por correo_estado y yaAgendo.",
+      "prevencion": "Al sumar una rama con su propia lectura, comprobar que la otra rama ignora sus filas (decisión en la app, RN-15).",
+      "firma": "tests/fetch-simulado-sin-filtro",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 65 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

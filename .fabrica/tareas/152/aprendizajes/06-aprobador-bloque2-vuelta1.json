@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 152,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:30:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/estado.json", "seccion": "tanda.bloques[1]", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "RF-63 §3 Alcance · §4 Archivos · C1..C16", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "tabla Cn → test · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Archivos · Criterios · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "ok true, sha f2df5f2, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ui.json", "seccion": "cambios, 1 media (botón secundario)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-codigo.json", "seccion": "aprobado, 6 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-seguridad.json", "seccion": "aprobado, 1 baja (replace con patrones $)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ux.json", "seccion": "aprobado, 3 bajas", "util": "si" },
+      { "ruta": "src/app/cita/asistencia/page.tsx", "seccion": "archivo completo", "util": "si" },
+      { "ruta": "src/components/sitio/ui.tsx", "seccion": "botonContorno (línea 9)", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.ts", "seccion": "140-160 y 315-330", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "La pantalla nueva /cita/asistencia definió un botón secundario propio en vez de reutilizar botonContorno de src/components/sitio/ui.tsx.",
+      "sintoma": "revisor-ui: media en page.tsx:17, borde border-line de 1 px casi invisible sobre blanco y estilo distinto de las pantallas vecinas.",
+      "causa_raiz": "El constructor buscó piezas solo en src/components/funnel/ui.tsx (de donde tomó botonPrimario y TituloPaso); el secundario vive en src/components/sitio/ui.tsx.",
+      "solucion": "Otra vuelta: importar botonContorno y borrar la constante local; de paso se cierran tres bajas baratas en archivos del §4 (espacio en salidas.ts, replace con función, select=id en el PATCH).",
+      "prevencion": "Antes de escribir una clase de botón en una pantalla, grep de `export const boton` en src/components/ (FA-125).",
+      "firma": "ui/reutilizar-boton-existente",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-63"],
+      "fuga": true,
+      "evidencia": [
+        { "comando": "grep -rn \"export const boton\" src/components", "extracto": "src/components/sitio/ui.tsx:9 botonContorno · src/components/funnel/ui.tsx:65 botonPrimario" },
+        { "ruta": "src/app/cita/asistencia/page.tsx", "linea": 17, "extracto": "const botonSecundario = \"… border border-line bg-surface … text-ink …\"" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El código no cambió entre el sha del gate (f2df5f2) y HEAD: el gate verde vale para lo que se evaluó.",
+      "solucion": "git diff --stat f2df5f2..HEAD fuera de .fabrica vacío antes de decidir.",
+      "prevencion": "Contrastar el sha de 04-gate.json con HEAD antes de aprobar (FA-111).",
+      "firma": "metodo/sha-del-gate-contra-head",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff --stat f2df5f2..HEAD -- ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

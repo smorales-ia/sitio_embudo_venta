@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T12:45:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un test viejo que exige una sola lectura de la base obliga a juntar consultas cuando una RF agrega una rama; se relajó sin permitir lecturas por lead.",
+      "firma": "tests/conteo-de-lecturas-rigido",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "extracto": "expect(llamadas(f).filter((c) => c.metodo === \"GET\")).toHaveLength(1) en RF-61 C9 antes de este bloque" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Un prototipo en el directorio temporal con alias de vitest permite comprobar que los tests en rojo pueden quedar en verde sin tocar el repo.",
+      "firma": "tests/verificar-rojo-con-prototipo",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run --config <temporal>/proto152/vitest.config.mjs", "extracto": "Test Files 1 passed (1) · Tests 23 passed (23)" },
+        { "comando": "pnpm exec vitest run src/lib/correos/secuencia-diagnostico.test.ts", "extracto": "Tests 10 failed | 13 passed (23)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

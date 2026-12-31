@@ -10,6 +10,7 @@
  * Sin dependencias de Next.js ni de una herramienta concreta, para probarla con fetch, reloj y logger simulados.
  */
 import { z } from "zod";
+import { pasadaAvisoAsistencia } from "@/lib/correos/asistencia";
 import { pasadaSegmentos } from "@/lib/correos/segmentos";
 import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
 import { pasadaSecuenciaEscritura } from "@/lib/correos/secuencia-escritura";
@@ -567,6 +568,11 @@ export interface PendientesSalidasDeps extends RutaSalidasDeps {
    * Sin ella la cola sigue igual y la secuencia espera a la pasada siguiente.
    */
   sitio?: string;
+  /**
+   * `EMAIL_AVISOS_DUENO`, destinatario del aviso de asistencia (Spec RF-63). Sin él la pasada del aviso no lee nada y
+   * lo deja en los logs. Su valor nunca va a un log.
+   */
+  emailDueno?: string;
 }
 
 const fallo = (status: number): RespuestaRuta => ({ status, body: { ok: false } });
@@ -669,6 +675,8 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
     await pasadaSecuenciaEscritura(secuencia);
     // S1 decide solo con el estado ya copiado desde el CRM (la misma comprobación de arriba).
     await pasadaSecuenciaDiagnostico({ ...secuencia, importacionS1Hecha: importada });
+    // El aviso al dueño de cada reunión del Diagnóstico que terminó (Spec RF-63): sus botones también van firmados.
+    await pasadaAvisoAsistencia({ ...secuencia, emailDueno: deps.emailDueno });
   } else {
     logger.error(JSON.stringify({ evento: "secuencia_sin_config", falta: "sitio" }));
   }
