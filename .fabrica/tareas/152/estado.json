@@ -2,7 +2,7 @@
   "id": "152",
   "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
   "rama": "fabrica/152-campana-correo-b-s2",
-  "etapa": "aprobacion",
+  "etapa": "riesgo",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -205,10 +205,22 @@
       "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-31T13:11:04.197Z",
       "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "PARCIAL bloque 4/4 «integración»: INT-1 · C12 no se puede cumplir a la letra: la línea de cumple() en integracion-campana.test.ts es necesaria y no nombra a FELIPE; la spec debe admitirla",
+      "fecha": "2026-12-31T13:13:27.057Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-31T13:13:27.080Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
     }
   ],
   "tanda": {
-    "fase": "construccion",
+    "fase": "integracion",
     "rfs": [
       "RF-64",
       "RF-63",
@@ -284,10 +296,10 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "bloqueada",
+        "resultado": "parcial",
         "vueltas": 1,
-        "causa": null,
+        "causa": "aprobacion: INT-1 · C12 no se puede cumplir a la letra: la línea de cumple() en integracion-campana.test.ts es necesaria y no nombra a FELIPE; la spec debe admitirla",
         "commit": null,
         "archivos": [
           "src/lib/correos/asistencia.ts",
