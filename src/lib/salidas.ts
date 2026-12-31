@@ -575,7 +575,7 @@ export interface PendientesSalidasDeps extends RutaSalidasDeps {
   emailDueno?: string;
 }
 
-const fallo =(status: number): RespuestaRuta => ({ status, body: { ok: false } });
+const fallo = (status: number): RespuestaRuta => ({ status, body: { ok: false } });
 
 function sinConfig(ruta: string, logger: Logger, falta: string): RespuestaRuta {
   logger.error(JSON.stringify({ evento: "salidas_sin_config", ruta, falta }));

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TituloPaso, Tarjeta, botonPrimario } from "@/components/funnel/ui";
+import { botonContorno } from "@/components/sitio/ui";
 import { pantallaAsistencia } from "@/content/email-campana";
 import { armarPantallaAsistencia } from "@/lib/correos/asistencia";
 
@@ -12,10 +13,6 @@ export const metadata: Metadata = {
 type Parametros = Promise<Record<string, string | string[] | undefined>>;
 
 const primero = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-/** El segundo botón, con borde: las dos respuestas pesan lo mismo, pero no se confunden. */
-const botonSecundario =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-brand border border-line bg-surface px-6 py-3 text-base font-semibold text-ink shadow-sm transition-colors hover:bg-primary-soft";
 
 async function Contenido({ searchParams }: { searchParams: Parametros }) {
   const p = await searchParams;
@@ -39,7 +36,7 @@ async function Contenido({ searchParams }: { searchParams: Parametros }) {
           <button type="submit" name="r" value="si" className={botonPrimario}>
             {siAsistio}
           </button>
-          <button type="submit" name="r" value="no" className={botonSecundario}>
+          <button type="submit" name="r" value="no" className={`${botonContorno} cursor-pointer`}>
             {noLlego}
           </button>
         </form>

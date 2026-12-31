@@ -1,59 +1,38 @@
-# Construcción · tarea 152 · bloque 2/4 (RF-63) · vuelta 1
+# Construcción · tarea 152 · bloque 2/4 (RF-63) · vuelta 2
 Estado: LISTA
 
 ## Archivos
 | Ruta | A/M/D | Qué y por qué |
 |---|---|---|
-| src/lib/email/token.ts | M | uso `"asistencia"` al final de `USOS_TOKEN` (orden que fija `enlaces-saas.test.ts:73`) y su comentario (RN-13) |
-| src/lib/correos/asistencia.ts | A | `pasadaAvisoAsistencia` (lee `citas` con `leads(…)` embebido, vuelve a comprobar oferta, estado, ventana 30 min–72 h desde el fin y la marca contra el `inicio` en `tocaAviso`; encola `correo`/`aviso_asistencia` con clave `aviso_asistencia:<cita>` y después hace el `PATCH` de `asistio_aviso_en`), `cargaAvisoAsistencia` (asunto con el primer nombre, cuerpo con el nombre completo, botones con token «asistencia» y UTM, sin teléfono, sin baja, sin `cabeceras`), `manejarAsistencia` (503 sin secreto · 401 token · 400 `r` con zod · 503 sin Supabase · `PATCH …&asistio=is.null` con `return=representation`; vacío → lectura → `ya_marcada` o 404; caído → 502), `resultadoPantalla` y `armarPantallaAsistencia` (los cinco casos de §6.8, sin base) |
-| src/lib/salidas.ts | M | `PendientesSalidasDeps.emailDueno` y la llamada a la pasada del aviso dentro del bloque que ya exige `sitio` y `secreto`, después de las secuencias |
-| src/app/api/salidas/pendientes/route.ts | M | pasa `emailDueno: process.env.EMAIL_AVISOS_DUENO` |
-| src/app/api/cita/asistencia/route.ts | A | solo `POST`, sin `runtime`; lee `t`, `r` y `origen` del formulario o de la query; con `origen=pagina` responde 303 a `/cita/asistencia?resultado=…` o, con 502/503, a `?t=<mismo token>`; sin `origen`, JSON con el código |
-| src/app/cita/asistencia/page.tsx | A | pantalla con `TituloPaso`, el texto y, solo en «Antes de marcar», un formulario `POST` con `t`, `origen=pagina` y dos botones `name="r"` (`si` / `no`); `robots: { index: false }`; textos solo desde `pantallaAsistencia` |
-
-`src/content/email-campana.ts` y su test no se tocaron: el bloque 1 ya dejó todos los textos de §6.7 y §6.8.
+| src/app/cita/asistencia/page.tsx | M | pendiente rev-ui: se borra la constante local `botonSecundario` y su comentario; el botón `name="r" value="no"` usa `botonContorno` de `@/components/sitio/ui` con `cursor-pointer`. Textos, inputs ocultos y `value="si|no"` literales sin cambios |
+| src/lib/salidas.ts | M | pendiente rev-codigo: se devuelve el espacio de `const fallo = (status…`; la línea ya no aparece en el diff frente a `origin/dev` |
+| src/lib/correos/asistencia.ts | M | pendiente rev-seguridad: el `replace` del `<title>` recibe una función, así `$&`, `$'` y `` $` `` del nombre o la empresa no se interpretan · pendiente rev-codigo: el PATCH de la marca lleva `&select=id`, así PostgREST no devuelve la fila completa del lead |
 
 ## Criterios → test que lo cubre
-Todos en `src/lib/correos/asistencia.test.ts`, verdes con
-`pnpm exec vitest run src/lib/correos/asistencia.test.ts src/lib/enlaces-saas.test.ts` (2 archivos, 24 de 24).
-- C1 → «C1 · un token de baja no sirve para marcar asistencia, ni al revés» (+ `enlaces-saas.test.ts` › «C4 · el token se verifica con el propósito saas…»)
-- C2 → «C2 · el aviso sale a los 30 minutos del fin de la cita» y «C2 · la ruta de la cola le pasa EMAIL_AVISOS_DUENO a la pasada»
-- C3 → «C3 · antes de los 30 minutos del fin no sale»
-- C4 → «C4 · el aviso sale una sola vez por cita»
-- C5 → «C5 · el aviso lleva los datos y los botones, sin baja ni teléfono»
-- C6 → «C6 · los dos botones llevan el token de asistencia»
-- C7 → «C7 · ni escritura, ni canceladas, ni citas viejas»
-- C8 → «C8 · sin EMAIL_AVISOS_DUENO no se lee ni se encola nada»
-- C9 → «C9 · si Supabase falla, la cola sigue y nada queda marcado»
-- C10 → «C10 · el clic escribe asistio y asistio_en»
-- C11 → «C11 · dos clics dejan una sola marca»
-- C12 → «C12 · 401 con token inválido»
-- C13 → «C13 · marcar asistencia nunca da de baja ni toca el CRM»
-- C14 → «C14 · sin configuración o con Supabase caído no marca»
-- C15 → «C15 · la ruta responde 303 a la pantalla y no tiene GET»
-- C16 → «C16 · la pantalla muestra cada caso y el GET no escribe»
+Sin cambios de la vuelta 1: todos en `src/lib/correos/asistencia.test.ts` (C1 también en `src/lib/enlaces-saas.test.ts`).
+`pnpm exec vitest run src/lib/correos/asistencia.test.ts src/lib/enlaces-saas.test.ts` → 2 archivos, 24 de 24 en verde
+(entre ellos C5, C10, C11, C15 y C16, los que nombran los pendientes).
+Suite completa `pnpm exec vitest run`: 61 archivos, 733 pruebas en verde. `pnpm typecheck` sin errores. `eslint` sin
+errores en los tres archivos. `base-vigente.mjs revisar --spec` sale 0 («SIN PLANTILLAS»).
 
-Además: suite completa `pnpm exec vitest run` 61 archivos, 733 pruebas en verde (ninguna prueba existente cambió de
-resultado); `pnpm typecheck` sin errores; `eslint` sin errores en los seis archivos; `pnpm spec:check` y
-`pnpm brain:check` con 0 errores; `base-vigente.mjs revisar` sale 0 («SIN PLANTILLAS»).
-
-## Pendientes del aprobador (vuelta 2 o 3)
-- No aplica: vuelta 1.
+## Pendientes del aprobador (vuelta 2)
+- [rev-ui] page.tsx · `botonContorno` → hecho. `grep -n botonSecundario` sin resultados; `grep -n botonContorno`
+  muestra el import (línea 4) y el uso (línea 39). C16 en verde.
+- [rev-codigo] salidas.ts:578 · espacio → hecho. `git diff origin/dev -- src/lib/salidas.ts` ya no tiene `const fallo`
+  como línea cambiada (solo como contexto).
+- [rev-seguridad] asistencia.ts:151 · `replace` con función → hecho (línea 152, `() => \`<title>…\``). C5 en verde.
+- [rev-codigo] asistencia.ts:318 · `&select=id` → hecho (línea 320, `leads?id=eq.<id>&asistio=is.null&select=id`).
+  C10, C11 y C15 en verde.
 
 ## Desvíos
-- INT-1 · P2 (asunto con el primer nombre y cuerpo con el completo): `armarAvisoAsistencia` recibe un solo `nombre`, así
-  que `cargaAvisoAsistencia` lo llama dos veces (una con `primerNombre`, otra con el nombre completo) y deja en el
-  `<title>` del HTML el mismo asunto que va en la carga. No se cambió `email-campana.ts`.
-- Un token de asistencia con un id que no es uuid (un id numérico de HubSpot) responde 401: la marca solo existe en
-  `leads` de Supabase. La spec no lo nombraba; no cambia ningún criterio.
-- Si el `PATCH` de `asistio_aviso_en` falla, el log es `aviso_asistencia_sin_marca` (con ids de la cita y del lead). La
-  spec solo nombra los eventos de lectura y de cola; este tercero no está en ningún criterio.
+- Ninguno.
 
 ## Tests que creo mal (no los toqué: decide el aprobador)
 - Ninguno.
 
 ## Notas para el PR (fuera de alcance, FA-128)
-- Al encender en producción, la primera pasada encola un aviso por cada cita `agendada` del Diagnóstico que terminó en
-  las últimas 72 horas (spec §6, «Al encender»).
-- RF-63 · P1 sigue abierta: si la persona reagenda tras una reunión ya marcada, nadie vuelve `asistio` a nulo y el clic de
-  la cita nueva ve «Ya estaba marcada» (para el bloque 3 o INT-1).
+- Siguen las de la vuelta 1: al encender, la primera pasada encola un aviso por cada cita `agendada` del Diagnóstico
+  terminada en las últimas 72 horas; RF-63 · P1 (reagendar tras una reunión marcada deja `asistio` sin volver a nulo)
+  queda para el bloque 3 o INT-1, como también señaló rev-ux.
+- Hallazgos `baja` de rev-codigo y rev-ux que el aprobador no pidió (duplicado de `procesoDe`/`tamanoDe`, `RespuestaAsistencia`
+  sin uso, límite de 50 citas, texto para «no se guardó») no se tocaron.

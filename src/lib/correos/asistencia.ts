@@ -148,7 +148,8 @@ export function cargaAvisoAsistencia(
   const cuerpo = armarAvisoAsistencia({ ...datos, nombre: nombreCompleto });
   const { asunto } = armarAvisoAsistencia({ ...datos, nombre: primerNombre(nombreCompleto) });
   // El <title> del HTML repite el asunto: se deja el mismo que ve el dueño en su bandeja.
-  const html = cuerpo.html.replace(`<title>${escapar(cuerpo.asunto)}</title>`, `<title>${escapar(asunto)}</title>`);
+  // Reemplazo con función: así un `$&` o `$'` del nombre o la empresa no se interpreta como patrón.
+  const html = cuerpo.html.replace(`<title>${escapar(cuerpo.asunto)}</title>`, () => `<title>${escapar(asunto)}</title>`);
   return {
     destinatario: entrada.destinatario,
     asunto,
@@ -316,7 +317,7 @@ export async function manejarAsistencia(deps: AsistenciaDeps): Promise<Respuesta
   const id = encodeURIComponent(leadId);
 
   const marca = await pedirSupabase(
-    `${config.url}/rest/v1/leads?id=eq.${id}&asistio=is.null`,
+    `${config.url}/rest/v1/leads?id=eq.${id}&asistio=is.null&select=id`,
     "PATCH",
     config,
     op,
