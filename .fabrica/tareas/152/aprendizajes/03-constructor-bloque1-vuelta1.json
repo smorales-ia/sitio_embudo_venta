@@ -1,0 +1,88 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:05:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "Lo que el test fija", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un criterio que exige que cada línea +/- del diff nombre un símbolo obliga a exportarlo en su propia declaración, no sumándolo a una lista de export existente.",
+      "sintoma": "Agregar ERRORES_CORREO_3 al «export { … }» del final de email-s1.ts deja una línea «-» sin ese nombre y C12 falla.",
+      "solucion": "Se cambió «const ERRORES_CORREO_3» por «export const ERRORES_CORREO_3»: una línea - y una + que lo nombran.",
+      "prevencion": "Antes de tocar un archivo con criterio de diff, mirar qué líneas cambian, no solo qué queda.",
+      "firma": "metodo/criterio-diff-linea-exacta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff -- src/content/email-s1.ts", "extracto": "-const ERRORES_CORREO_3: Record<Proceso, …> = {\n+export const ERRORES_CORREO_3: Record<Proceso, …> = {" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El comando de C12 de la spec.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-03: cada texto fijo de email-campana.ts se copió del diseño §6 y no de otro archivo; los que vienen de S1 se reutilizan importados.",
+      "solucion": "Textos literales de §6.1 a §6.3, §6.7 y §6.8; saludo, firma, pie y ERRORES_CORREO_3 importados de email-s1.ts.",
+      "firma": "tests/tal-cual-documento-fuente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-03"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/content/email-campana.test.ts src/content/email-s1.test.ts", "extracto": "Test Files 2 passed (2) · Tests 19 passed (19)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: el candado bloqueó un sed -i; el cambio se hizo con Edit (replace_all), sin rodear la guardia.",
+      "sintoma": "«/» es una carpeta que contiene archivos bajo candado: nombra los archivos exactos.",
+      "solucion": "Edit con replace_all sobre src/content/email-campana.ts.",
+      "firma": "comandos/editar-solo-con-edit-write",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "sed -i … src/content/email-campana.ts", "extracto": "Bloqueado por el candado del constructor (.claude/hooks/candado.mjs)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "decision_tomada",
+      "resumen": "El aviso de asistencia sin nombre usa el email en el asunto (precedente estudioDe de email-escritura.ts); la spec no lo cubría.",
+      "firma": "spec/aviso-dueno-sin-nombre",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/content/email-escritura.ts", "linea": 169, "extracto": "const estudioDe = (d: DatosDueno) => d.estudio || d.nombre || d.email || \"\";" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

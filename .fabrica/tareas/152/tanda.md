@@ -2,13 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** construccion · **Bloque en curso:** 1/4 «textos de S2 y del aviso de asistencia»
+- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 1/4 «textos de S2 y del aviso de asistencia»
 - **Bloques:** 4 · listos 0 · parciales 0 · bloqueados 0 · por hacer 4
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | textos de S2 y del aviso de asistencia | RF-64 | sí | construccion | — | 1 | — |
+| 1 | textos de S2 y del aviso de asistencia | RF-64 | sí | gate | — | 1 | — |
 | 2 | asistencia en un clic: token, aviso y pantalla | RF-63 | no | spec | — | 0 | — |
 | 3 | rama de S2 y silencio hasta el fin de la cita | RN-26 | no | spec | — | 0 | — |
 | 4 | integración | INT-1 | no | spec | — | 0 | — |
