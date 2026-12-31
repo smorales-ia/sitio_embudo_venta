@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T00:45:00Z",
+  "paso": "gate",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril y gate", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "test:hooks tarda unos 30 min: entorno.check.mjs relanza toda la suite con spawnSync y el padre no muestra nada hasta que termina",
+      "sintoma": "El log de test:hooks no crece durante ~20 min y parece colgado; luego termina en verde.",
+      "causa_raiz": "scripts/fabrica/entorno.check.mjs lanza node --test con todos los archivos *.check.mjs dentro de un spawnSync; la suite corre dos veces y la salida del padre llega solo al final.",
+      "prevencion": "Esperar el archivo de código de salida (test_hooks.exit) en vez de dar la corrida por colgada; no reiniciarla por el silencio.",
+      "firma": "tests/test-hooks-suite-anidada",
+      "alcance": "factory",
+      "severidad": "media",
+      "confianza": "medida",
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/entorno.check.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"spawnSync\" scripts/fabrica/entorno.check.mjs debe no listar la suite completa, o el check debe correr un subconjunto",
+      "evidencia": [
+        {
+          "ruta": "scripts/fabrica/entorno.check.mjs",
+          "linea": 68,
+          "comando": "pnpm run test:hooks",
+          "extracto": "const r = spawnSync(process.execPath, ['--test', ...archivos], { cwd: RAIZ, env: entornoDe(nombre), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })"
+        }
+      ]
+    }
+  ]
+}

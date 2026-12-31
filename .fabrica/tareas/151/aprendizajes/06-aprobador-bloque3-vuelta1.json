@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T01:30:00Z",
+  "paso": "aprobacion-bloque3-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "RN-25 §3 a §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-b3-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una regla que solo agrega una espera se puede subir a una sola guarda antes de todas las ramas: el bloque cerró en la vuelta 1 porque la spec fijó los dos bordes (C1) y gemelos de presencia en cada secuencia (C2, C4, C5, C6).",
+      "sintoma": "Bloque 3 (RN-25) sin hallazgos alta ni media; gate verde en el sha del último commit de código; 120/120 casos de correos, recordatorios y avisos en verde con TZ=UTC.",
+      "solucion": "Pedir en la spec, para una regla que solo resta envíos, un gemelo que sí recibe junto a cada caso que no recibe, y un grep que pruebe que la regla vieja desapareció (C7 b).",
+      "firma": "factory/regla-de-espera-con-gemelo",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 225, "extracto": "if (!puedeRecibirMarketing([lead.correo_ultimo_envio], ahora)) return null;" },
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/correos/ src/lib/recordatorios.test.ts src/lib/avisos.test.ts", "extracto": "Test Files 7 passed (7) · Tests 120 passed (120)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

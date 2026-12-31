@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T21:00:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/SKILL.md", "seccion": "4 → 5 · gate rojo; 6 · aprobación", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "§3, §4, C6, C7, C19", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "§3 NO (líneas 117-118)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "C13 y C9", "util": "si" },
+      { "ruta": "src/lib/salidas.test.ts", "seccion": "RF-51 C3, RF-61 C6 a C19", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "CE1 en tanda", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué pasa cuando un test existente que ninguna §4 de la tanda nombra se rompe por un criterio de la tanda: ¿probador-rojo puede tocarlo sin romper CE1?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/skills/fabrica/SKILL.md"],
+        "respuesta_hallada_en": "scripts/fabrica/alcance.mjs:194-239 (CE1 usa la unión de las §4): no puede sin una fila nueva en la spec"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Gate rojo por dos aserciones de integracion-cerebro.test.ts que la tanda vuelve falsas y ninguna §4 de la tanda nombra.",
+      "sintoma": "pnpm test 638/640: C13 (lista literal de tipos de la cola crm) y C9 (columnas de leads buscadas solo en tres migraciones fijas).",
+      "causa_raiz": "La spec de RF-61 suma un tipo a la pasada crm y una columna nueva a la lectura del lead, pero su §4 no incluye la prueba de integración previa que fija ambas cosas; la spec INT-1 además la declara intocable.",
+      "solucion": "probador-rojo ajusta solo esas dos aserciones (contener la lista, sumar la migración nueva) y la §4 de RF-61 suma el archivo.",
+      "prevencion": "El redactor-spec, al cambiar una lista de tipos o una columna que lee la cola, busca con Grep el literal en src/**/*.test.ts y suma a §4 cada prueba que lo fija.",
+      "firma": "spec/test-existente-fuera-de-la-tabla",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 673, "extracto": "expect(lectura?.url).toContain(\"tipo=in.(upsert_contacto,negocio,mover_negocio)\")" },
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 727, "extracto": "existe = ... || agregada.test(nueva) || agregada.test(crmNegocioSql)" },
+        { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "linea": 117, "extracto": "Modificar src/lib/integracion-cerebro.test.ts ... se corren tal cual (C12)" },
+        { "comando": "pnpm exec vitest run src/lib/integracion-cerebro.test.ts", "extracto": "Tests 2 failed | 12 passed (14)" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/redactor-spec.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Para cada literal de URL o columna que la spec cambia, grep en src/**/*.test.ts; cada archivo con coincidencia debe estar en §4.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

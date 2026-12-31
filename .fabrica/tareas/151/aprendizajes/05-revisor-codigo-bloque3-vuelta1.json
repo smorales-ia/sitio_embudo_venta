@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T01:26:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "leccion",
+      "resumen": "Una regla que suma envíos de todas las secuencias depende de que el estado copiado del motor anterior ya esté en Supabase",
+      "causa_raiz": "La pasada SE no espera la salida importar_estado_s1; S1 y segmentos sí.",
+      "prevencion": "Tras un cambio de motor, revisar qué pasadas leen las columnas que la importación aún no llenó.",
+      "firma": "metodo/regla-cruzada-durante-migracion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RF-61"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 669, "extracto": "await pasadaSecuenciaEscritura(secuencia);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

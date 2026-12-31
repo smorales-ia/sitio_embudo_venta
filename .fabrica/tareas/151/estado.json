@@ -1,0 +1,450 @@
+{
+  "id": "151",
+  "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
+  "rama": "fabrica/151-campana-correo-un-motor",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-30T16:56:32.703Z",
+      "sesion": "cse_019NUuk9cLLK43grYCyVv2DR"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T16:58:38.830Z",
+      "sesion": "cse_019NUuk9cLLK43grYCyVv2DR"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-30T17:23:29.833Z",
+      "sesion": "cse_019NUuk9cLLK43grYCyVv2DR"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2026-12-30T19:03:59.204Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (4 bloques)",
+      "fecha": "2026-12-30T19:31:46.437Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/4 «un solo motor de S1 (migración y copia)»: empieza",
+      "fecha": "2026-12-30T19:31:46.440Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-30T19:38:04.981Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T19:49:43.942Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "rojo",
+      "fecha": "2026-12-30T20:32:35.783Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "omitida",
+      "fecha": "2026-12-30T20:32:42.796Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-30T20:35:01.765Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T20:41:26.024Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-30T21:15:23.810Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-30T21:19:48.759Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 3",
+      "fecha": "2026-12-30T21:22:42.000Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T21:27:11.795Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-30T22:09:49.149Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-30T22:14:49.099Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-30T22:15:57.784Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/4 «segmentos y transiciones»: empieza",
+      "fecha": "2026-12-30T22:15:57.809Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-30T22:19:45.322Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T22:24:35.555Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-30T23:10:56.341Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-30T23:14:42.941Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-30T23:18:17.575Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-30T23:27:29.703Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-30T23:55:24.544Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-30T23:58:42.098Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 3",
+      "fecha": "2026-12-31T00:00:59.290Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T00:03:53.482Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T00:45:43.497Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T00:48:26.799Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T00:49:31.494Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/4 «frecuencia y copia al CRM»: empieza",
+      "fecha": "2026-12-31T00:49:31.515Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T00:51:30.005Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T00:54:17.522Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T01:24:26.891Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T01:28:24.816Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T01:29:30.347Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/4 «integración»: empieza",
+      "fecha": "2026-12-31T01:29:30.364Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/4 «integración»",
+      "fecha": "2026-12-31T01:29:43.859Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T01:31:09.795Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T01:35:46.225Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T01:39:20.008Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T01:46:38.010Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-31T01:50:33.878Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T01:52:48.556Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-31T01:52:48.568Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-31T01:55:34.039Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-31T02:09:50.748Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/155",
+      "fecha": "2026-12-31T02:12:17.111Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    }
+  ],
+  "tanda": {
+    "fase": "cerrada",
+    "rfs": [
+      "RF-61",
+      "RF-62",
+      "RN-24",
+      "RN-25",
+      "INT-1"
+    ],
+    "bloque_actual": 4,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "un solo motor de S1 (migración y copia)",
+        "rfs": [
+          "RF-61"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 3,
+        "causa": null,
+        "commit": "7884fb8b675b1dc0447e090c2d500940260a5f1b",
+        "archivos": [
+          "README.md",
+          "docs/brain/migraciones-aplicadas.md",
+          "src/app/api/email/enviado/route.ts",
+          "src/app/api/email/pendientes/route.ts",
+          "src/lib/correos/motor.test.ts",
+          "src/lib/correos/motor.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/correos/secuencia-escritura.test.ts",
+          "src/lib/correos/secuencia-escritura.ts",
+          "src/lib/email/rutas.test.ts",
+          "src/lib/email/rutas.ts",
+          "src/lib/email/secuencia.test.ts",
+          "src/lib/email/secuencia.ts",
+          "src/lib/integracion-cerebro.test.ts",
+          "src/lib/migracion-campana-segmentos.test.ts",
+          "src/lib/proveedores/crm.ts",
+          "src/lib/proveedores/hubspot-crm.test.ts",
+          "src/lib/proveedores/hubspot-crm.ts",
+          "src/lib/salidas-rutas.test.ts",
+          "src/lib/salidas.test.ts",
+          "src/lib/salidas.ts",
+          "src/lib/supabase.ts",
+          "supabase/migrations/20261230120000_campana_segmentos.sql"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "segmentos y transiciones",
+        "rfs": [
+          "RF-62",
+          "RN-24"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 3,
+        "causa": null,
+        "commit": "eecd57da8784704d0288467736e88ca5c94673ee",
+        "archivos": [
+          ".claude/skills/plataforma-datos/SKILL.md",
+          ".claude/skills/stack-app/SKILL.md",
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "docs/_pedidos/Pedidos_Nuevos_20261230/RF_ReplicaAutonoma_EmbudoVta_V1.docx",
+          "docs/brain/INDICE.md",
+          "docs/brain/spec-mapa.md",
+          "docs/campana-marketing/03-requisitos-para-la-spec.md",
+          "docs/replica-autonoma/01-diseno-construccion.md",
+          "docs/replica-autonoma/02-plan-construccion-tandas.md",
+          "docs/replica-autonoma/03-requisitos-para-la-spec.md",
+          "docs/replica-autonoma/04-sesiones-y-ultima-tanda.md",
+          "docs/replica-autonoma/README.md",
+          "src/lib/correos/secuencia-escritura.test.ts",
+          "src/lib/correos/secuencia-escritura.ts",
+          "src/lib/correos/segmentos.test.ts",
+          "src/lib/correos/segmentos.ts",
+          "src/lib/salidas-rutas.test.ts",
+          "src/lib/salidas.test.ts",
+          "src/lib/salidas.ts",
+          "supabase/migrations/20261230120000_campana_segmentos.sql"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "frecuencia y copia al CRM",
+        "rfs": [
+          "RN-25"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "54ea2cb4bb20608477fdc08938cacf0a8766b498",
+        "archivos": [
+          "docs/brain/reglas/comandos.md",
+          "src/lib/correos/frecuencia.test.ts",
+          "src/lib/correos/frecuencia.ts",
+          "src/lib/correos/motor.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/correos/secuencia-escritura.test.ts",
+          "src/lib/correos/secuencia-escritura.ts"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "4e53d8f1bdadbc260990da953cdb889a60bc4011",
+        "archivos": [
+          "docs/brain/infra-y-cuentas.md",
+          "docs/guias/tus-pasos.md",
+          "src/lib/correos/secuencia-escritura.ts",
+          "src/lib/correos/segmentos.ts",
+          "src/lib/integracion-campana.test.ts"
+        ]
+      }
+    ]
+  },
+  "issue_huella": "cbdeaa74ff68b9a1"
+}

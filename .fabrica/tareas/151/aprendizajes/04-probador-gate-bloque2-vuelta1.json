@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-30T23:10:00Z",
+  "paso": "gate",
+  "issue": 151,
+  "lecturas": [
+    "CLAUDE.md",
+    "docs/brain/reglas/comandos.md",
+    ".github/workflows/gate.yml",
+    ".fabrica/tareas/151/01-spec.md",
+    "factory.config.json (gate)"
+  ],
+  "items": []
+}

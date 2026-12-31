@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 160,
+      "detalle": "El comentario dice que en s3 y terminado el paso 5 es de quien volvió de SE y que cualquier otro paso es de la S1. No siempre: quien viene de S1 con paso 5 (agendó, pasó a s2 y luego a s3) tampoco entra a la lectura. El hueco ya está en 03-construccion (Deuda), pero el comentario no lo dice.",
+      "sugerencia": "Sumar una frase al comentario: «Queda fuera también el caso raro de un paso 5 de S1 que llegó a s3 desde s2; se acepta porque la lectura no mira el historial»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 208,
+      "detalle": "Sigue de la vuelta 2: terminoSeCompleta exige correo_estado terminado; quien terminó SE, volvió a s3, agendó (s2/agendo) y vuelve a escritura en demo_hecha recibiría otra vez se-e4. Camino muy poco probable, y la constructora explica en 03-construccion por qué quitar la condición abre otro caso.",
+      "sugerencia": "Dejarlo como deuda en «Pendientes» del PR."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/segmentos.ts",
+      "linea": 304,
+      "detalle": "Sigue de las vueltas anteriores: el PATCH no condiciona correo_estado al leído, así que un rebote que llegue entre la lectura y la escritura puede quedar pisado (RN-19).",
+      "sugerencia": "Deuda del PR: agregar `&correo_estado=eq.<estado leído>` cuando el cambio trae correo_estado; cambia la URL que fija segmentos.test.ts, así que requiere a probador-rojo."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/segmentos.ts",
+      "linea": 199,
+      "detalle": "Sigue de las vueltas anteriores: el comentario promete leer hasta la última página, pero MAX_PAGINAS corta en 20 sin log, y una fila que no pasa el esquema se salta en silencio (líneas 268-271).",
+      "sugerencia": "Ajustar el comentario al tope real y dejar un log solo con el conteo al llegar al tope o al descartar filas."
+    }
+  ]
+}

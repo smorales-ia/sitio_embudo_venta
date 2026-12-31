@@ -1,0 +1,120 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-30T22:40:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §El diff de la tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "§3, §5 C5-C8 y C17-C23, §6 Riesgo de datos y de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "pendientes 2, 4 y 5 de la vuelta 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "seccion": "pendientes de la vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "seccion": "hallazgo baja de la vuelta 2 (sigue vigente)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente · revisor-seguridad; Token y ambientes", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Firmas y webhooks; Qué mira cada agente", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "tabla salidas (carga default '{}', lead_id nullable) y leads_encolar_crm()", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La vuelta 3 solo movió código común a motor.ts, subió la página de lectura de S1 a 1000 filas y afinó el filtro de SE: ningún secreto, URL con email, log con dato personal ni archivo de la fábrica entró al diff.",
+      "firma": "secretos/diff-sin-secretos-ni-pii",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61", "RN-13"],
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD ':(exclude).fabrica' | grep '^+' | grep -Ei '<patrones de clave, token, host de Supabase o portal>'", "extracto": "solo sb_secret_x con host abcdefghijklmnopqrst.supabase.co en tests (valores de prueba evidentes)" },
+        { "comando": "git diff origin/dev...HEAD --name-status ':(exclude).fabrica'", "extracto": "23 archivos; ninguno en .claude/, .github/, hooks, *.check.mjs ni .env*" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 58, "extracto": "export const MAX_LEADS_LEIDOS = 1000;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "CE2 de alcance.mjs verificar 151 y el grep de arriba.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Los webhooks siguen verificando antes de leer: Brevo compara el Bearer por hash en tiempo constante antes del JSON.parse y la baja valida el token HMAC antes de tocar HubSpot o Supabase.",
+      "firma": "api/webhook-verifica-antes-de-leer",
+      "alcance": "plataforma:nextjs",
+      "reglas_relacionadas": ["RF-36", "RF-37"],
+      "evidencia": [
+        { "ruta": "src/lib/email/rutas.ts", "linea": 125, "extracto": "if (!deps.tokenWebhook) return sinConfig(…); if (!bearerValido(deps.autorizacion, deps.tokenWebhook)) return fallo(401); … JSON.parse(deps.cuerpo)" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 190, "extracto": "const id = leerToken(deps.tokenEnlace, \"baja\", deps.secreto); if (!id) return fallo(400);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/email/rutas.test.ts: «compara el Bearer…» y «un token inválido o de agenda responde 400 sin llamar a nada».",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una lectura paginada con tope de páginas (buscarContactos, 50×100) que devuelve ok sin marcar el corte deja que una copia única (importar_estado_s1) se cierre «hecha» incompleta.",
+      "sintoma": "Si el portal pasara de 5000 contactos con estado de S1, los que quedaron fuera entrarían a S1 desde el correo 1: correo repetido a personas reales. Hoy improbable (portal chico, copia única), por eso es baja.",
+      "causa_raiz": "buscarContactos corta en MAX_PAGINAS y devuelve { ok: true, contactos } sin decir si quedó paging.next.after; estadoCorreoS1() no puede distinguir una lista completa de una cortada.",
+      "solucion": "Hallazgo baja en 05-rev-seguridad.json; propuesta para una tarea aparte (hubspot.ts está en Alcance NO).",
+      "prevencion": "Una salida que copia datos «una sola vez» debe fallar (sumar intento) cuando la fuente se cortó por un tope, nunca cerrarse hecha con parte de los datos.",
+      "firma": "api/paginacion-con-tope-sin-marca-de-corte",
+      "alcance": "plataforma:hubspot",
+      "reglas_relacionadas": ["RF-61", "RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 180, "extracto": "for (let pagina = 0; pagina < MAX_PAGINAS; pagina++) { … after = datos.paging?.next?.after; if (!after) break; } return { ok: true, contactos };" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 396, "extracto": "const r = await buscarContactos({ filtros: [{ propertyName: \"iapro_email_estado\", operator: \"HAS_PROPERTY\" }], … }); if (!r.ok) throw …" },
+        { "ruta": "src/lib/salidas.ts", "linea": 495, "extracto": "r = resultado.tipo === \"hecha\" ? await marcarHecha(id, ahora, undefined, config, op) : await sumarFallo(…)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test en hubspot.test.ts: 50 páginas con paging.next.after en la última → el resultado marca truncado; en hubspot-crm.test.ts, estadoCorreoS1() lanza en ese caso.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La skill plataforma-datos sigue diciendo que las 9 propiedades de correo las escribe solo rutas.ts; desde RF-61 las escribe el adaptador hubspot-crm.ts (mismo hallazgo baja de la vuelta 2, sin cambio).",
+      "firma": "brain/skill-plataforma-datos-escritor-correo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61"],
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "linea": 79, "extracto": "Las escribe solo `src/lib/email/rutas.ts`." },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 143, "extracto": "function propiedadesDeCorreo(fila: LeadRow): HubSpotProperties" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'Las escribe solo' .claude/skills/plataforma-datos/SKILL.md debe nombrar src/lib/proveedores/hubspot-crm.ts.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "leccion",
+      "resumen": "El guardia de comandos bloquea un Bash de solo lectura si el texto del comando nombra .claude/ (lo lee como lanzar otra sesión): para mirar esa carpeta se usa Grep o Read, no grep en Bash.",
+      "firma": "comandos/guardia-bloquea-texto-punto-claude",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "grep … ; git diff --name-only | grep -E '^\\.(env|claude|github)|hooks/'", "extracto": "Bloqueado por el guardia de comandos (guardia-comandos.mjs): una sesión no lanza otra sesión de Claude (ADR-060)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

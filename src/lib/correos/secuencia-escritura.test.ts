@@ -6,9 +6,11 @@ import {
   armarSalidaSecuencia,
   codigoSeDelEvento,
   interesDecaidoSe,
+  marcaDelEnvio,
   medirEventoSe,
   pasadaSecuenciaEscritura,
   salidaSe,
+  siguienteCorreoSe,
   transicionSe,
   type FilaLeadSe,
 } from "@/lib/correos/secuencia-escritura";
@@ -117,6 +119,59 @@ async function correr(leads: unknown[], ahora: Date, extra: Simulado = {}) {
     logger,
   });
   return { f, logger };
+}
+
+/**
+ * Dice si el filtro `or=(…)` de la lectura dejaría pasar la fila, como PostgREST: admite `and`, `or`, `eq`, `neq`, `lt`,
+ * `gte`, `is.null` y `not.is.null`, y comparar un nulo nunca es verdadero. También sirve el filtro por un recurso
+ * embebido (`alias:lead_eventos(…)` con `alias.columna=eq.valor`): sin filas que calcen, el alias queda nulo. Un
+ * operador que no conoce hace fallar la prueba.
+ */
+function admiteLaLectura(url: string, fila: Record<string, unknown>): boolean {
+  const params = new URL(url).searchParams;
+  const valorDe = (columna: string): unknown => {
+    const alias = new RegExp(`(?:^|,)${columna}:(\\w+)\\(`).exec(params.get("select") ?? "");
+    if (!alias) return fila[columna] ?? null;
+    const condiciones = [...params].filter(([clave]) => clave.startsWith(`${columna}.`));
+    const filas = ((fila[alias[1]] ?? []) as Record<string, unknown>[]).filter((f) =>
+      condiciones.every(([clave, condicion]) => {
+        if (!condicion.startsWith("eq.")) throw new Error(`filtro no contemplado: ${clave}=${condicion}`);
+        return String(f[clave.slice(columna.length + 1)]) === condicion.slice(3);
+      }),
+    );
+    return filas.length > 0 ? filas : null;
+  };
+  const partes = (texto: string) => {
+    const lista: string[] = [];
+    let nivel = 0;
+    let desde = 0;
+    [...texto].forEach((c, i) => {
+      if (c === "(") nivel++;
+      if (c === ")") nivel--;
+      if (c === "," && nivel === 0) {
+        lista.push(texto.slice(desde, i));
+        desde = i + 1;
+      }
+    });
+    return [...lista, texto.slice(desde)];
+  };
+  const cumple = (expr: string): boolean => {
+    const grupo = /^(and|or)\((.*)\)$/.exec(expr);
+    if (grupo) return grupo[1] === "and" ? partes(grupo[2]).every(cumple) : partes(grupo[2]).some(cumple);
+    const [columna, operador, ...resto] = expr.split(".");
+    const valor = resto.join(".");
+    const actual = valorDe(columna);
+    if (operador === "is" && valor === "null") return actual === null;
+    if (operador === "not" && valor === "is.null") return actual !== null;
+    if (!["eq", "neq", "lt", "gte"].includes(operador)) throw new Error(`filtro no contemplado: ${expr}`);
+    if (actual === null) return false;
+    if (operador === "eq") return String(actual) === valor;
+    if (operador === "neq") return String(actual) !== valor;
+    const [a, b] = typeof actual === "number" ? [actual, Number(valor)] : [String(actual), valor];
+    return operador === "lt" ? a < b : a >= b;
+  };
+  const filtro = new URL(url).searchParams.get("or");
+  return filtro === null || cumple(`or${filtro}`);
 }
 
 describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () => {
@@ -273,6 +328,103 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
     expect(claves(f)).toEqual([`secuencia:${uid(1)}:se-e5`]);
     expect(parchesDe(f, uid(1))[0].body).toMatchObject({ correo_paso: 5, correo_estado: "terminado" });
     expect(parchesDe(f, uid(2)).map((p) => p.body)).toEqual([{ correo_estado: "convertido" }]);
+  });
+
+  it("RF-61 · C27: SE en demo_hecha no lee el paso de S1", async () => {
+    // Desde RF-61 `correo_paso` también guarda el paso de S1: a quien viene de S1, SE lo trata como sin empezar.
+    const demoHecha = (id: string, o: Record<string, unknown>) =>
+      lead(MARTES_10, {
+        id,
+        creado_en: hace(MARTES_10, 30 * D),
+        etapa_venta: "demo_hecha",
+        citas: [{ estado: "hecha" }],
+        lead_eventos: [{ etapa_venta: "demo_hecha", creado_en: hace(MARTES_10, 2 * D) }],
+        correo_estado: "terminado",
+        correo_ultimo_envio: hace(MARTES_10, 3 * D),
+        ...o,
+      });
+    const deS1 = [
+      demoHecha(uid(1), { correo_secuencia: "s1", correo_paso: 7 }),
+      demoHecha(uid(2), { correo_secuencia: "s1", correo_paso: 4 }),
+    ];
+    // Gemelo: quien ya recibió los 5 correos de SE no recibe otro ni ocupa un cupo de la página.
+    const completoSe = demoHecha(uid(3), { correo_secuencia: "se", correo_paso: 5 });
+
+    for (const l of deS1) {
+      expect(siguienteCorreoSe(l as unknown as FilaLeadSe, MARTES_10), `paso ${String(l.correo_paso)}`).toBe(4);
+    }
+    expect(siguienteCorreoSe(completoSe as unknown as FilaLeadSe, MARTES_10)).toBeNull();
+
+    const { f } = await correr([...deS1, completoSe], MARTES_10);
+    const url = lecturasLeads(f)[0];
+    for (const l of deS1) expect(admiteLaLectura(url, l), `paso ${String(l.correo_paso)}`).toBe(true);
+    expect(admiteLaLectura(url, completoSe)).toBe(false);
+
+    expect(claves(f)).toEqual([`secuencia:${uid(1)}:se-e4`, `secuencia:${uid(2)}:se-e4`]);
+    for (const l of deS1) {
+      expect(parchesDe(f, l.id)).toHaveLength(1);
+      expect(parchesDe(f, l.id)[0].body).toMatchObject({ correo_secuencia: "se", correo_paso: 4, correo_estado: "activo" });
+    }
+    expect(parchesDe(f, uid(3))).toHaveLength(0);
+  });
+
+  it("RF-61 · C27 · quien terminó la S1 y pasó a s3 sigue recibiendo se-e4 al llegar a demo_hecha", async () => {
+    // Terminó la S1 (paso 7), el segmento lo pasó a s3 sin tocar paso ni estado y nunca estuvo en SE: el paso es de la
+    // S1, así que no le puede quitar el cupo en la lectura de SE.
+    const deS1EnS3 = lead(MARTES_10, {
+      creado_en: hace(MARTES_10, 40 * D),
+      etapa_venta: "demo_hecha",
+      citas: [{ estado: "hecha" }],
+      correo_secuencia: "s3",
+      correo_estado: "terminado",
+      correo_paso: 7,
+      correo_ultimo_envio: hace(MARTES_10, 10 * D),
+      lead_eventos: [{ etapa_venta: "demo_hecha", correo_secuencia: "s3", creado_en: hace(MARTES_10, 12 * D) }],
+    });
+
+    expect(siguienteCorreoSe(deS1EnS3 as unknown as FilaLeadSe, MARTES_10)).toBe(4);
+
+    const { f } = await correr([deS1EnS3], MARTES_10);
+    expect(admiteLaLectura(lecturasLeads(f)[0], deS1EnS3)).toBe(true);
+
+    expect(claves(f)).toEqual([`secuencia:${UUID}:se-e4`]);
+    expect(parchesDe(f, UUID)).toHaveLength(1);
+    expect(parchesDe(f, UUID)[0].body).toMatchObject({ correo_secuencia: "se", correo_paso: 4, correo_estado: "activo" });
+  });
+
+  it("RF-62 · C6 · quien terminó SE completa y volvió a s3 no recibe otra vez se-e4", async () => {
+    // Las dos vienen de s3 y pasaron por SE: la fila `se` de `lead_eventos` la dejó el trigger al entrar.
+    const volvioAs3 = (id: string, correo_paso: number) =>
+      lead(MARTES_10, {
+        id,
+        creado_en: hace(MARTES_10, 40 * D),
+        etapa_venta: "demo_hecha",
+        citas: [{ estado: "hecha" }],
+        correo_secuencia: "s3",
+        correo_estado: "terminado",
+        correo_paso,
+        correo_ultimo_envio: hace(MARTES_10, 10 * D),
+        lead_eventos: [
+          { etapa_venta: "calificado", correo_secuencia: "se", creado_en: hace(MARTES_10, 30 * D) },
+          { etapa_venta: "demo_hecha", correo_secuencia: null, creado_en: hace(MARTES_10, 12 * D) },
+        ],
+      });
+    const completa = volvioAs3(uid(1), 5);
+    // Gemelo de presencia: quien cerró la rama corta (se-e3) y después tuvo su demo sí recibe se-e4.
+    const ramaCorta = volvioAs3(uid(2), 3);
+
+    expect(siguienteCorreoSe(completa as unknown as FilaLeadSe, MARTES_10)).toBeNull();
+    expect(siguienteCorreoSe(ramaCorta as unknown as FilaLeadSe, MARTES_10)).toBe(4);
+
+    const { f } = await correr([completa, ramaCorta], MARTES_10);
+    const url = lecturasLeads(f)[0];
+    expect(admiteLaLectura(url, ramaCorta)).toBe(true);
+    expect(admiteLaLectura(url, completa)).toBe(false);
+
+    expect(claves(f)).toEqual([`secuencia:${uid(2)}:se-e4`]);
+    expect(parchesDe(f, uid(2))).toHaveLength(1);
+    expect(parchesDe(f, uid(1))).toHaveLength(0);
+    expect(eventosCorreo(f).map((e) => e.body.lead_id)).toEqual([uid(2)]);
   });
 
   it("C8 · nunca dos correos con menos de 2 días", async () => {
@@ -650,6 +802,38 @@ describe("RN-19 · salida de la secuencia SE", () => {
     expect(claves(f)).toEqual([`secuencia:${uid(9)}:se-e1`]);
     expect(parchesDe(f, uid(1))).toHaveLength(0);
     expect(eventosCorreo(f).some((e) => e.body.lead_id === uid(1))).toBe(false);
+  });
+
+  it("RF-62 · C7 · quien viene de s3 o s4 entra a SE", () => {
+    const fila = (o: Record<string, unknown>) =>
+      lead(MARTES_10, { etapa_venta: null, creado_en: hace(MARTES_10, 1 * D), ...o }) as unknown as FilaLeadSe;
+
+    for (const correo_secuencia of ["s3", "s4", "ninguna"]) {
+      expect(siguienteCorreoSe(fila({ correo_secuencia }), MARTES_10), correo_secuencia).toBe(1);
+    }
+    for (const correo_secuencia of ["s1", "s2"]) {
+      expect(siguienteCorreoSe(fila({ correo_secuencia }), MARTES_10), correo_secuencia).toBeNull();
+    }
+    const viejo = fila({ correo_secuencia: "s3", creado_en: hace(MARTES_10, 8 * D) });
+    expect(siguienteCorreoSe(viejo, MARTES_10)).toBeNull();
+    expect(marcaDelEnvio(fila({ correo_secuencia: "s3" }), 1, MARTES_10)).toMatchObject({
+      correo_secuencia: "se",
+      correo_clics: 0,
+      interes: "frio",
+    });
+  });
+
+  it("RN-25 · C4 · la entrada a SE también espera 2 días desde el último correo", async () => {
+    // Todos los segmentos desde los que se entra a SE (RF-62 · Respuesta P2), no solo quien no tiene ninguno.
+    for (const correo_secuencia of [null, "s3", "s4", "ninguna"]) {
+      const reciente = lead(MARTES_10, { id: uid(1), correo_secuencia, correo_ultimo_envio: hace(MARTES_10, 1 * D) });
+      const gemelo = lead(MARTES_10, { id: uid(2), correo_secuencia, correo_ultimo_envio: hace(MARTES_10, 2 * D) });
+      const { f } = await correr([reciente, gemelo], MARTES_10);
+
+      expect(claves(f), String(correo_secuencia)).toEqual([`secuencia:${uid(2)}:se-e1`]);
+      expect(parchesDe(f, uid(1)), String(correo_secuencia)).toHaveLength(0);
+      expect(parchesDe(f, uid(2))).toHaveLength(1);
+    }
   });
 
   it("RN-19 · C3 · quien agenda sale con su último correo", async () => {

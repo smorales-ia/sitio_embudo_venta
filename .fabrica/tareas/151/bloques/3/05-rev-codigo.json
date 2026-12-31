@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 669,
+      "detalle": "Ventana transitoria de RN-25, fuera de la §4 de este bloque: la pasada SE corre aunque `importar_estado_s1` no esté `hecha`. Mientras la copia esté pendiente o fallida, quien recibió S1 con el motor anterior tiene `correo_ultimo_envio` nulo en Supabase; si además pasó a la oferta `escritura` y entra a SE, podría recibir `se-e1` a menos de 2 días. Con la copia hecha en la misma pasada (la pasada `crm` va antes) no ocurre. La regla del bloque es correcta.",
+      "sugerencia": "No cambiar nada en este bloque. Que INT-1 o el cierre de la tanda compruebe que `crm:importar_estado_s1` queda `hecha` tras el despliegue (paso del responsable); detener SE mientras tanto sería una decisión aparte, porque SE está en producción."
+    }
+  ]
+}

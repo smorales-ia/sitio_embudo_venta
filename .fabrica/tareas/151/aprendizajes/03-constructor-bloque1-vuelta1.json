@@ -1,0 +1,91 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T19:55:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.1.1 y §2.7", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Un test de integración fuera de la §4 fijaba la lista exacta de tipos de la cola y las migraciones donde busca columnas; quedó rojo con el cambio pedido.",
+      "causa_raiz": "integracion-cerebro.test.ts lee tres migraciones por nombre y compara el texto literal de tipo=in.(…); el probador ajustó la aserción gemela de salidas.test.ts pero no esta.",
+      "solucion": "No se editó (CE1, FA-128): se anotó en «Tests que creo mal» con la corrección propuesta.",
+      "prevencion": "Antes de cerrar pruebas, correr la suite completa y no solo los archivos de la spec: una lista literal en un test de integración vecino choca con cualquier tipo o columna nueva.",
+      "firma": "tests/aserciones-exactas-integracion",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 673, "extracto": "expect(lectura?.url).toContain(\"tipo=in.(upsert_contacto,negocio,mover_negocio)\");" },
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files  1 failed | 55 passed (56) · Tests  2 failed | 638 passed (640)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-rojo.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El probador corre `pnpm exec vitest run` completo con los módulos simulados y lista los rojos fuera de la spec.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06: S1 encola el correo antes de marcar el lead y la clave secuencia:<id>:s1-e<n> absorbe la repetición si el PATCH falla.",
+      "firma": "api/encolar-antes-de-marcar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "extracto": "encolarSalida(...) → PATCH leads → POST correo_eventos" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "secuencia-diagnostico.test.ts › C15",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-02: la migración nueva entra al registro como pendiente en el mismo cambio.",
+      "firma": "spec/migracion-en-registro",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-02"],
+      "evidencia": [
+        { "ruta": "docs/brain/migraciones-aplicadas.md", "extracto": "| `supabase/migrations/20261230120000_campana_segmentos.sql` | pendiente | — |" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "migracion-campana-segmentos.test.ts › C4",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "decision_tomada",
+      "resumen": "La copia al CRM solo escribe el estado de correo si correo_secuencia es opción del portal; así un lead de SE no hace fallar el upsert entero.",
+      "causa_raiz": "Las opciones de iapro_email_secuencia y iapro_email_estado no incluyen se ni convertido (Spec §2.1.1), y un valor que no es opción hace fallar el batch completo.",
+      "firma": "api/copia-crm-solo-opciones",
+      "alcance": "plataforma:hubspot",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "extracto": "const secuencia = opcionDe(SECUENCIAS_CRM, textoDe(fila, \"correo_secuencia\")); if (!secuencia) return {};" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "hubspot-crm.test.ts › C18",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

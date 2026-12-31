@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T20:45:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "seccion": "Vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "vuelta 1", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-v2-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-172 y FA-111: antes de dar por cerrado el pendiente del director se midió CE1 en este turno; sigue fallando y se informa en vez de suponerlo hecho.",
+      "firma": "estado/medir-antes-de-informar",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-172", "FA-111"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "CE1 FALLA · archivos fuera de la tabla «Archivos a tocar» (de las 6 specs de la tanda): src/lib/integracion-cerebro.test.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "alcance.mjs verificar 151 da CE1 OK después de que el director sume la fila a la §4 de 01-spec-RF-61.md",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-v2-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado y FA-128: en una vuelta cuyos pendientes no son del constructor no se toca código ni specs; solo se verifica y se informa.",
+      "firma": "construccion/vuelta-sin-pendientes-propios",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files  56 passed (56) · Tests  640 passed (640)" },
+        { "comando": "git diff fcee0c9 HEAD --stat -- ':(exclude).fabrica'", "extracto": "src/lib/integracion-cerebro.test.ts | 16 ++++++++++++++--" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff de la vuelta 2 sin archivos de código fuera de .fabrica/tareas/151/",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
