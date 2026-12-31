@@ -7,7 +7,7 @@ const RUTA = "supabase/migrations/20261230120000_campana_segmentos.sql";
 const normalizar = (t: string) => t.replace(/\r\n/g, "\n").toLowerCase().replace(/\s+/g, " ");
 function leer(ruta: string): string {
   try {
-    return readFileSync(new URL(ruta, RAIZ), "utf8");
+    return readFileSync(new URL(ruta, RAIZ), "utf8").replace(/\r\n/g, "\n");
   } catch {
     return ""; // aún no existe: el criterio falla por su aserción, no por un error de lectura
   }
