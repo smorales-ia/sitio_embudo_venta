@@ -117,7 +117,7 @@ describe("calificarEscritura · RN-17", () => {
 
 describe("descarte de la oferta escritura", () => {
   it("C6 · los textos de descarte están tal cual en §12.4", () => {
-    const doc = readFileSync("docs/embudo-escritura/01-diseno-construccion.md", "utf8");
+    const doc = readFileSync("docs/embudo-escritura/01-diseno-construccion.md", "utf8").replace(/\r\n/g, "\n");
     const { noEsParaTi, noEsMomento } = descarteTextos();
     expect(noEsParaTi?.titulo).toBe("Esto es para estudios que escrituran mutuos hipotecarios");
     expect(noEsParaTi?.boton).toBe("Ver cómo funciona");

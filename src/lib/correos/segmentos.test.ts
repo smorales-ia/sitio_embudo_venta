@@ -419,7 +419,7 @@ describe("RF-62 · la pasada que lo guarda", () => {
   });
 
   it("RF-62 · C19 · el segmento no habla con el CRM", () => {
-    const fuente = readFileSync(new URL("./segmentos.ts", import.meta.url), "utf8");
+    const fuente = readFileSync(new URL("./segmentos.ts", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     expect(fuente).toContain("pasadaSegmentos");
     for (const prohibido of [
       "@/lib/hubspot",
