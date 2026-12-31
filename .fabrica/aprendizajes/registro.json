@@ -5067,6 +5067,7 @@
       "verificable_con_codigo": true
     },
     "spec/clave-salida-depende-actualizado": {
+      "ro": "RO-08",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "bitacora",
@@ -7306,6 +7307,7 @@
       "enviada": "2026-12-21"
     },
     "metodo/buscar-lectores-antes-de-cambiar": {
+      "ro": "RO-07",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "bitacora",
