@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T23:13:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "FA-05, FA-55", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Devolver un lead de SE a s3 lo hizo elegible otra vez para se-e4: otra consulta usaba correo_secuencia='se' como señal de secuencia completa.",
+      "causa_raiz": "La spec cambió el valor de un campo sin buscar quién lo lee como señal de cierre; las pruebas miran cada pasada por separado y no el ciclo.",
+      "prevencion": "Al agregar una transición de estado, buscar los consumidores del campo y probar dos pasadas seguidas sobre el mismo lead.",
+      "firma": "tests/transicion-sin-segunda-pasada",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-62"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 190, "extracto": "const enCurso = lead.correo_secuencia === \"se\" ? paso(lead.correo_paso) : 0;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: SE completa devuelta a s3 con demo_hecha no encola ni marca nada en la pasada siguiente.",
+      "severidad": "alta",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Ampliar cuándo se inserta en lead_eventos duplica filas con etapa_venta que la vista de métricas y el reloj de se-e4 leen como hechos nuevos.",
+      "firma": "spec/historial-con-lectores-no-revisados",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 218, "extracto": "select e.lead_id, e.creado_en, 'demo_hecha' from public.lead_eventos e where e.etapa_venta = 'demo_hecha'" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El módulo de segmentos copió constantes que ya existían en SE en vez de importarlas.",
+      "firma": "metodo/constante-duplicada",
+      "alcance": "proyecto",
+      "fuga": true,
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 31, "extracto": "const ETAPAS_CONVERTIDAS: ReadonlySet<string> = new Set([\"prueba\", \"cliente\"]);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

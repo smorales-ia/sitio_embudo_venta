@@ -4,7 +4,7 @@
  * (ver docs/decisiones-equipo.md, "Propiedades de HubSpot").
  */
 import { z } from "zod";
-import { pasoContacto } from "@/content/landing";
+import { pasoCelular, pasoContacto } from "@/content/landing";
 
 export const ROLES = ["dueno", "gerente", "empleado", "estudiante"] as const;
 export const TAMANOS = ["1", "2-10", "11-50", "51-200", "200+"] as const;
@@ -19,6 +19,25 @@ export type Proceso = (typeof PROCESOS)[number];
 export type Plazo = (typeof PLAZOS)[number];
 export type Calificacion = (typeof CALIFICACIONES)[number];
 export type PasoEmbudo = (typeof PASOS)[number];
+
+/** Oferta del embudo (Spec RF-42): el Diagnóstico de siempre o «Escritura en un clic» (Spec §6). */
+export const OFERTAS = ["diagnostico", "escritura"] as const;
+
+/**
+ * Valores internos de las 4 preguntas de la oferta escritura
+ * (docs/embudo-escritura/01-diseno-construccion.md §12.3). Solo van a Supabase:
+ * HubSpot no tiene propiedades ni opciones para ellas (Spec §6.1, D3).
+ */
+export const ROLES_ESCRITURA = ["titular", "abogado", "procurador", "otro"] as const;
+export const OPERACIONES_ESCRITURA = ["1-5", "6-15", "16-40", "41+", "ninguna"] as const;
+export const MUTUARIAS_ESCRITURA = ["si", "a_veces", "no"] as const;
+export const PLAZOS_ESCRITURA = ["este_mes", "1-3_meses", "explorando"] as const;
+
+export type Oferta = (typeof OFERTAS)[number];
+export type RolEscritura = (typeof ROLES_ESCRITURA)[number];
+export type OperacionesEscritura = (typeof OPERACIONES_ESCRITURA)[number];
+export type MutuariasEscritura = (typeof MUTUARIAS_ESCRITURA)[number];
+export type PlazoEscritura = (typeof PLAZOS_ESCRITURA)[number];
 
 /** Nombre del campo trampa (honeypot). */
 export const HONEYPOT_FIELD = "website";
@@ -42,13 +61,12 @@ export const emailSchema = z.string().trim().toLowerCase().pipe(z.email(errores.
 export const telefonoSchema = z
   .string()
   .transform(normalizarTelefono)
-  .pipe(z.string().regex(/^\+\d{8,15}$/, errores.telefono));
+  .pipe(z.string().regex(/^\+\d{8,15}$/, pasoCelular.error));
 
-/** Validación del paso 1 en el navegador (mensajes en español por campo). */
+/** Validación del paso 1 en el navegador (mensajes en español por campo). Sin teléfono (Spec RF-23). */
 export const contactoSchema = z.object({
   nombre: texto(100, errores.nombre),
   email: emailSchema,
-  telefono: telefonoSchema,
   empresa: texto(150, errores.empresa),
   aceptaPrivacidad: z.literal(true, errores.privacidad),
   consentimientoMarketing: z.boolean(),
@@ -77,8 +95,19 @@ export const respuestasSchema = z.object({
 
 export type Respuestas = z.infer<typeof respuestasSchema>;
 
+/** Respuestas de la oferta escritura (Spec RF-42). Viajan aparte de `respuestas` para no llegar nunca a HubSpot. */
+export const respuestasEscrituraSchema = z.object({
+  rol: z.enum(ROLES_ESCRITURA).optional(),
+  operaciones: z.enum(OPERACIONES_ESCRITURA).optional(),
+  mutuarias: z.enum(MUTUARIAS_ESCRITURA).optional(),
+  plazo: z.enum(PLAZOS_ESCRITURA).optional(),
+});
+
+export type RespuestasEscritura = z.infer<typeof respuestasEscrituraSchema>;
+
 /**
- * Cuerpo de POST /api/lead. Se llama 3 veces y siempre trae el email,
+ * Cuerpo de POST /api/lead. Se llama hasta 4 veces (contacto, preguntas,
+ * agenda con el celular y agendado; Spec RF-15) y siempre trae el email,
  * que es la llave del upsert en HubSpot. El resto de los campos son opcionales
  * y solo se envían a HubSpot los que vienen.
  */
@@ -95,12 +124,23 @@ export const leadSchema = z
     respuestas: respuestasSchema.optional(),
     calificacion: z.enum(CALIFICACIONES).optional(),
     utm: utmSchema.optional(),
+    // Opcional y sin valor por defecto: sin `oferta` la fila de Supabase queda como hoy (default `diagnostico`).
+    oferta: z.enum(OFERTAS).optional(),
+    respuestasEscritura: respuestasEscrituraSchema.optional(),
   })
   .superRefine((lead, ctx) => {
     // Sin aceptar la política de privacidad no guardamos datos de contacto.
     if (lead.paso === "contacto" && lead.aceptaPrivacidad !== true) {
       ctx.addIssue({ code: "custom", path: ["aceptaPrivacidad"], message: errores.privacidad });
     }
+  })
+  .transform((lead): typeof lead => {
+    // Las respuestas de la oferta escritura solo cuentan con `oferta: "escritura"`; si no, se ignoran
+    // como cualquier campo desconocido y el cuerpo del Diagnóstico se guarda igual que antes.
+    if (lead.oferta === "escritura" || lead.respuestasEscritura === undefined) return lead;
+    const resto = { ...lead };
+    delete resto.respuestasEscritura;
+    return resto;
   });
 
 export type LeadInput = z.input<typeof leadSchema>;
@@ -127,7 +167,6 @@ export function honeypotLleno(cuerpo: unknown): boolean {
 export interface ContactoForm {
   nombre: string;
   email: string;
-  telefono: string;
   empresa: string;
   aceptaPrivacidad: boolean;
   consentimientoMarketing: boolean;

@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "issue": 172,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T01:48:00Z",
+  "paso": "construccion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/172/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/contexto.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "util": "si" },
+      { "ruta": "src/components/SiteHeader.tsx", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "util": "si" }
+    ],
+    "no_encontrado": ["src/components/CLAUDE.md", "src/lib/CLAUDE.md"]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilicé la normalización de barra final de esRutaDelSitio en la función nueva, en vez de inventar otra (FA-125).",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/sitio.ts", "extracto": "const ruta = (pathname ?? \"\").replace(/(.)\\/+$/, \"$1\");" },
+        { "comando": "pnpm exec vitest run src/lib/sitio.test.ts", "extracto": "Test Files  1 passed (1)\nTests  22 passed (22)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Antes de vitest y typecheck comprobé node_modules (FA-138); el typecheck quedó limpio sin el TS2305 del rojo.",
+      "firma": "nube/instalar-antes-de-vitest",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "test -d node_modules || pnpm install --frozen-lockfile; pnpm typecheck", "extracto": "✓ Types generated successfully (tsc --noEmit sin errores)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

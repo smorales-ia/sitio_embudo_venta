@@ -1,0 +1,92 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-29T21:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "seccion": "§3 Alcance · §5 C6-C8 · §6 S2, S5, S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "líneas 60-130: tablas publicaciones e interacciones, grants a service_role", "util": "si" },
+      { "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql", "seccion": "patrón de función sin security definer con revoke/grant", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "línea 63 (dominio de Railway)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "leccion",
+      "resumen": "Una función de purga sin security definer obliga a dar `delete` a service_role sobre la tabla entera: el permiso de borrado queda abierto por PostgREST, no solo por la función.",
+      "causa_raiz": "La spec (S5, C8) prohíbe `security definer` siguiendo el patrón de lead_correo_por_email (solo lectura). En una función que borra, el mismo patrón exige `grant delete` a service_role sobre `interacciones`, así que la clave del servidor puede borrar filas directo con DELETE /rest/v1/interacciones, cosa que la migración de 14-dic había evitado (solo select, insert, update).",
+      "prevencion": "Cuando una migración cree una función que escribe o borra, la spec debe elegir explícitamente entre (a) `security definer` con search_path vacío y revoke a public/anon/authenticated, que no amplía los grants de la tabla, o (b) corre con los permisos del llamador más el grant, y anotar el permiso nuevo en «Pendientes» del PR. El revisor-seguridad compara los grants de la tabla antes y después.",
+      "firma": "secretos/grant-delete-por-funcion-sin-definer",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RN-23", "RF-57", "RO-02"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql", "linea": 51, "extracto": "grant delete on public.interacciones to service_role;" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 115, "extracto": "grant select, insert, update on public.citas, public.salidas, public.publicaciones, public.interacciones to service_role;" },
+        { "ruta": ".fabrica/tareas/142/01-spec.md", "linea": 168, "extracto": "C8 … no contiene `security definer`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'grant delete' supabase/migrations/*.sql → cada hit debe tener su función de purga con revoke a public, anon y authenticated en el mismo archivo",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "La skill `reglas-proyecto` (línea 63) y TBD-03 dicen que iapro.cl aún no apunta a la app, pero la respuesta R1 de Sergio fija ese dominio en enlaces que se publican y no se cambian.",
+      "causa_raiz": "La skill se escribió el 25-nov-2026 y la Spec tiene TBD-03 pendiente; el DNS cambió el 29-dic-2026 según R1 (issue.md §Respuestas) y nadie actualizó la skill ni la fila del TBD. La regla «si chocan, gana la skill» obliga a reportarlo aunque la decisión sea del dueño del producto.",
+      "prevencion": "Cuando una respuesta del responsable cambia un hecho de infraestructura (dominio, cuenta, ambiente) que una skill de proyecto da por fijo, la tarea de integración (INT-1) o el bibliotecario actualizan la skill y la fila del TBD en el mismo PR, y el PR lleva en «Pendientes» la comprobación que la fábrica no puede hacer (que el dominio responda).",
+      "firma": "spec/skill-atrasada-frente-a-respuesta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-57"],
+      "evidencia": [
+        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "linea": 63, "extracto": "Se lanza con el dominio de Railway; `iapro.cl` (enlace de la bio `iapro.cl/ig`) llega cuando el DNS salga de HostGator." },
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 177, "extracto": "| TBD-03 | Dominio `iapro.cl` (requiere sacar el DNS de HostGator; reem |" },
+        { "ruta": "docs/embudo-escritura/publicaciones.md", "linea": 5, "extracto": "Dominio: `https://iapro.cl`, el de producción del embudo (decisión de Sergio del 29-dic-2026…)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'dominio de Railway' .claude/skills/reglas-proyecto/SKILL.md → vacío una vez actualizada la skill",
+      "dato_con_fecha": { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "clase": "cuentas-y-accesos", "verificado": "2026-12-29", "ambiente": "prd" },
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque de solo migración + .md + test de texto: la revisión de seguridad se concentra en grants, RLS, idempotencia y datos en literales; el barrido de secretos y datos personales salió limpio.",
+      "causa_raiz": "El diff del bloque 2 no toca cliente ni Route Handlers; la migración es solo literales fijos (textos de marketing y enlaces con utm_*) y el test lee archivos y corre `git diff` local sin red.",
+      "prevencion": "En un bloque que agrega una migración, leer la migración que creó la tabla (grants y RLS) y comparar: el riesgo está en lo que el archivo nuevo concede, no en lo que escribe.",
+      "firma": "secretos/diff-migracion-sin-codigo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RO-02", "RF-57"],
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep -E '^\\+' | grep -inE 'sb_secret_|Bearer [A-Za-z0-9._-]{8,}|x-api-key *[:=]|EAA[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\\.|NEXT_PUBLIC_(HUBSPOT|SUPABASE|META_APP|N8N|BREVO)'", "extracto": "1 hit: `Authorization: Bearer token-prueba` en 01-spec-RF-58.md (valor de prueba, ya clasificado en bloque 1)" },
+        { "comando": "git diff origin/dev...HEAD -- . ':(exclude).fabrica' | grep -E '^\\+' | grep -noE '<correo>|<RUT>|<telefono>'", "extracto": "sin hits" },
+        { "comando": "git diff --name-only origin/dev...HEAD | grep -E '^(\\.claude/|\\.github/|\\.env|.*/adjuntos/|scripts/fabrica/)'", "extracto": "sin hits; sin carpeta .fabrica/tareas/142/adjuntos" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica' | grep -vE '\\.(md|sql|test\\.ts)$' → vacío confirma que no hay cliente ni servidor en el bloque",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -12,6 +12,8 @@
 // Respeta lo propio del destino: `factory.config.json`, las 4 skills de proyecto, su brain (lo que declara su config
 // en `rutas.indice`, `rutas.reglas_proyecto` y `rutas.decisiones`), `.fabrica/desvios.json`, cada archivo declarado
 // ahí y lo que su manifiesto tiene en `deriva`.
+// Metodología del responsable (DF-111 · DF-112): si el origen trae `.fabrica/metodologia.md`, deja en el `CLAUDE.md` del
+// destino, entre dos marcas y una sola vez, la sección que la importa; sin `CLAUDE.md`, lo crea con el título del proyecto.
 // El manifiesto del destino se calcula con `calcular` de manifiesto.mjs (no con `generar`, que en una copia sale 2):
 // como previo, el del origen (sus huellas y las claves de sus parciales) con la `deriva` del destino; así un archivo
 // en desvío conserva la huella del origen y `verificar` lo informa como desvío declarado.
@@ -34,13 +36,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { ARCHIVO as ARCHIVO_CONFIG, combinar, ErrorConfig, leerConfig, POR_DEFECTO, RAIZ_FACTORY, SKILLS_PROYECTO, sinNotas, validar } from './config.mjs'
+import { ARCHIVO as ARCHIVO_CONFIG, combinar, ErrorConfig, leerConfig, POR_DEFECTO, RAIZ_FACTORY, rutaDeLaFabrica, SKILLS_PROYECTO, sinNotas, validar } from './config.mjs'
 import { CARPETA as CARPETA_FICHAS, problemasDeFicha, problemasDeSkill, revisarGitleaks } from './fichas.mjs'
 import {
   ARCHIVO as ARCHIVO_MANIFIESTO, ARCHIVO_DESVIOS, ARCHIVO_VERSION, calcular, canonico, ErrorManifiesto, huella, huellaParcial,
   leerDesvios, leerManifiesto, leerVersion, serializar,
 } from './manifiesto.mjs'
 import { esqueletoAnfitrion, SCRIPTS_ANFITRION, SPEC_VERSION, specDeJuguete } from './proyecto-minimo.mjs'
+import { REGISTRO, reglasSiHay, semilla } from './sembrar-registro.mjs'
+import { avisoWorkflows, workflowsQueReaccionan } from './workflows-latido.mjs'
 
 export const WORKFLOWS = '.github/workflows'
 export const GITLEAKS = '.github/gitleaks.toml'
@@ -120,6 +124,10 @@ export function conSeccion(texto, clave, cuerpo, { comentario }) {
 }
 const MARCAS_MD = (clave) => [`<!-- plataforma ${clave} · inicio (la pone instalar.mjs desde su ficha; no la edites aquí) -->`, `<!-- plataforma ${clave} · fin -->`]
 const MARCAS_TOML = (clave) => [`# plataforma ${clave} · inicio (la pone instalar.mjs desde su ficha; no la edites aquí)`, `# plataforma ${clave} · fin`]
+export const CLAUDE_MD = 'CLAUDE.md'
+export const METODOLOGIA = '.fabrica/metodologia.md'
+export const MARCAS_CLAUDE = ['<!-- fabrica · metodologia · inicio (la pone instalar.mjs; se cambia en .fabrica/metodologia.md por PR a la fábrica, no aquí) -->', '<!-- fabrica · metodologia · fin -->']
+export const CUERPO_METODOLOGIA = ['## Metodología de trabajo del responsable (fábrica · DF-111 · DF-112)', '@.fabrica/metodologia.md'].join('\n')
 
 // ── Instalar (FB-15) ────────────────────────────────────────────────────────────────────────────
 /**
@@ -127,7 +135,7 @@ const MARCAS_TOML = (clave) => [`# plataforma ${clave} · inicio (la pone instal
  * previo, desvios, version }. `previos` = archivos del destino que aún no están en disco (rel → texto), para `nuevo`.
  * Todo error de datos lanza ErrorDatos, ErrorManifiesto o ErrorConfig antes de que se escriba un byte.
  */
-export function planear({ desde, raiz, plataformas = [], sinWorkflows = false, previos = {} }) {
+export function planear({ desde, raiz, plataformas = [], sinWorkflows = false, previos = {}, fecha = new Date().toISOString().slice(0, 10) }) {
   if (path.resolve(desde) === path.resolve(raiz)) throw new ErrorDatos('el origen y el destino son la misma carpeta')
   const leerDestino = (rel) => (Object.hasOwn(previos, rel) ? previos[rel] : leerSiExiste(abs(raiz, rel)))
 
@@ -183,6 +191,15 @@ export function planear({ desde, raiz, plataformas = [], sinWorkflows = false, p
     for (const k of p.claves) { if (Object.hasOwn(o, k)) r[k] = o[k]; else delete r[k] }
     escrituras.set(rel, json(r))
   }
+  // Metodología del responsable (DF-111 · DF-112): CLAUDE.md importa .fabrica/metodologia.md, entre dos marcas y una sola
+  // vez, si el origen la trae y CLAUDE.md no es propio (desvío o deriva). Sin CLAUDE.md, lo crea con el título del proyecto.
+  if (Object.hasOwn(m.archivos, METODOLOGIA) && !propio(CLAUDE_MD)) {
+    const actual = pendiente(CLAUDE_MD)
+    const base = actual === null ? `# CLAUDE.md — ${config.proyecto.nombre}\n` : actual
+    let texto = conSeccion(base, 'metodologia', CUERPO_METODOLOGIA, { comentario: () => MARCAS_CLAUDE })
+    if (base.includes('\r\n')) texto = texto.replace(/\r?\n/g, '\r\n')
+    if (texto !== actual) escrituras.set(CLAUDE_MD, texto)
+  }
   escrituras.set(ARCHIVO_VERSION, fs.readFileSync(abs(desde, ARCHIVO_VERSION)))
 
   // Fichas: herramientas[], secciones de las skills de proyecto y reglas de gitleaks.
@@ -207,6 +224,16 @@ export function planear({ desde, raiz, plataformas = [], sinWorkflows = false, p
       salida.push(`- ${clave} · secretos: ${ficha.secretos.join(', ') || '(ninguno)'}`)
     }
   }
+  // Libro mayor (issue #10): si el destino no lo tiene, su semilla; si lo tiene, nunca se toca (es del bibliotecario).
+  const libro = rutaDeLaFabrica(REGISTRO, config)
+  if (leerDestino(libro) === null && !escrituras.has(libro)) {
+    const texto = semilla(reglasSiHay(raiz), { fecha })
+    escrituras.set(libro, texto)
+    salida.push(`Libro mayor sembrado: ${libro} (${Object.keys(JSON.parse(texto).firmas).length} lección(es), una por RO vigente)`)
+  }
+  // DF-109: un workflow propio del proyecto con `on: push` sin filtro de ramas correría con cada latido (solo se avisa).
+  const aviso = avisoWorkflows(workflowsQueReaccionan(raiz, { archivosFabrica: m.archivos, desvios }))
+  if (aviso) salida.push(aviso)
   const previo = { ...m, deriva: derivaDestino }
   return { escrituras, salida, previo, desvios, version, fichas }
 }

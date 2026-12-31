@@ -1,0 +1,19 @@
+{
+  "nivel": "medio",
+  "motivos": [
+    "juicio: src/lib/embudo.ts — medio — sube desde bajo (el script no ve nada que suba): cambia lo que se escribe en la base. Cada POST /api/lead de /empezar pasa a llevar oferta: \"diagnostico\", que registrarLead y toLeadRow escriben en leads.oferta de Supabase. Un lead que estaba en escritura vuelve a diagnostico, y eso dispara leads_evento_cambio (una fila en lead_eventos) y cambia lo que leen después la cola y el webhook de Calendly (calendly-webhook.ts lee leads.oferta). Skill plataforma-datos: «escrituras a la base» y plataforma-automatizacion: «lo que un trigger de leads encola» son al menos medio",
+    "juicio: src/lib/embudo.ts — medio, no alto — la escritura no es irreversible: el valor anterior queda en lead_eventos.oferta (migración 20261214120000, trigger leads_evento_cambio). Las pruebas de C2 a C4 cubren la lógica con funciones puras, el gate probó el sha 477bfad y no hay código cambiado entre ese commit y HEAD 1e7a753. HubSpot no cambia (C4). El cambio llega a producción solo cuando Sergio da el OK para pasar a main",
+    "juicio: docs/_md/Embudo_iapro_Especificacion_v0_4_0.md — sin efecto — la spec esperaba riesgo alto por la Spec, pero el diff de la rama no la toca: la fila de RF-46 entró a dev por el PR #93 (39dd11a). No hay hallazgo alta descartado (06-aprobacion.json solo descarta bajas y C7)"
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "bajo",
+    "auto_merge": true,
+    "motivos": [],
+    "lineas": 13,
+    "lineas_fabrica": 950,
+    "lineas_tests": 117,
+    "archivos": 24,
+    "confirmacion": null
+  }
+}

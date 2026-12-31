@@ -20,7 +20,8 @@ export function leerConfigSupabase(env: Record<string, string | undefined>): Sup
   return { url, key };
 }
 
-export type LeadRow = Record<string, string | boolean | null>;
+/** Una fila de `leads`; los números son las columnas enteras (`correo_paso`, `correo_clics`, Spec RF-61). */
+export type LeadRow = Record<string, string | number | boolean | null>;
 
 /** Convierte el lead validado en una fila de `leads`. Solo incluye las columnas que vienen. */
 export function toLeadRow(lead: Lead, ahora: Date = new Date()): LeadRow {
@@ -45,6 +46,13 @@ export function toLeadRow(lead: Lead, ahora: Date = new Date()): LeadRow {
   set("tamano_empresa", lead.respuestas?.tamano);
   set("proceso_principal", lead.respuestas?.proceso);
   set("plazo", lead.respuestas?.plazo);
+
+  // Oferta escritura (Spec RF-42): `rol` y `plazo` reutilizan sus columnas; solo se escriben si vienen.
+  set("oferta", lead.oferta);
+  set("rol", lead.respuestasEscritura?.rol);
+  set("operaciones_mes", lead.respuestasEscritura?.operaciones);
+  set("mutuarias", lead.respuestasEscritura?.mutuarias);
+  set("plazo", lead.respuestasEscritura?.plazo);
 
   set("utm_source", lead.utm?.source);
   set("utm_medium", lead.utm?.medium);
@@ -147,4 +155,26 @@ export async function supabaseResponde(
   } catch {
     return false;
   }
+}
+
+export interface EstadoSalud {
+  status: 200 | 503;
+  cuerpo: { ok: boolean; supabase: "ok" | "error" | "sin_configurar" };
+}
+
+/**
+ * Respuesta de GET /api/salud. Todo lo que no es `ok` responde 503 (también sin configuración), así el flujo
+ * `supabase-despierto` de n8n avisa por la salida de error de su nodo HTTP, sin decidir nada (RN-15).
+ */
+export async function estadoSalud(
+  env: Record<string, string | undefined>,
+  fetchImpl: typeof fetch = fetch,
+): Promise<EstadoSalud> {
+  const config = leerConfigSupabase(env);
+  if (!config) return { status: 503, cuerpo: { ok: true, supabase: "sin_configurar" } };
+
+  const responde = await supabaseResponde(config, fetchImpl);
+  return responde
+    ? { status: 200, cuerpo: { ok: true, supabase: "ok" } }
+    : { status: 503, cuerpo: { ok: false, supabase: "error" } };
 }

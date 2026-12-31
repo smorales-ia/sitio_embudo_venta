@@ -1,0 +1,102 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-30T21:18:24Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "§3, §5 C5-C8, C17-C23, §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "seccion": "pendiente 4 (revisión omitida en la vuelta 1)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente · revisor-seguridad; Las propiedades", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Firmas y webhooks; Qué mira cada agente", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La función SQL que copia el estado de S1 recibe el email solo en el cuerpo (RPC, jsonb), corre sin security definer, con search_path vacío y execute revocado a public, anon y authenticated.",
+      "firma": "secretos/rpc-sin-email-en-url",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-61", "RN-13"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 56, "extracto": "create or replace function public.importar_estado_s1(p_filas jsonb) … set search_path = '' … revoke execute … from public, anon, authenticated; grant execute … to service_role" },
+        { "ruta": "src/lib/salidas.ts", "linea": 406, "extracto": "pedirSupabase(`${config.url}/rest/v1/rpc/${TIPO_IMPORTAR_S1}`, \"POST\", …, { p_filas: filas }" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/migracion-campana-segmentos.test.ts C3 y src/lib/salidas.test.ts C6 ya lo afirman (email en ninguna URL).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Los logs nuevos (s1_importado, s1_esperando_importacion, secuencia_no_encolada…) llevan cantidades, ids y claves; ningún email ni valor de la carga. Los valores de los tests son de prueba evidentes.",
+      "firma": "secretos/logs-sin-datos-personales",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61", "RN-16"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 417, "extracto": "logger.log(JSON.stringify({ evento: \"s1_importado\", leidos: filas.length, ...(resumen.success ? resumen.data : {}) }))" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 265, "extracto": "Deja el tropiezo en los logs con la clave, el lead y el código; nunca el email, el nombre ni el cuerpo." },
+        { "comando": "git diff origin/dev...HEAD ':(exclude).fabrica' | grep '^+' | grep -oE '<patrón de email>' | sort | uniq -c", "extracto": "ana@empresa-prueba.cl · beto@empresa-prueba.cl · prueba@estudio.cl · Ana@Empresa-Prueba.cl (solo valores de prueba); claves sb_secret_x, pat-prueba, pat-123, secreto-de-prueba" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C6 y C15 (a) de la spec afirman el log sin email.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La skill plataforma-datos quedó con una frase vieja: dice que las 9 propiedades de correo las escribe solo rutas.ts, y desde RF-61 las escribe el adaptador hubspot-crm.ts (Respuesta P4).",
+      "sintoma": "Un revisor que lea la skill al pie de la letra marcaría el adaptador como fuera de regla, aunque la intención (solo servidor, solo por hubspot.ts y su adaptador) se cumple.",
+      "causa_raiz": "La skill se escribió cuando el estado de S1 vivía en HubSpot; la tarea movió el escritor y nadie puede tocar .claude/ desde la fábrica.",
+      "solucion": "Hallazgo baja en 05-rev-seguridad.json con la frase propuesta para el responsable o el bibliotecario.",
+      "firma": "brain/skill-plataforma-datos-escritor-correo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61"],
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "linea": 79, "extracto": "Las escribe solo `src/lib/email/rutas.ts`." },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 143, "extracto": "function propiedadesDeCorreo(fila: LeadRow): HubSpotProperties" },
+        { "comando": "grep -rlE \"iapro_email_|iapro_interes\" src --include=*.ts --include=*.tsx | sort", "extracto": "src/lib/proveedores/hubspot-crm.test.ts · src/lib/proveedores/hubspot-crm.ts" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'Las escribe solo' .claude/skills/plataforma-datos/SKILL.md debe nombrar src/lib/proveedores/hubspot-crm.ts.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "En una tanda, la primera revisión de seguridad puede llegar en la vuelta 2 (la 1 se omitió por gate rojo): no hay 05-rev anterior que comparar y el diff entero se revisa desde cero.",
+      "firma": "factory/revision-omitida-por-gate-rojo",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "linea": 8, "extracto": "[gate] la revisión de la vuelta 1 quedó «omitida» por el gate rojo: en la vuelta 2 corren revisor-seguridad y revisor-codigo" },
+        { "comando": "git show --stat ad13444", "extracto": "chore: revision de la vuelta 1 … Omitida: el gate quedó rojo por la tarea. Solo cambia estado.json y tanda.md" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

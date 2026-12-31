@@ -1,0 +1,105 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 74,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T16:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · diff del bloque", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 4 y 6", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "§3 Alcance · §5 C4 a C8 · §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Archivos · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/74/issue.md", "seccion": "cabecera (sin adjuntos)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "no" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".fabrica/brain/decisiones/DF-036-quien-lee-los-adjuntos.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Meta Pixel y consentimiento · Qué mira revisor-seguridad (script de terceros sin consentimiento)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira revisor-seguridad (use client que importe supabase/hubspot/registroLead)", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Ley 21.719 · legales los aprueba Sergio", "util": "si" },
+      { "ruta": "src/app/gracias/page.tsx", "seccion": "precedente del iframe de YouTube en /gracias", "util": "si" },
+      { "ruta": "content/legal/privacidad.md", "seccion": "tabla de proveedores (línea 46)", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque5-vuelta1.json", "seccion": "lección del guardia con grep (revisor-seguridad-04)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Un video de YouTube incrustado (youtube-nocookie, tras clic) cuenta como «proveedor de datos» que debe estar en content/legal/privacidad.md (innegociable 1)?",
+        "donde_busco": ["CLAUDE.md §Innegociables", ".claude/skills/reglas-proyecto/SKILL.md §Ley 21.719", ".claude/skills/stack-app/SKILL.md §Meta Pixel y consentimiento", "content/legal/privacidad.md"],
+        "respuesta_hallada_en": "No está escrito. La Spec RN-22 solo exige la fachada (nada se carga sin la acción de la persona); privacidad.md nombra Google solo por Calendar y Meet. Se dejó como baja y pregunta para Sergio; el iframe ya existía en /gracias en origin/dev."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La fachada de YouTube (RN-22) se verifica con un render de servidor del componente cliente: el HTML inicial no contiene iframe ni youtube ni ytimg; el iframe solo nace en el estado tras el clic.",
+      "causa_raiz": "Un script o iframe de terceros que se carga sin acción ni consentimiento es la misma clase de riesgo que el Pixel sin consentimiento (stack-app, Qué mira revisor-seguridad). renderToStaticMarkup de react-dom/server da la prueba sin montar un DOM.",
+      "prevencion": "Para todo componente que incruste un tercero (YouTube, mapas, chat), exigir en la spec un criterio tipo C8: render inicial sin el host del tercero, con la lista de hosts prohibidos explícita.",
+      "firma": "ui/fachada-tercero-render-inicial-sin-host",
+      "alcance": "plataforma:nextjs",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-22", "RF-49"],
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 19 },
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 36 },
+        { "ruta": "src/lib/escritura.test.ts", "linea": 224 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest: renderToStaticMarkup(<Componente/>) y expect(html).not.toMatch(/youtube|ytimg|googlevideo/i) en el estado inicial.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un componente de presentación interpola un ID externo en una URL de iframe confiando en que el llamador ya lo validó; la validación vive solo en la lógica pura que arma la página.",
+      "sintoma": "VideoYoutube.tsx:25 usa urlEmbedYoutube(id) sin esIdYoutube; la página sí pasa un id filtrado por armarGracias (escritura-gracias.ts:35).",
+      "causa_raiz": "La spec puso la validación en armarGracias (C4) y no pidió nada del componente; el constructor siguió la spec.",
+      "solucion": "encodeURIComponent(id) o esIdYoutube dentro de urlEmbedYoutube, con un caso de prueba de ID inválido.",
+      "prevencion": "Cuando un componente reciba un valor que termina en una URL (src, href), la spec pide que la función que arma la URL valide o codifique, no solo el llamador de hoy.",
+      "firma": "ui/url-de-iframe-valida-en-la-funcion-no-en-el-llamador",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-49"],
+      "evidencia": [
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 25 },
+        { "ruta": "src/lib/escritura-gracias.ts", "linea": 15 },
+        { "ruta": "src/lib/escritura-gracias.ts", "linea": 35 }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest: expect(urlEmbedYoutube('abc?x=1')).not.toContain('?x=1') o que lance.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La política de privacidad no nombra a YouTube/Google como destino del video incrustado, y la app ya incrusta YouTube en /gracias, /documentos y ahora /escritura/gracias (tras clic).",
+      "sintoma": "grep de youtube|YouTube|Google en content/legal/ solo da «Google (Calendar y Meet)» (privacidad.md:46).",
+      "causa_raiz": "El innegociable 1 habla de «proveedor nuevo de datos»; YouTube ya existía en dev antes de esta tanda y nadie midió si el legal lo cubría.",
+      "prevencion": "Al revisar un embed de tercero, cotejar la tabla de proveedores del legal aunque el tercero ya esté en otra página; si falta, pregunta para el responsable en el informe final, no bloqueo.",
+      "firma": "spec/legal-sin-proveedor-de-embed",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-22"],
+      "evidencia": [
+        { "ruta": "content/legal/privacidad.md", "linea": 46 },
+        { "ruta": "src/app/gracias/page.tsx", "linea": 48 },
+        { "ruta": "src/components/escritura/VideoYoutube.tsx", "linea": 25 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de los hosts de embed en src/ (youtube-nocookie.com) contra content/legal/privacidad.md: cada host debe aparecer en la tabla de proveedores.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

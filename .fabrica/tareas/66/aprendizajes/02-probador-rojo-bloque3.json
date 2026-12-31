@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-15T18:45:00-03:00",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/email/n8n.test.ts", "seccion": "molde de prueba de copia idéntica", "util": "si" },
+      { "ruta": "src/lib/registroLead.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Cuando la spec no fija la firma de una función nueva, las pruebas la fijan y 02-pruebas.md la declara para que el constructor no tenga que adivinar.",
+      "sintoma": "La spec de RF-44 nombra manejarPendientesSalidas y manejarHechaSalida pero no sus parámetros.",
+      "causa_raiz": "Los criterios hablan de secreto, supabase, crm y ahora como datos, no de una interfaz.",
+      "solucion": "Seguir el patrón de src/lib/email/rutas.ts (objeto de opciones con fetchImpl, sleep, logger, ahora: Date) y listarlo en 02-pruebas.md.",
+      "prevencion": "Que la spec incluya la firma de cada función pública que sus criterios llaman.",
+      "firma": "tests/firma-no-fijada-por-la-spec",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/salidas.test.ts src/lib/salidas-rutas.test.ts src/lib/salidas-n8n.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/registroLead.test.ts",
+          "extracto": "Test Files 4 failed | 1 passed · Tests 2 failed | 21 passed · Cannot find package '@/lib/salidas'"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

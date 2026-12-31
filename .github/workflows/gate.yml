@@ -6,7 +6,10 @@
 # responsable», que se retiró. Las ramas de `on:` quedan literales: YAML no lee factory.config.json
 # (config.check.mjs las compara con la config, AA11 · ADR-031).
 #
-# Dos checks, ambos deben quedar como «requeridos» en el ruleset «proteger dev-qa-main»:
+# Dos checks, ambos deben quedar como «requeridos» en el ruleset «proteger dev-qa-main». Solo los publica con ese
+# nombre el `pull_request` y el `workflow_dispatch`: en un `push` los jobs se llaman «gate (push)» y
+# «secretos (push)» (DF-144), porque un check run rojo del push traba una promoción cuya rama apunta al mismo
+# commit (ADR-133). El push conserva su verificación completa y su aviso, pero ya no bloquea a nadie.
 #   - gate      → los pasos de `gate.completo` de factory.config.json (cada uno un script de package.json: se corre
 #                 `pnpm run <paso>`). Este archivo ya no nombra ningún paso del proyecto (ADR-107).
 #                 (El auto-merge de la factory vive aparte, en auto-merge.yml, y espera a estos dos.)
@@ -39,11 +42,18 @@ on:
   # La lanza fabrica-al-dia.yml sobre la rama de un PR después de mezclarle dev con «update-branch» (F9 · ADR-066):
   # ese push lo hace GITHUB_TOKEN y no dispara `pull_request`. Los checks quedan en el commit nuevo del PR.
   # `secretos` revisa entonces los commits de la rama que no están en dev (tercer caso de su rango).
+  # También la lanza la acción `actualizar` (fabrica-actualizar.yml) sobre la rama del PR de una versión nueva de la
+  # fábrica, abierto con GITHUB_TOKEN. En los dos casos el run por `workflow_dispatch` corre en el commit del PR pero
+  # GitHub no lo asocia al PR (y el PR abierto con el token recibe un run `pull_request` fantasma, sin jobs, que nunca
+  # corre): el PR quedaba BLOCKED «sin checks» aunque el gate estuviera verde. Por eso, solo en `workflow_dispatch`,
+  # cada job publica su resultado como ESTADO DEL COMMIT (`gate` y `secretos`, los mismos nombres que el ruleset exige)
+  # con el token del workflow: un estado del commit es del commit, no del evento, y el PR lo lee (DF-113).
   workflow_dispatch:
 
 permissions:
   contents: read
   pull-requests: read # lista de archivos del PR para decidir el alcance (ADR-071)
+  statuses: write # publicar el resultado como estado del commit cuando lo lanza workflow_dispatch (DF-113)
 
 concurrency:
   # Un PR recibe otro push → se cancela la corrida vieja.
@@ -53,7 +63,12 @@ concurrency:
 
 jobs:
   gate:
-    name: gate
+    # El nombre cambia con el evento (DF-144): el contexto requerido «gate» lo publica el PR (y el
+    # workflow_dispatch, que además lo deja como estado del commit, DF-113); el push publica «gate (push)», que
+    # no traba ninguna promoción. Un check run rojo con el nombre requerido bloquea aunque otro, más nuevo, esté
+    # verde: los check runs cuelgan del commit y una rama promo/<x>-<sha> apunta al mismo commit que la de origen.
+    # La línea entera la compara, letra por letra, config.check.mjs: un typo aquí dejaría a todos los PR esperando.
+    name: ${{ github.event_name == 'push' && 'gate (push)' || 'gate' }}
     # Imagen fija (no `ubuntu-latest`): que el entorno del gate no cambie solo.
     runs-on: ubuntu-24.04
     # 45 min: desde la tanda C (#925), test:hooks corre las pruebas de copias instaladas y tarda ~21 min.
@@ -209,8 +224,33 @@ jobs:
             exit 1
           fi
 
+      # DF-113: solo cuando lo lanza workflow_dispatch (acción actualizar, fabrica-al-dia). El resultado del job queda como
+      # estado del commit con el nombre del check requerido, y así el PR lo ve. Los datos entran por env, nunca interpolados.
+      - name: Publicar el resultado como estado del commit (solo workflow_dispatch · DF-113)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          CONTEXTO: gate
+          RESULTADO: ${{ job.status }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          case "$RESULTADO" in
+            success) estado=success; texto="en verde (lanzado por workflow_dispatch)" ;;
+            cancelled) estado=error; texto="cancelado (lanzado por workflow_dispatch)" ;;
+            *) estado=failure; texto="en rojo (lanzado por workflow_dispatch): abre el run" ;;
+          esac
+          if gh api --method POST "repos/$REPO/statuses/$SHA" -f state="$estado" -f context="$CONTEXTO" -f description="$texto" -f target_url="$URL" >/dev/null; then
+            echo "Estado del commit publicado: $CONTEXTO = $estado"
+          else
+            echo "::warning::No pude publicar el estado del commit ($CONTEXTO = $estado): el PR puede quedar sin este check."
+          fi
+
   secretos:
-    name: secretos
+    # Mismo criterio que `gate` (DF-144): «secretos» en el PR y en el dispatch, «secretos (push)» en el push.
+    name: ${{ github.event_name == 'push' && 'secretos (push)' || 'secretos' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -282,3 +322,27 @@ jobs:
             --verbose \
             --exit-code 1 \
             .
+
+      # DF-113: solo cuando lo lanza workflow_dispatch (acción actualizar, fabrica-al-dia). El resultado del job queda como
+      # estado del commit con el nombre del check requerido, y así el PR lo ve. Los datos entran por env, nunca interpolados.
+      - name: Publicar el resultado como estado del commit (solo workflow_dispatch · DF-113)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          CONTEXTO: secretos
+          RESULTADO: ${{ job.status }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          case "$RESULTADO" in
+            success) estado=success; texto="en verde (lanzado por workflow_dispatch)" ;;
+            cancelled) estado=error; texto="cancelado (lanzado por workflow_dispatch)" ;;
+            *) estado=failure; texto="en rojo (lanzado por workflow_dispatch): abre el run" ;;
+          esac
+          if gh api --method POST "repos/$REPO/statuses/$SHA" -f state="$estado" -f context="$CONTEXTO" -f description="$texto" -f target_url="$URL" >/dev/null; then
+            echo "Estado del commit publicado: $CONTEXTO = $estado"
+          else
+            echo "::warning::No pude publicar el estado del commit ($CONTEXTO = $estado): el PR puede quedar sin este check."
+          fi

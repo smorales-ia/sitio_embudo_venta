@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T21:10:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/02-pruebas.md", "seccion": "Notas para el constructor", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "publicaciones e interacciones", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-02: la migración nueva lleva su fila pendiente en el registro en el mismo cambio",
+      "firma": "spec/migracion-fila-pendiente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-02"],
+      "evidencia": [
+        { "ruta": "docs/brain/migraciones-aplicadas.md", "extracto": "| `supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql` | pendiente | — |" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Un test que busca SQL normalizado colapsa espacios pero no quita el que queda tras un paréntesis: un where partido en líneas no calza",
+      "firma": "tests/sql-normalizado-parentesis",
+      "alcance": "factory",
+      "sintoma": "C6 falló con 'where not exists ( select 1 …' frente a 'where not exists (select 1 …'",
+      "solucion": "escribir la cláusula en una sola línea, sin espacio dentro del paréntesis",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/publicaciones-tabla.test.ts", "extracto": "Tests  1 failed | 8 passed (9) → tras el ajuste: Tests  9 passed (9)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

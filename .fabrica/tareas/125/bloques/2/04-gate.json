@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "198e9525a00e10980ae798a9ce609bae4d061e12",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "tsc y next typegen sin errores; tipos de rutas generados" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 23 avisos (deuda conocida de stack-app, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "568/568 pruebas en 47 archivos (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 ok, 0 not ok (node --test, ~25 min)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados · 0 errores · 42 avisos de tamaño (no cuentan)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec:check sin errores (salida exit 0)" },
+    { "nombre": "build", "ok": true, "resumen": "next build: Compiled successfully (sin variables de entorno)" }
+  ],
+  "fecha": "2026-12-23T06:18:00Z"
+}

@@ -1,0 +1,110 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "issue": 82,
+  "fecha": "2026-12-16T20:45:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/82/contexto.md", "util": "parcial" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "util": "si" },
+      { "ruta": "src/lib/calendly.ts", "seccion": "rutaGracias y agendaDeOferta", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "La spec puso en «Archivos a tocar» la Spec (docs/_md/**), que es ruta fija del candado del constructor: la etapa queda bloqueada solo por C7.",
+      "sintoma": "C7 exige editar la fila de RF-46 de la Spec y regenerar el mapa; el constructor no puede escribir docs/_md/**.",
+      "causa_raiz": "redactor-spec no contrasta la tabla de §4 con la tabla FIJAS de candado.mjs al asignar archivos al constructor.",
+      "solucion": "El constructor hizo C1–C6 y dejó C7 como BLOQUEADO con el texto exacto para quien pueda escribir la Spec.",
+      "prevencion": "Que el redactor marque en §4 las filas bajo candado (Spec, mapa) como «las aplica el director» o que el director las aplique antes del constructor.",
+      "firma": "factory/spec-en-ruta-fija-del-candado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-46"],
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 107, "extracto": "['docs/_md/**', 'la Spec y las fuentes canónicas']" },
+        { "ruta": ".fabrica/tareas/82/01-spec.md", "linea": 65, "extracto": "| `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` | modificar | solo la fila de RF-46 (línea 295), texto exacto de C7 |" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "alcance.mjs o estado.mjs avisan si una fila de §4 de 01-spec.md calza con FIJAS de candado.mjs sin decir quién la aplica.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125/FA-51: antes de cambiar flujoDiagnostico se buscó quién lee flujo.oferta (Funnel, rutaGracias, agendaDeOferta) para confirmar que lo visible no cambia.",
+      "firma": "metodo/buscar-lectores-antes-de-cambiar",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "grep -rn \"\\.oferta\\b\\|flujoDiagnostico\" src", "extracto": "Funnel.tsx:79,95,104,111; calendly.ts rutaGracias y agendaDeOferta solo distinguen \"escritura\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado: los tests de 02-pruebas.md y la Spec no se tocaron; el choque spec contra candado se resolvió a favor del candado con BLOQUEADO, sin rodearlo.",
+      "firma": "factory/candado-no-se-rodea",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat", "extracto": "src/lib/embudo.ts | 13 ++++++++++---" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Cuando el desbloqueo aplica fuera de la rama una línea bajo candado, un criterio que mide el diff de la rama (git diff origin/dev...HEAD -- docs/_md → «1 1») ya no se cumple tal como está escrito.",
+      "sintoma": "Tras mezclar dev con el PR #93, los dos grep de C7 dan 1 y spec:check sale 0, pero el numstat de docs/_md contra origin/dev sale vacío.",
+      "causa_raiz": "El criterio C7 supuso que la tarea escribiría la Spec en su propia rama; el desbloqueo movió el cambio a dev.",
+      "solucion": "Se verificó C7 por lo que mide (texto exacto una vez y mapa al día) y se anotó el desvío del tercer comando en 03-construccion.md para el aprobador.",
+      "prevencion": "Al desbloquear aplicando en la integración, el director reescribe o marca como cumplido-por-base el comando de diff del criterio; o el redactor mide el texto y no el diff de la rama.",
+      "firma": "factory/criterio-mide-diff-de-rama-tras-desbloqueo-en-base",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-46"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/82/01-spec.md", "linea": 135, "extracto": "git diff --numstat origin/dev...HEAD -- docs/_md ':(exclude).fabrica'" },
+        { "comando": "git diff --numstat origin/dev...HEAD -- docs/_md ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs, al desbloquear por un PR a la integración, avisa si un criterio de 01-spec.md cita `git diff … origin/<integración>...HEAD` sobre una ruta que ese PR tocó.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "regla_aplicada",
+      "resumen": "Al retomar tras un desbloqueo se reverificó todo en la rama (los grep de C7, spec:check, vitest, typecheck, base-vigente y alcance) en vez de confiar en el informe del primer intento.",
+      "firma": "metodo/reverificar-al-retomar",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 36 passed (36) · Tests 408 passed (408)" },
+        { "comando": "pnpm spec:check", "extracto": "spec-mapa.md al día (sha a1b6220e65a4803e) · 0 errores" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

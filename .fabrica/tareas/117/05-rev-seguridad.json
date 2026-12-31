@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/crm-etapas.ts",
+      "linea": 96,
+      "detalle": "Desde este cambio el log de Railway copia tal cual (hasta 300 caracteres) el `message` de cualquier Error que lance el adaptador del CRM. Hoy es seguro: en `src/lib/proveedores/hubspot-crm.ts` los mensajes de `pedir` (líneas 133, 135 y 139), de `cargarPipeline` (150), de `idEtapa` (180) y de `negociosModificadosDesde` (289) llevan solo el estado HTTP y el paso, nunca el cuerpo de la respuesta, el token ni un email; y `src/lib/hubspot.ts` no tiene ningún `throw` (0 coincidencias). La única prueba que vigila ese contrato es C1 de `src/lib/crm-etapas-ruta.test.ts` (línea 88: `MISSING_SCOPES` no aparece en la consola), y solo para el camino del 403.",
+      "sugerencia": "Mejora opcional, fuera del alcance de esta tarea: una prueba en `src/lib/proveedores/hubspot-crm.test.ts` que, con `fetch` simulado devolviendo un cuerpo con un email y un texto marcador en 5xx, 4xx e ilegible, afirme que el `message` de cada Error lanzado no contiene ni el marcador ni el email. Así el contrato que hoy sostiene el log queda vigilado en el adaptador y no solo desde la ruta."
+    }
+  ]
+}

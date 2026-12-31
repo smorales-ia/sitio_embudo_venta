@@ -1,0 +1,24 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": 7,
+  "vuelta": 1,
+  "alcance_revisado": "diff del bloque 7/7 (5db678c..HEAD): src/lib/enlaces-saas.ts, src/lib/ofertas/escritura.ts y src/lib/integracion-escritura.test.ts, leídos enteros; barrido de secretos, .env, NEXT_PUBLIC_, importaciones cliente→servidor, ref de producción de Supabase y datos personales sobre todo el diff de la tanda (origin/dev...HEAD) y sobre los informes del bloque en .fabrica/tareas/74/. Sin adjuntos en el pedido (issue.md sin «Adjuntos», sin carpeta adjuntos/). Sin cambios en .claude/, .github/ ni hooks.",
+  "verificado": [
+    "Secretos: ninguna clave, token, Bearer ni URL de webhook en las líneas agregadas; los valores del test (sb_secret_x, pat-123, calendly-prueba-prueba, prueba-prueba-prueba) son marcadores ya usados en el repo; ningún .env* agregado.",
+    "Frontera navegador/servidor: Funnel.tsx (\"use client\") → embudo.ts → ofertas/escritura.ts → enlaces-saas.ts → publico.ts, sitio.ts, utm.ts; ningún módulo del servidor y ninguna variable que no sea NEXT_PUBLIC_* en esa cadena (C5 del test lo fija además con grep sobre los archivos).",
+    "Producción: el test simula fetch con vi.stubGlobal, un host no simulado hace fallar el caso (fallosDelModelo en afterEach), el ref de Supabase es inventado (abcdefghijklmnopqrst), no aparece el ref de producción ni el host real en el diff de código.",
+    "Webhooks: C4 prueba con los Route Handlers reales que sin firma, con firma ajena o sin secreto no se hace ningún fetch (401/401/503 y 401/503) antes de tocar Supabase, HubSpot o la cola.",
+    "Datos personales: correo y celular del test son inventados; C9 afirma que el email no va en la URL de Supabase; C14 afirma que ni el correo del dueño ni las claves salen por console.log/console.error; C15 afirma que el enlace al SaaS no lleva l, email, nombre, telefono ni @.",
+    "Informes del bloque (02-pruebas.md, 03-construccion.md, 04-gate.json, capturas): sin correos, teléfonos, RUT ni secretos."
+  ],
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/enlaces-saas.ts",
+      "linea": 15,
+      "detalle": "urlSaasEscritura toma el valor de NEXT_PUBLIC_SAAS_ESCRITURA_URL y lo pone tal cual como base de un href (línea 19 lo fija al compilar para el descarte; líneas 25 y 30 para la landing). No valida que sea una URL https: una variable mal escrita en Railway (por ejemplo sin esquema o con otro esquema) termina en el atributo href de tres botones. Es configuración del responsable, no entrada del usuario, y el patrón existe desde el bloque 1 (RF-45); el bloque 7 solo lo extiende al descarte. No bloquea.",
+      "sugerencia": "En urlSaasEscritura, si el valor de la variable no parsea con new URL(...) o su protocol no es https:, caer a publico.saasEscrituraUrl y dejarlo probado con un caso de variable inválida en src/lib/escritura.test.ts. Cambio opcional, fuera de este bloque."
+    }
+  ]
+}

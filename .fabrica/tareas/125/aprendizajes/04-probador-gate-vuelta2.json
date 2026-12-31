@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-23T06:18:00Z",
+  "paso": "gate",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril, §Vueltas y §Dónde se compila", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "job gate (pasos y entorno)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate y rutas", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos (FA-131, FA-135, FA-137, FA-141)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "bloque 2/3 (RF-55 y RN-21)", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "test:hooks tarda unos 25 min y no hay que darlo por colgado; sin salida nueva por varios minutos puede seguir corriendo.",
+      "sintoma": "Un comando en primer plano de pnpm run test:hooks agota el tiempo de la herramienta (10 min) y el run se corta antes de terminar.",
+      "causa_raiz": "La suite de copias instaladas de test:hooks es larga (1049 pruebas node --test); el gate la corre con un límite de 45 min.",
+      "solucion": "Lanzarlo en segundo plano con salida a un archivo y consultar el log por partes; el proceso sigue vivo aunque la herramienta corte.",
+      "prevencion": "Para test:hooks usar siempre segundo plano y sondeo del log; no cancelarlo por inactividad de pocos minutos.",
+      "firma": "comandos/test-hooks-en-segundo-plano",
+      "alcance": "plataforma:pnpm",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "alta",
+      "destino_sugerido": "bitacora",
+      "fuga": false,
+      "evidencia": [
+        { "comando": "pnpm run test:hooks", "extracto": "Exit code 143 tras 10 min en primer plano; en segundo plano terminó con exit=0 y 1049 ok, 0 not ok." }
+      ]
+    }
+  ]
+}

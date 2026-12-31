@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/page.tsx",
+      "linea": 18,
+      "detalle": "La misma base de la imagen social se arma de dos formas en páginas vecinas: aquí con el ayudante baseDelSitio y en src/app/escritura/videos/page.tsx con la constante sitioUrl. El resultado es el mismo y no cambia nada visible en la pantalla.",
+      "sugerencia": "Opcional: dejar las dos páginas con la misma forma cuando se vuelva a tocar alguna."
+    }
+  ]
+}

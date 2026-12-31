@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "sha": "b4fa90fb324c9be2aa924430a0aa15b8d2e8f76c",
+  "pasos": [
+    { "nombre": "test:hooks", "ok": true, "resumen": "1021 pasaron, 0 fallaron, 28 omitidos (de 1049); exit 0. Carril sin-codigo, gate liviano." },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores (ERRORES (0)); avisos de deuda conocida en .claude/hooks/CLAUDE.md y .claude/agents/*.md (excepcion-nucleo, tamano); no bloquean." },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 117 archivos revisados, 0 errores, 0 avisos." }
+  ],
+  "fecha": "2026-12-29T21:01:09Z"
+}

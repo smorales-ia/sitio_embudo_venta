@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 290,
+      "detalle": "La pasada crm procesa hasta 50 salidas en serie dentro de la misma peticion que espera n8n; con el CRM lento la peticion puede cortarse y n8n no recibe las salidas de correo y redes ya armadas. Ya anotado como riesgo operativo.",
+      "sugerencia": "En una tarea posterior, acotar la pasada crm (p. ej. 10 por pasada o presupuesto de tiempo). No cambiar en este bloque: la spec fija 50."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "n8n/workflows/pruebas/embudo-salidas.json",
+      "linea": 1,
+      "detalle": "Si Brevo o Meta entregan y la confirmacion a /api/salidas/hecha falla, la pasada siguiente reenvia la salida (posible duplicado), igual que embudo-email-envios. Declarado en 03-construccion.md.",
+      "sugerencia": "Mas adelante, enviar a Brevo un identificador de idempotencia por id de salida o reintentar la confirmacion dentro de la misma pasada."
+    },
+    {
+      "severidad": "baja",
+      "archivo": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "linea": 1,
+      "detalle": "La skill dice que embudo-salidas ejecuta el destino crm con HubSpot; el codigo sigue la Respuesta RF-44 P1 y plataforma-datos (HUBSPOT_TOKEN solo en el servidor). Texto de skill desalineado, no defecto del codigo.",
+      "sugerencia": "El responsable alinea la skill (la tarea no puede tocar .claude/)."
+    }
+  ]
+}

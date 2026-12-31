@@ -1,0 +1,58 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T20:58:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "§3, §4, §5 (C1 a C14), §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "líneas 496-730 (C7 a C14)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque de integración que nace en verde: listo en vuelta 1 tras comprobar que el código del gate es el de HEAD, que los 14 Cn tienen su caso con el nombre exacto y que CE1 a CE3 cumplen.",
+      "firma": "factory/integracion-nace-verde-se-aprueba-con-evidencia",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat 3cdd51a4990156bac4061c61fd58a225e3367744..HEAD -- ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 66", "extracto": "CE1 OK · CE2 OK · CE3 OK · Criterios estándar: CUMPLE" },
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 297, "extracto": "it(\"C1 · solo n8n con su firma entra a la cola\"" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff <sha del gate>..HEAD fuera de .fabrica vacío + grep de los nombres de los casos contra la spec",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Deuda baja para la tanda B: con CRM_PROVEEDOR en hubspot y HUBSPOT_TOKEN vacío, la salida crm gasta sus 5 intentos y queda fallida en vez de esperar como con «ninguno».",
+      "firma": "api/crm-sin-token-gasta-intentos",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/elegir.ts", "linea": 48 },
+        { "ruta": ".fabrica/tareas/66/05-rev-seguridad.json", "extracto": "tras 5 pasadas (50 minutos) la salida `crm` queda `fallida` y ya no se reintenta sola" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "prueba en elegir.test.ts: token vacío → crearProveedorCrm devuelve null, o pasadaCrm no suma intento ante un error de configuración",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

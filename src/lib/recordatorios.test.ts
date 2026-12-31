@@ -393,3 +393,155 @@ describe("rutas de recordatorios para n8n", () => {
     expect(lb).not.toContain("@");
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// RF-48 · los recordatorios de una cita de la oferta `escritura` salen con los textos de la oferta
+// ---------------------------------------------------------------------------------------------
+const SUPA_R = { url: "https://proyecto-prueba.supabase.co", key: "clave-prueba" };
+
+/** HubSpot devuelve los contactos; Supabase responde `citas` con `filas` (o con un estado de error). */
+function fetchOferta(contactos: Props[], citas: unknown[] | number) {
+  return vi.fn<typeof fetch>(async (url) => {
+    const u = String(url);
+    if (u.includes(".supabase.co")) {
+      return typeof citas === "number" ? new Response("{}", { status: citas }) : json(citas);
+    }
+    return busqueda(...contactos);
+  });
+}
+
+const urlsSupabase = (f: ReturnType<typeof fetchOferta>) =>
+  f.mock.calls.map(([u]) => String(u)).filter((u) => u.includes(".supabase.co"));
+
+const contactoEscritura = (inicio: string) => contacto("a", inicio, "2026-11-30T15:00:00.000Z");
+const citaDe = (email: string) => [{ leads: { email } }];
+
+/**
+ * Los textos de hoy cambiados a la regla del diseño §12.6: «demo» por «diagnóstico», el nombre de la oferta en vez
+ * de «de automatización con IA», y «Ten a mano una operación tuya.» en reemplazo de la línea de las tareas
+ * repetitivas (si no está, como en el de 1 h, antes del enlace para reprogramar o de la firma).
+ */
+function esperadoEscritura(cuerpoHoy: string) {
+  const demo = cuerpoHoy
+    .replaceAll("diagnóstico", "demo")
+    .replaceAll("de automatización con IA", "de Escritura en un clic");
+  const linea = "Ten a mano una operación tuya.";
+  const repetitivas = "Para aprovechar los 30 minutos, piensa en 1 o 2 tareas repetitivas que hoy te quitan tiempo.";
+  if (demo.includes(repetitivas)) return demo.replace(repetitivas, linea);
+  const ancla = demo.includes("¿No puedes?") ? "¿No puedes?" : "Equipo iapro";
+  const i = demo.indexOf(ancla);
+  return `${demo.slice(0, i)}${linea}\n\n${demo.slice(i)}`;
+}
+
+describe("RF-48 · recordatorios de la oferta escritura", () => {
+  it("RF-48 · C17 · el recordatorio de 24 h de escritura usa sus textos", async () => {
+    const a = contactoEscritura("2026-12-02T12:00:00.000Z");
+    const fetchImpl = fetchOferta([a], citaDe(a.email as string));
+    const { base } = entorno();
+    const r = await manejarPendientes({ ...base, firma: firmar(""), fetchImpl, supabase: SUPA_R } as never);
+    expect(r.status).toBe(200);
+    const [rec] = (r.body as { recordatorios: Array<{ tipo: string; asunto: string; cuerpo: string }> }).recordatorios;
+    expect(rec.tipo).toBe("24h");
+    expect(rec.asunto).toBe("Mañana es tu demo con iapro (09:00 hrs)");
+
+    // el cuerpo de hoy sale del mismo contacto sin Supabase
+    const hoy = fetchOferta([a], []);
+    const rh = await manejarPendientes({ ...entorno().base, firma: firmar(""), fetchImpl: hoy, supabase: SUPA_R } as never);
+    const [recHoy] = (rh.body as { recordatorios: Array<{ cuerpo: string }> }).recordatorios;
+    expect(rec.cuerpo).toBe(esperadoEscritura(recHoy.cuerpo));
+    expect(rec.cuerpo).not.toContain("diagnóstico");
+    expect(rec.cuerpo).toContain("Te recordamos tu demo de Escritura en un clic");
+    expect(rec.cuerpo).toContain("Ten a mano una operación tuya.");
+    expect(rec.cuerpo).not.toContain("tareas repetitivas");
+    expect(rec.cuerpo).not.toContain("automatización con IA");
+    expect(rec.cuerpo).not.toMatch(/[!¡{}]/);
+    const i = rec.cuerpo.indexOf("Ten a mano una operación tuya.");
+    expect(i).toBeLessThan(rec.cuerpo.indexOf("¿No puedes? Elige otra hora aquí:"));
+  });
+
+  it("RF-48 · C17 · sin enlace para reprogramar la línea nueva va antes de Equipo iapro", async () => {
+    const a = contactoEscritura("2026-12-02T12:00:00.000Z");
+    a.iapro_cita_reprogramar = "";
+    const fetchImpl = fetchOferta([a], citaDe(a.email as string));
+    const r = await manejarPendientes({ ...entorno().base, firma: firmar(""), fetchImpl, supabase: SUPA_R } as never);
+    const [rec] = (r.body as { recordatorios: Array<{ cuerpo: string }> }).recordatorios;
+    expect(rec.cuerpo).not.toContain("¿No puedes?");
+    expect(rec.cuerpo.indexOf("Ten a mano una operación tuya.")).toBeGreaterThan(-1);
+    expect(rec.cuerpo.indexOf("Ten a mano una operación tuya.")).toBeLessThan(rec.cuerpo.indexOf("Equipo iapro"));
+  });
+
+  it("RF-48 · C18 · el recordatorio de 1 h de escritura usa sus textos", async () => {
+    const d = contactoEscritura("2026-12-01T16:30:00.000Z");
+    const fetchImpl = fetchOferta([d], citaDe(d.email as string));
+    const r = await manejarPendientes({ ...entorno().base, firma: firmar(""), fetchImpl, supabase: SUPA_R } as never);
+    expect(r.status).toBe(200);
+    const [rec] = (r.body as { recordatorios: Array<{ tipo: string; asunto: string; cuerpo: string }> }).recordatorios;
+    expect(rec.tipo).toBe("1h");
+    expect(rec.asunto).toBe("En 1 hora: tu demo con iapro");
+    expect(rec.cuerpo).toContain("Te esperamos a las 13:30 hrs (hora de Chile) para tu demo de Escritura en un clic.");
+    expect(rec.cuerpo).toContain("Ten a mano una operación tuya.");
+    expect(rec.cuerpo).not.toContain("diagnóstico");
+    expect(rec.cuerpo).not.toMatch(/[!¡{}]/);
+
+    const hoy = await manejarPendientes({
+      ...entorno().base,
+      firma: firmar(""),
+      fetchImpl: fetchOferta([d], []),
+      supabase: SUPA_R,
+    } as never);
+    const [recHoy] = (hoy.body as { recordatorios: Array<{ cuerpo: string }> }).recordatorios;
+    expect(rec.cuerpo).toBe(esperadoEscritura(recHoy.cuerpo));
+  });
+
+  it("RF-48 · C19 · sin cita de escritura salen los textos de hoy", async () => {
+    const a = contactoEscritura("2026-12-02T12:00:00.000Z");
+    const conVacio = await manejarPendientes({
+      ...entorno().base,
+      firma: firmar(""),
+      fetchImpl: fetchOferta([a], []),
+      supabase: SUPA_R,
+    } as never);
+    const [rec] = (conVacio.body as { recordatorios: Array<{ asunto: string; cuerpo: string }> }).recordatorios;
+    expect(rec.asunto).toBe("Mañana es tu diagnóstico con iapro (09:00 hrs)");
+    expect(rec.cuerpo).toContain("Te recordamos tu diagnóstico de automatización con IA");
+    expect(rec.cuerpo).not.toContain("Ten a mano una operación tuya.");
+
+    // la cita de escritura es de otra persona: este contacto sigue con los textos de hoy
+    const otra = await manejarPendientes({
+      ...entorno().base,
+      firma: firmar(""),
+      fetchImpl: fetchOferta([a], citaDe("otra@empresa-prueba.cl")),
+      supabase: SUPA_R,
+    } as never);
+    const [recOtra] = (otra.body as { recordatorios: Array<{ asunto: string }> }).recordatorios;
+    expect(recOtra.asunto).toBe("Mañana es tu diagnóstico con iapro (09:00 hrs)");
+
+    const sinSupabase = fetchOferta([a], []);
+    const rs = await manejarPendientes({ ...entorno().base, firma: firmar(""), fetchImpl: sinSupabase } as never);
+    const [recSin] = (rs.body as { recordatorios: Array<{ asunto: string }> }).recordatorios;
+    expect(recSin.asunto).toBe("Mañana es tu diagnóstico con iapro (09:00 hrs)");
+    expect(urlsSupabase(sinSupabase)).toHaveLength(0);
+  });
+
+  it("RF-48 · C20 · la oferta se lee de citas sin el email en la URL", async () => {
+    const a = contactoEscritura("2026-12-02T12:00:00.000Z");
+    const fetchImpl = fetchOferta([a], citaDe(a.email as string));
+    await manejarPendientes({ ...entorno().base, firma: firmar(""), fetchImpl, supabase: SUPA_R } as never);
+    const urls = urlsSupabase(fetchImpl);
+    expect(urls.length).toBeGreaterThanOrEqual(1);
+    for (const u of urls) {
+      expect(u).toContain("/rest/v1/citas");
+      expect(u).toContain("oferta=eq.escritura");
+      expect(u).toContain("estado=eq.agendada");
+      expect(u).not.toContain("@");
+      expect(u).not.toContain("%40");
+    }
+
+    const caido = fetchOferta([a], 500);
+    const e = entorno();
+    const r = await manejarPendientes({ ...e.base, firma: firmar(""), fetchImpl: caido, supabase: SUPA_R } as never);
+    expect(r.status).toBe(502);
+    expect(r.body).toEqual({ ok: false });
+    expect(lineasLog(e.logger).some((l) => l.includes('"evento":"recordatorios_supabase_fallido"'))).toBe(true);
+  });
+});

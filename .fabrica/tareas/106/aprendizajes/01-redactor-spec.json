@@ -1,0 +1,112 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-21T21:00:00-03:00",
+  "paso": "spec",
+  "issue": 106,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril · Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/106/contexto.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.4 a §6.8 (RF-49, RF-54, RF-55, RN-21, RF-56, RN-22)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§10", "util": "si" },
+      { "ruta": "docs/embudo-escritura/04-prompts-v0.md", "seccion": "§5", "util": "si" },
+      { "ruta": "docs/embudo-escritura/02-plan-construccion-tandas.md", "seccion": "Tanda C y D", "util": "si" },
+      { "ruta": "docs/embudo-escritura/v0/videos/", "seccion": "content/escritura.ts, pantalla-videos.tsx, tarjeta-video.tsx", "util": "parcial" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "RF-45 · C1 y C8 de RF-49", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "seccion": "C5/C6", "util": "si" },
+      { "ruta": "src/components/SiteHeader.tsx", "util": "si" },
+      { "ruta": "src/components/SiteFooter.tsx", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.ts", "util": "si" },
+      { "ruta": "src/lib/utm.ts", "util": "si" },
+      { "ruta": "node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md", "seccion": "metadataBase", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿De qué documento salen los textos literales de la página /escritura/videos? La skill dice §12 del diseño y la Spec RF-56 dice §12 y 04-prompts-v0.md §5",
+        "donde_busco": [".claude/skills/reglas-proyecto/SKILL.md §Textos y tono", "src/content/escritura.ts (cabecera)", "docs/embudo-escritura/01-diseno-construccion.md §12"],
+        "respuesta_hallada_en": "docs/embudo-escritura/04-prompts-v0.md §5 (líneas 173 a 176); Spec RF-56"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-56 pide la miniatura de i.ytimg.com y a la vez «antes de apretar no hay ninguna petición a dominios de Google».",
+      "sintoma": "La miniatura es una petición a un servidor de imágenes de YouTube (Google) antes del clic; RN-22 solo mide google* y youtube*.",
+      "solucion": "La spec sigue el supuesto del issue (miniatura como prop opcional, S2) y deja P1 para Sergio.",
+      "firma": "spec/miniatura-youtube-antes-del-clic",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RN-22"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 344, "extracto": "miniatura de `i.ytimg.com` ... en la app, antes de apretar no hay ninguna petición a dominios de Google" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 348, "extracto": "no hace peticiones a `google*` ni `youtube*` antes de apretar un video" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill reglas-proyecto y la prueba RF-45 · C1 dan el diseño §12 como única fuente de escritura.ts, pero los textos de videos están solo en 04-prompts-v0.md §5.",
+      "sintoma": "Agregar el objeto videos a src/content/escritura.ts hace fallar «RF-45 · C1» (cada texto debe estar en el diseño §12).",
+      "causa_raiz": "El diseño §12 no trae la subsección de la página de videos; la Spec RF-56 nombra §12 y 04-prompts-v0.md §5.",
+      "solucion": "La spec de #106 ajusta «RF-45 · C1» para dejar fuera videos y prueba esos textos contra 04-prompts-v0.md §5 y diseño §10.",
+      "prevencion": "Copiar los textos de 04-prompts-v0.md §5 a una subsección «12.x Página de videos» del diseño, o nombrar §5 en la skill reglas-proyecto §Textos y tono.",
+      "firma": "spec/fuente-textos-escritura-videos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RF-45"],
+      "evidencia": [
+        { "ruta": "src/lib/escritura.test.ts", "linea": 46, "extracto": "RF-45 · C1 · cada texto de src/content/escritura.ts está tal cual en 01-diseno-construccion.md §12" },
+        { "ruta": "docs/embudo-escritura/04-prompts-v0.md", "linea": 173, "extracto": "titulo: «Mira Escritura en un clic funcionando»" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de «Mira Escritura en un clic funcionando» en docs/embudo-escritura/01-diseno-construccion.md (hoy 0 coincidencias)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "En las páginas de la oferta escritura que usan el encabezado del embudo, la marca «iapro» enlaza a /empezar (Diagnóstico), no a /escritura.",
+      "firma": "ui/marca-encabezado-oferta-escritura",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56"],
+      "evidencia": [
+        { "ruta": "src/components/SiteHeader.tsx", "linea": 55, "extracto": "href=\"/empezar\"" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba que lea SiteHeader y fije el destino de la marca según la oferta de la ruta",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "El redactor no tiene Bash: no puede correr el comando de un «Verifica» antes de escribirlo como pide spec-factory (FA-16).",
+      "sintoma": "La skill spec-factory pide «si es un grep o un comando, córrelo antes de escribirlo», pero el redactor solo tiene Read, Grep, Glob y Write.",
+      "solucion": "Se prefirieron verificaciones con vitest y el único git diff se dejó con el formato exigido, sin poder correrlo.",
+      "prevencion": "O se le da al redactor un Bash de solo lectura (git diff, rg) o la skill dice que el comando lo corre el probador al escribir 02-pruebas.md.",
+      "firma": "factory/redactor-sin-bash-para-verifica",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".claude/skills/spec-factory/SKILL.md", "extracto": "Si es un grep o un comando, córrelo antes de escribirlo: un criterio es código y tiene bugs (FA-16)." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

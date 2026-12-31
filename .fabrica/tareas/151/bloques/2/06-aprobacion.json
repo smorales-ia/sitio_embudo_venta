@@ -1,0 +1,22 @@
+{
+  "decision": "listo",
+  "vuelta": 3,
+  "bloque": "2/4",
+  "pendientes": [],
+  "descartes": [],
+  "deuda": [
+    "[aprobador · baja] src/lib/correos/secuencia-escritura.ts:166 — queda un hueco en la lectura de SE: un lead s3/terminado con paso de S1 exactamente 5 y sin fila 'se' (S1 hasta e5, agendó → s2, s2 terminado → s3, y después escritura con demo_hecha) no entra a la página y no recibe se-e4. Cerrarlo pide un filtro sobre lead_eventos que los Supabase en memoria congelados no entienden, o una columna nueva en leads; las dos cambian el alcance (FA-128). Va en «Pendientes» del PR",
+    "[rev-codigo · baja] src/lib/correos/secuencia-escritura.ts:160 — el comentario dice que en s3/terminado cualquier paso distinto de 5 es de la S1, pero no nombra el caso de arriba (paso 5 de S1 que llegó a s3 desde s2). Sumar esa frase al comentario",
+    "[rev-codigo · baja] src/lib/correos/secuencia-escritura.ts:208 — terminoSeCompleta exige correo_estado 'terminado': quien terminó SE, volvió a s3, agendó (s2/agendo) y vuelve a escritura en demo_hecha recibiría otra vez se-e4. Quitar la condición abre otro caso igual de raro (03-construccion.md §Deuda); es una decisión de comportamiento sin criterio en la spec",
+    "[rev-seguridad · baja] src/lib/correos/secuencia-escritura.ts:169 — la lectura de SE pide lead_eventos.correo_secuencia: 20261230120000_campana_segmentos.sql va antes del despliegue también por SE; si no, la pasada termina en secuencia_supabase_fallido. El PR lo dice explícito",
+    "[rev-codigo · baja] src/lib/correos/segmentos.ts:304 — el PATCH no condiciona correo_estado al leído (un rebote entre lectura y escritura puede quedar pisado). Cambia la URL que fija segmentos.test.ts (candado)",
+    "[rev-codigo · baja] src/lib/correos/segmentos.ts:199 y 268-271 — el comentario promete leer hasta la última página, pero MAX_PAGINAS corta en 20 sin log, y una fila que no pasa el esquema se salta en silencio. Basta un log con solo el conteo",
+    "[rev-seguridad · baja] src/lib/correos/segmentos.ts:40 — id con z.string().min(1); z.uuid(), como hechaSchema de salidas.ts, es una capa defensiva más"
+  ],
+  "notas": [
+    "Gate ok en 62bde91 (el commit del constructor); después solo cambió .fabrica (git diff --name-only 62bde91 HEAD). alcance.mjs verificar 151: CE1 a CE3 CUMPLE, carril sin-ui (revisores seguridad y código, los dos con su captura de vuelta 3).",
+    "Los dos pendientes de la vuelta 2 quedaron cerrados y comprobados en el código: la cuarta rama de leQuedaSe es la expresión literal pedida (secuencia-escritura.ts:166, correo_paso.gte.${TOTAL_CORREOS_SE + 1}) con sus comentarios ajustados, y el caso «RF-61 · C27 · quien terminó la S1 y pasó a s3 sigue recibiendo se-e4 al llegar a demo_hecha» lo escribió probador-rojo (91e02e8, secuencia-escritura.test.ts:371). El constructor no tocó los tests del candado: el último commit de los dos .test.ts es 91e02e8.",
+    "Corrido en este turno: TZ=UTC pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts src/lib/correos/segmentos.test.ts → 2 archivos, 69 pruebas en verde. Cada criterio del bloque (RF-62 · C1 a C19, RN-24 · C1 a C19) tiene su caso con el nombre de la spec (02-pruebas.md); RF-62 · C19 (sin ruta ni workflow nuevo) lo mide el comando de la spec y rev-seguridad lo comprobó vacío.",
+    "Ningún hallazgo alta ni media abierto: los dos revisores aprobaron con solo bajas, que quedan como deuda para «Pendientes» del PR."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/supabase-despierto.test.ts",
+      "linea": 95,
+      "detalle": "Sigue de la vuelta 1: C8 solo busca subcadenas en `jsonBody`, así que una expresión que no compila volvería a pasar en verde (FA-97). La expresión de hoy sí compila (evaluada en Node con `$env`, `$prevNode`, `$now` y `$json` simulados: `JSON.parse` del resultado correcto). Archivo del candado: el constructor no lo toca.",
+      "sugerencia": "No pide otra vuelta. Si se relanza el probador, agregar un caso que evalúe el contenido de `={{ … }}` con `new Function` y haga `JSON.parse` del resultado."
+    },
+    {
+      "severidad": "baja",
+      "archivo": ".claude/skills/plataforma-datos/SKILL.md",
+      "linea": 23,
+      "detalle": "Choque skill y spec que se reporta: `plataforma-datos` y la tabla de workflows de `plataforma-automatizacion` (y la Spec RF-33 y TBD-15, y `docs/decisiones-equipo.md:67`) describen el ping como el servicio cron del hosting o sin aviso por correo ni 503. La spec lo mueve a n8n por decisión de Sergio en el issue y deja esos archivos fuera del alcance (§7 P1 y P2).",
+      "sugerencia": "Sin cambio de código. Llevarlo a «Pendientes» del PR para que se actualicen cuando Sergio publique el flujo (RO-01)."
+    }
+  ]
+}

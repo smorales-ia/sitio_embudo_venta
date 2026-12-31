@@ -7,7 +7,7 @@ import { contactoSchema, erroresPorCampo, type Contacto, type ContactoForm } fro
 import { TituloPaso, botonPrimario } from "@/components/funnel/ui";
 
 type Campo = keyof ContactoForm;
-const ORDEN: Campo[] = ["nombre", "email", "telefono", "empresa", "aceptaPrivacidad"];
+const ORDEN: Campo[] = ["nombre", "email", "empresa", "aceptaPrivacidad"];
 
 interface Props {
   valores: ContactoForm;
@@ -15,9 +15,18 @@ interface Props {
   trampa: string;
   onTrampa: (valor: string) => void;
   onSubmit: (contacto: Contacto) => void;
+  /** Etiqueta del campo empresa de la oferta (Spec RF-46); por defecto, la de landing.ts. */
+  etiquetaEmpresa?: string;
 }
 
-export function ContactStep({ valores, onChange, trampa, onTrampa, onSubmit }: Props) {
+export function ContactStep({
+  valores,
+  onChange,
+  trampa,
+  onTrampa,
+  onSubmit,
+  etiquetaEmpresa = pasoContacto.campos.empresa.label,
+}: Props) {
   const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const uid = useId();
@@ -47,14 +56,14 @@ export function ContactStep({ valores, onChange, trampa, onTrampa, onSubmit }: P
     "mt-1.5 block w-full rounded-brand border bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted/70 aria-[invalid=true]:border-error";
 
   const campoTexto = (
-    campo: "nombre" | "email" | "telefono" | "empresa",
+    campo: "nombre" | "email" | "empresa",
     extra: InputHTMLAttributes<HTMLInputElement>,
   ) => {
     const error = errores[campo];
     return (
       <div>
         <label htmlFor={id(campo)} className="block font-semibold text-ink">
-          {t.campos[campo].label}
+          {campo === "empresa" ? etiquetaEmpresa : t.campos[campo].label}
         </label>
         <input
           id={id(campo)}
@@ -98,7 +107,6 @@ export function ContactStep({ valores, onChange, trampa, onTrampa, onSubmit }: P
         maxLength: 254,
         required: true,
       })}
-      {campoTexto("telefono", { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 25, required: true })}
       {campoTexto("empresa", { type: "text", autoComplete: "organization", maxLength: 150, required: true })}
 
       {/* Campo trampa (honeypot): oculto para personas y lectores de pantalla. */}

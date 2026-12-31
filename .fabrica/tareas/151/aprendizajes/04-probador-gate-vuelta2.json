@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-30T21:15:08Z",
+  "paso": "gate",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "gate-01",
+      "tipo": "leccion",
+      "resumen": "El texto de referencia dice que gate.entorno es del paso build, pero factory.config.json lo pone en test (TZ=UTC). Se siguió la config.",
+      "causa_raiz": "La instrucción del probador y la config no coinciden sobre el paso que lleva variables públicas.",
+      "firma": "gate/entorno-en-test-no-build",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "factory.config.json", "extracto": "gate.entorno: [{ paso: test, variable: TZ, valor: UTC }]" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "propuesta_verificacion": "Alinear el texto del probador-gate con gate.entorno de la config, o leer el paso desde la config en vez de nombrarlo.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "gate-02",
+      "tipo": "leccion",
+      "resumen": "pnpm run test:hooks tarda unos 21 minutos y el límite de un comando de Bash es 10 min. Lanzado con nohup en segundo plano, con log fuera del repo y sondeo, terminó bien.",
+      "causa_raiz": "La suite de hooks del gate es la parte lenta; una sola llamada no alcanza.",
+      "firma": "gate/test-hooks-largo-en-background",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm run test:hooks (nohup, log en /tmp)", "extracto": "exit 0; 1049 pruebas: 1021 ok, 28 omitidas, 0 fallos" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-gate.md",
+      "verificable_con_codigo": false,
+      "propuesta_verificacion": "Lanzar test:hooks en segundo plano y sondear el código de salida.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

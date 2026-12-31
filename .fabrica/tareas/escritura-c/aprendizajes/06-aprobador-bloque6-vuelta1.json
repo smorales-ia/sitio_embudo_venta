@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T23:55:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril · §Contrato de riesgo (sha del gate, #409)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/estado.json", "seccion": "historial de la vuelta 1 del bloque 6 y tanda.bloques[5]", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "INT-1 §3 Alcance · §4 Archivos · C1..C9 · §6 S1..S8 · §7 P1-P3", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "tabla Cn → test · §Observaciones · §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "§Archivos (cero cambios) · §Desvíos · §Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "seccion": "ok true, sha f9b54f1 y los 7 pasos (test 501/501)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json", "seccion": "veredicto aprobado y las 5 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "veredicto aprobado y la baja del guardián de logs", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-ux.json", "seccion": "aprobado sin hallazgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-ui.json", "seccion": "aprobado sin hallazgos", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "los 8 casos INT-1 · C1..C8 (líneas 533-835)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El bloque de integración de una tanda puede cerrar con cero cambios de código: si los bloques 1 a 5 quedaron listos, la etapa 2 nace en verde y la vuelta 1 es verificación.",
+      "sintoma": "03-construccion.md trae la tabla de archivos con «(ninguno)» y los 8 casos de INT-1 pasan desde el commit del probador-rojo; el único archivo del diff del bloque es el test (894 líneas nuevas).",
+      "causa_raiz": "La spec de integración prohíbe cualquier comportamiento nuevo (§3 NO) y su único archivo de §4 está en la lista «Candado», así que el constructor no tenía nada legítimo que escribir.",
+      "solucion": "`listo` en la vuelta 1 con `pendientes: []` y `descartes: []`: gate verde en los 7 pasos, 4 revisores `aprobado`, C1..C8 con su caso en el diff y C9 verificado con sus dos comandos.",
+      "prevencion": "En el bloque de integración de una tanda, «ningún archivo tocado» no es una vuelta vacía: es el resultado esperado. Lo que el aprobador mide es que cada Cn tenga su caso y que el diff del bloque traiga solo el test.",
+      "firma": "flujo/bloque-integracion-cierra-sin-codigo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-111", "FA-130"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff --stat 801ce22...HEAD -- ':(exclude).fabrica'", "extracto": "src/lib/integracion-seguimiento.test.ts | 894 ++++ · 1 file changed, 894 insertions(+)" },
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/integracion-seguimiento.test.ts", "extracto": "Test Files 1 passed (1) · Tests 8 passed (8)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "El criterio C9 (una corrida conjunta y un diff) no tiene caso de vitest: si el aprobador no corre sus dos comandos en el mismo turno, se aprueba sobre la palabra del informe.",
+      "sintoma": "02-pruebas.md y 03-construccion.md declaran C9 cumplido con un recuento («13 archivos, 214 pasados» y «7 líneas agregadas, ninguna eliminada»), que es justo lo que FA-02 no acepta como prueba.",
+      "causa_raiz": "Un criterio cuya verificación es «los dos comandos exactos de arriba» queda fuera de la tabla Cn → test y del gate: nadie lo vuelve a correr salvo el aprobador.",
+      "solucion": "Corrí el diff de C9 en el turno de la decisión: `src/content/email-s1.ts` solo suma un `export {}` de ayudantes (7 líneas, 0 eliminadas) y `src/lib/email/secuencia.ts` no aparece; la S1 del Diagnóstico no cambió.",
+      "prevencion": "Un Cn «verificado con un comando» se corre literal antes de decidir y su salida va a la evidencia; un recuento en el informe no sustituye la salida (FA-02 · FA-111).",
+      "firma": "metodo/criterio-sin-test-se-corre-literal",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-13"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- 'src/lib/email/secuencia.ts' 'src/content/email-s1.ts' ':(exclude).fabrica'", "extracto": "src/content/email-s1.ts: +export { ESTILO_P, FIRMA, bloqueHtml, bloqueTexto, escapar, pieHtml, pieTexto, saludo }; +export type { Bloque }; — ninguna línea eliminada" },
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 28, "extracto": "«C9: es la corrida conjunta y el diff, no un caso. Se verifica con los dos comandos de arriba (ya corridos).»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Si un Cn de 01-spec.md dice «Verifica: <comando>» en vez de un archivo de test, el aprobador lo corre y pega la salida en su captura",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Las 6 bajas de esta vuelta son todas del test bajo candado (umbrales arbitrarios, guardián de logs corto, modelo de Supabase copiado por tercera vez): deuda, no pendientes.",
+      "sintoma": "revisor-codigo levantó 5 bajas y revisor-seguridad 1, todas en `src/lib/integracion-seguimiento.test.ts`; ninguna es `media` ni `alta` y las tres de fondo (líneas 643, 63 y 893) piden tocar un archivo que la spec deja fuera del alcance del constructor.",
+      "causa_raiz": "La spec de integración prohíbe tocar `integracion-cerebro.test.ts` y `integracion-escritura.test.ts`, así que el modelo en memoria se copia y la red de seguridad de cada archivo queda a medida de sus casos.",
+      "solucion": "Ninguna vuelta: quedan como deuda anotada para el PR. La más valiosa es ampliar el guardián de logs al `afterAll` con las cinco credenciales del archivo (sugerencia del revisor-seguridad), porque hoy solo mira C8.",
+      "prevencion": "Cuando tres tests de integración de tandas distintas copian el mismo modelo de Supabase en memoria, la tanda siguiente lleva en su §4 el ayudante compartido: si no, la cuarta copia nace con la misma deuda.",
+      "firma": "tests/modelo-supabase-en-memoria-copiado-por-tanda",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-16"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json", "linea": 30, "extracto": "«El modelo de Supabase en memoria … se copia en vez de compartirse: tercera copia de unas 250 líneas. Es inevitable hoy porque la spec prohíbe tocar esos dos archivos.»" },
+        { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "linea": 9, "extracto": "«El guardián de ‹ningún log lleva el email, el nombre ni una clave› corre solo dentro de C8 … no incluye SECRETO_CALENDLY ni TOKEN_BREVO. Hoy no hay fuga.»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

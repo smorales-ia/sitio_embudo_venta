@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T06:26:15Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "En el bloque de integración de una tanda las pruebas pasan a la primera: no hay rojo y no hay manera prevista de probar que el test detecta una rotura.",
+      "sintoma": "7 de 7 casos pasan contra el código actual; la spec de integración no agrega comportamiento.",
+      "causa_raiz": "La etapa 2 pide fallar por la razón correcta, y la integración solo verifica lo ya construido.",
+      "prevencion": "Que el agente de la etapa 2 diga qué se espera en un bloque de integración (verde desde el inicio) y cómo medir que el test no está vacío.",
+      "firma": "tests/integracion-sin-rojo",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-conversion.test.ts", "extracto": "Test Files  1 passed (1) · Tests  7 passed (7)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado niega al probador copiar la carpeta src a un temporal; la comprobación por mutación quedó sin hacer y no se rodeó.",
+      "firma": "comandos/candado-carpeta-src",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "git ls-files -z <carpetas> | xargs -0 cp --parents <destino temporal>",
+          "extracto": "Bloqueado por el candado de probador-rojo: «src» es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos."
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

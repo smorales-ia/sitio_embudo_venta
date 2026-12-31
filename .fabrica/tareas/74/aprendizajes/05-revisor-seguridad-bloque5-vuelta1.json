@@ -1,0 +1,120 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 74,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-16T16:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · diff del bloque", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "seccion": "§3 Alcance · §5 C5, C8, C9, C12, C15, C16, C20 · §6 Seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "seccion": "Archivos · Desvíos · Notas fuera de alcance", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "seccion": "las migraciones se aplican en producción", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase fuente principal · Qué mira revisor-seguridad (datos personales en URL o log)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Reglas · webhook verificado sobre el cuerpo crudo · Qué mira revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Qué mira revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Ley 21.719", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/74/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json", "seccion": "nombre de la captura por bloque · lección del candado con grep", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Un aviso de servicio al dueño del producto puede llevar el celular del lead dentro de `salidas.carga`, dado el innegociable «el celular nunca entra a campañas»?",
+        "donde_busco": ["CLAUDE.md §Innegociables", ".claude/skills/plataforma-datos/SKILL.md", ".fabrica/tareas/74/01-spec.md §2"],
+        "respuesta_hallada_en": "La spec RF-48 lo pide explícitamente y cita el diseño §15: la restricción del celular es para correo de marketing y redes; un aviso de servicio al dueño no es campaña. Ninguna skill lo dice con esas palabras."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un correo armado en el servidor con datos de la persona escapa cada valor en el HTML y solo convierte en enlace lo que empieza por http(s)://, con el href también escapado.",
+      "causa_raiz": "El HTML de un correo es una salida tan inyectable como `dangerouslySetInnerHTML`: nombre o empresa pueden traer etiquetas, y un enlace libre podría ser `javascript:`.",
+      "prevencion": "Agregar al checklist de inyección del revisor de seguridad «HTML de correos o mensajes armados en el servidor»: valores escapados, enlaces solo http(s) y un test gemelo (C8) que meta `<b>` y `&`.",
+      "firma": "api/html-correo-escapado-y-enlaces-http",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-48"],
+      "evidencia": [
+        { "ruta": "src/content/email-escritura.ts", "linea": 86 },
+        { "ruta": "src/content/email-escritura.ts", "linea": 96 },
+        { "ruta": "src/content/email-escritura.ts", "linea": 99 },
+        { "ruta": "src/lib/avisos.test.ts", "linea": 238 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep en src/content/*.ts y src/lib/**: todo archivo que construya `<a href=` o `<p>` con un valor de la persona debe pasarlo por una función de escape y tener un test con `<b>` y `&` en el nombre.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Una variable del servidor que es un correo (EMAIL_AVISOS_DUENO) se usa como destinatario pero nunca va a un log; el respaldo del aviso en los logs lleva clave, asunto y texto, no el destinatario.",
+      "causa_raiz": "RNF-07 pide que ningún test ni log imprima su valor; los tests C9 y C15 recorren todas las líneas del logger y afirman que no contienen el correo del dueño.",
+      "prevencion": "Cada log de respaldo de una salida excluye el destinatario y lo prueba con un test que recorra todas las líneas del logger (patrón de C9).",
+      "firma": "secretos/variable-correo-fuera-de-logs",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-48"],
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 100 },
+        { "ruta": "src/lib/avisos.test.ts", "linea": 273 },
+        { "ruta": "src/lib/calendly-webhook.test.ts", "linea": 791 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest: para cada test que use un `emailDueno`, `for (const l of lineas(logger)) expect(l).not.toContain(DUENO)`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una variable de configuración que debe ser un correo no se valida al encolar: un valor malo se vuelve una salida que falla 5 veces en silencio en vez de quedar en los logs como «sin destinatario».",
+      "sintoma": "src/lib/avisos.ts:146 solo hace `trim`; `cargaCorreoSchema` (src/lib/salidas.ts:163) la rechaza recién cuando n8n pide pendientes.",
+      "causa_raiz": "La spec fija el caso «vacío» (C5) pero no el caso «mal formado»; el constructor cubrió lo que la spec pedía.",
+      "solucion": "Validar con `emailSchema` en `encolarAlDueno` y tratar inválido como vacío (log sin el valor).",
+      "prevencion": "Cuando una spec introduzca una variable del servidor con forma fija (correo, URL), pedir el criterio del valor mal formado junto al del valor vacío.",
+      "firma": "spec/variable-con-forma-sin-criterio-de-mal-formada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-48"],
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 146 },
+        { "ruta": "src/lib/salidas.ts", "linea": 163 },
+        { "ruta": ".fabrica/tareas/74/01-spec.md", "linea": 160 }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso vitest en C5: `emailDueno: \"no-es-un-correo\"` → 1 solo POST de salidas (prospecto) y log `aviso_dueno_sin_destinatario` sin ese valor.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "El guardia de comandos bloquea un grep de solo lectura si el patrón contiene el nombre de la carpeta de configuración del asistente (`.claude`): lo lee como intento de lanzar otra sesión.",
+      "sintoma": "PreToolUse bloqueó `git diff ... | grep -E '^\\.(claude|github|env)'` con «una sesión no lanza otra sesión de Claude (ADR-060)». Repetido sin esa palabra, pasó.",
+      "causa_raiz": "El guardia busca la palabra en todo el texto del comando, también dentro de una expresión regular de grep.",
+      "prevencion": "En el prompt del revisor: para saber si el diff toca `.claude/` o `.github/`, usar `git diff --name-only` y filtrar con un patrón que no escriba esa palabra (p. ej. `^\\.[a-z]+/`) o leer la lista completa.",
+      "firma": "comandos/guardia-palabra-en-regex-de-grep",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -E '^\\.(cl…|github|env)|hooks|\\.env'", "extracto": "PreToolUse:Bash hook error: Bloqueado por el guardia de comandos (.claude/hooks/guardia-comandos.mjs): una sesión no lanza otra sesión de Claude: saldría de los hooks y permisos del proyecto con la credencial del entorno (ADR-060)." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

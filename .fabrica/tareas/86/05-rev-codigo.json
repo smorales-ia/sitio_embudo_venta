@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "docs/brain/migraciones-aplicadas.md",
+      "linea": 13,
+      "detalle": "La fila de 20261128200000_leads.sql dice «Desde 16-dic-2026», aunque la tabla leads existe desde el 28-nov-2026 (Spec §2.5). Es la pregunta P1 de la spec y el issue manda esa fecha.",
+      "sugerencia": "Dejarla como está; Sergio la corrige en la revisión del PR si prefiere la fecha real."
+    }
+  ]
+}

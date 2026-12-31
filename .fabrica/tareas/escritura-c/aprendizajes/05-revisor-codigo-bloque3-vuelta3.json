@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T22:10:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads y pasada", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un filtro de servidor arreglado en una vuelta no tiene test porque el archivo de test esta en el candado y el constructor no puede tocarlo.",
+      "sintoma": "El fetch simulado ignora la URL y ningun test afirma creado_en.gte, correo_paso.lt.5 ni el orden.",
+      "causa_raiz": "El pendiente del aprobador pedia un test, pero solo un commit test de la etapa 2 puede editar el archivo del candado.",
+      "solucion": "Que el probador-rojo agregue las afirmaciones de la URL en el caso C1.",
+      "prevencion": "Cuando un pendiente exija un test nuevo, asignarlo al probador-rojo y no al constructor.",
+      "firma": "tests/pendiente-de-test-sin-dueno",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-53"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 123, "extracto": "or=(and(correo_estado.is.null,creado_en.gte.${desde}),correo_estado.eq.activo,...)" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "confirmada"
+    },
+    {
+      "id": "revisor-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Ordenar por creado_en.desc con limit 50 y sin paginar deja sin atender a los leads antiguos que ya tienen un correo de seguimiento.",
+      "sintoma": "Con mas de 50 leads recientes elegibles para la lectura, los activos viejos nunca llegan a la decision de la app.",
+      "causa_raiz": "Una sola pagina de 50 filas para tres ramas con prioridades distintas.",
+      "solucion": "Paginar con offset o separar la lectura de entrada de la de seguimiento.",
+      "prevencion": "Una pasada periodica con limit debe recorrer todas las filas elegibles o ordenar por lo que mas espera.",
+      "firma": "api/pasada-con-limit-sin-paginar",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-53", "RN-16"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 124, "extracto": "order=creado_en.desc" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

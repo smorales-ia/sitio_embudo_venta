@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T20:50:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-52 §5 C6, C8, C10; RN-18 §5 C5, C8, C10; §6 riesgo de datos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Pendientes del aprobador (vuelta 2) y Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "seccion": "pendientes y descartes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "informe de la vuelta 1 (para contrastar con el disco, FA-111)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "seccion": "verificarFirma", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "cabecerasSupabase", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "seccion": "crearProveedorCrm", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Si la regla de avance tiene un estado de origen especial (`perdido`), el filtro condicional del PATCH debe mirar también el estado leído, no solo el destino; si no, es un no-op silencioso.",
+      "sintoma": "En la vuelta 1 `filtroEtapasAnteriores(nueva)` solo aceptaba `is.null` o etapas anteriores en línea; para un lead en `perdido` la regla aprobaba el cambio pero el filtro no tocaba ninguna fila y `aplicados` sumaba igual.",
+      "causa_raiz": "El filtro de PostgREST se derivó solo de la etapa destino (`nueva`), mientras `etapaAAplicar` decide con el par (`actual`, `propuesta`, `origen`).",
+      "solucion": "`filtroEtapaAplicable(actual, nueva)` (etapas.ts:102-105): `etapa_venta=eq.perdido` si `actual === \"perdido\"`, si no `filtroEtapasAnteriores(nueva)`. La condición de la base vuelve a decir lo mismo que la regla y sigue cerrando la carrera lectura→escritura.",
+      "prevencion": "Al revisar una escritura condicional (PATCH con filtro) que implementa una regla de estado, comparar caso por caso que el filtro acepta exactamente las filas que la regla aprueba y rechaza las demás; un caso de la regla sin su caso en el filtro es un no-op que miente en el conteo.",
+      "firma": "api/filtro-condicional-espeja-la-regla",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-18", "RF-52"],
+      "evidencia": [
+        { "ruta": "src/lib/etapas.ts", "linea": 103, "extracto": "if (actual === \"perdido\") return filtroEtapaExacta(\"perdido\");" },
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 194, "extracto": "`${config.url}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}&${filtroEtapaAplicable(actual, nueva)}`" },
+        { "ruta": "src/lib/etapas.ts", "linea": 66, "extracto": "if (actual === \"perdido\") return mandaSobrePerdido ? propuesta : null;" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/etapas.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Sumar a src/lib/etapas.test.ts: `filtroEtapaAplicable(\"perdido\", \"prueba\")` → `\"etapa_venta=eq.perdido\"` y `filtroEtapaAplicable(\"demo_agendada\", \"demo_hecha\")` → igual a `filtroEtapasAnteriores(\"demo_hecha\")`; y en crm-etapas.test.ts un lead en `perdido` con «Prueba» desde el CRM produce un PATCH cuya URL contiene `etapa_venta=eq.perdido`. Hoy esa rama no tiene test porque los cuatro archivos están bajo candado.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "En una vuelta posterior el revisor vuelve al disco: los hallazgos `baja` que el aprobador descartó se confirman en su línea y se repiten citando el descarte, sin borrarlos ni subirlos.",
+      "sintoma": "Los dos hallazgos de la vuelta 1 (`route.ts:20` adaptador creado antes de la firma; `crm-etapas.ts:134` lista firmada sin consultar al CRM) siguen en el código porque la vuelta 2 no tocó esos archivos; el aprobador los había descartado con razón escrita.",
+      "solucion": "Se repitieron como `baja` con la nota «descartado en la vuelta 1» y la sugerencia para INT-1; el veredicto queda `aprobado` y la vuelta no se traba por hallazgos ya decididos.",
+      "prevencion": "En una vuelta posterior, verificar cada hallazgo anterior contra el archivo actual (FA-111, FA-172) y dejar constancia de que sigue o de que se arregló; un informe igual al anterior vale solo con la captura nueva (referencia §Vueltas).",
+      "firma": "factory/revision-vuelta-posterior-contrasta-disco",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "git show 2af2dde --stat -- src/ n8n/", "extracto": "src/lib/crm-etapas.ts | 7 +-  ·  src/lib/etapas.ts | 11 +++" },
+        { "ruta": "src/app/api/crm/etapas/route.ts", "linea": 20, "extracto": "crm: crearProveedorCrm(process.env, { logger: console })," },
+        { "ruta": ".fabrica/tareas/escritura-c/06-aprobacion.json", "extracto": "\"origen\": \"rev-seguridad\" … \"razon\": \"baja: ya existía en la rama de integración — src/app/api/salidas/pendientes/route.ts:19\"" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Un grep de componentes de cliente que busque la cadena `\"use client\"` sin anclar da falso positivo en un test que la lista como patrón prohibido; anclar al inicio de línea lo evita.",
+      "sintoma": "`grep -rl '\"use client\"' src/ | xargs grep -l 'lib/(hubspot|supabase|…)'` devolvió `src/lib/etapas.test.ts`, que no es un componente: contiene `'\"use client\"'` en la lista de textos prohibidos de RN-18 · C10 (línea 111).",
+      "solucion": "Se confirmó con `grep -rl '^\"use client\"' src/lib` (sin coincidencias) y leyendo la línea 111 del test.",
+      "prevencion": "Para detectar componentes de cliente, buscar la directiva anclada (`^[\"']use client[\"']`) y excluir `*.test.ts`; una coincidencia dentro de un test guardián es dato, no directiva.",
+      "firma": "tests/grep-use-client-anclado",
+      "alcance": "plataforma:nextjs",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "ruta": "src/lib/etapas.test.ts", "linea": 111, "extracto": "'\"use client\"'," },
+        { "comando": "grep -rl '^\"use client\"' src/lib", "extracto": "(sin coincidencias)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rlE '^[\"\\x27]use client[\"\\x27]' src --include='*.tsx' --include='*.ts' --exclude='*.test.ts'",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

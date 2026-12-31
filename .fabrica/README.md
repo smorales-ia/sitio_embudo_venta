@@ -23,11 +23,12 @@ Procedimiento completo: skill `fabrica` (`.claude/skills/fabrica/`).
 | Ruta | Qué es | Quién escribe |
 |---|---|---|
 | `README.md` | Este archivo | Carril reglas |
+| `metodologia.md` | Metodología de trabajo del responsable (DF-111 · DF-112): el `CLAUDE.md` del proyecto la importa con la sección que pone `instalar.mjs` | Carril reglas, por PR a la fábrica |
 | `VERSION` · `manifiesto.json` | Versión de la factory y huella de cada archivo suyo, con la deriva declarada del proyecto (AA13 · DF-039). Se regenera con `node scripts/fabrica/manifiesto.mjs generar` en el mismo PR que cambia un archivo de la factory (FA-150) | Quien cambia la factory |
 | `llave.json` | Llave de tanda (DF-107): mientras esté en la rama de integración y no venza, la factory puede construirse a sí misma en las tandas que nombra. Vale solo leída del remoto; no es de la factory (no entra al manifiesto) y la borra el PR de su última tanda | Una sesión, con el merge del responsable; ningún agente |
 | `plantillas/` | Formato exacto de cada archivo de una tarea (ejemplos válidos) | Carril reglas |
 | `aprendizajes.schema.json` | Esquema de la captura de cada agente | Cambia solo por PR del carril reglas |
-| `aprendizajes/registro.json` | Libro mayor: firmas, ocurrencias, fugas, lápidas, salud, vencimientos, tareas procesadas, último barrido e `issues_pedidos` (AA7: los crea `fabrica-issues.yml`) | **Solo** el bibliotecario, en su barrido |
+| `aprendizajes/registro.json` | Libro mayor: firmas, ocurrencias, fugas, lápidas, salud, vencimientos, tareas procesadas, último barrido e `issues_pedidos` (AA7: los crea `fabrica-issues.yml`). Si el proyecto no lo tiene, lo **siembra el instalador** (`instalar.mjs`, al instalar o actualizar la fábrica): una lección de alcance proyecto por cada RO vigente, con la marca `"semilla"`; si ya existe, nunca lo toca (DF-012) | **Solo** el bibliotecario, en su barrido; la semilla, el instalador una sola vez |
 | `sesiones/<AAAA-MM-DD>-<slug>.json` | Captura de una sesión manual de Claude (AA4): viaja en su PR o en una rama `claude/captura-*` | La sesión; la lee solo el barrido |
 | `metricas/` | `bateria-AAAA-MM-DD.json`: puntaje de la batería ciega (uno por barrido completo, nunca se edita) | El bibliotecario (barrido) |
 | `tareas/<id>/` | Una carpeta por tarea (`<id>` = número del issue) | Ver tabla de abajo |

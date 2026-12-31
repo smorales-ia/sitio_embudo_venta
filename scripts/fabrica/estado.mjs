@@ -19,7 +19,8 @@
 //                                                                        lo hecho; en una tanda, desde el bloque que se bloqueó)
 //   node scripts/fabrica/estado.mjs reabrir  <id> <k> "<qué se arregló>" (FA-187: tanda en integración; rehace desde el bloque k)
 //   node scripts/fabrica/estado.mjs reparar  <id> <k> "<cómo>"          (FA-187: anota cómo se resolvió un bloque PARCIAL sin rehacerlo)
-//   node scripts/fabrica/estado.mjs reparaciones <id>                    (FA-187: lo que falta reparar antes de la tanda siguiente)
+//   node scripts/fabrica/estado.mjs reparaciones <id>                    (FA-187: lo que falta reparar antes de la tanda siguiente,
+//                                                                         bloques PARCIAL/bloqueados y la auditoría en FALLA)
 //   node scripts/fabrica/estado.mjs respuestas <id>                     (DF-047: ¿el issue cambió desde la spec? RESPEC = rehacer las specs)
 //   node scripts/fabrica/estado.mjs mezcla   <id> "<archivos>"          (§5.0: conflicto con la integración → una vuelta más de
 //                                                                        construcción; desde auditoria o pr; con el tope, «tope» y nada cambia)
@@ -38,6 +39,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { criteriosCiegos } from '../../.claude/hooks/ceguera.mjs'
+import { leerMarca, textoPerdido } from '../../.claude/hooks/lease-marca.mjs'
 import { alcanceDeTarea, leerTabla } from './alcance.mjs'
 import { declaraBloqueo, lineaBloqueo } from './bloqueo.mjs'
 import { configFactory } from './config.mjs'
@@ -108,6 +110,9 @@ export function leer(raiz, id) {
 
 // Escritura atómica: archivo temporal en la misma carpeta + rename (nunca queda un estado.json a medias).
 function escribir(raiz, id, e) {
+  // DF-109: una sesión que perdió el lease de la tarea (otra la tomó) no escribe su estado, ni siquiera el motivo.
+  const lease = leerMarca(raiz, id)
+  if (lease?.perdido) falla(textoPerdido(id, lease.motivo))
   if (e.tanda) anotarCommits(raiz, e)
   const r = rutaEstado(raiz, id)
   const tmp = `${r}.${process.pid}.${Date.now()}.tmp`
@@ -161,6 +166,26 @@ function inicioEtapa(e) {
 }
 
 /**
+ * #1129: un revisor que aprueba sin hallazgos en dos vueltas escribe el mismo JSON byte a byte, así que «sin cambios
+ * frente al commit» no prueba que su informe sea viejo. Lo que prueba que corrió en ESTA vuelta es su captura
+ * `aprendizajes/05-revisor-<x>[-bloque<k>]-vuelta<K>[-sufijo].json`: escrita en esta etapa y todavía sin commitear (o
+ * distinta del commit). Un checkout solo cambia la hora: su captura llega commiteada y no cuenta.
+ */
+function capturaDeLaVuelta(raiz, e, revisor, desde) {
+  const dir = path.join(carpetaTarea(raiz, e.id), 'aprendizajes')
+  if (!fs.existsSync(dir)) return false
+  const base = prefijoCaptura(e, revisor)
+  return fs.readdirSync(dir).some((f) => {
+    if (f !== `${base}.json` && !(f.startsWith(`${base}-`) && f.endsWith('.json'))) return false
+    const r = path.join(dir, f)
+    if (fs.statSync(r).mtimeMs < desde || igualAlCommit(raiz, r) === true) return false
+    try { return JSON.parse(fs.readFileSync(r, 'utf8').replace(/^﻿/, ''))?.agente === `revisor-${revisor}` } catch { return false }
+  })
+}
+const prefijoCaptura = (e, revisor) =>
+  `05-revisor-${revisor}${e.tanda ? `-bloque${e.tanda.bloque_actual}` : ''}-vuelta${e.vueltas}`
+
+/**
  * Carril de la tarea (AM7 · DF-023): lo calcula alcance.mjs con la spec y lo que la rama ya cambió,
  * nunca lo declara el director. Sin git (pruebas en carpetas temporales) vale solo la spec.
  */
@@ -175,13 +200,15 @@ export function revisarInformes(raiz, e, etapa, resultado) {
   const dir = carpetaTarea(raiz, e.id)
   const desde = inicioEtapa(e)
   const p = []
-  const archivo = (nombre, { fresco = true } = {}) => {
+  // `revisor`: solo en los 05-rev-*.json; un informe idéntico al commiteado vale con la captura nueva de la vuelta (#1129).
+  const archivo = (nombre, { fresco = true, revisor = null } = {}) => {
     const r = path.join(dir, nombre)
     if (!fs.existsSync(r)) { p.push(`falta ${nombre}`); return null }
     const st = fs.statSync(r)
     if (st.size === 0) { p.push(`${nombre} está vacío`); return null }
-    if (fresco && (st.mtimeMs < desde || igualAlCommit(raiz, r) === true)) {
-      p.push(`${nombre} es de una pasada anterior: el agente no lo actualizó en esta etapa`); return null
+    if (fresco && (st.mtimeMs < desde || (igualAlCommit(raiz, r) === true && !(revisor && capturaDeLaVuelta(raiz, e, revisor, desde))))) {
+      const pista = revisor ? ` (si lo reescribió igual, falta su captura nueva aprendizajes/${prefijoCaptura(e, revisor)}.json)` : ''
+      p.push(`${nombre} es de una pasada anterior: el agente no lo actualizó en esta etapa${pista}`); return null
     }
     return fs.readFileSync(r, 'utf8').replace(/^﻿/, '')
   }
@@ -205,6 +232,13 @@ export function revisarInformes(raiz, e, etapa, resultado) {
   switch (etapa) {
     case 'recepcion': {
       const t = md('00-recepcion.md'); archivo('contexto.md')
+      // DF-036 · fabrica#5: si el pedido trajo adjuntos (su índice adjuntos/INDICE.md), la recepción no se cierra sin
+      // su resumen 00-adjuntos.md (una vez se dio por buena sin él y hubo que relanzarla a mano).
+      if (fs.existsSync(path.join(dir, 'adjuntos', 'INDICE.md'))) {
+        if (!fs.existsSync(path.join(dir, '00-adjuntos.md'))) {
+          p.push('falta 00-adjuntos.md: el pedido trae adjuntos (adjuntos/INDICE.md) y la recepción deja su resumen (DF-036)')
+        } else archivo('00-adjuntos.md')
+      }
       if (e.tanda && t !== null) {
         const { bloques, problemas } = leerBloques(t)
         const todos = problemas.length ? problemas : requisitosDeTanda(bloques, idsDeTanda(raiz, e.id))
@@ -265,7 +299,7 @@ export function revisarInformes(raiz, e, etapa, resultado) {
       }
       // Solo los revisores del carril (seguridad y código siempre); los demás, si dejaron informe, no cuentan.
       for (const r of carril(raiz, e.id).revisores) {
-        const v = json(`05-rev-${r}.json`)
+        const v = json(`05-rev-${r}.json`, { revisor: r })
         if (!v) continue
         if (!['aprobado', 'cambios', 'bloqueante'].includes(v.veredicto)) p.push(`05-rev-${r}.json: veredicto «${v.veredicto}» inválido`)
         if (!Array.isArray(v.hallazgos) || v.hallazgos.some((h) => !['alta', 'media', 'baja'].includes(h?.severidad)))
@@ -309,6 +343,21 @@ const noEnEspera = (e) => {
   if (e.espera) falla(`la tarea «${e.id}» está en espera (${e.espera.motivo}): usa «reanudar» cuando se libere`)
 }
 
+/**
+ * FA-187 · lo que dijo la auditoría ciega de una tanda: su veredicto (el resultado con que se cierra la etapa) y, si el
+ * informe lo trae (modo tanda, tercera línea), el de la integración. Se guarda en `tanda.auditoria` al cerrar la etapa:
+ * sin eso, el estado no sabe que la tanda cerró en FALLA y «reparaciones» sale SIN PENDIENTES (FA-187 queda sin efecto).
+ */
+export function auditoriaDeLaTanda(raiz, id, veredicto) {
+  let integracion = null
+  try {
+    const t = fs.readFileSync(path.join(carpetaTarea(raiz, id), '08-auditoria.md'), 'utf8').replace(/^\ufeff/, '')
+    const m = /^[ \t]*INTEGRACI[\u00d3O]N:[ \t]*(PASA|FALLA)[ \t]*$/im.exec(t)
+    if (m) integracion = m[1].toUpperCase()
+  } catch { /* sin informe legible: basta el veredicto con que se cierra la etapa */ }
+  return { veredicto: String(veredicto ?? '').trim().toUpperCase(), integracion, desde: ahora() }
+}
+
 export function avanzar(raiz, id, etapa, resultado) {
   const e = leer(raiz, id)
   if (e.etapa === 'bloqueada') falla(`la tarea «${id}» está bloqueada (${e.bloqueo?.motivo ?? 'sin motivo'}): no avanza`)
@@ -325,6 +374,8 @@ export function avanzar(raiz, id, etapa, resultado) {
   // «respuestas» lo nota y la spec se rehace antes de construir.
   if (etapa === 'spec') e.issue_huella = huellaDe(raiz, id)
   if (etapa === 'riesgo') e.riesgo = String(resultado).trim()
+  // FA-187: el veredicto de la auditoría de una tanda queda en el estado, para que «reparaciones» lo vea.
+  if (etapa === 'auditoria' && e.tanda) e.tanda.auditoria = auditoriaDeLaTanda(raiz, id, resultado)
   if (etapa === 'pruebas') e.vueltas = 1 // empieza la vuelta 1 de construcción (también con «pruebas omitida»)
   if (etapa === 'construccion') delete e.conflicto_dev // la vuelta por el conflicto con la integración ya construyó
   e.historial.push({ etapa, resultado: String(resultado).trim(), ...marca() })
@@ -399,11 +450,37 @@ export function esperar(raiz, id, motivo) {
   return e
 }
 
+/**
+ * DF-109: los relevos que dejó un corte que puede repetirse por culpa de la tarea (el lease venció sin señal, o la
+ * sesión terminó sin cerrar) cuentan como retoma al reanudarlos: dos seguidos sin avance la bloquean, igual que
+ * `retomar`. Los demás relevos (límite de uso, error de la API, cambio de cuenta o de motor, tope de bloques) no.
+ */
+export const CORTES_QUE_CUENTAN = ['corte: sin señal', 'corte: la sesión terminó sin cerrar']
+export const relevoCuenta = (motivo) => typeof motivo === 'string' && motivo.startsWith(MOTIVO_RELEVO) && CORTES_QUE_CUENTAN.some((c) => motivo.includes(c))
+
+/** Retomas seguidas sin avance en la etapa actual (las esperas y reanudaciones no cortan la cuenta). */
+function retomasSeguidas(e) {
+  let seguidas = 0
+  for (let i = e.historial.length - 1; i >= 0; i--) {
+    const h = e.historial[i]
+    if (h.etapa !== e.etapa) break
+    if (h.resultado === 'retomada') seguidas++
+    else if (!h.resultado.startsWith('en espera') && h.resultado !== 'reanudada') break
+  }
+  return seguidas
+}
+
 export function reanudar(raiz, id) {
   const e = leer(raiz, id)
   if (!e.espera) falla(`la tarea «${id}» no está en espera`)
+  const cuenta = relevoCuenta(e.espera.motivo)
+  if (cuenta) {
+    const seguidas = retomasSeguidas(e)
+    if (seguidas >= MAX_RETOMAS)
+      falla(`la tarea «${id}» ya se retomó ${seguidas} veces en «${e.etapa}» sin avanzar: usa «bloquear» con «${MAX_RETOMAS} reanudaciones sin avance en ${e.etapa}»`)
+  }
   e.espera = null
-  e.historial.push({ etapa: e.etapa, resultado: 'reanudada', ...marca() })
+  e.historial.push({ etapa: e.etapa, resultado: cuenta ? 'retomada' : 'reanudada', ...marca() })
   escribir(raiz, id, e)
   return e
 }
@@ -503,6 +580,9 @@ function reabrirBloques(raiz, e, k0, motivo, fecha) {
     Object.assign(b, { etapa: 'spec', resultado: null, causa: null, vueltas: 0, commit: null, archivos: [] })
     if (t.reparaciones) delete t.reparaciones[String(b.k)]
   }
+  // La auditoría se corre de nuevo al cerrar los bloques reabiertos: su veredicto viejo, y lo anotado sobre él, no valen.
+  delete t.auditoria
+  if (t.reparaciones) delete t.reparaciones[CLAVE_AUDITORIA]
   t.fase = 'construccion'
   e.espera = null
   e.historial.push({ etapa: e.etapa, resultado: `${motivo} · se reabren los bloques ${reabiertos.map((b) => b.k).join(', ')}`, ...marca(fecha) })
@@ -539,6 +619,10 @@ export function reabrir(raiz, id, k, arreglo) {
   return { e, donde: `bloque ${t.bloque_actual}/${nDe(e)}`, reabiertos: reabiertos.map((b) => b.k) }
 }
 
+/** La llave con que se anota lo que no es de ningún bloque: el veredicto de la auditoría ciega (FA-187). */
+export const CLAVE_AUDITORIA = 'auditoria'
+export const NOMBRE_AUDITORIA = 'auditoría ciega'
+
 /** Cómo se resuelve un bloque PARCIAL sin rehacerlo (FA-187). Otra forma = rehacerlo con `reabrir` o `desbloquear`. */
 export const FORMAS_DE_REPARAR = Object.freeze([
   ['arreglado:', 'se arregló fuera de la tanda (PR) y sus criterios ya se cumplen'],
@@ -551,16 +635,26 @@ const RE_REPARAR = /^(arreglado:\s*\S|decisión #\d+|cierre:\s*\S|tanda [A-Z][A-
 export function reparar(raiz, id, k, como) {
   const e = leer(raiz, id)
   const t = tandaDe(e, id)
-  const n = Number(k)
-  const b = t.bloques.find((x) => x.k === n)
-  if (!b) falla(`la tanda «${id}» no tiene el bloque «${k}»`)
-  if (!['parcial', 'bloqueado'].includes(b.resultado)) falla(`el bloque ${n} de la tanda «${id}» no quedó PARCIAL ni bloqueado (resultado «${b.resultado}»): no hay qué reparar`)
+  const esAuditoria = String(k ?? '').trim().toLowerCase() === CLAVE_AUDITORIA
+  let llave = CLAVE_AUDITORIA
+  let que = 'la auditoría'
+  if (esAuditoria) {
+    if (!reparacionesPendientes(e).some((x) => x.k === CLAVE_AUDITORIA))
+      falla(`la auditoría de la tanda «${id}» no quedó en FALLA sin resolver: no hay qué reparar`)
+  } else {
+    const n = Number(k)
+    const b = t.bloques.find((x) => x.k === n)
+    if (!b) falla(`la tanda «${id}» no tiene el bloque «${k}» (y «${CLAVE_AUDITORIA}», la llave del veredicto de la auditoría, se escribe así)`)
+    if (!['parcial', 'bloqueado'].includes(b.resultado)) falla(`el bloque ${n} de la tanda «${id}» no quedó PARCIAL ni bloqueado (resultado «${b.resultado}»): no hay qué reparar`)
+    llave = String(n)
+    que = `el bloque ${n}/${nDe(e)}`
+  }
   const c = String(como ?? '').trim().replace(/\s+/g, ' ')
   if (!RE_REPARAR.test(c))
     falla(`di cómo se resolvió, empezando con una de estas formas: ${FORMAS_DE_REPARAR.map(([f, x]) => `«${f}…» (${x})`).join(' · ')}`)
   const fecha = ahora()
-  t.reparaciones = { ...(t.reparaciones ?? {}), [String(n)]: { como: c, fecha } }
-  e.historial.push({ etapa: e.etapa, resultado: `reparación del bloque ${n}/${nDe(e)}: ${c}`, ...marca(fecha) })
+  t.reparaciones = { ...(t.reparaciones ?? {}), [llave]: { como: c, fecha } }
+  e.historial.push({ etapa: e.etapa, resultado: `reparación de ${que}: ${c}`, ...marca(fecha) })
   escribir(raiz, id, e)
   return e
 }
@@ -573,9 +667,22 @@ export function reparacionesPendientes(e) {
   const t = e?.tanda
   if (!t || !Array.isArray(t.bloques)) return []
   const hechas = t.reparaciones ?? {}
-  return t.bloques.filter((b) => ['parcial', 'bloqueado'].includes(b.resultado) && !hechas[String(b.k)])
+  const pend = t.bloques.filter((b) => ['parcial', 'bloqueado'].includes(b.resultado) && !hechas[String(b.k)])
     .map((b) => ({ k: b.k, nombre: b.nombre, causa: b.causa ?? null }))
+  // La auditoría ciega en FALLA (o la de integración de una tanda) tampoco se deja atrás: no es de ningún bloque, así
+  // que va con la llave «auditoria». Sin esto, una tanda que cerró en FALLA salía SIN PENDIENTES y la siguiente partía
+  // igual, con la auditoría sin resolver (FA-187).
+  const a = t.auditoria
+  const enFalla = (v) => String(v ?? '').trim().toUpperCase() === 'FALLA'
+  if (a && (enFalla(a.veredicto) || enFalla(a.integracion)) && !hechas[CLAVE_AUDITORIA]) {
+    const cuales = [enFalla(a.veredicto) ? 'veredicto' : null, enFalla(a.integracion) ? 'integración' : null].filter(Boolean)
+    pend.push({ k: CLAVE_AUDITORIA, nombre: NOMBRE_AUDITORIA, causa: `la auditoría quedó en FALLA (${cuales.join(' e ')})` })
+  }
+  return pend
 }
+
+/** Cómo se nombra en una línea lo que hay que reparar: los bloques por su número, la auditoría por su llave. */
+export const comoSeLlama = (k) => (k === CLAVE_AUDITORIA ? 'auditoría' : `bloque ${k}`)
 
 /**
  * El reanudador retoma una tarea cortada (F8 · DF-021). Deja constancia en el historial; si ya la
@@ -586,13 +693,7 @@ export function retomar(raiz, id) {
   const e = leer(raiz, id)
   if (e.etapa === 'bloqueada') falla(`la tarea «${id}» está bloqueada: no se retoma`)
   if (e.etapa === 'cerrada') falla(`la tarea «${id}» ya está cerrada`)
-  let seguidas = 0
-  for (let i = e.historial.length - 1; i >= 0; i--) {
-    const h = e.historial[i]
-    if (h.etapa !== e.etapa) break
-    if (h.resultado === 'retomada') seguidas++
-    else if (!h.resultado.startsWith('en espera') && h.resultado !== 'reanudada') break
-  }
+  const seguidas = retomasSeguidas(e)
   if (seguidas >= MAX_RETOMAS)
     falla(`la tarea «${id}» ya se retomó ${seguidas} veces en «${e.etapa}» sin avanzar: usa «bloquear» con «${MAX_RETOMAS} reanudaciones sin avance en ${e.etapa}»`)
   e.historial.push({ etapa: e.etapa, resultado: 'retomada', ...marca() })
@@ -639,7 +740,17 @@ export function respuestas(raiz, id) {
   const conHuella = Object.hasOwn(e, 'issue_huella') && e.issue_huella !== null
   const t = e.tanda
   if (t) {
-    if (t.fase !== 'specs' || e.etapa !== 'pruebas')
+    if (t.fase !== 'specs') {
+      // DF-047 · el responsable responde cuando quiere, y una tanda dura varias sesiones: si responde con la tanda ya
+      // construyendo, lo cerrado no se rehace (eso es «reabrir»), pero los bloques que todavía no empiezan SÍ pueden
+      // tomar su respuesta. Antes esto fallaba y la respuesta se perdía entera (caso real: la respuesta a una pregunta
+      // de integración quedó escrita en el issue y la tanda cerró igual con el supuesto de la spec).
+      if (!conHuella) return { e, accion: 'sin-huella', rfs: [] }
+      if (e.issue_huella === h) return { e, accion: 'sin-cambios', rfs: [] }
+      const porEmpezar = t.bloques.filter((b) => b.k > t.bloque_actual && !b.resultado)
+      return { e, accion: 'tarde-tanda', rfs: porEmpezar.flatMap((b) => b.rfs), bloques: porEmpezar.map((b) => b.k) }
+    }
+    if (e.etapa !== 'pruebas')
       falla(`«respuestas» de una tanda vale solo tras la fase specs (fase «${t.fase}», etapa «${e.etapa}»)`)
     if (conHuella && e.issue_huella === h) return { e, accion: 'sin-cambios', rfs: [] }
     const fecha = ahora()
@@ -882,6 +993,12 @@ const lineasDe = (t) => String(t ?? '').split(/\r?\n/).map((x) => x.trim()).filt
 /**
  * Archivos del bloque: los de su spec + los que cambiaron desde el commit de cierre del bloque anterior (o desde la
  * rama de integración, en el primero), sin la carpeta de la tarea. Sin git: solo los de la spec.
+ *
+ * DF-042: de lo que cambió desde el bloque anterior se descuenta lo que vino de ponerse al día con la integración. Ese
+ * diff es contra un commit propio, así que un merge de la integración en medio de la tanda mete en el bloque todos los
+ * archivos que la integración ganó entre medio, y la tanda los reserva (frenos.mjs · A4) frenando tareas con las que no
+ * se pisa. Un archivo es del bloque solo si además difiere de la integración; lo que no está en git (`--others`) es
+ * propio siempre, y sin la ref de la integración a la vista no se descuenta nada.
  */
 function archivosDelBloque(raiz, e, b) {
   const rutas = new Set(rutasDeSpecs(raiz, e.id, b.rfs))
@@ -890,8 +1007,19 @@ function archivosDelBloque(raiz, e, b) {
     try {
       const previo = [...e.tanda.bloques].reverse().find((x) => x.k < b.k && x.commit)
       const desde = previo?.commit ?? lineasDe(git(['merge-base', BASE_GIT, 'HEAD']))[0]
-      const cambiados = [...lineasDe(git(['diff', '--name-only', desde])), ...lineasDe(git(['ls-files', '--others', '--exclude-standard']))]
-      for (const r of cambiados) if (!/^\.fabrica\//.test(r)) rutas.add(r.replace(/\\/g, '/'))
+      const nuevos = lineasDe(git(['ls-files', '--others', '--exclude-standard']))
+      // null = no se pudo mirar la integración (no está esa ref): entonces no se descuenta nada, como antes.
+      let deLaRama = null
+      try {
+        if (lineasDe(git(['rev-parse', '--verify', `${BASE_GIT}^{commit}`]))[0]) {
+          deLaRama = new Set([...nuevos, ...lineasDe(git(['diff', '--name-only', BASE_GIT]))])
+        }
+      } catch { deLaRama = null }
+      const cambiados = [...lineasDe(git(['diff', '--name-only', desde])), ...nuevos]
+      for (const r of cambiados) {
+        if (/^\.fabrica\//.test(r)) continue
+        if (!deLaRama || deLaRama.has(r)) rutas.add(r.replace(/\\/g, '/'))
+      }
     } catch { /* sin base o sin repo: valen las de la spec */ }
   }
   return [...rutas].sort()
@@ -1035,6 +1163,9 @@ export function resumenTanda(raiz, e) {
       'Cada respuesta manda sobre lo que la spec suponía: la factory rehace todas las specs con ellas antes de construir.')
   }
   if (t.respec) l.push('- **Respuestas recibidas:** el issue cambió; se están rehaciendo todas las specs antes de construir.')
+  const pendRep = reparacionesPendientes(e)
+  if (pendRep.length) l.push(`- **Reparación pendiente (FA-187):** ${pendRep.map((x) => `${comoSeLlama(x.k)} (${celda(x.causa ?? 'sin causa')})`).join(' · ')} ` +
+    '— la tanda siguiente no parte hasta resolverlos.')
   if (e.bloqueo) l.push(`- **BLOQUEADA** en «${e.bloqueo.etapa}»: ${celda(e.bloqueo.motivo)}`)
   l.push('', '## Bloques', '| k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |', '|---|---|---|---|---|---|---|---|')
   for (const b of t.bloques) {
@@ -1079,7 +1210,7 @@ export function texto(e) {
     const cuenta = (r) => t.bloques.filter((b) => b.resultado === r).length
     l.push(`  TANDA · fase ${t.fase} · bloque ${t.bloque_actual}/${t.bloques.length} · listos ${cuenta('listo')} · parciales ${cuenta('parcial')} · bloqueados ${cuenta('bloqueado')}`)
     const pend = reparacionesPendientes(e)
-    if (pend.length) l.push(`  REPARACIÓN PENDIENTE (FA-187) · bloques ${pend.map((x) => x.k).join(', ')}: la tanda siguiente no parte hasta resolverlos`)
+    if (pend.length) l.push(`  REPARACIÓN PENDIENTE (FA-187) · ${pend.map((x) => comoSeLlama(x.k)).join(', ')}: la tanda siguiente no parte hasta resolverlos`)
     if (t.fase === 'specs' && e.etapa === 'pruebas')
       l.push(`  DETENIDA tras la fase specs: espera las respuestas del responsable (${ARCHIVO_RESUMEN}); sigue con «respuestas ${e.id}» y «tanda ${e.id} construir»`)
     if (t.respec) l.push(`  RESPUESTAS desde ${t.respec.desde}: el issue cambió; rehaz todas las specs antes de «tanda ${e.id} construir»`)
@@ -1168,13 +1299,18 @@ export function main(argv) {
       const { e, donde, reabiertos } = reabrir(raiz, id, a, b)
       return `OK · tanda ${id} reabierta (bloques ${reabiertos.join(', ')}) · sigue en ${donde}${dondeTanda(e)} · queda en relevo para el reanudador`
     }
-    case 'reparar': { pide(3); reparar(raiz, id, a, b); return `OK · tanda ${id} · bloque ${a}: reparación anotada` }
+    case 'reparar': {
+      pide(3)
+      reparar(raiz, id, a, b)
+      return `OK · tanda ${id} · ${comoSeLlama(String(a).trim().toLowerCase() === CLAVE_AUDITORIA ? CLAVE_AUDITORIA : a)}: reparación anotada`
+    }
     case 'reparaciones': {
       pide(1)
       const p = reparacionesPendientes(leer(raiz, id))
       if (!p.length) return `SIN PENDIENTES · tanda ${id}: nada que reparar antes de la tanda siguiente`
-      const ex = new ErrorEstado(`PENDIENTES · tanda ${id}:\n${p.map((x) => `  - bloque ${x.k} «${x.nombre}»: ${x.causa ?? 'sin causa'}`).join('\n')}\n` +
-        `Cada uno se rehace (\`reabrir ${id} <k> "<qué se arregló>"\`) o se anota (\`reparar ${id} <k> "<cómo>"\`).`)
+      const ex = new ErrorEstado(`PENDIENTES · tanda ${id}:\n${p.map((x) => `  - ${comoSeLlama(x.k)} «${x.nombre}»: ${x.causa ?? 'sin causa'}`).join('\n')}\n` +
+        `Cada uno se rehace (\`reabrir ${id} <k> "<qué se arregló>"\`) o se anota (\`reparar ${id} <k|${CLAVE_AUDITORIA}> "<cómo>"\`); ` +
+        `la auditoría no es un bloque: se anota con \`reparar ${id} ${CLAVE_AUDITORIA} "<cómo>"\` o se rehace reabriendo el bloque que falló.`)
       ex.codigo = 3
       throw ex
     }
@@ -1186,7 +1322,15 @@ export function main(argv) {
     }
     case 'respuestas': {
       pide(1)
-      const { e, accion, rfs } = respuestas(raiz, id)
+      const { e, accion, rfs, bloques } = respuestas(raiz, id)
+      if (accion === 'tarde-tanda') {
+        const quedan = rfs.length
+          ? `los bloques que todavía no empiezan sí pueden tomarla: relanza redactor-spec para ${rfs.join(', ')} ` +
+            `(bloques ${bloques.join(', ')}) antes de que su bloque parta, con el prompt « · solo <RF> · respuestas: ${ARCHIVO_ISSUE}»`
+          : 'no queda ningún bloque por empezar que pueda tomarla'
+        return `TARDE · el issue de la tanda ${id} cambió después de la fase specs (respuestas de ${CFG.proyecto.responsable}): ` +
+          `lo ya cerrado no se rehace (para eso, «reabrir ${id} <k> …»); ${quedan}. Anota en «Pendientes» del PR lo que la respuesta cambiaría de los bloques cerrados.`
+      }
       if (accion === 'respec' && e.tanda) {
         const sinInt = rfs.filter((rf) => !/^INT-/.test(rf))
         const int = rfs.filter((rf) => /^INT-/.test(rf))
@@ -1214,7 +1358,7 @@ export function main(argv) {
     default:
       throw new ErrorUso('subcomando desconocido. Usa: iniciar <id> "<titulo>" <rama> [--tanda] · avanzar <id> <etapa> <resultado> · ' +
         'vuelta <id> · bloquear <id> "<motivo>" · desbloquear <id> "<qué se arregló>" [--desde <k>] · reabrir <id> <k> "<qué se arregló>" · ' +
-        'reparar <id> <k> "<cómo>" · reparaciones <id> · esperar <id> "<motivo>" · ' +
+        'reparar <id> <k|auditoria> "<cómo>" · reparaciones <id> · esperar <id> "<motivo>" · ' +
         'reanudar <id> · retomar <id> · respuestas <id> · ' +
         'mezcla <id> "<archivos>" · ver <id> [--json] · pedido <id> · ' +
         'validar <id> · tanda <id> construir|bloquear "<motivo>"|candado|resumen  (opción --raiz <dir>)')

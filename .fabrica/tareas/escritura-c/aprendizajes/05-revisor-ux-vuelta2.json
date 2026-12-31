@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T23:40:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RN-19", "util": "si" },
+      { "ruta": "src/components/funnel/AgendaCorreo.tsx", "seccion": "completo", "util": "si" },
+      { "ruta": "src/app/email/baja/page.tsx", "seccion": "completo", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La pantalla de baja reusa el texto de la S1 que habla de diagnostico agendado para un lead de la oferta escritura (demo); cambio de producto pendiente (P3).",
+      "firma": "ux/baja-texto-diagnostico-en-escritura",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/content/landing.ts", "linea": 172 }],
+      "destino_sugerido": "docs/decisiones-equipo.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "alta"
+    }
+  ]
+}

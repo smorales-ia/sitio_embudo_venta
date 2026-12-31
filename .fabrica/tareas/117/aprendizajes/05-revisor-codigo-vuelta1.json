@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 117,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-22T18:08:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/117/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "no" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Al sumar un campo de texto a un log, el comentario que enumera lo que el log lleva quedó sin actualizar",
+      "firma": "metodo/comentario-desactualizado-al-ampliar-log",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 98, "extracto": "solo nombres, ids del CRM y estados; nunca un dato de la persona" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

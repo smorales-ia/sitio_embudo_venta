@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
 import {
-  archivosDeSpec, BLOQUES_POR_SESION, claseDePr, compararIds, contarCupo, esperaLiberada, ETIQUETA_CONFLICTO, HORAS_SIN_ENTRAR, MINUTOS_SIN_AUTO_MERGE, decidirBarrido, DIAS_COMPLETO_FORZADO, empezoAntes, esPrDeFabrica, ESPERA, esRelevo, ganador,
+  archivosDeRama, archivosDeSpec, BLOQUES_POR_SESION, claseDePr, compararIds, contarCupo, esperaLiberada, ETIQUETA_CONFLICTO, HORAS_SIN_ENTRAR, MINUTOS_SIN_AUTO_MERGE, decidirBarrido, DIAS_COMPLETO_FORZADO, empezoAntes, esPrDeFabrica, ESPERA, esRelevo, ganador,
   ETIQUETA_REVISION, esperaRespuestas, marcarDuplicadas, MOTIVO_RELEVO, paraRetomar, principal, resumenTanda, revisarReservas, senalConstruir, SIGUE, siguienteBloque, sinEmpezar,
   sinPausaTrasSpecs, specsQueDetienen,
 } from './frenos.mjs'
@@ -428,7 +428,7 @@ test('con git: lista tareas, mide cupo y detecta reservas sobre un origin falso'
   assert.ok(tareas.every((t) => !Number.isNaN(Date.parse(t.ultimoCommit))))
   // recién subidas: con --quietas 3 solo la que espera (su sesión ya terminó, DF-051); con 0, las vivas no
   // mergeadas ni terminadas, la que espera primero
-  assert.equal(corre('tareas', '--quietas', '3').salida, '#11 · recepcion · EN ESPERA: sin cupo · claude/sesion-x · tarea 11')
+  assert.match(corre('tareas', '--quietas', '3').salida, /^#11 · recepcion · EN ESPERA: sin cupo · claude\/sesion-x · tarea 11 · sin lease \(último commit hace \d+ min\)$/)
   assert.deepEqual(JSON.parse(corre('tareas', '--quietas', '0', '--json').salida).map((t) => t.id), ['11', '7'])
 
   // cupo solo con git: #9 abrió PR y no está en dev (#5 sí está en dev)
@@ -642,6 +642,39 @@ test('con git · T5 (listo cuando): una tarea que toca un archivo de la tanda es
   assert.equal(r.codigo, SIGUE, r.salida)
 })
 
+test('con git · DF-042: la tanda no reserva lo que su estado.json anotó por ponerse al día con la integración', { skip: !hayGit && 'sin git' }, () => {
+  const o = armarOrigen()
+  const { clon, g, trabajo, escribir, tarea } = o
+  // Otra tarea ya entró a la integración con un archivo suyo: la tanda lo va a heredar al ponerse al día.
+  g(trabajo, 'switch', '-q', INT) // armarOrigen deja la copia de trabajo en la rama del bibliotecario
+  escribir(trabajo, 'lib/de-otra-tarea.ts', 'cambio de otra\n')
+  g(trabajo, 'add', '-A'); g(trabajo, 'commit', '-q', '-m', 'feat: archivo de otra tarea'); g(trabajo, 'push', '-q', 'origin', INT)
+  // La tanda sale de esa integración (igual que después del merge) y su estado.json anota los dos archivos: el ajeno,
+  // idéntico a la integración, y el suyo de verdad. Hasta 1.1.16 el cierre del bloque anotaba los dos.
+  const bloques = [bloqueEj(1, 'acceso', { resultado: 'listo', commit: 'abc', archivos: ['lib/de-otra-tarea.ts', 'lib/suyo.ts'] })]
+  tarea(RAMA_TANDA, '40', 'construccion', { cambia: ['lib/suyo.ts'], tanda: tandaEj(bloques) })
+
+  g(clon, 'fetch', '-q', 'origin')
+  const git = (a) => {
+    const r = spawnSync(GIT, [...ID, ...a], { cwd: clon, encoding: 'utf8' })
+    if (r.status !== 0) throw new Error(`git ${a.join(' ')}: ${r.stderr}`)
+    return r.stdout
+  }
+  const t = { id: '40', rama: RAMA_TANDA, ref: `origin/${RAMA_TANDA}`, tanda: resumenTanda(tandaEj(bloques)) }
+  assert.deepEqual(archivosDeRama(git, t, `origin/${INT}`), ['lib/suyo.ts'])
+
+  // Sin poder mirar la integración (ref que no está) no se descuenta nada: queda el comportamiento de antes.
+  assert.deepEqual(archivosDeRama(git, t, 'origin/no-existe'), ['lib/de-otra-tarea.ts', 'lib/suyo.ts'])
+
+  // Lo que la tanda declara en su spec se reserva aunque no difiera de la integración: es intención, no un merge.
+  g(trabajo, 'switch', '-q', RAMA_TANDA)
+  escribir(trabajo, '.fabrica/tareas/40/01-spec-RF-1.md', SPEC('`lib/de-otra-tarea.ts`'))
+  g(trabajo, 'add', '-A'); g(trabajo, 'commit', '-q', '-m', 'spec bloque'); g(trabajo, 'push', '-q', 'origin', RAMA_TANDA)
+  g(trabajo, 'switch', '-q', INT)
+  g(clon, 'fetch', '-q', 'origin')
+  assert.deepEqual(archivosDeRama(git, t, `origin/${INT}`), ['lib/de-otra-tarea.ts', 'lib/suyo.ts'])
+})
+
 test('con git · T3 (listo cuando): se corta la sesión a mitad de tanda y la siguiente retoma el bloque correcto', { skip: !hayGit && 'sin git' }, () => {
   const o = armarOrigen()
   const { base, origen, g, tarea } = o
@@ -794,4 +827,20 @@ test('DF-067 · F5: una espera por reserva se marca liberada cuando lo que esper
   assert.equal(esperaLiberada({ espera: motivo('archivos reservados por #999: x') }, tareas), true) // sin rama: nada la frena
   // la liberada va primero entre las esperas, aunque su número sea más alto
   assert.deepEqual(paraRetomar(tareas, { horas: 3, ahora }).map((t) => t.id), ['282', '278', '279', '283'])
+})
+
+test('DF-109 · paraRetomar con latido: lease vivo no se toca; libre o vencido y sin commit en 20 min, sí; sin latido, 3 h', () => {
+  const ahora = Date.parse('2026-12-07T12:00:00Z')
+  const hace = (min) => new Date(ahora - min * 60e3).toISOString()
+  const t = (id, extra) => ({ id, etapa: 'construccion', rama: `fabrica/${id}-x`, mergeada: false, espera: null, ultimoCommit: hace(30), ...extra })
+  const tareas = [
+    t('1', { ultimoLatido: { estado: 'vivo', hora: hace(5), sesion: 's1' } }), // alguien late: no
+    t('2', { ultimoLatido: { estado: 'vivo', hora: hace(25), sesion: 's2' } }), // vencido y 30 min sin commit: sí
+    t('3', { ultimoLatido: { estado: 'libre', hora: hace(25) }, ultimoCommit: hace(10) }), // libre pero commit reciente: aún no
+    t('4', { ultimoLatido: null, ultimoCommit: hace(60) }), // rama vieja sin lease: 3 h
+    t('5', { ultimoLatido: null, ultimoCommit: hace(200) }), // rama vieja quieta 3 h 20 min: sí
+    t('6', { ultimoLatido: { estado: 'vivo', hora: hace(2) }, espera: { motivo: `${MOTIVO_RELEVO} · corte: límite de uso` } }), // relevo con lease vivo: no
+    t('7', { ultimoLatido: { estado: 'libre', hora: hace(1) }, espera: { motivo: `${MOTIVO_RELEVO} · tras bloque 3/6` }, ultimoCommit: hace(1) }), // relevo libre: primero
+  ]
+  assert.deepEqual(paraRetomar(tareas, { horas: 3, venceMin: 20, ahora }).map((x) => x.id), ['7', '2', '5'])
 })

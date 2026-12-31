@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T19:30:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-44 · C5, C6, C24, S4", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/05-rev-codigo.json", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "líneas 151-199", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "peticionMeta", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Bloque 3 a otra vuelta por una media de seguridad: el id del objetivo social se valida solo como texto no vacío y n8n lo interpola sin codificar en la ruta de la API Graph que lleva el token de página.",
+      "firma": "proyecto/id-externo-sin-formato-en-ruta",
+      "alcance": "proyecto",
+      "sintoma": "cargaSocialSchema.id = textoNoVacio; peticionMeta arma `/${salida.objetivo}/${borde}`.",
+      "prevencion": "Todo id que termina en la ruta de una API externa se valida con su formato (como hubspot-crm.ts con /^\\d+$/) en el único punto de validación de la app.",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 169, "extracto": "id: textoNoVacio," },
+        { "ruta": "n8n/codigo/salidas.mjs", "linea": 49, "extracto": "return { ruta: `/${salida.objetivo}/${borde}`, cuerpo: { message: salida.texto } };" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "La skill plataforma-automatizacion (Estado de hoy) dice que embudo-salidas ejecuta el destino crm con HubSpot; la Respuesta RF-44 · P1 del responsable, plataforma-datos y el innegociable 2 de CLAUDE.md (HUBSPOT_TOKEN solo en el servidor) dicen que el CRM lo manda la app. El código sigue a la Respuesta; no se bloqueó porque es una decisión explícita del responsable, posterior a la skill.",
+      "firma": "proyecto/skill-automatizacion-crm-en-n8n",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "ejecuta por destino (`crm` HubSpot, `correo` Brevo, `social` API Graph de Meta)" }
+      ],
+      "destino_sugerido": "skill",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

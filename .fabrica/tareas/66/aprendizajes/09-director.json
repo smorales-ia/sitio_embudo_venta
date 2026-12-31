@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukBdSMq1jYtuk3WKNjC",
+  "fecha": "2026-12-15T21:14:17Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 32,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "En la fase de integración de una tanda, «estado.mjs pedido» rechaza la tanda; el director arma el prompt de riesgo y auditoría a mano con «vuelta <K> · modo tanda: referencia.md §Tanda» sin bloque. Convendría que «pedido» lo imprima también en la fase integracion.",
+      "firma": "tanda/pedido-en-integracion",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041", "DF-043"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs pedido 66", "extracto": "RECHAZADO: «66» es una tanda: el pedido lleva el bloque y la RF" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

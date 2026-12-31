@@ -22,6 +22,8 @@ proyecto (producto, plataformas, stack) está en las 4 skills de proyecto que ca
 - **Nunca preguntas** (en la nube el hook `nube-sin-preguntas.mjs` lo impide). Lo no cubierto por la
   Spec, el issue o un ADR → **BLOQUEADO** con su causa (§Bloqueo). Nunca inventas requisitos ni decides
   producto: eso es un issue para `<responsable>`.
+  `<responsable>` no está frente a ninguna pantalla (FA-189 · [DF-111](../../../.fabrica/brain/decisiones/DF-111-interaccion-nula-del-responsable.md)):
+  lo bloqueado no frena lo demás, y sus preguntas van juntas en el resumen final de la tarea, nunca de a una.
 - **Hooks de cierre** (AM9 · [DF-027](../../../.fabrica/brain/decisiones/DF-027-hooks-de-cierre-y-topes.md)): en la
   nube un pedido de permiso se niega solo (no lo reintentes por otra vía: anótalo en tu rastro y, si no puedes
   seguir, §Bloqueo); si intentas terminar con la tarea sin cerrar, bloquear ni esperar, o sin commit y push, un hook
@@ -34,6 +36,13 @@ proyecto (producto, plataformas, stack) está en las 4 skills de proyecto que ca
   su archivo o `avanzar` lo rechaza por formato), bloqueas. Un agente que **declara** BLOQUEADO se
   bloquea a la primera, sin reintento.
 - Una tarea = un issue = una rama = un PR; una RF por tarea (y sus excepciones: skill `reglas-proyecto`).
+- **Lease** ([DF-109](../../../.fabrica/brain/decisiones/DF-109-latido-lease-y-relanzador.md)): nadie trabaja una tarea
+  sin su lease. Lo tomas en §1 (`node scripts/fabrica/latido.mjs tomar <N>`) antes de escribir nada; mientras
+  trabajas, el hook `latido.mjs` late solo cada 5 min (no haces nada). Lo sueltas (`latido.mjs liberar <N>`) al
+  dejar la tarea: en espera, bloqueada, frenada, en relevo o con el PR abierto; en un relevo, **después del commit y
+  antes del push** (así la sesión siguiente lo encuentra libre); en lo demás, después del push. Si un hook o un
+  script te dice «perdiste #<N>», otra sesión tiene la tarea: **termina sin tocar nada** (ni push, ni agentes, ni
+  `estado.mjs`, ni `pull`/`rebase`/`merge`/`reset` de la rama, que la guardia bloquea).
 - Todo en español. Comandos: ruta literal, nunca en variables (guardia de comandos, DF-008).
 
 ## 1. Preparación (entrada: el número N del issue)
@@ -48,6 +57,13 @@ proyecto (producto, plataformas, stack) está en las 4 skills de proyecto que ca
    otro código → termina sin tocar nada y di el motivo que imprimió (cerrado, sin etiqueta, la puso un bot o
    alguien sin permiso, o no se pudo saber quién). **Tú no lees el cuerpo del issue**: lo lee la recepción.
    `git status` debe estar limpio. `git fetch origin <integración>`.
+   **Lease** (DF-109): `node scripts/fabrica/latido.mjs tomar <N>`. Sale 0 (`TOMADA`) → sigue. Sale 3 (`OCUPADA`:
+   otra sesión late en esta tarea; o `PERDIDA`: otra la tomó en el mismo instante) → termina sin tocar nada, con «otra
+   sesión trabaja #<N>». Sale 1 (no pudo subir el lease) → repítelo una vez; si vuelve a fallar, termina sin tocar
+   nada (nunca se trabaja sin lease). El lease es por issue: una segunda rama del mismo issue tampoco lo consigue.
+   **Antes de tomarlo**, `node scripts/fabrica/frenos.mjs tareas`: si #<N> aparece con «sin lease (último commit hace
+   M min)», con M < 180 y sin `EN ESPERA`, la trabaja una sesión de la versión anterior de la fábrica (no toma lease):
+   termina sin tocar nada; la retoma el relanzador o el Reanudador pasadas las 3 h (transición, DF-109).
 2. **¿Reanudación?** `node scripts/fabrica/frenos.mjs tareas` lista las tareas vivas en ramas remotas (la
    rama es el registro, [DF-020](../../../.fabrica/brain/decisiones/DF-020-frenos-de-la-factory.md)). Si #N está:
    `git switch <su rama>` (trae la de GitHub), `node scripts/fabrica/estado.mjs ver <N>` y sigue desde la
@@ -56,10 +72,14 @@ proyecto (producto, plataformas, stack) está en las 4 skills de proyecto que ca
    chequeo que repetir; haz lo de [reanudador.md](reanudador.md) §1 para el relevo (`reanudar`, commit, push y sigue).
    Si la etapa ya pasó la recepción y la rama trae `.fabrica/tareas/<N>/adjuntos/INDICE.md`, vuelve a correr el
    paso 7 (§1.7) antes de seguir: lo convertido no viaja en la rama (DD1) y sale igual cada vez.
-   Si su último commit tiene **menos de 3 h** y no te lanzó el reanudador, otra sesión la está trabajando:
-   no hagas nada y termina (candado por la rama, [DF-021](../../../.fabrica/brain/decisiones/DF-021-motor-en-la-nube.md)),
-   salvo que esté `EN ESPERA` (por cualquier motivo: reserva, cupo o «relevo de sesión…»): la sesión que la dejó
-   esperando ya terminó. Re-etiquetar el issue de una tarea en espera te lanza a ti a retomarla ([DF-051](../../../.fabrica/brain/decisiones/DF-051-reanudar-esperas-sin-candado.md)).
+   Con el lease en la mano, nadie más la trabaja (el lease reemplaza el candado de 3 h por la rama de
+   [DF-021](../../../.fabrica/brain/decisiones/DF-021-motor-en-la-nube.md), DF-109): si no está en espera, es una
+   tarea cortada: `node scripts/fabrica/estado.mjs retomar <N>` (como [reanudador.md](reanudador.md) §1) y sigue.
+   Re-etiquetar el issue de una tarea en espera te lanza a ti a retomarla ([DF-051](../../../.fabrica/brain/decisiones/DF-051-reanudar-esperas-sin-candado.md)).
+   **Commit de toma, enseguida:** tras `reanudar` o `retomar`, commit `chore(<scope>): retoma #<N>` y su push (cierra
+   la rama a una sesión vieja que vuelva). Si ese push es rechazado: trae la rama remota; si su último commit es de
+   otra sesión, termina sin tocar nada; si solo es el relevo que dejó el vigía, cambia a la rama remota y repite
+   **solo** el paso de toma, como máximo 2 veces; si no se puede, `latido.mjs liberar <N>` y termina.
 3. `slug` = 3–5 palabras del título, minúsculas, sin tildes, con guiones. Rama nueva desde `<integración>`
    actualizada: `git switch -c <prefijo>/<N>-<slug> origin/<integración>`, también en la nube (el proxy de GitHub
    deja subir cualquier rama; las protegidas las cuida el ruleset). El disparo busca justo ese nombre para no duplicar.
@@ -108,7 +128,7 @@ proyecto (producto, plataformas, stack) está en las 4 skills de proyecto que ca
   Al retomar (§1.2) este freno va antes de volver a bajar los adjuntos.
   Junto a ese chequeo, `node scripts/fabrica/turno.mjs` (DF-060): sale 3 → el otro motor tomó el turno:
   `node scripts/fabrica/estado.mjs esperar <N> "relevo de sesión · cambio de motor"`, commit `chore(<scope>): #<N> en espera`,
-  push y terminas (el otro motor la retoma sin el candado de 3 h).
+  `latido.mjs liberar <N>`, push y terminas (el otro motor la retoma sin el candado de 3 h).
   Lo convertido en `.fabrica/tareas/<N>/adjuntos/` lo deja fuera el `.gitignore` de AD4 (solo su `INDICE.md` entra,
   y va en el commit de la recepción).
 - Prompt exacto, nada más: la línea que imprime `node scripts/fabrica/estado.mjs pedido <N>`, corrido justo
@@ -130,9 +150,12 @@ proyecto (producto, plataformas, stack) está en las 4 skills de proyecto que ca
   corte por cupo no pierde trabajo y el reanudador encuentra la tarea donde quedó (DF-020). Un informe
   ya commiteado y sin cambios cuenta como «de una pasada anterior», y un reescrito idéntico no lo arregla: no
   commitees los informes de una etapa antes de su `avanzar` o `vuelta`; si ya lo hiciste, `git rm --cached` de
-  esos informes en un commit y avanza después (#250, #417).
+  esos informes en un commit y avanza después (#250, #417). **Excepción, los `05-rev-*.json`:** el reescrito idéntico
+  sí vale si el revisor dejó su captura nueva de esta vuelta, sin commitear (DF-020, #1129); el `RECHAZADO` dice cuál
+  falta. Si esa captura ya estaba commiteada (sesión cortada), el revisor la deja con un sufijo: `…-vuelta<K>-<sufijo>.json`.
   Si el push es **rechazado** porque la rama remota avanzó (otro motor u otra sesión tomó la tarea, DF-060): no
-  hagas `pull` ni `rebase` ni fuerces; termina sin tocar nada más, con «otro motor tomó la tarea #<N>».
+  hagas `pull` ni `rebase` ni fuerces (la guardia los bloquea en la rama de la tarea, DF-109); termina sin tocar
+  nada más, con «otro motor tomó la tarea #<N>». Lo mismo si un hook te frena con «perdiste #<N>».
 
 ## 3. Etapas (en orden; el estado no deja saltar ninguna)
 | # | Etapa | Agente | Deja en la carpeta | `avanzar` con |
@@ -279,7 +302,8 @@ Un push a la rama de la tarea no corre el CI: el gate de GitHub corre una sola v
    (no abre PR ni toca el libro mayor: eso lo hace el barrido, [DF-012](../../../.fabrica/brain/decisiones/DF-012-brain-que-aprende.md)).
    No lo reintentas: si falla o no deja el archivo, sigues igual (el barrido lee las capturas crudas).
 4. `node scripts/fabrica/estado.mjs avanzar <N> pr <url>` → commit «cierra el estado» (incluye `09-director.json`
-   y `bibliotecario.md` si quedó) con `Closes #<N>` en el cuerpo → `git push origin <rama>`. GitHub cierra el issue solo cuando ese
+   y `bibliotecario.md` si quedó) con `Closes #<N>` en el cuerpo → `git push origin <rama>` → `node
+   scripts/fabrica/latido.mjs liberar <N>` (DF-109). GitHub cierra el issue solo cuando ese
    commit llega a `<producción>`, o sea cuando el cambio está en producción; en `<integración>` y las ramas de
    promoción el issue sigue abierto a propósito.
 5. Tu cierre (texto final de la sesión, en español simple para `<responsable>`): issue, PR, riesgo, veredicto,
@@ -289,7 +313,8 @@ Un push a la rama de la tarea no corre el CI: el gate de GitHub corre una sola v
 Esperar **no** es bloquear: la tarea está bien, pero ahora no puede seguir (sin cupo de PR o con archivos
 reservados por un issue más bajo). No lleva la etiqueta de revisión, no abre PR ni lanza al bibliotecario.
 1. `node scripts/fabrica/estado.mjs esperar <N> "<el texto de la línea «Motivo para «esperar»» de frenos.mjs>"`
-2. Commit `chore(<scope>): #<N> en espera` y `git push -u origin <rama>` (la rama es lo que ve el reanudador).
+2. Commit `chore(<scope>): #<N> en espera` y `git push -u origin <rama>` (la rama es lo que ve el reanudador);
+   luego `node scripts/fabrica/latido.mjs liberar <N>` (DF-109).
 3. No comentes en el issue: el guardia deja la API de GitHub en solo lectura (DF-008). El aviso lo da
    `.github/workflows/fabrica-espera.yml` en el push del commit «en espera» (por eso el asunto lleva ese texto exacto):
    comenta en el issue por qué espera y qué la destraba, en simple ([DF-047](../../../.fabrica/brain/decisiones/DF-047-respuestas-espera-y-avisos.md)).
@@ -317,7 +342,8 @@ aviso «Lo que entendí» que deja `.github/workflows/fabrica-avance.yml` muestr
 falla: es su decisión. Cuando `issue.mjs revisar <N>` sale 3:
 1. No lanzas el agente siguiente. `node scripts/fabrica/estado.mjs bloquear <N> "<etapa>: frenada — <motivo que
    imprimió issue.mjs>"`.
-2. Commit `chore(<scope>): tarea #<N> frenada` y push de la rama. Sin rastro ni bibliotecario (un freno no enseña).
+2. Commit `chore(<scope>): tarea #<N> frenada` y push de la rama; luego `latido.mjs liberar <N>`. Sin rastro ni
+   bibliotecario (un freno no enseña).
 3. PR **borrador** como en §Bloqueo, con la primera línea de [pr.md](pr.md) §Frenado y la etiqueta de revisión.
    Cuando `<responsable>` lo cierra sin mergear, `fabrica-cierre.yml` borra la rama y le quita la etiqueta al issue:
    al volver a ponerla, la tarea empieza de cero con el issue corregido.
@@ -336,7 +362,7 @@ bibliotecario con la batería ciega): la rutina lo carga sin leer este archivo e
 4. PR **borrador** igual: `gh api -X POST repos/<repo>/pulls -f title="[BLOQUEADO] <título> (#<N>)"
    -f head=<rama> -f base=<integración> -F body=@<archivo> -F draft=true --jq .html_url` y luego la etiqueta de
    revisión como en §5.2, con el motivo en la primera línea del cuerpo ([pr.md](pr.md) §Bloqueado)
-   y la pregunta para `<responsable>` si es de producto. Cierre como en §5.5.
+   y la pregunta para `<responsable>` si es de producto. Luego `latido.mjs liberar <N>` (DF-109). Cierre como en §5.5.
 
 ## Desbloqueo (FA-186 · [DF-108](../../../.fabrica/brain/decisiones/DF-108-desbloquear-sin-perder-lo-hecho.md))
 Una tarea o tanda bloqueada **no se cierra ni se relanza desde cero**: se arregla la causa y sigue donde quedó (FA-186).
@@ -357,26 +383,41 @@ Lo hace una sesión aparte (no el director de la tarea, que ya terminó):
 Tope: `MAX_DESBLOQUEOS` (3) por tarea; pasado eso, algo la rompe cada vez y la decide `<responsable>`.
 
 ## Autoreparación (FA-187)
-Antes de que parta la tanda siguiente, la fábrica se repara: ningún bloque queda PARCIAL ni bloqueado sin resolver, y
-ninguna tanda le deja a la siguiente pruebas en rojo sin dueño. `node scripts/fabrica/estado.mjs reparaciones <N>` sale
-0 con `SIN PENDIENTES` o 3 con la lista; mientras haya alguno, `crear-issues.mjs` no crea el issue de la tanda siguiente
-de la llave (lee el `estado.json` de la tanda en `<integración>`).
+Antes de que parta la tanda siguiente, la fábrica se repara: ningún bloque queda PARCIAL ni bloqueado sin resolver,
+ninguna auditoría queda en FALLA sin resolver, y ninguna tanda le deja a la siguiente pruebas en rojo sin dueño.
+`node scripts/fabrica/estado.mjs reparaciones <N>` sale 0 con `SIN PENDIENTES` o 3 con la lista; mientras haya alguno,
+`crear-issues.mjs` no crea el issue de la tanda siguiente de la llave (lee el `estado.json` de la tanda en `<integración>`).
+La lista trae dos cosas: los **bloques** PARCIAL o bloqueados, cada uno por su número, y la **auditoría ciega** con la
+llave `auditoria`, cuando su veredicto —o el `INTEGRACIÓN:` de una tanda— salió FALLA. Una tanda que cerró en FALLA
+también tiene algo que reparar: el PR entra a `<integración>` con el defecto, así que la sesión siguiente lo cierra.
 - **El director de la tanda**, al cerrar la fase de integración (§Tanda, Fase 3), corre `reparaciones <N>` y copia la
-  lista al cuerpo del PR, en una sección «Reparación pendiente (FA-187)», con la causa de cada bloque. No la repara él:
+  lista al cuerpo del PR, en una sección «Reparación pendiente (FA-187)», con la causa de cada uno. No la repara él:
   lo que la llave no abre, la tanda no lo rodea.
-- **Una sesión aparte** (la de revisión de la tanda, o la que pida `<responsable>`) resuelve cada bloque de la lista:
+- **Una sesión aparte** (la de revisión de la tanda, o la que pida `<responsable>`) resuelve cada punto de la lista:
   1. **Se rehace** cuando su causa se puede arreglar fuera de la tanda (una prueba o un archivo que la llave no abre,
      un conflicto, un dato): arreglo con su PR a `<integración>` (y su promoción si lo carga la fábrica desde
      producción), mezcla en la rama de la tanda y `estado.mjs reabrir <N> <k> "<qué se arregló, con el PR>"`. La tanda
      vuelve a construir desde ese bloque sin tocar los listos, queda en relevo y el Reanudador la retoma; al terminar,
      el director repite riesgo, auditoría y el PATCH del PR. Cuenta para el tope de FA-186.
-  2. **Se anota** cuando no corresponde rehacerlo: `estado.mjs reparar <N> <k> "<cómo>"`, con una de estas formas:
+  2. **Se anota** cuando no corresponde rehacerlo: `estado.mjs reparar <N> <k|auditoria> "<cómo>"`, con una de estas formas:
      «arreglado: <PR>» (ya se cumple por un arreglo de fuera, comprobado con el gate), «decisión #<issue>» (decisión
      de producto: se abre el issue `[decisión]` para `<responsable>` y la fábrica nunca la toma), «cierre: …» (toca el
      núcleo: va en la sesión de cierre de la llave) o «tanda <L>: …» (pasa a los requisitos de una tanda siguiente).
-  3. Commit `chore(<scope>): repara #<N> · bloque <k>` y push de la rama de la tanda. El PR no se cierra.
+  3. Commit `chore(<scope>): repara #<N> · bloque <k>` (o `· auditoría`) y push de la rama de la tanda. El PR no se cierra.
 - Con la lista vacía y el gate en verde, el PR de la tanda puede entrar a `<integración>`; recién entonces se crea la
   tanda siguiente.
+
+**Si la reparación construye código** (el caso de una auditoría en FALLA: hay que arreglar lo que el auditor encontró),
+la sesión de reparación pasa la cadena de siempre —`probador-rojo` → `constructor` → `probador-gate` → revisores →
+`aprobador` → `revisor-riesgo` → `auditor-ciego`— con su propia rama y su propio PR a `<integración>`, y escribe sus
+informes **en la carpeta de la tarea**, con el sufijo `-reparacion`: el nombre de siempre de cada etapa, con
+«-reparacion» antes de la extensión, en `.fabrica/tareas/<N>/0<etapa>-<nombre>-reparacion.<md|json>` (la spec, las
+pruebas, la construcción, el gate, los cuatro revisores, la aprobación, el riesgo y la auditoría), y sus capturas en
+`aprendizajes/` con el mismo sufijo. **Nunca en una subcarpeta** (`reparacion/…`): el candado de cada agente solo abre lo que está
+directamente en la carpeta de la tarea, la ceguera del auditor solo ve ahí `01-*` y `08-*`, y `alcance.mjs` solo
+encuentra ahí la spec (`01-spec*.md`) para comprobar el alcance. Con el sufijo, los seis agentes escriben solos, el
+auditor lee su spec y `alcance.mjs verificar <N>` sale OK; con subcarpeta, nada de eso funciona y hay que escribirlo a
+mano. Los informes de la tanda (`08-auditoria.md` y los `bloques/<k>/…`) no se tocan: son el registro de lo que pasó.
 
 ## Tanda (pedido grande · T1 · T2 · T4 · [DF-041](../../../.fabrica/brain/decisiones/DF-041-modo-tanda.md))
 Un issue cuyo título empieza con «Tanda:» trae muchas RF (o «todas las RF de §x de la Spec»). Para `<responsable>`
@@ -443,6 +484,15 @@ al retomar por tu cuenta una tanda «DETENIDA tras la fase specs», no haces nad
 - **Bloque y relevo** (3–4 bloques por sesión, DT4): al empezar y tras cerrar cada bloque,
   `node scripts/fabrica/frenos.mjs bloque <N> [--desde <k>]` ([reanudador.md](reanudador.md) §1.1) dice qué bloque toca y
   en qué etapa; sale 3 con `RELEVO` → [reanudador.md](reanudador.md) §Relevo.
+- **Respuestas que llegan tarde** (DF-047): una tanda dura varias sesiones y `<responsable>` responde cuando quiere, así
+  que tras cerrar cada bloque, junto a `frenos.mjs bloque <N>`, van `issue.mjs escribir <N>` y
+  `node scripts/fabrica/estado.mjs respuestas <N>`. `SIN CAMBIOS` → sigues. `TARDE` → el issue cambió después de la fase
+  specs: **lo ya cerrado no se rehace** (para eso está `reabrir`, §Autoreparación), pero los bloques que todavía no
+  empiezan sí pueden tomar la respuesta: relanza `redactor-spec` para las RF que nombra, con el prompt de §2 más
+  ` · solo <RF> · respuestas: issue.md`, antes de que su bloque parta, con su commit `docs(<scope>): rehace la spec de
+  <RF> con las respuestas de #<N>`; y lo que la respuesta cambiaría de los bloques ya cerrados va a «Pendientes» del PR.
+  Sin esto, una respuesta escrita en el issue a mitad de la tanda se pierde entera y la tanda cierra con el supuesto de
+  la spec, contra la regla de que una respuesta de `<responsable>` manda sobre el supuesto.
 
 **Fase 3 · integración (T6 · T7 · [DF-043](../../../.fabrica/brain/decisiones/DF-043-cierre-de-una-tanda.md)).** El
 último bloque es siempre el de integración (`INT-1`, [referencia.md](referencia.md) §Tanda): pasa sus etapas 2–6 como
@@ -514,7 +564,7 @@ llave vale solo leída de `origin/<integración>`; una en tu carpeta no existe).
   `motores.respaldo.minutos_por_corrida` y, si se corta, el workflow deja la tarea en «relevo de sesión · …» y sigue
   en otra corrida. Cuál motor manda lo dice `turno.mjs` (§1.0).
 - **Reanudador (rutina cada hora, a los :52):** [reanudador.md](reanudador.md). Con el motor de respaldo, lo
-  reemplaza `.github/workflows/fabrica-vigia.yml` (a los :22), que lanza `fabrica-motor.yml` con `modo=reanudar`.
+  reemplaza `.github/workflows/fabrica-vigia.yml` (su medición, una vez por hora a los :07), que lanza `fabrica-motor.yml` con `modo=reanudar`.
 - **Ensayo local:** en Claude Code sobre el repo, en una rama de ensayo, escribe «Ensayo: sigue la skill
   `fabrica` con este issue: #9001 · <título> · <cuerpo>». En ensayo no hay push ni PR (ni cupo ni
   reservas: se omiten los pasos de DF-020 que hablan con GitHub, y `issue.mjs`, porque #9001 no existe:

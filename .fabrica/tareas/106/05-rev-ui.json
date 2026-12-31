@@ -1,0 +1,34 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/VideoYoutube.tsx",
+      "linea": 49,
+      "detalle": "Con miniatura, el contenedor conserva `fondo-oscuro`, así que el anillo de foco es naranjo (#e88c30) pero queda sobre la imagen y no sobre el azul marino. Si la miniatura es una pantalla clara del sistema, el contraste baja a cerca de 2,5:1 (menos de 3:1). Inferido del código, sin foto.",
+      "sugerencia": "Con miniatura, separar el botón de la imagen al recibir foco (por ejemplo, un halo azul marino alrededor del anillo) o no aplicar `fondo-oscuro` y usar un anillo que contraste sobre claro y oscuro. Sin miniatura no cambia nada."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/escritura/TarjetaVideo.tsx",
+      "linea": 12,
+      "detalle": "Con las dos tarjetas hay dos botones con el mismo nombre accesible, «Ver el video»; al recorrer con Tab o por lista de botones no se sabe cuál es cuál. El `aria-labelledby` del artículo ayuda solo en parte.",
+      "sugerencia": "Asociar el botón con el título de su tarjeta mediante `aria-describedby` (prop opcional en `VideoYoutube`), sin agregar texto nuevo."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/videos/page.tsx",
+      "linea": 42,
+      "detalle": "A 1280 px el contenido usa `max-w-5xl`, pero el encabezado del embudo usa `max-w-xl` centrado: la marca «iapro» queda unos 224 px más adentro que el título. Las demás páginas con ese encabezado usan `max-w-xl`. La spec (S4) deja `SiteHeader` sin cambios y pide las tarjetas lado a lado.",
+      "sugerencia": "Sin cambio obligatorio en esta tarea; si se quiere alinear, es un pedido aparte sobre `SiteHeader` (junto con P2)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/escritura/videos/page.tsx",
+      "linea": 59,
+      "detalle": "Con un solo video, la tarjeta queda alineada a la izquierda (`max-w-2xl`) y los botones centrados en `max-w-5xl`, así que en computador se ven desalineados. Con dos videos o ninguno el efecto es menor o nulo.",
+      "sugerencia": "Centrar la lista cuando hay una sola tarjeta (`mx-auto max-w-2xl`)."
+    }
+  ]
+}

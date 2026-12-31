@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T05:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "no" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "En un webhook de varios pasos, encolar solo si la etapa se escribió pierde la salida cuando el reintento ya la encuentra escrita",
+      "causa_raiz": "La spec pide a la vez que el reintento repita los efectos (S5) y que solo se encole si la etapa cambió (S9); ninguna prueba cubre el fallo entre los dos pasos.",
+      "solucion": "Encolar antes de escribir la etapa, o volver a encolar si el lead ya está en la etapa de destino, como calendly-webhook.ts.",
+      "firma": "api/reintento-pierde-efecto",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-55", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/conversion.ts", "linea": 300, "extracto": "if (etapaEscrita !== null) {" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: salidas responde 500 en la primera llamada y la segunda llamada del mismo aviso igual encola.",
+      "severidad": "alta",
+      "confianza": "inferida"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T23:35:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "seccion": "Para el constructor", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "Alcance NO, líneas 119-120", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "Supabase en memoria, líneas 60-273", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "vista embudo_metrica", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Antes de cambiar una URL de PostgREST, correr la suite completa: los Supabase en memoria de las pruebas de integración no entienden un filtro de embebido con alias.",
+      "sintoma": "Con se:lead_eventos(...) y se.correo_secuencia=eq.se fallaron 12 pruebas de integracion-seguimiento e integracion-conversion, que el Alcance NO de INT-1 congela.",
+      "solucion": "La lectura de SE vuelve a usar solo columnas de leads; la señal del historial queda en siguienteCorreoSe.",
+      "firma": "tests/simulador-postgrest-sin-embebido-con-alias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-62"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "con el alias: 2 failed | 55 passed (57), 12 failed · sin él: 57 passed, 681 passed" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/integracion-seguimiento.test.ts src/lib/integracion-conversion.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar lo común (FA-125) sin salir de la §4: las constantes compartidas quedaron en secuencia-escritura.ts (en la §4), no en motor.ts (fuera de ella, CE1).",
+      "firma": "metodo/reutilizar-sin-salir-de-la-tabla-4",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "CE1 OK · 79 archivos, todos en la spec o en .fabrica/tareas/151/" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep 'new Set\\(\\[\"baja\", \"rebote\"' src/lib/correos/ con una sola coincidencia",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Si un trigger registra una columna más en el historial, multiplica las filas que copian la etapa: el lector que toma «la fila de la etapa X» como un momento debe usar la primera (min).",
+      "firma": "api/historial-con-filas-repetidas-por-etapa",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RN-18"],
+      "evidencia": [
+        { "comando": "grep -n 'min(e.creado_en)' supabase/migrations/20261230120000_campana_segmentos.sql", "extracto": "175:  select e.lead_id, min(e.creado_en), 'demo_hecha'" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de min(e.creado_en) en la migración y de Math.min en momentoDemoHecha",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

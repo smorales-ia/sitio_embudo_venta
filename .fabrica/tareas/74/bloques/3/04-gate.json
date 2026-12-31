@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "2477f5974411bee0466028efd4b2e55b026d8f62",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores; 17 avisos de deuda conocida (no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "340/340 pruebas en 33 archivos (con TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1021 pass, 0 fail, 28 skipped de 1049 (node --test)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 42 avisos (enlaces rotos de .claude/hooks/CLAUDE.md, núcleo de la llave; no cuentan)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "mapa al día; 112 archivos revisados, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build compila (Next 16.4.6) y genera 24 rutas sin errores" }
+  ],
+  "fecha": "2026-12-16T14:43:00Z"
+}

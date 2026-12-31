@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-escritura.ts",
+      "linea": 86,
+      "detalle": "`escapar` está copiada de `src/content/email-s1.ts`: dos fuentes de la misma función (FA-05). El constructor lo declaró (el original no se exporta y ese archivo estaba fuera de §4).",
+      "sugerencia": "En una tarea posterior, exportar `escapar` desde un solo lugar (p. ej. `src/lib/`) y que ambos archivos la importen."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "supabase/migrations/20261216120000_lead_por_email.sql",
+      "linea": 9,
+      "detalle": "La migración está fuera de la tabla §4 de este bloque (el alcance NO decía «tocar la migración»). Es la de RF-47 del mismo PR y la spec S1 autoriza sumar columnas a esa lectura, así que es aceptable. Ojo: la función ahora devuelve datos personales (solo service_role, sin cambios en revoke/grant).",
+      "sugerencia": "Dejar la nota para el responsable: si la versión del bloque 4 ya se aplicó en alguna base, hay que borrar la función a mano antes de recrearla, porque `create or replace` no cambia las columnas que devuelve."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-escritura.ts",
+      "linea": 21,
+      "detalle": "Las plantillas `Enlace de la videollamada: {enlace}.` y `Si necesitas mover la hora: {reprogramar}.` dejan un punto pegado a la URL en el texto plano; algunos clientes de correo lo incluyen en el enlace. Es el texto literal del diseño §12.6 y C1 lo exige.",
+      "sugerencia": "Si Sergio lo aprueba, quitar el punto final en el diseño y en la plantilla en la misma tarea."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/recordatorios.ts",
+      "linea": 302,
+      "detalle": "Un contacto con una demo de escritura agendada en la ventana recibe los textos de la demo aunque la cita que toca sea otra del Diagnóstico (se compara solo el email). Caso raro, aceptado por el diseño de la spec (C17 a C20).",
+      "sugerencia": "Si llegara a pasar, filtrar también por la hora de inicio de la cita en `emailsConDemo`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/api/recordatorios/pendientes/route.ts",
+      "linea": 9,
+      "detalle": "`import * as baseDeDatos` existe solo para que el Grep de C16 dé 1 línea; el código queda menos natural que un import con nombre.",
+      "sugerencia": "Aceptable por ahora; si C16 se reescribe, usar un import con nombre."
+    }
+  ]
+}

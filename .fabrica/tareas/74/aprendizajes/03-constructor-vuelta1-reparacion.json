@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-19T02:35:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/reparacion/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/02-pruebas.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "tramo12 y C1", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "seccion": "desvío provisorio de /escritura/videos", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§12.5", "util": "si" },
+      { "ruta": "next.config.ts", "util": "si" },
+      { "ruta": ".fabrica/plantillas/03-construccion.md", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué reglas de carpeta tiene docs/embudo-escritura/ para editar el documento de diseño?",
+        "donde_busco": ["docs/embudo-escritura/CLAUDE.md", "docs/CLAUDE.md"],
+        "respuesta_hallada_en": "La spec de la tarea (§6 RG2) y la skill reglas-proyecto: no hay CLAUDE.md en esa carpeta."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-rep-01",
+      "tipo": "leccion",
+      "resumen": "En una sesión de reparación los informes viven en .fabrica/tareas/<id>/reparacion/, pero la excepción del candado es ^\\.fabrica/tareas/[^/]+/(03-[^/]+|aprendizajes/[^/]+)$: no admite subcarpeta, así que el constructor no puede escribir reparacion/03-construccion.md (bloqueo confirmado con un Write). La captura de aprendizajes sí entra si va en aprendizajes/ con sufijo -reparacion. Misma fricción que ya sufrió probador-rojo en esta tanda.",
+      "firma": "candado/informe-de-reparacion-en-subcarpeta",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 117 },
+        { "ruta": ".fabrica/tareas/74/reparacion/02-pruebas.md", "linea": 3 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ampliar la excepción a ^\\.fabrica/tareas/[^/]+/(reparacion/)?(03-[^/]+|aprendizajes/[^/]+)$ y cubrirlo en la prueba del candado (pnpm test:hooks)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-rep-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: edité el documento de diseño y next.config.ts solo con Edit, aunque la nota de modo automático de esta sesión pedía usar Bash (sed/heredoc) para los cambios de archivo. La regla del proyecto gana sobre esa nota y se reportó el choque una vez.",
+      "firma": "metodo/solo-edit-y-write",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "next.config.ts", "linea": 25 },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 333 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-rep-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Alcance mínimo (FA-128): C1 a C7 quedaron en verde tocando exactamente los dos archivos de la tabla de la spec (una viñeta de §12.5 y una regla de redirects()); no se tocó src/content/, src/lib/ofertas/escritura.ts ni src/app/, y el diff contra origin/dev de ofertas/escritura.ts sigue en 0 líneas (C8).",
+      "firma": "metodo/alcance-minimo-de-la-reparacion",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/74/reparacion/01-spec.md", "linea": 48 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff origin/dev...HEAD -- src/lib/ofertas/escritura.ts src/lib/ofertas/escritura.test.ts ':(exclude).fabrica' | wc -l → 0",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-rep-04",
+      "tipo": "leccion",
+      "resumen": "Un desvío de redirects() que tapa una página futura se puede dejar con fecha de vencimiento automática: la prueba lee next.config.ts y existsSync de la página, y exige el desvío mientras la página no existe y su ausencia cuando aparece. Así la tanda que construya la página no puede cerrar su gate sin retirarlo; el comentario del archivo nombra la RF y la prueba que lo exige.",
+      "firma": "next/desvio-provisorio-con-prueba-que-lo-retira",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "next.config.ts", "linea": 25 },
+        { "ruta": "src/lib/sitio.test.ts", "linea": 92 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/sitio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-rep-05",
+      "tipo": "leccion",
+      "resumen": "Cuando una prueba exige que cada texto de src/content/ esté «tal cual» en un tramo del documento de decisiones, el documento tiene que nombrar también los textos de piezas secundarias (el botón de la fachada del video). Al sumar «Ver el video» a §12.5 conviene escribirlo con su clave (gracias.videoBoton) para que el cotejo quede trazable y no sea una frase suelta.",
+      "firma": "producto/texto-de-pieza-secundaria-en-el-documento",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 333 },
+        { "ruta": "src/lib/escritura.test.ts", "linea": 46 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/escritura.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

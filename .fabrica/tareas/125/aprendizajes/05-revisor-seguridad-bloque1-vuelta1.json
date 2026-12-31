@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-23T05:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec.md", "seccion": "§3 Alcance NO · C6 · §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "C5 · piezas del navegador", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El token saas se firma solo en el servidor (secuencia SE) y la pieza del navegador lo recibe ya armado y lo filtra por forma: ni node:crypto ni el secreto salen del servidor.",
+      "firma": "secretos/token-firmado-en-servidor-pieza-navegador-filtra-por-forma",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RN-13", "RN-21"],
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 40, "extracto": "if (token && FORMA_TOKEN.test(token)) params.set(\"l\", token);" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 434, "extracto": "token: firmarToken(lead.id, \"saas\", secreto)," },
+        { "comando": "grep -nE \"node:crypto|@/lib/email/token|N8N_HMAC_SECRET|process\\.env\\.N8N\" src/lib/enlaces-saas.ts src/lib/ofertas/escritura.ts src/lib/escritura-gracias.ts", "extracto": "(sin coincidencias)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya lo vigilan C6 de la spec (grep) e integracion-escritura.test.ts › C5.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Cuando una pieza del navegador valida por forma un token que firma el servidor, la expresión de la forma queda duplicada; conviene una sola fuente sin node:crypto para que un cambio en token.ts no deje los enlaces sin l en silencio.",
+      "firma": "secretos/forma-de-token-duplicada-sin-crypto",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.ts", "linea": 27, "extracto": "const FORMA_TOKEN = /^(?:\\d{1,20}|[0-9a-f]{8}-...)\\.[A-Za-z0-9_-]{16,32}$/i;" },
+        { "ruta": "src/lib/email/token.ts", "linea": 41, "extracto": "/^(\\d{1,20}|[0-9a-f]{8}-...)\\.([A-Za-z0-9_-]{16,32})$/i.exec(token.trim())" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un test que compare FORMA_TOKEN de enlaces-saas.ts con la regex de leerToken, o un módulo compartido sin node:crypto.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

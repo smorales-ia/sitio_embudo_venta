@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T22:35:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "seccion": "Para el constructor", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/lib/correos/motor.ts", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "leads_registrar_evento", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-b2-v1-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la comprobación de la importación de S1 ya existía privada en salidas.ts; se exporta y se comparte (una lectura por pasada) en vez de escribir otra en segmentos.ts.",
+      "firma": "metodo/reutilizar-lo-comun",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["FA-125"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files  57 passed (57) · Tests  680 passed (680)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'clave=eq.' src/lib/correos/segmentos.ts sin salida",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-b2-v1-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Para distinguir un error de PostgREST por su code (42703 = columna que no existe) hay que leer el cuerpo de la respuesta 4xx; el helper común lo devolvía solo con el status. Se suma el campo opcional sin cambiar la forma de los demás fallos.",
+      "firma": "api/postgrest-codigo-de-error",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/segmentos.test.ts", "extracto": "«RF-62 · C14 · sin la migración no escribe y lo deja en el log» en verde" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el caso C14 y su gemelo de otro 400",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-b2-v1-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Una pasada que escribe sobre toda la tabla necesita tope de escrituras, pero el tope no deja a nadie fuera para siempre solo si cada escritura hace que la fila deje de cambiar (transición idempotente); se comprobó con los casos «después de guardar, transicionSegmento devuelve null».",
+      "firma": "metodo/tope-sin-inanicion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["FA-48"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/segmentos.test.ts", "extracto": "RN-24 · C5, C6 y C17: transicionSegmento null cuando ya está guardado" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "los casos C5, C6 (segunda parte) y C17 de RN-24",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

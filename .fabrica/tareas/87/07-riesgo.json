@@ -1,0 +1,17 @@
+{
+  "nivel": "bajo",
+  "motivos": [
+    "juicio: .fabrica/tareas/87/** — bajo — sin subida: el diff origin/dev...HEAD trae solo los 20 informes y capturas de la tarea (990 líneas de fábrica, 0 de código); la Spec y el mapa son idénticos a dev porque el cambio llegó por los PR #93 y #101. El «alto» que anticipaba la spec (§6, por docs/_md/**) no aplica a este PR: no toca docs/_md/**, ni la base, ni n8n, ni autenticación, ni permisos de la factory, ni secretos (grep de líneas agregadas sin coincidencias). Sin descartes del aprobador ni lógica nueva."
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "bajo",
+    "auto_merge": true,
+    "motivos": [],
+    "lineas": 0,
+    "lineas_fabrica": 990,
+    "lineas_tests": 0,
+    "archivos": 20,
+    "confirmacion": null
+  }
+}

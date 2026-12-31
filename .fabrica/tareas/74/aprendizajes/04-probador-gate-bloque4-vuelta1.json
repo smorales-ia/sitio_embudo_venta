@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 74,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-16T15:05:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar, Innegociables", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "orden de verificación", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos (FA-131, FA-138, FA-141)", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril, Tanda, Límites", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

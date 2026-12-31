@@ -91,3 +91,8 @@ alter table public.lead_eventos enable row level security;
 revoke all on public.leads, public.lead_eventos from anon, authenticated;
 revoke execute on function public.leads_registrar_evento() from public, anon, authenticated;
 revoke execute on function public.leads_tocar_actualizado() from public, anon, authenticated;
+-- El proyecto se creó sin dar acceso automático a las tablas nuevas (opción de Supabase): solo el servidor
+-- (service_role, con SUPABASE_SECRET_KEY) las usa. Aplicado así en producción el 28-nov-2026.
+grant usage on schema public to service_role;
+grant select, insert, update on public.leads to service_role;
+grant select on public.lead_eventos to service_role;

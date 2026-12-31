@@ -5,20 +5,45 @@ de proyecto; aquí, dónde está cada cosa.
 
 | Tema | Dónde |
 |---|---|
-| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_3_0.md` |
+| Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` |
+| Qué estado lleva un requisito («construido» = en `main`; «pendiente» = aún no existe): solo la nota de la cabecera de la Spec; lo que está en `dev` sin llegar a `main` espera la decisión del issue #51, y la fábrica no edita la Spec (candado) | cabecera de la Spec (ver [spec-mapa.md](spec-mapa.md)) |
+| Oferta `escritura` (Spec §6): diseño, orden del embudo, textos literales, plan de tandas con issues listos, prompts de v0, videos y sesiones de Sergio | [../embudo-escritura/README.md](../embudo-escritura/README.md) |
+| Infraestructura y cuentas: dominio y DNS, hosting, Supabase, los n8n y sus ambientes y qué tienen publicado, el pipeline de HubSpot, IDs de Meta, y cómo se nombra cada plataforma | [infra-y-cuentas.md](infra-y-cuentas.md) |
 | Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
+| Al cambiar la Spec: qué más se revisa en el mismo PR (RO-01) | [reglas/spec.md](reglas/spec.md) |
+| Migraciones de Supabase: cuáles están aplicadas en producción (registro) | [migraciones-aplicadas.md](migraciones-aplicadas.md) |
+| Al agregar una migración o promover `dev` → `main`: anotarla y revisar el registro (RO-02) | [reglas/migraciones.md](reglas/migraciones.md) |
+| Al agregar textos a `src/content/` con su prueba «tal cual»: de qué documento sale cada pantalla (RO-03) | [reglas/tests.md](reglas/tests.md) |
+| Al tocar una salida de la cola que crea algo que no se deshace (el negocio del CRM): cerrarla y dejar rastro (RO-04) | [reglas/salidas.md](reglas/salidas.md) |
+| Al escribir un webhook que responde 502 para que el emisor reintente: qué va antes de qué y qué se prueba (RO-06) | [reglas/salidas.md](reglas/salidas.md) |
+| Al hacer que la app use un objeto de HubSpot que no usaba (negocios, pipelines): revisar los alcances del token (RO-05) | [reglas/hubspot.md](reglas/hubspot.md) |
+| Bitácora de aprendizajes (historia, nunca fuente de un dato actual) | [../aprendizajes.md](../aprendizajes.md) |
 | Decisiones del proyecto | [decisiones/README.md](decisiones/README.md) |
 | Decisiones del equipo del Peldaño 1: cliente ideal, descarte, textos, propiedades de HubSpot, medición, recorte del stack | [../decisiones-equipo.md](../decisiones-equipo.md) |
 | Decisiones del 26-nov-2026: celular después de calificar, recordatorios con n8n y diseño del email marketing (tanda aparte) | [../decisiones-celular-recordatorios-email.md](../decisiones-celular-recordatorios-email.md) |
 | Arquitectura del embudo por peldaños | [../arquitectura-peldanos.md](../arquitectura-peldanos.md) |
 | Roadmap 80/20 (fases y lo que no se hace ahora) | [../roadmap-80-20.md](../roadmap-80-20.md) |
 | Plan original del Peldaño 1 (reemplazado en parte por las decisiones del equipo) | [../plan-peldano-1.md](../plan-peldano-1.md) |
-| Perfil de Instagram y Facebook (roadmap fase 2): bio, posts fijados, destacadas, comentario → DM con ManyChat, enlaces con UTM y pasos de Sergio | [../contenido/perfil-instagram.md](../contenido/perfil-instagram.md) |
+| Perfil de Instagram y Facebook (roadmap fase 2): bio, posts fijados, destacadas, comentario → DM (hoy con n8n + Meta, RF-59; el documento aún dice ManyChat), enlaces con UTM y pasos de Sergio | [../contenido/perfil-instagram.md](../contenido/perfil-instagram.md) |
+| Sitio iapro.cl (Home y /documentos): copy v3.0 literal y las decisiones donde choca con el embudo | [../contenido/sitio-iapro-v3.md](../contenido/sitio-iapro-v3.md) |
+| Email marketing: secuencia S1 de 7 correos, textos, seguimiento en HubSpot y medición | [../email/secuencia-s1.md](../email/secuencia-s1.md) |
+| Campaña de email marketing (S1 a S4, asistencia en un clic, boletín): diseño, plan de 3 tandas, sesiones de la última tanda | [../campana-marketing/README.md](../campana-marketing/README.md) |
+| Réplica autónoma del embudo (Spec §7): el runner que recorre el embudo en `dev`, el verificador diario de lo que configura una persona, diseño, plan de 6 tandas y sesiones de la última tanda | [../replica-autonoma/README.md](../replica-autonoma/README.md) |
 | Guion del video de `/gracias` | [../guion-video-gracias.md](../guion-video-gracias.md) |
 | Pasos de Sergio para lanzar el Peldaño 1 (HubSpot, Railway, Calendly) | [../guias/tus-pasos.md](../guias/tus-pasos.md) |
 | Rutas, variables de entorno y despliegue de la app | [../../README.md](../../README.md) |
 | Producto, tono, descarte, ley 21.719 | skill `reglas-proyecto` |
+| Textos legales (`content/legal/`): quién los aprueba, proveedor nuevo antes de usarlo y riesgo alto (sin auto-merge) | skill `reglas-proyecto` §Ley 21.719, `CLAUDE.md` Innegociable 1 y `riesgo.reglas_proyecto` de `factory.config.json` |
 | Supabase (fuente principal de leads, tabla `leads`) y HubSpot con sus 12 propiedades | skill `plataforma-datos` |
-| Automatización (ManyChat para comentario→DM; n8n para los recordatorios de la cita, §2.4 de la Spec) | skill `plataforma-automatizacion` |
+| Automatización (n8n transporta: recordatorios §2.4, correos §2.6, cola de salida §6; comentarios y mensajes con n8n + API de Meta, RF-59) | skill `plataforma-automatizacion` |
 | Next.js 16, Railway, Calendly, Meta Pixel y consentimiento | skill `stack-app` |
+| Capa de servidor (Route Handlers y `src/lib/` sin `"use client"`): no tiene RO propia | skill `stack-app` §Pantalla y servidor y skill `plataforma-datos` |
+| Flujo de cada oferta en el navegador y qué lleva cada `POST /api/lead` (`flujoDiagnostico`, `leadDel*`; la oferta `escritura` en `flujoEscritura`) | `src/lib/embudo.ts` y `src/lib/ofertas/escritura.ts` |
+| Workflows de n8n: el JSON de cada uno, su bloque puro y su prueba de copia idéntica (la pasada de etapas del CRM, RF-52: `embudo-crm-etapas.json`, `crm-etapas.mjs`, `src/lib/crm-etapas-n8n.test.ts`; la lógica, en `src/lib/crm-etapas.ts`, sin ADR propio) | `n8n/workflows/pruebas/<nombre>.json`, `n8n/codigo/<nombre sin «embudo-»>.mjs` y `src/lib/*n8n*.test.ts` |
+| Chequeo de salud `GET /api/salud` (RF-33: 503 en todo lo que no es `ok`) y que Supabase no se pause (TBD-15: flujo `supabase-despierto` del n8n iapro · PRODUCCIÓN, con aviso por correo; el cron del hosting solo hasta que Sergio lo publique) | `src/app/api/salud/route.ts`, `estadoSalud` en `src/lib/supabase.ts`, [infra-y-cuentas.md](infra-y-cuentas.md) §3 y §4.1 e `infra/n8n/README.md` |
+| Encabezado y pie del sitio: a qué oferta lleva el logo (`inicioDeLaOferta`, Spec §6.1) y qué rutas son del sitio (`esRutaDelSitio`) | `src/components/SiteHeader.tsx`, `src/components/SiteFooter.tsx` y `src/lib/sitio.ts` (prueba en `src/lib/sitio.test.ts`) |
+| Firma HMAC compartida (`X-Iapro-Firma`, Calendly, n8n y el aviso de conversión del SaaS) y su prueba | `src/lib/firma.ts` y `src/lib/firma.test.ts` |
+| Cierre en línea con el SaaS (Spec §6, RF-54, RF-55, RN-21): el enlace con token `l` (se firma solo en el servidor) y el aviso `POST /api/conversion`; `lead_por_email` no trae `crm_negocio_id`, que se lee con un GET a `leads` por id; los botones de gracias y descarte usan `utmSitio` | `src/lib/enlaces-saas.ts`, `src/lib/conversion.ts`, `src/app/api/conversion/route.ts` y `src/lib/sitio.ts` |
+| Redes de la oferta `escritura` (Spec §6.9, RF-57 a RF-59 y RN-23): publicaciones programadas, respuesta automática a comentarios y mensajes de Meta (solo a los que traen ESCRITURA, R7 de #142) y purga a 90 días que pide `embudo-salidas` a diario | `src/lib/publicaciones.ts`, `src/lib/social.ts`, `src/lib/interacciones.ts`, `n8n/workflows/pruebas/embudo-publicaciones.json` y skill `plataforma-automatizacion` |
+| Adaptadores de las herramientas (Spec RNF-08) y cola de salida (RF-44): qué pasa con las salidas `crm` sin `HUBSPOT_TOKEN` | `src/lib/proveedores/` (elige `elegir.ts`) y `src/lib/salidas.ts` |

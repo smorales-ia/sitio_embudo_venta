@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-seguimiento.test.ts",
+      "linea": 893,
+      "detalle": "El guardián de «ningún log lleva el email, el nombre ni una clave» corre solo dentro de C8 (`logsDesde(l0, e0)`, líneas 838-839 y 891-893) y sobre cuatro cadenas (`EMAIL`, `NOMBRE`, `SECRETO_N8N`, `sb_secret_`). No revisa los logs que dejan C1 a C7 —los únicos casos que pasan por `POST /api/calendly` y `POST /api/email/brevo`— ni incluye `SECRETO_CALENDLY` (línea 23) ni `TOKEN_BREVO` (línea 24), que son las credenciales que esas dos puertas leen. Hoy no hay fuga: los bloques 1 a 5 ya verificaron que esas rutas registran nombres de campo y no valores, y `Logger` es `Pick<Console, \"log\" | \"error\">` en los cuatro módulos, así que el espía sí ve todo lo que el servidor escribe. Es una red de seguridad del test más corta de lo que la spec §6 («C8 verifica que ningún log lleve el email, el nombre ni una clave») hace creer, no un riesgo de exposición.",
+      "sugerencia": "Mover la afirmación al `afterAll` sobre `logSpy.mock.calls` y `errSpy.mock.calls` completos (todo el archivo) y ampliar la lista a `[EMAIL, NOMBRE, SECRETO_N8N, SECRETO_CALENDLY, TOKEN_BREVO, \"sb_secret_\", \"+56911111111\"]`. Opcional; el archivo está bajo candado (lo escribió `probador-rojo`): si se toma, va como pendiente del aprobador para otra vuelta o como mejora posterior, no bloquea."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T19:40:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Dos tests vecinos fijaban listas exactas de la cola y habrían quedado rojos con el cambio, sin que el constructor pudiera tocarlos.",
+      "causa_raiz": "Un test exigía `intentos=lt.5` en toda lectura de `salidas` y otro la lista exacta de tipos de `in.(…)`.",
+      "solucion": "Se ajustaron en la etapa de pruebas, leyendo los tests vecinos del archivo que la spec manda cambiar.",
+      "firma": "tests/aserciones-exactas-vecinas",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.test.ts", "extracto": "for (const u of urls) expect(u).toContain(\"intentos=lt.5\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Con módulos aún sin crear, los tipos del test se revisan con stubs en una carpeta temporal y un tsconfig propio.",
+      "firma": "tests/typecheck-con-stubs",
+      "alcance": "plataforma:typescript",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        {
+          "comando": "pnpm typecheck",
+          "extracto": "motor.test.ts TS2307; secuencia-diagnostico.test.ts TS2307; hubspot-crm.test.ts TS2339 estadoCorreoS1 (x2). Con stubs: tsc -p temporal sin salida."
+        },
+        { "comando": "pnpm exec vitest run <6 archivos>", "extracto": "Test Files 6 failed (6) · Tests 16 failed | 63 passed (79)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

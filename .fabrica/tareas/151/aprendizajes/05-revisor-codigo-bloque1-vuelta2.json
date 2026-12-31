@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T21:30:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Al pasar S1 a Supabase, el tope de 50 quedó en los leads leídos y no en los correos enviados: con más de 50 activos, los antiguos no avanzan.",
+      "causa_raiz": "La spec pide leer «igual que SE» y SE topa la lectura; el motor viejo topaba los envíos.",
+      "solucion": "Leer más filas en el mismo GET y topar los correos encolados.",
+      "prevencion": "Al migrar un motor, comparar qué acota cada tope (lectura o envío) y probar con más filas que el tope.",
+      "firma": "tests/tope-de-pagina-deja-filas-sin-atender",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 126 }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una columna que dos secuencias comparten (correo_paso) se lee en SE sin mirar de cuál secuencia es.",
+      "causa_raiz": "Antes solo SE escribía correo_paso; la rama demo_hecha no filtra por correo_secuencia.",
+      "solucion": "Ignorar el paso cuando correo_secuencia es s1, en la decisión y en el filtro de la lectura.",
+      "prevencion": "Cuando un dato gana un segundo escritor, buscar todos sus lectores y revisar que distingan el origen (FA-51).",
+      "firma": "spec/columna-compartida-sin-discriminar",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 196 }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

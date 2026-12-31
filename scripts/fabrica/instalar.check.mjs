@@ -6,8 +6,9 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 
 import { leerConfig, principal as configPrincipal, SKILLS_PROYECTO } from './config.mjs'
-import { principal } from './instalar.mjs'
+import { CUERPO_METODOLOGIA, MARCAS_CLAUDE, METODOLOGIA, principal } from './instalar.mjs'
 import { huella, huellaParcial, leerManifiesto, principal as manifiestoPrincipal } from './manifiesto.mjs'
+import { principal as sembrarPrincipal } from './sembrar-registro.mjs'
 import { tmpLimpio } from './tmp-limpio.mjs'
 
 const escribirEn = (raiz, rel, texto) => {
@@ -68,6 +69,7 @@ function armarOrigen() {
   escribirEn(raiz, DERIVADO, 'export const propio = 1\n')
   escribirEn(raiz, '.github/workflows/flujo.yml', 'name: flujo\n')
   escribirEn(raiz, '.fabrica/brain/respuestas.json', json({ respuestas: [] }))
+  escribirEn(raiz, METODOLOGIA, '# Metodología de ensayo\n')
   const settings = json(SETTINGS_ORIGEN)
   escribirEn(raiz, '.claude/settings.json', settings)
   for (const [clave, f] of Object.entries(FICHAS)) {
@@ -288,6 +290,55 @@ test('C11 · un error no escribe nada en el destino', () => {
     assert.ok(r.todo.includes(nombra), `${nombre}: el error no nombra «${nombra}»: ${r.todo}`)
     assert.deepEqual(foto(destino), antes, `${nombre}: el destino cambió`)
   }
+})
+
+test('C13 · siembra el libro mayor si falta (una lección por RO, de proyecto) y nunca toca uno que ya existe (issue #10)', () => {
+  const origen = armarOrigen()
+  const RO = 'R' + 'O-'
+  const destino = armarDestino()
+  escribirEn(destino, 'docs/brain/reglas/comandos.md', `# Comandos\n\n- **${RO}01 · Gestor de paquetes.** texto\n- **${RO}03 · Cambios a reglas.** texto\n`)
+  const r = instalar(origen, destino)
+  assert.equal(r.codigo, 0, r.todo)
+  assert.match(r.salida, /Libro mayor sembrado: \.fabrica\/aprendizajes\/registro\.json \(2 /)
+  const libro = JSON.parse(leer(destino, '.fabrica/aprendizajes/registro.json'))
+  assert.deepEqual(Object.keys(libro.firmas).sort(), ['comandos/ro-01', 'comandos/ro-03'])
+  assert.ok(Object.values(libro.firmas).every((f) => f.alcance === 'proyecto' && f.origen === 'siembra'))
+  assert.deepEqual([libro.tareas_procesadas, libro.sesiones_procesadas, libro.barrido, libro.lapidas], [[], [], {}, {}])
+  assert.equal(sembrarPrincipal(['--raiz', destino, '--comprobar']).codigo, 0)
+  assert.equal(verificar(destino).codigo, 0, 'el libro mayor no es de la fábrica: el manifiesto sigue calzando')
+  // ya existe: ni otra corrida ni una RO nueva lo tocan (lo escribe solo el bibliotecario)
+  const propio = '{ "version": 1, "firmas": { "a/b": { "x": 1 } } }\n'
+  writeFileSync(join(destino, '.fabrica/aprendizajes/registro.json'), propio)
+  escribirEn(destino, 'docs/brain/reglas/tests.md', `- **${RO}09 · Otra.** texto\n`)
+  const otra = instalar(origen, destino)
+  assert.equal(otra.codigo, 0, otra.todo)
+  assert.doesNotMatch(otra.salida, /Libro mayor sembrado/)
+  assert.equal(leer(destino, '.fabrica/aprendizajes/registro.json'), propio)
+})
+
+test('C14 · CLAUDE.md importa la metodología una sola vez; sin CLAUDE.md lo crea con el título (DF-112)', () => {
+  const origen = armarOrigen()
+  // (a) sin CLAUDE.md: nace con el título del proyecto y la sección
+  const nuevo = armarDestino({ proyecto: { nombre: 'Ensayo', es_fabrica: false } })
+  assert.equal(instalar(origen, nuevo).codigo, 0)
+  const creado = leer(nuevo, 'CLAUDE.md')
+  assert.ok(creado.startsWith('# CLAUDE.md — Ensayo\n'), creado)
+  assert.ok(creado.includes(MARCAS_CLAUDE[0]) && creado.includes(MARCAS_CLAUDE[1]) && creado.includes('@.fabrica/metodologia.md'), creado)
+  assert.equal(leer(nuevo, METODOLOGIA), '# Metodología de ensayo\n', 'la metodología llega como archivo del manifiesto')
+  // (b) con CLAUDE.md propio: el texto anterior queda entero al principio y la sección va una sola vez tras dos corridas
+  const destino = armarDestino()
+  const previo = '# CLAUDE.md — Mío\n\n## Cómo trabajar\n1. Lo mío.\n'
+  escribirEn(destino, 'CLAUDE.md', previo)
+  for (let i = 0; i < 2; i++) assert.equal(instalar(origen, destino).codigo, 0)
+  const texto = leer(destino, 'CLAUDE.md')
+  assert.ok(texto.startsWith(previo), 'el texto anterior queda completo al principio')
+  assert.equal(ocurrencias(texto, CUERPO_METODOLOGIA), 1)
+  assert.equal(ocurrencias(texto, MARCAS_CLAUDE[0]), 1)
+  // (c) un CLAUDE.md con CRLF conserva su fin de línea
+  const crlf = armarDestino()
+  escribirEn(crlf, 'CLAUDE.md', '# Con CRLF\r\n')
+  assert.equal(instalar(origen, crlf).codigo, 0)
+  assert.ok(!/[^\r]\n/.test(leer(crlf, 'CLAUDE.md')), 'todas las líneas terminan en CRLF')
 })
 
 test('C12 · uso', () => {

@@ -1,0 +1,12 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-ux",
+      "hallazgo": "src/lib/social.ts:346 — la respuesta pública dice «Te lo mandé por mensaje directo» mientras el DM tras un comentario sale con recipient { id: from.id }; si Meta exige recipient { comment_id } para quien solo comentó, el DM no llega",
+      "razon": "fuera del alcance SÍ: la spec §3 NO prohíbe cambiar n8n/codigo/salidas.mjs, cargaSocialSchema y el workflow embudo-salidas, y RF-59 · C8 fija carga.id = id de la persona; el texto es literal de §12.8. El riesgo ya está en la spec §6 («Riesgo de Meta») y lo cruza INT-1 (bloque 6); va a Pendientes del PR como condición para activar el webhook, que se prueba cuando Sergio lo suscriba"
+    }
+  ]
+}

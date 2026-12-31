@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 67,
+      "detalle": "Sigue de la vuelta 2. El comentario de RUTA_BAJA_API dice que el valor canónico está en `src/lib/email/rutas.ts:40` y que `rutas.ts` está en «Alcance NO» de la spec. Con este diff RUTA_BAJA está en la línea 19 y la tarea sí modifica ese archivo.",
+      "sugerencia": "Quitar el número de línea y la frase sobre «Alcance NO»: «el valor canónico es `RUTA_BAJA` de `src/lib/email/rutas.ts`, pero ese módulo importa `@/lib/hubspot`…»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 438,
+      "detalle": "Sigue de la vuelta 2. Si la salida `importar_estado_s1` queda `fallida` (C7 lo pide así), S1 no vuelve a enviar y el único rastro que se repite es `s1_esperando_importacion`, igual que en la espera normal.",
+      "sugerencia": "En `importacionS1Hecha`, si el estado leído es `fallida`, dejar `logger.error` con un evento propio (`s1_importacion_fallida`) para saber que hay que volver a ponerla `pendiente` a mano."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/hubspot-crm.ts",
+      "linea": 107,
+      "detalle": "Sigue de la vuelta 2. `INTERESES_CRM` repite `INTERESES` de `src/lib/correos/motor.ts:12` (dos fuentes del mismo vocabulario).",
+      "sugerencia": "Importar `INTERESES` desde `@/lib/correos/motor` y borrar `INTERESES_CRM`."
+    }
+  ]
+}

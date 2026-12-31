@@ -116,7 +116,7 @@ test('guardia de comandos: lee de la config el repo, la rama de integración, la
 test('igual al origen · workflows: ramas, etiquetas y bases de hoy', SOLO_ORIGEN, () => {
   const ramas = `branches: [${[D.repo.rama_integracion, ...D.repo.ramas_promocion].join(', ')}]`
   assert.ok(texto('.github/workflows/gate.yml').includes(ramas), 'gate.yml')
-  for (const f of ['.github/workflows/auto-merge.yml', '.github/workflows/fabrica-cierre.yml', '.github/workflows/fabrica-al-dia.yml'])
+  for (const f of ['.github/workflows/auto-merge.yml', '.github/workflows/fabrica-cierre.yml', '.github/workflows/fabrica-al-dia.yml', '.github/workflows/fabrica-parte.yml'])
     assert.ok(texto(f).includes(`branches: [${D.repo.rama_integracion}]`), f)
   const alDia = texto('.github/workflows/fabrica-al-dia.yml').split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join('\n')
   for (const p of D.repo.prefijos_tarea) assert.ok(alDia.includes(`head.ref, '${p}/')`), `fabrica-al-dia.yml prefijo ${p}`)
@@ -197,6 +197,24 @@ test('gate.yml: los pasos y su entorno salen de factory.config.json; ningún pas
   assert.ok(!/pk_test_/.test(gate) && !/PUBLISHABLE_KEY/.test(gate), 'la clave ficticia vive en gate.entorno de la config')
   for (const p of new Set([...C.gate.completo, ...C.gate.liviano])) assert.ok(!new RegExp(`run:\\s*pnpm (?:run |exec )?${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(codigo), `gate.yml no nombra el paso ${p}`)
   assert.ok(C.gate.liviano.every((p) => C.gate.completo.includes(p)), 'lo liviano es parte de lo completo')
+})
+
+// DF-144: el nombre de los dos jobs del gate es una EXPRESIÓN («gate» y «secretos» en un pull_request o un
+// workflow_dispatch; «gate (push)» y «secretos (push)» en un push, que así no traba ninguna promoción). El riesgo es
+// mudo: un typo en la rama del pull_request dejaría a TODOS los PR esperando para siempre un contexto requerido que
+// nadie publica, sin una sola pista en pantalla. Por eso esta prueba compara la línea `name:` ENTERA, letra por letra,
+// contra el valor exacto de cada job. No se relaja ni se hace tolerante: es la única defensa contra ese error.
+test('gate.yml: el nombre de cada job es la expresión exacta por evento (DF-144)', () => {
+  const lineas = texto('.github/workflows/gate.yml').split(/\r?\n/)
+  for (const job of ['gate', 'secretos']) {
+    const i = lineas.indexOf(`  ${job}:`)
+    assert.notEqual(i, -1, `gate.yml: falta el job «${job}»`)
+    // La primera clave `name:` del job (los comentarios del medio no cuentan), y que siga dentro del job.
+    const n = lineas.findIndex((l, k) => k > i && /^ {4}name:/.test(l))
+    assert.ok(n > i, `gate.yml: el job «${job}» no declara name:`)
+    assert.ok(!lineas.slice(i + 1, n).some((l) => /^ {2}\S/.test(l)), `gate.yml: el name: encontrado no es del job «${job}»`)
+    assert.equal(lineas[n], `    name: \${{ github.event_name == 'push' && '${job} (push)' || '${job}' }}`)
+  }
 })
 
 test('igual al origen · package.json trae cada paso del gate y el entorno es el del build', SOLO_ORIGEN, () => {

@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T16:40:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "seccion": "versión de la fase specs", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 RF-42 a RN-16, RNF-02, RNF-07, RNF-08", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-42.md", "seccion": "id_externo, C13", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-43.md", "seccion": "crearProveedorCrm, CorreoArmado", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "seccion": "referencias a RF-44 · Cn", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "La letra de RF-44 y la skill plataforma-automatizacion ponen a n8n ejecutando el destino crm; Sergio respondió que lo manda la app con HUBSPOT_TOKEN, como exigen RNF-02 y CLAUDE.md Innegociable 2.",
+      "sintoma": "RF-44 dice que pendientes devuelve «crm: cuerpo listo para la API»; la skill dice que embudo-salidas «ejecuta por destino (crm HubSpot, …)»; el plan de tandas (línea 80) igual.",
+      "causa_raiz": "La Spec y la skill se escribieron antes de fijar quién tiene la credencial de cada destino.",
+      "solucion": "La spec rehecha sigue la Respuesta RF-44 · P1 (C4, C8 a C11, C22) y reporta el choque en §6 «Choques reportados».",
+      "prevencion": "Alinear el texto de RF-44 («crm: lo manda la app con su adaptador») y la línea de la skill plataforma-automatizacion §Estado de hoy.",
+      "firma": "spec/cola-salida-credencial-crm",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RNF-02"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "armadas por destino (crm: cuerpo listo para la API; …)" },
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "ejecuta por destino (crm HubSpot, correo Brevo, social API Graph de Meta)" },
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 25, "extracto": "RF-44 · P1: las salidas al CRM las manda la app con su HUBSPOT_TOKEN" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/salidas-n8n.test.ts › C22: el JSON de embudo-salidas no contiene HUBSPOT_TOKEN ni hubapi.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El diseño §4.2 y la spec de RF-42 no traen columna para el idExterno que RF-44 recibe en POST /api/salidas/hecha.",
+      "solucion": "La spec de RF-44 agrega salidas.id_externo text a la migración de la tanda (C19).",
+      "prevencion": "Cuando una ruta recibe un dato para guardar, la tabla del diseño nombra su columna.",
+      "firma": "spec/salidas-sin-id-externo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42", "RF-44"],
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 117, "extracto": "salidas | destino, tipo, lead_id null, carga jsonb, clave unique, estado, intentos, error, creado_en, hecha_en" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/embudo-escritura/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/salidas.test.ts › C19 lee la migración y busca id_externo text en salidas.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "Respuesta RF-44 · P2: las salidas crm de tipo negocio y mover_negocio esperan pendientes hasta la tanda C; la pasada no las lee ni les suma intentos (C25).",
+      "firma": "spec/cola-salida-negocio-en-espera",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-51"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 26, "extracto": "RF-44 · P2: de acuerdo. Esas salidas esperan pendientes hasta la tanda C." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/salidas.test.ts › C25.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Al rehacer una spec con respuestas, un criterio nuevo va al final (C25) para no mover la numeración que cita la spec de integración (RF-44 · C8, C9, C11…).",
+      "firma": "spec/respuestas-sin-renumerar",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-047"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "linea": 160, "extracto": "une RF-44 · C9 … con RF-43 · C5, C6 y C15" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

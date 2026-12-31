@@ -1,0 +1,114 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:10:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/00-recepcion.md", "seccion": "Requisitos, Archivos probables, Dudas, Bloques", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "seccion": "punteros", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "cabecera y §6.5", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.5 y §6.7 (líneas 296-338)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§5 línea 86, §6 líneas 166-167, §15 línea 382", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETIQUETA_ETAPA y NegocioModificado", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "negociosModificadosDesde", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reservaEnSupabase y cancelacionEnSupabase (RF-47)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "verificarEntrada, pedirSupabase, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C1, C2, C5, C7, C10", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "seccion": "scheduleTrigger y nodo de código", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "triggers leads_evento_cambio y leads_crm_cambio", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde se guarda la marca de «la última pasada» de un workflow horario como embudo-crm-etapas (RF-52)?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.5", "docs/embudo-escritura/01-diseno-construccion.md §6", ".claude/skills/plataforma-automatizacion/SKILL.md", "supabase/migrations/"],
+        "respuesta_hallada_en": "No existe columna ni tabla para eso; la spec de RF-52 asume una ventana de 65 minutos (supuesto S2)."
+      },
+      {
+        "pregunta": "¿El archivo de n8n/codigo/ lleva el prefijo «embudo-» del workflow o solo su parte propia?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion/SKILL.md §Los workflows de hoy", ".fabrica/tareas/escritura-c/00-recepcion.md"],
+        "respuesta_hallada_en": "El repo: embudo-salidas → n8n/codigo/salidas.mjs; embudo-email-envios → email-envios.mjs."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "El diseño §6 repite lo que la Spec RF-52 dice mal: que n8n lee los negocios de HubSpot (lo prohíbe C10).",
+      "firma": "spec/n8n-no-habla-con-crm",
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 166, "extracto": "embudo-crm-etapas (cada hora): pide a HubSpot los negocios modificados desde la última pasada y los manda a POST /api/crm/etapas" },
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 181, "extracto": "C10 · n8n no habla con el CRM: lo hace la app con su token" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/embudo-escritura/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts (C10) con el workflow embudo-crm-etapas en el repo",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-52", "RN-15"],
+      "fuga": false
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no dice cómo se recuerda la última pasada de las etapas del CRM: la spec supone una ventana de 65 minutos.",
+      "firma": "spec/ventana-de-la-pasada-crm",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 310, "extracto": "cada hora: negocios del pipeline modificados desde la última pasada" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec-RF-52.md", "extracto": "S2 · Ventana de la pasada = 65 minutos (60 + 5 de solape), sin marca persistente" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/crm-etapas.test.ts › «C4 · la ventana de la pasada» (negociosModificadosDesde recibe ahora − 65 min)",
+      "severidad": "media",
+      "confianza": "inferida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-52"],
+      "fuga": false
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_aplicada",
+      "resumen": "La guardia C10 de la skill de automatización evitó una spec con un workflow que habla con HubSpot.",
+      "firma": "factory/skill-gana-a-la-spec-de-tarea",
+      "evidencia": [
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "ni un workflow ni el código de n8n nombren api.hubapi.com ni HUBSPOT_TOKEN (C10): n8n no habla con el CRM" },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 222, "extracto": "async negociosModificadosDesde(desde) { exigirToken(); ... }" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"negociosModificadosDesde\" src/lib/crm-etapas.ts devuelve la llamada desde la app",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15", "RF-43"],
+      "fuga": false
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "El bloque puro de un workflow se llama como el workflow sin el prefijo «embudo-»: salidas.mjs, email-envios.mjs.",
+      "firma": "brain/nombre-del-bloque-puro-de-n8n",
+      "evidencia": [
+        { "comando": "Glob n8n/**", "extracto": "n8n/codigo/email-envios.mjs · n8n/codigo/recordatorios.mjs · n8n/codigo/salidas.mjs · n8n/workflows/pruebas/embudo-salidas.json" },
+        { "ruta": ".fabrica/tareas/escritura-c/00-recepcion.md", "linea": 39, "extracto": "n8n/codigo/embudo-crm-etapas.mjs (a crear)" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "ls n8n/codigo/ no muestra ningún archivo que empiece con «embudo-»",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "fuga": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-cerebro.test.ts",
+      "linea": 1,
+      "detalle": "El bloque 4 no agrega código de producción: solo el test de integración del candado (commit ed0433c, etapa 2), sin cambios posteriores del constructor. Los 14 casos (C1 a C14) cubren cada criterio de INT-1 con su gemelo de presencia. Los casos comparten estado y dependen del orden (C4, C7, C13), lo que los hace frágiles ante un reordenamiento.",
+      "sugerencia": "Sin acción en esta vuelta. Si más adelante se parte el archivo, reiniciar el estado en memoria por caso."
+    }
+  ]
+}

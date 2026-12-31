@@ -1,0 +1,93 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: .fabrica/tareas/142/estado.json — alto — tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 6 bloques",
+    "script: content/legal/privacidad.md — alto — política de privacidad y de cookies (ley 21.719): texto legal publicado; lo aprueba el responsable (content/legal/**)",
+    "script: n8n/codigo/publicaciones.d.mts — alto — bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)",
+    "script: n8n/codigo/publicaciones.mjs — alto — bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)",
+    "script: n8n/workflows/pruebas/embudo-publicaciones.json — alto — workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)",
+    "script: n8n/workflows/pruebas/embudo-salidas.json — alto — workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)",
+    "script: supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql — alto — migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)",
+    "script: * — medio — más de 400 líneas cambiadas (1458)",
+    "script: src/app/api/interacciones/purgar/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/publicaciones/hecha/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/publicaciones/pendientes/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/social/meta/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "juicio: src/lib/social.ts — alto — sube desde bajo (el script no lo nombra, no está en riesgo.reglas_proyecto): decide y encola las respuestas públicas y los mensajes directos a personas reales en Instagram y Facebook (RF-59), escritura irreversible fuera del repo; el gate no puede verificar que Meta acepte el DM a recipient { id } de quien solo comentó (05-rev-ux del bloque 4, descartado como condición de activación) ni que el post_id del aviso calce con el id que guarda /me/videos (INT-1 · P2): si no calza, ningún comentario de Facebook recibe respuesta y no hay error. El nivel de la tanda ya era alto por el script",
+    "juicio: content/legal/privacidad.md — alto — la fila nueva promete borrar a los 90 días el identificador de la cuenta y nuestra respuesta, pero interacciones_purgar() solo borra de interacciones; las salidas social que arma src/lib/social.ts:363-366 guardan el id de la persona en carga.id, nuestro texto en carga.texto y el id del comentario o mensaje en clave, sin plazo. Los aprobadores de los bloques 1 y 2 lo descartaron (media) «para el bloque 5 o INT-1» y ninguno lo construyó (bloques/5 y bloques/6/03-construccion.md no lo nombran): promesa legal (ley 21.719) sin cumplir. Va a Pendientes del PR como condición antes de suscribir el webhook de Meta",
+    "juicio: src/lib/interacciones.ts — medio — sube desde bajo: llama cada día a interacciones_purgar(), un delete en la base de producción que no se deshace; el gate solo lo prueba con fetch simulado, nunca contra la función real",
+    "juicio: src/lib/publicaciones.ts — medio — sube desde bajo: arma para n8n los videos que se publican en Instagram y Facebook y encola en salidas el correo de LinkedIn al dueño; una clave mal elegida publica o avisa dos veces (skill plataforma-automatizacion: cambiar lo que se encola es al menos medio)"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": ".fabrica/tareas/142/estado.json",
+        "nivel": "alto",
+        "regla": "tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 6 bloques"
+      },
+      {
+        "archivo": "content/legal/privacidad.md",
+        "nivel": "alto",
+        "regla": "política de privacidad y de cookies (ley 21.719): texto legal publicado; lo aprueba el responsable (content/legal/**)"
+      },
+      {
+        "archivo": "n8n/codigo/publicaciones.d.mts",
+        "nivel": "alto",
+        "regla": "bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)"
+      },
+      {
+        "archivo": "n8n/codigo/publicaciones.mjs",
+        "nivel": "alto",
+        "regla": "bloque puro que corre dentro de n8n: el gate no lo corre contra el workflow real (n8n/codigo/**)"
+      },
+      {
+        "archivo": "n8n/workflows/pruebas/embudo-publicaciones.json",
+        "nivel": "alto",
+        "regla": "workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)"
+      },
+      {
+        "archivo": "n8n/workflows/pruebas/embudo-salidas.json",
+        "nivel": "alto",
+        "regla": "workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)"
+      },
+      {
+        "archivo": "supabase/migrations/20261229120000_publicaciones_carga_y_purga.sql",
+        "nivel": "alto",
+        "regla": "migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)"
+      },
+      {
+        "archivo": "*",
+        "nivel": "medio",
+        "regla": "más de 400 líneas cambiadas (1458)"
+      },
+      {
+        "archivo": "src/app/api/interacciones/purgar/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/publicaciones/hecha/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/publicaciones/pendientes/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/social/meta/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      }
+    ],
+    "lineas": 1458,
+    "lineas_fabrica": 8184,
+    "lineas_tests": 2769,
+    "archivos": 139,
+    "confirmacion": null
+  }
+}

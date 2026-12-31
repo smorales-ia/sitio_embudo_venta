@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T18:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.9 RF-57, RF-58, RN-23; §5 TBD-03", "util": "si" },
+      { "ruta": "docs/embudo-escritura/publicaciones.md", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4.2, §11, §12.8, §12.9, §15", "util": "si" },
+      { "ruta": "docs/embudo-escritura/06-videos-y-sesiones.md", "seccion": "§1", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "publicaciones, interacciones, grants", "util": "si" },
+      { "ruta": "supabase/migrations/20261221120000_lead_correo_por_email.sql", "util": "si" },
+      { "ruta": "src/lib/migracion-lead-correo.test.ts", "util": "si" },
+      { "ruta": "src/lib/migracion-crm-negocio.test.ts", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": "docs/contenido/perfil-instagram.md", "seccion": "convención de UTM del DM", "util": "parcial" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué utm_medium lleva el enlace del DM de la oferta escritura?",
+        "donde_busco": ["docs/embudo-escritura/publicaciones.md", "docs/embudo-escritura/01-diseno-construccion.md §11"],
+        "respuesta_hallada_en": "publicaciones.md fila 1 (enlace base con utm_medium=social, abreviado con «…» en las demás) y docs/contenido/perfil-instagram.md líneas 33-37 (ig_dm + social)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill reglas-proyecto y la Spec TBD-03 siguen diciendo que se lanza con el dominio de Railway; R1 dice que iapro.cl responde desde el 29-dic-2026.",
+      "firma": "spec/dominio-iapro-cl",
+      "evidencia": [
+        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "extracto": "Se lanza con el dominio de Railway; iapro.cl (enlace de la bio iapro.cl/ig) llega cuando el DNS salga de HostGator." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 226, "extracto": "TBD-03 | Dominio iapro.cl ... | pendiente" },
+        { "ruta": ".fabrica/tareas/142/issue.md", "linea": 44, "extracto": "R1 · Dominio de los enlaces: https://iapro.cl ... iapro.cl ya está en pie y responde (comprobado el 29-dic)." }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RF-59 y el diseño §11 dicen responder a cualquier comentario; R7 (Sergio, 29-dic) manda responder solo al que contiene ESCRITURA. Falta actualizar la Spec.",
+      "firma": "spec/rf59-palabra-clave",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 356, "extracto": "un comentario en una publicación de publicaciones → salida social con la respuesta pública corta y otra con el mensaje directo" },
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 263, "extracto": "comentario en una publicación de publicaciones → respuesta pública corta + DM con el enlace" },
+        { "ruta": ".fabrica/tareas/142/issue.md", "linea": 56, "extracto": "R7 · A qué comentarios se responde: SOLO a los que piden el enlace." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Un documento fuente con enlaces abreviados («…&utm_…») no cumple un criterio de la Spec que pide los cuatro UTM: la premisa «ya existe» del issue era parcial.",
+      "firma": "metodo/premisa-documento-parcial",
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/publicaciones.md", "linea": 13, "extracto": "`…&utm_source=ig_dm&utm_content=e01` (lo manda el DM)" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 354, "extracto": "cada enlace de la tabla lleva utm_source, utm_medium, utm_campaign y utm_content" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/publicaciones-tabla.test.ts › RF-57 · C1",
+      "reglas_relacionadas": ["RF-57"],
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "interacciones_purgar() va en la migración del bloque 2 (RF-57) por orden del issue y la recepción; el bloque 5 (RN-23) solo la llama, sin otra migración.",
+      "firma": "spec/tanda-reparto-migracion",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/142/00-recepcion.md", "linea": 24, "extracto": "| 2 | tabla publicaciones y migración de purga | RF-57 | sí |" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "reglas_relacionadas": ["RN-23", "RO-02"],
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

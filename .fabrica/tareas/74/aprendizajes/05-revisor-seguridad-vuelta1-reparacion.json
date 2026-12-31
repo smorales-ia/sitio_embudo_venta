@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-19T03:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA, candado, severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/reparacion/04-gate.json", "seccion": "C10 (307 medido con curl)", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "next.config.ts", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "util": "si" },
+      { "ruta": "src/components/funnel/DiscardScreen.tsx", "util": "si" },
+      { "ruta": "src/lib/ofertas/escritura.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué criterios concretos hacen que un redirect de next.config.ts sea un redirect abierto o filtre datos (params capturados, `has`, conservación de la query)?",
+        "donde_busco": [".claude/skills/stack-app/SKILL.md", "docs/brain/reglas/"],
+        "respuesta_hallada_en": "El propio next.config.ts y la doc de Next (redirects conserva la query por defecto; sin :param ni has no hay entrada del visitante en el destino)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "seguridad-rep-01",
+      "tipo": "leccion",
+      "resumen": "El guardia de comandos bloqueó un grep de barrido de secretos sobre el diff (patrones genéricos como bearer, api-key, secret, password) con el motivo «una sesión no lanza otra sesión de Claude»: falso positivo. No se reintentó (FA-141) y el barrido se hizo con la herramienta Grep sobre los archivos tocados.",
+      "sintoma": "PreToolUse:Bash bloqueado por guardia-comandos.mjs (ADR-060) en un comando que solo encadenaba git diff y grep -E.",
+      "causa_raiz": "Alguna palabra o forma del patrón del grep coincide con la regla que detecta lanzar otra sesión; la regla no distingue un patrón de búsqueda de un comando real.",
+      "solucion": "Barrer secretos con Grep (herramienta) por archivo, con patrones simples, en vez de un grep largo encadenado al diff.",
+      "prevencion": "Que la regla del guardia que detecta «otra sesión» ignore lo que va dentro de un argumento de grep -E/-iE, o que el revisor de seguridad tenga un paso de barrido propio (script de la fábrica) que el guardia ya conozca.",
+      "firma": "factory/guardia-falso-positivo-barrido-secretos",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- . ':(exclude).fabrica' | grep -E '^\\+' | grep -inE '<patrones genéricos de secreto>'", "extracto": "Bloqueado por el guardia de comandos (.claude/hooks/guardia-comandos.mjs): una sesión no lanza otra sesión de Claude: saldría de los hooks y permisos del proyecto con la credencial del entorno (ADR-060)." }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": ".claude/hooks/guardia-comandos.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en la prueba del guardia: un comando `git diff ... | grep -iE 'bearer|api[_-]?key|secret|password'` debe pasar (no nombra ningún binario de sesión).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "seguridad-rep-02",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor de seguridad no admite la subcarpeta reparacion/ (solo .fabrica/tareas/<id>/05-rev-seguridad… y aprendizajes/05-revisor-seguridad…): el informe de una sesión de reparación no se puede escribir donde el director lo pide y se entrega por mensaje. Misma fricción que probador-rojo, constructor y probador-gate en esta reparación.",
+      "firma": "candado/informe-de-reparacion-en-subcarpeta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs" },
+        { "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «.fabrica/tareas/74/reparacion/05-rev-seguridad.json» está fuera de lo que revisor-seguridad puede escribir (solo .fabrica/tareas/<id>/05-rev-seguridad…, aprendizajes/05-revisor-seguridad…)." },
+        { "ruta": ".fabrica/tareas/74/reparacion/03-construccion.md", "linea": 55 }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/hooks/candado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ampliar el permiso de cada revisor a ^\\.fabrica/tareas/[^/]+/(reparacion/)?05-rev-<x>… y cubrirlo en pnpm test:hooks (necesita OK del responsable: toca el núcleo).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "seguridad-rep-03",
+      "tipo": "leccion",
+      "resumen": "Lista corta para revisar un redirect de next.config.ts: (1) source sin :param que se copie al destination y sin `has` que lea cookie/header/query del visitante → no es redirect abierto; (2) Next conserva la query al redirigir, así que hay que mirar que el enlace de origen no lleve datos personales en la URL; (3) coincidencia exacta no solapa subrutas ni /api; (4) que no exista página, route ni middleware del mismo path.",
+      "firma": "next/revisar-redirect-de-next-config",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "next.config.ts", "linea": 28 },
+        { "ruta": "src/components/funnel/DiscardScreen.tsx", "linea": 20 },
+        { "ruta": "src/lib/ofertas/escritura.ts", "linea": 49 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba que, para cada regla de redirects(), afirme que destination no contiene ':' ni '$' y que no hay `has`, salvo lista blanca explícita.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "seguridad-rep-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La señal que retira el desvío provisorio depende de un único nombre de archivo (src/app/escritura/videos/page.tsx); si RF-56 entra con otra entrada (page.mdx, route group), el desvío taparía la página sin que falle ninguna prueba. Baja: disponibilidad futura, no fuga.",
+      "firma": "tests/senal-de-retiro-por-un-solo-archivo",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/sitio.test.ts", "linea": 90 },
+        { "ruta": "next.config.ts", "linea": 28 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "existsSync de la carpeta src/app/escritura/videos/ en vez del archivo page.tsx.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

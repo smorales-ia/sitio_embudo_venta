@@ -1,0 +1,12 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "content/legal/privacidad.md:52 — la fila nueva promete borrar a los 90 días el identificador de la cuenta, pero la purga diseñada (interacciones_purgar(), 01-spec-RF-57.md:72 y :151) solo borra de interacciones; las salidas social (01-spec-RF-59.md C8 y C12) guardan en carga.id el id de la cuenta o del comentario y en clave el id del comentario o mensaje, sin plazo, y la migración 20261214120000_embudo_escritura.sql:115 no da delete sobre salidas a service_role",
+      "razon": "Fuera del alcance SÍ del bloque 1: su §4 solo abre content/legal/privacidad.md y el texto es el literal de C1 (grep -cxF → 1), que sale de RF-60, RN-23 y R7. El hallazgo es real (lo confirmé en las specs RF-57 y RF-59 y en la migración) y hoy no se recoge ningún dato porque el webhook de RF-59 no está activo. Lo debe cerrar el bloque 2 (migración de RF-57: que interacciones_purgar() borre también de public.salidas las filas con destino = 'social' y creado_en < now() - interval '90 days', con grant delete on public.salidas to service_role y su prueba) o, si no entra ahí, el bloque 5 (RN-23) o INT-1 lo deja como condición antes de activar el webhook. El director lo lleva al bloque 2."
+    }
+  ]
+}

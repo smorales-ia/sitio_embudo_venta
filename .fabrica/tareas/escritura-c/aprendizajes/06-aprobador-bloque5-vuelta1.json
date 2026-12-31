@@ -1,0 +1,102 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T23:20:00Z",
+  "paso": "aprobacion-bloque5-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/estado.json", "seccion": "historial (revision «omitida» por gate rojo) · tanda.bloques[5]", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · §5 RN-19 C1..C14", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "contrato de nombres · tabla C1..C13 · §Aviso · §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "§Desvíos · §Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "seccion": "paso `test` rojo (1 de 493)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "helpers enSe/parchesDe (65-105) · C7 (257-275)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "ESTADOS_FUERA (53) · transicionSe (255-264) · aplicarTransicion (548-590)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.6 líneas 316-326 (RF-53 y RN-19)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Un bloque posterior de la tanda agrega una escritura que un test de un bloque ya cerrado afirmaba que no existía: el gate sale rojo sin que haya nada que arreglar en el código.",
+      "sintoma": "`pnpm test` queda 492/493 con los 13 criterios de RN-19 verdes; el único rojo es `src/lib/correos/secuencia-escritura.test.ts:274` («RF-53 · C7», bloque 3), `expect(parchesDe(f, uid(2))).toHaveLength(0)`, sobre un lead `activo` con `etapa_venta=\"prueba\"` que RN-19 · C4 (bloque 5) manda marcar con `PATCH {correo_estado:\"convertido\"}`. La revisión quedó «omitida» y el bloque gasta una vuelta entera por una aserción colateral.",
+      "causa_raiz": "En modo tanda, los tests de un bloque cerrado fijan el comportamiento del código tal como estaba ese día, incluidos los «no pasa nada» colaterales (`toHaveLength(0)`, `toEqual([])`) que no son el criterio del caso. Un bloque posterior que suma una escritura legítima choca con ellos, y el candado impide que el constructor los ajuste: el rojo no tiene dueño hasta que el aprobador lo asigna a la etapa 2. El probador-rojo del bloque 5 ya había visto el patrón —quitó la aserción equivalente de «RN-20 · C8» del bloque 4 y lo dejó anotado en §Aviso de `02-pruebas.md`— pero no revisó el resto de la suite en busca del mismo choque.",
+      "solucion": "Pendiente `[probador-rojo]` con la línea exacta y el reemplazo que exige RN-19 · C4, dejando dicho que el código no se toca y que `claves(f)` ya prueba lo que «nunca con prueba» quiere decir.",
+      "prevencion": "El probador-rojo de un bloque, al escribir sus casos, corre la suite completa y revisa qué aserciones de bloques anteriores niegan la escritura que este bloque agrega (`toHaveLength(0)`, `toEqual([])`, `not.toHaveBeenCalled` sobre el mismo recurso): las ajusta en la etapa 2, que es la única que puede. Y una aserción colateral de ese tipo se escribe desde el principio como el cuerpo esperado, no como «cero escrituras», cuando el estado del caso cae en una regla que otra RF de la misma tanda va a cubrir.",
+      "firma": "tanda/test-de-bloque-cerrado-niega-escritura-de-bloque-nuevo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-53", "RN-19"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "linea": 274, "extracto": "expect(parchesDe(f, uid(2))).toHaveLength(0);  // uid(2): enSe → correo_estado \"activo\", etapa_venta \"prueba\"" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 259, "extracto": "if (ETAPAS_CONVERTIDAS.has(lead.etapa_venta ?? \"\")) return { correo_estado: \"convertido\" };" },
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "extracto": "§Aviso: «también edité un test del bloque 4: «RN-20 · C8» afirmaba que rebote, queja y baja no escribían en `leads`, lo que RN-19 revierte; quité solo esa aserción»" },
+        { "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts", "extracto": "Tests 1 failed | 25 passed (26) — único rojo de la suite completa (492/493)" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-rojo.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "en modo tanda, tras escribir los tests del bloque, correr la suite completa y listar los tests rojos que no son del bloque: cada uno se resuelve en la etapa 2 (ajuste de la aserción colateral) o se declara en `02-pruebas.md` como contradicción real con la spec",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Con la revisión omitida por gate rojo, el aprobador decide sin ningún `05-rev-*.json`: la única evidencia es el gate, el diff y los Cn.",
+      "sintoma": "`estado.json` registra «revision: omitida» justo después de «gate: rojo», y la carpeta del bloque 5 no tiene ningún `05-rev-*.json` ni captura `05-revisor-*-bloque5-vuelta1.json`. El bloque 5 toca pantalla (`AgendaCorreo.tsx`, `src/app/agendar/page.tsx`) y RN-19 · C7 deja explícitamente el reconocimiento visual al revisor-ui, que no corrió.",
+      "causa_raiz": "El flujo omite la revisión cuando el gate está rojo (ahorra 4 agentes sobre código que va a cambiar), y eso es correcto; pero deja un bloque que toca pantalla sin ninguna mirada de UI hasta la vuelta siguiente, que solo existe si el aprobador pide otra vuelta. Si el rojo fuese ajeno y el aprobador cerrara «listo», el bloque entraría sin revisor alguno.",
+      "solucion": "Decidir `otra_vuelta` por el gate rojo (vuelta 1 de 3) y dejar constancia de que los 4 revisores corren recién en la vuelta 2, con el gate verde.",
+      "prevencion": "Cuando la revisión viene «omitida», el aprobador no puede cerrar `listo` aunque el rojo le parezca ajeno: o pide otra vuelta, o el director relanza la revisión antes de la aprobación. Vale la pena que el estado lo impida.",
+      "firma": "flujo/aprobacion-sin-revisores-por-gate-rojo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["DF-020", "DF-063"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/estado.json", "extracto": "{ \"etapa\": \"gate\", \"resultado\": \"rojo\" } seguido de { \"etapa\": \"revision\", \"resultado\": \"omitida\" }" },
+        { "comando": "ls .fabrica/tareas/escritura-c/aprendizajes | grep bloque5", "extracto": "02-probador-rojo-bloque5.json · 03-constructor-bloque5-vuelta1.json · 04-probador-gate-bloque5-vuelta1.json (ninguna de revisor)" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "extracto": "RN-19 · C7 «… el reconocimiento visual queda al revisor-ui» (02-pruebas.md §Cn sin test)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "leccion",
+      "resumen": "El informe del constructor que declara «este test está mal» ahorra la vuelta entera si trae la línea, el porqué y el reemplazo: el aprobador solo tiene que medirlo contra la Spec.",
+      "sintoma": "`03-construccion.md` §«Tests que creo mal» nombró la línea 274, el estado del lead, el criterio que la contradice (RN-19 · C4) y el reemplazo propuesto; contrastarlo costó un `vitest` de un archivo, un `grep` del código y 12 líneas de la Spec §6.6, y no hizo falta abrir el diff entero.",
+      "causa_raiz": "El contrato del constructor («tests que creo mal: no los toqué, decide el aprobador») funciona cuando el informe trae la evidencia del dominio —qué estado tiene el caso y qué regla lo gobierna— y no solo «el test falla».",
+      "solucion": "Se confirmó con la Spec en la mano: RF-53 pide no mandar `se-e5` a quien tiene prueba (lo prueba `claves(f)`), no pide no escribir nada; RN-19 manda la salida `convertido`. El pendiente va a la etapa 2.",
+      "prevencion": "Mantener en el informe del constructor el formato de esa sección: ruta:línea · aserción literal · estado del caso · criterio que la contradice · reemplazo propuesto · efecto en la suite. Es lo que permite al aprobador zanjar con la Spec sin reconstruir el caso.",
+      "firma": "metodo/informe-de-test-dudoso-con-evidencia",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-111"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "extracto": "«§Tests que creo mal … expect(parchesDe(f, uid(2))).toHaveLength(0) … es exactamente el caso que RN-19 · C4 manda marcar con PATCH {\"correo_estado\":\"convertido\"}»" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 324, "extracto": "RN-19: «Sale de SE … quien crea la cuenta o contrata en el SaaS (`convertido`, RF-55) … Nadie revive»" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/agents/constructor.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

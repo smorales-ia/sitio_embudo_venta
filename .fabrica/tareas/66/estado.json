@@ -1,0 +1,370 @@
+{
+  "id": "66",
+  "titulo": "Tanda: escritura A · cerebro: Supabase, adaptadores y cola de salida",
+  "rama": "fabrica/66-escritura-cerebro-supabase-adaptadores",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-15T11:46:29.572Z",
+      "sesion": "cse_019NUukBkCuusdDVbaJXuJH2"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-15T11:48:30.496Z",
+      "sesion": "cse_019NUukBkCuusdDVbaJXuJH2"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-15T12:11:33.552Z",
+      "sesion": "cse_019NUukBkCuusdDVbaJXuJH2"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2026-12-15T16:17:14.996Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (4 bloques)",
+      "fecha": "2026-12-15T16:27:13.877Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/4 «migración y campo oferta»: empieza",
+      "fecha": "2026-12-15T16:27:13.879Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-15T16:29:23.678Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-15T16:35:13.266Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-15T16:43:17.168Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-15T16:46:54.941Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-15T16:48:18.887Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/4 «adaptadores, batería de contrato y HubSpot con negocios»: empieza",
+      "fecha": "2026-12-15T16:48:18.902Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-15T16:50:30.531Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-15T16:55:02.953Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-15T17:02:32.243Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-15T17:06:19.858Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "en espera: relevo de sesión · corte: límite de uso · reset 2026-12-15T20:50:00.000Z",
+      "fecha": "2026-12-15T17:06:41.782Z",
+      "sesion": "cse_019NUukARunxq3qiPAmHyVD6"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "reanudada",
+      "fecha": "2026-12-15T18:33:41.061Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-15T18:34:54.777Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/4 «cola de salida, rutas firmadas y workflow embudo-salidas»: empieza",
+      "fecha": "2026-12-15T18:34:54.794Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-15T18:38:58.829Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-15T18:45:43.591Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-15T19:18:30.085Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-15T19:22:54.263Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-15T19:24:06.075Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-15T19:25:40.551Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-15T20:03:42.650Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-15T20:06:39.157Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-15T20:07:23.072Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/4 «integración»: empieza",
+      "fecha": "2026-12-15T20:07:23.091Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-15T20:11:45.052Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-15T20:13:20.135Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-15T20:49:53.065Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-15T20:53:43.746Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-15T20:54:41.532Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-15T20:54:41.546Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "en espera: relevo de sesión: sigue la integración",
+      "fecha": "2026-12-15T20:54:51.993Z",
+      "sesion": "cse_012gisQP28pQmNP9jfNiXfeR"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "reanudada",
+      "fecha": "2026-12-15T20:55:59.414Z",
+      "sesion": "cse_019NUukBdSMq1jYtuk3WKNjC"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-15T20:58:03.610Z",
+      "sesion": "cse_019NUukBdSMq1jYtuk3WKNjC"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-15T21:13:21.982Z",
+      "sesion": "cse_019NUukBdSMq1jYtuk3WKNjC"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/67",
+      "fecha": "2026-12-15T21:15:00.801Z",
+      "sesion": "cse_019NUukBdSMq1jYtuk3WKNjC"
+    }
+  ],
+  "tanda": {
+    "fase": "cerrada",
+    "rfs": [
+      "RF-42",
+      "RF-50",
+      "RF-43",
+      "RF-44",
+      "RN-15",
+      "RN-16",
+      "INT-1"
+    ],
+    "bloque_actual": 4,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "migración y campo oferta",
+        "rfs": [
+          "RF-42",
+          "RF-50"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "6d66d156ffeeb633c9fb87e05488092273b040ff",
+        "archivos": [
+          "src/lib/lead.test.ts",
+          "src/lib/lead.ts",
+          "src/lib/migracion-escritura.test.ts",
+          "src/lib/registroLead.test.ts",
+          "src/lib/supabase.test.ts",
+          "src/lib/supabase.ts",
+          "supabase/migrations/20261214120000_embudo_escritura.sql"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "adaptadores, batería de contrato y HubSpot con negocios",
+        "rfs": [
+          "RF-43"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "46da5da87402eeabd494dc0ed402ef5f34e8ec2d",
+        "archivos": [
+          "src/lib/proveedores/agenda.ts",
+          "src/lib/proveedores/contrato.test-kit.ts",
+          "src/lib/proveedores/correo.ts",
+          "src/lib/proveedores/crm.ts",
+          "src/lib/proveedores/elegir.test.ts",
+          "src/lib/proveedores/elegir.ts",
+          "src/lib/proveedores/hubspot-crm.test.ts",
+          "src/lib/proveedores/hubspot-crm.ts",
+          "src/lib/proveedores/interfaces.test.ts",
+          "src/lib/proveedores/social.ts"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "cola de salida, rutas firmadas y workflow embudo-salidas",
+        "rfs": [
+          "RF-44",
+          "RN-15",
+          "RN-16"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 2,
+        "causa": null,
+        "commit": "f888a6108849a19aceeff409dfcf16893cd982a7",
+        "archivos": [
+          "n8n/codigo/salidas.d.mts",
+          "n8n/codigo/salidas.mjs",
+          "n8n/workflows/pruebas/embudo-salidas.json",
+          "src/app/api/salidas/hecha/route.ts",
+          "src/app/api/salidas/pendientes/route.ts",
+          "src/lib/n8n-sin-negocio.test.ts",
+          "src/lib/registroLead.test.ts",
+          "src/lib/registroLead.ts",
+          "src/lib/salidas-n8n.test.ts",
+          "src/lib/salidas-rutas.test.ts",
+          "src/lib/salidas.test.ts",
+          "src/lib/salidas.ts",
+          "supabase/migrations/20261214120000_embudo_escritura.sql"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "3286e4b10e3bda64dc9ddb29cade1c90d09f4fab",
+        "archivos": [
+          "src/lib/integracion-cerebro.test.ts",
+          "src/lib/salidas.ts",
+          "supabase/migrations/20261214120000_embudo_escritura.sql"
+        ]
+      }
+    ]
+  },
+  "issue_huella": "90a1a07b7676143b"
+}

@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 87,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk9aedeCn9E3CotQUfu",
+  "fecha": "2026-12-21T19:24:09Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 24,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Una tarea desbloqueada porque el responsable aplicó el cambio en dev por otro PR recorre las 7 etapas con un diff vacío y la auditoría da FALLA en los criterios que miden el diff; el PR borrador ya abierto se actualiza con PATCH del cuerpo porque no se puede abrir otro PR con la misma rama.",
+      "firma": "desbloqueo/cambio-ya-en-integracion",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-108", "FA-186"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff --stat origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "gh api repos/smorales-ia/sitio_embudo_venta/pulls?head=…", "extracto": "90 open draft=true [BLOQUEADO] …" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

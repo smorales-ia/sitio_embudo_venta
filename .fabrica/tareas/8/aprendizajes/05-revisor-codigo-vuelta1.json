@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-11-28T16:10:00.000Z",
+  "issue": 8,
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/8/03-construccion.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Tipo de retorno redundante (literal intersectado con LeadInput) en leadDelCelular.",
+      "firma": "metodo/tipo-redundante",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "Read src/lib/embudo.ts", "extracto": "{ email: string; paso: \"agenda\"; telefono: string } & LeadInput" }
+      ],
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

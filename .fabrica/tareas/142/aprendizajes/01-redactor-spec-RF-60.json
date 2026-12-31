@@ -1,0 +1,115 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T14:30:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/issue.md", "seccion": "Cuerpo, Lo que YA está construido, Respuestas R1-R7", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/00-recepcion.md", "seccion": "Bloques, Dudas 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/contexto.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-60, RN-23, §3, §6.9", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§3 (196-204), §6.9 (350-361)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "§4 línea 120, §11 (255-270), §15 (401-412)", "util": "si" },
+      { "ruta": "content/legal/privacidad.md", "util": "si" },
+      { "ruta": "src/lib/tokens.test.ts", "util": "parcial" },
+      { "ruta": "src/lib/legal.ts", "util": "parcial" },
+      { "ruta": "src/config/empresa.ts", "seccion": "fechaActualizacion", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto, rama_integracion", "util": "si" },
+      { "ruta": ".fabrica/tareas/112/01-spec.md", "seccion": "patrón de criterios grep para un legal", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es el texto literal de la fila de Meta para comentarios y mensajes en la política?",
+        "donde_busco": ["docs/_md RF-60", "docs/embudo-escritura/01-diseno-construccion.md §11 y §15", "docs/decisiones-equipo.md", "issue.md"],
+        "respuesta_hallada_en": "ninguna fuente lo fija: la Spec da el contenido (qué se guarda, 90 días, finalidad) y la spec redacta el literal para que Sergio lo apruebe en el PR"
+      },
+      {
+        "pregunta": "¿Con qué base legal se tratan los comentarios y mensajes de redes?",
+        "donde_busco": ["docs/_md §3 y §6.9", "docs/embudo-escritura/01-diseno-construccion.md §15", "content/legal/privacidad.md §3"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-60 pide solo la fila de proveedores; la política queda sin fila en §2 (dato recolectado) ni base legal en §3 para comentarios y mensajes.",
+      "sintoma": "La tabla de finalidades y bases legales no cubre la nueva finalidad «responder con el enlace».",
+      "causa_raiz": "RF-60 y RN-23 fijan qué dice la fila de Meta, pero no la base legal ni el dato en §2.",
+      "prevencion": "Un RF que agrega un tratamiento a la política nombra también su fila de §2 y su base legal de §3.",
+      "firma": "spec/base-legal-comentarios-redes",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-60", "RN-23"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 203, "extracto": "RF-60 | content/legal/privacidad.md lista a Meta también como proveedor de «comentarios y mensajes en Instagram y Facebook» (qué se guarda ...; retención 90 días; finalidad: responder con el enlace)" },
+        { "ruta": "content/legal/privacidad.md", "linea": 29, "extracto": "| Finalidad | Base legal |" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El literal legal de la fila de Meta no existe en ninguna fuente: la spec lo redacta desde RF-60, RN-23 y R7 y Sergio lo aprueba en el PR.",
+      "sintoma": "La Spec fija el contenido de la fila, no su texto; los legales los aprueba Sergio.",
+      "causa_raiz": "No hay documento de decisiones para content/legal/ (en #112 el literal venía en el issue).",
+      "prevencion": "Un pedido que cambie content/legal/ trae el texto literal en el issue o en el documento de diseño.",
+      "firma": "spec/literal-legal-sin-fuente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-60"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 410, "extracto": "privacidad.md: Meta pasa de «medición (Pixel)» a «medición, comentarios y mensajes»" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "Con R7 la finalidad de la fila dice «cuando nos lo pides»: no todo comentario recibe respuesta, pero todos se guardan.",
+      "sintoma": "RF-59 en la Spec responde a todo comentario en una publicación propia; R7 lo restringe a los que traen ESCRITURA.",
+      "causa_raiz": "La respuesta R7 del responsable cambió el comportamiento después de escrita la Spec.",
+      "solucion": "La política no promete responder todos los comentarios; el cambio en RF-59 queda para el bloque 4 y la integración.",
+      "firma": "spec/r7-palabra-clave-en-politica",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-59", "RF-60"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 356, "extracto": "un comentario en una publicación de publicaciones → salida social con la respuesta pública corta y otra con el mensaje directo" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "En un criterio con grep -F, un patrón que empieza con «-» va con -e, o grep lo lee como opción.",
+      "sintoma": "La viñeta «- Consentimiento para emails…» de privacidad.md empieza con guion.",
+      "solucion": "grep -A1 -xF -e '- Consentimiento…' en el Verifica de C3.",
+      "firma": "comandos/grep-patron-con-guion",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "content/legal/privacidad.md", "linea": 66, "extracto": "- Consentimiento para emails: hasta que lo retires." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Revisar los Verifica de las specs: un grep -F cuyo patrón empieza con '-' sin -e",
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

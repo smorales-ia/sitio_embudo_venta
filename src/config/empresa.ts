@@ -8,7 +8,7 @@ export const empresa = {
   rut: "",
   domicilio: "San Martín 70, oficina 4, Concepción, Chile",
   emailPrivacidad: "contacto@iapro.cl",
-  fechaActualizacion: "25 de noviembre de 2026",
+  fechaActualizacion: "29 de diciembre de 2026",
 } as const;
 
 export type DatosEmpresa = Record<keyof typeof empresa, string>;

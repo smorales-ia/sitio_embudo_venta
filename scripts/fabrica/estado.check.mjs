@@ -13,7 +13,7 @@ import { PASOS_COMPLETOS, PASOS_LIVIANOS } from './alcance.mjs'
 import {
   ARCHIVO_RESUMEN, avanzar, bloquear, bloquearBloque, candadoTanda, carpetaBloque, carpetaTarea, construir, esperar, huellaIssue, idsDelMapa, idsDeTanda, iniciar,
   leer, leerBloques, marca, MAX_VUELTAS, mezcla, motorActual, pedido, reanudar, requisitosDeTanda, respuestas, retomar, sesionActual, texto, vuelta,
-  desbloquear, MAX_DESBLOQUEOS, reabrir, reparar, reparacionesPendientes,
+  desbloquear, MAX_DESBLOQUEOS, reabrir, reparar, reparacionesPendientes, CLAVE_AUDITORIA, NOMBRE_AUDITORIA, resumenTanda,
 } from './estado.mjs'
 import { paraRetomar } from './frenos.mjs'
 import { declaraBloqueo, lineaBloqueo } from './bloqueo.mjs'
@@ -178,6 +178,28 @@ test('rechaza saltos, etapas inventadas y resultados vacíos', () => {
   rechaza(() => avanzar(raiz, ID, 'recepcion', ' '), /falta el resultado/)
   assert.equal(avanzar(raiz, ID, 'recepcion', 'ok').etapa, 'spec')
   rechaza(() => avanzar(raiz, ID, 'recepcion', 'ok'), /fuera de orden/)
+})
+
+// DF-036 · fabrica#5: con adjuntos (adjuntos/INDICE.md) la recepción no se cierra sin su resumen 00-adjuntos.md.
+const indiceAdjuntos = (raiz) => {
+  mkdirSync(join(carpetaTarea(raiz, ID), 'adjuntos'), { recursive: true })
+  escribe(raiz, join('adjuntos', 'INDICE.md'), '# Adjuntos\n| n | archivo |\n|---|---|\n| 1 | pedido.docx |\n')
+}
+
+test('DF-036 · con adjuntos, «recepcion ok» exige 00-adjuntos.md; sin adjuntos, no lo pide', () => {
+  const raiz = nuevaRaiz()
+  iniciar(raiz, ID, 'x', RAMA)
+  INFORMES.recepcion(raiz)
+  indiceAdjuntos(raiz)
+  rechaza(() => avanzar(raiz, ID, 'recepcion', 'ok'), /falta 00-adjuntos\.md: el pedido trae adjuntos .*DF-036/)
+  assert.equal(leer(raiz, ID).etapa, 'recepcion')
+  escribe(raiz, '00-adjuntos.md', '# Adjuntos\n- pedido.docx §1: resumen\n')
+  assert.equal(avanzar(raiz, ID, 'recepcion', 'ok').etapa, 'spec')
+  // Sin índice de adjuntos, la recepción se cierra como siempre.
+  const sin = nuevaRaiz()
+  iniciar(sin, ID, 'x', RAMA)
+  INFORMES.recepcion(sin)
+  assert.equal(avanzar(sin, ID, 'recepcion', 'ok').etapa, 'spec')
 })
 
 test('exige el informe de cada etapa, bien formado y de esta pasada', () => {
@@ -523,6 +545,71 @@ test('informe commiteado y sin cambios = pasada anterior, aunque la hora sea nue
   assert.equal(avanzar(raiz, ID, 'construccion', 'ok').etapa, 'gate')
 })
 
+// #1129: un revisor que aprueba sin hallazgos en dos vueltas escribe el mismo JSON byte a byte. Su informe vale si la
+// captura de ESTA vuelta es nueva (sin commitear); un informe viejo con hora nueva, o con una captura que no lo prueba, no.
+/** Repo git con la tarea en «revision» de la vuelta 2 y todo lo de la vuelta 1 (informes y capturas) commiteado. */
+function revisionVuelta2() {
+  const raiz = nuevaRaiz()
+  const g = (...a) => {
+    const r = spawnSync(GIT, ['-c', 'user.name=prueba', '-c', 'user.email=prueba@ejemplo.invalid', ...a], { cwd: raiz, encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+  }
+  g('init', '-q')
+  llevarHasta(raiz, 'revision')
+  INFORMES.revision(raiz)
+  for (const x of REVISORES) captura(raiz, x, '-vuelta1')
+  avanzar(raiz, ID, 'revision', 'ok')
+  INFORMES.aprobacion(raiz, 'otra_vuelta')
+  vuelta(raiz, ID)
+  escribe(raiz, '03-construccion.md', '# Construcción · vuelta 2\n')
+  avanzar(raiz, ID, 'construccion', 'ok')
+  INFORMES.gate(raiz)
+  avanzar(raiz, ID, 'gate', 'verde')
+  g('add', '-A'); g('commit', '-q', '-m', 'hasta el gate de la vuelta 2')
+  return { raiz, g }
+}
+const REVISORES = ['seguridad', 'codigo', 'ux', 'ui']
+const captura = (r, x, sufijo, datos = { version: 3, agente: `revisor-${x}`, items: [] }) =>
+  escribe(r, join('aprendizajes', `05-revisor-${x}${sufijo}.json`), datos)
+
+test('#1129 · dos vueltas con el informe del revisor idéntico: vale con su captura nueva de la vuelta', { skip: !hayGit && 'sin git' }, () => {
+  const { raiz } = revisionVuelta2()
+  INFORMES.revision(raiz) // los 4 reescriben lo mismo, byte a byte
+  for (const x of ['seguridad', 'codigo', 'ux']) captura(raiz, x, '-vuelta2')
+  // sin la captura de ui no hay prueba de que corrió en esta vuelta: solo ese se rechaza, y el mensaje dice qué falta
+  assert.throws(() => avanzar(raiz, ID, 'revision', 'ok'), (e) =>
+    /05-rev-ui\.json es de una pasada anterior.*aprendizajes\/05-revisor-ui-vuelta2\.json/.test(e.message) && !/05-rev-(seguridad|codigo|ux)/.test(e.message))
+  captura(raiz, 'ui', '-vuelta2')
+  assert.equal(avanzar(raiz, ID, 'revision', 'ok').etapa, 'aprobacion')
+})
+
+test('#1129 · un informe viejo con hora nueva se sigue rechazando: ninguna de estas capturas prueba la vuelta', { skip: !hayGit && 'sin git' }, () => {
+  const { raiz, g } = revisionVuelta2()
+  const dir = carpetaTarea(raiz, ID)
+  const rechazados = () => { try { avanzar(raiz, ID, 'revision', 'ok'); return [] } catch (e) { return REVISORES.filter((x) => e.message.includes(`05-rev-${x}.json es de una pasada anterior`)) } }
+  const ponerHora = (nombre, ms) => utimesSync(join(dir, nombre), new Date(Date.now() + ms), new Date(Date.now() + ms))
+  // checkout nuevo: todo con hora de ahora, nada reescrito
+  for (const x of REVISORES) { ponerHora(`05-rev-${x}.json`, 5000); ponerHora(join('aprendizajes', `05-revisor-${x}-vuelta1.json`), 5000) }
+  assert.deepEqual(rechazados(), REVISORES)
+  captura(raiz, 'seguridad', '-vuelta1', { version: 3, agente: 'revisor-seguridad', items: [], fecha: 'otra' }) // de otra vuelta
+  captura(raiz, 'codigo', '-vuelta2', { version: 3, agente: 'revisor-ui', items: [] }) // de otro agente
+  captura(raiz, 'ux', '-vuelta2', '{ a medias') // ilegible
+  captura(raiz, 'ui', '-vuelta20') // 20 no es 2
+  assert.deepEqual(rechazados(), REVISORES)
+  // capturas buenas de la vuelta 2, pero ya commiteadas (sesión cortada y clon nuevo): no prueban esta pasada
+  for (const x of REVISORES) captura(raiz, x, '-vuelta2')
+  g('add', '-A'); g('commit', '-q', '-m', 'capturas de la vuelta 2')
+  for (const x of REVISORES) ponerHora(join('aprendizajes', `05-revisor-${x}-vuelta2.json`), 5000)
+  assert.deepEqual(rechazados(), REVISORES)
+  // el revisor corre de nuevo en la sesión que retoma y deja su captura con sufijo: ahora sí
+  for (const x of REVISORES) captura(raiz, x, '-vuelta2-reanudacion')
+  // …salvo el informe que nadie reescribió en esta etapa (hora vieja): la captura sola no basta
+  ponerHora('05-rev-ui.json', -3600e3)
+  assert.deepEqual(rechazados(), ['ui'])
+  INFORMES.revision(raiz)
+  assert.equal(avanzar(raiz, ID, 'revision', 'ok').etapa, 'aprobacion')
+})
+
 // ── Modo tanda (T1 · T2 · T4 · DF-041) ─────────────────────────────────────
 // Bloques como los escribe la recepción: k · Bloque · RF · Base (el primero, base: si falla, la tanda se detiene).
 const TRES = [['1', 'acceso y rol', 'RF-60', 'sí'], ['2', 'lista de solicitudes', 'RF-61', 'no'], ['3', 'detalle', 'RF-62', 'no']]
@@ -552,6 +639,23 @@ function bloqueListo(raiz) {
   INFORMES.aprobacion(raiz, 'listo', leer(raiz, ID).vueltas)
   return avanzar(raiz, ID, 'aprobacion', 'listo')
 }
+test('#1129 · en una tanda, la captura que vale es la del bloque en curso', { skip: !hayGit && 'sin git' }, () => {
+  const raiz = nuevaRaiz()
+  const g = (...a) => assert.equal(spawnSync(GIT, ['-c', 'user.name=prueba', '-c', 'user.email=prueba@ejemplo.invalid', ...a], { cwd: raiz }).status, 0)
+  g('init', '-q')
+  tandaNueva(raiz, TRES, { specs: true })
+  construir(raiz, ID)
+  INFORMES.pruebas(raiz); avanzar(raiz, ID, 'pruebas', 'rojo')
+  INFORMES.construccion(raiz); avanzar(raiz, ID, 'construccion', 'ok')
+  INFORMES.gate(raiz); avanzar(raiz, ID, 'gate', 'verde')
+  INFORMES.revision(raiz)
+  g('add', '-A'); g('commit', '-q', '-m', 'informes ya commiteados')
+  INFORMES.revision(raiz)
+  for (const x of REVISORES) { captura(raiz, x, '-vuelta1'); captura(raiz, x, '-bloque2-vuelta1') }
+  rechaza(() => avanzar(raiz, ID, 'revision', 'ok'), /falta su captura nueva aprendizajes\/05-revisor-codigo-bloque1-vuelta1\.json/)
+  for (const x of REVISORES) captura(raiz, x, '-bloque1-vuelta1')
+  assert.equal(avanzar(raiz, ID, 'revision', 'ok').etapa, 'aprobacion')
+})
 const archivosDe = (raiz) => readdirSync(carpetaTarea(raiz, ID)).sort()
 
 test('T2 · contrato: iniciar --tanda crea «tanda» y la recepción fija los bloques de su tabla', () => {
@@ -574,6 +678,16 @@ test('T2 · contrato: iniciar --tanda crea «tanda» y la recepción fija los bl
   assert.deepEqual(t.bloques[1], { k: 2, nombre: 'lista', rfs: ['RF-61', 'RF-62'], base: false, etapa: 'spec', resultado: null, vueltas: 0, causa: null, commit: null, archivos: [] })
   assert.equal(t.bloques[0].base, true)
   assert.equal(t.fase, 'specs')
+})
+
+test('DF-036 · en una tanda, la recepción con adjuntos también exige 00-adjuntos.md', () => {
+  const raiz = nuevaRaiz()
+  iniciar(raiz, ID, 'Tanda chica', RAMA, { tanda: true })
+  recepcionTanda(raiz)
+  indiceAdjuntos(raiz)
+  rechaza(() => avanzar(raiz, ID, 'recepcion', 'ok'), /falta 00-adjuntos\.md/)
+  escribe(raiz, '00-adjuntos.md', '# Adjuntos\n- pedido.docx §1: resumen\n')
+  assert.deepEqual(avanzar(raiz, ID, 'recepcion', 'ok').tanda.rfs, ['RF-60', 'RF-61', 'RF-62'])
 })
 
 test('DF-049 · una tanda sin requisitos de la Spec (solo INT-1) o con uno que el mapa no tiene se rechaza en la recepción', () => {
@@ -767,7 +881,26 @@ test('DF-047 · tanda: si el issue cambió tras la fase specs (respuestas «Bloq
   assert.equal(e.issue_huella, huellaIssue(issueMd(CON_RESPUESTAS)))
   assert.equal(e.tanda.respec, undefined)
   assert.ok(e.historial.some((h) => /respuestas: el issue cambió desde la fase specs/.test(h.resultado)))
-  rechaza(() => respuestas(raiz, ID), /vale solo tras la fase specs/)
+  // con la tanda ya construyendo, el mismo issue no cambia nada
+  assert.equal(respuestas(raiz, ID).accion, 'sin-cambios')
+  // …y si el responsable responde ahora, la respuesta no se pierde: los bloques que no empiezan aún pueden tomarla
+  escribe(raiz, 'issue.md', issueMd(`${CON_RESPUESTAS}\n- INT-1 · P1: la (a)`))
+  const tarde = respuestas(raiz, ID)
+  assert.equal(tarde.accion, 'tarde-tanda')
+  assert.deepEqual([tarde.bloques, tarde.rfs], [[2, 3, 4], ['RF-61', 'RF-62', 'INT-1']])
+  assert.equal(leer(raiz, ID).tanda.respec, undefined, 'no reescribe el estado: solo informa')
+  const corre = (...a) => spawnSync(process.execPath, [SCRIPT, ...a, '--raiz', raiz], { encoding: 'utf8' })
+  const salida = corre('respuestas', ID)
+  assert.equal(salida.status, 0)
+  assert.match(salida.stdout, /^TARDE · el issue de la tanda 42 cambió después de la fase specs/)
+  assert.match(salida.stdout, /relanza redactor-spec para RF-61, RF-62, INT-1 \(bloques 2, 3, 4\)/)
+  assert.match(salida.stdout, /lo ya cerrado no se rehace \(para eso, «reabrir 42 <k> …»\)/)
+  // en la fase specs sin terminar (la spec todavía no se cierra) sigue siendo un uso incorrecto
+  const enSpec = nuevaRaiz()
+  iniciar(enSpec, ID, 'Tanda chica', RAMA, { tanda: true })
+  escribe(enSpec, 'issue.md', issueMd(PEDIDO))
+  recepcionTanda(enSpec); avanzar(enSpec, ID, 'recepcion', 'ok')
+  rechaza(() => respuestas(enSpec, ID), /vale solo tras la fase specs/)
 })
 
 test('DF-047 · tanda de antes del cambio (sin huella) y línea de comandos de «respuestas»', () => {
@@ -993,6 +1126,40 @@ test('T2 · ensayo de 2 bloques en git: un commit «cierra el bloque k/n» por b
   assert.ok(existsSync(join(carpetaBloque(raiz, ID, 2), '06-aprobacion.json')))
 })
 
+test('T2b · lo que la tanda trajo de ponerse al día con la integración no entra en el bloque (DF-042)', { skip: !hayGit && 'sin git' }, () => {
+  const raiz = nuevaRaiz()
+  const g = (...a) => {
+    const r = spawnSync(GIT, ['-c', 'user.name=prueba', '-c', 'user.email=prueba@ejemplo.invalid', ...a], { cwd: raiz, encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+    return r.stdout
+  }
+  const refInt = ['refs', 'remotes', 'origin', configFactory().repo.rama_integracion].join('/')
+  g('init', '-q')
+  tandaNueva(raiz, [['1', 'acceso y rol', 'RF-60', 'sí'], ['2', 'lista', 'RF-61', 'no']], { specs: true })
+  g('add', '-A'); g('commit', '-q', '-m', 'docs(x): specs de la tanda #42')
+  g('update-ref', refInt, 'HEAD') // la integración existe y es el punto de partida de la tanda
+  construir(raiz, ID)
+  mkdirSync(join(raiz, 'lib'), { recursive: true })
+  writeFileSync(join(raiz, 'lib', 'rf-60.ts'), 'export const a = 1\n')
+  bloqueListo(raiz)
+  g('add', '-A'); g('commit', '-q', '-m', 'feat(x): cierra el bloque 1/2 de #42 · acceso y rol')
+
+  // Otra tarea entra a la integración con un archivo suyo y la tanda se pone al día: ese archivo llega por el merge.
+  const enLaTanda = g('rev-parse', 'HEAD').trim()
+  g('checkout', '-q', '-b', 'otra', refInt)
+  mkdirSync(join(raiz, 'lib'), { recursive: true }) // ese commit todavía no tiene lib/
+  writeFileSync(join(raiz, 'lib', 'de-otra-tarea.ts'), 'export const z = 9\n')
+  g('add', '-A'); g('commit', '-q', '-m', 'feat(x): archivo de otra tarea')
+  g('update-ref', refInt, 'HEAD')
+  g('checkout', '-q', enLaTanda)
+  g('merge', '-q', '--no-edit', refInt)
+  assert.ok(existsSync(join(raiz, 'lib', 'de-otra-tarea.ts')), 'el merge trajo el archivo de la otra tarea')
+
+  writeFileSync(join(raiz, 'lib', 'rf-61.ts'), 'export const b = 2\n')
+  // Sin el descuento, el bloque 2 reservaría también lib/de-otra-tarea.ts y frenaría a quien la toque.
+  assert.deepEqual(bloqueListo(raiz).tanda.bloques[1].archivos, ['lib/rf-61.ts'])
+})
+
 // ── DF-108 · desbloquear: arreglada la causa, la tarea sigue donde quedó sin rehacer lo hecho ──────────────
 test('DF-108 · tanda: desbloquear deja los bloques listos y los PARCIAL, y sigue desde el bloque que se bloqueó, en relevo', () => {
   const raiz = nuevaRaiz()
@@ -1047,7 +1214,7 @@ test('FA-187 · autoreparación: con los bloques terminados, el PARCIAL se rehac
   assert.equal(e.tanda.fase, 'integracion')
   assert.equal(e.etapa, 'riesgo')
   assert.deepEqual(reparacionesPendientes(e).map((x) => x.k), [2])
-  assert.match(texto(e), /REPARACIÓN PENDIENTE \(FA-187\) · bloques 2/)
+  assert.match(texto(e), /REPARACIÓN PENDIENTE \(FA-187\) · bloque 2/)
   const corre = (...a) => spawnSync(process.execPath, [SCRIPT, ...a, '--raiz', raiz], { encoding: 'utf8' })
   const pend = corre('reparaciones', ID)
   assert.equal(pend.status, 3)
@@ -1102,6 +1269,86 @@ test('FA-187 · autoreparación: con los bloques terminados, el PARCIAL se rehac
   assert.deepEqual(reabrir(r3, ID, 2, 'PR #1002').reabiertos, [2])
   assert.equal(leer(r3, ID).tanda.fase, 'construccion')
   assert.deepEqual(reparacionesPendientes({ etapa: 'pr' }), [])
+})
+
+test('FA-187 · la auditoría en FALLA queda en el estado y «reparaciones» la pide (no es de ningún bloque)', () => {
+  // Una tanda cuyos bloques cerraron todos «listo» pero cuya auditoría ciega salió FALLA no dejaba nada pendiente:
+  // «reparaciones» salía SIN PENDIENTES y la tanda siguiente partía con la auditoría sin resolver (caso real: la
+  // tanda B de un proyecto cerró con VEREDICTO: FALLA e INTEGRACIÓN: FALLA y la fábrica no lo supo).
+  const auditoriaTanda = (r, veredicto, integracion) =>
+    escribe(r, '08-auditoria.md', `VEREDICTO: ${veredicto}\n\nINTEGRACIÓN: ${integracion}\n\n| criterio | OK |\n`)
+  const cierraTanda = (r, veredicto, integracion) => {
+    tandaNueva(r, TRES, { specs: true })
+    construir(r, ID)
+    bloqueListo(r); bloqueListo(r); bloqueListo(r) // los tres listos → fase integración
+    assert.deepEqual([leer(r, ID).tanda.fase, leer(r, ID).etapa], ['integracion', 'riesgo'])
+    INFORMES.riesgo(r, 'alto'); avanzar(r, ID, 'riesgo', 'alto')
+    auditoriaTanda(r, veredicto, integracion)
+    return avanzar(r, ID, 'auditoria', veredicto)
+  }
+
+  // FALLA en las dos líneas: queda en el estado y es una reparación pendiente, sin bloque
+  const raiz = nuevaRaiz()
+  let e = cierraTanda(raiz, 'FALLA', 'FALLA')
+  assert.deepEqual([e.tanda.auditoria.veredicto, e.tanda.auditoria.integracion], ['FALLA', 'FALLA'])
+  assert.deepEqual(reparacionesPendientes(e).map((x) => x.k), [CLAVE_AUDITORIA])
+  assert.equal(reparacionesPendientes(e)[0].nombre, NOMBRE_AUDITORIA)
+  assert.match(reparacionesPendientes(e)[0].causa, /FALLA \(veredicto e integración\)/)
+  assert.match(texto(e), /REPARACIÓN PENDIENTE \(FA-187\) · auditoría/)
+  assert.match(resumenTanda(raiz, e), /\*\*Reparación pendiente \(FA-187\):\*\* auditoría/)
+  const corre = (...a) => spawnSync(process.execPath, [SCRIPT, ...a, '--raiz', raiz], { encoding: 'utf8' })
+  const pend = corre('reparaciones', ID)
+  assert.equal(pend.status, 3)
+  assert.match(pend.stdout, /- auditoría «auditoría ciega»: la auditoría quedó en FALLA/)
+  assert.match(pend.stdout, /reparar 42 auditoria "<cómo>"/)
+  // se anota igual que un bloque, con las mismas formas, y entonces ya no queda nada pendiente
+  rechaza(() => reparar(raiz, ID, CLAVE_AUDITORIA, 'lo vemos después'), /empezando con una de estas formas/)
+  rechaza(() => reparar(raiz, ID, 9, 'arreglado: x'), /no tiene el bloque «9»/)
+  const rep1 = corre('reparar', ID, CLAVE_AUDITORIA, 'arreglado: PR #2000 cierra los tres puntos')
+  assert.equal(rep1.status, 0)
+  assert.match(rep1.stdout, /OK · tanda 42 · auditoría: reparación anotada/)
+  e = leer(raiz, ID)
+  assert.equal(e.tanda.reparaciones[CLAVE_AUDITORIA].como, 'arreglado: PR #2000 cierra los tres puntos')
+  assert.match(e.historial.at(-1).resultado, /^reparación de la auditoría: arreglado: PR #2000/)
+  assert.deepEqual(reparacionesPendientes(e), [])
+  assert.match(corre('reparaciones', ID).stdout, /SIN PENDIENTES/)
+  rechaza(() => reparar(raiz, ID, CLAVE_AUDITORIA, 'arreglado: otra vez'), /no quedó en FALLA sin resolver/)
+
+  // el veredicto puede estar en PASA y fallar solo la integración (una tanda audita las dos cosas)
+  const r2 = nuevaRaiz()
+  const e2 = cierraTanda(r2, 'PASA', 'FALLA')
+  assert.deepEqual(reparacionesPendientes(e2).map((x) => x.k), [CLAVE_AUDITORIA])
+  assert.match(reparacionesPendientes(e2)[0].causa, /FALLA \(integración\)/)
+
+  // las dos en PASA: nada que reparar, y «reparar auditoria» se rechaza
+  const r3 = nuevaRaiz()
+  const e3 = cierraTanda(r3, 'PASA', 'PASA')
+  assert.deepEqual([e3.tanda.auditoria.veredicto, e3.tanda.auditoria.integracion], ['PASA', 'PASA'])
+  assert.deepEqual(reparacionesPendientes(e3), [])
+  rechaza(() => reparar(r3, ID, CLAVE_AUDITORIA, 'arreglado: nada'), /no quedó en FALLA sin resolver/)
+
+  // reabrir un bloque borra el veredicto viejo y lo anotado sobre él: la auditoría se corre de nuevo
+  const r4 = nuevaRaiz()
+  tandaNueva(r4, TRES, { specs: true })
+  construir(r4, ID)
+  bloqueListo(r4)
+  INFORMES.pruebas(r4); avanzar(r4, ID, 'pruebas', 'rojo')
+  bloquearBloque(r4, ID, 'aprobacion: falta una decisión')
+  bloqueListo(r4)
+  INFORMES.riesgo(r4, 'alto'); avanzar(r4, ID, 'riesgo', 'alto')
+  auditoriaTanda(r4, 'FALLA', 'FALLA')
+  avanzar(r4, ID, 'auditoria', 'FALLA')
+  reparar(r4, ID, CLAVE_AUDITORIA, 'arreglado: PR #2001')
+  const r4e = reabrir(r4, ID, 2, 'PR #2002 arregla la prueba').e
+  assert.equal(r4e.tanda.auditoria, undefined)
+  assert.equal(r4e.tanda.reparaciones[CLAVE_AUDITORIA], undefined)
+  assert.deepEqual(reparacionesPendientes(r4e), [])
+
+  // una tarea suelta (sin tanda) nunca anota auditoría
+  const r5 = nuevaRaiz()
+  llevarHasta(r5, 'auditoria')
+  INFORMES.auditoria(r5, 'FALLA')
+  assert.equal(avanzar(r5, ID, 'auditoria', 'FALLA').tanda, undefined)
 })
 
 test('DF-108 · tanda: --desde reabre solo desde ese bloque; los PARCIAL anteriores y los de spec BLOQUEADA quedan', () => {
@@ -1177,4 +1424,34 @@ test('DF-108 · línea de comandos: desbloquear con --desde', () => {
   const ok = corre('desbloquear', ID, 'arreglo del corte', '--desde', '2')
   assert.equal(ok.status, 0, ok.stderr)
   assert.match(ok.stdout, /OK · tarea 42 desbloqueada · sigue en bloque 2\/3 .*relevo/)
+})
+
+test('DF-109 · reanudar un relevo «corte: sin señal» cuenta como retoma (tope de 2); el corte por límite de uso no', async () => {
+  const { relevoCuenta } = await import('./estado.mjs')
+  const raiz = nuevaRaizCon('construccion')
+  esperar(raiz, ID, 'relevo de sesión · corte: límite de uso · reset 2026-12-07T15:00:00.000Z')
+  reanudar(raiz, ID)
+  assert.equal(leer(raiz, ID).historial.at(-1).resultado, 'reanudada')
+  esperar(raiz, ID, 'relevo de sesión · corte: sin señal'); reanudar(raiz, ID)
+  esperar(raiz, ID, 'relevo de sesión · corte: la sesión terminó sin cerrar'); reanudar(raiz, ID)
+  assert.equal(leer(raiz, ID).historial.at(-1).resultado, 'retomada')
+  esperar(raiz, ID, 'relevo de sesión · corte: sin señal')
+  rechaza(() => reanudar(raiz, ID), /ya se retomó 2 veces en «construccion» sin avanzar/)
+  assert.ok(leer(raiz, ID).espera, 'rechazado: sigue en relevo para que el director la bloquee')
+  assert.equal(relevoCuenta('relevo de sesión · corte: sin señal'), true)
+  assert.equal(relevoCuenta('relevo de sesión · cambio de motor'), false)
+  assert.equal(relevoCuenta('sin cupo: corte: sin señal'), false)
+})
+
+test('DF-109 · con el lease perdido (marca en .git), estado.mjs no escribe nada', async () => {
+  const { escribirMarca } = await import('../../.claude/hooks/lease-marca.mjs')
+  const raiz = nuevaRaizCon('construccion')
+  mkdirSync(join(raiz, '.git'), { recursive: true })
+  escribirMarca(raiz, { id: ID, sesion: 's', ultimo: 'a', perdido: '2026-12-07T12:00:00Z', motivo: 'otra sesión' })
+  const antes = readFileSync(join(carpetaTarea(raiz, ID), 'estado.json'), 'utf8')
+  rechaza(() => esperar(raiz, ID, 'sin cupo'), /perdiste #42/)
+  rechaza(() => retomar(raiz, ID), /perdiste #42/)
+  assert.equal(readFileSync(join(carpetaTarea(raiz, ID), 'estado.json'), 'utf8'), antes)
+  escribirMarca(raiz, { id: ID, sesion: 's', ultimo: 'a', perdido: null })
+  assert.equal(retomar(raiz, ID).vez, 1, 'con el lease propio escribe')
 })

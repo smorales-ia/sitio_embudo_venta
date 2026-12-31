@@ -1,0 +1,30 @@
+# Bibliotecario · tarea #66 (borrador para el barrido, no una decisión)
+40 capturas leídas, todas válidas contra el esquema (no se corrió el validador; revisé las claves de cada archivo). Registro leído solo en lectura.
+
+| ítem (captura) | firma | ¿existe? | destino propuesto | evidencia |
+|---|---|---|---|---|
+| Skill dice n8n ejecuta crm; se construyó «la app lo manda» (3 capturas) | spec/crm-lo-manda-la-app (+ factory/skill-crm-n8n-desalineada, proyecto/skill-automatizacion-crm-en-n8n, spec/cola-salida-credencial-crm) | nueva, 4 capturas ⇒ una sola firma | skill de proyecto `plataforma-automatizacion` (carril reglas); costo alto | 08-auditor-ciego:0, 05-revisor-codigo-bloque3-vuelta1:1, 06-aprobador-bloque3-vuelta1:1, 01-redactor-spec-RF-44:0 |
+| Skill dice toda puerta a HubSpot pasa por hubspot.ts; hay adaptador | spec/puertas-hubspot-adaptador | nueva | skill `plataforma-datos` (carril reglas) | 08-auditor-ciego:1 |
+| Riesgo no marca migraciones, workflows n8n ni src/lib/proveedores/* ni supabase.ts/salidas.ts | factory/riesgo-migracion-supabase, riesgo-workflow-n8n, riesgo-hubspot-subcarpeta, riesgo-escritura-supabase, riesgo-migraciones-sin-patron, patron-riesgo-subcarpeta | nuevas (parientes: factory/riesgo-webhook-y-script-externo, ya con issue pedido) | un solo issue pedido `aprendizaje-a-codigo` (patrones en factory.config.json) | 07-revisor-riesgo:0-3, 01-redactor-spec-RF-50:2 |
+| Id externo sin formato en ruta de API (hallazgo, vuelta del aprobador, corregido) | api/id-externo-en-ruta (+ proyecto/id-externo-sin-formato-en-ruta) | nueva; 3 tareas-bloque, 1 vuelta | RO si repite en otra tarea; hoy escalón bitácora | 05-revisor-seguridad-bloque3-vuelta1:0, 06-aprobador-bloque3-vuelta1:0, 03-constructor-bloque3-vuelta2:0 |
+| Cola crm sin HUBSPOT_TOKEN gasta intentos | api/cola-intentos-por-config-ausente (= entorno/cola-crm-sin-token = api/crm-sin-token-gasta-intentos) | nueva | decisión de producto: issue pedido `decision-de-producto` (tanda B) | 05-revisor-seguridad-bloque4-vuelta1:2, 08-auditor-ciego:2, 06-aprobador-bloque4-vuelta1:1 |
+| Rehacer spec con respuestas: no renumerar criterios (4) | spec/respuestas-sin-renumerar (+ tanda-respuestas-numeracion-estable, respuestas-de-rf-hermanas, respuesta-cruzada-en-tanda) | nueva, alcance factory | buzón de salida si es copia (`es_fabrica` false) | 01-redactor-spec-RF-43:4, RF-44:3, RF-42:3, RN-15:3 |
+| Prueba de texto de migración citada no existe | spec/prueba-modelo-inexistente (= spec/prueba-texto-migracion-inexistente) | nueva | bitácora; corregir la Spec es decisión de Sergio | 01-redactor-spec-RF-42:0, RF-50:1 |
+| Decisiones de producto pendientes | spec/oferta-mas-reciente-sin-oferta-en-empezar, spec/dealname-sin-empresa-ni-nombre, spec/firma-enviar-vs-armar, spec/metrica-cambio-de-oferta, spec/horario-habil-salidas-quien-decide | nuevas | issues pedidos `decision-de-producto` (uno por clave) | 01-redactor-spec-RF-42:1, RF-43:1,3, RF-50:0, RN-15:1 |
+| FA-125 / FA-135 / FA-48 aplicadas | metodo/reutilizar-antes-de-crear (alias metodo/reutilizar-lo-existente), comandos/escribir-con-write-edit, metodo/premisa-medida | existen | solo suman cita | 03-constructor-bloque1..4 |
+| Aprobación en vuelta 1, integración nace verde, gate verde | factory/aprobacion-primera-vuelta, tests/integracion-nace-verde, tests/gate-tanda-verde | nuevas (regla_aplicada) | captura | 06-aprobador-bloque1:0, 02-probador-rojo-bloque4:0, 08-auditor-ciego:3 |
+| Seguridad aplicada (RLS, HMAC, logs, token) | supabase/rls-sin-politicas, api/webhook-firma-antes-de-leer (≈ api/webhook-firma-cuerpo-crudo, existe), secretos/token-fuera-de-errores, secretos/logs-sin-datos-personales | mixto | suman cita / captura | 05-revisor-seguridad-bloque1..3 |
+| Lecciones de técnica de pruebas y n8n | tests/sql-comentario-antes-de-sentencia, tests/migracion-en-postgres-local, tests/cabeceras-objeto-plano, tests/tipos-opcionales-en-deps, n8n/jscode-escapado-sin-terminal, tests/git-en-vitest, secretos/ref-produccion-en-tests, api/email-en-url-hubspot, api/carga-de-cola-lista-cerrada | nuevas | captura (1 tarea, sin costo alto) | 03-constructor-bloque1:0,1; bloque2:2; bloque3:2,3; 05-revisor-seguridad-bloque1:1,2; bloque2:3 |
+| Meta de la fábrica | tanda/pedido-en-integracion, factory/nombre-captura-tanda, factory/pregunta-de-spec-no-recogida, metodo/vuelta-dos-revision-completa, metodo/integracion-revisar-lo-que-el-test-afirma, factory/pendiente-con-limites-y-verificacion-literal | nuevas, alcance factory | buzón de salida (solo si traen síntoma, causa y prevención) | 09-director:0, 05-revisor-seguridad-bloque2:4, 01-redactor-spec-RN-16:1 |
+| Decisiones de Sergio ya tomadas (INT-1, RF-42..RN-15) | spec/cola-salida-quien-manda-crm, spec/respuestas-rf43-fuera-de-la-spec, spec/cola-salida-negocio-en-espera, spec/rn15-adaptador-vs-credenciales-n8n | nuevas | bitácora (historia); el dato vigente va a la skill, no al registro | 01-redactor-spec-INT-1:2, RF-43:0, RF-44:2, RN-15:0 |
+
+Sin Grep del síntoma en `docs/brain/` ni en la bitácora: la fila de las skills (n8n/crm y puertas a HubSpot) es contradicción confirmada solo por las capturas.
+
+## Capturas inválidas
+Ninguna detectada. 04-probador-gate-bloque4-vuelta1.json trae las claves en otro orden (sin efecto).
+
+## lecturas.no_encontrado (corrección del índice o tema + pregunta candidata para la batería, carril reglas)
+- 00-recepcion: dónde vive el verificador HMAC compartido (hallado en src/lib/firma.ts) ⇒ fila en `INDICE.md`.
+- 05-revisor-seguridad-bloque1 y bloque2: no existe regla RO de capa de servidor (`docs/brain/reglas/` solo trae comandos.md y spec.md) ⇒ corregir la referencia del prompt/índice.
+- 05-revisor-seguridad-bloque3: formato de ids de la API Graph; 01-redactor-spec-RN-15: forma del nodo IF «hay filas o no»; RF-43: nombre del negocio sin empresa ni nombre; RF-50: mes de la vista al cambiar de oferta; RF-42: «oferta más reciente manda» ⇒ la mayoría son decisión de producto o dato por documentar en el tema.
+- 08-auditor-ciego: qué pasa con las salidas crm en dev sin token (hallado en elegir.ts y hubspot-crm.ts) ⇒ pregunta candidata de batería (`ambito` proyecto).

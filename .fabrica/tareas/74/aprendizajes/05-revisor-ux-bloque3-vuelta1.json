@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "agente": "revisor-ux",
+  "tarea": 74,
+  "vuelta": 1,
+  "items": [
+    {
+      "alcance": "proyecto",
+      "tipo": "observacion",
+      "texto": "En una tanda, un botón de descarte puede apuntar a una página que otro bloque construye (/escritura/videos); el revisor ux lo anota como baja y lo deja a INT-1."
+    }
+  ]
+}

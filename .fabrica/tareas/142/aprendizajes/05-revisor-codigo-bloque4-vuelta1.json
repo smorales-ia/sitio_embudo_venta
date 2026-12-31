@@ -1,0 +1,53 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T22:04:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿El id que devuelve POST /me/videos de Facebook es el post_id que trae el aviso de un comentario?",
+        "donde_busco": [".claude/skills/plataforma-automatizacion", ".fabrica/tareas/142/01-spec-INT-1.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El id que se guarda al publicar un video en Facebook puede no ser el post_id del aviso de comentario; las pruebas usan ids inventados y no lo detectan",
+      "firma": "api/meta-id-video-distinto-de-post",
+      "alcance": "plataforma:meta",
+      "evidencia": [
+        { "ruta": "src/lib/social.ts", "linea": 247, "extracto": "publicacionExterna: v.post_id" },
+        { "ruta": "n8n/codigo/publicaciones.mjs", "linea": 22, "extracto": "ruta: \"/me/videos\"" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/infra-y-cuentas.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06 se cumplió: las salidas se encolan antes de la fila de interacciones y hay prueba de fallo en cada escritura con reintento",
+      "firma": "api/webhook-orden-de-escrituras",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06"],
+      "evidencia": [{ "ruta": "src/lib/social.test.ts", "extracto": "C14 · RO-06 · fallo en cada escritura y reintento sin duplicar" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

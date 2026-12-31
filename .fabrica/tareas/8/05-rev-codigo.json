@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/embudo.ts",
+      "linea": 29,
+      "detalle": "El tipo de retorno de leadDelCelular intersecta el literal con LeadInput; es redundante y confunde la lectura.",
+      "sugerencia": "Dejar el retorno como LeadInput (o solo el literal) y quitar la intersección."
+    }
+  ]
+}

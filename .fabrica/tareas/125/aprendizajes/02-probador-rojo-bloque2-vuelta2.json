@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-23T05:30:25Z",
+  "paso": "pruebas",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/05-rev-codigo.json", "util": "si" },
+      { "ruta": "src/lib/conversion.test.ts", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "En una ruta que un tercero reintenta, probar el fallo de cada escritura intermedia y la segunda llamada: la idempotencia por etapa puede saltarse lo que faltó encolar.",
+      "firma": "tests/reintento-tras-fallo-a-mitad-de-camino",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/conversion.test.ts",
+          "extracto": "Tests  2 failed | 26 passed (28)  (los dos casos nuevos de reintento; los 26 anteriores no lo detectaban)"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

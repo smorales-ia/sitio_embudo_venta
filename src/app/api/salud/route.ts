@@ -1,21 +1,16 @@
 /**
- * GET /api/salud: dice si la app y Supabase responden, sin devolver datos.
- * Un flujo de n8n la llama una vez al día (Spec TBD-15) para que el proyecto gratis de Supabase
- * no se pause por inactividad (se pausa tras 7 días sin uso).
+ * GET /api/salud: dice si la app y Supabase responden, sin devolver datos (Spec RF-33).
+ * El flujo `supabase-despierto` del n8n de iapro la llama una vez al día para que el proyecto gratis de Supabase
+ * no se pause por inactividad (se pausa tras 7 días sin uso). Todo lo que no es `ok` responde 503, y con eso el
+ * flujo avisa por correo.
  */
 import { connection } from "next/server";
-import { leerConfigSupabase, supabaseResponde } from "@/lib/supabase";
+import { estadoSalud } from "@/lib/supabase";
 
 export async function GET(): Promise<Response> {
   // Siempre en el momento de la petición: nunca se prerenderiza en el build.
   await connection();
 
-  const config = leerConfigSupabase(process.env);
-  if (!config) return Response.json({ ok: true, supabase: "sin_configurar" });
-
-  const responde = await supabaseResponde(config);
-  return Response.json(
-    { ok: responde, supabase: responde ? "ok" : "error" },
-    { status: responde ? 200 : 503, headers: { "Cache-Control": "no-store" } },
-  );
+  const { status, cuerpo } = await estadoSalud(process.env);
+  return Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
 }

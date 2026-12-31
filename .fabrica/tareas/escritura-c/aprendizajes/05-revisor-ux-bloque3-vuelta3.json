@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-21T22:30:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "PLANTILLAS_SE", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "12.7", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La baja de SE sigue sin resolver el uuid del lead en Supabase; descartada por el aprobador hacia el bloque 5, se mantiene como media informativa.",
+      "firma": "api/baja-token-uuid-sin-lectura",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/lib/email/rutas.ts", "linea": 361 }],
+      "destino_sugerido": "docs/embudo-escritura/02-plan-construccion-tandas.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "alta"
+    }
+  ]
+}

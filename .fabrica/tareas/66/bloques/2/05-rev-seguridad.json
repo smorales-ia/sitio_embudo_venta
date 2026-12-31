@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/hubspot-crm.ts",
+      "linea": 194,
+      "detalle": "`upsertContacto` obtiene el id del contacto con `leerContactoPorEmail`, que arma la URL con el email de la persona en la ruta (`src/lib/hubspot.ts` línea 222: `${HUBSPOT_CONTACTS_URL}/${encodeURIComponent(email)}?idProperty=email…`). Es un dato personal en una URL (skill `plataforma-datos` §revisor-seguridad; para Supabase la misma skill exige el email en el cuerpo). No es nuevo de este bloque: la función ya existe en `origin/dev` y la usan `src/lib/email/rutas.ts` (líneas 257 y 332) y `src/lib/recordatorios.ts` (línea 291); la spec lo fija así en C5 y prohíbe cambiar `hubspot.ts` (C18). La URL va por HTTPS a `api.hubapi.com` y ningún log de la app la imprime, así que el riesgo real es bajo.",
+      "sugerencia": "Dejarlo como está en este bloque (la spec manda y `hubspot.ts` no se toca). Para una tarea futura sobre `hubspot.ts`: valorar una lectura por `buscarContactos` con el filtro `email EQ` en el cuerpo (ya existe, POST sin el email en la URL), sabiendo que el índice de búsqueda de HubSpot tarda en reflejar un upsert recién hecho; si se mantiene la lectura por ruta, que ninguna capa superior (cola de RF-44, bloque 3) registre la URL en un log."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/avisos.ts",
+      "linea": 100,
+      "detalle": "Los logs de respaldo `aviso_no_encolado` (líneas 100-110) y `aviso_dueno_sin_destinatario` (líneas 148-150) escriben el `texto` completo del aviso al dueño, que trae nombre, email, celular, respuestas y origen de la persona. Lo pide la spec (C5 y C9) y es el respaldo del lead que permiten RN-16 y la skill plataforma-datos; el valor de EMAIL_AVISOS_DUENO no va en ningún log (verificado en C9 y C15). Se deja constancia: es el único lugar nuevo donde un dato personal llega a los logs de Railway.",
+      "sugerencia": "Nada que cambiar en este bloque. Si más adelante se quiere reducir datos personales en los logs, la cola podría guardar solo `clave` y `lead_id` y rearmar el aviso desde `leads`; eso cambia el criterio C5/C9 y lo decide la spec, no este bloque."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/avisos.ts",
+      "linea": 146,
+      "detalle": "`emailDueno` solo se recorta (`trim`) y se usa tal cual como `carga.destinatario`. Si la variable de Railway queda con un valor que no es un correo, la fila entra a `salidas` y recién falla en `armarSalida` (`cargaCorreoSchema.destinatario`, src/lib/salidas.ts:163), sumando 5 intentos hasta `fallida` en vez de quedar en los logs como «sin destinatario». No expone el valor (el error solo nombra el campo), pero el aviso al dueño se pierde en silencio.",
+      "sugerencia": "En `encolarAlDueno`, validar con `emailSchema.safeParse(destinatario)` de `src/lib/lead.ts` y tratar un valor inválido igual que vacío: log `aviso_dueno_sin_destinatario` con `motivo: \"EMAIL_AVISOS_DUENO no es un correo\"` (sin el valor). Un caso más en C5."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "supabase/migrations/20261216120000_lead_por_email.sql",
+      "linea": 8,
+      "detalle": "La función cambia las columnas de `returns table` con `create or replace`. Postgres no permite cambiar el tipo de retorno de una función existente (hay que borrarla antes), así que si la versión del bloque 4 llegara a aplicarse en el proyecto de producción antes que esta, la migración fallaría al aplicarse. Hoy no está aplicada en ninguna base (nació en este mismo PR) y el constructor lo dejó anotado en «Notas fuera de alcance». Lo que la función devuelve ahora son datos personales, pero sigue `security invoker`, con `search_path = ''` y `execute` solo para `service_role` (líneas 26, 38 y 39): ninguna clave pública puede llamarla.",
+      "sugerencia": "Mantener la nota en «Pendientes» del PR para Sergio: aplicar la migración una sola vez, en su versión final. No agregar `drop function` (la prueba RF-47 · C19 lo prohíbe)."
+    }
+  ]
+}

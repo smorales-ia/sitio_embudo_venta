@@ -1,0 +1,123 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T19:55:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-52 y RN-18, §3 a §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Contrato que fijan los tests · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase, verificarEntrada, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reservaEnSupabase y cancelacionEnSupabase", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETAPAS_VENTA, ETIQUETA_ETAPA, NegocioModificado", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C1, C5, C7, C9, C10", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "bloque puro firmar", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "seccion": "scheduleTrigger y nodo Code", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar pedirSupabase y verificarFirma dejó la ruta nueva en 190 líneas, sin repetir reintentos ni HMAC.",
+      "firma": "metodo/reutilizar-lo-que-existe",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-52"],
+      "evidencia": [
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 19, "extracto": "import { pedirSupabase, type OpcionesSalidas } from \"@/lib/salidas\";" },
+        { "comando": "pnpm exec vitest run src/lib/crm-etapas.test.ts", "extracto": "Test Files 1 passed (1) · Tests 14 passed (14)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"pedirSupabase\" src/lib/crm-etapas.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Si §4 pide «modificar» un test que está en el candado, se mide primero: el probador-rojo ya lo dejó hecho.",
+      "sintoma": "La tabla §4 de RF-52 pedía modificar src/lib/n8n-sin-negocio.test.ts (C17) y ese archivo está en la lista «Candado» de 02-pruebas.md.",
+      "causa_raiz": "El cambio que pedía la spec (sumar embudo-crm-etapas.json a la lista de «C1») lo hizo el probador-rojo al dejar la prueba en rojo; el constructor solo tenía que crear el workflow.",
+      "solucion": "Leer el test antes de tocarlo y, si ya trae lo que la spec pedía, no editarlo y anotarlo como desvío de la tabla §4.",
+      "prevencion": "En modo tanda, cuando §4 marque «modificar» un archivo de test, la spec debería decir quién lo modifica (probador o constructor).",
+      "firma": "tests/candado-vs-tabla-de-archivos",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 35, "extracto": "## Candado (el constructor no puede editarlos) … src/lib/n8n-sin-negocio.test.ts" },
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 91, "extracto": "\"embudo-crm-etapas.json\"," }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Una clave obligatoria del deps que el test pasa como opcional se tipa `| undefined`, no se vuelve opcional.",
+      "sintoma": "pnpm typecheck: TS2322 en crm-etapas.test.ts(100,5) «Type 'undefined' is not assignable to type 'ProveedorCrm | null'».",
+      "causa_raiz": "El test del candado arma el deps con `\"crm\" in extra ? extra.crm : crmSimulado()`, y `extra.crm` es opcional, así que el valor puede ser undefined aunque la clave siempre esté.",
+      "solucion": "Declarar `crm: ProveedorCrm | null | undefined` (clave obligatoria, valor que admite undefined) en vez de `crm?: …`: quien llama sigue obligado a decidir su CRM y el test compila.",
+      "prevencion": "Antes de tipar el deps de una ruta, mirar cómo lo arma el test del candado: él fija el contrato.",
+      "firma": "tests/tipos-del-contrato-del-test",
+      "alcance": "plataforma:typescript",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "pnpm typecheck", "extracto": "src/lib/crm-etapas.test.ts(100,5): error TS2322: Type 'ProveedorCrm | { … } | null | undefined' is not assignable to type 'ProveedorCrm | null'." },
+        { "ruta": "src/lib/crm-etapas.ts", "linea": 80, "extracto": "crm: ProveedorCrm | null | undefined;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm typecheck",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La guardia RN-15 también mira los comentarios: el workflow nuevo se redactó sin nombrar ningún campo con que la app decide.",
+      "firma": "tests/n8n-sin-campos-de-negocio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-15", "RF-52"],
+      "evidencia": [
+        { "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 48, "extracto": "CAMPOS_NEGOCIO = /(^|[^a-z])(calificacion|etapa_venta|oferta|rol|…)([^a-z]|$)/i" },
+        { "comando": "pnpm exec vitest run src/lib/n8n-sin-negocio.test.ts", "extracto": "Test Files 1 passed (1) · Tests 11 passed (11)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/n8n-sin-negocio.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-05",
+      "tipo": "decision_tomada",
+      "resumen": "La regla de RN-18 quedó solo en src/lib/etapas.ts y el webhook la consume: los 445 tests de la suite siguen verdes.",
+      "causa_raiz": "calendly-webhook.ts tenía la regla escrita a mano en tres lugares (un Set y dos filtros literales de PostgREST).",
+      "solucion": "filtroEtapasAnteriores(\"demo_agendada\") devuelve el mismo fragmento literal que había, así que el PATCH de producción no cambió; etapaTrasCancelarDemo y filtroEtapaExacta reemplazan la vuelta atrás.",
+      "firma": "api/regla-de-etapas-en-un-solo-lugar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-18", "RF-47"],
+      "evidencia": [
+        { "comando": "pnpm test", "extracto": "Test Files 40 passed (40) · Tests 445 passed (445)" },
+        { "ruta": "src/lib/etapas.ts", "linea": 85, "extracto": "return `or=(etapa_venta.is.null,etapa_venta.in.(${ORDEN_ETAPAS.slice(0, i).join(\",\")}))`;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/etapas.test.ts src/lib/calendly-webhook.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

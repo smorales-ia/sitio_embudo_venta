@@ -1,0 +1,111 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 1,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5",
+  "fecha": "2026-12-21T22:36:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Candado por agente · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "§3 Alcance SÍ/NO · §4 Archivos · C1..C17 · §6 Riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "§Aviso de la versión repetida (63-66) · §Candado (68-72)", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "§Desvíos · §Notas para el responsable · §Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "seccion": "ok, sha y los 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-codigo.json", "seccion": "la media de la versión repetida y las 3 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/05-rev-seguridad.json", "seccion": "las 3 bajas (link sin tope, repetición del lote, versión repetida)", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02 completo: las migraciones se aplican a mano en producción", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "seccion": "las dos filas pendientes con la misma versión (16-17)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "tipoDelEvento · interesDecaidoSe · clicQueCalienta · medirEventoSe (470-545)", "util": "si" },
+      { "ruta": "src/lib/migracion-lead-correo.test.ts", "seccion": "RUTA (línea 6) y las aserciones de C17", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "fueraDeSpec (194-198) y la cabecera: en una tanda CE1 usa la unión de las §4", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cuando el defecto está en el nombre de archivo que fija §4 de la spec (ni en el código ni en el test), ¿el aprobador tiene alguna palanca además de descartar con razón?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/skills/fabrica/SKILL.md", ".claude/agents/aprobador.md"],
+        "respuesta_hallada_en": "No está resuelto: el prefijo «[probador-rojo]» cubre el test equivocado y los demás pendientes van al constructor, pero ninguno de los dos puede cambiar §4 de `01-spec-<RF>.md`; relanzar `redactor-spec · solo <RF>` a mitad de un bloque solo está documentado para RESPEC en la fase specs (SKILL.md:438)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "En una tanda, dos bloques que crean una migración eligen su nombre en la misma fase specs y chocan en el prefijo de versión: nadie compara los §4 entre specs hermanas.",
+      "sintoma": "El bloque 1 (RF-51) creó `supabase/migrations/20261221120000_crm_negocio_id.sql` y el bloque 4 (RN-20) `supabase/migrations/20261221120000_lead_correo_por_email.sql`: misma versión `20261221120000`, dos filas del registro con la misma versión y un `db push` que dejaría una de las dos fuera. El probador-rojo lo avisó (02-pruebas.md:63-66), el constructor lo repitió en «Notas para el responsable» y el revisor-codigo lo levantó como `media`; nadie podía arreglarlo: el nombre lo fija §4 y lo lee el test C17, que está bajo candado.",
+      "causa_raiz": "Cada `01-spec-<RF>.md` se escribe en paralelo, con la fecha del día como prefijo de versión, y ninguna de las dos specs ve la §4 de la otra. Además el arreglo obvio (renombrar a `20261221130000_…`) deja la ruta nueva fuera de la unión de las §4 que mide CE1 en una tanda, así que la corrección tardía rompe un criterio estándar y arrastra la auditoría de toda la tanda.",
+      "solucion": "La vuelta cierra `listo` con el ítem en `descartes` (razón escrita: fuera del alcance SÍ, sin daño hoy porque RO-02 aplica las migraciones a mano y el repo no corre el CLI) y el renombre anotado como paso del responsable al aplicar.",
+      "prevencion": "Cuando dos RF de una tanda crean migraciones, su versión se reparte por bloque en la fase specs (una hora distinta por bloque: `…120000` el bloque 1, `…130000` el 4), y el criterio que lee el archivo lo busca por su sufijo (`*_lead_correo_por_email.sql`) en vez de por su ruta exacta, para que un renombre no obligue a relanzar la etapa 2 ni saque la ruta de §4.",
+      "firma": "spec/tanda-migraciones-misma-version",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-128", "FA-130"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "ls supabase/migrations/", "extracto": "20261221120000_crm_negocio_id.sql y 20261221120000_lead_correo_por_email.sql: dos archivos con la misma versión" },
+        { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "linea": 63, "extracto": "«La migración que manda crear la spec … tiene el mismo prefijo de versión (20261221120000) que 20261221120000_crm_negocio_id.sql, ya en el repo»" },
+        { "ruta": "src/lib/migracion-lead-correo.test.ts", "linea": 6, "extracto": "const RUTA = \"supabase/migrations/20261221120000_lead_correo_por_email.sql\"; (archivo bajo candado: el constructor no puede renombrar)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar escritura-c", "extracto": "CE1 OK · 134 archivos, todos en la spec: con el renombre la ruta nueva no está en ninguna §4 y CE1 pasa a FALLA" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En la fase specs de una tanda, comparar los prefijos de versión de las filas `supabase/migrations/…` de todas las `01-spec-<RF>.md`: dos iguales es un error de la fase, no del constructor",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Dos migraciones con la misma versión no las detecta ninguna prueba: el gate no habla con Supabase y el registro admite filas repetidas.",
+      "sintoma": "El repo quedó con `20261221120000_crm_negocio_id.sql` y `20261221120000_lead_correo_por_email.sql`, y `docs/brain/migraciones-aplicadas.md` con dos filas `pendiente` de la misma versión, con el gate completo en verde (typecheck, lint, 479 pruebas, test:hooks, brain:check, spec:check, build).",
+      "causa_raiz": "Las migraciones se prueban por su texto (C17 lee el SQL con `readFileSync`), nunca por su aplicación: RO-02 nació justo porque el gate no tiene credenciales de Supabase. Ningún paso del gate mira el conjunto de archivos de `supabase/migrations/` como conjunto, que es donde vive la unicidad.",
+      "solucion": "Descarte con razón y paso del responsable: aplicar los dos SQL a mano (el camino real del proyecto) o renombrar en un cambio propio que toque también C17 y el registro.",
+      "prevencion": "Una prueba barata y sin red: cada archivo de `supabase/migrations/` tiene una versión única de 14 dígitos y una sola fila en el registro con esa ruta. Cabe en `src/lib/` co-ubicada, como los demás tests de migración del proyecto.",
+      "firma": "plataforma/migraciones-version-no-unica",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RO-02"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/brain/migraciones-aplicadas.md", "linea": 16, "extracto": "| `supabase/migrations/20261221120000_crm_negocio_id.sql` | pendiente | — | y la fila siguiente con la misma versión" },
+        { "ruta": "plataformas/supabase/adaptador.yml", "linea": 43, "extracto": "pnpm supabase db push (el adaptador de la plataforma; este repo todavía no lo instala, pero si se instala la versión repetida rompe la subida)" },
+        { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "extracto": "\"ok\": true en los 7 pasos con las dos migraciones repetidas ya en el repo" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/reglas/migraciones.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test co-ubicado que lea `supabase/migrations/`: ninguna versión (los 14 primeros caracteres del nombre) se repite y cada archivo tiene exactamente una fila en `docs/brain/migraciones-aplicadas.md`",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Un bloque con los 17 criterios escritos con su archivo, su llamada y su aserción exacta cerró en una sola vuelta, con los 4 revisores sin una sola `alta`.",
+      "sintoma": "Los bloques 1, 2 y 3 gastaron 2, 2 y 3 vueltas; este cerró en la 1 con gate verde, seguridad/ux/ui `aprobado` y una sola `media`, que además era de nombres de archivo y no de comportamiento. Los 17 criterios aparecen uno a uno como `it(\"RN-20 · Cn · …\")` en los tres tests nombrados en §4.",
+      "causa_raiz": "La spec traía la premisa medida (FA-48) con la línea exacta de cada función reutilizada (`clicNoCuenta`, `interesTrasClic`, `interesDecaido`, `pedirSupabase`, `SAAS_ESCRITURA_URL`) y el «Alcance NO» nombraba el bloque que recoge cada cosa que deja fuera, así que el constructor no reinventó reglas de RN-12 ni se metió con la S1.",
+      "solucion": "`listo` en la vuelta 1 con dos descartes escritos (el mismo hallazgo visto por código y por seguridad) y tres `baja` que quedan como deuda anotada para INT-1.",
+      "prevencion": "Mantener en la spec de un bloque la premisa medida con ruta y línea de cada función que se reutiliza: es lo que evita que la vuelta 1 discuta de nuevo reglas ya construidas en otro módulo.",
+      "firma": "spec/premisa-medida-con-linea",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["FA-48", "FA-125", "RN-12", "RN-20"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -n \"RN-20 · C\" src/lib/correos/secuencia-escritura.test.ts src/lib/email/rutas.test.ts src/lib/migracion-lead-correo.test.ts", "extracto": "los 17 criterios con su `it` y su título literal, repartidos en los tres archivos que nombra §4" },
+        { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "extracto": "§2 «Premisa medida (FA-48)»: `clicNoCuenta` (src/lib/email/secuencia.ts:217), `interesTrasClic` (:169) e `interesDecaido` (:158) ya tienen las reglas de RN-12 y se reutilizan" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

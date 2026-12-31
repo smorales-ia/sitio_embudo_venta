@@ -1,0 +1,41 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: n8n/workflows/pruebas/supabase-despierto.json — alto — workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)",
+    "script: src/app/api/salud/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/lib/supabase.ts — medio — escritura en la fuente principal de leads (tabla leads de producción) (src/lib/supabase.ts)",
+    "juicio: (sin subir) — alto — el script ya da alto; el juicio lo confirma y no hay nada que lo baje",
+    "juicio: n8n/workflows/pruebas/supabase-despierto.json — alto — cambio que el gate no puede verificar en n8n (skill plataforma-automatizacion): la expresión del jsonBody de «Avisar por correo» y el camino por la salida de error solo se prueban por subcadenas (C8); que compila se midió a mano en la vuelta 2, no en el gate. Sergio lo importa y publica en el n8n iapro · PRODUCCIÓN",
+    "juicio: src/app/api/salud/route.ts — medio — cambia el contrato público de /api/salud: sin_configurar pasa de 200 a 503. Si el servicio dev (o production) tuviera un healthcheck del panel del hosting apuntando a /api/salud, sus despliegues fallarían; el repo no tiene railway.json ni healthcheck escrito (Grep), así que el gate no lo puede comprobar (spec S4)",
+    "juicio: infra/n8n/README.md — medio — pasos manuales del responsable en producción (publicar el flujo, después apagar el servicio cron del hosting); si el orden se invierte, Supabase queda sin ping diario y se puede pausar. El orden lo fija C10, pero ejecutarlo queda fuera del gate",
+    "juicio: src/lib/supabase.ts — bajo — estadoSalud es lógica nueva solo de lectura (select=id&limit=1), cubierta por C1–C3 con fetch simulado; no escribe en la base pese a la regla del script",
+    "juicio: 06-aprobacion.json — sin efecto — sin descartes; los dos hallazgos que quedan de rev-codigo son baja. El sha del gate (244e9d2) es el último commit de código: después solo cambió .fabrica/"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": "n8n/workflows/pruebas/supabase-despierto.json",
+        "nivel": "alto",
+        "regla": "workflow de n8n: el gate no lo corre; se importa a mano al n8n que mueve datos de producción (n8n/workflows/**)"
+      },
+      {
+        "archivo": "src/app/api/salud/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/lib/supabase.ts",
+        "nivel": "medio",
+        "regla": "escritura en la fuente principal de leads (tabla leads de producción) (src/lib/supabase.ts)"
+      }
+    ],
+    "lineas": 226,
+    "lineas_fabrica": 1408,
+    "lineas_tests": 160,
+    "archivos": 33,
+    "confirmacion": null
+  }
+}

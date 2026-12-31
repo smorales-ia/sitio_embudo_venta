@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-29T21:52:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/publicaciones.test.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "La spec manda corregir publicaciones.md §2 y ya estaba corregido; el redactor no midió la premisa antes de ponerlo en §4.",
+      "firma": "spec/premisa-ya-hecha",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        {
+          "comando": "cat docs/embudo-escritura/publicaciones.md",
+          "extracto": "Se responde solo al comentario cuyo texto contiene la palabra clave, sin distinguir mayúsculas, tildes ni signos alrededor"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Para validar mocks de un módulo que aún no existe: ensayo en el scratchpad y alias de vitest; copiar src lo bloquea el candado.",
+      "firma": "tests/ensayo-con-alias",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "cp -r src docs public n8n content supabase <scratchpad>/ensayo142/",
+          "extracto": "Bloqueado por el candado de probador-rojo: «src» es una carpeta con archivos que probador-rojo no puede escribir"
+        },
+        {
+          "comando": "pnpm exec vitest run --config <scratchpad>/ensayo142/vitest.config.mjs social.test",
+          "extracto": "Tests  3 failed | 20 passed (23)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

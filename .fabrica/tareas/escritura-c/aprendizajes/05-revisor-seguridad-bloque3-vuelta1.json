@@ -1,0 +1,130 @@
+{
+  "version": 3,
+  "issue": 1,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-21T21:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 5", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/01-spec.md", "seccion": "RF-53 §3 NO, §5 C11 y C14, §6 S3 y S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "seccion": "Tests que creo mal · Notas para el responsable 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/02-pruebas.md", "seccion": "Contrato y Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarBaja, leadDelToken, cabecera List-Unsubscribe de la S1", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "leerContactoPorId", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "grants, RLS y condiciones de los triggers leads_evento_cambio y leads_crm_cambio", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué dirección debe llevar la cabecera List-Unsubscribe (página o ruta de API) en un correo de marketing del proyecto?",
+        "donde_busco": ["docs/brain/INDICE.md", ".claude/skills/plataforma-automatizacion/SKILL.md", "docs/email/secuencia-s1.md"],
+        "respuesta_hallada_en": "src/lib/email/rutas.ts:140 (la S1 usa la ruta de API `/api/email/baja`) y src/app/email/baja/page.tsx:44 (la página solo renderiza el formulario)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La cabecera List-Unsubscribe de un correo de marketing debe apuntar a la ruta de API que procesa el POST de un clic, no a la página de confirmación; la spec C11 fijó la página y el test del candado lo afirma.",
+      "sintoma": "`secuencia-escritura.ts:263` pone `<${sitio}/email/baja?t=…>` con `List-Unsubscribe-Post: One-Click`; la página `/email/baja` no procesa un POST (renderiza un formulario que envía a `/api/email/baja`). La S1 pone `/api/email/baja` (rutas.ts:140).",
+      "causa_raiz": "El criterio C11 de la spec copió el enlace del pie (la página) a la cabecera, y el probador-rojo lo fijó tal cual en el test; el constructor lo detectó pero no podía tocar el test (candado).",
+      "solucion": "Hallazgo `media` para el aprobador: corregir C11 y el test a `${sitio}/api/email/baja?t=` en la cabecera, página en el pie, como la S1.",
+      "prevencion": "Al redactar o revisar una spec de correos de marketing, distinguir los dos enlaces de baja: el del pie (página con botón) y el de la cabecera RFC 8058 (ruta de API que recibe el POST). Regla candidata para la skill plataforma-automatizacion §Reglas.",
+      "firma": "api/list-unsubscribe-ruta-api-no-pagina",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-53", "RN-13"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 263, "extracto": "\"List-Unsubscribe\": `<${enlaceBaja}>`," },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 140, "extracto": "\"List-Unsubscribe\": `<${sitio}${RUTA_BAJA}?t=${tokenBaja}>`," },
+        { "ruta": "src/app/email/baja/page.tsx", "linea": 44, "extracto": "<form method=\"post\" action=\"/api/email/baja\">" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'List-Unsubscribe\"' src/lib src/content | grep -v '/api/email/baja' → debe quedar vacío (toda cabecera de baja apunta a la ruta de API).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Cuando un bloque cambia la forma del id de un token (numérico de HubSpot → uuid de Supabase), los lectores del token quedan rotos hasta el bloque que los migra: los enlaces del correo no funcionan de punta a punta.",
+      "sintoma": "`token.ts:27` acepta uuid, pero `rutas.ts:366-373` (baja) y `399-401` (agenda) resuelven el id en HubSpot; `hubspot.ts:240` descarta un id no numérico, así que baja → 404 y agenda → «enlace no válido». Sin fuga de datos, pero un correo de marketing sin baja efectiva choca con la ley 21.719.",
+      "causa_raiz": "La spec del bloque 3 dejó el camino de lectura del token para el bloque 5 (RN-19), de modo que entre los dos bloques la secuencia puede encolar correos cuyos enlaces no sirven.",
+      "solucion": "Hallazgo `media` con mitigación: la tanda va en un solo PR; INT-1 debe probar de punta a punta token uuid → baja en Supabase y → /agendar precargado; alternativa defensiva: no correr la pasada de SE sin la dependencia que resuelve el uuid.",
+      "prevencion": "Al partir una RF en bloques, el que estrena un formato de identificador y el que lo lee deben ir en el mismo bloque, o el primero debe quedar apagado hasta que llegue el segundo; el redactor-spec lo anota en «Riesgos» y la spec de INT-1 lo prueba de punta a punta.",
+      "firma": "spec/token-nuevo-y-su-lector-en-el-mismo-bloque",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-53", "RN-19", "RN-13"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/email/token.ts", "linea": 27, "extracto": "const ID = /^(?:\\d{1,20}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 371, "extracto": "const lectura = await leerContactoPorId(id, [\"email\"], opciones);" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 240, "extracto": "if (!/^\\d+$/.test(id)) return { ok: true, encontrado: false };" },
+        { "ruta": ".fabrica/tareas/escritura-c/03-construccion.md", "linea": 53, "extracto": "La baja de un correo de SE todavía no funciona de punta a punta." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Antes de dar por «sin efectos colaterales» un PATCH a leads, leer la condición `when (...)` de cada trigger de la tabla: las columnas tocadas (`correo_*`, `interes`) no están en `leads_crm_cambio` ni en `leads_evento_cambio`, así que la secuencia no encola upserts al CRM ni infla `lead_eventos`.",
+      "sintoma": "La decisión de `se-e4` depende de la fila más reciente de `lead_eventos` con `etapa_venta = demo_hecha`; si el PATCH de la marca disparara ese trigger, cada envío correría el reloj de 2 días.",
+      "solucion": "Verificado con grep de `when (` en `supabase/migrations/`: `leads_evento_cambio` (20261214:140-145) mira paso, calificación, etapa_venta y oferta; `leads_crm_cambio` (176-195) no incluye `correo_*` ni `interes`.",
+      "prevencion": "Al revisar una escritura nueva en una tabla con triggers, listar las columnas que escribe y contrastarlas con la condición de cada trigger; dejar el resultado en «revisado_sin_hallazgo» con las líneas.",
+      "firma": "secretos/patch-contrasta-triggers",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-44", "RF-53"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 176, "extracto": "when ( old.nombre is distinct from new.nombre … or old.etapa_venta is distinct from new.etapa_venta )" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 181, "extracto": "const cuerpo = { correo_secuencia: \"se\", correo_paso: numero, correo_estado: …, correo_ultimo_envio: … }" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'when (' -A20 supabase/migrations/*.sql | grep -c 'correo_' → 0",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea un comando que nombre `src` como carpeta aunque sea solo para leer (grep -r); para buscar en varias carpetas hay que usar la herramienta Grep o nombrar archivos exactos.",
+      "sintoma": "`grep -rln \"use client\" src | xargs grep -ln …` fue rechazado por el hook: «src es una carpeta con archivos que revisor-seguridad no puede escribir».",
+      "solucion": "Se repitió la búsqueda con la herramienta Grep (path `src`, patrón anclado `^[\"']use client[\"']`) y otra sobre `src/components`.",
+      "prevencion": "En un agente de revisión, toda búsqueda que recorra carpetas va con la herramienta Grep; Bash solo para `git diff`, `git log` y greps sobre archivos nombrados uno a uno.",
+      "firma": "factory/candado-grep-carpeta-usar-herramienta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -rln \"use client\" src | xargs grep -ln \"email-escritura|…\"", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

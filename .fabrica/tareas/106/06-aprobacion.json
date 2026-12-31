@@ -1,0 +1,12 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/components/escritura/VideoYoutube.tsx:55 — la miniatura de i.ytimg.com se pide antes del clic y YouTube no figura en content/legal/privacidad.md (innegociable 1 de CLAUDE.md)",
+      "razon": "La regla no aplica como «proveedor nuevo» y lo que falta no es del constructor: (1) la Spec RF-56 pide expresamente «miniatura de i.ytimg.com» antes del clic (docs/_md/Embudo_iapro_Especificacion_v0_4_0.md:344) y el criterio de RN-22 solo veda peticiones a google* y youtube* (:348), que la miniatura no toca; (2) YouTube ya se usaba como proveedor en origin/dev sin fila en la política: src/app/gracias/page.tsx:48 y src/app/documentos/page.tsx:79 (iframe de youtube-nocookie) y /escritura/gracias por VideoYoutube (RF-49); privacidad.md:46 solo nombra a Google por Calendar y Meet, así que la falta ya existía en la rama de integración; (3) cambiar content/legal/** está fuera del alcance SÍ, es riesgo alto y lo aprueba Sergio; (4) hoy src/config/publico.ts deja los dos IDs vacíos, así que la página no muestra tarjetas ni pide ninguna imagen. Lo que sí queda para el PR, como paso de Sergio antes de cargar un ID de video: decidir si se suma a la política la fila «Google (YouTube) · video incrustado y su miniatura · Estados Unidos» (también cubre /gracias y /documentos) o si prefiere la fachada sin miniatura (pregunta P1 de la spec)."
+    }
+  ]
+}

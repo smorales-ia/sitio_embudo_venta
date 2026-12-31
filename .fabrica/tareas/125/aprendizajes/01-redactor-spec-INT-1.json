@@ -1,0 +1,112 @@
+{
+  "version": 3,
+  "issue": 125,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-23T04:10:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/125/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RF-55.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-RN-21.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/125/01-spec-INT-1.md", "seccion": "versión anterior (antes de las Respuestas)", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-50 a RF-56 y RN-18 a RN-22", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio, pasadaCrm, encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe, marcaDelEnvio, transicionSe, salidaSe", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "vi.mock de elegir y CRM doble", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "exports", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec marca «pendiente» RF-56 y RN-22 (§6.8), ya en producción por #106, y RF-51, RF-52, RN-18, RF-53, RN-19 y RN-20 (tanda C), ya construidos; Sergio confirmó que lo corrige una sesión suya al publicar a main.",
+      "sintoma": "El issue #125 pide corregir §6.8, pero ningún agente puede escribir docs/_md/** (candado FIJAS).",
+      "causa_raiz": "Ninguna etapa de la fábrica tiene permiso sobre la Spec y la definición de «construido» exige estar en main.",
+      "solucion": "INT-1 deja la lista exacta de filas como paso 1 del responsable (Respuesta INT-1 · P1) y C8 vigila que la rama no toque docs/_md, el mapa ni content/legal.",
+      "firma": "spec/estado-desactualizado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-56", "RN-22", "RF-51", "RF-52", "RN-18", "RF-53", "RN-19", "RN-20"],
+      "evidencia": [
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 124, "extracto": "| RF-56 | `/escritura/videos` muestra los dos videos de YouTube con fa |  | 344 (§6.8) |" },
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 107, "extracto": "['docs/_md/**', 'la Spec y las fuentes canónicas']" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Tras el paso del responsable, grep -cE '^\\| (RF-5[1-6]|RN-1[89]|RN-2[0-2]) \\|.*\\| pendiente \\|' docs/_md/Embudo_iapro_Especificacion_v0_4_0.md debe dar 0",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "RF-51 dice que el negocio nace en «Demo agendada»; la Respuesta RF-55 · P2 lo amplía: un lead que llega a prueba o cliente por el SaaS sin negocio lo tiene creado en esa etapa. La fila de RF-51 queda desactualizada hasta que Sergio la corrija.",
+      "sintoma": "Sin la ampliación, la salida mover_negocio de un lead sin negocio gasta 5 intentos con «El lead no tiene negocio en el CRM».",
+      "causa_raiz": "RF-51 se escribió solo para el camino con demo; vender sin demo es el camino principal de la oferta.",
+      "solucion": "INT-1 la anota como supuesto S7, la prueba en C3 (ii) y C7, y deja la actualización de la fila de RF-51 en el paso 1 del responsable.",
+      "firma": "spec/rf51-negocio-sin-demo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-55"],
+      "evidencia": [
+        { "ruta": "docs/brain/spec-mapa.md", "linea": 119, "extracto": "| RF-51 | Cada lead de la oferta con `etapa_venta = demo_agendada` tie |" },
+        { "ruta": "src/lib/salidas.ts", "linea": 284, "extracto": "const SIN_NEGOCIO = \"El lead no tiene negocio en el CRM\";" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Una spec de tanda no puede repartir el cambio de Estado de la Spec a la fábrica: el candado bloquea docs/_md/** al constructor. Sergio lo confirmó como paso suyo al publicar a main.",
+      "sintoma": "En la fase specs las specs RF-54, RF-55 y RN-21 de la tanda D dejaron «el cambio de Spec va en INT-1» y hubo que preguntarlo (RN-21 · P1, INT-1 · P1).",
+      "solucion": "La skill spec-factory §Tanda podría decir que el cambio de Estado de la Spec es siempre un paso del responsable al llegar a main, con la lista de filas en §6 de INT-1, y que un criterio solo vigila que la rama no toque docs/_md.",
+      "firma": "factory/tanda-estado-spec",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 107, "extracto": "['docs/_md/**', 'la Spec y las fuentes canónicas']" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "Respuesta INT-1 · P2: quien convierte tras se-e3 queda «terminado» (no «convertido») y basta así; la atribución a un correo es otra RF de medición. Se volvió criterio C7.",
+      "firma": "spec/conversion-tras-se-e3",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-19", "RF-55", "RF-53"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 225, "extracto": "const cierra = numero === 3 || numero >= TOTAL_CORREOS_SE;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-conversion.test.ts › «INT-1 · C7 · quien convierte tras se-e3 sigue terminado y su negocio nace en prueba»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "decision_tomada",
+      "resumen": "Sin pantallas en la tanda, la clase navegación se verifica con el salto real (botón del correo se-e4 al SaaS con l y su vuelta como token en el webhook), y los botones sin lead (landing, gracias, descarte) entran en estados (C3).",
+      "firma": "spec/tanda-navegacion-sin-pantallas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-54", "RF-55"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/125/01-spec-RF-54.md", "linea": 99, "extracto": "Dar `l` a la landing, al descarte o a `/escritura/gracias`, o hacer que `POST /api/lead` devuelva un token" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

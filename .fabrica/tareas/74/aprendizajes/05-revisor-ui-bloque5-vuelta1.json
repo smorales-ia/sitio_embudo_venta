@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "issue": 74,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-16T17:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/74/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/74/03-construccion.md", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

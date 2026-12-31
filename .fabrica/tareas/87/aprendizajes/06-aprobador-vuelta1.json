@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-21T19:20:00Z",
+  "paso": "aprobacion",
+  "issue": 87,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/87/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "filas de estado de §6.3 a §6.9 (por grep)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "Si el cambio de la tarea ya entró a la integración por otro PR, los criterios escritos como numstat contra origin/dev quedan sin diff que medir; se miden contra la base anterior al cambio.",
+      "sintoma": "C5 y C6 piden git diff --numstat origin/dev...HEAD con 12 12 y 1 1, pero el diff de la rama fuera de .fabrica es vacío.",
+      "causa_raiz": "El candado negó editar la Spec; el responsable aplicó las celdas en dev (70ffdd7 y 5798966) y la tarea siguió con la spec original.",
+      "solucion": "Medir C5/C6 con git diff entre el commit anterior (d486a86) y origin/dev: 12 12 y 1 1; los demás Cn con grep sobre el árbol.",
+      "prevencion": "Al desbloquear una tarea cuyo trabajo hizo el responsable en la integración, reescribir los criterios de diff como criterios de árbol o cerrar la tarea sin PR de código.",
+      "firma": "factory/criterio-diff-con-trabajo-ya-integrado",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "git diff --numstat d486a86 origin/dev -- docs/_md/Embudo_iapro_Especificacion_v0_4_0.md docs/brain/spec-mapa.md", "extracto": "12\t12 Spec · 1\t1 mapa" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false
+    }
+  ]
+}

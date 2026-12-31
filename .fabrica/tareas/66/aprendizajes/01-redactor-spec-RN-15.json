@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-15T18:00:00-03:00",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-44.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-RF-43.md", "seccion": "§2 y §4 (rutas de proveedores y hosts)", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec-INT-1.md", "seccion": "citas a RN-15", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.3 (líneas 277-289)", "util": "si" },
+      { "ruta": ".fabrica/plantillas/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué forma exacta tiene el nodo IF de «hay filas o no» que RN-15 admite",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.3", "docs/embudo-escritura/01-diseno-construccion.md §6", "skill plataforma-automatizacion"],
+        "respuesta_hallada_en": "Ninguna fuente lo fija; la spec lo mantiene como supuesto S1 (IF v2, una condición array empty/notEmpty)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Sergio respondió que RN-15 se lee «en la app»: los hosts de correo y redes en n8n son transporte admitido; la guardia lo fija con C11 en vez de dejarlo como pregunta.",
+      "firma": "spec/rn15-adaptador-vs-credenciales-n8n",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 27, "extracto": "RN-15 · P1: de acuerdo. RN-15 se lee «en la app»" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 287, "extracto": "cambiar uno toca solo su adaptador y su variable" }
+      ],
+      "solucion": "La Spec RN-15 sigue diciendo «cambiar uno toca solo su adaptador y su variable» sin el matiz «en la app»; conviene que una próxima versión de la Spec lo diga.",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/n8n-sin-negocio.test.ts › C11",
+      "reglas_relacionadas": ["RN-15", "RF-44"],
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El horario hábil para correos de marketing (diseño §6) no está en la Spec RF-44; si lo aplica n8n sería condición de negocio contra RN-15.",
+      "firma": "spec/horario-habil-salidas-quien-decide",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "linea": 162, "extracto": "horario hábil solo para correo de marketing" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "devuelve hasta 50 salidas pendiente con menos de 5 intentos" }
+      ],
+      "solucion": "Supuesto S3 de la spec RN-15: lo decide la app en POST /api/salidas/pendientes; queda para RF-53 (tanda C).",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "reglas_relacionadas": ["RN-15", "RF-44", "RF-53"],
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La letra de RF-44 («crm: cuerpo listo para la API») y la skill plataforma-automatizacion («ejecuta por destino crm HubSpot») siguen diciendo que n8n manda al CRM, aunque Sergio respondió que lo hace la app con su HUBSPOT_TOKEN.",
+      "firma": "spec/rf44-crm-lo-manda-la-app",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/issue.md", "linea": 25, "extracto": "RF-44 · P1: las salidas al CRM las manda la app con su HUBSPOT_TOKEN" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "armadas por destino (crm: cuerpo listo para la API" }
+      ],
+      "solucion": "La spec RN-15 lo vigila con C10 (n8n sin api.hubapi.com ni HUBSPOT_TOKEN); la Spec RF-44 y la skill plataforma-automatizacion §Estado de hoy deberían alinearse en la próxima versión.",
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/n8n-sin-negocio.test.ts › C10",
+      "reglas_relacionadas": ["RF-44", "RNF-02", "RN-15"],
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Al rehacer una spec con respuestas, una respuesta dada a otra RF de la tanda (RF-43 · P3, RF-44 · P1) puede endurecer la guardia propia: conviene leer todas las respuestas del issue, no solo las de la RF en curso.",
+      "firma": "spec/respuestas-de-rf-hermanas",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/66/01-spec-RN-15.md", "extracto": "C9 · Respuesta: issue.md §Respuestas RF-43 · P3; C10 · Respuesta: RF-44 · P1" }
+      ],
+      "prevencion": "skill spec-factory §Respuestas: aplicar también las respuestas de las RF hermanas que cambian lo que esta spec vigila.",
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

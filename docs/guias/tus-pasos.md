@@ -17,11 +17,16 @@ Regla de seguridad: el token de HubSpot y la clave secreta de Supabase van **dir
 
 ### 2a. Crear el token en HubSpot
 
-1. Entra a HubSpot → ícono de engranaje (Configuración).
-2. En el menú izquierdo: **Integraciones → Aplicaciones privadas**. En cuentas nuevas puede aparecer como **Desarrollo → Apps heredadas → Crear app heredada → Privada**.
-3. Nombre: `Embudo iapro`.
-4. Pestaña **Alcances**: marca `crm.objects.contacts.read` y `crm.objects.contacts.write`. Nada más.
-5. **Crear app** y luego **Mostrar token**. Déjalo copiado; lo pegas en el paso 2c.
+> **Dónde está hoy (comprobado el 30-dic-2026).** HubSpot migró esta pantalla: en el portal `52065410`, **«Aplicaciones privadas» ya no existe** («Las aplicaciones anteriores no están disponibles en esta cuenta»). Lo que antes era una *app privada* ahora es una **clave de servicio**, y la de este proyecto **ya está creada**: `Embudo iapro`, en `https://app.hubspot.com/service-keys/52065410`. Los pasos 1 a 5 son para **crear una nueva**; para revisar la que existe, entra a esa dirección y ábrela.
+
+1. Entra a HubSpot → menú **Desarrollo** (si no lo ves, abre `https://app.hubspot.com/developer-overview/52065410`).
+2. En el menú de la izquierda: **Claves → Claves de servicio**.
+3. **Crear clave de servicio**, arriba a la derecha. Nombre: `Embudo iapro`.
+4. En los **Permisos** marca `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read` y `crm.objects.deals.write`. Nada más. (La clave que ya existe tiene además `crm.schemas.deals.read`, que HubSpot suma solo al marcar los de negocios.)
+   - Los dos de `deals` (negocios) son los que dejan a la app crear y mover el negocio de cada lead en el pipeline «Escritura en un clic» (Spec RF-51 y RF-52). Sin ellos, los contactos llegan igual, pero la pasada horaria de etapas falla con 502 (pasó el 22-dic-2026, issue #117).
+5. Crea la clave y luego **Mostrar**. Déjala copiada; la pegas en el paso 2c. El valor se ve una sola vez.
+
+Para **agregarle un permiso a la clave que ya existe**: se abre la clave, **Editar**, se marca el permiso y se guarda. El valor de la clave se cambia con **Rotar**, que es un botón aparte, así que editar permisos no debería obligar a pegar nada nuevo en Railway — pero eso **no está comprobado**: si al guardar HubSpot muestra un valor distinto, hay que pegarlo en Railway y anotarlo acá.
 
 ### 2b. Crear el proyecto en Railway
 
@@ -94,13 +99,13 @@ Después **Deploy** si Railway lo pide. Nunca pegues la clave secreta en el chat
 
 ---
 
-## Puede esperar: sacar el dominio de HostGator
+## Para el enlace de la bio: sacar el dominio de HostGator
 
-No frena el lanzamiento. Hazlo cuando decidas qué pasa con la cuenta suspendida.
+Es lo que permite que la bio muestre **`iapro.cl/ig`** en vez del dominio largo de Railway. Hoy el DNS de `iapro.cl` está en HostGator y esa cuenta está suspendida, así que no se puede agregar ahí.
 
-**Antes de empezar:** si usas correos `@iapro.cl` alojados en HostGator, avísanos, porque al mover el DNS hay que reconfigurarlos.
+**Tu correo no se toca:** los correos `@iapro.cl` están en Google Workspace (registros MX de Google). Cloudflare copia esos registros solo; antes del paso 3 el equipo revisa que estén los MX y los TXT de Google.
 
 1. Crea una cuenta gratis en [cloudflare.com](https://dash.cloudflare.com) → **Add a domain** → `iapro.cl` → plan **Free**.
-2. Cloudflare te da dos servidores de nombres (por ejemplo `ana.ns.cloudflare.com`).
+2. Cloudflare te da dos servidores de nombres (por ejemplo `ana.ns.cloudflare.com`). Avísanos aquí para revisar los registros de correo antes de seguir.
 3. Entra a [nic.cl](https://www.nic.cl) con tu cuenta, abre el dominio `iapro.cl` → **Modificar servidores de nombre** y reemplaza `ns10.hostgator.cl` y `ns11.hostgator.cl` por los de Cloudflare.
-4. Avísanos. El equipo te da los dos registros exactos (`go` e `iapro.cl`) para apuntarlos a Railway.
+4. Avísanos. El equipo agrega `iapro.cl` como dominio propio en Railway (production) y te deja listos los registros en Cloudflare para que apunte a la app. Desde ese momento el enlace de la bio es `https://iapro.cl/ig`.

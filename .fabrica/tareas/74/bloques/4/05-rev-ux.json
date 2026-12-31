@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/ScheduleStep.tsx",
+      "linea": 33,
+      "detalle": "Con la agenda de Escritura sin enlace (estado actual hasta que Sergio cree el evento), la persona ve el texto «Te llega la invitación a tu correo apenas reserves.» justo encima del aviso «La agenda está en configuración». Es coherente con RF-07 y el diseño §12.5, pero promete algo que aún no puede hacer. No bloquea: hay botón Atrás y el aviso usa role=status.",
+      "sugerencia": "Opcional: con url nula no mostrar el párrafo de texto de la agenda y dejar solo el título y el aviso de landing.ts. No cambiar textos literales sin decisión de Sergio."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/funnel/Funnel.tsx",
+      "linea": 110,
+      "detalle": "Al confirmar la reserva, la oferta escritura sigue yendo a /gracias (la del Diagnóstico). La spec lo deja fuera de este bloque (RF-49, bloque 6); se anota para que no se pierda.",
+      "sugerencia": "Resolver en el bloque 6 (RF-49): /escritura/gracias."
+    }
+  ]
+}

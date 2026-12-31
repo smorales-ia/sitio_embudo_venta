@@ -71,7 +71,7 @@ Es el **Peldaño 1** de [arquitectura-peldanos.md](arquitectura-peldanos.md). No
 | 1.1 | Diseño técnico del embudo por peldaños | Ya sabes qué construir | Alto | — | ✅ Tengo |
 | 1.2 | Evento de Calendly "Diagnóstico Gratuito iapro" conectado a calendario con videollamada | Es la agenda del embudo | Alto | S | ✅ Tengo (evento existente, confirmar videollamada) |
 | 1.3 | Sitio web | Da credibilidad y puede enviar tráfico a la landing | Medio | — | ✅ Tengo |
-| 1.4 | Subdominio `go.iapro.cl` apuntando a Railway | Enlace corto y propio para la bio | Medio | S | 🟡 Confirmar |
+| 1.4 | Dominio `iapro.cl` apuntando a Railway | Enlace corto y propio para la bio | Medio | S | 🟡 Confirmar |
 | 1.5 | App Next.js con `/empezar`, descarte, paso de Calendly y `/gracias` | Es la landing | Alto | M | ❌ No tengo (la carpeta no tiene código) |
 | 1.6 | `POST /api/lead` que crea el contacto en HubSpot | Ningún lead se pierde, aunque no agende | Alto | S | ❌ No tengo |
 | 1.7 | Cuenta y clave de HubSpot | Es tu CRM | Alto | S | 🟡 Confirmar (la arquitectura la pide) |
@@ -87,7 +87,7 @@ Es el **Peldaño 1** de [arquitectura-peldanos.md](arquitectura-peldanos.md). No
 |---|---|---|---|---|---|
 | 2.1 | Cuentas de Instagram y Facebook | Canal de tráfico | Alto | — | ✅ Tengo |
 | 2.2 | Instagram como cuenta profesional, enlazada a la página de Facebook en Meta Business Suite | Requisito para programar, ver métricas y automatizar DMs | Alto | S | 🟡 Confirmar |
-| 2.3 | Bio con promesa + un solo enlace a `go.iapro.cl/empezar?utm_source=ig_bio` | Cada visita al perfil tiene un único destino | Alto | S | ❌ No tengo |
+| 2.3 | Bio con promesa + un solo enlace a `iapro.cl/ig` | Cada visita al perfil tiene un único destino | Alto | S | ❌ No tengo |
 | 2.4 | 3 posts fijados: qué es el Diagnóstico, un caso, cómo agendar | Quien llega desde un Reel entiende la oferta en 10 segundos | Alto | S | ❌ No tengo |
 | 2.5 | Destacadas: Diagnóstico, Casos, Preguntas frecuentes | Responden objeciones sin que tú contestes | Medio | S | ❌ No tengo |
 | 2.6 | Comentario con palabra clave → DM automático con el enlace (ManyChat al inicio; N8N + API de Instagram después) | Multiplica clics y además empuja el alcance del video | Alto | S | ❌ No tengo |
@@ -166,7 +166,7 @@ Está en tu arquitectura y está bien diseñado, pero aporta poco hasta que teng
 | Semana | Foco | Resultado al cierre |
 |---|---|---|
 | 1 | Fase 0 + inicio de Fase 1 | Mensaje, promesa y regla de descarte escritos; Next.js creado en Railway |
-| 2 | Fase 1 + Fase 2 | Landing en `go.iapro.cl/empezar` recibiendo leads; perfil y DM automático listos |
+| 2 | Fase 1 + Fase 2 | Landing en `iapro.cl/empezar` recibiendo leads; perfil y DM automático listos |
 | 3 | Fase 3 | 30 guiones y los primeros 7 videos programados |
 | 4 | Fase 4 + inicio de Fase 5 | Recordatorios y secuencia activos; primer tablero semanal |
 | 5 y 6 | Fase 5 | Línea base medida; variantes de los videos que más convierten |

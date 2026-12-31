@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "3e23763b8c70472e5c5de7b953c75e9e8da93f87",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (Types generated successfully)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 17 avisos de deuda conocida (no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "TZ=UTC (gate.entorno): 32/32 archivos, 329/329 pruebas pasan." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "node --test: 1049 pruebas, 1021 pasan, 0 fallan, 28 omitidas (skipped), 0 canceladas." },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; 42 avisos (excepcion-nucleo y tamano, no cuentan). Spec vigente v0.4.0." },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día (sha 7733a564099448fc); 112 archivos revisados, 0 errores, 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "pnpm run build sin errores; tabla de rutas con /escritura. Sin variables de entorno del gate (el paso no tiene gate.entorno)." }
+  ],
+  "fecha": "2026-12-16T14:21:00Z"
+}

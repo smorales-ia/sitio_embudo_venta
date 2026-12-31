@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T02:05:00Z",
+  "issue": 172,
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/06-aprobacion.json", "seccion": "descartes", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El nivel esperado de la spec (bajo) coincidió con el del script; el juicio no encontró nada que lo suba: sin escrituras, sin api, con test y sin descartes.",
+      "firma": "factory/riesgo-juicio-sin-subida",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "{\"nivel\":\"bajo\",\"auto_merge\":true,\"motivos\":[],\"lineas\":13,\"lineas_tests\":39}" },
+        { "comando": "git diff --stat 75d87f87e319078bd967380ade314381b417c333 HEAD -- . ':(exclude).fabrica'", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El script ya lo cubre: ninguna regla nueva hace falta.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

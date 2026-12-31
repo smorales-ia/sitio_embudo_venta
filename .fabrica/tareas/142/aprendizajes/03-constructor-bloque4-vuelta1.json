@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "issue": 142,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-29T21:58:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/142/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/142/02-pruebas.md", "seccion": "Para el constructor", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase y encolarSalida", "util": "si" },
+      { "ruta": "src/lib/publicaciones.ts", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "src/app/escritura/videos/page.tsx", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06: el webhook de Meta encola las salidas con clave recalculable antes de insertar interacciones, que es la marca de visto; un 502 en cualquier paso se repite sin duplicar",
+      "firma": "api/encolar-antes-de-marcar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/social.test.ts", "extracto": "C14 · RO-06 · fallo en cada escritura y reintento sin duplicar: verde" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: se reutilizaron pedirSupabase y encolarSalida de salidas.ts (reintento, Prefer y on_conflict ya probados) en vez de escribir otro cliente de PostgREST",
+      "firma": "api/reutilizar-cliente-supabase",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["FA-125"],
+      "evidencia": [
+        { "ruta": "src/lib/social.ts", "extracto": "import { encolarSalida, pedirSupabase, type OpcionesSalidas } from \"@/lib/salidas\";" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: la premisa de C23 se midió antes de tocar el documento: publicaciones.md §2 ya cumplía R7 y no se cambió",
+      "firma": "proceso/premisa-ya-hecha",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-48"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/social.test.ts", "extracto": "C23 · publicaciones.md §2 dice lo mismo que el código: verde sin cambios" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Un test que lee el código como texto fija la forma, no solo el resultado: C22 pide `urlSitio()` dentro del bloque metadata y la constante fuera del objeto (patrón de /escritura/videos) no calza",
+      "firma": "tests/texto-fija-forma",
+      "alcance": "factory",
+      "sintoma": "copiar el patrón vecino tal cual habría dejado C22 en rojo aunque el metadata fuera el mismo",
+      "solucion": "leer el slice exacto que mira el test antes de copiar el patrón vecino",
+      "evidencia": [
+        { "ruta": "src/lib/social.test.ts", "extracto": "for (const parte of [\"metadataBase\", \"urlSitio()\", \"openGraph\", \"images\", \"iapro-logo.png\"])" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

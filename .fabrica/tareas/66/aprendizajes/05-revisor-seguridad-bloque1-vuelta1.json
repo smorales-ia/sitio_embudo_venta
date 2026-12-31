@@ -1,0 +1,114 @@
+{
+  "version": 3,
+  "issue": 66,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-15T17:05:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/01-spec.md", "seccion": "RF-42 C7, C11, C13; RF-50 C5 y §6 Riesgo de seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/66/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/66/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase es la fuente principal · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Tests y gate", "util": "si" },
+      { "ruta": "supabase/migrations/20261128200000_leads.sql", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "util": "si" },
+      { "ruta": "src/lib/migracion-escritura.test.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué archivo de docs/brain/reglas/ cubre la capa de servidor (src/lib sin use client y app/api)? El prompt del revisor pide leerlo si el diff la toca.",
+        "donde_busco": ["docs/brain/reglas/", "docs/brain/INDICE.md (vía contexto.md)"],
+        "respuesta_hallada_en": "No existe: docs/brain/reglas/ solo trae comandos.md y spec.md; lo de servidor vive en la skill stack-app §Pantalla y servidor y en plataforma-datos."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La migración nueva cumple el patrón de seguridad de Supabase: RLS sin políticas, revoke a anon/authenticated, grant solo a service_role, funciones security definer con search_path vacío y vista con security_invoker.",
+      "firma": "supabase/rls-sin-politicas",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-42", "RF-50"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 105, "extracto": "alter table public.citas enable row level security; … revoke all on … from anon, authenticated; grant select, insert, update on … to service_role;" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 203, "extracto": "with (security_invoker = true)" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 197, "extracto": "revoke execute on function public.leads_registrar_evento() from public, anon, authenticated; revoke execute on function public.leads_encolar_crm() from public, anon, authenticated;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'create policy' supabase/migrations/*.sql → 0; grep -L 'security_invoker' en cada migración que cree una vista.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Una comprobación con git (que una migración aplicada no cambió frente a origin/dev) terminó dentro de un test de vitest que lanza un proceso y pasa en vacío si git falla; ese control pertenece a alcance.mjs o al auditor, no a la suite.",
+      "sintoma": "src/lib/migracion-escritura.test.ts usa execFileSync('git', …) con un catch que devuelve sin afirmar nada; primer node:child_process en src/.",
+      "causa_raiz": "La spec (RF-42 · C14) puso como «Verifica» un comando git junto al nombre del test, y el probador-rojo lo tradujo a un caso de vitest para que el criterio tuviera test.",
+      "solucion": "Mantener el control en CE1 de alcance.mjs y en el comando del auditor; quitar o endurecer el caso del test.",
+      "prevencion": "En la plantilla de la spec, un criterio «que un archivo existente no cambie» se verifica con el comando del auditor (git diff) y no exige un test de la suite.",
+      "firma": "tests/git-en-vitest",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/migracion-escritura.test.ts", "linea": 228, "extracto": "salida = execFileSync(\"git\", [\"diff\", \"--name-only\", \"origin/dev...HEAD\", \"--\", \"supabase/migrations/20261128200000_leads.sql\"], …) } catch { return; // sin origin/dev en este árbol" },
+        { "comando": "git grep -ln child_process origin/dev -- src/", "extracto": "(sin resultados: ningún test previo lanza procesos)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'child_process' src/lib/*.test.ts → vacío.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "El ref del proyecto de producción de Supabase se repite literal en los tests como aserción negativa (ya van dos archivos en src/); conviene un patrón genérico para no acercar el identificador de producción al código.",
+      "firma": "secretos/ref-produccion-en-tests",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "comando": "git grep -ln <ref de producción> HEAD -- . ':(exclude).fabrica/tareas'", "extracto": ".claude/skills/plataforma-datos/SKILL.md · docs/decisiones-equipo.md · src/lib/migracion-escritura.test.ts · src/lib/supabase-despierto.test.ts" },
+        { "ruta": "src/lib/migracion-escritura.test.ts", "linea": 154 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Afirmar con `.supabase.co` y los prefijos de clave en vez del ref literal; grep del ref en src/ → solo donde una spec lo exija.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Las respuestas de la oferta escritura viajan en un campo aparte (respuestasEscritura) y toHubSpotProperties solo lee respuestas: ningún valor sin opción en HubSpot llega al upsert del contacto, sin tocar hubspot.ts.",
+      "firma": "api/campos-por-destino",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-42"],
+      "evidencia": [
+        { "ruta": "src/lib/lead.ts", "linea": 129, "extracto": "respuestasEscritura: respuestasEscrituraSchema.optional()" },
+        { "ruta": "src/lib/registroLead.test.ts", "linea": 143, "extracto": "for (const clave of [\"iapro_rol\", \"iapro_plazo\", …, \"iapro_oferta\"]) expect(propiedades).not.toHaveProperty(clave);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/registroLead.test.ts -t 'C7'",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

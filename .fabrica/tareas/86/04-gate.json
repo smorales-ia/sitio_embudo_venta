@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "sha": "16d526841d1108138795fc75a3b9c00e277a4cea",
+  "pasos": [
+    { "nombre": "test:hooks", "ok": true, "resumen": "1049 tests: 1021 pasan, 0 fallan, 28 omitidos (exit 0; ~7 min)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0): 114 archivos revisados sin error. Los avisos (excepcion-nucleo, tamano) no cuentan" },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día (sha ad9d65a48bdde43f); 114 archivos revisados · 0 errores · 0 avisos" }
+  ],
+  "fecha": "2026-12-21T19:08:43Z"
+}
