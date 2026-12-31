@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T19:40:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un bloque de integración que no cambia código de la app nace en verde: la etapa roja no puede fallar y construcción no tiene qué hacer",
+      "firma": "factory/integracion-sin-rojo",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-campana-c.test.ts",
+          "extracto": "Test Files 1 passed (1) · Tests 13 passed (13)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
