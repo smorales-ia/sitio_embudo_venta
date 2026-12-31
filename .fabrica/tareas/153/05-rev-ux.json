@@ -1,0 +1,41 @@
+{
+  "revisor": "ux",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/components/BoletinPie.tsx",
+      "linea": 149,
+      "detalle": "Si falta solo la casilla de marketing, la persona lee «Revisa los campos marcados para continuar.» y no ve ningún campo marcado: la casilla solo recibe aria-invalid, que una casilla nativa no pinta, y no tiene texto de error. Con el ratón, el foco que se le pasa tampoco muestra anillo de forma fiable. Es un caso probable, porque en /empezar esa misma casilla es opcional.",
+      "sugerencia": "Marcar la casilla también a la vista, sin texto nuevo: por ejemplo envolver la fila en `rounded-brand ring-2 ring-error p-2` cuando `errores.consentimientoMarketing`, o una clase `aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-error` con contraste suficiente sobre el azul marino (un borde claro o naranjo). Una frase propia bajo la casilla es decisión de Sergio (spec §7 P2)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/BoletinPie.tsx",
+      "linea": 52,
+      "detalle": "Al terminar, el formulario entero se reemplaza: el foco se pierde (el botón desaparece) y el role=\"status\" nace ya con su texto, así que algunos lectores de pantalla no lo anuncian.",
+      "sugerencia": "Dejar montado un contenedor role=\"status\" desde el inicio y escribir en él «Listo, te llega el próximo caso del mes.», o llevar el foco a ese párrafo (tabIndex={-1})."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/boletin.ts",
+      "linea": 66,
+      "detalle": "Sin red, o si el servidor responde con error, se muestra «Listo, te llega el próximo caso del mes.» aunque el alta no se haya guardado (con la red caída en el navegador tampoco queda en los logs). Lo mismo ve un lead existente que por su segmento no recibirá el boletín (spec §7 P3). Es lo que fija la spec (supuesto S3, C8), no un defecto de la construcción.",
+      "sugerencia": "Decisión de Sergio (spec §7 P1). Si quiere un aviso propio, texto propuesto: «No pudimos guardar tu correo. Intenta de nuevo en un momento.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 410,
+      "detalle": "Con el catálogo sin casos confirmados (hoy está vacío), todo boletín sale con el bloque genérico bajo el asunto «Un caso real de IA aplicada a PyMEs · <mes>» y la vista previa «Qué se automatizó, qué cambió y qué puedes copiar.», sin ningún caso real; además repite el mismo texto cada mes. Lo fija la spec (C15) y los textos son literales del diseño §6.6.",
+      "sugerencia": "Para Sergio: confirmar al menos un caso en CATALOGO_S3 antes de que salga el primer boletín."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/SiteFooter.tsx",
+      "linea": 32,
+      "detalle": "El enlace «Contacto» del menú (#contacto) aterriza en el pie, y ahora lo primero que se ve ahí es el formulario del boletín; en 375 px los datos de contacto quedan más abajo.",
+      "sugerencia": "Mover id=\"contacto\" al bloque de datos de contacto, o poner el boletín debajo de ese bloque."
+    }
+  ]
+}
