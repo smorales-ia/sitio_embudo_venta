@@ -2,7 +2,7 @@
   "id": "153",
   "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
   "rama": "fabrica/153-campana-correo-s3-s4-boletin",
-  "etapa": "revision",
+  "etapa": "aprobacion",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -313,6 +313,12 @@
       "resultado": "verde",
       "fecha": "2026-12-31T19:43:22.443Z",
       "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T19:46:48.969Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
     }
   ],
   "tanda": {
@@ -429,7 +435,7 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "revision",
+        "etapa": "aprobacion",
         "resultado": null,
         "vueltas": 1,
         "causa": null,
