@@ -6645,6 +6645,7 @@
       "enviada": "2026-12-21"
     },
     "metodo/buscar-lectores-antes-de-cambiar": {
+      "ro": "RO-07",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "bitacora",
