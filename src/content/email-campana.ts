@@ -272,15 +272,92 @@ export type CatalogoS3 = Readonly<Record<Proceso, readonly CasoS3[]>>;
 
 /**
  * El banco único que rotan S3 y el boletín (Respuesta RF-66 · P4). Una entrada entra solo con su texto ya escrito en
- * el diseño §6 (prueba «tal cual»): hoy el diseño no trae ninguno (pregunta P1 de RN-27), así que todo correo sale con
- * el bloque genérico. Para sumar un caso: escribirlo primero en el diseño §6.4 y ponerlo aquí con `confirmado: true`
- * cuando Sergio lo confirme.
+ * el diseño §6.4 (prueba «tal cual»), en la línea de su proceso. Un guion del pilar 1 es una demostración y entra
+ * `confirmado: true`: va escrito como posibilidad, así que no hay cliente real que proteger. Un guion del pilar 2
+ * describe a un cliente real y entra `confirmado: false` hasta que Sergio lo confirme (hoy, v11). `contenido` y `otro`
+ * no tienen entrada porque el banco no trae guiones de esos procesos: salen con el bloque genérico (supuesto S7).
  */
 export const CATALOGO_S3: CatalogoS3 = {
-  atencion: [],
-  documentos: [],
-  datos: [],
-  ventas: [],
+  atencion: [
+    {
+      asunto:
+        "Lo que tus clientes preguntan fuera de horario",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que un mensaje de las once de la noche espere hasta la mañana, el cliente recibe al tiro el precio, las horas libres y dónde estás, y lo que el asistente no sabe queda anotado para que una persona lo tome al otro día.",
+      idea:
+        "Esta semana anota las cinco preguntas que más te llegan fuera de horario. Esa lista es la mitad del trabajo de cualquier asistente que pongas después.",
+      confirmado: true,
+    },
+    {
+      asunto:
+        "Las horas que quedan vacías porque nadie alcanzó a confirmar",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que alguien pase la mañana llamando para confirmar, el día antes cada cliente recibe su hora con dos opciones, confirmar o cambiar, y tu equipo llama solo a los que no contestaron.",
+      idea:
+        "Esta semana cuenta cuántas horas agendadas se cayeron sin aviso. Con ese número sabes si confirmar solo se paga o no.",
+      confirmado: true,
+    },
+  ],
+  documentos: [
+    {
+      asunto:
+        "Cuánto se demora de verdad una cotización",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de abrir la planilla de precios y copiar los datos a un documento en cada pedido, el pedido entra por un formulario, la cotización se arma sola con tus precios y tus condiciones, y alguien de tu equipo la revisa y la aprueba con un clic.",
+      idea:
+        "Esta semana mide cuánto pasa entre que llega un pedido y sale la cotización. Ese es el número que vas a querer comparar después.",
+      confirmado: true,
+    },
+    {
+      asunto:
+        "El dato del cliente anterior que se quedó sin cambiar",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de abrir el contrato anterior y cambiar a mano el nombre, el RUT, la dirección y los montos, los datos se ingresan una sola vez en un formulario y el contrato se arma solo desde tu plantilla aprobada, listo para que una persona lo revise y lo firme.",
+      idea:
+        "Esta semana elige la plantilla que más usas y deja escrito qué datos cambian siempre. Con eso basta para partir.",
+      confirmado: true,
+    },
+    {
+      asunto:
+        "Tasaciones: el informe que se armaba copiando a mano",
+      caso:
+        "Antes, en una empresa de tasaciones el tasador volvía de la propiedad y pasaba los datos, las fotos y los antecedentes a un documento, uno por uno. Hoy ingresa los datos una sola vez, el informe se arma solo con el formato de la empresa, y él revisa, ajusta su opinión profesional y firma.",
+      idea:
+        "Esta semana junta tres informes ya entregados y marca qué partes son siempre iguales. Eso es lo que se puede armar solo.",
+      confirmado: false,
+    },
+  ],
+  datos: [
+    {
+      asunto:
+        "Lo que se acordó en la reunión y nadie anotó",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de salir de una reunión sin que nadie anote lo acordado, la videollamada se transcribe y al terminar llega un resumen corto con qué se habló, qué se acordó y quién hace cada tarea, con fecha.",
+      idea:
+        "Esta semana, antes de grabar cualquier reunión, avísale al cliente y pídele permiso. Sin eso, nada de lo demás se puede hacer.",
+      confirmado: true,
+    },
+    {
+      asunto:
+        "Los pedidos que alguien vuelve a escribir en otra parte",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de leer cada pedido de WhatsApp y copiarlo a la planilla, el cliente escribe con sus palabras, el pedido se ordena por producto y cantidad, y le llega un resumen para confirmar antes del despacho.",
+      idea:
+        "Esta semana junta diez pedidos tal como llegaron, sin corregirlos. Es lo primero que te va a pedir cualquiera que te ayude con esto.",
+      confirmado: true,
+    },
+  ],
+  ventas: [
+    {
+      asunto:
+        "La cotización que nadie volvió a seguir",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que el seguimiento quede para después y no llegue nunca, al mandar una cotización queda anotada la fecha; si a los tres días no hay respuesta sale un mensaje corto con tu firma, y si el cliente responde la conversación llega a tu vendedor con todo el historial.",
+      idea:
+        "Esta semana cuenta las cotizaciones del último mes que quedaron sin respuesta y nadie volvió a tocar. Ese es tu punto de partida.",
+      confirmado: true,
+    },
+  ],
   contenido: [],
   otro: [],
 };

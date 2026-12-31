@@ -307,6 +307,36 @@ acaban vuelve a empezar por el primero.
 - **utm_content:** `s3-c<n>`
 - **Sin botón de agenda.** El cierre de venta va solo en el correo bimestral.
 
+#### El banco de contenidos del quincenal
+
+Cada entrada sale de un guion de `docs/contenido/guiones.md` y lleva sus tres textos escritos aquí, en una línea por
+entrada: `- <proceso> · <guion> — «asunto» — «el caso» — «la idea»`. La app no inventa ninguno: una entrada que no esté
+escrita en esta lista no existe para el código (prueba «tal cual»).
+
+Qué forma lleva cada una, según su pilar (§6.3 y `docs/contenido/pilares.md`):
+
+- Un guion del **pilar 1** es una demostración y va siempre como posibilidad, nunca en pasado: contado en pasado afirma
+  un cliente que no existe. No necesita confirmación, porque no hay cliente que proteger.
+- Un guion del **pilar 2** describe a un cliente real: entra con `confirmado: false` y no sale hasta que Sergio lo
+  confirma. Las cifras van como `[DATO REAL: …]` si las hay; si no, el caso va sin cifra.
+
+**Supuesto S7 (31-dic-2026).** El banco de guiones quedó casi agotado entre la S1 y la S2: del pilar 2 solo está libre
+v11 y del pilar 1 quedan siete. Por eso el quincenal de S3 arma su caso con demostraciones del pilar 1, escritas como
+posibilidad, en vez de los casos reales que pide el cuerpo de arriba. Es el mismo criterio que ya se aplicó en `s2-e3`.
+Para volver a casos reales hay que escribir guiones nuevos del pilar 2, y eso necesita clientes que lo autoricen.
+
+- atención · v01 — «Lo que tus clientes preguntan fuera de horario» — «Un ejemplo de lo que se puede hacer: en vez de que un mensaje de las once de la noche espere hasta la mañana, el cliente recibe al tiro el precio, las horas libres y dónde estás, y lo que el asistente no sabe queda anotado para que una persona lo tome al otro día.» — «Esta semana anota las cinco preguntas que más te llegan fuera de horario. Esa lista es la mitad del trabajo de cualquier asistente que pongas después.»
+- atención · v07 — «Las horas que quedan vacías porque nadie alcanzó a confirmar» — «Un ejemplo de lo que se puede hacer: en vez de que alguien pase la mañana llamando para confirmar, el día antes cada cliente recibe su hora con dos opciones, confirmar o cambiar, y tu equipo llama solo a los que no contestaron.» — «Esta semana cuenta cuántas horas agendadas se cayeron sin aviso. Con ese número sabes si confirmar solo se paga o no.»
+- documentos · v02 — «Cuánto se demora de verdad una cotización» — «Un ejemplo de lo que se puede hacer: en vez de abrir la planilla de precios y copiar los datos a un documento en cada pedido, el pedido entra por un formulario, la cotización se arma sola con tus precios y tus condiciones, y alguien de tu equipo la revisa y la aprueba con un clic.» — «Esta semana mide cuánto pasa entre que llega un pedido y sale la cotización. Ese es el número que vas a querer comparar después.»
+- documentos · v06 — «El dato del cliente anterior que se quedó sin cambiar» — «Un ejemplo de lo que se puede hacer: en vez de abrir el contrato anterior y cambiar a mano el nombre, el RUT, la dirección y los montos, los datos se ingresan una sola vez en un formulario y el contrato se arma solo desde tu plantilla aprobada, listo para que una persona lo revise y lo firme.» — «Esta semana elige la plantilla que más usas y deja escrito qué datos cambian siempre. Con eso basta para partir.»
+- documentos · v11 — «Tasaciones: el informe que se armaba copiando a mano» — «Antes, en una empresa de tasaciones el tasador volvía de la propiedad y pasaba los datos, las fotos y los antecedentes a un documento, uno por uno. Hoy ingresa los datos una sola vez, el informe se arma solo con el formato de la empresa, y él revisa, ajusta su opinión profesional y firma.» — «Esta semana junta tres informes ya entregados y marca qué partes son siempre iguales. Eso es lo que se puede armar solo.»
+- datos · v05 — «Lo que se acordó en la reunión y nadie anotó» — «Un ejemplo de lo que se puede hacer: en vez de salir de una reunión sin que nadie anote lo acordado, la videollamada se transcribe y al terminar llega un resumen corto con qué se habló, qué se acordó y quién hace cada tarea, con fecha.» — «Esta semana, antes de grabar cualquier reunión, avísale al cliente y pídele permiso. Sin eso, nada de lo demás se puede hacer.»
+- datos · v09 — «Los pedidos que alguien vuelve a escribir en otra parte» — «Un ejemplo de lo que se puede hacer: en vez de leer cada pedido de WhatsApp y copiarlo a la planilla, el cliente escribe con sus palabras, el pedido se ordena por producto y cantidad, y le llega un resumen para confirmar antes del despacho.» — «Esta semana junta diez pedidos tal como llegaron, sin corregirlos. Es lo primero que te va a pedir cualquiera que te ayude con esto.»
+- ventas · v04 — «La cotización que nadie volvió a seguir» — «Un ejemplo de lo que se puede hacer: en vez de que el seguimiento quede para después y no llegue nunca, al mandar una cotización queda anotada la fecha; si a los tres días no hay respuesta sale un mensaje corto con tu firma, y si el cliente responde la conversación llega a tu vendedor con todo el historial.» — «Esta semana cuenta las cotizaciones del último mes que quedaron sin respuesta y nadie volvió a tocar. Ese es tu punto de partida.»
+
+**`contenido` y `otro` no tienen ninguna entrada**, porque el banco no trae ningún guion de los pilares 1 ni 2 para
+esos procesos. Sus quincenales salen con el bloque genérico (§2.7.1) hasta que se escriba uno.
+
 ### 6.5 S3 · cada 2 meses · `s3-invita`
 
 - **Asunto:** {nombre}, ¿lo vemos juntos en 30 minutos? · Sin nombre: ¿Lo vemos juntos en 30 minutos?

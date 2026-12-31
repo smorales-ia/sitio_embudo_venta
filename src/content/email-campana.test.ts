@@ -472,6 +472,27 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
     expect(c.html).toContain(IDEA_GENERICA);
   });
 
+  it("RN-27 · C7 · cada entrada del catálogo está en la línea de su proceso del diseño §6.4", () => {
+    // No basta con que los tres textos estén en algún lugar de la §6: intercambiar dos entradas entre procesos, o
+    // cambiarle la idea a un caso, dejaría ese chequeo en verde. Cada entrada se exige en la línea de SU proceso.
+    const diseno = disenoNormalizado();
+    const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let entradas = 0;
+    for (const proceso of PROCESOS) {
+      for (const e of CATALOGO_S3[proceso]) {
+        const linea = new RegExp(
+          `- ${esc(ROTULO[proceso])} · v\\d\\d — «${esc(e.asunto)}» — «${esc(e.caso)}» — «${esc(e.idea)}»`,
+        );
+        expect(diseno, `${proceso}: ${e.asunto}`).toMatch(linea);
+        entradas += 1;
+      }
+    }
+    // Si el catálogo se vacía, el bucle de arriba no afirma nada: este número lo delata.
+    expect(entradas).toBe(8);
+    expect(CATALOGO_S3.contenido).toEqual([]);
+    expect(CATALOGO_S3.otro).toEqual([]);
+  });
+
   it("RN-27 · C11 · todo proceso tiene su correo quincenal", () => {
     expect(Object.keys(CATALOGO_S3).sort()).toEqual([...PROCESOS].sort());
     for (const proceso of PROCESOS_Y_NINGUNO) {
