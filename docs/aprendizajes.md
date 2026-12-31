@@ -378,3 +378,61 @@ ya en `dev`. Duró ~6 h y la fase de pruebas se llevó ~3,8 h (incluye dos esper
   como error (`factory/alcance-ce3-aviso`, 2.ª tarea; ahora con su prevención). Un enlace calculado desde la ruta
   actual no es una redirección abierta si solo elige entre rutas fijas (`ui/href-desde-pathname`). La recepción no
   halló en el índice del brain la fila del encabezado del sitio: propuesta de índice.
+
+### 2026-12-31 — Tarea #151 · Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)
+**Contexto:** riesgo alto, tanda de 4 bloques (RF-61, RF-62, RN-24, RN-25) más la integración; 7 gates verdes y 1
+rojo, 4 vueltas extra del aprobador (bloques 1 y 2, tres vueltas cada uno), auditoría PASA; PR #155, ya en `dev`.
+Duró ~9,3 h y el gate se llevó ~4,5 h. La migración `20261230120000_campana_segmentos.sql` ya figura aplicada.
+- **Cambiar una columna o un trigger que otra secuencia ya lee costó casi todas las vueltas.** Al pasar S1 a las
+  columnas `correo_*` de `leads`, SE empezó a leer el paso de S1; al devolver un lead de SE a `s3` se le reabrió una
+  rama terminada; un filtro dejó fuera a quien terminó S1; y el trigger de `lead_eventos` empezó a repetir filas que
+  la vista `embudo_metrica` y el reloj de `se-e4` leen como hechos nuevos. Las specs cuidaron al otro motor solo
+  corriendo su suite vieja, que no tenía filas del motor nuevo. Firma `metodo/buscar-lectores-antes-de-cambiar`
+  (2.ª tarea, costo alto): propuesta RO-07 en el PR de reglas. Lo general viaja al buzón
+  (`spec/columna-compartida-entre-motores`, `factory/exclusion-sin-gemelo-de-presencia`).
+- **El motor nuevo de S1 copió de SE un tope de 50 filas leídas**; el viejo topaba los envíos. Con más de 50 activos,
+  los antiguos no avanzaban (`spec/tope-de-lectura-al-reemplazar-motor`, al buzón).
+- **El gate quedó rojo por `src/lib/integracion-cerebro.test.ts`**, que ninguna §4 nombraba y fijaba la lista de tipos
+  de la cola y las migraciones donde busca columnas (`tests/pruebas-que-fijan-comportamiento-viejo`, al buzón).
+- **Una columna nueva en un select corta una pasada si el código llega antes que la migración** (PostgREST responde
+  42703). Se resolvió leyendo otra vez sin la columna; RO-02 ya pide la migración aplicada antes de `main`
+  (`datos/select-columna-antes-de-migracion`, al buzón).
+- **La skill `plataforma-datos` quedó atrás** (fuga de RO-01): dice que solo `src/lib/email/rutas.ts` escribe las
+  propiedades `iapro_email_*`, y hoy solo las nombra el adaptador del CRM. Va como duda: en la nube no se edita
+  `.claude/skills`.
+- El email sigue en la URL de la lectura del contacto en HubSpot (3.ª tarea): issue pedido para leerlo por el cuerpo
+  (`api/email-en-url-hubspot`). Las decisiones abiertas de la tanda van en un issue pedido de producto
+  (`spec/decisiones-campana-correo-a`). El candado volvió a negar copiar `src` a un temporal (2 fugas de
+  `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda (`tanda/pedido-en-integracion`,
+  5.ª tarea). Al buzón también: el bloque de integración arregló un bloque cerrado sin regla que lo prevea, el diff por
+  bloque de una tanda y dos avisos para `riesgo.mjs` (ruta borrada que n8n llama; migración pendiente).
+
+### 2026-12-31 — Tarea #152 · Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita
+**Contexto:** riesgo alto, tanda de 4 bloques (RF-64, RF-63, RN-26) más la integración; 5 gates verdes y 0 rojos,
+el aprobador pidió otra vuelta una vez (bloque 2), bloques 3 y 4 cerrados PARCIAL y auditoría FALLA por un solo punto de
+alcance que Sergio aceptó el 31-dic-2026 (DF-003); PR #185, ya en `dev`. Duró ~10,7 h y la fase de pruebas se llevó
+~8,9 h (incluye un relevo de sesión en el bloque 4).
+- **Una secuencia nueva salió con correos que el aviso de Brevo no reconoce.** `codigoCorreoDelEvento`
+  (`src/lib/correos/secuencia-escritura.ts`) solo conoce `se-e<n>` y `s1-e<n>`: una queja, una baja o un rebote de
+  `s2-e<n>` se acusaba sin escribir y no apagaba el consentimiento de marketing. Nadie buscó quién mide la etiqueta nueva
+  (fuga de FA-51) y la spec dejó ese archivo fuera de la §4. Sergio lo mandó a la tanda C como RF-97 (#153); queda
+  issue pedido para una prueba guardiana que lo vigile en la próxima secuencia (`spec/etiqueta-correo-sin-webhook`).
+- **Criterios que acotan las líneas del diff no se podían cumplir** (bloques 1, 2 y 4): obligaban a copiar el marco HTML
+  de los correos, a corregir un título con un `replace`, o dejaban roto el modelo PostgREST en memoria del test de
+  integración (INT-1 · C12). En una tanda no hay camino para corregir la spec de un bloque en curso: el bloque queda
+  PARCIAL aunque el código esté bien. Al buzón: `spec/criterio-de-diff-incumplible`; queda en captura
+  `tanda/spec-de-bloque-sin-salida` (trae la prevención, no síntoma ni causa).
+- **La pantalla `/cita/asistencia` hizo un botón secundario propio** en vez de `botonContorno` de
+  `src/components/sitio/ui.tsx`, y la duración de la cita y las 72 h quedaron en dos archivos: 2 fugas de FA-125
+  (`metodo/reutilizar-antes-de-crear`, 2.ª tarea con fuga). La skill `stack-app` solo nombra `src/components/funnel/ui.tsx`:
+  va como duda, porque en la nube no se edita `.claude/skills`.
+- **La marca de asistencia vive en `leads` (una por lead) y reagendar no la borra:** INT-1 la volvió marca por reunión
+  comparándola con el inicio de la cita (`spec/asistencia-por-cita`). Las decisiones abiertas de la tanda (aviso de
+  más de 72 h, marca tardía, clic tardío de otra reunión, asunto sin nombre ni empresa, textos que prometen un correo
+  que no sale) van en un issue pedido de producto (`spec/decisiones-campana-correo-b`).
+- Al buzón también: `String.replace` con texto del usuario interpreta `$'`, un PATCH de cierre sin condición de estado,
+  un `timestamptz` que vuelve como filtro sin `encodeURIComponent`, el `select` mínimo en un PATCH, la garantía de «sin
+  red» en un test de integración, `riesgo.mjs` que en una tanda compara contra gates de bloques viejos y dos rechazos
+  del candado (regex con comillas en el revisor-seguridad; «.» en el auditor). El candado volvió a negar copiar `src` a
+  un temporal (fuga de `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda
+  (`tanda/pedido-en-integracion`, 6.ª tarea).
