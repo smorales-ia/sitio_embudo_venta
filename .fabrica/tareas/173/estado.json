@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "archivos reservados por #151 (tanda): src/lib/proveedores/hubspot-crm.test.ts, src/lib/salidas.test.ts, src/lib/salidas.ts",
+    "desde": "2026-12-31T01:53:49.029Z",
+    "ultima": "2026-12-31T01:53:49.029Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -24,6 +28,12 @@
       "etapa": "spec",
       "resultado": "ok",
       "fecha": "2026-12-31T01:53:39.191Z",
+      "sesion": "cse_019NUukB7V3xXhwib61JQRPd"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: archivos reservados por #151 (tanda): src/lib/proveedores/hubspot-crm.test.ts, src/lib/salidas.test.ts, src/lib/salidas.ts",
+      "fecha": "2026-12-31T01:53:49.029Z",
       "sesion": "cse_019NUukB7V3xXhwib61JQRPd"
     }
   ],
