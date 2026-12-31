@@ -1,0 +1,83 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T21:40:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "§3, §4, C8 a C16, C24 a C27, §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "urlLeads y pasadaSecuenciaDiagnostico", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads y siguienteCorreoSe", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts (origin/dev)", "seccion": "manejarPendientesEmail, paginado de buscarContactos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Al pasar el estado de S1 a columnas que SE ya leía, la rama demo_hecha de SE empezó a leer el paso de S1: cambia SE sin que ningún test lo vea.",
+      "sintoma": "rev-codigo: un lead que hizo S1 y llega a demo_hecha con correo_paso >= 5 no recibe se-e4 ni se-e5, y con paso 4 se salta se-e4.",
+      "causa_raiz": "La spec cuidó que SE no cambiara (C27) corriendo la suite existente, pero esa suite no tenía filas con correo_secuencia = s1, porque antes S1 no escribía en leads.",
+      "solucion": "enCurso de SE solo cuenta el paso si correo_secuencia es se, la URL admite la fila, y probador-rojo suma el caso.",
+      "prevencion": "Cuando una tarea empieza a escribir columnas compartidas que otro motor ya lee, la spec pide un caso del otro motor con la fila nueva (no basta con correr la suite vieja).",
+      "firma": "spec/columna-compartida-entre-motores",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 190, "extracto": "const enCurso = paso(lead.correo_paso);" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 146, "extracto": "and(etapa_venta.eq.demo_hecha,or(correo_paso.is.null,correo_paso.lt.${TOTAL_CORREOS_SE}))" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/redactor-spec.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Para cada columna que la spec empieza a escribir, grep de su nombre en src/lib/**/*.ts fuera de §4; cada lector encontrado necesita un caso con la fila nueva.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "El motor nuevo de S1 copió el tope de 50 filas leídas de SE; el motor viejo leía todas las páginas y topaba solo los envíos.",
+      "sintoma": "Con más de 50 leads s1 activos, los más antiguos no se leen: no reciben su correo, no salen al agendar y su interés no baja.",
+      "causa_raiz": "Se reutilizó el modelo de SE (spec «igual que SE») sin comparar el tope con el del motor que se reemplaza, que ya está en producción con más filas.",
+      "solucion": "Leer hasta 1000 filas, aplicar transiciones a todas y topar en 50 los correos encolados; probador-rojo fija el caso.",
+      "prevencion": "Al reemplazar un motor en producción, la spec compara sus topes de lectura y de envío con el viejo y fija un criterio para cada uno.",
+      "firma": "spec/tope-de-lectura-al-reemplazar-motor",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 126, "extracto": "`limit=${MAX_LEADS_POR_PASADA}`," },
+        { "comando": "git show origin/dev:src/lib/email/rutas.ts | sed -n 245,272p", "extracto": "if (correos.length >= MAX_CORREOS_POR_PASADA) break;" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/redactor-spec.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Las reglas de cita, paso y fecha de S1 se copiaron de SE en vez de ir a motor.ts, que la propia spec creó para lo común.",
+      "firma": "metodo/duplicar-en-vez-de-extraer",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 139, "extracto": "const yaAgendo = (citas: FilaLeadS1[\"citas\"]) => ..." },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 164, "extracto": "const yaAgendo = (citas: FilaLeadSe[\"citas\"]) => ..." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1424,6 +1424,30 @@
       ],
       "tarea": 142,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "factory/alcance-ce3-aviso",
+      "alcance": "factory",
+      "resumen": "alcance.mjs verificar pega la salida de brain:check a la línea «CE3 OK … sin errores:», así un aviso [tamano] se lee como un error aunque el código de salida sea 0.",
+      "sintoma": "La salida de alcance.mjs verificar dice «CE3 OK · brain:check sin errores:» y en la misma línea un aviso [tamano] de un agente de más de 60 líneas; se vio en #112 y en #172.",
+      "causa_raiz": "El CE3 concatena los primeros 200 caracteres de la salida de brain:check al detalle del OK aunque esa salida solo traiga avisos (scripts/fabrica/alcance.mjs:276).",
+      "prevencion": "Separar avisos de errores en el detalle del CE3: con código 0, decir «sin errores · N avisos» sin pegar la salida, o listar los avisos en líneas aparte con el prefijo «aviso»; un check que corra el CE3 con avisos y afirme que la línea del OK no los trae.",
+      "evidencia": [
+        {
+          "ruta": "scripts/fabrica/alcance.mjs",
+          "linea": 276
+        },
+        {
+          "ruta": ".fabrica/tareas/172/aprendizajes/08-auditor-ciego.json",
+          "linea": 38
+        },
+        {
+          "ruta": ".fabrica/tareas/112/aprendizajes/08-auditor-ciego.json",
+          "linea": 83
+        }
+      ],
+      "tarea": 172,
+      "version_fabrica": "1.1.15"
     }
   ]
 }

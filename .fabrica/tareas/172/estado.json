@@ -1,0 +1,79 @@
+{
+  "id": "172",
+  "titulo": "El logo del encabezado debe llevar a la oferta en que está la persona",
+  "rama": "fabrica/172-logo-encabezado-lleva-oferta",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "bajo",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-31T01:41:15.224Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T01:42:25.676Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-31T01:44:31.352Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T01:45:35.676Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T01:47:26.551Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T01:54:57.129Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T01:56:25.277Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T01:57:10.376Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "bajo",
+      "fecha": "2026-12-31T01:58:09.046Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-31T02:07:43.982Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/175",
+      "fecha": "2026-12-31T02:09:50.279Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    }
+  ],
+  "issue_huella": "e7ac85f6ef55a163"
+}

@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T02:00:00Z",
+  "paso": "aprobacion-bloque4-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "INT-1 §3 a §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "C7, líneas 895-912", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-b4-01",
+      "tipo": "decision_tomada",
+      "resumen": "En el bloque de integración de una tanda, un defecto de un bloque ya cerrado que solo aparece al juntarlos se arregla en el bloque de integración si el archivo está en la §4 de la tanda (CE1) y el cambio es mínimo y declarado; reabrir el bloque cerrado no es posible y bloquear gastaría la tanda.",
+      "sintoma": "INT-1 §3 NO dice «si un criterio falla, se arregla en su bloque», pero C4 falló por una columna que RF-62 (bloque 2, cerrado) sumó a la lectura de SE; el constructor lo arregló en secuencia-escritura.ts fuera de la §4 de INT-1.",
+      "causa_raiz": "La plantilla de la spec de integración asume que un bloque roto se reabre, pero la tanda no tiene paso para reabrir un bloque cerrado.",
+      "solucion": "Aprobar con el desvío en descartes y en el PR; la spec de integración podría decir que un arreglo mínimo en un archivo de la §4 de la tanda es admisible.",
+      "prevencion": "Que skill spec-factory §Tanda cambie la frase de §3 NO de INT-1 por: «un defecto de un bloque cerrado se arregla aquí con el mínimo, solo en archivos de la §4 de la tanda, y se declara».",
+      "firma": "factory/int1-arreglo-de-bloque-cerrado",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec.md", "linea": 118, "extracto": "Rehacer o corregir un bloque: si un criterio de RF-61, RF-62, RN-24 o RN-25 falla, se arregla en su bloque." },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "CE1 OK · 117 archivos, todos en la spec o en .fabrica/tareas/151/" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-b4-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Un criterio de la spec que choca con código anterior a la tanda que la misma spec prohíbe tocar (C7 contra C12 en hubspot.ts) no es una alta abierta: se cumple su sentido si el test aparta solo lo anterior por su forma exacta, y el hallazgo media se descarta por «ya existía en la rama de integración».",
+      "sintoma": "rev-seguridad: media en src/lib/hubspot.ts:221 por el email en la URL de idProperty=email.",
+      "solucion": "Descarte con ruta:línea en origin/dev y pendiente para el responsable en el PR.",
+      "firma": "proyecto/email-en-url-hubspot-idproperty",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 215, "extracto": "Lee un contacto por email (`idProperty=email`). Un 404 es «no existe», no un fallo." },
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 907, "extracto": "const esLecturaPorEmail = (l: Llamada) => {" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de idProperty=email en src/lib/hubspot.ts debe quedar vacío tras la tarea aparte",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

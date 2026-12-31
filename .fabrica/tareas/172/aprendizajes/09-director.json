@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 172,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb",
+  "fecha": "2026-12-31T02:08:29Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 27,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Un issue que pide «el componente .tsx y su prueba» no cabe en vitest (solo recoge src/**/*.test.ts): la recepción y la spec lo resolvieron sacando la regla a una función pura de src/lib/ con su prueba; conviene que la regla de tests lo diga para que el pedido se escriba así desde el inicio.",
+      "firma": "tests/vitest-solo-ts",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [{ "comando": "vitest.config.mts", "extracto": "include: src/**/*.test.ts" }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T01:40:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y CE1", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "seccion": "El rojo de C4", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "CE1 en una tanda (unión de las §4)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase y su campo codigo", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "seccion": "leerLeads y COLUMNA_QUE_NO_EXISTE", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads y pasadaSecuenciaEscritura", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una lectura que suma una columna de una migración todavía no aplicada debe tolerar el 42703 de PostgREST y repetir la lectura sin esa columna, para que el código pueda llegar antes que la migración sin parar lo que ya está en producción.",
+      "sintoma": "La lectura de SE pedía lead_eventos(…,correo_secuencia,…), que crea la migración nueva; sin ella respondía 400 y SE dejaba de enviar (rojo de INT-1 · C4).",
+      "solucion": "pasadaSecuenciaEscritura repite la lectura con lead_eventos(etapa_venta,creado_en) solo si pedirSupabase devuelve codigo 42703, con log sin datos; la constante 42703 queda en un solo lugar y la reusa segmentos.ts.",
+      "firma": "datos/columna-nueva-tolera-42703",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RN-16", "RF-62", "RF-53"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-campana.test.ts", "extracto": "antes: 1 failed | 10 passed; después: Test Files 6 passed · Tests 100 passed (con src/lib/correos)" },
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 59 passed (59) · Tests 699 passed (699)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/integracion-campana.test.ts -t \"C4\"",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "En una tanda, CE1 usa la unión de las §4 de todas sus specs: un arreglo mínimo en el bloque de integración que cae en un archivo de la §4 de otro bloque no rompe CE1, pero igual se declara como desvío (FA-128) en el informe.",
+      "sintoma": "La §4 de INT-1 solo traía el test y su §3 NO decía que un criterio roto se arregla en su bloque, pero los bloques ya estaban cerrados.",
+      "solucion": "Comprobé en scripts/fabrica/alcance.mjs que CE1 une las §4, arreglé en secuencia-escritura.ts y segmentos.ts (ya en la §4 de RF-61, RF-62, RN-24 y RN-25) y lo dejé en «Desvíos».",
+      "firma": "fabrica/tanda-integracion-arreglo-en-otro-bloque",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128", "FA-125"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "CE1 OK · 109 archivos, todos en la spec o en .fabrica/tareas/151/ · Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar 151",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

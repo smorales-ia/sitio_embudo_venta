@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 172,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T01:46:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/172/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/contexto.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "decision_tomada",
+      "resumen": "Rojo de la tarea: C1 a C6 fallan por la función y el cableado que faltan; el typecheck queda en rojo solo por el export que crea el constructor.",
+      "firma": "tests/rojo-por-export-nuevo",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/sitio.test.ts",
+          "extracto": "Test Files  1 failed (1)\nTests  6 failed | 16 passed (22)"
+        },
+        {
+          "comando": "pnpm typecheck",
+          "extracto": "src/lib/sitio.test.ts(5,41): error TS2305: Module '\"@/lib/sitio\"' has no exported member 'inicioDeLaOferta'."
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

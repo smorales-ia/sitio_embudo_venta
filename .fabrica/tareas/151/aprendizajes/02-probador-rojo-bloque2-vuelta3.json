@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T00:05:00Z",
+  "paso": "pruebas",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Al excluir filas en el filtro de una lectura hace falta un caso por cada origen del mismo estado: s3/terminado llega tanto desde SE como desde la S1.",
+      "solucion": "Se sumó el caso de quien terminó la S1 (paso 7) y pasó a s3, que la lectura de SE debe admitir.",
+      "firma": "tests/filtro-de-lectura-barre-origenes",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts",
+          "extracto": "RF-61 · C27 · quien terminó la S1 y pasó a s3 ...: AssertionError: expected false to be true · Tests 1 failed | 31 passed (32)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

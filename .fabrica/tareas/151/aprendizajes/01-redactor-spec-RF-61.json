@@ -1,0 +1,143 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T21:00:00.000Z",
+  "paso": "spec",
+  "issue": 151,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "seccion": "versión anterior", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-25.md", "seccion": "§3, C2 a C6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "seccion": "§6 S6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "seccion": "§3", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.1.1, §2.6, §2.7", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-61, RN-13", "util": "parcial" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads, pasadaSecuenciaEscritura", "util": "si" },
+      { "ruta": "src/lib/email/secuencia.ts", "seccion": "propiedadesEvento", "util": "si" },
+      { "ruta": "docs/brain/migraciones-aplicadas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "seccion": "pendientes 1 a 3 (vuelta 2)", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "C13 líneas 671-676, C9 líneas 682-742", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "líneas 204-216 (unión de las §4 de la tanda)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿La copia de trabajo trae ya el arreglo del PR #158 (RN-13 con el uuid y RF-61 «pendiente» en el mapa)?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md línea 191 y 204", "docs/brain/spec-mapa.md línea 131"],
+        "respuesta_hallada_en": "No: la copia sigue con el texto viejo; el redactor no tiene Bash para leer origin/dev. Se aplicó la Respuesta del issue."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Respuestas de Sergio aplicadas a RF-61: la app copia el estado de S1 una vez (P1) y se agrega correo_ultima_apertura para que iapro_email_ultima_apertura siga al día (P2).",
+      "firma": "spec/respuestas-rf61",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 20, "extracto": "RF-61 · P1: sí, la copia del estado la hace la app una sola vez" },
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 21, "extracto": "RF-61 · P2: no se congela. Agrega la columna `correo_ultima_apertura`" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C1, C2, C3, C5, C17, C19 y C21 (e) de 01-spec-RF-61.md",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La respuesta P2 dice que correo_ultima_apertura «ya está en el diseño §4», pero la copia de trabajo del diseño no la nombra (Grep sin resultados en docs/campana-marketing).",
+      "firma": "spec/diseno-sin-ultima-apertura",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 21, "extracto": "Ya está en el diseño §4." },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "extracto": "Grep «ultima_apertura»: sin resultados en esta copia" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/campana-marketing/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep «correo_ultima_apertura» en docs/campana-marketing/01-diseno-construccion.md sobre origin/dev",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_contradictoria",
+      "resumen": "RN-25 C3 prohíbe que la pasada de S1 haga un GET a /rest/v1/salidas, y la spec anterior de RF-61 C8 la hacía consultar la salida importar_estado_s1. Se resolvió pasando importacionS1Hecha como dependencia desde manejarPendientesSalidas.",
+      "firma": "spec/tanda-hermanas-choque-get-salidas",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-RN-25.md", "linea": 121, "extracto": "ninguna llamada del `fetch` simulado va a una URL que contenga `/rest/v1/salidas?` con método `GET`" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C8 (a) y (b) de 01-spec-RF-61.md y C3 de 01-spec-RN-25.md en verde a la vez",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Al rehacer las specs de una tanda con respuestas, las hermanas fijan contratos sobre funciones del bloque base (nombre de la pasada, fixture, qué no consulta); el bloque base debe leerlas antes de nombrar su API.",
+      "firma": "factory/tanda-respuestas-leer-hermanas",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/issue.md", "linea": 33, "extracto": "RN-25 · P2: correcto, C2, C3, C5 y C6 se escriben con el fixture que fije el bloque 1." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "Una columna nueva en el select de la pasada crm rompe esa pasada entera si el código llega antes que la migración; el orden «migración antes de main» (INT-1 · P1) es obligatorio para el bloque 1.",
+      "firma": "spec/columna-nueva-en-select-antes-de-migracion",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 385, "extracto": "Sin la lectura del CRM la pasada sigue: correo y redes igual se entregan" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida",
+      "alcance": "plataforma:supabase"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "leccion",
+      "resumen": "El redactor de spec no tiene Bash ni Edit: los comandos de los criterios se escribieron sin correrlos (validados con Grep) y no pudo leer origin/dev para confirmar el PR #158.",
+      "firma": "factory/redactor-sin-bash",
+      "evidencia": [
+        { "ruta": ".claude/skills/spec-factory/SKILL.md", "extracto": "Si es un grep o un comando, córrelo antes de escribirlo" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-07",
+      "tipo": "leccion",
+      "resumen": "Vuelta 2: la §4 de RF-61 no traía src/lib/integracion-cerebro.test.ts, aunque C6/C7 (sumar importar_estado_s1 al filtro tipo=in.(…)) y C1/C19 (correo_ultima_apertura en otra migración) rompían dos aserciones literales de ese test de integración, que INT-1 manda correr tal cual. Al medir la premisa, el redactor debe buscar con Grep los tests de integración existentes que fijan literales que el cambio altera (filtros de URL, listas de migraciones) y ponerlos en la §4 con su ajuste acotado.",
+      "firma": "factory/spec-tests-integracion-literales-en-cuatro",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "linea": 7, "extracto": "src/lib/integracion-cerebro.test.ts no está en la §4 de ninguna spec de la tanda" },
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 673, "extracto": "const tipos = /tipo=in\\.\\(([^)]*)\\)/.exec(lectura?.url ?? \"\")" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/alcance.mjs verificar 151 da CE1 ok con el test cambiado",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

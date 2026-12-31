@@ -1,0 +1,19 @@
+{
+  "nivel": "bajo",
+  "motivos": [
+    "juicio: src/components/SiteHeader.tsx — bajo — solo cambia el destino interno del wordmark del embudo (de \"/empezar\" fijo a inicioDeLaOferta(pathname)); sin textos, estilos, escrituras a la base, HubSpot, n8n ni autenticación",
+    "juicio: src/lib/sitio.ts — bajo — función pura nueva inicioDeLaOferta cubierta por C1 a C6 en src/lib/sitio.test.ts (gate verde en 75d87f8, sin cambios de código después)",
+    "juicio: el script no listó motivos; el aprobador no descartó hallazgos (descartes vacío); el nivel del script se mantiene"
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "bajo",
+    "auto_merge": true,
+    "motivos": [],
+    "lineas": 13,
+    "lineas_fabrica": 750,
+    "lineas_tests": 39,
+    "archivos": 26,
+    "confirmacion": null
+  }
+}

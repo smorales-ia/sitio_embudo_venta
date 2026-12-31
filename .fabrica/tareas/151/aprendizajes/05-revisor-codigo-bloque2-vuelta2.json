@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T23:58:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "§Desvíos", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un filtro de lectura que excluye por columnas compartidas entre secuencias deja fuera a quien completó S1 y pasó a s3",
+      "causa_raiz": "correo_paso, correo_estado y correo_secuencia sirven a varias secuencias; s3/terminado no distingue quien terminó SE (paso 5) de quien terminó S1 (paso 7). La prueba C27 usa la secuencia s1, que la pasada de segmentos ya no deja así.",
+      "solucion": "Excluir solo el paso final de SE y probar el estado que deja la pasada de segmentos, no el anterior a ella.",
+      "prevencion": "Al sumar un paso que reescribe una columna, las pruebas de los lectores de esa columna deben partir del estado reescrito.",
+      "firma": "tests/filtro-con-estado-anterior-a-la-pasada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-53", "RF-61", "RN-24"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 164, "extracto": "and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado))" },
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 145, "extracto": "if (secuencia === \"s1\" && estado === \"terminado\") return \"s3\";" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/correos/secuencia-escritura.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso s3/terminado/paso 7 en demo_hecha: la lectura de SE lo admite y se encola se-e4.",
+      "severidad": "alta",
+      "confianza": "inferida"
+    }
+  ]
+}

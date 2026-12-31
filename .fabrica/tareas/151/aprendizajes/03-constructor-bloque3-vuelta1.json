@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T00:56:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "src/lib/correos/motor.ts", "seccion": "aMs", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "siguienteCorreoS1 y la pasada", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "siguienteCorreoSe, líneas 212-266", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una regla de frecuencia que solo suma espera va como retorno temprano en la función pura que elige el correo, antes de las ramas: así cubre la entrada y no cambia las ramas cuyas esperas propias ya son mayores.",
+      "sintoma": "SE miraba los 2 días con una variable usada solo en dos de sus tres ramas; la entrada se-e1 la saltaba.",
+      "solucion": "puedeRecibirMarketing([correo_ultimo_envio], ahora) al inicio de siguienteCorreoSe y siguienteCorreoS1; la pasada ya no encola, marca ni registra evento cuando el número es null.",
+      "firma": "datos/regla-transversal-antes-de-las-ramas",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RF-53", "RN-10"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 58 passed (58) · Tests 688 passed (688)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/correos/",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: un archivo de §4 marcado «solo si» se toca solo si su condición se mide verdadera; motor.ts no elige el siguiente correo, así que quedó sin cambios y se reutilizó su aMs.",
+      "firma": "metodo/archivo-condicional-de-la-spec",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-125", "FA-48"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

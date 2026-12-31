@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f",
+  "fecha": "2026-12-31T02:10:51Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 40,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "INT-1 encontró un defecto de un bloque cerrado; su §3 NO pedía arreglarlo «en su bloque». Se arregló en INT-1 dentro de la §4 de la tanda: la plantilla INT-1 debe preverlo.",
+      "firma": "tanda/int1-arregla-bloque-cerrado",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-043"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "archivo": ".fabrica/tareas/151/bloques/4/06-aprobacion.json",
+          "extracto": "desvío aceptado: los bloques 1 a 3 ya están cerrados y el defecto ... solo aparece al juntar los bloques"
+        }
+      ],
+      "destino_sugerido": "skill",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "estado.mjs pedido rechaza una tanda: el prompt del bloque se arma con el formato de §Tanda (vuelta 0 en pruebas, 1 tras avanzar pruebas).",
+      "firma": "tanda/pedido-a-mano",
+      "alcance": "factory",
+      "reglas_relacionadas": [
+        "DF-041"
+      ],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs pedido 151",
+          "extracto": "RECHAZADO: «151» es una tanda: el pedido lleva el bloque y la RF"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

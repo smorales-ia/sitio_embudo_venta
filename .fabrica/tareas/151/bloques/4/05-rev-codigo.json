@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 669,
+      "detalle": "Archivos fuera de la §4 de INT-1: el commit c8ab5bf toca `secuencia-escritura.ts` y `segmentos.ts`, y §3 NO dice que un criterio roto «se arregla en su bloque». Queda declarado (03-construccion.md §Desvíos, FA-128), los dos están en la §4 de la tanda, los bloques 1 a 3 ya están cerrados y es el cambio mínimo que pone C4 en verde (sin él SE, que está en producción, dejaba de enviar antes de la migración).",
+      "sugerencia": "Sin cambio de código. El aprobador deja el desvío aceptado y el PR lo nombra."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 60,
+      "detalle": "Sin la migración, C4 pasa pero no todo sigue igual: `COLUMNAS_LEAD_CRM` pide `correo_ultima_apertura`, así que la lectura de la pasada `crm` responde 400 y se salta entera (ni `upsert_contacto`, ni `negocio`, ni `mover_negocio` salen mientras tanto). C4 lo acepta porque exige que las salidas `crm` no cambien. Está documentado en 01-spec-RF-61.md §6 («Riesgo de orden de despliegue») y 03-construccion.md no lo repite: solo anota la apertura de Brevo.",
+      "sugerencia": "Sin cambio de código. El cuerpo del PR dice en «Pendientes» que aplicar `20261230120000_campana_segmentos.sql` antes de mezclar a `main` es obligatorio: sin ella la copia al CRM se detiene entera."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 866,
+      "detalle": "Sin la migración, la apertura de un correo `s1-e<n>` ya enviado hace `PATCH` de `correo_ultima_apertura` (columna nueva): `POST /api/email/brevo` responde 502 y cada reintento de Brevo suma otra fila `apertura` en `correo_eventos`. Ningún criterio lo pide, solo ocurre si no se respeta el orden de §6 paso 1 y se resuelve al aplicar la migración. Ya lo anota 03-construccion.md («Notas fuera de alcance»).",
+      "sugerencia": "Lo cubre el mismo paso del responsable (migración antes de mezclar). Si se prefiere cerrarlo en código: en ese `PATCH`, cuando `apertura.codigo === COLUMNA_QUE_NO_EXISTE`, devolver `{ ok: true }` en vez del fallo."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 61,
+      "detalle": "`COLUMNA_QUE_NO_EXISTE` es un código de error de PostgREST y vive en el motor de SE, desde donde `segmentos.ts` lo importa. Su lugar natural es `salidas.ts`, que define `pedirSupabase` y el campo `codigo` (su comentario ya nombra `42703`) y que los dos módulos ya importan, sin riesgo de ciclo.",
+      "sugerencia": "Mejora opcional: exportar la constante desde `src/lib/salidas.ts` e importarla en `secuencia-escritura.ts` y `segmentos.ts`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-campana.test.ts",
+      "linea": 904,
+      "detalle": "INT-1 · C7 no se cumple al pie de la letra («ningún email aparece en una URL hacia api.hubapi.com»): `upsertContacto` lee el contacto con `GET /crm/v3/objects/contacts/<email>?idProperty=email` (`src/lib/proveedores/hubspot-crm.ts:279`, `leerContactoPorEmail` de `hubspot.ts`, que ya está en `origin/dev` y que C12 no deja tocar). El test aparta solo esa lectura, por método y forma, lo dice en un comentario y exige que ninguna otra URL lleve un email. El choque es de la spec con código anterior a la tanda.",
+      "sugerencia": "Sin cambio en este bloque. El PR lo deja en «Pendientes» para el responsable (leer el id sin el email en la URL sería una tarea aparte)."
+    }
+  ]
+}

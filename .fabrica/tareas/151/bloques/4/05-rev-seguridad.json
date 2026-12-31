@@ -1,0 +1,44 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "cambios",
+  "bloque": "4/4",
+  "vuelta": 1,
+  "revisado": {
+    "diff": "git diff 54ea2cb...HEAD -- ':(exclude).fabrica' (lo propio del bloque 4: src/lib/integracion-campana.test.ts nuevo, src/lib/correos/secuencia-escritura.ts y segmentos.ts; docs/brain/infra-y-cuentas.md y docs/guias/tus-pasos.md vienen de la mezcla de dev, PR #169, y git diff origin/dev...HEAD no los trae). Para secretos, cliente y permisos de la fábrica, git diff origin/dev...HEAD completo (113 archivos). Los bloques 1 a 3 ya pasaron por seguridad (bloques/<k>/05-rev-seguridad.json).",
+    "archivos_leidos_enteros": [
+      "src/lib/integracion-campana.test.ts",
+      "src/lib/correos/secuencia-escritura.ts",
+      "src/lib/correos/segmentos.ts"
+    ],
+    "comprobado": [
+      "Secretos: en las líneas agregadas de toda la rama (git diff -U0 origin/dev...HEAD, sin .fabrica) no hay clave sb_secret_ real, token pat-, JWT, x-api-key, URL de webhook, Bearer con valor, ref del proyecto de producción ni portal de HubSpot. El test genera HUBSPOT_TOKEN, N8N_HMAC_SECRET, BREVO_WEBHOOK_TOKEN y SUPABASE_SECRET_KEY con crypto.randomBytes en cada corrida (integracion-campana.test.ts:24-28) y los inyecta con vi.stubEnv (496-500); el Supabase es https://abcdefghijklmnopqrst.supabase.co (inventado). Ningún .env*, .claude/, .github/, hook, factory.config.json ni configuración de despliegue en el diff. Sin NEXT_PUBLIC_ nuevas.",
+      "El test no lee .env ni process.env: su único readFileSync (línea 16) lee las dos migraciones del repo para sacar las columnas de los triggers. No escribe en disco.",
+      "Red: fetch global reemplazado por fetchSimulado (415), que lanza y anota en fallosDelModelo cualquier host que no sea el Supabase inventado o api.hubapi.com (397), y afterEach exige fallosDelModelo vacío (419): ninguna llamada real a Supabase, HubSpot, Brevo ni n8n puede pasar en silencio. Reloj con vi.useFakeTimers y logger espiado.",
+      "Cliente: ningún archivo con \"use client\" importa @/lib/hubspot, supabase, registroLead, salidas, correos, email/rutas ni proveedores (el único calce del grep, src/lib/etapas.test.ts:111, es un string dentro de un test).",
+      "Capa de servidor: el bloque no suma rutas ni workflows. Las puertas que el test recorre conservan su verificación: C10 (1005-1031) prueba que /api/salidas/pendientes rechaza con 401 una firma hecha con el token de Brevo, que /api/email/brevo rechaza con 401 el secreto de n8n, y que un token «agendar» no sirve para la baja (400) ni uno de «baja» para leadDelToken, sin ninguna llamada a Supabase ni a HubSpot (1019) y con el modelo intacto (1026).",
+      "Arreglo de C4 (secuencia-escritura.ts:665-672): ante codigo 42703 deja el log {evento:\"secuencia_sin_migracion\"} sin ningún dato y repite la lectura con lead_eventos(etapa_venta,creado_en), la misma forma que en origin/dev; cualquier otro fallo sigue en secuencia_supabase_fallido con status e intentos. codigoDelError (salidas.ts:96-100) solo extrae el campo code del cuerpo del error con zod y no lo guarda ni lo registra. La URL se arma solo con constantes y una fecha ISO: sin texto del usuario, sin inyección. segmentos.ts:19 solo importa la constante; su comportamiento no cambia.",
+      "Datos personales en logs: C11 (1033-1054) tumba Supabase y exige que ninguna línea de console.log ni console.error contenga el email, el nombre, el celular ni el valor de los cuatro secretos; C1 (723) exige que ningún log contenga @ejemplo.cl tras la importación. Los logs nuevos de la tanda llevan evento, status, intentos, lead_id o código.",
+      "Datos personales en URLs: C9 (973-978) exige que ninguna URL del correo lleve el email ni el nombre (token <id>.<firma>); C7 (904-912) exige que ninguna URL hacia api.hubapi.com lleve un @, salvo la lectura por email de hubspot.ts (hallazgo 1).",
+      "n8n no decide y el CRM queda fuera del grafo de la cola: src/lib/salidas.ts, src/lib/correos/*.ts y src/app/api/salidas no nombran api.hubapi.com, api.brevo.com, graph.facebook.com ni HUBSPOT_TOKEN ni importan @/lib/hubspot (los calces del grep son aserciones negativas en tests). El test importa firmar y mensajeBrevoSalida del bloque puro n8n/codigo/salidas.mjs:53, como hacen los tests de copia idéntica.",
+      "Base de producción: la migración 20261230120000_campana_segmentos.sql no cambió en este bloque; sigue pendiente en docs/brain/migraciones-aplicadas.md (RO-02) y la aplica el responsable antes de main (spec §6 paso 1). Nada del bloque escribe en producción.",
+      "Datos de prueba: solo nombres «<Nombre> Prueba», correos @ejemplo.cl, celular +56900000000 y uuids 0000…/2222…; sin RUT, sin dominio real, sin dato de un caso real. La tarea no trae adjuntos (no existe .fabrica/tareas/151/adjuntos ni 00-adjuntos.md).",
+      "Gate: 04-gate.json en verde (699/699) sobre c8ab5bf, el último commit de código; después solo cambió .fabrica/ (git diff --name-only c8ab5bf HEAD)."
+    ]
+  },
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/hubspot.ts",
+      "linea": 221,
+      "detalle": "INT-1 · C7 dice «ningún email aparece en una URL hacia api.hubapi.com», pero la lectura del contacto por email de RF-43 arma GET /crm/v3/objects/contacts/<email>?idProperty=email con el email en la ruta (hubspot.ts:215-221), y el test la aparta a propósito (integracion-campana.test.ts:904-912, anotado en 02-pruebas.md «Choque spec y código»). Es un dato personal en una URL hacia un tercero (skill plataforma-datos: «datos personales en una URL o en un log»): queda en los registros de acceso de HubSpot y en cualquier traza de red. Ya existía en origin/dev: src/lib/hubspot.ts no cambió en la rama (git diff --name-only origin/dev...HEAD -- src/lib/hubspot.ts vacío) y C12 prohíbe tocarlo. No es del bloque 4; el criterio C7 al pie de la letra no se cumple.",
+      "sugerencia": "El aprobador puede descartarla con razón «ya existía en la rama de integración y hubspot.ts está en Alcance NO (C12)». Para una tarea aparte: leer el id del contacto desde la respuesta del batch upsert (que ya devuelve el objeto) o buscarlo con POST /crm/v3/objects/contacts/search con el email en el cuerpo, y dejar el GET por idProperty=email. Mientras tanto, que el PR lo anote en «Pendientes» para Sergio, como dice 02-pruebas.md."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 866,
+      "detalle": "Ya anotado por el probador (02-pruebas.md «Sin medir») y el constructor (03-construccion.md «Notas fuera de alcance»): si el código llega a producción antes de la migración, el motor viejo embudo-email-envios sigue mandando correos s1-e<n>; la apertura de uno entra por POST /api/email/brevo, medirEventoSe hace PATCH leads con correo_ultima_apertura (columna nueva, líneas 866-875), PostgREST responde 400 (42703), la ruta responde 502 y Brevo reintenta ese evento hasta que se aplique la migración. No filtra datos (el 400 no se registra con cuerpo) ni escribe mal; es carga de reintentos mientras dure el desfase, y la spec §6 paso 1 lo evita aplicando la migración antes de mezclar.",
+      "sugerencia": "Ninguna en este bloque (secuencia-escritura.ts fuera del arreglo mínimo de C4; la ruta brevo está en C12). Si se quiere cerrar el borde: ante codigo 42703 en ese PATCH, acusar con ok:true sin escribir, como hace la pasada de segmentos. Que el PR repita que la migración va antes del despliegue también por esto."
+    }
+  ]
+}

@@ -361,3 +361,20 @@ ya en `dev`. Duró ~6 h y la fase de pruebas se llevó ~3,8 h (incluye dos esper
   afirmaron sin medir (`metodo/premisa-medida`, dos fugas) y el candado volvió a frenar un `grep -r` sobre `src`
   (`comandos/candado-grep-carpeta`, fuga). `estado.mjs pedido` se negó otra vez en la integración
   (`tanda/pedido-en-integracion`, 4.ª tarea). Una captura no trae el número del issue.
+
+### 2026-12-31 — Tarea #172 · El logo del encabezado lleva a la oferta en que está la persona (Spec §6.1)
+**Contexto:** riesgo bajo, 1 vuelta, 1 gate verde y 0 rojos, 4 revisores aprobaron, auditoría PASA; PR #175, ya en
+`dev`. Duró ~29 min; la auditoría (~10 min) y el gate (~8 min) se llevaron más de la mitad.
+- **El issue pedía probar el componente `SiteHeader.tsx`, y vitest no corre una prueba `.tsx`:** solo recoge
+  `src/**/*.test.ts` (`vitest.config.mts:10`). La recepción y la spec lo resolvieron sacando la decisión del logo a una
+  función pura de `src/lib/sitio.ts` con su prueba, y el cableado del componente se comprueba leyendo su texto. Tres
+  agentes lo anotaron. Firma `tests/componente-sin-prueba-vitest`; si se repite en otra tarea, va a RO de tests.
+- **El texto para lectores de pantalla del logo está escrito a mano en el componente** («ir al inicio»), fuera de
+  `src/content/`, contra el Innegociable 4 del `CLAUDE.md`. Venía de antes y no era del alcance de la tarea; hay 4
+  casos en `src/components`. Firma `ui/aria-label-fuera-de-content` (issue pedido: moverlos y una prueba que lo vigile).
+- **El revisor de interfaz volvió a buscar las secciones §Innegociables y §Móvil de la skill `stack-app`**, que su
+  agente cita y no existen (2.ª tarea, después de #106). Firma `factory/secciones-skill-ui`: propuesta en el PR de reglas.
+- Al buzón de la fábrica: la línea «CE3 OK … sin errores» de `alcance.mjs` trae pegado un aviso de tamaño y se lee
+  como error (`factory/alcance-ce3-aviso`, 2.ª tarea; ahora con su prevención). Un enlace calculado desde la ruta
+  actual no es una redirección abierta si solo elige entre rutas fijas (`ui/href-desde-pathname`). La recepción no
+  halló en el índice del brain la fila del encabezado del sitio: propuesta de índice.

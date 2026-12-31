@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T23:25:00Z",
+  "paso": "pruebas",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un test que reconoce una consulta por las columnas que pide puede bloquear un arreglo legítimo de otra consulta: conviene sumar lo que la distingue de verdad (su filtro).",
+      "solucion": "La lectura de segmentos ahora se reconoce además por no llevar oferta=eq.escritura, así la de SE puede pedir correo_secuencia sin confundirse.",
+      "firma": "tests/discriminar-consultas-por-filtro",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "Grep lead_eventos\\( en src/",
+          "extracto": "segmentos.test.ts reconocía la lectura de segmentos por /lead_eventos\\([^)]*correo_secuencia/; el pendiente pide sumar esa columna a urlLeads de SE"
+        },
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-escritura.test.ts",
+          "extracto": "AssertionError: expected 4 to be null · Tests 1 failed | 67 passed (68)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado niega copiar la carpeta src a un temporal: el verde de un caso nuevo no se pudo comprobar con un arreglo descartable.",
+      "solucion": "No se rodeó el bloqueo; quedó dicho en 02-pruebas.md.",
+      "firma": "factory/candado-copia-temporal",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "cp -r de src y otras carpetas a un temporal",
+          "extracto": "Bloqueado por el candado de probador-rojo: «src» es una carpeta con archivos que probador-rojo no puede escribir"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T02:05:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Tanda", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion · frenos.limite_lineas_riesgo · riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "§6 Riesgos y supuestos (pasos fuera del PR)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-61.md", "seccion": "§6 Riesgo de orden de despliegue", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "seccion": "§6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "seccion": "§6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-25.md", "seccion": "§6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/1/06-aprobacion.json", "seccion": "descartes (ninguno)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/2/06-aprobacion.json", "seccion": "descartes (ninguno) · deuda", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/3/06-aprobacion.json", "seccion": "descartes (1 baja)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/4/06-aprobacion.json", "seccion": "descartes (1 media ya existente en dev, 1 baja)", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/4/05-rev-codigo.json", "seccion": "bajas de orden de despliegue", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/embudo-email-envios.json", "seccion": "llamadas a /api/email/pendientes y /api/email/enviado", "util": "si" },
+      { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "seccion": "importar_estado_s1 · leads_crm_cambio", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La tanda borra dos Route Handlers que un workflow publicado de n8n sigue llamando; el script lo ve como medio («borra un archivo») y no como alto",
+      "sintoma": "riesgo.mjs marca src/app/api/email/pendientes/route.ts y enviado/route.ts solo como medio (Route Handler y archivo borrado), aunque n8n/workflows/pruebas/embudo-email-envios.json las sigue nombrando y el workflow está publicado en producción",
+      "causa_raiz": "El script mira cada archivo por su ruta; no cruza una ruta borrada con los JSON de workflows que la llaman",
+      "solucion": "El juicio lo deja en alto (el nivel ya era alto por la migración y la tanda) y el motivo nombra el paso de Sergio: despublicar embudo-email-envios",
+      "prevencion": "Que el script suba a alto cuando se borra un src/app/api/**/route.ts cuya ruta aparece en n8n/workflows/**",
+      "firma": "factory/riesgo-ruta-borrada-con-workflow",
+      "alcance": "plataforma:n8n",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "src/app/api/email/pendientes/route.ts — medio — borra un archivo" },
+        { "ruta": "n8n/workflows/pruebas/embudo-email-envios.json", "linea": 26, "extracto": "await pedir(\"/api/email/pendientes\", \"\") … await pedir(\"/api/email/enviado\", …)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs: por cada archivo borrado que calce src/app/api/**/route.ts, derivar la ruta (/api/…) y hacer grep -rl \"<ruta>\" n8n/workflows n8n/codigo en la rama base; si aparece → nivel alto, regla «borra una ruta que un workflow de n8n llama: el gate no ve el orquestador»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El código de la tanda pide una columna que trae una migración pendiente: si se mezcla antes de aplicarla, la pasada crm se salta entera en producción",
+      "sintoma": "COLUMNAS_LEAD_CRM de src/lib/salidas.ts pide correo_ultima_apertura, que solo crea 20261230120000_campana_segmentos.sql (pendiente en docs/brain/migraciones-aplicadas.md); el gate, con Supabase simulado, no lo detecta",
+      "causa_raiz": "El orden migración → código es un paso manual de Sergio y ningún chequeo cruza las columnas que el código lee con las migraciones aplicadas",
+      "solucion": "El juicio lo anota como alto y el motivo pide aplicar la migración antes de mezclar a main (Respuesta INT-1 · P1)",
+      "prevencion": "Que el script avise (alto) cuando el diff trae una migración cuya fila en migraciones-aplicadas.md queda «pendiente»",
+      "firma": "factory/riesgo-migracion-pendiente-con-codigo",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "ruta": "docs/brain/migraciones-aplicadas.md", "extracto": "| supabase/migrations/20261230120000_campana_segmentos.sql | pendiente | — |" },
+        { "ruta": ".fabrica/tareas/151/bloques/4/05-rev-codigo.json", "extracto": "Sin la migración, C4 pasa pero no todo sigue igual: COLUMNAS_LEAD_CRM pide correo_ultima_apertura, así que la lectura de la pasada crm responde 400 y se salta entera" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs: si el diff agrega supabase/migrations/<f>.sql y docs/brain/migraciones-aplicadas.md tiene esa fila en «pendiente», sumar el motivo alto «migración pendiente que el código nuevo necesita: aplicarla antes de mezclar a producción» (hoy ya sale alto por supabase/migrations/**, pero el motivo no dice el orden)",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

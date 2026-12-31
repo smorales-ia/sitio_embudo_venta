@@ -14,8 +14,6 @@ App Next.js del embudo de captación del **Diagnóstico de automatización con I
 | `POST /api/calendly` | Webhook de Calendly (reserva, reprogramación y cancelación) firmado en `Calendly-Webhook-Signature`: guarda la cita vigente en HubSpot (`iapro_cita_*`) y, al reservar o reprogramar, vacía las marcas de recordatorio. Sin firma válida responde 401; si HubSpot falla o no hay token, la cita queda en los logs y responde 202 |
 | `GET /api/recordatorios/pendientes` | Para n8n, firmado en `X-Iapro-Firma`: devuelve los recordatorios de 24 h y de 1 h que tocan ahora, con asunto y cuerpo ya armados (`src/content/recordatorios.ts`) |
 | `POST /api/recordatorios/enviado` | Para n8n, firmado igual: con `{ "email", "tipo" }` marca en HubSpot que el recordatorio se envió, solo si no estaba marcado |
-| `POST /api/email/pendientes` | Para n8n, firmado en `X-Iapro-Firma`: guarda las salidas de la secuencia S1 y, de lunes a viernes de 9:00 a 18:00, devuelve los correos que tocan, ya armados (`src/content/email-s1.ts`) |
-| `POST /api/email/enviado` | Para n8n, firmado igual: con `{ "email", "correo" }` avanza el paso de la secuencia en HubSpot, una sola vez |
 | `POST /api/email/brevo` | Webhook de Brevo con `Authorization: Bearer <BREVO_WEBHOOK_TOKEN>`: aperturas, clics, rebotes, spam y bajas de los correos de la secuencia |
 | `POST /api/email/baja` | Baja del email marketing: el botón de `/email/baja` y la baja en un clic del lector de correo |
 | `/agendar?t=…` | Calendario para quien llega desde un correo de la secuencia, con su nombre y su email ya puestos |
@@ -62,7 +60,7 @@ pnpm build
 | `CALENDLY_WEBHOOK_SECRET` | Clave de firma del webhook de Calendly (la misma que usa el script de suscripción). Secreto | `POST /api/calendly` responde 503 y registra `recordatorios_sin_config` |
 | `N8N_HMAC_SECRET` | Secreto compartido con n8n para firmar las rutas de recordatorios y de email (también va en n8n); de él se deriva la clave de los enlaces de los correos. Secreto | Las rutas de recordatorios y de email responden 503 y registran `recordatorios_sin_config` o `email_sin_config` |
 | `BREVO_WEBHOOK_TOKEN` | Token que Brevo manda como Bearer en su webhook (se genera en Railway con `${{secret(48)}}` y se pega en Brevo). Secreto | `POST /api/email/brevo` responde 503 y registra `email_sin_config` |
-| `SITIO_URL` | Dirección pública para los enlaces de los correos. Opcional: sin ella se usa `sitioUrl` de `src/config/publico.ts` y, si está vacío, el dominio de Railway (`RAILWAY_PUBLIC_DOMAIN`) | `POST /api/email/pendientes` responde 503 |
+| `SITIO_URL` | Dirección pública para los enlaces de los correos. Opcional: sin ella se usa `sitioUrl` de `src/config/publico.ts` y, si está vacío, el dominio de Railway (`RAILWAY_PUBLIC_DOMAIN`) | Las secuencias de correo esperan: la cola de salida registra `secuencia_sin_config` y no encola ningún correo |
 | `CALENDLY_TOKEN` | Token personal de Calendly. Solo lo usa el script de suscripción del webhook, no la app. Secreto | El script no corre |
 | `NEXT_PUBLIC_CALENDLY_URL` | Enlace del evento de Calendly | El paso de agenda muestra "La agenda está en configuración" |
 | `NEXT_PUBLIC_META_PIXEL_ID` | ID del Meta Pixel. Solo se carga si la persona acepta cookies | No se envía nada a Meta |

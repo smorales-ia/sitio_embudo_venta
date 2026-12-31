@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST as postBaja } from "@/app/api/email/baja/route";
@@ -9,9 +8,7 @@ import {
   bearerValido,
   leadDelToken,
   manejarBaja,
-  manejarEnviadoEmail,
   manejarEventoBrevo,
-  manejarPendientesEmail,
 } from "@/lib/email/rutas";
 import { firmarToken } from "@/lib/email/token";
 
@@ -19,58 +16,14 @@ const SECRETO = "prueba-prueba-prueba";
 const TOKEN = "pat-prueba";
 const TOKEN_BREVO = "brevo-prueba-prueba";
 const SITIO = "https://sitio-prueba.cl";
-// Martes 1 de diciembre de 2026, 11:00 en Chile; el sábado 28 de noviembre, fuera de horario.
+// Martes 1 de diciembre de 2026, 11:00 en Chile.
 const AHORA = new Date("2026-12-01T14:00:00Z");
-const SABADO = new Date("2026-11-28T14:00:00Z");
 const HORA = 3_600_000;
-const URL_SEARCH = "https://api.hubapi.com/crm/v3/objects/contacts/search";
 const URL_UPSERT = "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert";
 
 type Props = Record<string, string | undefined>;
 
-function firmar(cuerpo: string, ahora = AHORA, secreto = SECRETO) {
-  const t = Math.floor(ahora.getTime() / 1000);
-  return `t=${t},v1=${createHmac("sha256", secreto).update(`${t}.${cuerpo}`).digest("hex")}`;
-}
-
 const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuerpo), { status });
-
-const nuevo = (ahora = AHORA): Props => ({
-  hs_object_id: "101",
-  email: "ana@empresa-prueba.cl",
-  firstname: "ana maría",
-  company: "Empresa Prueba",
-  createdate: new Date(ahora.getTime() - 3 * HORA).toISOString(),
-  iapro_calificacion: "califica",
-  iapro_consentimiento_marketing: "true",
-  iapro_proceso_principal: "ventas",
-  iapro_tamano_empresa: "11-50",
-});
-
-const agendado = (): Props => ({
-  hs_object_id: "202",
-  email: "beto@empresa-prueba.cl",
-  iapro_calificacion: "califica",
-  iapro_consentimiento_marketing: "true",
-  iapro_cita_estado: "agendada",
-  iapro_email_secuencia: "s1",
-  iapro_email_estado: "activo",
-  iapro_email_paso: "2",
-  iapro_email_ultimo_envio: "2026-11-27T12:00:00.000Z",
-});
-
-/** HubSpot simulado: la 1.ª búsqueda trae los nuevos, la 2.ª los de la secuencia; los upsert responden `upsert`. */
-function hubspotPendientes(nuevos: Props[], enSecuencia: Props[], opciones: { busqueda?: number; upsert?: number } = {}) {
-  let busquedas = 0;
-  return vi.fn<typeof fetch>(async (url) => {
-    if (String(url) === URL_SEARCH) {
-      if (opciones.busqueda) return new Response("{}", { status: opciones.busqueda });
-      const lote = busquedas++ === 0 ? nuevos : enSecuencia;
-      return json({ results: lote.map((p) => ({ properties: p })) });
-    }
-    return new Response("{}", { status: opciones.upsert ?? 200 });
-  });
-}
 
 /** HubSpot simulado para lecturas por email o por ID: GET devuelve `lectura`, POST es el upsert. */
 function hubspotLectura(lectura: Props | 404, upsert = 200) {
@@ -87,236 +40,264 @@ const upserts = (f: ReturnType<typeof vi.fn<typeof fetch>>) =>
 
 const entorno = () => ({ logger: { log: vi.fn(), error: vi.fn() }, sleep: vi.fn(async () => {}) });
 
-describe("RF-34 · POST /api/email/pendientes", () => {
-  const base = (fetchImpl: typeof fetch, extra: Record<string, unknown> = {}) => ({
-    ...entorno(),
-    cuerpo: "",
-    firma: firmar(""),
-    secreto: SECRETO,
-    token: TOKEN,
-    sitio: SITIO,
-    ahora: AHORA,
-    fetchImpl,
-    ...extra,
-  });
+// ---------------------------------------------------------------------------------------------
+// RF-61 · RF-36 y RF-37 con la S1 en Supabase: ningún evento lee ni escribe en HubSpot
+// ---------------------------------------------------------------------------------------------
+const SB_S1 = { url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" };
+const UUID_S1 = "00000000-0000-4000-8000-000000000001";
+const EMAIL_S1 = "ana@empresa-prueba.cl";
+const REST_S1 = `${SB_S1.url}/rest/v1`;
+const RPC_S1 = `${REST_S1}/rpc/lead_correo_por_email`;
 
-  it("sin secreto responde 503 y con una firma inválida, 401", async () => {
-    const f = hubspotPendientes([], []);
-    expect((await manejarPendientesEmail(base(f, { secreto: undefined }))).status).toBe(503);
-    expect((await manejarPendientesEmail(base(f, { firma: firmar("", AHORA, "otro") }))).status).toBe(401);
-    expect((await manejarPendientesEmail(base(f, { sitio: undefined }))).status).toBe(503);
-    expect(f).not.toHaveBeenCalled();
-  });
+type FetchSimulado = ReturnType<typeof vi.fn<typeof fetch>>;
 
-  it("si HubSpot no responde, 502 para que n8n reintente", async () => {
-    const f = hubspotPendientes([], [], { busqueda: 500 });
-    const r = await manejarPendientesEmail(base(f));
-    expect(r.status).toBe(502);
-    expect(r.body).toEqual({ ok: false });
-  });
+const llamadasS1 = (f: FetchSimulado) =>
+  f.mock.calls.map(([u, init]) => ({
+    url: String(u),
+    metodo: init?.method ?? "GET",
+    body: init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined,
+  }));
+const parchesS1 = (f: FetchSimulado) =>
+  llamadasS1(f).filter((c) => c.metodo === "PATCH" && c.url.startsWith(`${REST_S1}/leads`));
+const eventosS1 = (f: FetchSimulado) =>
+  llamadasS1(f).filter((c) => c.metodo === "POST" && c.url.startsWith(`${REST_S1}/correo_eventos`));
+const busquedasS1 = (f: FetchSimulado) => llamadasS1(f).filter((c) => c.metodo === "POST" && c.url === RPC_S1);
+const aHubSpotS1 = (f: FetchSimulado) => llamadasS1(f).filter((c) => c.url.includes("api.hubapi.com"));
+const sinEmailEnUrlS1 = (f: FetchSimulado) => {
+  for (const c of llamadasS1(f)) {
+    expect(c.url).not.toContain("@");
+    expect(c.url).not.toContain("%40");
+  }
+};
 
-  it("busca solo a quien calificó, aceptó correos y no ha entrado, creado hace entre 7 días y 2 horas", async () => {
-    const f = hubspotPendientes([], []);
-    await manejarPendientesEmail(base(f));
-    const filtros = JSON.parse(String(f.mock.calls[0][1]?.body)).filterGroups[0].filters;
-    expect(filtros).toEqual([
-      { propertyName: "iapro_calificacion", operator: "EQ", value: "califica" },
-      { propertyName: "iapro_consentimiento_marketing", operator: "EQ", value: "true" },
-      {
-        propertyName: "createdate",
-        operator: "BETWEEN",
-        value: String(AHORA.getTime() - 7 * 24 * HORA),
-        highValue: String(AHORA.getTime() - 2 * HORA),
-      },
-      { propertyName: "iapro_email_estado", operator: "NOT_HAS_PROPERTY" },
-    ]);
-  });
-
-  it("en horario hábil devuelve el correo 1 armado, con enlaces firmados, UTM y baja en un clic", async () => {
-    const f = hubspotPendientes([nuevo()], []);
-    const r = await manejarPendientesEmail(base(f));
-    expect(r.status).toBe(200);
-    const correos = r.body.correos as Array<Record<string, unknown>>;
-    expect(correos).toHaveLength(1);
-    const c = correos[0];
-    expect(c).toMatchObject({ email: "ana@empresa-prueba.cl", nombre: "Ana", correo: "s1-e1" });
-    expect(c.asunto).toBe("Ana, te falta elegir la hora");
-    const tokenAgenda = firmarToken("101", "agendar", SECRETO);
-    const tokenBaja = firmarToken("101", "baja", SECRETO);
-    expect(c.texto).toContain(
-      `${SITIO}/agendar?t=${tokenAgenda}&utm_source=email&utm_medium=s1&utm_campaign=secuencia-s1&utm_content=s1-e1`,
-    );
-    expect(c.texto).toContain(`${SITIO}/email/baja?t=${tokenBaja}`);
-    expect(c.cabeceras).toEqual({
-      "List-Unsubscribe": `<${SITIO}/api/email/baja?t=${tokenBaja}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    });
-    // Ni el email ni el nombre van en las URL.
-    expect(String(c.texto)).not.toMatch(/\?[^\s]*ana@/);
-  });
-
-  it("guarda la salida de quien agendó y no le manda nada", async () => {
-    const f = hubspotPendientes([], [agendado()]);
-    const r = await manejarPendientesEmail(base(f));
-    expect(r.body).toEqual({ correos: [] });
-    expect(upserts(f)).toEqual([
-      { email: "beto@empresa-prueba.cl", iapro_email_estado: "agendo", iapro_email_agendo_desde: "s1-e2" },
-    ]);
-  });
-
-  it("fuera del horario hábil no devuelve correos, pero igual guarda las transiciones", async () => {
-    const f = hubspotPendientes([nuevo(SABADO)], [agendado()]);
-    const r = await manejarPendientesEmail(base(f, { ahora: SABADO, firma: firmar("", SABADO) }));
-    expect(r.body).toEqual({ correos: [] });
-    expect(upserts(f)).toHaveLength(1);
-  });
+const filaS1 = (o: Record<string, unknown> = {}) => ({
+  id: UUID_S1,
+  email: EMAIL_S1,
+  correo_secuencia: "s1",
+  correo_estado: "activo",
+  correo_paso: 3,
+  correo_ultimo_envio: new Date(AHORA.getTime() - 10 * 60_000).toISOString(),
+  correo_ultimo_clic: null,
+  correo_clics: 0,
+  interes: "frio",
+  ...o,
 });
 
-describe("RF-35 · POST /api/email/enviado", () => {
-  const cuerpo = JSON.stringify({ email: "ana@empresa-prueba.cl", correo: "s1-e1" });
-  const base = (fetchImpl: typeof fetch, extra: Record<string, unknown> = {}) => ({
-    ...entorno(),
-    cuerpo,
-    firma: firmar(cuerpo),
-    secreto: SECRETO,
-    token: TOKEN,
-    ahora: AHORA,
-    fetchImpl,
-    ...extra,
+/**
+ * Supabase simulado (RPC, lectura de `leads`, PATCH con `return=representation`) y HubSpot: `contacto` es la lectura
+ * por ID (`null` = 404) y `hubspot` fuerza el estado de toda llamada a su API.
+ */
+function mundoS1(o: { filas?: unknown[]; contacto?: Props | null; hubspot?: number } = {}) {
+  const filas = o.filas ?? [filaS1()];
+  return vi.fn<typeof fetch>(async (url, init) => {
+    const u = String(url);
+    const metodo = init?.method ?? "GET";
+    if (u.includes("api.hubapi.com")) {
+      if (o.hubspot) return new Response("{}", { status: o.hubspot });
+      if (metodo === "POST") return new Response("{}", { status: 200 });
+      return o.contacto ? json({ properties: o.contacto }) : new Response("{}", { status: 404 });
+    }
+    if (u === RPC_S1 || (metodo === "GET" && u.startsWith(`${REST_S1}/leads`))) return json(filas);
+    if (metodo === "PATCH") return json(filas);
+    return new Response(null, { status: metodo === "POST" ? 201 : 204 });
   });
+}
 
-  it("valida firma y cuerpo", async () => {
-    const f = hubspotLectura(nuevo());
-    expect((await manejarEnviadoEmail(base(f, { firma: firmar("otro") }))).status).toBe(401);
-    const malo = JSON.stringify({ email: "ana@empresa-prueba.cl", correo: "s1-e9" });
-    expect((await manejarEnviadoEmail(base(f, { cuerpo: malo, firma: firmar(malo) }))).status).toBe(400);
-    expect((await manejarEnviadoEmail(base(f, { cuerpo: "{", firma: firmar("{") }))).status).toBe(400);
-  });
-
-  it("marca el correo 1: abre la secuencia en HubSpot", async () => {
-    const f = hubspotLectura(nuevo());
-    const r = await manejarEnviadoEmail(base(f));
-    expect(r).toEqual({ status: 200, body: { ok: true } });
-    expect(upserts(f)).toEqual([
-      {
-        email: "ana@empresa-prueba.cl",
-        iapro_email_secuencia: "s1",
-        iapro_email_paso: "1",
-        iapro_email_ultimo_envio: AHORA.toISOString(),
-        iapro_email_estado: "activo",
-        iapro_email_clics: "0",
-        iapro_interes: "frio",
-      },
-    ]);
-  });
-
-  it("es idempotente: una confirmación repetida no escribe", async () => {
-    const f = hubspotLectura({ ...nuevo(), iapro_email_estado: "activo", iapro_email_paso: "1" });
-    expect((await manejarEnviadoEmail(base(f))).status).toBe(200);
-    expect(upserts(f)).toHaveLength(0);
-  });
-
-  it("un contacto que no existe responde 404", async () => {
-    expect((await manejarEnviadoEmail(base(hubspotLectura(404)))).status).toBe(404);
-  });
-});
-
-describe("RF-36 · POST /api/email/brevo", () => {
-  const enSecuencia: Props = {
-    ...nuevo(),
-    iapro_email_secuencia: "s1",
-    iapro_email_estado: "activo",
-    iapro_email_paso: "2",
-    iapro_email_ultimo_envio: "2026-12-01T12:00:00.000Z",
-    iapro_email_clics: "0",
-  };
+describe("RF-36 · POST /api/email/brevo con la S1 en Supabase", () => {
   const evento = (extra: Record<string, unknown>) =>
-    JSON.stringify({ email: "ana@empresa-prueba.cl", ts_event: AHORA.getTime() / 1000, ...extra });
+    JSON.stringify({ email: EMAIL_S1, ts_event: AHORA.getTime() / 1000, ...extra });
   const base = (fetchImpl: typeof fetch, cuerpo: string, extra: Record<string, unknown> = {}) => ({
     ...entorno(),
     cuerpo,
     autorizacion: `Bearer ${TOKEN_BREVO}`,
     tokenWebhook: TOKEN_BREVO,
     token: TOKEN,
+    supabase: SB_S1,
     ahora: AHORA,
     fetchImpl,
     ...extra,
   });
 
   it("sin token de webhook responde 503 y con un Bearer distinto, 401", async () => {
-    const f = hubspotLectura(enSecuencia);
-    const c = evento({ event: "click" });
+    const f = mundoS1();
+    const c = evento({ event: "click", tags: ["s1-e2"] });
     expect((await manejarEventoBrevo(base(f, c, { tokenWebhook: undefined }))).status).toBe(503);
     expect((await manejarEventoBrevo(base(f, c, { autorizacion: "Bearer otro" }))).status).toBe(401);
     expect((await manejarEventoBrevo(base(f, c, { autorizacion: null }))).status).toBe(401);
     expect(f).not.toHaveBeenCalled();
   });
 
-  it("un clic en la agenda deja el interés en caliente", async () => {
-    const f = hubspotLectura(enSecuencia);
-    const r = await manejarEventoBrevo(base(f, evento({ event: "click", link: `${SITIO}/agendar?t=1.x` })));
-    expect(r.status).toBe(200);
-    expect(upserts(f)).toEqual([
-      {
-        email: "ana@empresa-prueba.cl",
-        iapro_email_clics: "1",
-        iapro_email_ultimo_clic: AHORA.toISOString(),
-        iapro_interes: "caliente",
-      },
-    ]);
-  });
-
-  it("acusa con 200 y sin escribir lo que no usa: otros eventos, contactos sin secuencia o que no existen", async () => {
-    for (const [lectura, cuerpo] of [
-      [enSecuencia, evento({ event: "delivered" })],
-      [enSecuencia, evento({ event: "proxy_open" })],
-      [nuevo(), evento({ event: "click", link: "https://otro.cl" })],
-      [404, evento({ event: "click" })],
-    ] as const) {
-      const f = hubspotLectura(lectura);
-      expect((await manejarEventoBrevo(base(f, cuerpo))).status).toBe(200);
-      expect(upserts(f)).toHaveLength(0);
-    }
-  });
-
-  it("acepta una lista de eventos", async () => {
-    const f = hubspotLectura(enSecuencia);
-    const lista = `[${evento({ event: "unique_opened" })},${evento({ event: "spam" })}]`;
-    expect((await manejarEventoBrevo(base(f, lista))).status).toBe(200);
-    expect(upserts(f)).toHaveLength(2);
-  });
-
   it("compara el Bearer sin importar mayúsculas del esquema", () => {
     expect(bearerValido(`bearer ${TOKEN_BREVO}`, TOKEN_BREVO)).toBe(true);
     expect(bearerValido(TOKEN_BREVO, TOKEN_BREVO)).toBe(false);
   });
+
+  it("C20 · un clic con etiqueta s1-e2 queda en Supabase", async () => {
+    const enlace = `${SITIO}/agendar?t=x`;
+    const clic = evento({ event: "click", tags: ["s1-e2"], link: enlace });
+
+    const f = mundoS1();
+    const r = await manejarEventoBrevo(base(f, clic));
+    expect(r.status).toBe(200);
+    const busqueda = busquedasS1(f);
+    expect(busqueda).toHaveLength(1);
+    expect(busqueda[0].body).toEqual({ p_email: EMAIL_S1 });
+    const eventos = eventosS1(f);
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0].body).toEqual({
+      lead_id: UUID_S1,
+      codigo: "s1-e2",
+      tipo: "clic",
+      enlace,
+      en: AHORA.toISOString(),
+    });
+    const parches = parchesS1(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toBe(`${REST_S1}/leads?id=eq.${UUID_S1}`);
+    expect(parches[0].body).toEqual({
+      correo_clics: 1,
+      correo_ultimo_clic: AHORA.toISOString(),
+      interes: "caliente",
+    });
+    expect(aHubSpotS1(f)).toHaveLength(0);
+    sinEmailEnUrlS1(f);
+
+    // El mismo clic 1 minuto después del envío es de un filtro de seguridad: no se escribe nada.
+    const recien = mundoS1({
+      filas: [filaS1({ correo_ultimo_envio: new Date(AHORA.getTime() - 60_000).toISOString() })],
+    });
+    expect((await manejarEventoBrevo(base(recien, clic))).status).toBe(200);
+    expect(busquedasS1(recien)).toHaveLength(1);
+    expect(eventosS1(recien)).toHaveLength(0);
+    expect(parchesS1(recien)).toHaveLength(0);
+    expect(aHubSpotS1(recien)).toHaveLength(0);
+  });
+
+  it("C21 · rebote, queja, baja y apertura de S1 quedan en Supabase", async () => {
+    const enviar = async (extra: Record<string, unknown>) => {
+      const f = mundoS1();
+      const r = await manejarEventoBrevo(base(f, evento(extra)));
+      expect(r.status).toBe(200);
+      expect(aHubSpotS1(f)).toHaveLength(0);
+      sinEmailEnUrlS1(f);
+      return f;
+    };
+    const unico = (f: FetchSimulado, tipo: string) => {
+      const eventos = eventosS1(f);
+      expect(eventos).toHaveLength(1);
+      expect(eventos[0].body).toMatchObject({ lead_id: UUID_S1, codigo: "s1-e3", tipo });
+      const parches = parchesS1(f);
+      expect(parches).toHaveLength(1);
+      return parches[0];
+    };
+
+    const queja = unico(await enviar({ event: "spam", tags: ["s1-e3"] }), "queja");
+    expect(queja.url).toBe(`${REST_S1}/leads?id=eq.${UUID_S1}`);
+    expect(queja.body).toEqual({ correo_estado: "queja", consentimiento_marketing: false });
+
+    const rebote = unico(await enviar({ event: "hard_bounce", tags: ["s1-e3"] }), "rebote");
+    expect(rebote.url).toContain(`id=eq.${UUID_S1}`);
+    expect(rebote.url).toContain("correo_estado=eq.activo");
+    // El filtro de SE dejaría al lead de S1 sin escribir.
+    expect(rebote.url).not.toContain("correo_secuencia=eq.se");
+    expect(rebote.body).toEqual({ correo_estado: "rebote" });
+
+    const baja = unico(await enviar({ event: "unsubscribed", tags: ["s1-e3"] }), "baja");
+    expect(baja.body).toEqual({ correo_estado: "baja", consentimiento_marketing: false });
+
+    const apertura = unico(await enviar({ event: "opened", tags: ["s1-e3"] }), "apertura");
+    expect(apertura.url).toBe(`${REST_S1}/leads?id=eq.${UUID_S1}`);
+    expect(apertura.body).toEqual({ correo_ultima_apertura: AHORA.toISOString() });
+
+    // Sin etiqueta de ninguna secuencia: se acusa y no se llama a nada.
+    const sinEtiqueta = mundoS1();
+    const r = await manejarEventoBrevo(base(sinEtiqueta, evento({ event: "click", link: "https://otro.cl" })));
+    expect(r.status).toBe(200);
+    expect(sinEtiqueta).not.toHaveBeenCalled();
+  });
+
+  it("acusa con 200 y sin escribir lo que no usa, y acepta una lista de eventos", async () => {
+    for (const nombre of ["delivered", "proxy_open"]) {
+      const f = mundoS1();
+      expect((await manejarEventoBrevo(base(f, evento({ event: nombre, tags: ["s1-e2"] })))).status).toBe(200);
+      expect(f).not.toHaveBeenCalled();
+    }
+    const desconocido = mundoS1({ filas: [] });
+    expect((await manejarEventoBrevo(base(desconocido, evento({ event: "click", tags: ["s1-e2"] })))).status).toBe(200);
+    expect(busquedasS1(desconocido)).toHaveLength(1);
+    expect(eventosS1(desconocido)).toHaveLength(0);
+    expect(parchesS1(desconocido)).toHaveLength(0);
+
+    const f = mundoS1();
+    const lista = `[${evento({ event: "unique_opened", tags: ["s1-e2"] })},${evento({ event: "spam", tags: ["s1-e2"] })}]`;
+    expect((await manejarEventoBrevo(base(f, lista))).status).toBe(200);
+    expect(eventosS1(f).map((e) => e.body?.tipo)).toEqual(["apertura", "queja"]);
+  });
 });
 
-describe("RF-37 · POST /api/email/baja", () => {
-  const base = (fetchImpl: typeof fetch, tokenEnlace: string | null) => ({
+describe("RF-37 · POST /api/email/baja con la S1 en Supabase", () => {
+  const base = (fetchImpl: typeof fetch, tokenEnlace: string | null, extra: Record<string, unknown> = {}) => ({
     ...entorno(),
     tokenEnlace,
     secreto: SECRETO,
     token: TOKEN,
+    supabase: SB_S1,
     fetchImpl,
+    ...extra,
   });
+  const viejo = firmarToken("101", "baja", SECRETO);
 
-  it("con un token válido deja de baja al contacto y retira su consentimiento", async () => {
-    const f = hubspotLectura({ email: "ana@empresa-prueba.cl" });
-    const r = await manejarBaja(base(f, firmarToken("101", "baja", SECRETO)));
-    expect(r.status).toBe(200);
-    expect(String(f.mock.calls[0][0])).toContain("/crm/v3/objects/contacts/101?");
-    expect(upserts(f)).toEqual([
-      { email: "ana@empresa-prueba.cl", iapro_email_estado: "baja", iapro_consentimiento_marketing: "false" },
-    ]);
-  });
-
-  it("un token inválido o de agenda responde 400 sin tocar HubSpot", async () => {
-    const f = hubspotLectura({ email: "ana@empresa-prueba.cl" });
+  it("un token inválido o de agenda responde 400 sin llamar a nada", async () => {
+    const f = mundoS1();
     expect((await manejarBaja(base(f, "101.abc"))).status).toBe(400);
     expect((await manejarBaja(base(f, firmarToken("101", "agendar", SECRETO)))).status).toBe(400);
     expect((await manejarBaja(base(f, null))).status).toBe(400);
     expect(f).not.toHaveBeenCalled();
+  });
+
+  it("C22 · RF-37: baja con el token de un correo nuevo", async () => {
+    const f = mundoS1();
+    const r = await manejarBaja(base(f, firmarToken(UUID_S1, "baja", SECRETO)));
+    expect(r.status).toBe(200);
+    const parches = parchesS1(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toBe(`${REST_S1}/leads?id=eq.${UUID_S1}`);
+    expect(parches[0].body).toEqual({ correo_estado: "baja", consentimiento_marketing: false });
+    const eventos = eventosS1(f);
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0].body).toEqual({ lead_id: UUID_S1, codigo: "s1-e3", tipo: "baja" });
+    expect(aHubSpotS1(f)).toHaveLength(0);
+  });
+
+  it("C23 · RF-37: baja con el token de un correo viejo", async () => {
+    // (a) con lead en Supabase: se lee solo el email del contacto y la baja queda en el lead.
+    const f = mundoS1({ contacto: { email: EMAIL_S1 } });
+    expect((await manejarBaja(base(f, viejo))).status).toBe(200);
+    const [lectura] = aHubSpotS1(f);
+    expect(lectura.metodo).toBe("GET");
+    expect(lectura.url).toContain("/crm/v3/objects/contacts/101?");
+    expect(new URL(lectura.url).searchParams.get("properties")).toBe("email");
+    expect(aHubSpotS1(f)).toHaveLength(1);
+    expect(busquedasS1(f)).toHaveLength(1);
+    expect(busquedasS1(f)[0].body).toEqual({ p_email: EMAIL_S1 });
+    const parches = parchesS1(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toContain(`id=eq.${UUID_S1}`);
+    expect(parches[0].body).toEqual({ correo_estado: "baja", consentimiento_marketing: false });
+    sinEmailEnUrlS1(f);
+
+    // (b) sin lead en Supabase: solo el consentimiento, en el CRM.
+    const sinLead = mundoS1({ filas: [], contacto: { email: EMAIL_S1 } });
+    expect((await manejarBaja(base(sinLead, viejo))).status).toBe(200);
+    expect(busquedasS1(sinLead)).toHaveLength(1);
+    expect(upserts(sinLead)).toEqual([{ email: EMAIL_S1, iapro_consentimiento_marketing: "false" }]);
+    expect(parchesS1(sinLead)).toHaveLength(0);
+
+    // (c) HubSpot caído: 502 para reintentar.
+    const caido = mundoS1({ hubspot: 503 });
+    expect((await manejarBaja(base(caido, viejo))).status).toBe(502);
+    expect(aHubSpotS1(caido).length).toBeGreaterThan(0);
+    expect(parchesS1(caido)).toHaveLength(0);
   });
 });
 
@@ -424,24 +405,6 @@ describe("RN-20 · POST /api/email/brevo con etiqueta de la secuencia SE", () =>
       interes: "caliente",
     });
     expect(aHubSpot(f)).toHaveLength(0);
-  });
-
-  it("RN-20 · C11 · un evento de la S1 sigue midiéndose en HubSpot", async () => {
-    const contacto: Props = {
-      ...nuevo(),
-      iapro_email_secuencia: "s1",
-      iapro_email_estado: "activo",
-      iapro_email_paso: "2",
-      iapro_email_ultimo_envio: "2026-12-01T12:00:00.000Z",
-      iapro_email_clics: "0",
-    };
-    const f = hubspotLectura(contacto);
-    const cuerpo = evento({ event: "click", tags: ["s1-e2"], link: ENLACE });
-    const r = await manejarEventoBrevo(base(f, cuerpo));
-    expect(r.status).toBe(200);
-    expect(upserts(f)).toHaveLength(1);
-    expect(upserts(f)[0]).toMatchObject({ iapro_email_clics: "1", iapro_interes: "caliente" });
-    expect(urls(f).filter((u) => u.startsWith(SB.url))).toHaveLength(0);
   });
 
   it("RN-20 · C12 · la medición de SE no necesita HUBSPOT_TOKEN", async () => {
@@ -552,7 +515,7 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
 
   /**
    * Supabase simulado: cualquier función RPC y cualquier lectura de `leads` devuelven `filas`; el PATCH a `leads`
-   * devuelve `[{ correo_paso }]` (lo que `Prefer: return=representation` entrega); las demás escrituras responden bien.
+   * devuelve `[{ correo_secuencia, correo_paso }]` (lo que `Prefer: return=representation` entrega); las demás escrituras responden bien.
    */
   function supabase(o: { filas?: unknown[]; paso?: number | null; patch?: number } = {}) {
     return vi.fn<typeof fetch>(async (url, init) => {
@@ -561,7 +524,7 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
       if (RPC.test(u) || (metodo === "GET" && u.includes("/rest/v1/leads"))) return json(o.filas ?? [filaLead()]);
       if (metodo === "PATCH") {
         if (o.patch) return new Response("{}", { status: o.patch });
-        return json([{ correo_paso: o.paso === undefined ? 1 : o.paso }]);
+        return json([{ correo_secuencia: "se", correo_paso: o.paso === undefined ? 1 : o.paso }]);
       }
       return new Response(null, { status: metodo === "POST" ? 201 : 204 });
     });
@@ -579,7 +542,6 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
     llamadas(f).filter((c) => c.metodo === "POST" && c.url.startsWith(`${REST}/correo_eventos`));
   const aSalidas = (f: Fetch) => llamadas(f).filter((c) => c.url.startsWith(`${REST}/salidas`));
   const aHubSpot = (f: Fetch) => llamadas(f).filter((c) => c.url.includes("api.hubapi.com"));
-  const aSupabase = (f: Fetch) => llamadas(f).filter((c) => c.url.startsWith(SB.url));
   const logsDe = (l: { log: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }) =>
     [...l.log.mock.calls, ...l.error.mock.calls].map(([m]) => String(m));
 
@@ -647,17 +609,6 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
     expect(res.headers.get("location")).toBe("/email/baja?listo=1");
     expect(patches(fRuta)).toHaveLength(1);
     expect(aHubSpot(fRuta)).toHaveLength(0);
-  });
-
-  it("RN-19 · C6 · la baja de la S1 no cambia", async () => {
-    const f = hubspotLectura({ email: "ana@empresa-prueba.cl" });
-    const r = await manejarBaja(baseBaja(f, { tokenEnlace: firmarToken("9001", "baja", SECRETO) }));
-    expect(r.status).toBe(200);
-    expect(String(f.mock.calls[0][0])).toContain("/crm/v3/objects/contacts/9001?");
-    expect(upserts(f)).toEqual([
-      { email: "ana@empresa-prueba.cl", iapro_email_estado: "baja", iapro_consentimiento_marketing: "false" },
-    ]);
-    expect(aSupabase(f)).toHaveLength(0);
   });
 
   it("RN-19 · C7 · el token uuid resuelve el lead de la oferta", async () => {
@@ -767,7 +718,7 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
     sinEmailEnUrl(f);
   });
 
-  it("RN-19 · C10 · la baja avisada por Brevo separa SE de la S1", async () => {
+  it("RN-19 · C10 · la baja avisada por Brevo saca de SE", async () => {
     const f = supabase();
     const r = await manejarEventoBrevo(baseBrevo(f, eventoSe({ event: "unsubscribed", tags: ["se-e3"] })));
     expect(r.status).toBe(200);
@@ -779,26 +730,6 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
     expect(eventos).toHaveLength(1);
     expect(eventos[0].body).toMatchObject({ lead_id: LEAD_ID, codigo: "se-e3", tipo: "baja" });
     expect(aHubSpot(f)).toHaveLength(0);
-
-    // Con la etiqueta de la S1 el camino sigue siendo HubSpot y no se llama a Supabase.
-    const contacto: Props = {
-      ...nuevo(),
-      email: EMAIL,
-      iapro_email_secuencia: "s1",
-      iapro_email_estado: "activo",
-      iapro_email_paso: "2",
-      iapro_email_ultimo_envio: "2026-12-01T12:00:00.000Z",
-      iapro_email_clics: "0",
-    };
-    const fS1 = hubspotLectura(contacto);
-    const rS1 = await manejarEventoBrevo(
-      baseBrevo(fS1, eventoSe({ event: "unsubscribed", tags: ["s1-e3"] }), { token: TOKEN }),
-    );
-    expect(rS1.status).toBe(200);
-    expect(upserts(fS1)).toEqual([
-      { email: EMAIL, iapro_email_estado: "baja", iapro_consentimiento_marketing: "false" },
-    ]);
-    expect(aSupabase(fS1)).toHaveLength(0);
   });
 
   it("RN-19 · C11 · el CRM se entera por la cola, no por la app", async () => {
@@ -849,73 +780,5 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
     expect(bajaCorreo.error).toBe(
       "No pudimos completar la baja. Inténtalo de nuevo en unos minutos o escríbenos a contacto@iapro.cl.",
     );
-  });
-
-  it("RN-19 · C13 · un lead de la oferta escritura no entra a la S1", async () => {
-    const pendientes = (f: Fetch, extra: Record<string, unknown> = {}) => ({
-      ...entorno(),
-      cuerpo: "",
-      firma: firmar(""),
-      secreto: SECRETO,
-      token: TOKEN,
-      sitio: SITIO,
-      supabase: SB,
-      ahora: AHORA,
-      fetchImpl: f,
-      ...extra,
-    });
-    /** HubSpot trae un contacto nuevo; Supabase dice qué emails son de la oferta `escritura` (S5: una sola lectura). */
-    function conAmbos(o: { escritura: string[]; supabase?: number }) {
-      let busquedasHubSpot = 0;
-      return vi.fn<typeof fetch>(async (url, init) => {
-        const u = String(url);
-        if (u.startsWith(SB.url)) {
-          if (o.supabase) return new Response("{}", { status: o.supabase });
-          const lee = (init?.method ?? "GET") === "GET" && u.includes("oferta=eq.escritura");
-          return json(lee ? o.escritura.map((email) => ({ email })) : []);
-        }
-        if (u === URL_SEARCH) {
-          const lote = busquedasHubSpot++ === 0 ? [nuevo()] : [];
-          return json({ results: lote.map((p) => ({ properties: p })) });
-        }
-        return new Response("{}", { status: 200 });
-      });
-    }
-    const correos = (r: { body: Record<string, unknown> }) =>
-      (r.body.correos as Array<{ correo: string }>).map((c) => c.correo);
-
-    const f = conAmbos({ escritura: ["ana@empresa-prueba.cl"] });
-    const r = await manejarPendientesEmail(pendientes(f));
-    expect(r.status).toBe(200);
-    expect(correos(r)).toEqual([]);
-    expect(upserts(f)).toHaveLength(0);
-    // La lectura de la oferta se hizo una sola vez, con los emails en el cuerpo de la respuesta y no en la URL.
-    const lecturas = aSupabase(f).filter((c) => c.metodo === "GET");
-    expect(lecturas).toHaveLength(1);
-    expect(lecturas[0].url).toContain("oferta=eq.escritura");
-    for (const c of aSupabase(f)) {
-      expect(c.url).not.toContain("@");
-      expect(c.url).not.toContain("%40");
-    }
-
-    // Gemelo de presencia: con oferta `diagnostico` (Supabase no lo lista) sí devuelve `s1-e1`.
-    const fDiag = conAmbos({ escritura: [] });
-    const rDiag = await manejarPendientesEmail(pendientes(fDiag));
-    expect(correos(rDiag)).toEqual(["s1-e1"]);
-    expect(aSupabase(fDiag).some((c) => c.metodo === "GET" && c.url.includes("oferta=eq.escritura"))).toBe(true);
-
-    // Con Supabase sin configurar la S1 se comporta como hoy y lo deja en el log.
-    const fSin = conAmbos({ escritura: ["ana@empresa-prueba.cl"] });
-    const deps = pendientes(fSin, { supabase: null });
-    const rSin = await manejarPendientesEmail(deps);
-    expect(correos(rSin)).toEqual(["s1-e1"]);
-    expect(aSupabase(fSin)).toHaveLength(0);
-    expect(logsDe(deps.logger)).toContain('{"evento":"email_sin_supabase","ruta":"/api/email/pendientes"}');
-
-    // S5: si Supabase no responde, nadie se queda sin avanzar: la S1 sigue como hoy.
-    const fCaido = conAmbos({ escritura: ["ana@empresa-prueba.cl"], supabase: 500 });
-    const rCaido = await manejarPendientesEmail(pendientes(fCaido));
-    expect(rCaido.status).toBe(200);
-    expect(correos(rCaido)).toEqual(["s1-e1"]);
   });
 });
