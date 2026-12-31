@@ -2,9 +2,9 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "alto",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -295,6 +295,12 @@
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2026-12-31T01:52:48.568Z",
       "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-31T01:55:34.039Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
     }
   ],
   "tanda": {
@@ -417,7 +423,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "4e53d8f1bdadbc260990da953cdb889a60bc4011",
         "archivos": [
           "docs/brain/infra-y-cuentas.md",
           "docs/guias/tus-pasos.md",
