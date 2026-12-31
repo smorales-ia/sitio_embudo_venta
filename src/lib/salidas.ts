@@ -807,9 +807,11 @@ export async function encolarSalida(
  * Encola el movimiento del negocio de un lead a otra etapa del pipeline (Spec RF-51). La clave se puede recalcular
  * (`mover_negocio:<lead>:<etapa>`), así que pedir dos veces la misma etapa no mueve el negocio dos veces. Una etapa que
  * no es etapa del pipeline (`calificado`, RN-18) no encola nada: no hay negocio que mover. Nunca lanza.
+ * Con `cita` (el id externo de la cita que lo provoca, #173) la clave es `mover_negocio:<lead>:<etapa>:<cita>`: cada
+ * ciclo de cancelar y reagendar mueve el negocio de nuevo, y el mismo aviso repetido no encola dos veces.
  */
 export async function encolarMoverNegocio(
-  entrada: { leadId: string; etapa: EtapaVenta },
+  entrada: { leadId: string; etapa: EtapaVenta; cita?: string },
   config: SupabaseConfig,
   opciones: OpcionesSalidas = {},
 ): Promise<ResultadoEncolar> {
@@ -819,7 +821,7 @@ export async function encolarMoverNegocio(
     {
       destino: "crm",
       tipo: "mover_negocio",
-      clave: `mover_negocio:${entrada.leadId}:${entrada.etapa}`,
+      clave: `mover_negocio:${entrada.leadId}:${entrada.etapa}${entrada.cita ? `:${entrada.cita}` : ""}`,
       carga: { etapa: entrada.etapa },
       leadId: entrada.leadId,
     },

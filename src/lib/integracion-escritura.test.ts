@@ -512,6 +512,13 @@ describe("INT-1 · integración de la tanda B (landing, flujo, agenda, avisos y 
 
     expect(resumenSalidas()).toEqual([
       { destino: "crm", tipo: "negocio", clave: `negocio:${idLead}`, lead_id: idLead, estado: "pendiente" },
+      {
+        destino: "crm",
+        tipo: "mover_negocio",
+        clave: `mover_negocio:${idLead}:demo_agendada:${INV1}`,
+        lead_id: idLead,
+        estado: "pendiente",
+      },
       { destino: "correo", tipo: "aviso_cita", clave: `aviso_cita:prospecto:${INV1}`, lead_id: idLead, estado: "pendiente" },
       { destino: "correo", tipo: "aviso_cita", clave: `aviso_cita:dueno:${INV1}`, lead_id: idLead, estado: "pendiente" },
     ]);
@@ -545,7 +552,7 @@ describe("INT-1 · integración de la tanda B (landing, flujo, agenda, avisos y 
     const res = await postCalendly(r, R1);
     expect(res.status).toBe(200);
     expect(bd.citas).toHaveLength(1);
-    expect(bd.salidas).toHaveLength(3);
+    expect(bd.salidas).toHaveLength(4);
     expect(resumenSalidas()).toEqual(antes);
     expect(bd.leads[0].etapa_venta).toBe("demo_agendada");
 
@@ -605,8 +612,12 @@ describe("INT-1 · integración de la tanda B (landing, flujo, agenda, avisos y 
     );
     expect(aCalificado).toEqual([]);
 
-    expect(bd.salidas).toHaveLength(5);
+    expect(bd.salidas).toHaveLength(7);
     const claves = bd.salidas.map((s) => String(s.clave));
+    expect(claves.filter((c) => c.startsWith("mover_negocio:"))).toEqual([
+      `mover_negocio:${idLead}:demo_agendada:${INV1}`,
+      `mover_negocio:${idLead}:demo_agendada:${INV2}`,
+    ]);
     expect(claves).toContain(`aviso_cita:prospecto:${INV2}`);
     expect(claves).toContain(`aviso_cita:dueno:${INV2}`);
     expect(claves).not.toContain(`aviso_cita:cancelada:${INV1}`);
@@ -626,12 +637,18 @@ describe("INT-1 · integración de la tanda B (landing, flujo, agenda, avisos y 
     expect(bd.citas.find((c) => c.id_externo === INV2)?.estado).toBe("cancelada");
     expect(bd.leads[0].etapa_venta).toBe("calificado");
 
-    expect(bd.salidas).toHaveLength(6);
-    const nuevas = bd.salidas.slice(5);
+    expect(bd.salidas).toHaveLength(9);
+    const nuevas = bd.salidas.slice(7);
     expect(nuevas.map((s) => ({ destino: s.destino, tipo: s.tipo, clave: s.clave }))).toEqual([
+      { destino: "crm", tipo: "mover_negocio", clave: `mover_negocio:${idLead}:lead:${INV2}` },
       { destino: "correo", tipo: "aviso_cita", clave: `aviso_cita:cancelada:${INV2}` },
     ]);
-    expect(bd.salidas.filter((s) => s.destino === "crm")).toHaveLength(1);
+    expect(bd.salidas.filter((s) => s.destino === "crm").map((s) => s.clave)).toEqual([
+      `negocio:${idLead}`,
+      `mover_negocio:${idLead}:demo_agendada:${INV1}`,
+      `mover_negocio:${idLead}:demo_agendada:${INV2}`,
+      `mover_negocio:${idLead}:lead:${INV2}`,
+    ]);
     expect(contactosHubspot.get(EMAIL)).toMatchObject({ iapro_cita_estado: "cancelada" });
 
     vi.setSystemTime(T5);

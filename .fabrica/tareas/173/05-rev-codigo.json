@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 498,
+      "detalle": "pasadaCrm no conserva el orden de los movimientos de un mismo lead cuando uno falla: suma el intento, lo deja pendiente y sigue con el siguiente. Caso: cancelación y re-reserva; en una pasada falla mover_negocio a lead (error pasajero de HubSpot) y sale bien mover_negocio a demo_agendada; la pasada siguiente reintenta lead y el negocio queda en «Lead» con la demo agendada. El caso inverso deja el negocio en «Demo agendada» con la demo cancelada (el defecto de #173), y RF-52 puede traer esa etapa a Supabase porque es un avance desde calificado. Con las claves por cita de #173 el ida y vuelta es nuevo; contradice Spec §6.1 (vuelve solo a «Demo agendada») y el supuesto de orden de 01-spec §6 (creado_en.asc).",
+      "sugerencia": "En pasadaCrm, antes del for: const leadsConMovimientoPendiente = new Set<string>(). Dentro de la rama de negocio y movimientos: si tipo === \"mover_negocio\" && lead_id && leadsConMovimientoPendiente.has(lead_id), continue (queda pendiente sin gastar intentos). Cuando un mover_negocio termine en \"error\" o \"espera\", leadsConMovimientoPendiente.add(lead_id). Así el posterior espera a que el anterior salga bien o quede fallida. No toca entregarNegocio. Sumar en salidas.test.ts (etapa 2) una prueba: dos mover_negocio del mismo lead, falla el primero y el segundo no se entrega en esa pasada."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 476,
+      "detalle": "El lead embebido (crm_negocio_id) se lee una sola vez al empezar la pasada. En una primera reserva, el mover_negocio a demo_agendada se procesa en la misma pasada que crea el negocio y siempre ve crm_negocio_id nulo: gasta 1 de 5 intentos y deja un log salida_fallida en cada reserva nueva. 01-spec S2 lo acepta, pero dice «a veces»; es siempre que las dos salidas caen en la misma pasada.",
+      "sugerencia": "Opcional: dentro de la pasada, recordar el id que devuelve el negocio recién creado (Map lead_id -> idExterno) y pasarlo como leads.crm_negocio_id a las salidas siguientes del mismo lead."
+    }
+  ]
+}

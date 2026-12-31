@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_012gisQNfutTCKqRzV2bkWBA",
+  "fecha": "2026-12-31T16:08:28Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 46,
+    "relanzados": [
+      { "agente": "redactor-spec", "motivo": "pendiente 1 del aprobador en la vuelta 1: sumar a §4 las dos pruebas de integración que fijaban el recuento de salidas (no es un reintento por falla)" },
+      { "agente": "probador-rojo", "motivo": "pendientes [probador-rojo] 2 y 3 del aprobador en la vuelta 1: ajustar las cuentas de mover_negocio en integracion-escritura.test.ts e integracion-seguimiento.test.ts" }
+    ],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "El gate salió rojo en pruebas de integración fuera de §4 que rompe el propio cambio (no es falla ajena): el procedimiento no tiene un paso para relanzar al redactor-spec a mitad de vuelta; se hizo por pendiente del aprobador y costó una vuelta. Conviene que la spec busque en src/lib/integracion-*.test.ts las funciones o salidas que cambia antes de cerrar §4.",
+      "firma": "spec/pruebas-integracion-fuera-de-alcance",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-063"],
+      "fuga": false,
+      "evidencia": [{ "comando": "pnpm test (gate vuelta 1)", "extracto": "6 fallos en integracion-escritura.test.ts e integracion-seguimiento.test.ts, archivos fuera de §4" }],
+      "destino_sugerido": "skill",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

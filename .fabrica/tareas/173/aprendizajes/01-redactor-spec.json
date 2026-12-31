@@ -1,0 +1,125 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 (l. 286-301), §6.4 RF-47, §6.5 RF-51, RF-52, RN-18", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reservaEnSupabase, cancelacionEnSupabase", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio, pasadaCrm, encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETIQUETA_ETAPA", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "encolarNegocio, leerLead l. 135", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.test.ts", "seccion": "RF-47 · C5-C17, RF-48", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/06-aprobacion.json", "seccion": "pendientes 1-3 (vuelta 2)", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "nombres de las pruebas C7-C12", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "INT-1 · C1 l. 533-580", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "Una clave de salida fija por lead y etapa (mover_negocio:<lead>:<etapa>) se traga el segundo ciclo de cancelar y reagendar; la clave debe llevar el evento (id de la cita).",
+      "sintoma": "La segunda cancelación de un mismo lead repetiría la clave mover_negocio:<lead>:lead y ignore-duplicates la descartaría: el negocio quedaría en Demo agendada.",
+      "causa_raiz": "encolarMoverNegocio arma la clave solo con lead y etapa, pensada para etapas que se pisan una vez (prueba, cliente).",
+      "solucion": "Spec #173: encolarMoverNegocio acepta un cita opcional y la clave pasa a mover_negocio:<lead>:<etapa>:<cita>.",
+      "prevencion": "Al encolar una salida por un evento que se puede repetir en ciclos, la clave incluye el id del evento.",
+      "firma": "spec/clave-salida-por-ciclo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 686, "extracto": "clave: `mover_negocio:${entrada.leadId}:${entrada.etapa}`," },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 293, "extracto": "clave: `negocio:${lead.id}`" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/salidas.test.ts › «#173 · C8 · la clave del movimiento lleva la cita y cada ciclo cuenta»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El issue dice que reagendar vuelve a Demo agendada «por el camino que ya existe», pero ese camino no mueve un negocio que ya existe.",
+      "sintoma": "La reserva encola negocio con la clave negocio:<lead>, que ignore-duplicates descarta en la segunda reserva; además entregarNegocio cierra sin mover si ya hay crm_negocio_id.",
+      "causa_raiz": "La salida negocio se diseñó para crear una sola vez (RO-04), no para volver a una etapa.",
+      "solucion": "La spec suma un mover_negocio a demo_agendada en cada reserva que deja demo_agendada (C6), como pide la Spec §6.1.",
+      "firma": "spec/premisa-camino-existente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-47", "RF-51", "RO-04"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/173/issue.md", "linea": 29, "extracto": "C2 · Si la persona vuelve a agendar, el negocio vuelve a «Demo agendada» por el camino que ya existe." },
+        { "ruta": "src/lib/salidas.ts", "linea": 331, "extracto": "if (negocioId !== null) return { tipo: \"hecha\", idExterno: negocioId };" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/calendly-webhook.test.ts › «#173 · C12 · cancelar, reagendar y cancelar de nuevo mueven el negocio cada vez»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06 ordenó encolar el movimiento a Lead antes del PATCH de la etapa; el webhook de Calendly responde 202 y no hay reintento que lo rescate.",
+      "firma": "spec/orden-encolar-antes-de-etapa",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06", "RN-18"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 332, "extracto": "const vuelta = await pedirSupabase(... { etapa_venta: anterior } ...)" },
+        { "ruta": "docs/brain/reglas/salidas.md", "linea": 20, "extracto": "lo que no se recalcula solo (encolar una salida) va **antes** de escribir el dato que lo condiciona" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/calendly-webhook.test.ts › «#173 · C1» y «#173 · C3»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "Spec RF-51 enumera solo prueba, cliente y perdido como movimientos de la app; la vuelta a Lead por cancelación vive solo en la fila de §6.1.",
+      "sintoma": "Quien lea solo RF-51 o su criterio verificable no ve que la cancelación también mueve el negocio.",
+      "solucion": "Al cerrar #173, la fila de RF-51 o RF-47 podría citar la decisión de §6.1 (cambio de Spec, lo decide el responsable).",
+      "firma": "spec/rf51-sin-cancelacion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-51", "RF-47"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 348, "extracto": "los cambios posteriores de `etapa_venta` que hace la app (`prueba`, `cliente`, `perdido` por RF-55) mueven el negocio" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 296, "extracto": "Demo cancelada: el negocio vuelve a «Lead»" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "Una spec que cambia lo que se encola en la cola salidas debe buscar con Grep las pruebas de integración de tandas anteriores que fijan esas salidas y sumarlas a §4; si no, el gate queda rojo y CE1 impide arreglarlas.",
+      "sintoma": "Vuelta 1 de #173: gate rojo con 6 fallos en src/lib/integracion-escritura.test.ts y src/lib/integracion-seguimiento.test.ts, que no estaban en §4.",
+      "causa_raiz": "Al medir la premisa (FA-48) solo se leyeron las pruebas unitarias del archivo tocado (calendly-webhook.test.ts), no las src/lib/integracion-*.test.ts que recorren el mismo webhook.",
+      "solucion": "Vuelta 2: las dos pruebas entran a §4 con la acción «modificar (solo ajustar cuentas a S2 y C6)», con su línea en SÍ y en NO y los criterios C13 y C14.",
+      "prevencion": "Antes de cerrar §4, Grep del nombre de la función o del tipo de salida que cambia (p. ej. manejarWebhookCalendly, mover_negocio) en src/lib/integracion-*.test.ts y sumar cada archivo que afirme cuentas o claves.",
+      "firma": "spec/pruebas-integracion-fuera-de-alcance",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-48"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/173/06-aprobacion.json", "linea": 5, "extracto": "el gate (sha add6341) está rojo por 6 fallos que provoca este cambio" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 571, "extracto": "expect(bd.salidas.filter((s) => s.tipo === \"mover_negocio\")).toEqual([]);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

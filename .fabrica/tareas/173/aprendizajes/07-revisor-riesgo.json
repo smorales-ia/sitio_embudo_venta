@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T16:10:00Z",
+  "paso": "riesgo",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/01-spec.md", "seccion": "§6 Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/05-rev-codigo.json", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El script de riesgo no marca src/lib/calendly-webhook.ts, que escribe en Supabase y encola salidas crm; el juicio lo puso en medio (el nivel no cambió porque salidas.ts ya era medio).",
+      "sintoma": "riesgo.mjs solo lista src/lib/salidas.ts; el cambio de lo que se encola y se mueve en HubSpot vive en calendly-webhook.ts.",
+      "causa_raiz": "riesgo.reglas_proyecto cubre salidas.ts, supabase.ts y registroLead.ts, pero no los módulos de lib que encolan salidas o escriben a leads (calendly-webhook.ts, conversion.ts, crm-etapas.ts).",
+      "prevencion": "Sumar a riesgo.reglas_proyecto de factory.config.json los módulos de lib que encolan salidas crm o escriben etapa_venta.",
+      "firma": "factory/riesgo-lib-encola-salidas",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "\"motivos\": [{ \"archivo\": \"src/lib/salidas.ts\", \"nivel\": \"medio\" }]" },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 357, "extracto": "encolarMoverNegocio({ leadId: demo.lead_id, etapa: \"lead\", cita: cancelacion.uri }, config, op)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla en riesgo.reglas_proyecto: nivel medio para src/lib/calendly-webhook.ts, src/lib/conversion.ts y src/lib/crm-etapas.ts (o, más general, cualquier archivo de src/lib/ que importe encolarSalida o encolarMoverNegocio de @/lib/salidas: grep 'encolar(Salida|MoverNegocio)' en las líneas agregadas → medio).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Descarte con razón parcial de un hallazgo media (orden de mover_negocio por lead en pasadaCrm): no sube el nivel porque no es alta, pero queda como deuda para un issue aparte.",
+      "sintoma": "El aprobador lo descartó como «ya existía»; #173 introduce el ida y vuelta Lead/Demo agendada con claves por cita, que es donde el orden importa.",
+      "causa_raiz": "La entrega de la cola no serializa los movimientos de un mismo lead cuando uno falla de forma pasajera.",
+      "prevencion": "Issue aparte: en pasadaCrm, un mover_negocio de un lead espera si otro anterior del mismo lead quedó con error en la pasada.",
+      "firma": "factory/descarte-media-razon-parcial",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-51", "RN-18"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/173/06-aprobacion.json", "extracto": "razon: Ya existía en la rama de integración … Va como issue aparte (deuda)" },
+        { "ruta": "src/lib/salidas.ts", "linea": 498 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba en salidas.test.ts: dos mover_negocio pendientes del mismo lead, el primero falla con 5xx y el segundo no se entrega en esa pasada.",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

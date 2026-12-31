@@ -245,10 +245,10 @@ function reservaConUri(nombre?: string, uri: string | null = INV1) {
   return JSON.stringify(base);
 }
 
-function cancelacionConUri(rescheduled: boolean) {
+function cancelacionConUri(rescheduled: boolean, uri = INV1) {
   return JSON.stringify({
     event: "invitee.canceled",
-    payload: { email: EMAIL, uri: INV1, rescheduled },
+    payload: { email: EMAIL, uri, rescheduled },
   });
 }
 
@@ -261,6 +261,10 @@ interface OpcionesSim {
   citasPost?: RespuestaSim;
   citasPatch?: RespuestaSim;
   hubspot?: RespuestaSim;
+  /** `GET` a `leads` (la etapa actual al cancelar); por defecto, `demo_agendada`. */
+  leadGet?: RespuestaSim;
+  /** Respuesta de cada `POST` a `salidas` según su cuerpo. */
+  salidas?: (fila: Record<string, unknown>) => RespuestaSim;
 }
 
 const respuesta = (r: RespuestaSim) =>
@@ -280,8 +284,15 @@ function fetchSupabase(op: OpcionesSim = {}) {
         ? respuesta(op.citasPatch ?? { status: 200, body: [] })
         : respuesta(op.citasPost ?? { status: 201 });
     }
-    if (u.includes("/rest/v1/leads")) return respuesta({ status: 204 });
-    if (u.includes("/rest/v1/salidas")) return respuesta({ status: 201 });
+    if (u.includes("/rest/v1/leads")) {
+      return metodo === "GET"
+        ? respuesta(op.leadGet ?? { status: 200, body: [{ etapa_venta: "demo_agendada" }] })
+        : respuesta({ status: 204 });
+    }
+    if (u.includes("/rest/v1/salidas")) {
+      const fila = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return respuesta(op.salidas?.(fila) ?? { status: 201 });
+    }
     return respuesta(op.hubspot ?? { status: 200 });
   });
 }
@@ -343,7 +354,7 @@ describe("RF-47 · cita en Supabase", () => {
     expect(r.body).toEqual({ ok: true });
     const ls = llamadas(fetchImpl);
     const supa = aSupabase(ls);
-    expect(supa).toHaveLength(4);
+    expect(supa).toHaveLength(5);
 
     expect(esRpc(supa[0])).toBe(true);
     expect(supa[0].metodo).toBe("POST");
@@ -368,12 +379,21 @@ describe("RF-47 · cita en Supabase", () => {
       carga: { etapa: "demo_agendada" },
     });
 
+    expect(esSalidaPost(supa[4])).toBe(true);
+    expect(supa[4].body).toEqual({
+      destino: "crm",
+      tipo: "mover_negocio",
+      clave: `mover_negocio:${L1}:demo_agendada:${INV1}`,
+      lead_id: L1,
+      carga: { etapa: "demo_agendada" },
+    });
+
     for (const l of supa) expect(l.headers.apikey).toBe("sb_secret_x");
 
     const hub = aHubspot(ls);
     expect(hub).toHaveLength(1);
     expect(propsHubspot(hub[0])).toEqual(PROPS_RESERVA);
-    expect(ls.indexOf(hub[0])).toBeGreaterThan(ls.indexOf(supa[3]));
+    expect(ls.indexOf(hub[0])).toBeGreaterThan(ls.indexOf(supa[4]));
   });
 
   it("RF-47 · C6 · el email nunca va en una URL de Supabase ni en esos logs", async () => {
@@ -454,8 +474,10 @@ describe("RF-47 · cita en Supabase", () => {
     expect(lsA.filter(esCitaPost)).toHaveLength(1);
     expect(lsA.filter(esLeadPatch)).toHaveLength(0);
     const salidasA = lsA.filter(esSalidaPost);
-    expect(salidasA).toHaveLength(1);
-    expect(salidasA[0].body?.clave).toBe(`negocio:${L1}`);
+    expect(salidasA.map((s) => s.body?.clave)).toEqual([
+      `negocio:${L1}`,
+      `mover_negocio:${L1}:demo_agendada:${INV1}`,
+    ]);
 
     for (const etapa of [null, "lead"]) {
       const fetchImpl = fetchSupabase({ rpc: leadRpc("escritura", etapa) });
@@ -466,7 +488,7 @@ describe("RF-47 · cita en Supabase", () => {
       const parches = ls.filter(esLeadPatch);
       expect(parches).toHaveLength(1);
       expect(parches[0].body).toEqual({ etapa_venta: "demo_agendada" });
-      expect(ls.filter(esSalidaPost)).toHaveLength(1);
+      expect(ls.filter(esSalidaPost)).toHaveLength(2);
     }
   });
 
@@ -481,12 +503,13 @@ describe("RF-47 · cita en Supabase", () => {
     const citas = ls.filter(esCitaPost);
     const salidas = ls.filter(esSalidaPost);
     expect(citas).toHaveLength(2);
-    expect(salidas).toHaveLength(2);
+    expect(salidas).toHaveLength(4);
     for (const c of citas) {
       expect(c.url).toContain("on_conflict=id_externo");
       expect(c.body?.id_externo).toBe(INV1);
     }
-    for (const s of salidas) expect(s.body?.clave).toBe(`negocio:${L1}`);
+    const claves = [`negocio:${L1}`, `mover_negocio:${L1}:demo_agendada:${INV1}`];
+    expect(salidas.map((s) => s.body?.clave)).toEqual([...claves, ...claves]);
   });
 
   it("RF-47 · C10 · la cancelación vuelve a calificado", async () => {
@@ -499,18 +522,20 @@ describe("RF-47 · cita en Supabase", () => {
 
     const ls = llamadas(fetchImpl);
     const supa = aSupabase(ls);
-    expect(supa).toHaveLength(2);
+    expect(supa).toHaveLength(4);
     expect(esCitaPatch(supa[0])).toBe(true);
     expect(supa[0].url).toContain(`id_externo=eq.${encodeURIComponent(INV1)}`);
     expect(supa[0].headers.Prefer).toContain("return=representation");
     expect(supa[0].body).toEqual({ estado: "cancelada" });
 
-    expect(esLeadPatch(supa[1])).toBe(true);
-    expect(supa[1].url).toContain(`id=eq.${L1}`);
-    expect(supa[1].url).toContain("etapa_venta=eq.demo_agendada");
-    expect(supa[1].body).toEqual({ etapa_venta: "calificado" });
+    expect(esLeadPatch(supa[3])).toBe(true);
+    expect(supa[3].url).toContain(`id=eq.${L1}`);
+    expect(supa[3].url).toContain("etapa_venta=eq.demo_agendada");
+    expect(supa[3].body).toEqual({ etapa_venta: "calificado" });
 
-    expect(ls.filter(esSalidaPost)).toHaveLength(0);
+    const salidas = ls.filter(esSalidaPost);
+    expect(salidas).toHaveLength(1);
+    expect(salidas[0].body?.clave).toBe(`mover_negocio:${L1}:lead:${INV1}`);
     const hub = aHubspot(ls);
     expect(hub).toHaveLength(1);
     expect(propsHubspot(hub[0])).toEqual({ email: EMAIL, iapro_cita_estado: "cancelada" });
@@ -689,7 +714,9 @@ function fetchAvisos(op: { salidas?: number; oferta?: string; hubspotLectura?: R
         : respuesta({ status: 201 });
     }
     if (u.includes("/rest/v1/leads")) {
-      return metodo === "GET" ? respuesta({ status: 200, body: [LEAD_L] }) : respuesta({ status: 204 });
+      return metodo === "GET"
+        ? respuesta({ status: 200, body: [{ ...LEAD_L, etapa_venta: "demo_agendada" }] })
+        : respuesta({ status: 204 });
     }
     if (u.includes("/rest/v1/salidas")) return respuesta({ status: op.salidas ?? 201 });
     if (u === URL_HS_LECTURA) return respuesta(op.hubspotLectura ?? { status: 200, body: { properties: { hs_object_id: "123" } } });
@@ -789,5 +816,208 @@ describe("RF-48 · avisos de la demo", () => {
     const lineaAviso = lineasLog(logger).filter((l) => l.includes('"evento":"aviso_no_encolado"'));
     expect(lineaAviso.length).toBeGreaterThanOrEqual(1);
     for (const l of lineasLog(logger)) expect(l).not.toContain(DUENO);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// #173 · demo cancelada: el negocio vuelve a «Lead» y, al reagendar, a «Demo agendada» (Spec §6.1)
+// ---------------------------------------------------------------------------------------------
+const INV2 = "https://api.calendly.com/scheduled_events/EV2/invitees/INV2";
+const CITA_CANCELADA: RespuestaSim = { status: 200, body: [{ lead_id: L1, oferta: "escritura" }] };
+
+const esLeadGet = (l: Llamada) => l.metodo === "GET" && l.url.startsWith(`${BASE_SUPA}leads?`);
+const esMover = (l: Llamada) => esSalidaPost(l) && l.body?.tipo === "mover_negocio";
+const esSalidaCrm = (l: Llamada) => esSalidaPost(l) && l.body?.destino === "crm";
+
+const movimiento = (etapa: "lead" | "demo_agendada", cita: string) => ({
+  destino: "crm",
+  tipo: "mover_negocio",
+  clave: `mover_negocio:${L1}:${etapa}:${cita}`,
+  carga: { etapa },
+  lead_id: L1,
+});
+const NEGOCIO = {
+  destino: "crm",
+  tipo: "negocio",
+  clave: `negocio:${L1}`,
+  carga: { etapa: "demo_agendada" },
+  lead_id: L1,
+};
+
+async function atender(cuerpo: string, op: OpcionesSim) {
+  const fetchImpl = fetchSupabase(op);
+  const { args, logger } = entorno(cuerpo, { fetchImpl, supabase: SUPA });
+  const r = await manejarWebhookCalendly(args);
+  return { r, logger, ls: llamadas(fetchImpl) };
+}
+
+function esperarSoloUpsertCancelada(ls: Llamada[]) {
+  const hub = aHubspot(ls);
+  expect(hub).toHaveLength(1);
+  expect(propsHubspot(hub[0])).toEqual({ email: EMAIL, iapro_cita_estado: "cancelada" });
+}
+
+describe("#173 · demo cancelada: el negocio vuelve a «Lead»", () => {
+  it("#173 · C1 · la cancelación encola el negocio a Lead antes de la etapa", async () => {
+    const { r, ls } = await atender(cancelacionConUri(false), { citasPatch: CITA_CANCELADA });
+
+    expect(r).toEqual({ status: 200, body: { ok: true } });
+    const supa = aSupabase(ls);
+    expect(supa).toHaveLength(4);
+    expect(esCitaPatch(supa[0])).toBe(true);
+    expect(supa[0].body).toEqual({ estado: "cancelada" });
+
+    expect(supa[1].metodo).toBe("GET");
+    expect(supa[1].url.startsWith(`${BASE_SUPA}leads?id=eq.${L1}`)).toBe(true);
+    expect(new URL(supa[1].url).searchParams.get("select")).toContain("etapa_venta");
+
+    expect(supa[2].metodo).toBe("POST");
+    expect(supa[2].url).toBe(`${BASE_SUPA}salidas?on_conflict=clave`);
+    expect(supa[2].headers.Prefer).toBe("resolution=ignore-duplicates,return=minimal");
+    expect(supa[2].body).toEqual(movimiento("lead", INV1));
+
+    expect(esLeadPatch(supa[3])).toBe(true);
+    expect(supa[3].url).toContain(`id=eq.${L1}`);
+    expect(supa[3].url).toContain("etapa_venta=eq.demo_agendada");
+    expect(supa[3].body).toEqual({ etapa_venta: "calificado" });
+
+    esperarSoloUpsertCancelada(ls);
+    expect(ls.indexOf(aHubspot(ls)[0])).toBeGreaterThan(ls.indexOf(supa[3]));
+    for (const l of supa) {
+      expect(l.url).not.toContain(EMAIL);
+      expect(l.url).not.toContain(encodeURIComponent(EMAIL));
+    }
+  });
+
+  it("#173 · C2 · fuera de demo agendada la cancelación no mueve el negocio", async () => {
+    for (const etapa of ["demo_hecha", "prueba", "cliente", "perdido", "calificado"]) {
+      const { r, ls } = await atender(cancelacionConUri(false), {
+        citasPatch: CITA_CANCELADA,
+        leadGet: { status: 200, body: [{ etapa_venta: etapa }] },
+      });
+      expect(r.status, etapa).toBe(200);
+      expect(ls.filter(esLeadGet), etapa).toHaveLength(1);
+      expect(ls.filter(esMover), etapa).toHaveLength(0);
+      expect(ls.filter(esLeadPatch), etapa).toHaveLength(0);
+      esperarSoloUpsertCancelada(ls);
+    }
+  });
+
+  it("#173 · C3 · si la cola falla la etapa no se toca y Calendly recibe 202", async () => {
+    const { r, ls, logger } = await atender(cancelacionConUri(false), {
+      citasPatch: CITA_CANCELADA,
+      salidas: () => ({ status: 500 }),
+    });
+
+    expect(r).toEqual({ status: 202, body: { ok: true } });
+    expect(ls.filter(esMover).length).toBeGreaterThanOrEqual(1);
+    expect(ls.filter(esLeadPatch)).toHaveLength(0);
+    const fallida = lineasLog(logger).find((l) => l.includes('"evento":"cita_supabase_fallida"'));
+    expect(fallida).toContain('"paso":"negocio"');
+    // `aviso_dueno_sin_destinatario` (RF-48, sin `EMAIL_AVISOS_DUENO`) es el respaldo del aviso al dueño y ya trae
+    // los datos del lead: es anterior a este cambio.
+    for (const linea of lineasLog(logger)) {
+      if (linea.includes('"evento":"aviso_dueno_sin_destinatario"')) continue;
+      expect(linea).not.toContain(EMAIL);
+    }
+    esperarSoloUpsertCancelada(ls);
+  });
+
+  it("#173 · C4 · sin la etapa del lead no se encola ni se cambia nada", async () => {
+    const { r, ls, logger } = await atender(cancelacionConUri(false), {
+      citasPatch: CITA_CANCELADA,
+      leadGet: { status: 503 },
+    });
+
+    expect(r).toEqual({ status: 202, body: { ok: true } });
+    expect(ls.filter(esLeadGet).length).toBeGreaterThanOrEqual(1);
+    expect(ls.filter(esMover)).toHaveLength(0);
+    expect(ls.filter(esLeadPatch)).toHaveLength(0);
+    const fallida = lineasLog(logger).find((l) => l.includes('"evento":"cita_supabase_fallida"'));
+    expect(fallida).toContain('"paso":"lead"');
+    esperarSoloUpsertCancelada(ls);
+  });
+
+  it("#173 · C5 · reprogramación, Diagnóstico o cita desconocida no mueven el negocio", async () => {
+    const casos: { nombre: string; cuerpo: string; citas: unknown }[] = [
+      { nombre: "reprogramación", cuerpo: cancelacionConUri(true), citas: CITA_CANCELADA.body },
+      { nombre: "Diagnóstico", cuerpo: cancelacionConUri(false), citas: [{ lead_id: L1, oferta: "diagnostico" }] },
+      { nombre: "desconocida", cuerpo: cancelacionConUri(false), citas: [] },
+    ];
+    for (const { nombre, cuerpo, citas } of casos) {
+      const { r, ls } = await atender(cuerpo, { citasPatch: { status: 200, body: citas } });
+      expect(r.status, nombre).toBe(200);
+      expect(ls.filter(esCitaPatch), nombre).toHaveLength(1);
+      expect(ls.filter(esLeadGet), nombre).toHaveLength(0);
+      expect(ls.filter(esMover), nombre).toHaveLength(0);
+      expect(ls.filter(esLeadPatch), nombre).toHaveLength(0);
+    }
+
+    // gemelo de presencia: la demo cancelada sin reprogramar sí lee, mueve y cambia la etapa
+    const { ls } = await atender(cancelacionConUri(false), { citasPatch: CITA_CANCELADA });
+    expect(ls.filter(esLeadGet)).toHaveLength(1);
+    expect(ls.filter(esMover)).toHaveLength(1);
+    expect(ls.filter(esLeadPatch)).toHaveLength(1);
+  });
+
+  it("#173 · C6 · reagendar encola el negocio de vuelta a Demo agendada", async () => {
+    const cuerpo = reservaConUri(EVENTO_ESCRITURA, INV2);
+    for (const etapa of ["calificado", "demo_agendada"]) {
+      const { r, ls } = await atender(cuerpo, { rpc: leadRpc("escritura", etapa) });
+      expect(r.status, etapa).toBe(200);
+      const salidas = ls.filter(esSalidaCrm);
+      expect(salidas.map((s) => s.body), etapa).toEqual([NEGOCIO, movimiento("demo_agendada", INV2)]);
+      const parches = ls.filter(esLeadPatch);
+      if (etapa === "calificado") {
+        expect(parches.map((p) => p.body)).toEqual([{ etapa_venta: "demo_agendada" }]);
+        expect(ls.indexOf(parches[0])).toBeLessThan(ls.indexOf(salidas[0]));
+      } else {
+        expect(parches).toHaveLength(0);
+      }
+    }
+
+    for (const etapa of ["demo_hecha", "prueba", "cliente", "perdido"]) {
+      const { ls } = await atender(cuerpo, { rpc: leadRpc("escritura", etapa) });
+      expect(ls.filter(esCitaPost), etapa).toHaveLength(1);
+      expect(ls.filter(esSalidaCrm), etapa).toHaveLength(0);
+    }
+  });
+
+  it("#173 · C7 · si falla encolar el movimiento de la reserva Calendly recibe 202", async () => {
+    const { r, ls, logger } = await atender(reservaConUri(EVENTO_ESCRITURA, INV2), {
+      rpc: leadRpc("escritura", "calificado"),
+      salidas: (fila) => ({ status: fila.tipo === "mover_negocio" ? 500 : 201 }),
+    });
+
+    expect(r).toEqual({ status: 202, body: { ok: true } });
+    expect(ls.filter(esMover).length).toBeGreaterThanOrEqual(1);
+    const fallida = lineasLog(logger).find((l) => l.includes('"evento":"cita_supabase_fallida"'));
+    expect(fallida).toContain('"paso":"negocio"');
+    for (const linea of lineasLog(logger)) expect(linea).not.toContain(EMAIL);
+    const hub = aHubspot(ls);
+    expect(hub).toHaveLength(1);
+    expect(propsHubspot(hub[0])).toEqual(PROPS_RESERVA);
+  });
+
+  it("#173 · C12 · cancelar, reagendar y cancelar de nuevo mueven el negocio cada vez", async () => {
+    const fetchImpl = fetchSupabase({ citasPatch: CITA_CANCELADA, rpc: leadRpc("escritura", "calificado") });
+    for (const cuerpo of [
+      cancelacionConUri(false, INV1),
+      reservaConUri(EVENTO_ESCRITURA, INV2),
+      cancelacionConUri(false, INV2),
+    ]) {
+      const r = await manejarWebhookCalendly(entorno(cuerpo, { fetchImpl, supabase: SUPA }).args);
+      expect(r.status).toBe(200);
+    }
+
+    const claves = llamadas(fetchImpl)
+      .filter(esMover)
+      .map((l) => l.body?.clave);
+    expect(claves).toEqual([
+      `mover_negocio:${L1}:lead:${INV1}`,
+      `mover_negocio:${L1}:demo_agendada:${INV2}`,
+      `mover_negocio:${L1}:lead:${INV2}`,
+    ]);
+    expect(new Set(claves).size).toBe(3);
   });
 });

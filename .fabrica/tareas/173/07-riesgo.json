@@ -1,0 +1,26 @@
+{
+  "nivel": "medio",
+  "motivos": [
+    "script: src/lib/salidas.ts — medio — cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción (src/lib/salidas.ts)",
+    "juicio: src/lib/calendly-webhook.ts — medio — cambia lo que se encola y lo que se escribe en HubSpot: la cancelación de una demo de escritura encola mover_negocio a «Lead» y cada reserva encola mover_negocio a «Demo agendada» (skills plataforma-datos y plataforma-automatizacion: al menos medio). El script no marca este archivo; el nivel no sube porque ya es medio",
+    "juicio: src/lib/salidas.ts — medio — el aprobador descartó un hallazgo media de rev-codigo (pasadaCrm no conserva el orden de dos mover_negocio del mismo lead si el primero falla de forma pasajera). La razón «ya existía» es parcial: el bucle no cambia, pero el ida y vuelta Lead/Demo agendada por cita es nuevo con #173. No es un hallazgo alta, así que no sube el nivel; el efecto es una etapa equivocada del negocio en HubSpot, reversible a mano y con historial. Conviene el issue aparte que anunció el aprobador",
+    "juicio: sin alto — no toca supabase/migrations, src/lib/proveedores/crm.ts, hubspot-crm.ts, hubspot.ts, n8n/, src/app/api/calendly/route.ts ni configuración (C11 verificado con el diff); no hay secretos ni autenticación; la lógica nueva tiene pruebas (#173 C1–C10, C12–C14) y el gate probó el sha 26c680b, sin cambios de código posteriores fuera de .fabrica"
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "medio",
+    "auto_merge": true,
+    "motivos": [
+      {
+        "archivo": "src/lib/salidas.ts",
+        "nivel": "medio",
+        "regla": "cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción (src/lib/salidas.ts)"
+      }
+    ],
+    "lineas": 42,
+    "lineas_fabrica": 1352,
+    "lineas_tests": 371,
+    "archivos": 30,
+    "confirmacion": null
+  }
+}
