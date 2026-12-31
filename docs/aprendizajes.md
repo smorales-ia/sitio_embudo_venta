@@ -458,3 +458,20 @@ reservados por #151 y #152; el trabajo en sí, menos de 1 h.
 - Al buzón: el PATCH condicionado que toca 0 filas con `return=minimal` (la salida ya encolada sale igual) y un criterio
   de «ningún log con email» que no midió el log de respaldo existente. El candado volvió a negar un comando que nombraba
   `node_modules` y el guardia frenó un heredoc para editar tests (2 fugas de FA-135).
+
+### 2026-12-31 — Tarea #148 · Falso rojo de `pnpm test` en Windows por el fin de línea
+**Contexto:** pedido de «lección a código», sin riesgo asignado; dos bloqueos (spec y construcción) y una espera de
+archivos reservados por #151. Sergio la sacó de la fábrica el 31-dic-2026 y la terminó a mano en el PR #196, porque
+la entrega era modificar pruebas existentes y el candado no deja que ningún agente las toque. Duró ~39 h de reloj.
+- **Un test que lee un archivo como texto y busca un salto de línea miente en Windows** (`core.autocrlf` deja el
+  archivo en CRLF en el disco). Ya lo verifica `src/lib/fin-de-linea.test.ts` (en `dev` desde el PR #196). Al buzón
+  (`tests/fin-de-linea-crlf`).
+- **La spec quedó vieja con la mezcla de `dev`:** midió 12 lecturas, al construir eran 15 y al cerrar 17. Costó
+  relanzar al redactor-spec. Al buzón (`spec/lista-medida-envejece-con-mezcla`); falta en `estado.mjs` un camino para
+  volver a la spec (captura, sin datos para enviarla todavía).
+- **El candado cerró los tests dos veces:** primero por la carpeta `.fabrica/tareas/79/` sin `estado.json` en `dev`
+  (se arregló en el PR #184; suma a `factory/candado-sin-lista-de-tests`, ya enviada) y después porque lee todo
+  `02-pruebas.md`, no solo su sección «Candado» (al buzón: `factory/candado-lee-todo-el-informe-de-pruebas`).
+- Los comandos de un criterio que la ceguera veta (FA-137) tumbaron la spec dos veces; la regla local quedó en
+  `docs/brain/reglas/comandos.md` (PR #168) y la spec rehecha la aplicó. El probador-rojo volvió a querer copiar `src`
+  a un temporal (fuga de `comandos/candado-grep-carpeta`).

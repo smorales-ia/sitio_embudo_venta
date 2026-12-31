@@ -23,7 +23,8 @@
     172,
     151,
     152,
-    173
+    173,
+    148
   ],
   "sesiones_procesadas": [],
   "barrido": {
@@ -33,7 +34,7 @@
     "tipo": "ligero",
     "bateria": "no corrió: este proyecto no trae docs/brain/pruebas/bateria-ciega.json en origin/dev (se quitó en 8440636 el 2026-12-29 porque scripts/fabrica/bateria.check.mjs:84-95 exige la batería de la fábrica); bateria.mjs preguntas sale 1 con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ (2026-12-31) · espera la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada)",
     "nota_completo": "2026-12-31: barrido completo sin batería · tarea #172 procesada (14 ítems: 4 firmas nuevas, 8 ocurrencias sumadas, 1 pedido al buzón, 1 issue pedido) · brain:check 0 errores, 42 avisos (los mismos del 2026-12-30: tamaño de agentes de la fábrica y citas ADR del núcleo) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.15) · sin duplicados, contradicciones, datos vencidos ni olvido (máxima RO-6, la más vieja del 2026-12-07) · bitácora 380 líneas",
-    "nota_ligero": "2026-12-31: barrido ligero · tarea #173 procesada (29 ítems: 6 firmas nuevas, 2 fugas, 2 pedidos al buzón, 2 issues pedidos, 1 propuesta RO-08) · respuestas-fabrica sin cambio de versión (1.1.19)"
+    "nota_ligero": "2026-12-31: barrido ligero · tarea #148 procesada (16 ítems: 5 firmas nuevas, 1 fuga, 3 pedidos al buzón, 0 issues pedidos, 1 propuesta de índice) · respuestas-fabrica sin cambio de versión (1.1.19)"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -294,7 +295,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135) · fuga 2026-12-19 (#79: el revisor-seguridad corrió un cp -r de scripts/fabrica; FA-135) · fuga 2026-12-21 (escritura-c: el revisor-seguridad volvió a chocar con el candado al correr grep -r sobre src en los bloques 1, 3 y 4; después usó la herramienta Grep) · fugas 2026-12-23 (#125: el probador-rojo quiso copiar src a un temporal y el auditor corrió un grep de Bash sobre src y un ls de aprendizajes/; ninguno lo rodeó) · fuga en #142 (grep -r sobre src del revisor-seguridad) · fugas 2026-12-31 (#151: el probador-rojo intentó copiar src y el repo con node_modules a un temporal; FA-135) · fuga 2026-12-31 (#152: el probador-rojo del bloque 1 intentó copiar src a un temporal; FA-135) · fuga 2026-12-31 (#173: el probador-rojo de la vuelta 2 nombró node_modules en un comando para probar contra la integración; no lo rodeó)",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135) · fuga 2026-12-19 (#79: el revisor-seguridad corrió un cp -r de scripts/fabrica; FA-135) · fuga 2026-12-21 (escritura-c: el revisor-seguridad volvió a chocar con el candado al correr grep -r sobre src en los bloques 1, 3 y 4; después usó la herramienta Grep) · fugas 2026-12-23 (#125: el probador-rojo quiso copiar src a un temporal y el auditor corrió un grep de Bash sobre src y un ls de aprendizajes/; ninguno lo rodeó) · fuga en #142 (grep -r sobre src del revisor-seguridad) · fugas 2026-12-31 (#151: el probador-rojo intentó copiar src y el repo con node_modules a un temporal; FA-135) · fuga 2026-12-31 (#152: el probador-rojo del bloque 1 intentó copiar src a un temporal; FA-135) · fuga 2026-12-31 (#173: el probador-rojo de la vuelta 2 nombró node_modules en un comando para probar contra la integración; no lo rodeó) · fuga 2026-12-31 (#148: el probador-rojo volvió a querer copiar src a un temporal; FA-135)",
       "origen": "barrido",
       "alias": [
         "factory/candado-grep-carpeta",
@@ -309,7 +310,8 @@
         "factory/candado-copia-temporal",
         "factory/candado-copia-descartable",
         "factory/candado-grep-carpeta-codigo",
-        "comandos/candado-por-carpeta-nombrada"
+        "comandos/candado-por-carpeta-nombrada",
+        "factory/candado-bloquea-copia-de-src"
       ],
       "ocurrencias": [
         {
@@ -447,9 +449,17 @@
           "tipo": "regla_aplicada",
           "fuga": true,
           "captura": ".fabrica/tareas/173/aprendizajes/02-probador-rojo-vuelta2.json:36"
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": true,
+          "captura": ".fabrica/tareas/148/aprendizajes/02-probador-rojo.json:37"
         }
       ],
-      "fugas": 13,
+      "fugas": 14,
       "ultima_cita": "2026-12-31",
       "guarda": null,
       "enviada": "2026-12-07"
@@ -6503,9 +6513,12 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "buzón de salida a la fábrica (2026-12-19)",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-19) · #148 (2026-12-31): otra causa del mismo todos = true, la carpeta .fabrica/tareas/79 sin estado.json en dev, bloqueó la construcción (costo alto; se arregló en el PR #184); ya enviada, no se reenvía",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "factory/candado-carpeta-sin-estado",
+        "candado/carpeta-sin-estado-cierra-todo"
+      ],
       "ocurrencias": [
         {
           "issue": 79,
@@ -6517,10 +6530,29 @@
           "costo": {
             "vueltas_aprobador": 1
           }
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/03-constructor-vuelta1.json:31",
+          "costo": {
+            "bloqueo": true
+          }
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/09-director.json:50"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-18",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true,
       "enviada": "2026-12-19"
@@ -6557,7 +6589,8 @@
         "factory/candado-no-se-rodea",
         "factory/pendiente-pide-tocar-test",
         "factory/pendiente-sobre-archivo-del-candado",
-        "candado/tests-de-otra-etapa"
+        "candado/tests-de-otra-etapa",
+        "factory/permiso-negado-no-se-reintenta"
       ],
       "ocurrencias": [
         {
@@ -6607,6 +6640,14 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/173/aprendizajes/03-constructor-vuelta2.json:39"
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/03-constructor-vuelta1.json:52"
         }
       ],
       "fugas": 0,
@@ -14820,6 +14861,200 @@
       "guarda": null,
       "verificable_con_codigo": false,
       "enviada": "2026-12-31"
+    },
+    "tests/fin-de-linea-crlf": {
+      "firma": "tests/fin-de-linea-crlf",
+      "alcance": "plataforma:vitest",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31) · en el proyecto ya lo verifica src/lib/fin-de-linea.test.ts (PR #196, en dev): ninguna lectura de texto de un test queda sin normalizar el fin de línea · bitácora (2026-12-31, #148)",
+      "origen": "barrido",
+      "alias": [
+        "tests/lectura-sin-normalizar-crlf",
+        "tests/literal-con-salto-de-linea-solo-en-lf"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "recepcion",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/00-recepcion.json:30"
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/01-redactor-spec.json:52"
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/02-probador-rojo.json:57"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": "src/lib/fin-de-linea.test.ts",
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "spec/lista-medida-envejece-con-mezcla": {
+      "firma": "spec/lista-medida-envejece-con-mezcla",
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31): #148 esperó más de 12 h y la mezcla de dev llevó las lecturas de 12 a 15; costó un relanzamiento del redactor-spec (pariente de metodo/premisa-medida, FA-48, que el constructor sí aplicó) · bitácora (2026-12-31, #148)",
+      "origen": "barrido",
+      "alias": [
+        "spec/lista-de-barrido-vieja",
+        "espera/spec-vieja-tras-mezcla"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/01-redactor-spec.json:32",
+          "costo": {
+            "relanzados": 1
+          }
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/02-probador-rojo.json:18"
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/03-constructor-vuelta1.json:66"
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/09-director.json:69"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false,
+      "enviada": "2026-12-31"
+    },
+    "factory/candado-lee-todo-el-informe-de-pruebas": {
+      "firma": "factory/candado-lee-todo-el-informe-de-pruebas",
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31): costo alto en #148 (bloqueo en construcción; Sergio sacó la tarea de la fábrica y la hizo a mano en el PR #196) · bitácora (2026-12-31, #148)",
+      "origen": "barrido",
+      "alias": [
+        "candado/lee-todo-el-informe-de-pruebas"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/03-constructor-vuelta1.json:80",
+          "costo": {
+            "bloqueo": true
+          }
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/09-director.json:88"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "estado/sin-vuelta-a-spec-tras-mezcla": {
+      "firma": "estado/sin-vuelta-a-spec-tras-mezcla",
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: la captura no trae síntoma, causa ni prevención (estado.mjs es de la fábrica: en esta copia no hay issue pedido)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/09-director.json:107"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/criterio-comando-vetado-ceguera": {
+      "firma": "spec/criterio-comando-vetado-ceguera",
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "bitacora",
+      "destino_actual": "bitácora (2026-12-31, #148) · el texto local ya está en docs/brain/reglas/comandos.md:23-32 (PR #168, desbloqueo de #148; no es RO) y la ceguera lo revisa en .claude/hooks/ceguera.mjs · no viaja al buzón todavía: la captura del director no trae síntoma, causa ni prevención · el redactor-spec lo aplicó en la spec rehecha (cita)",
+      "origen": "barrido",
+      "alias": [
+        "factory/verifica-sin-git-archive"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/09-director.json:29",
+          "costo": {
+            "relanzados": 1,
+            "bloqueo": true
+          }
+        },
+        {
+          "issue": 148,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/148/aprendizajes/01-redactor-spec.json:73"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
     }
   },
   "lapidas": {},
@@ -14830,13 +15065,13 @@
     "vueltas_extra_promedio": 0.3,
     "gates_rojos_por_tarea": 0.2,
     "auditorias_falla": 1,
-    "fugas_30d": 8,
-    "no_encontrado_por_tarea": 6.1,
+    "fugas_30d": 7,
+    "no_encontrado_por_tarea": 6.3,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 27,
+    "fugas": 28,
     "fabrica": {
-      "enviadas": 92,
+      "enviadas": 95,
       "respondidas": 0,
       "fugas_fa": 0
     },
