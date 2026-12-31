@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T19:15:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "seccion": "vuelta 1 del bloque 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "RF-66 §5 C1 a C25", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ui.json", "util": "si" },
+      { "ruta": "src/components/BoletinPie.tsx", "seccion": "diff 996ea10..f9af353", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 3 (RF-66) cerró en la vuelta 2: los dos pendientes de UI (marca visual de la casilla obligatoria y 44 px de toque) quedaron en un solo archivo, con gate verde sobre el mismo sha y los 4 revisores en aprobado.",
+      "sintoma": "Vuelta 1 en otra_vuelta por dos medias de rev-ux y rev-ui en src/components/BoletinPie.tsx.",
+      "causa_raiz": "El patrón de casillas copiado de ContactStep.tsx no traía estado inválido visible ni blanco de toque de 44 px.",
+      "solucion": "ring-2 ring-error-soft condicional en la fila de marketing y min-h-11 py-2.5 en las dos etiquetas (f9af353); gate 820/820 sobre f9af353.",
+      "prevencion": "Cuando el «verifica» de un pendiente pide una prueba nueva y el archivo de test está en el candado, el aprobador acepta la verificación por lectura del diff o manda el caso como [probador-rojo]; no se lo pide al constructor.",
+      "firma": "aprobador/verifica-con-test-en-candado",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/components/BoletinPie.tsx", "linea": 34, "extracto": "const filaInvalida = \"ring-2 ring-error-soft\";" },
+        { "ruta": ".fabrica/tareas/153/04-gate.json", "extracto": "\"sha\": \"f9af353656a8f5e22f38ec80b0e4b07f41ff429f\"" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -617,7 +617,9 @@ describe("RN-24 · un solo segmento por persona y sus transiciones", () => {
     const red = vi.fn();
     vi.stubGlobal("fetch", red);
     try {
-      for (const correo_estado of ["rebote", "baja", "queja", "convertido"]) {
+      // `baja` no va en esta lista: con la casilla de marketing marcada, la oferta `diagnostico` sale de ella (Spec
+      // RN-27). Lo cubren RN-27 · C1, C3 y C4 en `secuencia-diagnostico.test.ts`.
+      for (const correo_estado of ["rebote", "queja", "convertido"]) {
         const datos = { correo_secuencia: "s1", citas: [citaFutura], correo_estado };
         expect(segmento(datos), correo_estado).toBeNull();
         expect(transicion(datos), correo_estado).toBeNull();

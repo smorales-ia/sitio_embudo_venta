@@ -526,6 +526,11 @@ const codigosDe = (id: string) =>
     .filter((s) => s.destino === "correo" && s.tipo === "secuencia")
     .sort((a, b) => Date.parse(String(a.creado_en)) - Date.parse(String(b.creado_en)))
     .map((s) => String(s.clave).split(":")[2]);
+// RF-65: los quincenales e invitaciones de S3 (`s3-e<n>`) se miden aparte de S1 y SE.
+const esS3 = (codigo: string) => /^s3-e\d+$/.test(codigo);
+const codigosSinS3 = (id: string) => codigosDe(id).filter((c) => !esS3(c));
+const codigosS3 = (id: string) => codigosDe(id).filter(esS3);
+const correlativosS3 = (n: number) => Array.from({ length: n }, (_, i) => `s3-e${i + 1}`);
 const eventosDe = (id: string) => bd.lead_eventos.filter((e) => e.lead_id === id);
 const conSecuencia = (id: string, secuencia: string) => eventosDe(id).filter((e) => e.correo_secuencia === secuencia);
 const upsertsDe = (email: string) => upserts.filter((u) => u.email === email);
@@ -733,9 +738,12 @@ it("INT-1 · C2 · cada segmento queda guardado con su fila de historial", async
   expect(conSecuencia(FELIPE, "s2").length).toBeGreaterThan(0);
   expect(conSecuencia(HUGO, "s3").length).toBeGreaterThan(0);
   expect(conSecuencia(OLGA, "s3").length).toBeGreaterThan(0);
-  for (const id of [CARLA, DANI, EVA, HUGO, OLGA]) {
-    expect(salidasSecuencia(id).filter((s) => s.destino === "correo")).toEqual([]);
-  }
+  for (const id of [CARLA, EVA, HUGO, OLGA]) expect(codigosSinS3(id)).toEqual([]);
+  // RF-66: Dani (`s4`) recibe el boletín del mes y ningún otro correo.
+  expect(codigosDe(DANI)).toEqual(["boletin-2026-12"]);
+  // RF-65: quien entra a `s3` sin un correo reciente recibe `s3-e1`; a Olga (ayer) la frena RN-25.
+  for (const id of [CARLA, HUGO]) expect(codigosS3(id)).toEqual(["s3-e1"]);
+  for (const id of [DANI, EVA, OLGA]) expect(codigosS3(id)).toEqual([]);
   expect(conSecuencia(GLORIA, "se").length).toBeGreaterThan(0);
   expect(
     eventosDe(GLORIA).filter((e) => ["s1", "s2", "s3", "s4", "ninguna"].includes(String(e.correo_secuencia))),
@@ -811,18 +819,38 @@ it("INT-1 · C5 · seis semanas de pasadas: nunca dos correos en menos de 2 día
   }
 
   const s1 = (desde: number) => Array.from({ length: 8 - desde }, (_, i) => `s1-e${desde + i}`);
-  expect(codigosDe(ANA)).toEqual(s1(1));
+  expect(codigosSinS3(ANA)).toEqual(s1(1));
   const minimosDias = [2, 2, 3, 3, 4, 7];
-  separacionesMs(ANA).forEach((s, i) => expect(s).toBeGreaterThanOrEqual(minimosDias[i] * DIA));
-  expect(codigosDe(BETO)).toEqual(s1(4));
-  expect(codigosDe(IVAN)).toEqual(s1(3));
+  // Los mínimos de RN-10 son de los 7 correos de S1; lo que sigue es S3.
+  separacionesMs(ANA)
+    .slice(0, minimosDias.length)
+    .forEach((s, i) => expect(s).toBeGreaterThanOrEqual(minimosDias[i] * DIA));
+  expect(codigosSinS3(BETO)).toEqual(s1(4));
+  expect(codigosSinS3(IVAN)).toEqual(s1(3));
 
   const deGloria = codigosDe(GLORIA);
   expect(deGloria[0]).toBe("se-e1");
   expect(deGloria.every((c) => /^se-e\d$/.test(c))).toBe(true);
   expect(new Set(deGloria).size).toBe(deGloria.length);
 
-  for (const id of [CARLA, DANI, EVA, FELIPE, HUGO, OLGA]) expect(codigosDe(id)).toEqual([]);
+  for (const id of [CARLA, EVA, FELIPE, HUGO, OLGA]) expect(codigosSinS3(id)).toEqual([]);
+  for (const id of [DANI, EVA]) expect(codigosS3(id)).toEqual([]);
+  // RF-66: Dani solo recibe el boletín, uno por mes calendario.
+  const boletines = codigosDe(DANI);
+  expect(boletines.length).toBeGreaterThan(0);
+  for (const codigo of boletines) expect(codigo).toMatch(/^boletin-\d{4}-\d{2}$/);
+  expect(new Set(boletines).size).toBe(boletines.length);
+  // RF-65: en `s3`, correlativos y con 15 días o más entre uno y otro.
+  for (const id of [ANA, BETO, CARLA, FELIPE, HUGO, IVAN, OLGA]) {
+    const s3 = codigosS3(id);
+    expect(s3.length, id).toBeGreaterThan(0);
+    expect(s3, id).toEqual(correlativosS3(s3.length));
+    const fechas = salidasSecuencia(id)
+      .filter((s) => esS3(String(s.clave).split(":")[2]))
+      .map((s) => Date.parse(String(s.creado_en)))
+      .sort((a, b) => a - b);
+    fechas.slice(1).forEach((f, i) => expect(f - fechas[i], id).toBeGreaterThanOrEqual(15 * DIA));
+  }
   for (const id of [ANA, BETO, IVAN]) {
     expect(leadDe(id)).toMatchObject({ correo_estado: "terminado", correo_secuencia: "s3" });
     expect(conSecuencia(id, "s3").length).toBeGreaterThan(0);
@@ -842,14 +870,16 @@ it("INT-1 · C6 · de s3 a SE y de vuelta a s3; quien no cumple la entrada se qu
     escribirLead(leadDe(id), { oferta: "escritura", calificacion: "califica", etapa_venta: "calificado" });
     expect(eventosDe(id).at(-1)).toMatchObject({ oferta: "escritura" });
   }
-  await pasadaYConfirma(AHORA + 3 * HORA + 10 * MINUTO);
+  // RF-65 y RN-25: Carla recibió `s3-e1` en P1, así que SE entra recién dos días después.
+  await pasadaYConfirma(AHORA + 2 * DIA + HORA);
 
-  expect(clavesDe(CARLA)).toEqual([`secuencia:${CARLA}:se-e1`]);
+  expect(clavesDe(CARLA)).toEqual([`secuencia:${CARLA}:s3-e1`, `secuencia:${CARLA}:se-e1`]);
   expect(leadDe(CARLA)).toMatchObject({ correo_secuencia: "se", correo_estado: "activo", correo_paso: 1 });
 
-  await cadaDia("2026-12-30", "2027-01-22", "13:10");
+  await cadaDia("2027-01-01", "2027-01-22", "13:10");
 
-  expect(codigosDe(CARLA)).toEqual(["se-e1", "se-e2", "se-e3"]);
+  expect(codigosSinS3(CARLA)).toEqual(["se-e1", "se-e2", "se-e3"]);
+  expect(codigosS3(CARLA)).toEqual(correlativosS3(codigosS3(CARLA).length));
   for (const separacion of separacionesMs(CARLA)) expect(separacion).toBeGreaterThanOrEqual(2 * DIA);
   expect(leadDe(CARLA)).toMatchObject({ correo_secuencia: "s3", correo_estado: "terminado" });
   expect(conSecuencia(CARLA, "se").length).toBeGreaterThan(0);
@@ -863,7 +893,8 @@ it("INT-1 · C6 · de s3 a SE y de vuelta a s3; quien no cumple la entrada se qu
   for (const u of enSe) expect(propiedadesDeCorreo(u.props)).toEqual([]);
   expect(ultimoUpsert("carla@ejemplo.cl")).toMatchObject({ iapro_email_secuencia: "s3", iapro_email_estado: "terminado" });
 
-  expect(codigosDe(OLGA)).toEqual([]);
+  expect(codigosSinS3(OLGA)).toEqual([]);
+  expect(codigosS3(OLGA)[0]).toBe("s3-e1");
   expect(leadDe(OLGA)).toMatchObject({ correo_secuencia: "s3", correo_paso: 7, correo_estado: "terminado" });
   expect(rechazos).toEqual([]);
 });

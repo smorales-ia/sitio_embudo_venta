@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T18:25:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§3 SÍ/NO · §5 C1..C16", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Interfaz que fijan las pruebas", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "S2 · armarSalidaCorreo · entregarCorreo", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "contenidoS3 · armarQuincenalS3 · armarInvitacionS3", "util": "si" },
+      { "ruta": "src/lib/integracion-asistencia.test.ts", "seccion": "cumpleFiltro (emulador de PostgREST)", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: S3 reutiliza armarSalidaCorreo y entregarCorreo (encola y solo después marca, RO-06) y los armados del bloque 1; el UTM de S2 se generaliza a utmSegmento en vez de duplicarlo",
+      "firma": "codigo/reutilizar-armado-y-entrega",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/secuencia-diagnostico.test.ts src/lib/integracion-campana.test.ts src/lib/integracion-asistencia.test.ts", "extracto": "Tests 67 passed (67)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Los emuladores de PostgREST de los tests de integración lanzan «filtro no modelado» ante un operador nuevo (like) en un embebido: se corre toda la suite de src/lib antes de cerrar, no solo los tests de la tarea, y el filtro que el emulador no modela se pasa a la app",
+      "firma": "tests/emulador-postgrest-filtros-modelados",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-asistencia.test.ts", "linea": 107 },
+        { "comando": "pnpm exec vitest run src/lib/integracion-asistencia.test.ts", "extracto": "filtro no modelado: codigo=like.s3-e*" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de 'filtro no modelado' en los tests de integración y lista de operadores admitidos",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado: el guardián fin-de-linea falla por una lectura sin normalizar en un test del candado (bloque 1, entró roto con la mezcla de dev); no se toca y se reporta en «Tests que creo mal» con la línea exacta y el arreglo",
+      "firma": "candado/constructor-no-toca-tests",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/fin-de-linea.test.ts", "extracto": "src/lib/correos/secuencia-diagnostico.test.ts:1024" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Una prueba del bloque 1 prohíbe las palabras de dato de contacto en secuencia-diagnostico.ts (incluso en comentarios): se revisó con grep antes de cerrar",
+      "firma": "codigo/palabras-prohibidas-en-fuente",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 1023 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

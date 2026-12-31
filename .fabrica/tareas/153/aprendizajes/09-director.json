@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukAWLCxBEKsSKaZQThd",
+  "fecha": "2026-12-31T19:59:25Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 45,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Tras cerrar un bloque, «issue.mjs escribir» reescribe issue.md (cambia una línea de cabecera aunque el cuerpo sea igual) y deja el árbol sucio: mezcla.mjs se niega a mezclar hasta commitearlo. Conviene que escribir no toque el archivo si el cuerpo no cambió, o que el procedimiento diga que se commitea antes de la mezcla.",
+      "firma": "tanda/issue-md-ensucia-arbol-antes-de-mezcla",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-047"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/mezcla.mjs 153", "extracto": "ERROR: el árbol tiene cambios sin commit (M .fabrica/tareas/153/issue.md…): commitea antes de mezclar" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "En el bloque de integración (INT-1) el probador-rojo no puede dar rojo: los casos pasan desde el inicio porque los bloques anteriores ya construyeron todo. estado.mjs acepta igual «pruebas rojo»; el procedimiento podría nombrar este caso para que nadie lo trate como fallo.",
+      "firma": "tanda/int-1-sin-rojo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-043"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs avanzar 153 pruebas rojo", "extracto": "OK · tarea 153 · pruebas = rojo → etapa: construccion · bloque 5/5 «integración»" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

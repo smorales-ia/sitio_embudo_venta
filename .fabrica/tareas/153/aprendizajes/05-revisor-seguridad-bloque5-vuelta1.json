@@ -1,0 +1,89 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T20:05:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§3, §4, §5 (C10 a C13), §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/bloques/4/05-rev-seguridad.json", "seccion": "notas", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion · riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Firmas y webhooks · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado del revisor bloquea un `git diff -- 'src/**/*.tsx'` por el comodín: para listar archivos de pantalla se nombra el archivo exacto o se usa Grep sobre la carpeta.",
+      "sintoma": "PreToolUse bloqueó el comando de verificación con «el comodín src/**/*.tsx alcanza archivos fuera de lo que revisor-seguridad puede escribir».",
+      "causa_raiz": "El candado lee el comodín de un comando de solo lectura como una ruta escribible (FA-135).",
+      "solucion": "Se rehízo la verificación con `sed -n` sobre `src/components/BoletinPie.tsx` y con Grep sobre `src/components`.",
+      "prevencion": "En una revisión, los barridos sobre muchos archivos van con Grep (carpeta + patrón), no con comodines en Bash.",
+      "firma": "factory/candado-comodin-en-lectura",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD --name-only -- 'src/**/*.tsx' | xargs -r grep -ln '\"use client\"'", "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): el comodín «src/**/*.tsx» alcanza archivos fuera de lo que revisor-seguridad puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Un test de integración que stubea `fetch` global, lanza ante cualquier host no simulado y exige en `afterEach` que no hubo fallos del modelo prueba por sí solo que ninguna llamada real salió.",
+      "causa_raiz": "Afirmar las llamadas esperadas no basta: una llamada a un host real que falla en silencio no rompe el test. Hacer que el doble de `fetch` lance y acumular el fallo convierte la fuga en un rojo.",
+      "prevencion": "Al revisar un test de integración, buscar que el doble de `fetch` rechace hosts desconocidos (aquí `integracion-campana-c.test.ts:297` y `afterEach` en la 319); si solo registra llamadas, pedirlo.",
+      "firma": "tests/fetch-simulado-rechaza-hosts",
+      "alcance": "plataforma:vitest",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana-c.test.ts", "linea": 297, "extracto": "throw new Error(`llamada a un host no simulado: ${url}`);" },
+        { "ruta": "src/lib/integracion-campana-c.test.ts", "linea": 319, "extracto": "expect(fallosDelModelo).toEqual([]);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -L 'host no simulado' src/lib/integracion-*.test.ts (los que no rechazan hosts desconocidos)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "En un bloque de tanda, el diff que se revisa a fondo es desde el `commit` del bloque anterior en `estado.json` (`tanda.bloques[k-1].commit`); el barrido de secretos sigue siendo sobre toda la rama contra la integración.",
+      "prevencion": "Leer `estado.json` → `tanda.bloques` antes del primer `git diff`: da el sha de cierre del bloque anterior y evita releer los cuatro bloques ya aprobados.",
+      "firma": "factory/diff-por-bloque-de-tanda",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff --stat ac3798c...HEAD -- ':(exclude).fabrica'", "extracto": "src/lib/integracion-campana-c.test.ts | 1059 +++ · 1 file changed" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

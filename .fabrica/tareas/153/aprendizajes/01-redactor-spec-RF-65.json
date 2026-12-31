@@ -1,0 +1,98 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T19:00:00Z",
+  "paso": "spec",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/issue.md", "seccion": "Respuestas RF-66 · P1 a P4", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "seccion": "§3 y C10 (catálogo y elección base 0)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "seccion": "§3 y §7 P3, P4", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-INT-1.md", "seccion": "§2 código medido y §7 P2", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 y §2.7.1 (líneas 200 a 225)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "armarSalidaCorreo, entregarCorreo, pasadaSecuenciaDiagnostico", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "toLeadRow", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "INT-1 · C2 a C6 (líneas 726 a 869)", "util": "si" },
+      { "ruta": "src/lib/integracion-asistencia.test.ts", "seccion": "INT-1 · C4 a C7", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué es la «rotación general» que nombra la Respuesta RF-66 · P4 y en qué orden recorre el banco?",
+        "donde_busco": ["issue.md §Respuestas", "docs/campana-marketing/01-diseno-construccion.md §6.4 y §6.6", ".fabrica/tareas/153/01-spec-RN-27.md §3"],
+        "respuesta_hallada_en": "No está definida en ninguna fuente: la spec la toma como la elección del bloque 1 sin proceso (la misma del boletín) y deja su orden a ese bloque (S11)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RF-97 mide s3-e<n> y s4-e<n>, pero el diseño §6.4 a §6.6 nombra los correos s3-c<n>, s3-invita y boletin-<aaaa-mm>; las Respuestas no lo cerraron.",
+      "sintoma": "Si S3 usa los códigos del diseño, el webhook de Brevo de RF-97 no los reconoce: el clic que reactiva y la baja avisada por Brevo no se escriben.",
+      "causa_raiz": "RF-97 se escribió el 31-dic-2026 copiando el patrón de S1 y SE, sin mirar los códigos que el diseño había fijado para S3 y el boletín.",
+      "solucion": "La spec de RF-65 sigue con s3-e<n> correlativo (la Spec manda sobre el diseño), como supuesto S1 y pregunta P1 no bloqueante.",
+      "prevencion": "Al escribir una RF de medición, contrastar las etiquetas con los códigos de §6 del diseño que la Spec cita.",
+      "firma": "spec/codigo-correo-s3-s4",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-65", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "reconoce las etiquetas `s2-e<n>`, `s3-e<n>` y `s4-e<n>`" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 247, "extracto": "### 6.4 S3 · cada 15 días · `s3-c<n>`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Una prueba de integración que mande por POST /api/email/brevo un evento con la etiqueta que arma S3 y afirme la fila en correo_eventos.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RF-65 no dice para quién sin proceso principal es el quincenal; la Respuesta RF-66 · P4 nombra una «rotación general» que ni la Spec ni el diseño definen.",
+      "sintoma": "Quien vuelve de SE a s3 o se suscribe desde el pie no tiene proceso: sin la respuesta, S3 le habría mandado solo el bloque genérico.",
+      "causa_raiz": "La Spec §2.7.1 habla de «variantes por proceso principal (6)» y no prevé al lead sin proceso.",
+      "solucion": "La spec de RF-65 aplica la respuesta en C6: sin proceso, el contenido q − 1 de la elección del bloque 1 sin proceso, la misma que usa el boletín; el orden lo fija el bloque 1 (S11).",
+      "prevencion": "Cuando una Respuesta nombra un concepto nuevo («rotación general»), anotarlo en la Spec §2.7.1 al cerrar la tanda.",
+      "firma": "spec/rotacion-general-sin-proceso",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-65", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/issue.md", "linea": 34, "extracto": "RF-66 · P4: del mismo banco que rota S3, en el mismo orden para todos." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 224, "extracto": "las variantes por proceso principal (6) y por tamaño de empresa" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "RF-65 · C6 en src/lib/correos/secuencia-diagnostico.test.ts.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Un bloque que hace que algo empiece a enviarse de verdad debe llevar en su §4 los tests de integración de tandas anteriores que afirmaban que no salía nada.",
+      "sintoma": "INT-1 de #153 midió que integracion-campana.test.ts exige que los leads en s3 no tengan salidas: con S3 construido, el gate del bloque 2 quedaría en rojo sin que su constructor pudiera tocar el archivo (CE1).",
+      "causa_raiz": "Las integraciones de #151 y #152 fotografiaron «S3 no manda nada» como invariante, y la spec del bloque solo listaba sus propios archivos.",
+      "solucion": "La spec de RF-65 suma integracion-campana.test.ts e integracion-asistencia.test.ts a la §4 con una regla estrecha (solo lo que S3 contradice, sin borrar casos) y el C16 que lo mide.",
+      "prevencion": "Al redactar un bloque que enciende un envío, buscar con Grep en src/lib/integracion-*.test.ts las aserciones `toEqual([])` sobre salidas o códigos del segmento que se enciende.",
+      "firma": "factory/bloque-enciende-envio-rompe-integracion",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 736, "extracto": "for (const id of [CARLA, DANI, EVA, HUGO, OLGA]) { expect(salidasSecuencia(id).filter((s) => s.destino === \"correo\")).toEqual([]);" },
+        { "ruta": ".fabrica/tareas/153/01-spec-INT-1.md", "linea": 430, "extracto": "`01-spec-RF-65.md` §4 no lista `src/lib/integracion-campana.test.ts`, y S3 vuelve falsas nueve de sus aserciones" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Que el gate del bloque 2 de #153 corra en verde con integracion-campana.test.ts tocado solo por C16.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

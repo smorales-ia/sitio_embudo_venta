@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T19:45:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Vueltas", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "INT-1 §3 a §6", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un test que afirma algo «durante toda la fase» excluía del recorrido el último paso, justo el que escribe en ese lead.",
+      "firma": "tests/recorrido-con-paso-excluido",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana-c.test.ts", "linea": 657 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T19:10:00Z",
+  "issue": 153,
+  "paso": "gate",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar e Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril y tabla de FA", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos (FA-131, FA-135, FA-137, FA-138, FA-141)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "todo", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos, entorno y alcance", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate (completo, liviano, entorno)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "bloque 3/5 RF-66", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

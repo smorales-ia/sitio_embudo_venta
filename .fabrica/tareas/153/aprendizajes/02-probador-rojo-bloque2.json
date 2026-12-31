@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T18:30:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una spec con datos de ejemplo como id «lead-s3» no se puede probar: firmarToken solo admite número o uuid",
+      "firma": "spec/datos-de-prueba-invalidos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-13", "RF-65"],
+      "evidencia": [
+        { "ruta": "src/lib/email/token.ts", "extracto": "if (!ID.test(id)) throw new Error(\"El ID debe ser numérico o un uuid\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Al sumar una secuencia a una pasada compartida, probar con una implementación desechable en una copia muestra qué aserciones anteriores se vuelven falsas antes de que el candado las cierre",
+      "firma": "tests/secuencia-nueva-rompe-aserciones-previas",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos src/lib/integracion- src/content",
+          "extracto": "en la copia, antes de ajustar: Tests 6 failed | 231 passed (237) · después: 237 passed (237)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-03",
+      "tipo": "leccion",
+      "resumen": "El candado bloquea un comando que enlace node_modules del repo; una copia temporal necesita su propia instalación (pnpm install en la copia)",
+      "firma": "entorno/copia-temporal-sin-enlazar-dependencias",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "extracto": "Bloqueado por el candado de probador-rojo: «…/node_modules» es una carpeta con archivos que probador-rojo no puede escribir" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

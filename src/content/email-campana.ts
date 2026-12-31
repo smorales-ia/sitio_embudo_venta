@@ -3,7 +3,10 @@
  * - los tres correos de S2 (Spec RF-64): `s2-e1` si asistió, `s2-e2` y `s2-e3` si no llegó (§6.1 a §6.3), con el
  *   saludo, la firma, los bloques, el escape y el pie legal con la baja de la S1 (Spec §2.6.1, `email-s1.ts`);
  * - el aviso de asistencia al dueño (Spec RF-63, diseño §6.7): no es marketing y no lleva baja;
- * - las cinco pantallas de `/cita/asistencia` (diseño §6.8).
+ * - las cinco pantallas de `/cita/asistencia` (diseño §6.8);
+ * - S3 (Spec RF-65 · RN-27): la plantilla quincenal (§6.4, sin botón de agenda) y la invitación bimestral `s3-invita`
+ *   (§6.5), con el banco de casos que rotan S3 y el boletín (Respuesta RF-66 · P4);
+ * - el boletín mensual de S4 y del pie del sitio (Spec RF-66, diseño §6.6), sin botón de agenda ni oferta.
  * n8n recibe cada correo ya armado por la cola de salida: no cambia ni decide nada del texto. Cuándo sale cada uno lo
  * decide la app en otro archivo; aquí solo están los textos y su armado.
  */
@@ -16,12 +19,13 @@ import {
   pieHtml,
   pieTexto,
   saludo,
+  varianteCorreo2,
   type Bloque,
   type CorreoArmado,
   type DatosCorreo,
 } from "@/content/email-s1";
 import { preguntas } from "@/content/landing";
-import type { Proceso, Tamano } from "@/lib/lead";
+import { PROCESOS, type Proceso, type Tamano } from "@/lib/lead";
 
 // ---------------------------------------------------------------------------------------------
 // Pantallas de /cita/asistencia (diseño §6.8, literal). Los dos botones del aviso salen de `antes.botones`.
@@ -119,7 +123,7 @@ const casoS2E3 = (proceso: Proceso | undefined): string => {
   return caso?.confirmado ? caso.bloque : GENERICO_S2E3;
 };
 
-interface PlantillaS2 {
+interface PlantillaCorreo {
   asunto: (d: DatosCorreo) => string;
   vistaPrevia: string;
   cuerpo: (d: DatosCorreo) => Bloque[];
@@ -128,7 +132,13 @@ interface PlantillaS2 {
 /** Sin empresa, «{empresa}» se cambia por «tu empresa», como en la S1. */
 const conEmpresa = (d: DatosCorreo, con: string, sin: string) => (d.empresa.trim() ? con : sin);
 
-const PLANTILLAS_S2: Record<number, PlantillaS2> = {
+/** La idea de `s2-e2` (diseño §6.2); también es la idea del bloque genérico de S3 (supuesto S3 de RN-27). */
+const IDEA_MIENTRAS_TANTO = {
+  negrita: "Una idea mientras tanto:",
+  p: "la tarea que más conviene automatizar casi nunca es la más difícil, es la que se repite todos los días sin cambiar.",
+} as const;
+
+const PLANTILLAS_S2: Record<number, PlantillaCorreo> = {
   1: {
     asunto: (d) => (d.nombre ? `${d.nombre}, lo que vimos hoy y por dónde partir` : "Lo que vimos hoy y por dónde partir"),
     vistaPrevia: "Tu resumen en tres puntos y el siguiente paso.",
@@ -169,10 +179,7 @@ const PLANTILLAS_S2: Record<number, PlantillaS2> = {
           "La reunión son 30 minutos y sales con las 3 tareas de tu empresa que más horas se llevan y por cuál conviene partir. No tienes que preparar nada.",
         ),
       },
-      {
-        negrita: "Una idea mientras tanto:",
-        p: "la tarea que más conviene automatizar casi nunca es la más difícil, es la que se repite todos los días sin cambiar.",
-      },
+      { ...IDEA_MIENTRAS_TANTO },
       { boton: "Elegir otra hora" },
     ],
   },
@@ -198,30 +205,215 @@ const ABRE_HTML =
 const CUERPO_HTML =
   '<div style="max-width:560px;margin:0 auto;padding:28px 20px;background:#ffffff;font-family:Arial,Helvetica,sans-serif">';
 
-/** Arma el correo `numero` (1 a 3) de la secuencia S2, con el saludo, la firma y el pie legal de la S1. */
-export function armarCorreoS2(numero: number, d: DatosCorreo): CorreoArmado {
-  const plantilla = PLANTILLAS_S2[numero];
-  if (!plantilla) throw new Error(`La secuencia S2 no tiene el correo ${numero}`);
-  const bloques = plantilla.cuerpo(d);
-  const asunto = plantilla.asunto(d);
-
-  const texto = [saludo(d), ...bloques.map((b) => bloqueTexto(b, d)), FIRMA, "--", ...pieTexto(d)].join("\n\n");
+/**
+ * Arma un correo de marketing de la campaña: saludo, bloques, firma, una línea de cierre si la plantilla la trae
+ * (el quincenal de S3) y el pie legal con la baja de la S1 (Spec §2.6.1), con el mismo escape del HTML.
+ */
+function armarMarketing(
+  asunto: string,
+  vistaPrevia: string,
+  bloques: Bloque[],
+  d: DatosCorreo,
+  cierre?: string,
+): CorreoArmado {
+  const conCierre = cierre ? [cierre] : [];
+  const texto = [saludo(d), ...bloques.map((b) => bloqueTexto(b, d)), FIRMA, ...conCierre, "--", ...pieTexto(d)].join(
+    "\n\n",
+  );
 
   const html = [
     ABRE_HTML,
     `<title>${escapar(asunto)}</title></head>`,
     '<body style="margin:0;padding:0;background:#f5f7fa">',
-    `<div style="display:none;max-height:0;overflow:hidden">${escapar(plantilla.vistaPrevia)}</div>`,
+    `<div style="display:none;max-height:0;overflow:hidden">${escapar(vistaPrevia)}</div>`,
     CUERPO_HTML,
     `<p style="${ESTILO_P}">${escapar(saludo(d))}</p>`,
     ...bloques.map((b) => bloqueHtml(b, d)),
     `<p style="${ESTILO_P}">${FIRMA}</p>`,
+    ...conCierre.map((c) => `<p style="${ESTILO_P}"><em>${escapar(c)}</em></p>`),
     '<hr style="border:none;border-top:1px solid #e5e7eb;margin:28px 0 16px">',
     pieHtml(d),
     "</div></body></html>",
   ].join("");
 
-  return { asunto, vistaPrevia: plantilla.vistaPrevia, texto, html };
+  return { asunto, vistaPrevia, texto, html };
+}
+
+/** Arma el correo `numero` (1 a 3) de la secuencia S2, con el saludo, la firma y el pie legal de la S1. */
+export function armarCorreoS2(numero: number, d: DatosCorreo): CorreoArmado {
+  const plantilla = PLANTILLAS_S2[numero];
+  if (!plantilla) throw new Error(`La secuencia S2 no tiene el correo ${numero}`);
+  return armarMarketing(plantilla.asunto(d), plantilla.vistaPrevia, plantilla.cuerpo(d), d);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Secuencia S3 (diseño §6.4 y §6.5). Cuándo sale cada correo, qué contenido `n` le toca a cada lead y sus códigos los
+// decide la app en otro archivo (Spec RF-65); aquí solo están los textos, el banco de casos y su armado.
+// ---------------------------------------------------------------------------------------------
+
+/** Un caso del banco: asunto, el caso y la idea. Solo sale con `confirmado: true` (diseño §6, «Confirmar»). */
+export interface CasoS3 {
+  asunto: string;
+  caso: string;
+  idea: string;
+  confirmado: boolean;
+}
+
+/** Lo que lleva un correo quincenal de S3 o el boletín. `negrita` va delante de la idea (el bloque genérico). */
+export interface ContenidoS3 {
+  asunto: string;
+  caso: string;
+  idea: string;
+  negrita?: string;
+}
+
+/** El banco de casos por proceso principal. */
+export type CatalogoS3 = Readonly<Record<Proceso, readonly CasoS3[]>>;
+
+/**
+ * El banco único que rotan S3 y el boletín (Respuesta RF-66 · P4). Una entrada entra solo con su texto ya escrito en
+ * el diseño §6 (prueba «tal cual»): hoy el diseño no trae ninguno (pregunta P1 de RN-27), así que todo correo sale con
+ * el bloque genérico. Para sumar un caso: escribirlo primero en el diseño §6.4 y ponerlo aquí con `confirmado: true`
+ * cuando Sergio lo confirme.
+ */
+export const CATALOGO_S3: CatalogoS3 = {
+  atencion: [],
+  documentos: [],
+  datos: [],
+  ventas: [],
+  contenido: [],
+  otro: [],
+};
+
+/**
+ * El bloque genérico mientras no hay casos confirmados (Spec §2.7.1): asunto y caso del genérico del correo 2 de la
+ * S1 y la idea de `s2-e2` (supuesto S3 de RN-27).
+ */
+function genericoS3(): ContenidoS3 {
+  const generico = varianteCorreo2(undefined);
+  return {
+    asunto: generico.asunto,
+    caso: generico.bloque,
+    negrita: IDEA_MIENTRAS_TANTO.negrita,
+    idea: IDEA_MIENTRAS_TANTO.p,
+  };
+}
+
+/** El elemento `n` (desde 0) de la lista, volviendo a empezar por el primero al terminar. */
+function enRonda<T>(lista: readonly T[], n: number): T | undefined {
+  if (lista.length === 0) return undefined;
+  const entero = Number.isFinite(n) ? Math.trunc(n) : 0;
+  return lista[((entero % lista.length) + lista.length) % lista.length];
+}
+
+/**
+ * El contenido número `n` (desde 0) de S3 o del boletín. Con proceso, el `n`-ésimo entre los confirmados de ese
+ * proceso; sin proceso, la rotación general: el `n`-ésimo entre todos los confirmados, en el orden de `PROCESOS` y,
+ * dentro de cada proceso, en el del catálogo, igual para todos. Sin ninguno confirmado, el bloque genérico.
+ */
+export function contenidoS3(n: number, proceso: Proceso | undefined, catalogo: CatalogoS3 = CATALOGO_S3): ContenidoS3 {
+  const entradas = proceso ? catalogo[proceso] : PROCESOS.flatMap((p) => catalogo[p]);
+  const elegido = enRonda(
+    entradas.filter((e) => e.confirmado),
+    n,
+  );
+  if (!elegido) return genericoS3();
+  return { asunto: elegido.asunto, caso: elegido.caso, idea: elegido.idea };
+}
+
+/** Vista previa fija y línea final del quincenal (diseño §6.4). */
+const VISTA_PREVIA_QUINCENAL_S3 = "Un caso y una idea, en dos minutos de lectura.";
+const CIERRE_QUINCENAL_S3 =
+  "Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.";
+
+/** Arma el correo quincenal de S3 con su contenido (diseño §6.4). Sin botón de agenda: la venta va en la invitación. */
+export function armarQuincenalS3(contenido: ContenidoS3, d: DatosCorreo): CorreoArmado {
+  const idea: Bloque = contenido.negrita ? { negrita: contenido.negrita, p: contenido.idea } : { p: contenido.idea };
+  return armarMarketing(contenido.asunto, VISTA_PREVIA_QUINCENAL_S3, [{ p: contenido.caso }, idea], d, CIERRE_QUINCENAL_S3);
+}
+
+/** La invitación bimestral `s3-invita` (diseño §6.5, literal). */
+const INVITACION_S3: PlantillaCorreo = {
+  asunto: (d) => (d.nombre ? `${d.nombre}, ¿lo vemos juntos en 30 minutos?` : "¿Lo vemos juntos en 30 minutos?"),
+  vistaPrevia: "Gratis, por videollamada, sin preparar nada.",
+  cuerpo: (d) => [
+    {
+      p: conEmpresa(
+        d,
+        "Te he mandado ideas y casos estos meses. Si quieres verlo aplicado a {empresa}, hacemos un diagnóstico de 30 minutos por videollamada: revisamos cómo trabajan hoy y te vas con las 3 tareas que más conviene automatizar y por cuál partir.",
+        "Te he mandado ideas y casos estos meses. Si quieres verlo aplicado a tu empresa, hacemos un diagnóstico de 30 minutos por videollamada: revisamos cómo trabajan hoy y te vas con las 3 tareas que más conviene automatizar y por cuál partir.",
+      ),
+    },
+    { p: "Es gratis, no tienes que preparar nada y no hay nada que firmar después." },
+    { boton: "Elegir mi hora" },
+  ],
+};
+
+/** Arma la invitación bimestral de S3, con el botón «Elegir mi hora» al enlace de agenda y el pie legal con la baja. */
+export function armarInvitacionS3(d: DatosCorreo): CorreoArmado {
+  return armarMarketing(INVITACION_S3.asunto(d), INVITACION_S3.vistaPrevia, INVITACION_S3.cuerpo(d), d);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Boletín mensual de S4 y del pie del sitio (diseño §6.6 · Spec RF-66). Cuándo sale lo decide la app en otro archivo.
+// ---------------------------------------------------------------------------------------------
+
+const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+] as const;
+
+/** Año y mes (1 a 12) de una fecha en hora de Chile. */
+function mesEnChile(ahora: Date): { anio: number; mes: number } {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Santiago",
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(ahora);
+  return {
+    anio: Number(partes.find((p) => p.type === "year")?.value),
+    mes: Number(partes.find((p) => p.type === "month")?.value),
+  };
+}
+
+/** Código del boletín del mes en hora de Chile: su etiqueta, su `utm_content` y su fila en `correo_eventos`. */
+export function codigoBoletin(ahora: Date): string {
+  const { anio, mes } = mesEnChile(ahora);
+  return `boletin-${anio}-${String(mes).padStart(2, "0")}`;
+}
+
+/** Comienzo del asunto (el mes va al final), vista previa y línea final del boletín (diseño §6.6, literal). */
+const ASUNTO_BOLETIN = "Un caso real de IA aplicada a PyMEs · ";
+const VISTA_PREVIA_BOLETIN = "Qué se automatizó, qué cambió y qué puedes copiar.";
+const CIERRE_BOLETIN = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
+
+/**
+ * Arma el boletín del mes (diseño §6.6): el caso del mes y la idea para copiar, sin botón de agenda ni oferta. El
+ * contenido es el de la rotación general del banco de S3, igual para todos (Respuesta RF-66 · P4): el mes `m` del año
+ * `a` en Chile lleva la entrada `a × 12 + m − 1` entre las confirmadas; sin ninguna, el bloque genérico. El proceso de
+ * la persona no cuenta. El asunto del banco no se usa: el del boletín es fijo, con el mes.
+ */
+export function armarCorreoBoletin(ahora: Date, d: DatosCorreo, catalogo: CatalogoS3 = CATALOGO_S3): CorreoArmado {
+  const { anio, mes } = mesEnChile(ahora);
+  const contenido = contenidoS3(anio * 12 + mes - 1, undefined, catalogo);
+  const idea: Bloque = contenido.negrita ? { negrita: contenido.negrita, p: contenido.idea } : { p: contenido.idea };
+  return armarMarketing(
+    `${ASUNTO_BOLETIN}${MESES[mes - 1]}`,
+    VISTA_PREVIA_BOLETIN,
+    [{ p: contenido.caso }, idea],
+    d,
+    CIERRE_BOLETIN,
+  );
 }
 
 // ---------------------------------------------------------------------------------------------

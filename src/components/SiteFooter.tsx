@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pie } from "@/content/landing";
 import { menuSitio, pieSitio } from "@/content/sitio";
+import { BoletinPie } from "@/components/BoletinPie";
 import { CookieSettingsButton } from "@/components/CookieSettingsButton";
 import { esRutaDelSitio } from "@/lib/sitio";
 
@@ -15,13 +16,21 @@ const separador = (
 
 const enlaceLegal = "underline-offset-2 hover:underline";
 
-/** Footer. En el sitio, el del copy v3 §2.10 (sin boletín ni Términos); en el embudo, solo los legales. */
+/**
+ * Footer. En el sitio, el del copy v3 §2.10 con el boletín mensual (Spec RF-66) y sin Términos; en el embudo, solo los
+ * legales.
+ */
 export function SiteFooter() {
   const pathname = usePathname();
 
   if (esRutaDelSitio(pathname)) {
     return (
       <footer id="contacto" className="fondo-oscuro bg-primary px-4 py-10 text-sm text-white">
+        <div className="mx-auto mb-10 max-w-5xl border-b border-white/20 pb-10 text-base">
+          <div className="max-w-xl">
+            <BoletinPie />
+          </div>
+        </div>
         <div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-2">
           <div>
             <p className="text-xl font-extrabold">{pieSitio.marca}</p>

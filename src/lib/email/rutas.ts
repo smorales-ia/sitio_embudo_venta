@@ -80,7 +80,8 @@ const eventoBrevoSchema = z.object({
   ts_event: z.number().optional(),
   date: z.string().optional(),
   link: z.string().optional(),
-  // La etiqueta del correo (`s1-e<n>` o `se-e<n>`): Brevo la manda en `tags` (lista) o en `tag` (texto).
+  // La etiqueta del correo (`s1-e<n>`, `se-e<n>` y, desde RF-97, las de S2, S3 y S4): Brevo la manda en `tags` (lista)
+  // o en `tag` (texto).
   tags: z.unknown().optional(),
   tag: z.unknown().optional(),
 });
@@ -114,8 +115,9 @@ export interface EventoBrevoDeps extends RutaEmailDeps {
  * Atiende un evento de Brevo. Un evento sin etiqueta de una secuencia, de un lead que no existe o de un tipo que no se
  * usa se acusa con 200, para que Brevo no lo reintente.
  *
- * Desde RF-61 las dos secuencias se miden igual, en Supabase (`correo_eventos`, clics, interés y salida por rebote,
- * queja o baja): lo que trae etiqueta `se-e<n>` o `s1-e<n>`. Ningún evento lee ni escribe en HubSpot.
+ * Desde RF-61 las secuencias se miden igual, en Supabase (`correo_eventos`, clics, interés y salida por rebote, queja o
+ * baja): lo que trae etiqueta `se-e<n>` o `s1-e<n>` y, desde RF-97, `s2-e<n>`, `s3-e<n>`, `s3-c<n>`, `s3-invita`,
+ * `s4-e<n>` o `boletin-<aaaa-mm>`. Ningún evento lee ni escribe en HubSpot.
  */
 export async function manejarEventoBrevo(deps: EventoBrevoDeps): Promise<RespuestaRuta> {
   const logger = deps.logger ?? console;

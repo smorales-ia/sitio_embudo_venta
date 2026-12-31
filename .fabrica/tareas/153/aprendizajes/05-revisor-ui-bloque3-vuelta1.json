@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T19:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Escala de severidad", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ui-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La regla de foco de globals.css está fuera de @layer: las utilidades focus-visible:outline-* no tienen efecto y en fondo oscuro los input no reciben el anillo naranjo",
+      "firma": "ui/foco-sin-layer-anula-utilidades",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/app/globals.css", "extracto": ":where(a, button, input, ...):focus-visible sin @layer; .fondo-oscuro :where(a, button, summary, [tabindex]) no incluye input" },
+        { "ruta": "src/components/BoletinPie.tsx", "linea": 29 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-6",
+  "issue": 153,
+  "fecha": "2026-12-31T17:57:43Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§1 a §3", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "Archivos de la vuelta 3", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T19:25:07Z",
+  "paso": "gate",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carril, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "job gate y secretos", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

@@ -1,0 +1,91 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 153,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T18:05:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1 y 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§2 código medido · §3 · §5 C1-C13 · §6 riesgo legal", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Pantalla y servidor", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La salida de la baja (RN-27) es segura porque los cinco caminos que escriben `baja` dejan el consentimiento en false; se verificó en disco, no por la spec.",
+      "causa_raiz": "Sacar de `baja` a quien no volvió a marcar la casilla mandaría marketing a quien lo rechazó (ley 21.719) y no se deshace. La regla nueva de segmentos.ts:122-126 confía en que `baja` + consentimiento true solo existe si la persona marcó otra vez.",
+      "solucion": "Grep de las escrituras de \"baja\" en src/lib (sin tests) y lectura de cada una: salidaSe, transicionS1, transicionSegmento, manejarBaja → bajaSeDelLead y la importación de S1 en la migración. Las cinco cumplen.",
+      "prevencion": "Un cambio futuro que escriba `correo_estado = baja` sin `consentimiento_marketing = false` rompe RN-27 en silencio. Conviene una prueba guardiana que afirme que `salidaSe(\"baja\")` y `salidaSe(\"queja\")` llevan `consentimiento_marketing: false` y que `transicionS1` y `transicionSegmento` solo escriben `baja` con el consentimiento distinto de true.",
+      "firma": "secretos/baja-retira-consentimiento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-27", "RN-14"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 122, "extracto": "saleDeLaBaja = lead.oferta === \"diagnostico\" && secuencia !== \"se\" && correo_estado === \"baja\" && consentimiento_marketing === true" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 330, "extracto": "if (tipo === \"queja\" || tipo === \"baja\") return { cuerpo: { correo_estado: tipo, consentimiento_marketing: false }, soloActivo: false }" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 207, "extracto": "if (lead.consentimiento_marketing !== true) return { correo_estado: \"baja\" }" },
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 87, "extracto": "consentimiento_marketing = case when f.correo_estado in ('baja', 'queja') then false else l.consentimiento_marketing end" },
+        { "comando": "grep -rnE --include=*.ts --exclude=*.test.ts '\"baja\"' src/lib/" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/correos/segmentos.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba vitest: para cada función que devuelve un cuerpo con `correo_estado: \"baja\"`, el mismo cuerpo trae `consentimiento_marketing: false` o la entrada ya tenía el consentimiento distinto de true.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea un `git diff -- src/` por nombrar una carpeta con archivos que no puede escribir; hay que nombrar los archivos exactos aunque el comando solo lea.",
+      "sintoma": "PreToolUse: «Bloqueado por el candado de revisor-seguridad: «src/» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos».",
+      "causa_raiz": "El candado no distingue lectura de escritura en los argumentos de Bash: toda ruta de carpeta ajena se trata como posible escritura (FA-135).",
+      "solucion": "Repetir el barrido con `git diff origin/dev...HEAD` sin filtro de ruta y, para los grep, con la lista explícita de los cinco archivos tocados.",
+      "prevencion": "En el agente revisor-seguridad, decir que los comandos de lectura nombran archivos, nunca `src/` ni otra carpeta; o que el barrido de secretos se haga sobre el diff entero sin `--`.",
+      "firma": "factory/candado-carpeta-en-lectura",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- src/ | grep -nE '^\\+' | …", "extracto": "PreToolUse:Bash hook error: [command hook 3]: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src/» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El armado de correos nuevo reutiliza `escapar`/`bloqueHtml` de S1 y escapa también `negrita` y la línea de cierre: la prueba C12 con nombre y empresa hostiles lo cubre.",
+      "firma": "ui/escape-html-correos",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/content/email-campana.ts", "linea": 232, "extracto": "...conCierre.map((c) => `<p style=\"${ESTILO_P}\"><em>${escapar(c)}</em></p>`)" },
+        { "ruta": "src/content/email-s1.ts", "linea": 358, "extracto": "const negrita = b.negrita ? `<strong>${escapar(b.negrita)}</strong> ` : \"\";" },
+        { "ruta": "src/content/email-campana.test.ts", "linea": 487 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya existe: email-campana.test.ts › «RN-27 · C12 · escape del HTML, sin exclamaciones ni marcadores».",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

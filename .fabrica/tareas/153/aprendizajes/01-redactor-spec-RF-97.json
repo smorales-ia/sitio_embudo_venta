@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T19:00:00Z",
+  "paso": "spec",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Carpeta de una tarea, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/issue.md", "seccion": "Respuestas", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-65.md", "seccion": "§3 y §6 S1, S5, S6", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "seccion": "§7 P5", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/01-spec-INT-1.md", "seccion": "§2 código medido, §3 la unión que falta, C5, C6, §7 P1", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 180-225)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§3 línea 120, §6.1 a §6.6", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "ESTADOS_FUERA, salidaSe, aplicarSalidaSe, codigoDeLaBaja, bajaSeDelLead, codigoCorreoDelEvento, medirEventoSe", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "eventoBrevoSchema, manejarEventoBrevo", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Con qué código sale cada correo de S3 y S4?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §2.7 RF-97", "docs/campana-marketing/01-diseno-construccion.md §6.4 a §6.6", ".fabrica/tareas/153/issue.md §Respuestas"],
+        "respuesta_hallada_en": "Sigue sin respuesta: las Respuestas del issue son solo de RF-66. La Spec dice s3-e<n> y s4-e<n>; el diseño, s3-c<n>, s3-invita y boletin-<aaaa-mm>."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RF-97 nombra los códigos de S3 y S4 s3-e<n> y s4-e<n>; el diseño que la Spec cita los nombra s3-c<n>, s3-invita y boletin-<aaaa-mm>. Las respuestas del issue no lo contestaron.",
+      "sintoma": "Si un bloque construye con una familia y el webhook reconociera solo la otra, ningún evento de S3 ni del boletín se mediría y una queja no retiraría el consentimiento.",
+      "causa_raiz": "RF-97 se escribió comparando con s1-e<n> y se-e<n>, sin mirar el diseño §6.4 a §6.6.",
+      "solucion": "La spec de RF-97 reconoce las dos familias (C7, C8) y deja la pregunta a Sergio como P1, sin bloquear.",
+      "prevencion": "Al escribir una RF que nombra códigos de correo, citar la sección del diseño que los define en vez de inventar el patrón.",
+      "firma": "spec/codigos-s3-s4-dos-nombres",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-65", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "reconoce las etiquetas `s2-e<n>`, `s3-e<n>` y `s4-e<n>` igual que las de S1 y SE" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 247, "extracto": "### 6.4 S3 · cada 15 días · `s3-c<n>`" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 292, "extracto": "### 6.6 S4 y el pie del sitio · boletín mensual · `boletin-<aaaa-mm>`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C8 de 01-spec-RF-97.md: cada código que exporta src/content/email-campana.ts lo reconoce codigoCorreoDelEvento.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Copiar a S2-S4 el filtro del rebote de S1 y SE (correo_estado=eq.activo) hace que el rebote duro de S2 y S3 no saque a nadie, porque esos segmentos no ponen activo al enviar.",
+      "sintoma": "La primera versión de la spec de RF-97 (C4) pedía correo_estado=eq.activo para s2, s3 y s4; el bloque de integración midió que en S3 el estado es nulo, terminado, agendo o pausado, y en S2 agendo o terminado.",
+      "causa_raiz": "«Igual que S1 y SE» se leyó como el mismo filtro literal y no como el mismo efecto (sacar a quien sigue en su secuencia); no se cruzó con cómo RF-65 maneja correo_estado.",
+      "solucion": "C4 reescrita: para s2 a s4 el PATCH filtra por correo_secuencia y por or=(correo_estado.is.null,correo_estado.not.in.(baja,rebote,queja,convertido)); S1, SE y la conversión quedan con eq.activo. Fuente: diseño §3 línea 120.",
+      "prevencion": "Cuando una RF extiende un filtro de estado a un segmento nuevo, leer en la spec hermana qué estados deja ese segmento antes de copiar la condición.",
+      "firma": "spec/rebote-filtro-activo-en-segmentos-sin-activo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-65", "RN-27"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 410, "extracto": "const condicion = salida.soloActivo ? `&correo_secuencia=eq.${secuencia}&correo_estado=eq.activo` : \"\";" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 120, "extracto": "| cualquiera | fuera | Baja, rebote duro o queja de spam |" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C4 de 01-spec-RF-97.md en src/lib/email/rutas.test.ts, con el nombre que también usa INT-1 · C6.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "codigoDeLaBaja rotula como se o se-e<paso> la baja por enlace de cualquier lead que no está en s1: las bajas de S2 a S4 quedarían contadas como de SE.",
+      "sintoma": "Un lead en s3 con correo_paso 2 que se da de baja por el pie deja en correo_eventos el código se-e2.",
+      "causa_raiz": "La función solo distingue s1 de todo lo demás, desde que existían solo S1 y SE.",
+      "solucion": "La spec de RF-97 pide el nombre del segmento como código (C11), siguiendo la convención de S1 y SE sin paso.",
+      "prevencion": "Cuando entra una secuencia nueva, revisar las funciones que nombran secuencias: codigoCorreoDelEvento, secuenciaDelCodigo, codigoDeLaBaja y la condición de aplicarSalidaSe.",
+      "firma": "spec/baja-rotulada-con-otra-secuencia",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-37"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 378, "extracto": "if (fila.secuencia === \"s1\") return ...; return fila.paso === null ? \"se\" : codigoCorreoSe(fila.paso);" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C11 de 01-spec-RF-97.md en src/lib/email/rutas.test.ts.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
