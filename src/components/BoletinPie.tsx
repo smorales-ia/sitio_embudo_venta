@@ -27,7 +27,11 @@ interface VistaProps {
 
 const input =
   "mt-1.5 block w-full rounded-brand border bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted/70 focus-visible:outline-accent";
-const casilla = "mt-0.5 size-5 shrink-0 cursor-pointer accent-accent focus-visible:outline-accent";
+// La etiqueta de cada casilla lleva `min-h-11 py-2.5` (blanco de toque de 44 px a 375 px); `mt-3` deja la casilla
+// alineada con la primera línea de texto, que empieza tras ese `py-2.5`.
+const casilla = "mt-3 size-5 shrink-0 cursor-pointer accent-accent focus-visible:outline-accent";
+// Contorno claro sobre el azul marino del pie: la fila se ve inválida sin sumar un texto propio (supuesto S6).
+const filaInvalida = "ring-2 ring-error-soft";
 const errorCampo = "mt-1.5 inline-block rounded-brand bg-error-soft px-2.5 py-1 text-sm font-medium text-error";
 
 /**
@@ -128,7 +132,7 @@ export function BoletinPieVista({
               required
               className={casilla}
             />
-            <label htmlFor={id("aceptaPrivacidad")} className="cursor-pointer text-white">
+            <label htmlFor={id("aceptaPrivacidad")} className="min-h-11 cursor-pointer py-2.5 text-white">
               {t.privacidad.antes}
               <Link href="/legal/privacidad" target="_blank" className="font-semibold underline underline-offset-2">
                 {t.privacidad.link}
@@ -143,8 +147,10 @@ export function BoletinPieVista({
           )}
         </div>
 
-        {/* Sin texto propio bajo esta casilla: la marca como inválida y el resumen de arriba lo dicen (supuesto S6). */}
-        <div className="flex items-start gap-3">
+        {/* Sin texto propio bajo esta casilla: el contorno de la fila, aria-invalid y el resumen de arriba lo dicen (supuesto S6). */}
+        <div
+          className={`-mx-2 flex items-start gap-3 rounded-brand px-2 ${errores.consentimientoMarketing ? filaInvalida : ""}`}
+        >
           <input
             id={id("consentimientoMarketing")}
             type="checkbox"
@@ -154,7 +160,7 @@ export function BoletinPieVista({
             required
             className={casilla}
           />
-          <label htmlFor={id("consentimientoMarketing")} className="cursor-pointer text-white">
+          <label htmlFor={id("consentimientoMarketing")} className="min-h-11 cursor-pointer py-2.5 text-white">
             {t.marketing}
           </label>
         </div>

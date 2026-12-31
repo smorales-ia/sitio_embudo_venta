@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T19:06:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "seccion": "pendientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ux.json", "seccion": "hallazgo media línea 149", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ui.json", "seccion": "hallazgos media líneas 148 y 30", "util": "si" },
+      { "ruta": "src/styles/tokens.css", "seccion": "Estados", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "CE1", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Contraste del estado inválido medido contra el fondo real: sobre el azul marino del pie el token error (#b42318) no llega a 3:1; se usó error-soft como contorno, con tokens y sin texto nuevo",
+      "firma": "ui/contraste-estado-invalido-fondo-oscuro",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/styles/tokens.css", "linea": 28 },
+        { "ruta": "src/components/BoletinPie.tsx", "linea": 34 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "CE1 (tabla §4) y el candado impiden dejar un test nuevo: la verificación del pendiente se hizo con una prueba temporal en src/ que se borró antes de cerrar, y se anotó para el aprobador",
+      "firma": "fabrica/verificacion-temporal-sin-salir-de-la-tabla",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 153", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El «verifica» del aprobador se cumple al pie de la letra: el grep de min-h-11 pedía ver las dos filas, así que la clase va en línea en cada etiqueta y no en una constante compartida",
+      "firma": "fabrica/verifica-literal-del-aprobador",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "grep -n \"min-h-11\" src/components/BoletinPie.tsx", "extracto": "135 y 163" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
