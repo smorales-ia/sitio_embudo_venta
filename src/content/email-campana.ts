@@ -66,28 +66,30 @@ export const codigoCorreoS2 = (numero: number) => `s2-e${numero}`;
  */
 const PRIMER_PASO: Record<Proceso, string> = {
   atencion:
-    "En tu caso, el primer paso es anotar las 10 preguntas que más te hacen los clientes: con eso ya se puede separar lo que se responde solo de lo que pasa a una persona.",
+    "En tu caso, el primer paso es anotar las 10 preguntas que más te hacen los clientes: con eso ya se puede ver cuáles se pueden responder automáticamente y cuáles necesitan a una persona.",
   documentos:
     "En tu caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la plantilla.",
   datos:
-    "En tu caso, el primer paso es guardar 10 correos de los que copias datos, tal como llegan, y la planilla donde terminan: con eso ya se puede ver qué dato va a qué columna.",
+    "En tu caso, el primer paso es guardar 10 ejemplos de donde sacas los datos, sean correos, facturas o mensajes, y la planilla donde los anotas: con eso ya se puede ver qué dato va a qué columna.",
   ventas:
-    "En tu caso, el primer paso es anotar tus últimos 10 contactos de venta, en qué quedó cada uno y hace cuántos días: con eso ya se puede ver dónde se corta el seguimiento.",
+    "En tu caso, el primer paso es anotar las últimas 10 personas que te preguntaron por lo que vendes, en qué quedó cada una y cuándo hablaste con ella por última vez: con eso ya se puede ver dónde se corta el seguimiento.",
   contenido:
-    "En tu caso, el primer paso es elegir 10 publicaciones tuyas que te representan y anotar de qué tema trata cada una: con eso ya se puede armar el calendario y el tono.",
-  otro: "En tu caso, el primer paso es escribir en una hoja los 10 pasos de esa tarea, tal como se hace hoy: con eso ya se puede ver qué parte deja de hacerse a mano.",
+    "En tu caso, el primer paso es elegir 3 publicaciones tuyas que te representan y anotar qué te gusta de cada una: con eso ya se puede armar el calendario y el tono.",
+  otro: "En tu caso, el primer paso es escribir paso a paso cómo haces hoy la tarea que más horas te quita: con eso ya se puede ver qué parte deja de hacerse a mano.",
 };
 
 /**
  * Caso de `s2-e3` por proceso (diseño §6.3), de los pilares 1 y 2 de `docs/contenido/guiones.md`: nunca el que ese
  * proceso ya recibió en el correo 2 de la S1. `contenido` y `otro` no tienen caso propio en el banco y van siempre con
- * el genérico. Igual que `casoCorreo2()` de la S1, un caso del pilar 2 describe a un cliente real y solo sale una vez
- * que Sergio lo confirma; mientras tanto sale el genérico.
+ * el genérico. La forma dice de qué se habla (`docs/contenido/pilares.md`): el pilar 2 son los cuatro clientes reales
+ * de iapro y se cuentan con el antes y el después; el pilar 1 son demostraciones de lo que se puede hacer y se cuentan
+ * como posibilidad, nunca en pasado. Igual que `varianteCorreo2()` de la S1, un caso del pilar 2 describe a un cliente
+ * real y solo sale una vez que Sergio lo confirma; mientras tanto sale el genérico.
  */
 const CASOS_S2E3: Partial<Record<Proceso, { bloque: string; confirmado: boolean }>> = {
   atencion: {
     bloque:
-      "Antes, alguien leía todo el correo de contacto para repartirlo y el cliente urgente esperaba. Hoy cada mensaje se clasifica solo y llega a quien le toca.",
+      "Un ejemplo de lo que se puede hacer: en vez de que alguien lea todo el correo de contacto para repartirlo, cada mensaje se ordena solo y le llega a la persona que corresponde.",
     confirmado: true,
   },
   documentos: {
@@ -97,19 +99,19 @@ const CASOS_S2E3: Partial<Record<Proceso, { bloque: string; confirmado: boolean 
   },
   datos: {
     bloque:
-      "Antes, alguien copiaba a una planilla el nombre, el monto y la fecha de cada correo. Hoy la planilla se llena sola y solo se revisa lo que queda marcado.",
+      "Un ejemplo de lo que se puede hacer: en vez de copiar a mano a una planilla el nombre, el monto y la fecha de cada correo, la planilla se llena sola y tú revisas solo lo que no calza.",
     confirmado: true,
   },
   ventas: {
     bloque:
-      "Antes, saber cuánto se vendió en la semana era pedir un informe y esperar. Hoy llega solo el lunes temprano, con las cotizaciones y los clientes nuevos.",
+      "Un ejemplo de lo que se puede hacer: en vez de pedir un informe para saber cuánto vendiste, el lunes temprano te llega solo un resumen con las ventas, las cotizaciones y los clientes nuevos.",
     confirmado: true,
   },
 };
 
 /** Bloque genérico de `s2-e3` (diseño §6.3): `contenido`, `otro`, sin proceso y todo caso sin confirmar. */
 const GENERICO_S2E3 =
-  "Antes, una persona del equipo repetía la misma tarea cada semana, copiando datos de un lado a otro. Hoy esa parte se hace sola y ella revisa el resultado.";
+  "Un ejemplo de lo que se puede hacer: en vez de que alguien repita la misma tarea cada semana, esa parte queda hecha sola y la persona solo revisa el resultado.";
 
 /** El caso que le toca a un lead en `s2-e3`, o el genérico. */
 const casoS2E3 = (proceso: Proceso | undefined): string => {

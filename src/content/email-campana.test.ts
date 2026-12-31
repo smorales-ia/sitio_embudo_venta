@@ -35,6 +35,16 @@ const AVISO = {
 const NUMEROS = [1, 2, 3];
 const PROCESOS_Y_NINGUNO: (Proceso | undefined)[] = [...PROCESOS, undefined];
 
+/** Cómo nombra el diseño a cada proceso en sus viñetas de §6.1 y §6.3. */
+const ROTULO: Record<Proceso, string> = {
+  atencion: "atención",
+  documentos: "documentos",
+  datos: "datos",
+  ventas: "ventas",
+  contenido: "contenido",
+  otro: "otro",
+};
+
 const ULTIMA_LINEA_AVISO = "Si no aprietas nada, no se le manda ningún correo.";
 
 /** Sección §6 del diseño, sin citas, sin negritas, con los enlaces reducidos a su rótulo y en una sola línea. */
@@ -133,8 +143,8 @@ describe("RF-64 · textos de S2, del aviso de asistencia y de /cita/asistencia",
       const frase = c.texto.split("\n").find((l) => l.startsWith("En tu caso, el primer paso"));
       expect(frase, `falta la frase del primer paso de «${proceso}»`).toBeTruthy();
       expect(c.html).toContain("En tu caso, el primer paso");
-      // Literal del diseño §6.1 y distinta en cada proceso: ninguna se repite.
-      expect(diseno).toContain(frase);
+      // Literal en la viñeta de SU proceso en §6.1: si se intercambiaran dos frases, esto falla.
+      expect(diseno).toContain(`- ${ROTULO[proceso]} — «${frase}»`);
       expect(frases.has(frase ?? "")).toBe(false);
       frases.add(frase ?? "");
     }
@@ -165,7 +175,7 @@ describe("RF-64 · textos de S2, del aviso de asistencia y de /cita/asistencia",
   it("RF-64 · C5 · s2-e3 no asistió: un caso de su proceso, nunca el que ya recibió en la S1, y el último botón", () => {
     const diseno = disenoNormalizado();
     const GENERICO =
-      "Antes, una persona del equipo repetía la misma tarea cada semana, copiando datos de un lado a otro. Hoy esa parte se hace sola y ella revisa el resultado.";
+      "Un ejemplo de lo que se puede hacer: en vez de que alguien repita la misma tarea cada semana, esa parte queda hecha sola y la persona solo revisa el resultado.";
     // `contenido` y `otro` no tienen caso propio en los pilares 1 y 2; `documentos` es del pilar 2 y espera el
     // «Confirmar» de Sergio (diseño §6.3). Los tres salen con el genérico, igual que un lead sin proceso.
     const CON_GENERICO: (Proceso | undefined)[] = ["contenido", "otro", "documentos", undefined];
@@ -179,17 +189,32 @@ describe("RF-64 · textos de S2, del aviso de asistencia y de /cita/asistencia",
       expect(c.texto).toContain(`Elegir una hora: ${DATOS.enlaceAgenda}`);
       expect(c.html).toContain('href="https://sitio-prueba.cl/agendar?t=1.abc&amp;utm_content=s2-e2"');
 
-      const caso = c.texto.split("\n").find((l) => l.startsWith("Antes, "));
+      const caso = c.texto.split("\n").find((l) => l.startsWith("Un ejemplo de lo que se puede hacer:"));
       expect(caso, `falta el caso de «${proceso ?? "sin proceso"}»`).toBeTruthy();
-      expect(diseno).toContain(caso); // literal del diseño §6.3
       if (CON_GENERICO.includes(proceso)) expect(caso).toBe(GENERICO);
       else expect(caso).not.toBe(GENERICO);
     }
 
-    // Ningún caso de s2-e3 repite lo que ese mismo proceso ya recibió en el correo 2 de la S1 (el motivo del cambio).
-    for (const proceso of PROCESOS) {
-      const caso = armarCorreoS2(3, { ...DATOS, proceso }).texto.split("\n").find((l) => l.startsWith("Antes, "));
-      expect(varianteCorreo2(proceso).bloque).not.toBe(caso);
+    // Cada caso está literal en la viñeta de SU proceso en §6.3, con el guion y el pilar que le tocan: si se
+    // intercambiaran dos casos, o se cambiara el pilar de uno, esto falla.
+    const GUION: Partial<Record<Proceso, string>> = { atencion: "v08", datos: "v03", ventas: "v10" };
+    for (const [proceso, guion] of Object.entries(GUION) as [Proceso, string][]) {
+      const caso = armarCorreoS2(3, { ...DATOS, proceso })
+        .texto.split("\n")
+        .find((l) => l.startsWith("Un ejemplo de lo que se puede hacer:"));
+      expect(diseno).toContain(`- ${ROTULO[proceso]} (${guion}, pilar 1) — «${caso}»`);
+    }
+    expect(diseno).toContain(GENERICO); // el genérico también está escrito literal en §6.3
+
+    // El caso del pilar 2 (v16, un cliente real) está en el diseño pero NO sale hasta que Sergio lo confirme.
+    expect(diseno).toContain("- documentos (v16, pilar 2, Confirmar) — «Antes, en una notaría");
+    expect(armarCorreoS2(3, { ...DATOS, proceso: "documentos" }).texto).not.toContain("en una notaría");
+
+    // Ningún texto de s2-e3 reusa un bloque del correo 2 de la S1, de ningún proceso (el motivo del cambio).
+    const bloquesS1 = PROCESOS_Y_NINGUNO.map((p) => varianteCorreo2(p).bloque);
+    for (const proceso of PROCESOS_Y_NINGUNO) {
+      const c = armarCorreoS2(3, { ...DATOS, proceso });
+      for (const bloque of bloquesS1) expect(c.texto).not.toContain(bloque);
     }
   });
 
