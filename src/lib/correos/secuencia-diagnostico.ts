@@ -18,10 +18,21 @@
  * si asistió; `s2-e2` y, a los 3 días del fin, `s2-e3` si no llegó; nada sin marca, y a los 15 días del fin S2 termina
  * igual. Al terminar queda `correo_estado = terminado` y `segmentos.ts` lleva el lead a `s3`. Lo enviado se lee de
  * `correo_eventos` y la clave lleva la cita (`secuencia:<lead>:s2-e<n>:<cita>`): reagendar empieza S2 desde cero.
+ *
+ * Después corre S3 (Spec RF-65 · §2.7), para quien está en el segmento `s3`: un correo cada 15 días que rota los casos
+ * e ideas de su proceso (o la rotación general sin proceso), la invitación al diagnóstico en el turno 5, 9, 13… y la
+ * pausa a los 90 días sin clic válido, de la que se vuelve con un clic o dejando otra vez la casilla de marketing.
+ * Lo enviado se lee de `correo_eventos` (`s3-e<n>`, correlativo) y la clave es `secuencia:<lead>:s3-e<n>`.
  * Sin dependencias de Next.js: fetch, reloj y logger se inyectan para probarla sin red.
  */
 import { z } from "zod";
-import { armarCorreoS2, codigoCorreoS2 } from "@/content/email-campana";
+import {
+  armarCorreoS2,
+  armarInvitacionS3,
+  armarQuincenalS3,
+  codigoCorreoS2,
+  contenidoS3,
+} from "@/content/email-campana";
 import { armarCorreoS1, primerNombre, TOTAL_CORREOS_S1, type CorreoArmado, type DatosCorreo } from "@/content/email-s1";
 import { puedeRecibirMarketing } from "@/lib/correos/frecuencia";
 import {
@@ -36,6 +47,7 @@ import {
   yaAgendo,
 } from "@/lib/correos/motor";
 import {
+  COLUMNA_QUE_NO_EXISTE,
   RUTA_BAJA_API,
   type CorreoSecuencia,
   type PasadaSecuenciaDeps,
@@ -378,6 +390,165 @@ export function marcaDelEnvioS2(termina: boolean, ahora: Date): Record<string, u
 }
 
 // ---------------------------------------------------------------------------------------------
+// S3 (Spec RF-65): lectura de `leads` con sus `citas` y sus envíos de S3, la cadencia, la invitación y la pausa
+// ---------------------------------------------------------------------------------------------
+
+/** RF-65: un correo de S3 cada 15 días corridos o más desde el último de S3 enviado. */
+export const S3_CADENCIA_MS = 15 * DIA;
+/** RF-65: 90 días corridos sin clic válido (ni casilla dejada otra vez) desde el primer correo de S3 lo pausan. */
+export const S3_PAUSA_MS = 90 * DIA;
+/**
+ * Un `pausado` se lee solo si su último clic o su casilla son de estos días: así los pausados, que se acumulan, no
+ * ocupan la página de quien sigue en curso. La pasada corre cada 10 minutos, así que 30 días sobran para verlo.
+ */
+export const S3_REACTIVA_VENTANA_MS = 30 * DIA;
+
+/** Código del correo `n` de S3: su etiqueta, su `utm_content` y su fila en `correo_eventos` (Spec RF-97). */
+export const codigoCorreoS3 = (numero: number) => `s3-e${numero}`;
+const CODIGO_S3 = /^s3-e(\d+)$/;
+
+/** RF-65 · S2 de la spec: la invitación ocupa el turno 5, 9, 13… (cada 2 meses con un correo cada 15 días). */
+export const esInvitacionS3 = (numero: number) => numero >= 5 && (numero - 1) % 4 === 0;
+
+/** El número del quincenal (desde 1) que es el correo `n`, saltando las invitaciones: q = n − ⌊(n − 1) / 4⌋. */
+export const quincenalDeS3 = (numero: number) => numero - Math.floor((numero - 1) / 4);
+
+/** «S3 en curso» (S6 de la spec): los estados con que se llega a `s3`, más `activo` (reactivado). */
+const ESTADOS_S3_EN_CURSO: ReadonlySet<string> = new Set(["", "terminado", "agendo", "activo"]);
+
+const COLUMNAS_LEAD_S3 = [
+  "id",
+  "email",
+  "nombre",
+  "empresa",
+  "consentimiento_marketing",
+  "fecha_consentimiento",
+  "proceso_principal",
+  "tamano_empresa",
+  "correo_secuencia",
+  "correo_estado",
+  "correo_ultimo_envio",
+  "correo_ultimo_clic",
+  "correo_pausado_en",
+].join(",");
+
+const filaLeadS3Schema = z.object({
+  id: z.string().min(1),
+  email: z.string().min(1),
+  nombre: z.string().nullable().optional(),
+  empresa: z.string().nullable().optional(),
+  consentimiento_marketing: z.boolean().nullable().optional(),
+  fecha_consentimiento: z.string().nullable().optional(),
+  proceso_principal: z.string().nullable().optional(),
+  tamano_empresa: z.string().nullable().optional(),
+  correo_secuencia: z.string().nullable().optional(),
+  correo_estado: z.string().nullable().optional(),
+  correo_ultimo_envio: z.string().nullable().optional(),
+  correo_ultimo_clic: z.string().nullable().optional(),
+  correo_pausado_en: z.string().nullable().optional(),
+  citas: z
+    .array(z.object({ estado: z.string().nullable().optional(), inicio: z.string().nullable().optional() }))
+    .nullable()
+    .optional(),
+  correo_eventos: z
+    .array(
+      z.object({
+        codigo: z.string().nullable().optional(),
+        tipo: z.string().nullable().optional(),
+        en: z.string().nullable().optional(),
+      }),
+    )
+    .nullable()
+    .optional(),
+});
+
+/** Una fila de `leads` con lo que S3 necesita, como la devuelve PostgREST. */
+export type FilaLeadS3 = z.infer<typeof filaLeadS3Schema>;
+
+/**
+ * Los leads en `s3` con consentimiento, en curso o pausados con un clic o una casilla recientes. Los embebidos traen
+ * las citas agendadas y los envíos de S3; la app vuelve a decidir todo igual (RN-15). Primero quien lleva más tiempo
+ * sin correo, para que el tope de la página nunca deje fuera a quien ya le toca.
+ */
+function urlLeadsS3(config: SupabaseConfig, ahora: Date): string {
+  const reciente = new Date(ahora.getTime() - S3_REACTIVA_VENTANA_MS).toISOString();
+  const enCurso = [...ESTADOS_S3_EN_CURSO].filter(Boolean).join(",");
+  const filtros = [
+    `select=${COLUMNAS_LEAD_S3},citas(estado,inicio),correo_eventos(codigo,tipo,en)`,
+    "correo_secuencia=eq.s3",
+    "consentimiento_marketing=is.true",
+    `or=(correo_estado.is.null,correo_estado.in.(${enCurso}),and(correo_estado.eq.pausado,or(correo_ultimo_clic.gte.${reciente},fecha_consentimiento.gte.${reciente})))`,
+    "citas.estado=eq.agendada",
+    // Los envíos de S3 se separan en la app (`s3-e<n>` no tiene un largo fijo): aquí solo se acota a lo enviado.
+    "correo_eventos.tipo=eq.enviado",
+    "order=correo_ultimo_envio.asc.nullsfirst",
+    `limit=${MAX_LEADS_LEIDOS}`,
+  ].join("&");
+  return `${config.url}/rest/v1/leads?${filtros}`;
+}
+
+/** Lo que S3 hace con un lead en esta pasada: encolar el correo `numero`, pausarlo, reactivarlo o nada. */
+export type DecisionS3 = { tipo: "correo"; numero: number } | { tipo: "pausar" } | { tipo: "reactivar" } | null;
+
+/**
+ * True si tiene una cita `agendada` que todavía no termina, o sin inicio que se pueda leer: esa ventana es de los
+ * recordatorios (RN-26) y S3 calla.
+ */
+function citaPorDelante(citas: FilaLeadS3["citas"], ahoraMs: number): boolean {
+  return (citas ?? []).some((c) => {
+    if (c.estado !== "agendada") return false;
+    const inicio = aMs(c.inicio);
+    return Number.isNaN(inicio) || inicio + DURACION_CITA_MS > ahoraMs;
+  });
+}
+
+/** La fecha más reciente entre las que se pueden leer; NaN si ninguna. */
+const masReciente = (...fechas: Array<string | null | undefined>): number => {
+  const validas = fechas.map(aMs).filter((ms) => !Number.isNaN(ms));
+  return validas.length ? Math.max(...validas) : Number.NaN;
+};
+
+/**
+ * Qué le toca al lead en S3 ahora (Spec RF-65), o null. Función pura: no mira el horario hábil, que aplica la pasada.
+ * - `pausado`: vuelve a `activo` si su último clic o su casilla son posteriores a la pausa; si no, nada.
+ * - En curso: con algún correo de S3 enviado y 90 días o más desde lo más reciente entre el último clic, la casilla y
+ *   el primer correo de S3, se pausa. Si no, el correo `n` (el mayor enviado + 1) a los 15 días del último de S3, con
+ *   RN-25 para todos los correos de marketing de la persona. El primero sale apenas está en `s3`.
+ */
+export function decisionS3(lead: FilaLeadS3, ahora: Date): DecisionS3 {
+  if (!lead.email || lead.correo_secuencia !== "s3" || lead.consentimiento_marketing !== true) return null;
+  const ahoraMs = ahora.getTime();
+  const estado = lead.correo_estado ?? "";
+
+  if (estado === "pausado") {
+    const pausadoEn = aMs(lead.correo_pausado_en);
+    if (Number.isNaN(pausadoEn)) return null;
+    return masReciente(lead.correo_ultimo_clic, lead.fecha_consentimiento) > pausadoEn ? { tipo: "reactivar" } : null;
+  }
+  if (!ESTADOS_S3_EN_CURSO.has(estado)) return null;
+  if (citaPorDelante(lead.citas, ahoraMs)) return null;
+
+  const enviados = (lead.correo_eventos ?? []).flatMap((e) => {
+    const k = CODIGO_S3.exec(e.codigo ?? "");
+    const en = aMs(e.en);
+    return e.tipo === "enviado" && k && !Number.isNaN(en) ? [{ numero: Number(k[1]), en }] : [];
+  });
+
+  if (enviados.length > 0) {
+    const primero = Math.min(...enviados.map((e) => e.en));
+    const actividad = masReciente(lead.correo_ultimo_clic, lead.fecha_consentimiento);
+    const desde = Number.isNaN(actividad) ? primero : Math.max(primero, actividad);
+    if (ahoraMs - desde >= S3_PAUSA_MS) return { tipo: "pausar" };
+    const ultimo = Math.max(...enviados.map((e) => e.en));
+    if (ahoraMs - ultimo < S3_CADENCIA_MS) return null;
+  }
+  // RN-25: un correo de marketing cada 2 días por persona, también en S3.
+  if (!puedeRecibirMarketing([lead.correo_ultimo_envio], ahora)) return null;
+  const numero = enviados.length ? Math.max(...enviados.map((e) => e.numero)) + 1 : 1;
+  return { tipo: "correo", numero };
+}
+
+// ---------------------------------------------------------------------------------------------
 // El armado: el correo que n8n va a enviar, con sus enlaces firmados (RN-13) y sus UTM
 // ---------------------------------------------------------------------------------------------
 
@@ -396,9 +567,9 @@ const utmCorreoS1 = (numero: number) =>
     utm_content: codigoCorreoS1(numero),
   }).toString();
 
-/** Los UTM de cada correo de S2 (Spec §2.7.1): `utm_medium` es el segmento y `utm_content` el código del correo. */
-const utmCorreoS2 = (codigo: string) =>
-  new URLSearchParams({ utm_source: "email", utm_medium: "s2", utm_content: codigo }).toString();
+/** Los UTM de cada correo de S2 y S3 (Spec §2.7.1): `utm_medium` es el segmento y `utm_content` el código del correo. */
+const utmSegmento = (segmento: "s2" | "s3", codigo: string) =>
+  new URLSearchParams({ utm_source: "email", utm_medium: segmento, utm_content: codigo }).toString();
 
 /** Lo que S1 y S2 necesitan del lead para armar un correo. */
 type LeadCorreo = Pick<FilaLeadS1, "id" | "email" | "nombre" | "empresa" | "proceso_principal" | "tamano_empresa">;
@@ -473,8 +644,32 @@ export function armarSalidaS2(entrada: {
   return armarSalidaCorreo({
     ...resto,
     codigo,
-    utm: utmCorreoS2(codigo),
+    utm: utmSegmento("s2", codigo),
     armar: (datos) => armarCorreoS2(numero, datos),
+  });
+}
+
+/**
+ * Arma el correo `numero` de S3 (Spec RF-65) con los textos de `src/content/email-campana.ts`. La invitación lleva el
+ * enlace a `/agendar` con su token y los UTM del segmento; el quincenal q usa el contenido q − 1 de su proceso (o de la
+ * rotación general sin proceso, Respuesta RF-66 · P4) y no lleva enlace de agenda. El pie y la baja son los de S1.
+ */
+export function armarSalidaS3(entrada: {
+  lead: LeadCorreo;
+  numero: number;
+  sitio: string;
+  secreto: string;
+}): CorreoSecuencia & { nombre: string } {
+  const { numero, ...resto } = entrada;
+  const codigo = codigoCorreoS3(numero);
+  return armarSalidaCorreo({
+    ...resto,
+    codigo,
+    utm: utmSegmento("s3", codigo),
+    armar: (datos) =>
+      esInvitacionS3(numero)
+        ? armarInvitacionS3(datos)
+        : armarQuincenalS3(contenidoS3(quincenalDeS3(numero) - 1, datos.proceso), datos),
   });
 }
 
@@ -625,6 +820,71 @@ async function pasadaS2(ahora: Date, deps: PasadaSecuenciaDiagnosticoDeps, op: O
 }
 
 /**
+ * Una pasada de S3 (Spec RF-65): lee los leads en `s3`, decide y encola el correo `s3-e<n>` con la clave
+ * `secuencia:<lead>:s3-e<n>`, o pausa o reactiva sin correo. Cada cambio de estado lleva su condición en el filtro, así
+ * que no pisa una baja o un cambio de segmento que llegó entre la lectura y el `PATCH`. Al encolar solo deja
+ * `correo_ultimo_envio` (S5 de la spec: el estado no cambia, para que quien está en `s3` pueda entrar a SE). Sin la
+ * columna de la migración (42703) deja su línea y no hace nada. Su tope de correos es propio.
+ */
+async function pasadaS3(ahora: Date, deps: PasadaSecuenciaDiagnosticoDeps, op: OpcionesSalidas, logger: Logger) {
+  const lectura = await pedirSupabase(urlLeadsS3(deps.supabase, ahora), "GET", deps.supabase, op);
+  if (!lectura.ok) {
+    if (lectura.codigo === COLUMNA_QUE_NO_EXISTE) {
+      logger.log(JSON.stringify({ evento: "secuencia_sin_migracion", secuencia: "s3" }));
+    } else {
+      aLosLogs(logger, "secuencia_supabase_fallido", { secuencia: "s3", status: lectura.status ?? null, intentos: lectura.attempts });
+    }
+    return;
+  }
+
+  const enCurso = [...ESTADOS_S3_EN_CURSO].filter(Boolean).join(",");
+  let encolados = 0;
+  for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
+    const fila = filaLeadS3Schema.safeParse(cruda);
+    if (!fila.success) continue;
+    const lead = fila.data;
+    const decision = decisionS3(lead, ahora);
+    if (!decision) continue;
+
+    if (decision.tipo === "pausar" || decision.tipo === "reactivar") {
+      const pausa = decision.tipo === "pausar";
+      const condicion = pausa
+        ? `correo_secuencia=eq.s3&or=(correo_estado.is.null,correo_estado.in.(${enCurso}))`
+        : "correo_secuencia=eq.s3&correo_estado=eq.pausado";
+      const cuerpo = pausa
+        ? { correo_estado: "pausado", correo_pausado_en: ahora.toISOString() }
+        : { correo_estado: "activo" };
+      const r = await pedirSupabase(`${urlLead(deps.supabase, lead.id)}&${condicion}`, "PATCH", deps.supabase, op, cuerpo);
+      if (!r.ok) {
+        aLosLogs(logger, pausa ? "secuencia_s3_no_pausada" : "secuencia_s3_no_reactivada", {
+          lead_id: lead.id,
+          status: r.status ?? null,
+        });
+      }
+      continue;
+    }
+
+    if (encolados >= MAX_LEADS_POR_PASADA) continue;
+    const { numero } = decision;
+    const codigo = codigoCorreoS3(numero);
+    const entregado = await entregarCorreo(
+      {
+        leadId: lead.id,
+        codigo,
+        clave: `secuencia:${lead.id}:${codigo}`,
+        armar: () => armarSalidaS3({ lead, numero, sitio: deps.sitio, secreto: deps.secreto }),
+        marca: { correo_ultimo_envio: ahora.toISOString() },
+      },
+      ahora,
+      deps,
+      op,
+      logger,
+    );
+    if (entregado) encolados += 1;
+  }
+}
+
+/**
  * Guarda los cambios de estado que tocan antes de decidir el correo (RN-14 y RN-12) y dice si el lead salió de S1.
  * La salida lleva su condición en el filtro, así que dos pasadas seguidas no se pisan; si el `PATCH` falla, la
  * pasada siguiente lo vuelve a intentar desde el mismo estado.
@@ -656,7 +916,7 @@ async function aplicarTransicion(
 
 /**
  * Una pasada del Diagnóstico: S1 lee los leads, guarda las salidas y el interés que bajó, decide qué correo le toca
- * a cada uno y lo encola; después corre S2 (`pasadaS2`). Sin la copia del estado desde el CRM, o fuera del horario
+ * a cada uno y lo encola; después corren S2 (`pasadaS2`) y S3 (`pasadaS3`). Sin la copia del estado desde el CRM, o fuera del horario
  * hábil de Chile (RN-11), no hace nada. Nunca lanza: lo que falle queda en los logs y se reintenta.
  */
 export async function pasadaSecuenciaDiagnostico(deps: PasadaSecuenciaDiagnosticoDeps): Promise<void> {
@@ -670,8 +930,9 @@ export async function pasadaSecuenciaDiagnostico(deps: PasadaSecuenciaDiagnostic
 
   const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
   await pasadaS1(ahora, deps, op, logger);
-  // S2 corre aunque S1 haya tropezado: cada una lee su página y reintenta lo suyo.
+  // S2 y S3 corren aunque otra haya tropezado: cada una lee su página y reintenta lo suyo.
   await pasadaS2(ahora, deps, op, logger);
+  await pasadaS3(ahora, deps, op, logger);
 }
 
 /** La parte de S1 de la pasada (RF-61). */
