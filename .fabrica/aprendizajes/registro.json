@@ -14466,15 +14466,15 @@
     "ventana_tareas": 10,
     "vueltas_promedio_aprobador": 1.2,
     "vueltas_extra_promedio": 0.2,
-    "gates_rojos_por_tarea": 0.2,
-    "auditorias_falla": 0,
-    "fugas_30d": 5,
-    "no_encontrado_por_tarea": 8.3,
+    "gates_rojos_por_tarea": 0.1,
+    "auditorias_falla": 1,
+    "fugas_30d": 6,
+    "no_encontrado_por_tarea": 6.1,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 21,
+    "fugas": 25,
     "fabrica": {
-      "enviadas": 79,
+      "enviadas": 90,
       "respondidas": 0,
       "fugas_fa": 0
     },
@@ -14498,9 +14498,9 @@
     },
     "flechas": {
       "vueltas_extra_promedio": "↑ peor",
-      "gates_rojos_por_tarea": "↑ peor",
-      "fugas_30d": "↓ mejor",
-      "no_encontrado_por_tarea": "↑ peor",
+      "gates_rojos_por_tarea": "=",
+      "fugas_30d": "=",
+      "no_encontrado_por_tarea": "↓ mejor",
       "bateria_ciega": "·"
     },
     "historial": [
