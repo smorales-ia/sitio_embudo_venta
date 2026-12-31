@@ -7,9 +7,9 @@
   "riesgo": null,
   "bloqueo": null,
   "espera": {
-    "motivo": "archivos reservados por #151 (tanda): src/lib/proveedores/hubspot-crm.test.ts, src/lib/salidas.test.ts, src/lib/salidas.ts",
+    "motivo": "archivos reservados por #152 (tanda): src/lib/salidas.ts",
     "desde": "2026-12-31T01:53:49.029Z",
-    "ultima": "2026-12-31T01:53:49.029Z"
+    "ultima": "2026-12-31T03:22:58.731Z"
   },
   "historial": [
     {
@@ -35,6 +35,12 @@
       "resultado": "en espera: archivos reservados por #151 (tanda): src/lib/proveedores/hubspot-crm.test.ts, src/lib/salidas.test.ts, src/lib/salidas.ts",
       "fecha": "2026-12-31T01:53:49.029Z",
       "sesion": "cse_019NUukB7V3xXhwib61JQRPd"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: archivos reservados por #152 (tanda): src/lib/salidas.ts",
+      "fecha": "2026-12-31T03:22:58.731Z",
+      "sesion": "cse_012gisQLHUDYpgSLTx8iqyjY"
     }
   ],
   "issue_huella": "a10d2a0ead81cfa2"
