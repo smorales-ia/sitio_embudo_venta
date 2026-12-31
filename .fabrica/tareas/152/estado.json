@@ -2,8 +2,8 @@
   "id": "152",
   "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
   "rama": "fabrica/152-campana-correo-b-s2",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "construccion",
+  "vueltas": 2,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -97,6 +97,12 @@
       "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
       "fecha": "2026-12-31T12:25:09.206Z",
       "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-31T12:26:32.430Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
     }
   ],
   "tanda": {
@@ -134,9 +140,9 @@
           "RF-63"
         ],
         "base": false,
-        "etapa": "aprobacion",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 1,
+        "vueltas": 2,
         "causa": null,
         "commit": null,
         "archivos": [
