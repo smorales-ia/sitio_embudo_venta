@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T01:54:36Z",
+  "issue": 172,
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar y Innegociables", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "§comandos (FA-131, FA-135, FA-138)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "orden del gate y spec:mapa", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Tests y gate", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

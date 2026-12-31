@@ -1,0 +1,69 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T13:20:00Z",
+  "paso": "riesgo",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Tanda", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 1 (ley 21.719) y 5 (n8n no decide)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§6 Riesgos y supuestos (INT-1: nivel esperado, puede subir a alto)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/tanda.md", "seccion": "bloques 3 y 4 PARCIAL · reparación pendiente FA-187", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/bloques/3/06-aprobacion.json", "seccion": "pendientes (alta de Brevo s2-e<n>, media de constantes duplicadas), sin descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/bloques/4/06-aprobacion.json", "seccion": "pendientes (C12), sin descartes", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/bloques/4/03-construccion.md", "seccion": "Notas fuera del alcance (sin test unitario de marcaDeReunionAnterior)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "codigoCorreoDelEvento (734-736)", "util": "si" },
+      { "ruta": "src/app/api/cita/asistencia/route.ts", "seccion": "POST nuevo con token de uso asistencia", "util": "si" },
+      { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "seccion": "columnas asistio, asistio_en, asistio_aviso_en (ya en main)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "En una tanda el script marca «cambió después del gate» contra los sha de bloques viejos aunque el gate del último bloque coincide con HEAD.",
+      "sintoma": "riesgo.mjs da 21 motivos medio «cambió después del gate» con los sha de los bloques 1 a 3 (d97b955, ab630f9, 0612d81), pero git diff 570b0b0 HEAD fuera de .fabrica está vacío: el gate del bloque 4 probó exactamente lo que entra.",
+      "causa_raiz": "El script compara cada 04-gate.json de bloques/<k>/ por separado; en una tanda los bloques siguientes cambian por diseño archivos de bloques anteriores.",
+      "solucion": "No cambia el nivel (la tanda ya es alto), pero mete ruido en los motivos y en el PR.",
+      "prevencion": "En una tanda, comparar solo con el gate más reciente (el del último bloque o el de la raíz), o con el sha más nuevo de todos los 04-gate.json.",
+      "firma": "factory/riesgo-gate-sha-tanda",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "src/lib/correos/asistencia.ts — medio — cambió después del gate (sha d97b955 … bloques/1), (sha ab630f9 … bloques/2), (sha 0612d81 … bloques/3)" },
+        { "comando": "git diff --stat 570b0b0 HEAD -- . ':(exclude).fabrica'", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "riesgo.mjs: si estado.json trae tanda, tomar como sha probado el del 04-gate.json más reciente (por fecha) entre <T>/ y <T>/bloques/*/; caso en riesgo.check.mjs con dos bloques donde el segundo gate es igual a HEAD y no debe salir ningún motivo «cambió después del gate».",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una secuencia de correo nueva (s2-e<n>) salió sin que el webhook de Brevo reconociera su etiqueta: quejas y rebotes no apagan el consentimiento.",
+      "sintoma": "Bloque 3 PARCIAL con alta abierta: codigoCorreoDelEvento solo reconoce se-e<n> y s1-e<n>; un spam o hard_bounce sobre s2-e2 se acusa con 200 sin escribir y S2 manda s2-e3.",
+      "causa_raiz": "La lista de prefijos medidos vive en secuencia-escritura.ts, separada de quien emite las etiquetas; la spec de la tanda dejó ese archivo fuera de §4.",
+      "solucion": "Sumar s2 a CODIGO_*, SecuenciaMedida, codigoCorreoDelEvento, secuenciaDelCodigo y codigoDeLaBaja, con prueba de la etapa 2 (pendiente del bloque 3).",
+      "prevencion": "Una prueba guardiana que junte cada etiqueta que arma una secuencia (s1, s2, se, s3…) y exija que codigoCorreoDelEvento la reconozca.",
+      "firma": "spec/etiqueta-correo-sin-webhook",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-36", "RF-64", "RN-26"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 734, "extracto": "return codigoQueCalza(evento, CODIGO_SE) ?? codigoQueCalza(evento, CODIGO_S1);" },
+        { "ruta": ".fabrica/tareas/152/bloques/3/06-aprobacion.json", "extracto": "decision bloqueado · descartes []" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/correos/secuencia-escritura.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test: para cada código que devuelven codigoCorreoS1, los de S2 (s2-e1..s2-e3) y codigoCorreoSe, codigoCorreoDelEvento({ tags: [codigo] }) no es null. Regla de riesgo posible en riesgo.reglas_proyecto: src/lib/correos/secuencia-*.ts y src/content/email-*.ts → medio (cambian qué correo real sale).",
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}

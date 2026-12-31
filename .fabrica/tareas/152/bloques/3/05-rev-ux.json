@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 344,
+      "detalle": "S2 descarta la marca que llega después de las 72 horas del fin (Spec RF-64, C4 b), pero el enlace del aviso sigue aceptándola (manejarAsistencia no mira la ventana) y la pantalla responde «En un par de horas le llega el resumen…» o «Le vamos a escribir dos veces…». En ese caso no sale ningún correo y Sergio cree que sí. «Un par de horas» tampoco se cumple si la marca cae fuera del horario hábil (RN-11) o a menos de 2 días del correo anterior (RN-25). No se arregla en este bloque: la spec deja la pantalla y sus textos fuera (§3 NO) y el texto es literal del diseño §6.8.",
+      "sugerencia": "Para INT-1 y Sergio, junto con RN-26 · P1. Si se mantiene la regla de 72 horas, agregar primero al diseño §6.8 y mostrar en la marca tardía: «Listo, quedó marcada. Pasaron más de 3 días desde la reunión, así que no se le manda ningún correo.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 361,
+      "detalle": "s2-e1 («lo que vimos hoy») y s2-e2 («Te esperamos hoy») pueden salir otro día: una reunión que termina después de las 16:00 pasa al día hábil siguiente (RN-11), RN-25 espera 2 días desde el correo anterior y la marca puede llegar hasta 72 horas después. El código cumple la Spec y los textos son literales del diseño §6.1 y §6.2; ya se anotó en el bloque 1 y sigue abierto.",
+      "sugerencia": "Pendiente para Sergio, primero en el diseño: asunto «{nombre}, lo que vimos y por dónde partir» y, en s2-e2, «Te esperábamos y no alcanzaste a entrar. Pasa, no hay problema.»"
+    }
+  ]
+}

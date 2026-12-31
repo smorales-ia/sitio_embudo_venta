@@ -1,0 +1,115 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T02:05:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda · Escala de severidad · Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "§3 NO, §5 C4, C7, C9, C10, C11, §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "seccion": "Choque spec y código · Sin medir", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "Desvíos · Notas fuera de alcance", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/151/bloques/1/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/2/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/3/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Firmas y webhooks · Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿El GET por idProperty=email a HubSpot (email en la ruta de la URL) está aceptado por alguna decisión o es deuda conocida?",
+        "donde_busco": ["docs/brain/reglas/salidas.md", ".claude/skills/plataforma-datos/SKILL.md", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "No hay decisión: la skill plataforma-datos solo dice del email que «va en el cuerpo, nunca en la URL» para Supabase. El test de INT-1 lo aparta y 02-pruebas.md lo deja como pendiente para el responsable."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La lectura del contacto por email de hubspot.ts lleva el email en la ruta de la URL hacia api.hubapi.com; C7 de INT-1 lo prohíbe y el test lo aparta porque ya existía en dev.",
+      "sintoma": "INT-1 · C7 dice «ningún email aparece en una URL hacia api.hubapi.com»; el test tuvo que exceptuar GET /crm/v3/objects/contacts/<email>?idProperty=email para pasar.",
+      "causa_raiz": "upsertContacto del adaptador necesita el id del contacto y lo lee con el endpoint por idProperty=email de hubspot.ts:215-221, que estaba antes de la tanda y que C12 no deja tocar.",
+      "solucion": "Tarea aparte: tomar el id desde la respuesta del batch upsert o buscarlo con POST …/contacts/search con el email en el cuerpo.",
+      "prevencion": "Cuando una spec de integración escriba un criterio de «ningún dato personal en una URL», el redactor mide primero (FA-48) si el código vigente ya lo rompe y, si es así, lo pone como pendiente del responsable en vez de criterio, o el aprobador lo descarta con razón.",
+      "firma": "secretos/email-en-url-hubspot",
+      "alcance": "plataforma:hubspot",
+      "reglas_relacionadas": ["RF-43"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 221, "extracto": "const params = new URLSearchParams({ idProperty: \"email\", properties: propiedades.join(\",\") });" },
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 906, "extracto": "const esLecturaPorEmail = (l: Llamada) => … u.searchParams.get(\"idProperty\") === \"email\" && u.pathname.startsWith(\"/crm/v3/objects/contacts/\")" },
+        { "comando": "git diff --name-only origin/dev...HEAD -- src/lib/hubspot.ts", "extracto": "(sin salida: el archivo no cambió en la rama)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test en src/lib/proveedores/hubspot-crm.test.ts: ninguna URL que reciba el fetch simulado contiene «@» (decodeURIComponent) cuando upsertContacto corre con un email de prueba.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El arreglo de C4 ante 42703 registra solo el nombre del evento y repite la lectura con la forma vieja; codigoDelError extrae solo «code» del cuerpo del error, así que el 400 de PostgREST no llega a los logs.",
+      "firma": "api/log-sin-cuerpo-de-error",
+      "alcance": "plataforma:supabase",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 670, "extracto": "logger.log(JSON.stringify({ evento: \"secuencia_sin_migracion\" }));" },
+        { "ruta": "src/lib/salidas.ts", "linea": 96, "extracto": "async function codigoDelError(res: Response): Promise<string | undefined> { … z.object({ code: z.string() }).safeParse(cuerpo)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C11 de integracion-campana.test.ts ya exige que ningún log contenga email, nombre, celular ni los cuatro secretos con Supabase caído.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Un test de integración que genera sus secretos con randomBytes, los inyecta con stubEnv y luego los busca en los logs capturados (C11) es la guardia más barata contra fugas de secretos en logs; conviene pedirla en toda spec INT-1.",
+      "prevencion": "En la fase specs de una tanda, el redactor incluye en INT-1 un criterio «con la base caída nada responde con detalle y ningún log contiene un dato de la persona ni el valor de un secreto», con los secretos generados en el test.",
+      "firma": "tests/secretos-aleatorios-en-logs",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 24, "extracto": "const secreto = () => crypto.randomBytes(24).toString(\"base64url\");" },
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 1051, "extracto": "for (const dato of [\"ana@ejemplo.cl\", \"Ana Prueba\", \"+56900000000\", HUBSPOT_TOKEN, N8N_SECRETO, BREVO_TOKEN, SUPABASE_KEY]) expect(registro).not.toContain(dato);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "En el bloque de integración de una tanda, el diff «del bloque» desde el commit de cierre del anterior trae archivos que entraron por la mezcla de dev; se descartan comprobando que git diff origin/dev...HEAD no los lista.",
+      "sintoma": "git diff 54ea2cb...HEAD mostró docs/brain/infra-y-cuentas.md y docs/guias/tus-pasos.md, que no son de la tarea (PR #169 mezclado en fb17255).",
+      "solucion": "Comprobar con git diff origin/dev...HEAD --stat -- <archivo>: vacío = ya está en la rama de integración, no se revisa como parte de la tarea.",
+      "firma": "git/diff-de-bloque-trae-mezcla-de-dev",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff 54ea2cb...HEAD --stat -- . ':(exclude).fabrica'", "extracto": "docs/brain/infra-y-cuentas.md | 2 + · docs/guias/tus-pasos.md | 14 +- · src/lib/correos/secuencia-escritura.ts | 21 +- · src/lib/correos/segmentos.ts | 5 +- · src/lib/integracion-campana.test.ts | 1054 +" },
+        { "comando": "git diff origin/dev...HEAD --stat -- docs/brain/infra-y-cuentas.md docs/guias/tus-pasos.md", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T21:25:00Z",
+  "paso": "pruebas",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-05",
+      "tipo": "leccion",
+      "resumen": "Cuando una columna gana un segundo escritor (correo_paso, ahora tambien S1), falta un caso en quien ya la leia; los tests de SE solo sembraban leads propios.",
+      "causa_raiz": "La spec pedia que SE no cambiara y se verificaba corriendo la suite existente, que no tiene ningun lead con estado de la otra secuencia en demo_hecha.",
+      "solucion": "Por cada columna que la spec hace compartida, un caso con la fila escrita por el otro motor en cada lector.",
+      "firma": "tests/columna-compartida-sin-caso-cruzado",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts src/lib/correos/secuencia-diagnostico.test.ts",
+          "extracto": "RF-61 · C27: paso 7: expected null to be 4 · Tests 2 failed | 36 passed (38)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

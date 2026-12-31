@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T13:05:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "La spec pidió cambiar solo la aserción de un test viejo sin medirlo: su Supabase simulado no soportaba filtros de incrustados y la aserción nueva no podía pasar.",
+      "causa_raiz": "Criterio que limita las líneas del diff de un test cuyo modelo en memoria no entiende la consulta nueva (FA-48: premisa sin medir).",
+      "solucion": "Una línea más en cumple() del modelo, declarada como desvío en 02-pruebas.md.",
+      "prevencion": "Antes de fijar en un criterio qué líneas de un test cambian, correr la aserción nueva contra el test actual.",
+      "firma": "spec/diff-de-test-limitado-sin-medir",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-asistencia.test.ts src/lib/integracion-campana.test.ts", "extracto": "Con solo la aserción nueva de Felipe: Received correo_estado \"agendo\", correo_secuencia \"s2\". Tests 2 failed | 20 passed (22)" },
+        { "comando": "pnpm exec vitest run src/lib/integracion-asistencia.test.ts src/lib/integracion-campana.test.ts", "extracto": "Con la línea de cumple(): Tests 1 failed | 21 passed (22), solo INT-1 · C7" }
+      ],
+      "reglas_relacionadas": ["RN-26"],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Un plugin transform en una configuración de vitest temporal comprueba que el rojo puede quedar en verde sin copiar ni tocar el código de la app.",
+      "firma": "tests/verificar-rojo-con-prototipo",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run --config <temporal>/vitest.proto.mjs", "extracto": "Test Files 1 passed (1) · Tests 11 passed (11)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

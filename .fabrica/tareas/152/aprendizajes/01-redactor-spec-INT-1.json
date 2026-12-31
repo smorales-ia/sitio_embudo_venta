@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T13:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/152/01-spec-RF-64.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec-RF-63.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec-RN-26.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "forma de una INT-1 con modelo en memoria", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§1.1, §2.7, §2.7.1", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§3, §4, §5, §6.7, §6.8", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "armarSalida y manejarPendientesSalidas (líneas 195-677)", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "seccion": "segmentoDe (líneas 110-190)", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "modelo en memoria y C5 (líneas 61-200, 495-554, 800-832)", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarBaja y leadDelToken", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Cuando la persona reagenda, ¿cómo se marca la asistencia de la reunión nueva si asistio ya tiene valor?",
+        "donde_busco": [".fabrica/tareas/152/01-spec-RF-63.md §7 P1", ".fabrica/tareas/152/01-spec-RN-26.md §7 P2", "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md RF-63"],
+        "respuesta_hallada_en": "docs/campana-marketing/01-diseno-construccion.md §6.8 («Esta reunión ya tenía respuesta»), §4 línea 138 y §3 líneas 102 y 113: la marca es por reunión"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-int-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "El bloque 2 (RF-63) marca la asistencia una vez por lead (PATCH con asistio=is.null) y el bloque 3 (RN-26) exige una marca posterior al inicio de la cita actual. Quien reagenda tras s2-e2 nunca recibiría S2 de su segunda cita. INT-1 une con una marca por reunión, reconocida por asistio_aviso_en > asistio_en.",
+      "firma": "spec/asistencia-por-reunion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-63", "RF-64", "RN-26"],
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 336, "extracto": "| | Texto | Esta reunión ya tenía respuesta. No se manda nada dos veces. |" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 102, "extracto": "Reagenda → vuelve a S2 desde cero" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C7 de .fabrica/tareas/152/01-spec-INT-1.md",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-int-02",
+      "tipo": "leccion",
+      "resumen": "Una tanda que cambia el ciclo de vida de un segmento puede volver falsa una aserción de la integración de la tanda anterior: integracion-campana.test.ts:830 espera que Felipe siga en s2 seis semanas después de su cita, y RN-26 lo pasa a s3 a los 15 días. Ningún bloque lo tenía en su §4.",
+      "firma": "spec/integracion-anterior-se-rompe",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 830, "extracto": "expect(leadDe(FELIPE)).toMatchObject({ correo_secuencia: \"s2\", correo_estado: \"agendo\" });" },
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 135, "extracto": "if (secuencia === \"s2\" && estado === \"terminado\") return futura ? \"s2\" : \"s3\";" }
+      ],
+      "destino_sugerido": "regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "La spec INT-1 de una tanda busca con Grep, en src/lib/integracion-*.test.ts, los estados que la tanda cambia y suma a su §4 la aserción que se vuelve falsa",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-int-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El token de asistencia firma solo el lead (RN-13), así que un clic tardío en el aviso de una reunión anterior, hecho después de que salió el aviso de la nueva, marca la nueva. La Spec no dice si el enlace tiene que nombrar su reunión.",
+      "firma": "spec/token-asistencia-sin-cita",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-63", "RN-13"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 208, "extracto": "dos botones firmados con el token de RN-13 («Sí, asistió» y «No llegó»)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-int-04",
+      "tipo": "regla_contradictoria",
+      "resumen": "El asunto del aviso usa el primer nombre (diseño §6) y RF-63 · C5 exige el nombre completo en el cuerpo, pero armarAvisoAsistencia (RF-64 · C10) recibe un solo nombre y su prueba usa «Ana». INT-1 · C2 exige las dos cosas a la vez.",
+      "firma": "spec/aviso-nombre-corto-y-completo",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 173, "extracto": "`{nombre}` es la primera palabra del nombre" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C2 de .fabrica/tareas/152/01-spec-INT-1.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

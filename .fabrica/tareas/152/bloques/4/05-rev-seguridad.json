@@ -1,0 +1,33 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/asistencia.ts",
+      "linea": 373,
+      "detalle": "`marcaDeReunionAnterior` acepta como `asistio_en` cualquier string que `Date.parse` convierta en número finito y devuelve ese string tal cual; `manejarAsistencia` lo mete en el filtro `asistio_en=eq.<valor>` del segundo PATCH (línea 351). El valor viene de la propia base (columna `timestamptz`, nunca del usuario) y va por `encodeURIComponent`, así que hoy no hay inyección ni ruptura de la URL. Es solo endurecimiento: el filtro recibe la forma textual que entregó PostgREST en vez de una forma canónica validada.",
+      "sugerencia": "Opcional: exigir la forma ISO con una expresión (`/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$/`) antes de devolver `marca`, o devolver `new Date(enMarca).toISOString()` y comparar con ese valor canónico. No bloquea."
+    }
+  ],
+  "revisado": {
+    "tarea": 152,
+    "bloque": "4/4",
+    "vuelta": 1,
+    "sha": "570b0b0a4fbc2f06a5f776610f827c5ef2b7becb",
+    "diff": "git diff origin/dev...HEAD: 15 archivos fuera de .fabrica/ (bloques 1 a 3 cerrados más los 3 de este bloque). Bloque 4 (acfa81a...HEAD): src/lib/correos/asistencia.ts (+48/-6), src/lib/integracion-asistencia.test.ts (nuevo, 848 líneas) y src/lib/integracion-campana.test.ts (+3/-2). Leídos enteros los tres, más src/app/api/cita/asistencia/route.ts, src/lib/email/token.ts y pedirSupabase de src/lib/salidas.ts. `git diff --stat 570b0b0 HEAD -- . ':(exclude).fabrica'` vacío: el sha del gate es el código final.",
+    "comprobado": [
+      "Secretos: barrido de las líneas agregadas de todo el diff de la tarea (sb_secret_<valor>, Bearer, x-api-key con valor, api_key/secret con valor, JWT eyJ, ghp_, AKIA, BEGIN PRIVATE, webhooks de Slack/Discord, NEXT_PUBLIC_, ref ymoppdobhtffxoojkskt, portal 52065410, api.hubapi.com, api.brevo.com, graph.facebook.com): solo dos `not.toContain(\"api.hubapi.com\")` en tests. Ningún `.env*` agregado. En el test nuevo los dos secretos se generan con `crypto.randomBytes` en cada corrida (líneas 23-25): `sb_secret_${secreto()}` es una forma, no un valor.",
+      "Cliente: ningún archivo con \"use client\" en el diff; asistencia.ts lo importan solo la ruta (servidor), la página (Server Component, revisada en el bloque 2) y salidas.ts.",
+      "Capa de servidor · el cambio de manejarAsistencia: el orden sigue siendo token HMAC de uso «asistencia» (timingSafeEqual en token.ts:50) → zod sobre `r` → recién ahí la base (asistencia.ts:309-315). La lectura nueva pide solo `id,asistio_en,asistio_aviso_en` (337): sin email, nombre ni teléfono. El segundo PATCH va condicionado a `id=eq.<uuid>&asistio_en=eq.<valor leído>` con `select=id` y `return=representation` (351-357): compare-and-set que deja una sola marca con dos clics simultáneos (el que pierde ve 0 filas → `ya_marcada`). `encodeURIComponent` sobre el valor leído protege el `+` de la zona horaria que PostgREST devuelve (sin eso `+` sería espacio y el filtro fallaría en silencio hacia `ya_marcada`, no hacia una escritura equivocada). Solo escribe `asistio` y `asistio_en`; nunca `consentimiento_marketing` ni `correo_*` (C3 y C10 lo afirman). Respuestas al usuario sin detalle técnico (`{ ok: false }` o 303 a ruta fija con URLSearchParams). Sin GET en el módulo (C10).",
+      "Alcance del reemplazo de la marca: solo cuando `asistio_aviso_en` > `asistio_en`, y `asistio_aviso_en` lo escribe únicamente la pasada del servidor (asistencia.ts:234-240) tras encolar el aviso de una cita nueva. Un token viejo del mismo lead puede marcar la reunión nueva (P1 de la spec, supuesto S2): es decisión documentada, no un hueco.",
+      "Logs: `asistencia_supabase_fallido` lleva evento, ruta, lead_id, status e intentos (286-297); el test C11 afirma que ningún log contiene un email, «Ana Prueba», el teléfono ni el valor de los dos secretos (845-846). Sin cambios en los logs de la pasada.",
+      "Datos: el test nuevo corre con `vi.stubGlobal(\"fetch\", vi.fn(fetchSimulado))`; cualquier host distinto de `https://abcdefghijklmnopqrst.supabase.co/rest/v1/` lanza y queda en `fallosDelModelo`, que `afterEach` exige vacío (241-244, 262-264). `CRM_PROVEEDOR=ninguno` y env simuladas con `vi.stubEnv`. Ningún ID de base fijo ni URL real (DF-004). El trigger `leads_crm_cambio` de la migración no nombra `asistio*`: la marca no encola nada al CRM. Firmas de webhooks intactas (firma.ts, calendly-webhook.ts y las rutas de §2.6 sin cambios: C13 lo mide con `git diff --name-only` vacío).",
+      "Inyección: el único valor dinámico nuevo en una URL de PostgREST es `asistio_en` leído de la base, por `encodeURIComponent` (hallazgo baja: endurecer su forma). El id sigue limitado a uuid por `UUID.test` y `encodeURIComponent`.",
+      "Skills de proyecto: plataforma-datos (fetch a PostgREST, clave solo en el header `apikey` vía cabecerasSupabase, email nunca en la URL); plataforma-automatizacion (la pasada y la marca no tocan n8n ni los hosts de Brevo/Meta/HubSpot; C1 afirma que ninguna llamada va a `api.hubapi.com`); stack-app (sin `runtime`, secretos solo en `process.env` del servidor, sin NEXT_PUBLIC_). Sin choques entre skills y spec.",
+      "Factory: el diff no toca .claude/, .github/, hooks, scripts/fabrica ni factory.config.json.",
+      "Adjuntos (FA-147): no existe <T>/adjuntos/ ni 00-adjuntos.md; ningún archivo del diff lee esa ruta. Correos, teléfonos y RUT en las líneas agregadas del bloque 4: `ana@ejemplo.cl`, `beto@ejemplo.cl`, `dueno@ejemplo.cl`, `marketing@ejemplo.cl`, `respuestas@ejemplo.cl` y `+56900000000`, todos valores de prueba declarados en la spec §5; ningún RUT.",
+      "integracion-campana.test.ts: la línea de `cumple()` solo cambia el modelo en memoria (salta columnas con punto); no toca cómo la app filtra ni abre nada."
+    ]
+  }
+}

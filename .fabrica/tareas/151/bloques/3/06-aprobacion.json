@@ -1,0 +1,12 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salidas.ts:669 (baja) — la pasada SE corre aunque crm:importar_estado_s1 no esté hecha; mientras tanto, quien recibió S1 con el motor viejo tiene correo_ultimo_envio nulo y podría recibir se-e1 a menos de 2 días",
+      "razon": "baja, queda como deuda: src/lib/salidas.ts está en §3 NO de este bloque y la copia del estado es de RF-61 (bloque 1); la regla de RN-25 es correcta. Que INT-1 o el cierre de la tanda compruebe que crm:importar_estado_s1 queda hecha tras el despliegue; detener SE mientras tanto sería una decisión de producto aparte"
+    }
+  ]
+}

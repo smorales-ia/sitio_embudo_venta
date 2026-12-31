@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "0612d8194a1d76574ca64c3ca48ff831828f356e",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores; tipos generados" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "743/743 pruebas en 61 archivos (TZ=UTC); incluye RN-26 en secuencia-diagnostico.test.ts" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1055 pruebas: 1027 pass, 0 fail, 28 skipped" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores, 42 avisos (van al resumen, no cuentan)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día; 117 archivos revisados, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build 16.4.6 compila y genera 32 rutas sin errores (aviso metadataBase no cuenta)" }
+  ],
+  "fecha": "2026-12-31T12:48:41Z"
+}

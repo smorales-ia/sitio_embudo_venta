@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T22:25:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Cuando el test importa un módulo que aún no existe, correrlo contra una implementación descartable fuera del repo muestra qué fallará de verdad.",
+      "solucion": "Copia del repo en /tmp con un módulo descartable: la suite completa dejó un solo rojo, el de la migración, y el resto de los casos resultó cumplible.",
+      "firma": "tests/verificar-rojo-con-stub",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-escritura.test.ts",
+          "extracto": "Cannot find package '@/lib/correos/segmentos' · Test Files 2 failed (2) · Tests 1 failed | 29 passed (30)"
+        },
+        {
+          "comando": "vitest run (copia en /tmp con implementación descartable)",
+          "extracto": "Test Files 1 failed | 56 passed (57) · Tests 1 failed | 679 passed (680) · RF-62 C11"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

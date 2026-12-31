@@ -1,0 +1,23 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [],
+  "revisado": {
+    "tarea": 152,
+    "bloque": "1/4",
+    "vuelta": 1,
+    "sha": "d97b95555a12772d57176870c78fb486a8ba515c",
+    "diff": "git diff origin/dev...HEAD · 3 archivos de código: src/content/email-campana.ts (nuevo), src/content/email-campana.test.ts (nuevo), src/content/email-s1.ts (1 línea: export de ERRORES_CORREO_3)",
+    "comprobado": [
+      "Secretos: ninguna línea agregada con token, clave, Bearer, x-api-key, URL de webhook ni .env; los hosts y enlaces del test son de prueba (sitio-prueba.cl, t=1.abc) y en la carpeta de la tarea el único host de Supabase es inventado (abcdefghijklmnopqrst.supabase.co)",
+      "Cliente: email-campana.ts no lleva \"use client\", no importa src/lib/hubspot.ts, supabase.ts, registroLead.ts ni salidas.ts, no lee process.env ni hace fetch; solo importa textos (email-s1.ts, landing.ts) y tipos de src/lib/lead.ts",
+      "Capa de servidor: no se toca (ningún archivo en src/app/api/**)",
+      "Inyección HTML: todo lo que viene del lead pasa por escapar() de email-s1.ts (nombre en el saludo y en el <title>, empresa vía conDatos dentro de bloqueHtml, datos del aviso en email-campana.ts:261, href de los botones en bloqueHtml con escapar(d.enlaceAgenda)); el asunto del aviso se arma con una función de reemplazo (email-campana.ts:234), así que un «$» en el nombre no se interpreta; la prueba C8 lo cubre con nombre y empresa hostiles",
+      "Datos: sin escritura a Supabase ni HubSpot, sin IDs de producción (ref ymoppdobhtffxoojkskt, portal 52065410) en el código nuevo; el test lee solo docs/campana-marketing/01-diseno-construccion.md del disco",
+      "Datos personales en URL: ninguno; los enlaces del aviso y de agenda llegan ya armados con token (RN-13) desde los bloques 2 y 3; el aviso al dueño lleva nombre, email y empresa en el cuerpo del correo interno (diseño §6.7, RF-63), sin enlace de baja, como pide la skill plataforma-automatizacion",
+      "Factory: el diff no toca .claude/, .github/, hooks, scripts/fabrica ni factory.config.json",
+      "Adjuntos (FA-147): el pedido no trae adjuntos (no existe <T>/adjuntos/ ni 00-adjuntos.md); el cuerpo del issue llegó sin RUT, correos ni teléfonos; los correos y teléfonos de las specs y el test son valores de prueba (@ejemplo.cl, @empresa-prueba.cl, +56900000000, +56911111111) y contacto@iapro.cl es el correo público de la empresa (src/config/empresa.ts:10, landing.ts:173)",
+      "Skills de proyecto: ningún choque con la spec; textos literales en src/content/, el aviso no es marketing y va sin baja (plataforma-automatizacion §Reglas), el pie legal de S1 intacto (C7)"
+    ]
+  }
+}

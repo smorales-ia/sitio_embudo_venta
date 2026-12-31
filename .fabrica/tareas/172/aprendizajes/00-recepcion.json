@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "issue": 172,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T02:00:00-03:00",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar, Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea, Candado, Riesgo", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "no" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 línea 295 (por el mapa)", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§6.1", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": "src/lib/sitio.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué fila del INDICE cubre el encabezado del sitio (SiteHeader.tsx)",
+        "donde_busco": ["docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "Glob y Grep de src/"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "leccion",
+      "resumen": "vitest solo corre src/**/*.test.ts: una prueba de componente .tsx no corre en el gate.",
+      "firma": "tests/vitest-include",
+      "evidencia": [{ "ruta": "vitest.config.mts", "linea": 10, "extracto": "include: [\"src/**/*.test.ts\"]" }],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de *.test.tsx en src/ contra vitest.config.mts",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

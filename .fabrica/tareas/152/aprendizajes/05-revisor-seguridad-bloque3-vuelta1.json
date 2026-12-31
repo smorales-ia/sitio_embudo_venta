@@ -1,0 +1,92 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T13:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda · Vueltas · Escala de severidad · Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§3 Alcance · §5 C1-C11 · §6 Riesgo de datos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Archivos · Desvíos · Notas para INT-1", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/152/bloques/2/05-rev-seguridad.json", "seccion": "comprobado (para no repetir lo de los bloques cerrados)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "src/lib/correos/motor.ts", "seccion": "aMs · CITA_OCUPA", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "escapar en armarCorreoS2", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (cabeceras) · logs", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "seccion": "consentimiento_marketing en el cálculo del segmento", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un PATCH que cierra una secuencia debe ir condicionado al estado que leyó, igual que el de cierre por tiempo; si no, puede pisar una baja que entró entre el GET y el PATCH",
+      "firma": "api/patch-marca-sin-condicion-de-estado",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RN-26", "RF-64"],
+      "sintoma": "En S2 el PATCH de cierre a los 15 días lleva `&correo_secuencia=eq.s2&or=(correo_estado.is.null,correo_estado.eq.agendo)`, pero el PATCH de la marca de envío (que también escribe `correo_estado: terminado` en s2-e1 y s2-e3) va solo por `id=eq.<id>`",
+      "causa_raiz": "El patrón de `entregarCorreo` viene de S1, donde la marca tampoco va condicionada; el constructor condicionó el cierre nuevo pero reutilizó la entrega tal cual (FA-125)",
+      "solucion": "Hallazgo baja en 05-rev-seguridad.json: el consentimiento (`consentimiento_marketing: false` en la baja) sigue cortando todo segmento en segmentos.ts:124/130, así que no sale otro correo; se sugiere condicionar la URL o resolverlo junto con S1 en INT-1",
+      "prevencion": "Al revisar una escritura de estado en PostgREST, comparar todas las URL de PATCH del mismo archivo: si una lleva condición de estado y otra que escribe el mismo campo no, es deuda al menos baja",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 525, "extracto": "const marca = await pedirSupabase(urlLead(deps.supabase, leadId), \"PATCH\", deps.supabase, op, correo.marca);" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 591, "extracto": "const url = `${urlLead(deps.supabase, lead.id)}&correo_secuencia=eq.s2&or=(correo_estado.is.null,correo_estado.eq.agendo)`;" },
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 130, "extracto": "if (lead.consentimiento_marketing !== true) return \"ninguna\";" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE '\"PATCH\"' src/lib/correos/*.ts y revisar que cada URL que escribe correo_estado lleve un filtro de estado además del id",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Los logs de la pasada de S2 llevan solo clave, lead_id, código y status: C10 lo afirma y el código lo cumple con un objeto `comun` que nunca toma el email ni el nombre",
+      "firma": "secretos/logs-solo-ids",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-26", "RN-13"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 505, "extracto": "const comun = { clave, lead_id: leadId, codigo };" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 808, "extracto": "expect(textoLogs(logger)).not.toContain(EMAIL);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/correos/secuencia-diagnostico.test.ts -t 'C10'",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "En un bloque de tanda, acotar la lectura del código al diff desde el commit de cierre del bloque anterior (`git diff <cierre>...HEAD`) y dejar el barrido de secretos sobre el diff completo de la tarea",
+      "firma": "metodo/diff-por-bloque-en-tanda",
+      "alcance": "factory",
+      "sintoma": "`git diff origin/dev...HEAD` trae 75 archivos (3 bloques); el bloque 3 son 2. Sin acotar, el revisor relee bloques ya aprobados y se diluye el foco; sin el barrido completo, un secreto de un bloque anterior quedaría sin mirar",
+      "causa_raiz": "La referencia §Tanda dice que se trabaja solo el bloque, pero el comando del diff que cita es el de toda la tarea",
+      "solucion": "`git log --oneline origin/dev...HEAD` da el commit «cierra el bloque k-1»; `git diff <ese sha>...HEAD -- . ':(exclude).fabrica'` es el diff del bloque. El grep de secretos siguió sobre `git diff origin/dev...HEAD`",
+      "prevencion": "Anotar en la lista «Lees» de los revisores, para modo tanda: código del bloque = diff desde el cierre del bloque anterior; secretos y adjuntos = diff completo",
+      "evidencia": [
+        { "comando": "git diff f73beec...HEAD --stat -- . ':(exclude).fabrica'", "extracto": "src/lib/correos/secuencia-diagnostico.test.ts | 367 +++ · src/lib/correos/secuencia-diagnostico.ts | 347 +++ · 2 files changed" },
+        { "comando": "git diff origin/dev...HEAD --stat", "extracto": "75 files changed, 6892 insertions(+), 35 deletions(-)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "candidata_fabrica": true
+    }
+  ]
+}

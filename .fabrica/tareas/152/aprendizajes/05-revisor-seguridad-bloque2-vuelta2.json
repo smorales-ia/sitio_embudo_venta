@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T12:50:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda · Vueltas · Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§3 Alcance · §5 C5, C10-C16 · §6 Seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Archivos · Pendientes del aprobador (vuelta 2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/06-aprobacion.json", "seccion": "pendientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-seguridad.json", "seccion": "vuelta 1 (hallazgo baja del <title>)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/bloques/1/05-rev-seguridad.json", "seccion": "comprobado (no repetir lo del bloque 1)", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/152/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase · verificarEntrada · manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "seccion": "verificarFirma (timingSafeEqual, tolerancia)", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "armarAvisoAsistencia", "util": "si" },
+      { "ruta": "src/components/sitio/ui.tsx", "seccion": "botonContorno (sin use client)", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "leccion",
+      "resumen": "Pedir `select=id` en un PATCH con return=representation deja que la ruta confirme la escritura sin traer la fila completa del lead: menos datos personales en vuelo por el mismo precio",
+      "firma": "api/patch-representation-select-minimo",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-63"],
+      "sintoma": "En la vuelta 1 el PATCH condicionado de la marca (`leads?id=eq.<id>&asistio=is.null`) con `Prefer: return=representation` devolvía todas las columnas del lead (email, nombre, teléfono) solo para saber si cambió una fila. Lo pidió rev-codigo; el efecto es también de seguridad",
+      "causa_raiz": "PostgREST devuelve la fila entera en return=representation salvo que la URL lleve `select`; la ruta solo necesitaba saber si hubo 0 o 1 filas",
+      "solucion": "asistencia.ts:320 agrega `&select=id`; la lectura de respaldo (línea 334) ya lo hacía. C10, C11 y C15 siguen en verde",
+      "prevencion": "Todo PATCH o POST a PostgREST con return=representation lleva `select=` con las columnas mínimas que la app va a leer; si solo se cuenta, `select=id`",
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 320, "extracto": "`${config.url}/rest/v1/leads?id=eq.${id}&asistio=is.null&select=id`," },
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 325, "extracto": "\"return=representation\"," }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn 'return=representation' src/lib | revisar que la URL de la misma llamada lleve `select=`",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El hallazgo de la vuelta 1 (replace del <title> con reemplazo string y texto del lead) se cerró con una función de reemplazo, sin cambiar el patrón literal; C5 lo prueba",
+      "firma": "ui/replace-con-texto-del-usuario",
+      "alcance": "plataforma:javascript",
+      "reglas_relacionadas": ["RF-63"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 152, "extracto": "const html = cuerpo.html.replace(`<title>${escapar(cuerpo.asunto)}</title>`, () => `<title>${escapar(asunto)}</title>`);" },
+        { "ruta": ".fabrica/tareas/152/04-gate.json", "extracto": "\"test\": 733/733 pruebas en 61 archivos" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE '\\.replace\\([^,]+,\\s*`' src --include=*.ts --include=*.tsx | grep -v '=>' (debe salir vacío para los módulos que insertan texto del lead)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "En una vuelta 2 de un bloque, comparar `git diff <sha del gate> HEAD -- . ':(exclude).fabrica'` (vacío) confirma en un paso que el gate probó el código que se revisa",
+      "firma": "metodo/gate-sha-igual-al-codigo-revisado",
+      "alcance": "factory",
+      "sintoma": "El HEAD de la rama es el commit del gate (9e6bae9), no el del código (ab630f9); sin la comprobación, el revisor podría estar leyendo un código que el gate no probó",
+      "causa_raiz": "El flujo commitea el 04-gate.json en un commit posterior al de construcción; 04-gate.json lleva el sha probado (#409) pero el revisor tiene que contrastarlo",
+      "solucion": "Un `git diff --stat <sha> HEAD -- . ':(exclude).fabrica'` vacío = el gate cubre el código final; si no está vacío, el revisor lo anota como hallazgo medio (referencia §Contrato de riesgo)",
+      "prevencion": "Agregar ese paso a la lista «Lees» del revisor de seguridad y del de código: una línea, sin costo",
+      "evidencia": [
+        { "comando": "git diff --stat ab630f986b29ef326f70bdd1d7cc9feb9768fd30 HEAD -- . ':(exclude).fabrica'", "extracto": "(salida vacía)" },
+        { "ruta": ".fabrica/tareas/152/04-gate.json", "linea": 3, "extracto": "\"sha\": \"ab630f986b29ef326f70bdd1d7cc9feb9768fd30\"" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --stat $(jq -r .sha .fabrica/tareas/<id>/04-gate.json) HEAD -- . ':(exclude).fabrica' | wc -l → 0",
+      "severidad": "baja",
+      "confianza": "medida",
+      "candidata_fabrica": true
+    }
+  ]
+}

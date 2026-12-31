@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "570b0b0a4fbc2f06a5f776610f827c5ef2b7becb",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "754/754 tests en 62 archivos (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0) · AVISOS (42): avisos de tamaño de agentes (60 líneas), no cuentan" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha 60c5fa06f63974da) · 117 archivos · 0 errores · 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build: Compiled successfully (exit 0)" }
+  ],
+  "fecha": "2026-12-31T13:05:00Z"
+}

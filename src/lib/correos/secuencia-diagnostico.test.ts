@@ -1,0 +1,816 @@
+import { describe, expect, it, vi } from "vitest";
+import { armarCorreoS2 } from "@/content/email-campana";
+import { armarCorreoS1 } from "@/content/email-s1";
+import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
+import { firmarToken } from "@/lib/email/token";
+
+// RF-61 · el motor de S1 sobre Supabase: la app decide leyendo `leads`, arma y encola. Supabase simulado, reloj
+// inyectado, datos inventados.
+const SB = { url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" };
+const REST = `${SB.url}/rest/v1`;
+const SITIO = "https://sitio-prueba.cl";
+const SECRETO = "secreto-de-prueba";
+// Martes 29 de diciembre de 2026, 10:00 en Chile.
+const AHORA = new Date("2026-12-29T13:00:00.000Z");
+const ID = "00000000-0000-4000-8000-000000000001";
+const EMAIL = "ana@empresa-prueba.cl";
+const TELEFONO = "+56900000000";
+const HORA = 3_600_000;
+const DIA = 24 * HORA;
+const CLAVE_E1 = `secuencia:${ID}:s1-e1`;
+
+/** La fila de Ana como la entrega PostgREST (C9); `cambios` pisa cualquier campo. */
+function filaLeadS1(ahora: Date, cambios: Record<string, unknown> = {}) {
+  return {
+    id: ID,
+    email: EMAIL,
+    nombre: "Ana Prueba",
+    empresa: "Empresa Prueba",
+    oferta: "diagnostico",
+    calificacion: "califica",
+    consentimiento_marketing: true,
+    proceso_principal: "ventas",
+    tamano_empresa: "11-50",
+    telefono: TELEFONO,
+    citas: [] as Array<{ estado: string }>,
+    correo_secuencia: null,
+    correo_estado: null,
+    correo_paso: null,
+    correo_ultimo_envio: null,
+    correo_ultimo_clic: null,
+    interes: null,
+    creado_en: new Date(ahora.getTime() - 3 * HORA).toISOString(),
+    ...cambios,
+  };
+}
+
+const hace = (ms: number, ahora = AHORA) => new Date(ahora.getTime() - ms).toISOString();
+
+/** Un lead que ya va en la secuencia: `activo`, en el paso `paso`, con el último envío hace `envio` ms. */
+const enS1 = (paso: number, envio: number, cambios: Record<string, unknown> = {}) =>
+  filaLeadS1(AHORA, {
+    correo_secuencia: "s1",
+    correo_estado: "activo",
+    correo_paso: paso,
+    correo_ultimo_envio: hace(envio),
+    creado_en: hace(30 * DIA),
+    ...cambios,
+  });
+
+function supabaseSimulado(filas: unknown[], o: { salidas?: number; patch?: number } = {}) {
+  return vi.fn<typeof fetch>(async (url, init) => {
+    const u = String(url);
+    const metodo = init?.method ?? "GET";
+    if (metodo === "GET") {
+      return new Response(JSON.stringify(u.startsWith(`${REST}/leads?`) ? filas : []), { status: 200 });
+    }
+    if (metodo === "PATCH") {
+      return o.patch ? new Response("{}", { status: o.patch }) : new Response(null, { status: 204 });
+    }
+    if (o.salidas && u.startsWith(`${REST}/salidas`)) return new Response("{}", { status: o.salidas });
+    return new Response(null, { status: 201 });
+  });
+}
+type F = ReturnType<typeof supabaseSimulado>;
+
+const llamadas = (f: F) =>
+  f.mock.calls.map(([u, init]) => ({
+    url: String(u),
+    metodo: init?.method ?? "GET",
+    headers: (init?.headers ?? {}) as Record<string, string>,
+    body: init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined,
+  }));
+const salidas = (f: F) => llamadas(f).filter((c) => c.metodo === "POST" && c.url.startsWith(`${REST}/salidas`));
+const parches = (f: F) => llamadas(f).filter((c) => c.metodo === "PATCH" && c.url.startsWith(`${REST}/leads`));
+const eventos = (f: F) => llamadas(f).filter((c) => c.metodo === "POST" && c.url.startsWith(`${REST}/correo_eventos`));
+const lecturasLeads = (f: F) => llamadas(f).filter((c) => c.metodo === "GET" && c.url.startsWith(`${REST}/leads?`));
+// La lectura de S1 (la de S2 puede ir en la misma petición o en otra, también de `leads`).
+const lecturasS1 = (f: F) => lecturasLeads(f).filter((c) => decodeURIComponent(c.url).includes("correo_secuencia.eq.s1"));
+
+type Carga = {
+  destinatario: string;
+  asunto: string;
+  html: string;
+  texto: string;
+  etiqueta: string;
+  cabeceras: Record<string, string>;
+};
+const cargaDe = (f: F) => salidas(f)[0].body?.carga as Carga;
+
+async function pasada(f: F, extra: { ahora?: Date; importacionS1Hecha?: boolean } = {}) {
+  const logger = { log: vi.fn(), error: vi.fn() };
+  await pasadaSecuenciaDiagnostico({
+    supabase: SB,
+    sitio: SITIO,
+    secreto: SECRETO,
+    ahora: AHORA,
+    importacionS1Hecha: true,
+    fetchImpl: f,
+    sleep: vi.fn(async () => {}),
+    logger,
+    ...extra,
+  });
+  return logger;
+}
+const textoLogs = (l: { log: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> }) =>
+  [...l.log.mock.calls, ...l.error.mock.calls].map(([m]) => String(m)).join("\n");
+
+describe("RF-61 · S1 sobre Supabase", () => {
+  it("C8 · S1 no decide sin la importación hecha", async () => {
+    const f = supabaseSimulado([filaLeadS1(AHORA)]);
+    const logger = await pasada(f, { importacionS1Hecha: false });
+    expect(f).not.toHaveBeenCalled();
+    expect(textoLogs(logger)).toContain("s1_esperando_importacion");
+    expect(textoLogs(logger)).not.toContain(EMAIL);
+  });
+
+  it("C9 · S1 con el estado en Supabase: entra y recibe s1-e1", async () => {
+    // Sin segmento y con el segmento `s1` ya calculado (RF-62).
+    for (const fila of [filaLeadS1(AHORA), filaLeadS1(AHORA, { correo_secuencia: "s1" })]) {
+      const f = supabaseSimulado([fila]);
+      await pasada(f);
+
+      const lecturas = lecturasS1(f);
+      expect(lecturas).toHaveLength(1);
+      expect(decodeURIComponent(lecturas[0].url)).toContain("citas(");
+      // Todo se lee de `leads` con sus tablas embebidas: nada se pide aparte ni por lead.
+      expect(llamadas(f).filter((c) => c.metodo === "GET")).toHaveLength(lecturasLeads(f).length);
+      expect(lecturasLeads(f).length).toBeLessThanOrEqual(2);
+
+      const encoladas = salidas(f);
+      expect(encoladas).toHaveLength(1);
+      expect(encoladas[0].body).toMatchObject({
+        destino: "correo",
+        tipo: "secuencia",
+        clave: CLAVE_E1,
+        lead_id: ID,
+      });
+
+      const utm = "utm_source=email&utm_medium=s1&utm_campaign=secuencia-s1&utm_content=s1-e1";
+      const esperado = armarCorreoS1(1, {
+        nombre: "Ana",
+        empresa: "Empresa Prueba",
+        proceso: "ventas",
+        tamano: "11-50",
+        enlaceAgenda: `${SITIO}/agendar?t=${firmarToken(ID, "agendar", SECRETO)}&${utm}`,
+        enlaceBaja: `${SITIO}/email/baja?t=${firmarToken(ID, "baja", SECRETO)}`,
+        enlacePrivacidad: `${SITIO}/legal/privacidad`,
+      });
+      const carga = cargaDe(f);
+      expect(carga.destinatario).toBe(EMAIL);
+      expect(carga.etiqueta).toBe("s1-e1");
+      expect(carga.asunto).toBe(esperado.asunto);
+      expect(carga.html).toBe(esperado.html);
+      expect(carga.texto).toBe(esperado.texto);
+      expect(JSON.stringify(carga)).not.toContain(TELEFONO);
+
+      const marcas = parches(f);
+      expect(marcas).toHaveLength(1);
+      expect(marcas[0].url).toBe(`${REST}/leads?id=eq.${ID}`);
+      expect(marcas[0].body).toEqual({
+        correo_secuencia: "s1",
+        correo_paso: 1,
+        correo_estado: "activo",
+        correo_ultimo_envio: AHORA.toISOString(),
+        correo_clics: 0,
+        interes: "frio",
+      });
+      const enviados = eventos(f);
+      expect(enviados).toHaveLength(1);
+      expect(enviados[0].body).toMatchObject({ lead_id: ID, codigo: "s1-e1", tipo: "enviado" });
+
+      // Orden (RO-06): primero se encola, después se marca y al final el evento.
+      const orden = llamadas(f)
+        .filter((c) => c.metodo !== "GET")
+        .map((c) => `${c.metodo} ${c.url.slice(REST.length + 1).split("?")[0]}`);
+      expect(orden).toEqual(["POST salidas", "PATCH leads", "POST correo_eventos"]);
+    }
+  });
+
+  it("C10 · RN-09 y RN-19: quién no entra", async () => {
+    // Gemelo de presencia: la fila base sí entra.
+    const base = supabaseSimulado([filaLeadS1(AHORA)]);
+    await pasada(base);
+    expect(salidas(base)).toHaveLength(1);
+
+    const casos: Array<Record<string, unknown>> = [
+      { oferta: "escritura" },
+      { calificacion: "no_es_momento" },
+      { consentimiento_marketing: false },
+      { citas: [{ estado: "agendada" }] },
+      { citas: [{ estado: "hecha" }] },
+      { creado_en: hace(HORA) },
+      { creado_en: hace(8 * DIA) },
+      { correo_estado: "terminado" },
+      { correo_secuencia: "se" },
+    ];
+    for (const cambios of casos) {
+      const f = supabaseSimulado([filaLeadS1(AHORA, cambios)]);
+      await pasada(f);
+      expect(salidas(f), JSON.stringify(cambios)).toHaveLength(0);
+      expect(parches(f), JSON.stringify(cambios)).toHaveLength(0);
+    }
+  });
+
+  it("C11 · RN-10: los mismos mínimos y el 7 termina", async () => {
+    const minimos: Array<[number, number]> = [
+      [2, 2],
+      [3, 2],
+      [4, 3],
+      [5, 3],
+      [6, 4],
+      [7, 7],
+    ];
+    for (const [n, dias] of minimos) {
+      const fila = enS1(n - 1, dias * DIA);
+
+      const antes = supabaseSimulado([fila]);
+      await pasada(antes, { ahora: new Date(AHORA.getTime() - 60_000) });
+      expect(lecturasS1(antes), `e${n} antes`).toHaveLength(1);
+      expect(salidas(antes), `e${n} antes`).toHaveLength(0);
+      expect(parches(antes), `e${n} antes`).toHaveLength(0);
+
+      const justo = supabaseSimulado([fila]);
+      await pasada(justo);
+      expect(salidas(justo), `e${n}`).toHaveLength(1);
+      expect(salidas(justo)[0].body).toMatchObject({ clave: `secuencia:${ID}:s1-e${n}` });
+      expect(cargaDe(justo).etiqueta).toBe(`s1-e${n}`);
+      const marcas = parches(justo);
+      expect(marcas, `e${n}`).toHaveLength(1);
+      expect(marcas[0].url).toBe(`${REST}/leads?id=eq.${ID}`);
+      expect(marcas[0].body).toMatchObject({
+        correo_paso: n,
+        correo_estado: n === 7 ? "terminado" : "activo",
+        correo_ultimo_envio: AHORA.toISOString(),
+      });
+      // Solo el correo 1 estrena la medición.
+      expect(marcas[0].body).not.toHaveProperty("correo_clics");
+      expect(marcas[0].body).not.toHaveProperty("interes");
+    }
+
+    const despues = supabaseSimulado([enS1(7, 30 * DIA)]);
+    await pasada(despues);
+    expect(lecturasS1(despues)).toHaveLength(1);
+    expect(salidas(despues)).toHaveLength(0);
+  });
+
+  it("C12 · RN-11: fuera del horario hábil no hace nada", async () => {
+    const sabado = new Date("2026-12-26T13:00:00.000Z"); // 10:00 en Chile
+    const tarde = new Date("2026-12-29T21:00:00.000Z"); // 18:00 en Chile
+    for (const ahora of [sabado, tarde]) {
+      const f = supabaseSimulado([filaLeadS1(ahora)]);
+      await pasada(f, { ahora });
+      expect(f).not.toHaveBeenCalled();
+    }
+    const habil = supabaseSimulado([filaLeadS1(AHORA)]);
+    await pasada(habil);
+    expect(salidas(habil)).toHaveLength(1);
+  });
+
+  it("C13 · RN-13: enlaces con token del lead y sus UTM", async () => {
+    const f = supabaseSimulado([enS1(1, 2 * DIA)]);
+    await pasada(f);
+    const carga = cargaDe(f);
+    const tokenBaja = firmarToken(ID, "baja", SECRETO);
+    const agenda = `${SITIO}/agendar?t=${firmarToken(ID, "agendar", SECRETO)}&utm_source=email&utm_medium=s1&utm_campaign=secuencia-s1&utm_content=s1-e2`;
+    const html = carga.html.replaceAll("&amp;", "&");
+    expect(html).toContain(agenda);
+    expect(html).toContain(`${SITIO}/email/baja?t=${tokenBaja}`);
+    expect(carga.cabeceras).toEqual({
+      "List-Unsubscribe": `<${SITIO}/api/email/baja?t=${tokenBaja}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    });
+    const urls = [html, carga.texto, ...Object.values(carga.cabeceras)].join(" ").match(/https?:\/\/[^\s"<>]+/g) ?? [];
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      const sinToken = url.replace(/t=[^&]+/, "t=");
+      expect(sinToken).not.toContain("@");
+      expect(sinToken).not.toContain("%40");
+      expect(sinToken).not.toContain("Ana");
+    }
+  });
+
+  it("C14 · RN-14 y RN-12: agendar, retirar el consentimiento y el interés que baja", async () => {
+    // Gemelo de presencia: sin cita y con consentimiento, a este lead le tocaría `s1-e5`.
+    const normal = supabaseSimulado([enS1(4, 10 * DIA)]);
+    await pasada(normal);
+    expect(salidas(normal)).toHaveLength(1);
+
+    const agendo = supabaseSimulado([enS1(4, 10 * DIA, { citas: [{ estado: "agendada" }] })]);
+    await pasada(agendo);
+    const a = parches(agendo);
+    expect(a).toHaveLength(1);
+    for (const trozo of [`id=eq.${ID}`, "correo_secuencia=eq.s1", "correo_estado=eq.activo"]) {
+      expect(a[0].url).toContain(trozo);
+    }
+    expect(a[0].body).toEqual({ correo_estado: "agendo", correo_agendo_desde: "s1-e4" });
+    expect(salidas(agendo)).toHaveLength(0);
+
+    const retiro = supabaseSimulado([enS1(4, 10 * DIA, { consentimiento_marketing: false })]);
+    await pasada(retiro);
+    // La lectura no puede dejar fuera a quien retiró el consentimiento: hay que sacarlo de la secuencia.
+    expect(lecturasS1(retiro)[0].url).not.toMatch(/&consentimiento_marketing=(is|eq)\.true/);
+    const r = parches(retiro);
+    expect(r).toHaveLength(1);
+    expect(r[0].url).toContain(`id=eq.${ID}`);
+    expect(r[0].body).toEqual({ correo_estado: "baja" });
+    expect(salidas(retiro)).toHaveLength(0);
+
+    const enfria = supabaseSimulado([enS1(4, DIA, { interes: "caliente", correo_ultimo_clic: hace(8 * DIA) })]);
+    await pasada(enfria);
+    const e = parches(enfria);
+    expect(e).toHaveLength(1);
+    expect(e[0].url).toContain(`id=eq.${ID}`);
+    expect(e[0].body).toEqual({ interes: "tibio" });
+    expect(salidas(enfria)).toHaveLength(0);
+  });
+
+  it("RF-61: la página de S1 no deja fuera a quien va a mitad", async () => {
+    const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const filas = (desde: number, cuantas: number, crear: (id: string) => Record<string, unknown>) =>
+      Array.from({ length: cuantas }, (_, i) => crear(uid(desde + i)));
+    const porEntrar = (id: string) => filaLeadS1(AHORA, { id });
+    const yaAgendo = (id: string) => enS1(4, 10 * DIA, { id, citas: [{ estado: "agendada" }] });
+    const idsAgendo = (f: F) =>
+      parches(f)
+        .filter((p) => p.body?.correo_estado === "agendo")
+        .map((p) => new URL(p.url).searchParams.get("id"));
+
+    // (b) El tope es de correos: de 60 que deben recibir s1-e1 salen exactamente 50, y solo esos quedan marcados.
+    const entran = supabaseSimulado(filas(1, 60, porEntrar));
+    await pasada(entran);
+
+    // (a) La lectura trae mucho más que una tanda de correos.
+    const url = lecturasS1(entran)[0].url;
+    expect(url).not.toMatch(/[?&]limit=50(&|$)/);
+    expect(url).toMatch(/[?&]limit=1000(&|$)/);
+
+    expect(salidas(entran)).toHaveLength(50);
+    expect(salidas(entran).every((s) => s.body?.destino === "correo")).toBe(true);
+    expect(parches(entran)).toHaveLength(50);
+    expect(eventos(entran)).toHaveLength(50);
+
+    // (c) Las transiciones no se topan.
+    const agendan = supabaseSimulado(filas(1, 60, yaAgendo));
+    await pasada(agendan);
+    expect(salidas(agendan)).toHaveLength(0);
+    expect(parches(agendan)).toHaveLength(60);
+    expect(idsAgendo(agendan)).toEqual(Array.from({ length: 60 }, (_, i) => `eq.${uid(i + 1)}`));
+
+    // Tampoco se topan las que vienen detrás del correo 50: llegar al tope no corta la pasada.
+    const mezcla = supabaseSimulado([...filas(1, 55, porEntrar), ...filas(101, 5, yaAgendo)]);
+    await pasada(mezcla);
+    expect(salidas(mezcla)).toHaveLength(50);
+    expect(idsAgendo(mezcla)).toEqual(Array.from({ length: 5 }, (_, i) => `eq.${uid(101 + i)}`));
+  });
+
+  it("C15 · RO-06: un fallo a mitad de camino no duplica el correo", async () => {
+    const sinCola = supabaseSimulado([filaLeadS1(AHORA)], { salidas: 500 });
+    const logger = await pasada(sinCola);
+    expect(salidas(sinCola).length).toBeGreaterThan(0);
+    expect(parches(sinCola)).toHaveLength(0);
+    expect(eventos(sinCola)).toHaveLength(0);
+    expect(textoLogs(logger)).toContain("secuencia_no_encolada");
+    expect(textoLogs(logger)).not.toContain(EMAIL);
+
+    // Se encola, pero no se marca: la pasada siguiente pide la misma clave.
+    const sinMarca = supabaseSimulado([filaLeadS1(AHORA)], { patch: 500 });
+    await pasada(sinMarca);
+    await pasada(sinMarca);
+    const encoladas = salidas(sinMarca);
+    expect(encoladas).toHaveLength(2);
+    for (const s of encoladas) {
+      expect(s.body?.clave).toBe(CLAVE_E1);
+      expect(s.headers.Prefer).toContain("resolution=ignore-duplicates");
+    }
+  });
+});
+
+describe("RN-25 · S1: un correo de marketing cada 2 días por persona", () => {
+  const ID_BETO = "00000000-0000-4000-8000-000000000002";
+  const BETO = { id: ID_BETO, email: "beto@empresa-prueba.cl" };
+  const conLead = (f: F, id: string) => ({
+    salidas: salidas(f).filter((c) => c.body?.lead_id === id),
+    parches: parches(f).filter((c) => c.url.includes(`id=eq.${id}`)),
+    eventos: eventos(f).filter((c) => c.body?.lead_id === id),
+  });
+
+  it("RN-25 · C2 · nunca dos correos de marketing con menos de 2 días", async () => {
+    // La entrada a S1 con y sin el segmento ya calculado (RF-62): en ninguna de las dos se salta la regla.
+    for (const correo_secuencia of [null, "s1"]) {
+      const ana = filaLeadS1(AHORA, { correo_secuencia, correo_ultimo_envio: hace(DIA + 23 * HORA) });
+      const beto = filaLeadS1(AHORA, { ...BETO, correo_secuencia, correo_ultimo_envio: hace(2 * DIA) });
+      const f = supabaseSimulado([ana, beto]);
+      await pasada(f);
+
+      const encoladas = salidas(f);
+      expect(encoladas, String(correo_secuencia)).toHaveLength(1);
+      expect(encoladas[0].body).toMatchObject({
+        destino: "correo",
+        tipo: "secuencia",
+        lead_id: ID_BETO,
+        carga: { etiqueta: "s1-e1" },
+      });
+      expect(conLead(f, ID_BETO).parches).toHaveLength(1);
+      expect(conLead(f, ID).parches).toHaveLength(0);
+      expect(conLead(f, ID).eventos).toHaveLength(0);
+    }
+  });
+
+  it("RN-25 · C3 · un recordatorio no desplaza un correo", async () => {
+    const manana = new Date(AHORA.getTime() + DIA).toISOString();
+    const ana = enS1(1, 2 * DIA + HORA, { citas: [{ estado: "cancelada", inicio: manana }] });
+    const f = supabaseSimulado([ana]);
+    await pasada(f);
+
+    const encoladas = salidas(f);
+    expect(encoladas).toHaveLength(1);
+    expect(encoladas[0].body).toMatchObject({
+      destino: "correo",
+      tipo: "secuencia",
+      lead_id: ID,
+      carga: { etiqueta: "s1-e2" },
+    });
+    for (const { url } of llamadas(f)) {
+      expect(url).not.toContain("api.hubapi.com");
+      expect(url).not.toContain("aviso_cita");
+      expect(url).not.toContain("recordatorio");
+    }
+  });
+
+  it("RN-25 · C5 · los mínimos de RN-10 siguen valiendo", async () => {
+    // A Ana la deja pasar RN-25 (más de 2 días), pero `s1-e4` pide 3.
+    const f = supabaseSimulado([enS1(3, 2 * DIA + HORA), enS1(3, 3 * DIA, BETO)]);
+    await pasada(f);
+
+    const encoladas = salidas(f);
+    expect(encoladas).toHaveLength(1);
+    expect(encoladas[0].body).toMatchObject({ lead_id: ID_BETO, carga: { etiqueta: "s1-e4" } });
+    expect(conLead(f, ID).parches).toHaveLength(0);
+  });
+
+  it("RN-25 · C6 · el horario hábil de RN-11 sigue valiendo", async () => {
+    const sabado = new Date("2026-12-26T13:00:00.000Z"); // 10:00 en Chile
+    const betoEn = (ahora: Date) => enS1(3, 3 * DIA, { ...BETO, correo_ultimo_envio: hace(3 * DIA, ahora) });
+
+    const f = supabaseSimulado([betoEn(sabado)]);
+    await pasada(f, { ahora: sabado });
+    expect(salidas(f)).toHaveLength(0);
+    expect(parches(f)).toHaveLength(0);
+
+    // Gemelo de presencia: la misma fila en día hábil sí recibe su correo.
+    const habil = supabaseSimulado([betoEn(AHORA)]);
+    await pasada(habil);
+    expect(salidas(habil)).toHaveLength(1);
+  });
+});
+
+describe("RN-26 · S2: silencio hasta el fin de la cita y ramas por asistencia (RF-64)", () => {
+  const CITA_1 = "00000000-0000-4000-8000-0000000000c1";
+  const CITA_2 = "00000000-0000-4000-8000-0000000000c2";
+  const CITA_3 = "00000000-0000-4000-8000-0000000000c3";
+  const ID_BETO = "00000000-0000-4000-8000-000000000002";
+  // Lunes 28 de diciembre, 10:00 en Chile. La cita termina 30 minutos después (13:30Z).
+  const INICIO = "2026-12-28T13:00:00+00:00";
+  // La marca de asistencia de la cita común: 14:10Z.
+  const MARCA = "2026-12-28T14:10:00+00:00";
+  // Fin + 2 h 5 min.
+  const DOS_HORAS = "2026-12-28T15:35:00.000Z";
+
+  const cita = (cambios: Record<string, unknown> = {}) => ({
+    id: CITA_1,
+    estado: "agendada",
+    inicio: INICIO,
+    ...cambios,
+  });
+  const evento = (codigo: string, en: string, tipo = "enviado") => ({ codigo, tipo, en });
+
+  /** Ana en S2, como la entrega PostgREST (datos comunes de la spec). */
+  const filaS2 = (cambios: Record<string, unknown> = {}) =>
+    filaLeadS1(AHORA, {
+      correo_secuencia: "s2",
+      correo_estado: "agendo",
+      correo_paso: 3,
+      correo_agendo_desde: "s1-e3",
+      correo_ultimo_envio: "2026-12-24T14:00:00+00:00",
+      creado_en: "2026-12-18T13:00:00+00:00",
+      citas: [cita()],
+      asistio: null,
+      asistio_en: null,
+      correo_eventos: [],
+      ...cambios,
+    });
+  const asistio = (cambios: Record<string, unknown> = {}) => filaS2({ asistio: true, asistio_en: MARCA, ...cambios });
+  const noLlego = (cambios: Record<string, unknown> = {}) => filaS2({ asistio: false, asistio_en: MARCA, ...cambios });
+
+  /** Una corrida de la pasada con una sola fila, a la hora dada. */
+  async function correr(fila: unknown, ahora: string) {
+    const f = supabaseSimulado([fila]);
+    const logger = await pasada(f, { ahora: new Date(ahora) });
+    return { f, logger };
+  }
+
+  function sinSalida(f: F, motivo: string) {
+    expect(salidas(f), motivo).toHaveLength(0);
+    expect(parches(f), motivo).toHaveLength(0);
+    expect(eventos(f), motivo).toHaveLength(0);
+  }
+
+  /** La única salida de la corrida es el correo `codigo` de la cita `citaId`. */
+  function unaSalida(f: F, codigo: string, citaId = CITA_1, motivo: string = codigo) {
+    const encoladas = salidas(f);
+    expect(encoladas, motivo).toHaveLength(1);
+    expect(encoladas[0].body, motivo).toMatchObject({
+      destino: "correo",
+      tipo: "secuencia",
+      lead_id: ID,
+      clave: `secuencia:${ID}:${codigo}:${citaId}`,
+      carga: { etiqueta: codigo, destinatario: EMAIL },
+    });
+  }
+
+  /** El único PATCH de la corrida, al lead de Ana, con ese cuerpo exacto. */
+  function unParche(f: F, cuerpo: Record<string, unknown>, motivo = "") {
+    const marcas = parches(f);
+    expect(marcas, motivo).toHaveLength(1);
+    expect(marcas[0].url, motivo).toContain(`id=eq.${ID}`);
+    expect(marcas[0].body, motivo).toEqual(cuerpo);
+  }
+
+  it("RN-26 · C1 · S2 calla antes de la cita", async () => {
+    const casos: Array<[string, Record<string, unknown>, string]> = [
+      ["(a) cita futura", {}, "2026-12-21T14:00:00.000Z"],
+      ["(b) cita en curso", {}, "2026-12-28T13:20:00.000Z"],
+      ["(c) fin + 1 h 59 min", { asistio: true, asistio_en: MARCA }, "2026-12-28T15:29:00.000Z"],
+      [
+        "(d) marca de otra cita",
+        { asistio: true, asistio_en: "2026-12-20T15:00:00+00:00", citas: [cita({ inicio: "2027-01-04T13:00:00+00:00" })] },
+        "2026-12-29T13:00:00.000Z",
+      ],
+      ["cita sin inicio", { asistio: true, asistio_en: MARCA, citas: [cita({ inicio: null })] }, DOS_HORAS],
+      ["sin citas", { asistio: true, asistio_en: MARCA, citas: [] }, DOS_HORAS],
+    ];
+    for (const [motivo, cambios, ahora] of casos) {
+      const { f } = await correr(filaS2(cambios), ahora);
+      sinSalida(f, motivo);
+      for (const { url } of llamadas(f)) {
+        expect(url, motivo).not.toContain("recordatorio");
+        expect(url, motivo).not.toContain("api.hubapi.com");
+      }
+    }
+
+    // Gemelo de presencia: a las 2 horas justas del fin, con la marca de esta cita, el correo sale.
+    const { f } = await correr(asistio(), "2026-12-28T15:30:00.000Z");
+    unaSalida(f, "s2-e1");
+  });
+
+  it("RN-26 · C2 · asistió: un solo correo", async () => {
+    const variantes: Array<[string, Record<string, unknown>]> = [
+      ["correo_estado agendo", {}],
+      ["correo_estado nulo", { correo_estado: null }],
+      ["cita hecha", { citas: [cita({ estado: "hecha" })] }],
+    ];
+    for (const [motivo, cambios] of variantes) {
+      const { f } = await correr(asistio(cambios), DOS_HORAS);
+      unaSalida(f, "s2-e1", CITA_1, motivo);
+      expect(cargaDe(f).asunto, motivo).toBe("Ana, lo que vimos hoy y por dónde partir");
+      expect(cargaDe(f).texto, motivo).toContain("Empresa Prueba");
+      unParche(f, { correo_ultimo_envio: DOS_HORAS, correo_estado: "terminado" }, motivo);
+
+      const enviados = eventos(f);
+      expect(enviados, motivo).toHaveLength(1);
+      expect(enviados[0].body, motivo).toEqual({ lead_id: ID, codigo: "s2-e1", tipo: "enviado", en: DOS_HORAS });
+
+      // Orden (RO-06): primero se encola, después se marca y al final el evento.
+      const orden = llamadas(f)
+        .filter((c) => c.metodo !== "GET")
+        .map((c) => `${c.metodo} ${c.url.slice(REST.length + 1).split("?")[0]}`);
+      expect(orden, motivo).toEqual(["POST salidas", "PATCH leads", "POST correo_eventos"]);
+
+      // La asistencia, las citas y lo ya enviado vienen en la misma lectura de `leads`: nada se pide aparte.
+      const gets = llamadas(f).filter((c) => c.metodo === "GET");
+      expect(gets.every((c) => c.url.startsWith(`${REST}/leads?`)), motivo).toBe(true);
+      const lecturas = gets.map((c) => decodeURIComponent(c.url)).filter((u) => u.includes("correo_eventos("));
+      expect(lecturas, motivo).toHaveLength(1);
+      const embebido = (tabla: string) => new RegExp(`${tabla}\\(([^)]*)\\)`).exec(lecturas[0])?.[1].split(",") ?? [];
+      expect(embebido("citas"), motivo).toEqual(expect.arrayContaining(["id", "estado", "inicio"]));
+      expect(embebido("correo_eventos"), motivo).toEqual(expect.arrayContaining(["codigo", "tipo", "en"]));
+      const columnas = /select=([^&]*)/.exec(lecturas[0])?.[1].split(",") ?? [];
+      expect(columnas, motivo).toEqual(expect.arrayContaining(["asistio", "asistio_en"]));
+      expect(lecturas[0], motivo).toMatch(/s2/);
+    }
+
+    const sinNombre = await correr(asistio({ nombre: null }), DOS_HORAS);
+    unaSalida(sinNombre.f, "s2-e1");
+    expect(cargaDe(sinNombre.f).asunto).toBe("Lo que vimos hoy y por dónde partir");
+
+    const repetido = await correr(asistio({ correo_eventos: [evento("s2-e1", "2026-12-28T15:35:00+00:00")] }), DOS_HORAS);
+    sinSalida(repetido.f, "s2-e1 ya salió para esta cita");
+  });
+
+  it("RN-26 · C3 · no asistió: dos correos", async () => {
+    const e2Enviado = {
+      correo_ultimo_envio: "2026-12-28T15:35:00+00:00",
+      correo_eventos: [evento("s2-e2", "2026-12-28T15:35:00+00:00")],
+    };
+
+    // (i) Primero `s2-e2`, sin terminar la secuencia.
+    const i = await correr(noLlego(), DOS_HORAS);
+    unaSalida(i.f, "s2-e2");
+    expect(cargaDe(i.f).asunto).toBe("Ana, ¿lo dejamos para otro día?");
+    unParche(i.f, { correo_ultimo_envio: DOS_HORAS });
+    expect(eventos(i.f).map((c) => c.body)).toEqual([{ lead_id: ID, codigo: "s2-e2", tipo: "enviado", en: DOS_HORAS }]);
+
+    // (ii) Antes del fin + 3 días no sale nada, tampoco cuando RN-25 ya lo dejaría pasar (31T13:00Z).
+    for (const ahora of ["2026-12-30T14:00:00.000Z", "2026-12-31T13:00:00.000Z"]) {
+      const ii = await correr(noLlego(e2Enviado), ahora);
+      sinSalida(ii.f, ahora);
+    }
+
+    // (iii) Desde el fin + 3 días sale `s2-e3` y S2 termina.
+    const tres = "2026-12-31T14:00:00.000Z";
+    const iii = await correr(noLlego(e2Enviado), tres);
+    unaSalida(iii.f, "s2-e3");
+    expect(cargaDe(iii.f).asunto).toBe("Última vez que te escribo por esto");
+    unParche(iii.f, { correo_ultimo_envio: tres, correo_estado: "terminado" });
+    expect(eventos(iii.f).map((c) => c.body)).toEqual([{ lead_id: ID, codigo: "s2-e3", tipo: "enviado", en: tres }]);
+
+    // (iv) Sin `s2-e2` enviado (ni un evento de otro tipo u otro correo), nunca sale `s2-e3`.
+    const sinEnvio = [[], [evento("s2-e2", "2026-12-28T15:35:00+00:00", "abierto"), evento("s1-e3", "2026-12-28T16:00:00+00:00")]];
+    for (const correo_eventos of sinEnvio) {
+      const iv = await correr(noLlego({ correo_eventos }), tres);
+      unaSalida(iv.f, "s2-e2");
+      unParche(iv.f, { correo_ultimo_envio: tres });
+    }
+  });
+
+  it("RN-26 · C4 · sin marca de asistencia no manda nada", async () => {
+    const ahora = "2026-12-31T14:00:00.000Z";
+    const casos: Array<[string, Record<string, unknown>]> = [
+      ["(a) sin marca", {}],
+      ["(b) sí, marcada a las 72 h + 1 min", { asistio: true, asistio_en: "2026-12-31T13:31:00+00:00" }],
+      ["(b) no, marcada a las 72 h + 1 min", { asistio: false, asistio_en: "2026-12-31T13:31:00+00:00" }],
+    ];
+    for (const [motivo, cambios] of casos) {
+      const { f } = await correr(filaS2(cambios), ahora);
+      sinSalida(f, motivo);
+    }
+
+    // Gemelo de presencia: marcada justo a las 72 horas del fin, todavía cuenta.
+    const { f } = await correr(asistio({ asistio_en: "2026-12-31T13:30:00+00:00" }), ahora);
+    unaSalida(f, "s2-e1");
+  });
+
+  it("RN-26 · C5 · a los 15 días sin marca S2 termina", async () => {
+    const casos: Array<[string, Record<string, unknown>]> = [
+      ["sin marca", {}],
+      ["marca tardía", { asistio: true, asistio_en: "2026-12-31T13:31:00+00:00" }],
+    ];
+    for (const [motivo, cambios] of casos) {
+      // Fin + 14 días 23 h 55 min.
+      const antes = await correr(filaS2(cambios), "2027-01-12T13:25:00.000Z");
+      sinSalida(antes.f, motivo);
+
+      // Fin + 15 días y 5 minutos: S2 termina sin mandar nada.
+      const despues = await correr(filaS2(cambios), "2027-01-12T13:35:00.000Z");
+      unParche(despues.f, { correo_estado: "terminado" }, motivo);
+      expect(salidas(despues.f), motivo).toHaveLength(0);
+      expect(eventos(despues.f), motivo).toHaveLength(0);
+    }
+  });
+
+  it("RN-26 · C6 · enlaces de S2 con token y UTM", async () => {
+    const tokenBaja = firmarToken(ID, "baja", SECRETO);
+    const cabeceras = {
+      "List-Unsubscribe": `<${SITIO}/api/email/baja?t=${tokenBaja}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+    const agenda = (codigo: string) =>
+      `${SITIO}/agendar?t=${firmarToken(ID, "agendar", SECRETO)}&utm_source=email&utm_medium=s2&utm_content=${codigo}`;
+    const corridas: Array<[number, unknown, string]> = [
+      [1, asistio(), DOS_HORAS],
+      [2, noLlego(), DOS_HORAS],
+      [
+        3,
+        noLlego({
+          correo_ultimo_envio: "2026-12-28T15:35:00+00:00",
+          correo_eventos: [evento("s2-e2", "2026-12-28T15:35:00+00:00")],
+        }),
+        "2026-12-31T14:00:00.000Z",
+      ],
+    ];
+
+    for (const [numero, fila, ahora] of corridas) {
+      const codigo = `s2-e${numero}`;
+      const { f } = await correr(fila, ahora);
+      unaSalida(f, codigo);
+      const carga = cargaDe(f);
+      const html = carga.html.replaceAll("&amp;", "&");
+
+      expect(carga.cabeceras, codigo).toEqual(cabeceras);
+      expect(html, codigo).toContain(`${SITIO}/email/baja?t=${tokenBaja}`);
+      // Los textos son los del bloque 1, con el primer nombre, la empresa y el proceso del lead.
+      const esperado = armarCorreoS2(numero, {
+        nombre: "Ana",
+        empresa: "Empresa Prueba",
+        proceso: "ventas",
+        tamano: "11-50",
+        enlaceAgenda: agenda(codigo),
+        enlaceBaja: `${SITIO}/email/baja?t=${tokenBaja}`,
+        enlacePrivacidad: `${SITIO}/legal/privacidad`,
+      });
+      expect(carga.asunto, codigo).toBe(esperado.asunto);
+      expect(carga.texto, codigo).toBe(esperado.texto);
+      expect(carga.html, codigo).toBe(esperado.html);
+      if (numero > 1) expect(html, codigo).toContain(agenda(codigo));
+
+      const urls = [html, carga.texto, ...Object.values(carga.cabeceras)].join(" ").match(/https?:\/\/[^\s"<>]+/g) ?? [];
+      expect(urls.length, codigo).toBeGreaterThan(0);
+      for (const url of urls) {
+        const sinToken = url.replace(/t=[^&>]+/, "t=");
+        expect(sinToken, codigo).not.toContain("@");
+        expect(sinToken, codigo).not.toContain("%40");
+        expect(sinToken, codigo).not.toContain("Ana");
+      }
+      expect(JSON.stringify(carga), codigo).not.toContain(TELEFONO);
+    }
+  });
+
+  it("RN-26 · C7 · quién no recibe S2", async () => {
+    const variantes: Array<[string, Record<string, unknown>]> = [
+      ["sin consentimiento", { consentimiento_marketing: false }],
+      ["consentimiento nulo", { consentimiento_marketing: null }],
+      ...["baja", "terminado", "rebote", "queja", "convertido", "activo", "pausado"].map(
+        (estado): [string, Record<string, unknown>] => [`correo_estado ${estado}`, { correo_estado: estado }],
+      ),
+      ["segmento s3", { correo_secuencia: "s3" }],
+      ["cita cancelada", { citas: [cita({ estado: "cancelada" })] }],
+    ];
+    for (const [motivo, cambios] of variantes) {
+      const { f } = await correr(asistio(cambios), DOS_HORAS);
+      sinSalida(f, motivo);
+    }
+
+    // Gemelo de presencia: la misma fila sin ningún cambio sí recibe su correo.
+    const { f } = await correr(asistio(), DOS_HORAS);
+    unaSalida(f, "s2-e1");
+  });
+
+  it("RN-26 · C8 · RN-11 y RN-25 también en S2", async () => {
+    // (a) Lunes 19:00 en Chile.
+    const tarde = await correr(asistio(), "2026-12-28T22:00:00.000Z");
+    sinSalida(tarde.f, "fuera del horario hábil");
+
+    // (b) Otro correo de marketing hace menos de 2 días.
+    const reciente = asistio({ correo_ultimo_envio: "2026-12-27T13:00:00+00:00" });
+    const antes = await correr(reciente, DOS_HORAS);
+    sinSalida(antes.f, "RN-25");
+
+    const despues = await correr(reciente, "2026-12-29T13:05:00.000Z");
+    unaSalida(despues.f, "s2-e1");
+  });
+
+  it("RN-26 · C9 · reagendar vuelve a S2 desde cero", async () => {
+    const vieja = cita({ inicio: "2026-12-21T13:00:00+00:00" });
+    const nueva = cita({ id: CITA_2 });
+    const cancelada = cita({ id: CITA_3, estado: "cancelada", inicio: "2027-01-04T13:00:00+00:00" });
+    const correo_eventos = [
+      evento("s2-e2", "2026-12-21T15:35:00+00:00"),
+      evento("s2-e3", "2026-12-24T14:00:00+00:00"),
+    ];
+    // La cita actual es la agendada de inicio más tardío, venga en el orden que venga.
+    for (const citas of [[vieja, nueva], [nueva, vieja], [cancelada, nueva, vieja]]) {
+      const { f } = await correr(noLlego({ citas, correo_eventos }), DOS_HORAS);
+      unaSalida(f, "s2-e2", CITA_2, citas.map((c) => c.id).join(" · "));
+      unParche(f, { correo_ultimo_envio: DOS_HORAS });
+    }
+  });
+
+  it("RN-26 · C10 · un fallo al encolar no marca ni duplica", async () => {
+    const beto = noLlego({ id: ID_BETO, email: "beto@empresa-prueba.cl", nombre: "Beto Prueba" });
+    const sano = supabaseSimulado([noLlego(), beto]);
+    // Solo falla el encolado de Ana.
+    const roto = vi.fn<typeof fetch>(async (url, init) => {
+      const falla = String(url).startsWith(`${REST}/salidas`) && String(init?.body).includes(ID);
+      return falla ? new Response("{}", { status: 500 }) : sano(url, init);
+    });
+
+    const logger = await pasada(roto, { ahora: new Date(DOS_HORAS) });
+    expect(salidas(roto).some((c) => c.body?.lead_id === ID)).toBe(true);
+    expect(parches(roto).filter((c) => c.url.includes(`id=eq.${ID}`))).toHaveLength(0);
+    expect(eventos(roto).filter((c) => c.body?.lead_id === ID)).toHaveLength(0);
+    // La pasada sigue con los demás.
+    expect(parches(roto).filter((c) => c.url.includes(`id=eq.${ID_BETO}`))).toHaveLength(1);
+    expect(eventos(roto).filter((c) => c.body?.lead_id === ID_BETO)).toHaveLength(1);
+
+    const lineas = textoLogs(logger).split("\n").filter((l) => l.includes("s2-e2"));
+    expect(lineas.map((l) => (JSON.parse(l) as { lead_id?: string }).lead_id)).toContain(ID);
+    expect(textoLogs(logger)).not.toContain(EMAIL);
+    expect(textoLogs(logger)).not.toContain("Ana");
+
+    const otra = await correr(noLlego(), DOS_HORAS);
+    unaSalida(otra.f, "s2-e2");
+    const fallida = salidas(roto).find((c) => c.body?.lead_id === ID);
+    expect(salidas(otra.f)[0].body?.clave).toBe(fallida?.body?.clave);
+  });
+});

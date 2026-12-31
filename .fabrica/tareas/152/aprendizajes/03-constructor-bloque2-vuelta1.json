@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:20:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "Contrato que fijan los tests", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.test.ts", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "util": "si" },
+      { "ruta": "src/app/api/email/baja/route.ts", "util": "si" },
+      { "ruta": "src/app/email/baja/page.tsx", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la marca, la ruta y la pantalla se armaron sobre los patrones existentes (pedirSupabase con reintento, encolarSalida idempotente por clave, la ruta y la página de /email/baja con POST y 303), sin helpers nuevos de red.",
+      "solucion": "asistencia.ts importa pedirSupabase, encolarSalida, firmarToken/leerToken, diaChile/horaChile y primerNombre; la ruta copia la forma de /api/email/baja.",
+      "firma": "codigo/reutilizar-antes-de-crear",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/asistencia.test.ts src/lib/enlaces-saas.test.ts", "extracto": "Test Files 2 passed (2) · Tests 24 passed (24)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Con un import circular (salidas.ts ⇄ correos/asistencia.ts, igual que secuencia-diagnostico.ts) las constantes importadas del otro módulo se usan solo dentro de funciones, nunca al cargar el módulo, para no caer en una zona muerta temporal.",
+      "solucion": "MAX_SALIDAS_POR_PASADA se lee dentro de urlCitas; las listas de columnas del aviso son locales.",
+      "firma": "typescript/import-circular-solo-en-llamada",
+      "alcance": "plataforma:typescript",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 61 passed (61) · Tests 733 passed (733)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "decision_tomada",
+      "resumen": "INT-1 · P2: el asunto del aviso lleva el primer nombre y el cuerpo el completo llamando dos veces a armarAvisoAsistencia, sin tocar email-campana.ts; el <title> del HTML se alinea con el asunto.",
+      "firma": "spec/aviso-asistencia-nombre-asunto-cuerpo",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "extracto": "const cuerpo = armarAvisoAsistencia({ ...datos, nombre: nombreCompleto });" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

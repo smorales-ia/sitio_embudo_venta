@@ -1,0 +1,58 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T02:30:00Z",
+  "issue": 172,
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "El diff de la tarea · Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/01-spec.md", "seccion": "§3 Alcance · §4 Archivos · §6 Riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/172/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor · Qué mira cada agente aquí", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un componente \"use client\" que importa de src/lib/ se revisa también por lo que esa lib importa a su vez: sitio.ts solo trae utm.ts y un tipo de lead.ts, sin env ni fetch.",
+      "firma": "ui/cliente-importa-lib-pura",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "src/components/SiteHeader.tsx", "linea": 8, "extracto": "import { esRutaDelSitio, inicioDeLaOferta } from \"@/lib/sitio\";" },
+        { "comando": "grep -nE 'process\\.env|fetch\\(' src/lib/utm.ts src/lib/sitio.ts", "extracto": "(sin coincidencias)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'process\\.env|fetch\\(' sobre cada archivo de src/lib/ que importe un archivo con \"use client\"",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Un href calculado desde pathname no es redirección abierta si la función solo elige entre literales internos fijos (/escritura o /empezar) y nunca copia el pathname al destino.",
+      "firma": "ui/href-desde-pathname",
+      "alcance": "plataforma:nextjs",
+      "evidencia": [
+        { "ruta": "src/lib/sitio.ts", "linea": 40, "extracto": "return ruta === \"/escritura\" || ruta.startsWith(\"/escritura/\") ? \"/escritura\" : \"/empezar\";" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "casos C3 a C5 de src/lib/sitio.test.ts: ninguna ruta de entrada aparece en la salida",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
