@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T12:00:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un criterio pide logs sin email, pero el aviso al dueño sin destinatario ya lo escribe: el test excluye ese evento",
+      "firma": "spec/criterio-choca-con-log-existente",
+      "alcance": "proyecto",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "verificable_con_codigo": false,
+      "destino_sugerido": "bitacora",
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 149, "extracto": "evento aviso_dueno_sin_destinatario, con asunto y texto del correo (el texto de cancelación incluye el campo email)" }
+      ]
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El guardia bloqueó un heredoc que editaba tests; las ediciones van con Edit o Write",
+      "firma": "comandos/heredoc-para-escribir-archivos",
+      "alcance": "factory",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": true,
+      "verificable_con_codigo": true,
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "comando": "heredoc de Bash con un script de edición de los tests", "extracto": "PreToolUse:Bash hook error: Bloqueado por el guardia de comandos: nombrar una variable secreta en un comando la expone" }
+      ]
+    },
+    {
+      "id": "probador-rojo-03",
+      "tipo": "leccion",
+      "resumen": "Los tests de #173 quedan en rojo por aserciones: 13 fallan y 75 pasan antes de construir",
+      "firma": "tests/rojo-medido",
+      "alcance": "proyecto",
+      "severidad": "baja",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/calendly-webhook.test.ts src/lib/salidas.test.ts src/lib/proveedores/hubspot-crm.test.ts", "extracto": "Test Files 2 failed | 1 passed (3) · Tests 13 failed | 75 passed (88)" }
+      ]
+    }
+  ]
+}

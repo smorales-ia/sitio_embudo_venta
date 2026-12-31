@@ -1,0 +1,121 @@
+{
+  "id": "173",
+  "titulo": "Demo cancelada: el negocio del CRM debe volver a «Lead»",
+  "rama": "fabrica/173-demo-cancelada-negocio-vuelve-lead",
+  "etapa": "cerrada",
+  "vueltas": 2,
+  "riesgo": "medio",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-31T01:44:29.482Z",
+      "sesion": "cse_019NUukB7V3xXhwib61JQRPd"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T01:46:20.923Z",
+      "sesion": "cse_019NUukB7V3xXhwib61JQRPd"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-31T01:53:39.191Z",
+      "sesion": "cse_019NUukB7V3xXhwib61JQRPd"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: archivos reservados por #151 (tanda): src/lib/proveedores/hubspot-crm.test.ts, src/lib/salidas.test.ts, src/lib/salidas.ts",
+      "fecha": "2026-12-31T01:53:49.029Z",
+      "sesion": "cse_019NUukB7V3xXhwib61JQRPd"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: archivos reservados por #152 (tanda): src/lib/salidas.ts",
+      "fecha": "2026-12-31T03:22:58.731Z",
+      "sesion": "cse_012gisQLHUDYpgSLTx8iqyjY"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T15:22:54.159Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T15:26:06.664Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T15:29:34.055Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T15:42:40.427Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "omitida",
+      "fecha": "2026-12-31T15:42:46.961Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-31T15:44:13.329Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T15:49:48.867Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T15:57:01.457Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-31T15:59:49.373Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T16:01:27.395Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "medio",
+      "fecha": "2026-12-31T16:02:41.800Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-31T16:07:37.841Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/194",
+      "fecha": "2026-12-31T16:09:49.709Z",
+      "sesion": "cse_012gisQNfutTCKqRzV2bkWBA"
+    }
+  ],
+  "issue_huella": "a10d2a0ead81cfa2"
+}

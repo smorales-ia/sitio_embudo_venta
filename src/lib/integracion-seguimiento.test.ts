@@ -566,10 +566,11 @@ it("INT-1 · C1 · el lead recorre las etapas y los correos de la tanda", async 
   expect(p5.status).toBe(200);
   expect(lead()).toMatchObject({ correo_paso: 4, correo_estado: "activo", correo_secuencia: "se" });
 
-  // Lo que la app encoló para la tanda: la secuencia y el negocio, ninguna salida que mueva el negocio.
-  expect(clavesDeLaTanda()).toEqual([`secuencia:${LEAD}:se-e1`, `negocio:${LEAD}`, `secuencia:${LEAD}:se-e4`]);
-  expect(bd.salidas.filter((s) => s.tipo === "mover_negocio")).toEqual([]);
-  expect(moverNegocio).not.toHaveBeenCalled();
+  // Lo que la app encoló para la tanda: la secuencia, el negocio y el movimiento a «Demo agendada» de la reserva (#173).
+  const mover = `mover_negocio:${LEAD}:demo_agendada:${INV1}`;
+  expect(clavesDeLaTanda()).toEqual([`secuencia:${LEAD}:se-e1`, `negocio:${LEAD}`, mover, `secuencia:${LEAD}:se-e4`]);
+  expect(bd.salidas.filter((s) => s.tipo === "mover_negocio").map((s) => s.clave)).toEqual([mover]);
+  expect(moverNegocio.mock.calls).toEqual([["9001", "demo_agendada"]]);
   // Los avisos de la demo (RF-48) son de la tanda B y salen con la misma reserva: gemelo de presencia del filtro de arriba.
   expect(clavesDelLead()).toContain(`aviso_cita:prospecto:${INV1}`);
   // Una sola creación del negocio y en la etapa de la reserva.

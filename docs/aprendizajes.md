@@ -406,3 +406,33 @@ Duró ~9,3 h y el gate se llevó ~4,5 h. La migración `20261230120000_campana_s
   `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda (`tanda/pedido-en-integracion`,
   5.ª tarea). Al buzón también: el bloque de integración arregló un bloque cerrado sin regla que lo prevea, el diff por
   bloque de una tanda y dos avisos para `riesgo.mjs` (ruta borrada que n8n llama; migración pendiente).
+
+### 2026-12-31 — Tarea #152 · Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita
+**Contexto:** riesgo alto, tanda de 4 bloques (RF-64, RF-63, RN-26) más la integración; 5 gates verdes y 0 rojos,
+el aprobador pidió otra vuelta una vez (bloque 2), bloques 3 y 4 cerrados PARCIAL y auditoría FALLA por un solo punto de
+alcance que Sergio aceptó el 31-dic-2026 (DF-003); PR #185, ya en `dev`. Duró ~10,7 h y la fase de pruebas se llevó
+~8,9 h (incluye un relevo de sesión en el bloque 4).
+- **Una secuencia nueva salió con correos que el aviso de Brevo no reconoce.** `codigoCorreoDelEvento`
+  (`src/lib/correos/secuencia-escritura.ts`) solo conoce `se-e<n>` y `s1-e<n>`: una queja, una baja o un rebote de
+  `s2-e<n>` se acusaba sin escribir y no apagaba el consentimiento de marketing. Nadie buscó quién mide la etiqueta nueva
+  (fuga de FA-51) y la spec dejó ese archivo fuera de la §4. Sergio lo mandó a la tanda C como RF-97 (#153); queda
+  issue pedido para una prueba guardiana que lo vigile en la próxima secuencia (`spec/etiqueta-correo-sin-webhook`).
+- **Criterios que acotan las líneas del diff no se podían cumplir** (bloques 1, 2 y 4): obligaban a copiar el marco HTML
+  de los correos, a corregir un título con un `replace`, o dejaban roto el modelo PostgREST en memoria del test de
+  integración (INT-1 · C12). En una tanda no hay camino para corregir la spec de un bloque en curso: el bloque queda
+  PARCIAL aunque el código esté bien. Al buzón: `spec/criterio-de-diff-incumplible`; queda en captura
+  `tanda/spec-de-bloque-sin-salida` (trae la prevención, no síntoma ni causa).
+- **La pantalla `/cita/asistencia` hizo un botón secundario propio** en vez de `botonContorno` de
+  `src/components/sitio/ui.tsx`, y la duración de la cita y las 72 h quedaron en dos archivos: 2 fugas de FA-125
+  (`metodo/reutilizar-antes-de-crear`, 2.ª tarea con fuga). La skill `stack-app` solo nombra `src/components/funnel/ui.tsx`:
+  va como duda, porque en la nube no se edita `.claude/skills`.
+- **La marca de asistencia vive en `leads` (una por lead) y reagendar no la borra:** INT-1 la volvió marca por reunión
+  comparándola con el inicio de la cita (`spec/asistencia-por-cita`). Las decisiones abiertas de la tanda (aviso de
+  más de 72 h, marca tardía, clic tardío de otra reunión, asunto sin nombre ni empresa, textos que prometen un correo
+  que no sale) van en un issue pedido de producto (`spec/decisiones-campana-correo-b`).
+- Al buzón también: `String.replace` con texto del usuario interpreta `$'`, un PATCH de cierre sin condición de estado,
+  un `timestamptz` que vuelve como filtro sin `encodeURIComponent`, el `select` mínimo en un PATCH, la garantía de «sin
+  red» en un test de integración, `riesgo.mjs` que en una tanda compara contra gates de bloques viejos y dos rechazos
+  del candado (regex con comillas en el revisor-seguridad; «.» en el auditor). El candado volvió a negar copiar `src` a
+  un temporal (fuga de `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda
+  (`tanda/pedido-en-integracion`, 6.ª tarea).

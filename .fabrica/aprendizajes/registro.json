@@ -21,7 +21,8 @@
     125,
     142,
     172,
-    151
+    151,
+    152
   ],
   "sesiones_procesadas": [],
   "barrido": {
@@ -291,7 +292,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135) · fuga 2026-12-19 (#79: el revisor-seguridad corrió un cp -r de scripts/fabrica; FA-135) · fuga 2026-12-21 (escritura-c: el revisor-seguridad volvió a chocar con el candado al correr grep -r sobre src en los bloques 1, 3 y 4; después usó la herramienta Grep) · fugas 2026-12-23 (#125: el probador-rojo quiso copiar src a un temporal y el auditor corrió un grep de Bash sobre src y un ls de aprendizajes/; ninguno lo rodeó) · fuga en #142 (grep -r sobre src del revisor-seguridad) · fugas 2026-12-31 (#151: el probador-rojo intentó copiar src y el repo con node_modules a un temporal; FA-135)",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-07) · fuga 2026-12-16 (#74: el revisor-seguridad corrió un grep -r sobre src; FA-135) · fuga 2026-12-19 (#79: el revisor-seguridad corrió un cp -r de scripts/fabrica; FA-135) · fuga 2026-12-21 (escritura-c: el revisor-seguridad volvió a chocar con el candado al correr grep -r sobre src en los bloques 1, 3 y 4; después usó la herramienta Grep) · fugas 2026-12-23 (#125: el probador-rojo quiso copiar src a un temporal y el auditor corrió un grep de Bash sobre src y un ls de aprendizajes/; ninguno lo rodeó) · fuga en #142 (grep -r sobre src del revisor-seguridad) · fugas 2026-12-31 (#151: el probador-rojo intentó copiar src y el repo con node_modules a un temporal; FA-135) · fuga 2026-12-31 (#152: el probador-rojo del bloque 1 intentó copiar src a un temporal; FA-135)",
       "origen": "barrido",
       "alias": [
         "factory/candado-grep-carpeta",
@@ -427,9 +428,17 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json:73"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": true,
+          "captura": ".fabrica/tareas/152/aprendizajes/02-probador-rojo-bloque1.json:33"
         }
       ],
-      "fugas": 11,
+      "fugas": 12,
       "ultima_cita": "2026-12-31",
       "guarda": null,
       "enviada": "2026-12-07"
@@ -447,7 +456,8 @@
         "comandos/escribir-solo-con-write-o-edit",
         "comandos/escritura-por-terminal-vs-candado",
         "comandos/candado-lee-doble-barra",
-        "proceso/escribir-solo-con-edit"
+        "proceso/escribir-solo-con-edit",
+        "comandos/editar-solo-con-edit-write"
       ],
       "ocurrencias": [
         {
@@ -553,10 +563,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/142/aprendizajes/03-constructor-bloque5-vuelta1.json:54"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque1-vuelta1.json:58"
         }
       ],
       "fugas": 1,
-      "ultima_cita": "2026-12-29",
+      "ultima_cita": "2026-12-31",
       "guarda": null
     },
     "comandos/guardia-nombre-cli-en-patron": {
@@ -722,10 +740,18 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/125/aprendizajes/06-aprobador-bloque1-vuelta1.json:34"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque1-vuelta1.json:52"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-23",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -1021,7 +1047,8 @@
       "destino_actual": "captura (cita de una regla que se aplicó)",
       "origen": "barrido",
       "alias": [
-        "factory/auditor-mide-gate"
+        "factory/auditor-mide-gate",
+        "metodo/gate-medido-por-el-auditor"
       ],
       "ocurrencias": [
         {
@@ -1047,6 +1074,14 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/172/aprendizajes/08-auditor-ciego.json:23"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "auditor-ciego",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/08-auditor-ciego.json:87"
         }
       ],
       "fugas": 0,
@@ -1415,7 +1450,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura (cita de una regla que se aplicó) · fuga en #151 (2026-12-31): las reglas de cita, paso y fecha de S1 se copiaron de SE y las constantes ENTRADA_* quedaron repetidas, en vez de ir a correos/motor.ts",
+      "destino_actual": "captura (cita de una regla que se aplicó) · fuga en #151 (2026-12-31): las reglas de cita, paso y fecha de S1 se copiaron de SE y las constantes ENTRADA_* quedaron repetidas, en vez de ir a correos/motor.ts · fugas en #152 (2026-12-31): la pantalla /cita/asistencia hizo un botón secundario propio en vez de botonContorno de src/components/sitio/ui.tsx (vuelta del aprobador) y la duración de la cita y las 72 h quedaron en dos archivos · 2.ª tarea con fuga: la skill stack-app solo nombra src/components/funnel/ui.tsx (duda para Sergio: en la nube no se edita .claude/skills)",
       "origen": "barrido",
       "alias": [
         "ui/reutilizar-piezas-funnel",
@@ -1434,7 +1469,12 @@
         "metodo/reutilizar-lo-comun",
         "metodo/reutilizar-sin-salir-de-la-tabla-4",
         "metodo/constante-duplicada",
-        "metodo/duplicar-en-vez-de-extraer"
+        "metodo/duplicar-en-vez-de-extraer",
+        "codigo/reutilizar-antes-de-crear",
+        "ui/reutilizar-boton-existente",
+        "metodo/constante-duplicada-entre-bloques",
+        "ui/escape-html-correos-reutilizado",
+        "ui/boton-secundario-duplicado"
       ],
       "ocurrencias": [
         {
@@ -1692,9 +1732,73 @@
           "tipo": "hallazgo_revisor",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque1-vuelta2.json:71"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque2-vuelta1.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque2-vuelta2.json:23"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque3-vuelta1.json:43"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque4-vuelta1.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": true,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-codigo-bloque3-vuelta1.json:45"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json:28"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-ui",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-ui-bloque2-vuelta1.json:22"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "motivo_vuelta_aprobador",
+          "fuga": true,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque2-vuelta1.json:30"
         }
       ],
-      "fugas": 1,
+      "fugas": 3,
       "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
@@ -3339,7 +3443,8 @@
         "tests/ensayo-con-alias",
         "tests/modulo-por-crear-import-dinamico",
         "tests/rojo-por-export-nuevo",
-        "tests/verificar-rojo-con-stub"
+        "tests/verificar-rojo-con-stub",
+        "tests/rojo-por-modulo-nuevo"
       ],
       "ocurrencias": [
         {
@@ -3421,6 +3526,14 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/02-probador-rojo-bloque2.json:22"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/02-probador-rojo-bloque1.json:48"
         }
       ],
       "fugas": 0,
@@ -4251,7 +4364,8 @@
         "secretos/variable-correo-fuera-de-logs",
         "secretos/log-sin-valores",
         "tests/logs-sin-datos-personales",
-        "seguridad/log-sin-valores-del-cuerpo"
+        "seguridad/log-sin-valores-del-cuerpo",
+        "secretos/logs-solo-ids"
       ],
       "ocurrencias": [
         {
@@ -4309,6 +4423,14 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque1-vuelta2.json:50"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:54"
         }
       ],
       "fugas": 0,
@@ -4680,7 +4802,9 @@
       "origen": "barrido",
       "alias": [
         "flujo/pendiente-probador-rojo-con-reemplazo-literal",
-        "factory/pendiente-accionable-literal"
+        "factory/pendiente-accionable-literal",
+        "metodo/pendientes-con-verificacion",
+        "metodo/verificar-pendientes-en-codigo"
       ],
       "ocurrencias": [
         {
@@ -4706,6 +4830,22 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque1-vuelta3.json:28"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-codigo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-codigo-bloque2-vuelta2.json:19"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque2-vuelta2.json:28"
         }
       ],
       "fugas": 0,
@@ -4795,13 +4935,14 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención · 3.ª tarea (#125, 2026-12-23): estado.mjs pedido se niega en la fase de integración y el director armó a mano el pedido de riesgo y auditoría · 4.ª tarea (#142, 2026-12-30) · 5.ª tarea (#151, 2026-12-31): estado.mjs pedido rechaza una tanda y el director armó el pedido del bloque a mano",
+      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención · 3.ª tarea (#125, 2026-12-23): estado.mjs pedido se niega en la fase de integración y el director armó a mano el pedido de riesgo y auditoría · 4.ª tarea (#142, 2026-12-30) · 5.ª tarea (#151, 2026-12-31): estado.mjs pedido rechaza una tanda y el director armó el pedido del bloque a mano · 6.ª tarea (#152): estado.mjs pedido rechaza la tanda y el prompt se arma a mano",
       "origen": "barrido",
       "alias": [
         "director/pedido-de-tanda-a-mano",
         "estado/pedido-fase-integracion",
         "estado/pedido-en-integracion-de-tanda",
-        "tanda/pedido-a-mano"
+        "tanda/pedido-a-mano",
+        "tanda/pedido-no-arma-prompt"
       ],
       "ocurrencias": [
         {
@@ -4843,6 +4984,14 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/09-director.json:44"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/09-director.json:31"
         }
       ],
       "fugas": 0,
@@ -5455,7 +5604,9 @@
         "probador/conteo-exacto-en-prueba-de-literales",
         "producto/texto-de-pieza-secundaria-en-el-documento",
         "spec/rf45-tramo-12-ver-el-video",
-        "spec/fuente-textos-escritura-videos"
+        "spec/fuente-textos-escritura-videos",
+        "tests/tal-cual-documento-fuente",
+        "tests/tal-cual-fuente-real"
       ],
       "ocurrencias": [
         {
@@ -5537,10 +5688,26 @@
           "tipo": "dato_brain_falso",
           "fuga": false,
           "captura": ".fabrica/tareas/106/aprendizajes/01-redactor-spec.json:56"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque1-vuelta1.json:42"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-codigo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-codigo-bloque1-vuelta1.json:35"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -7185,7 +7352,9 @@
         "metodo/sha-del-gate-contra-git-log",
         "flujo/sha-del-gate-contra-head-solo-informes",
         "factory/gate-sha-vigente-antes-de-listo",
-        "factory/gate-sha-vigente"
+        "factory/gate-sha-vigente",
+        "metodo/gate-sha-igual-al-codigo-revisado",
+        "metodo/sha-del-gate-contra-head"
       ],
       "ocurrencias": [
         {
@@ -7227,6 +7396,38 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/172/aprendizajes/06-aprobador-vuelta1.json:19"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json:74"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque2-vuelta1.json:53"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque3-vuelta1.json:62"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque4-vuelta1.json:80"
         }
       ],
       "fugas": 0,
@@ -7689,10 +7890,11 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] pendiente (2026-12-31, 2.ª tarea: #106 y #172): secciones §Innegociables y §Móvil en la skill stack-app, que el agente revisor-ui (archivo de la fábrica) cita y no existen; la nube negó el permiso de editar .claude/skills/stack-app/SKILL.md (2026-12-31, igual que el 2026-12-22): va en el próximo barrido con ese permiso · no viaja al buzón todavía: sus capturas no traen síntoma, causa ni prevención",
+      "destino_actual": "propuesta [.claude] pendiente (2026-12-31, 2.ª tarea: #106 y #172): secciones §Innegociables y §Móvil en la skill stack-app, que el agente revisor-ui (archivo de la fábrica) cita y no existen; la nube negó el permiso de editar .claude/skills/stack-app/SKILL.md (2026-12-31, igual que el 2026-12-22): va en el próximo barrido con ese permiso · no viaja al buzón todavía: sus capturas no traen síntoma, causa ni prevención · 3.ª tarea (#152): el revisor-ux cita §Mensajes y §Regla D de reglas-proyecto, que no existen (cuatro bloques)",
       "origen": "barrido",
       "alias": [
-        "factory/seccion-citada-inexistente"
+        "factory/seccion-citada-inexistente",
+        "brain/reglas-proyecto-sin-mensajes-ni-regla-d"
       ],
       "ocurrencias": [
         {
@@ -7710,6 +7912,30 @@
           "tipo": "puntero_roto",
           "fuga": false,
           "captura": ".fabrica/tareas/172/aprendizajes/05-revisor-ui-vuelta1.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-ux",
+          "tipo": "puntero_roto",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-ux-bloque2-vuelta1.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-ux",
+          "tipo": "puntero_roto",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-ux-bloque2-vuelta2.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-ux",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-ux-bloque4-vuelta1.json:26"
         }
       ],
       "fugas": 0,
@@ -7994,7 +8220,8 @@
         "tests/regresion-rf53-secuencia-se",
         "tanda/test-de-bloque-cerrado-niega-escritura-de-bloque-nuevo",
         "tests/diff-de-migraciones",
-        "tests/diff-de-rama-en-tanda"
+        "tests/diff-de-rama-en-tanda",
+        "spec/integracion-anterior-se-rompe"
       ],
       "ocurrencias": [
         {
@@ -8076,10 +8303,18 @@
           "tipo": "hallazgo_revisor",
           "fuga": false,
           "captura": ".fabrica/tareas/142/aprendizajes/05-revisor-codigo-bloque2-vuelta1.json:36"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-INT-1.json:49"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-29",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -8444,7 +8679,8 @@
       "destino_actual": "captura",
       "origen": "barrido",
       "alias": [
-        "tests/discriminar-consultas-por-filtro"
+        "tests/discriminar-consultas-por-filtro",
+        "tests/fetch-simulado-sin-filtro"
       ],
       "ocurrencias": [
         {
@@ -8462,6 +8698,14 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/02-probador-rojo-bloque2-vuelta2.json:23"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque3-vuelta1.json:58"
         }
       ],
       "fugas": 0,
@@ -8548,10 +8792,13 @@
     "specs/criterio-de-escape-en-que-capa": {
       "alcance": "factory",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa",
+      "escalon": "enviada",
+      "destino_actual": "captura · buzón de salida a la fábrica (2026-12-31): #152 trajo síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "spec/criterio-todos-contra-texto-literal",
+        "spec/criterio-escape-cruzar-con-texto-literal"
+      ],
       "ocurrencias": [
         {
           "issue": "escritura-c",
@@ -8560,11 +8807,28 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/02-probador-rojo-bloque3.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/02-probador-rojo-bloque1.json:18"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque1-vuelta1.json:29"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
-      "guarda": null
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "enviada": "2026-12-31"
     },
     "migraciones/version-unica": {
       "alcance": "proyecto",
@@ -8639,7 +8903,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "bitácora (2026-12-22) · deuda: el modelo en memoria de PostgREST va copiado por tercera vez; candidata a código si otra tanda lo copia de nuevo · 4.ª copia (#125, src/lib/integracion-conversion.test.ts:66) y el auditor tuvo que mirar las migraciones a mano porque el modelo no exige columnas ni not null: issue pedido (AA7) aprendizaje-a-codigo (2026-12-29) · #142 sembró el modelo leyendo la migración del bloque: patrón para el check pedido · #151: los modelos en memoria no entienden un filtro de embebido con alias y 12 pruebas de integración fallaron al cambiar una URL",
+      "destino_actual": "bitácora (2026-12-22) · deuda: el modelo en memoria de PostgREST va copiado por tercera vez; candidata a código si otra tanda lo copia de nuevo · 4.ª copia (#125, src/lib/integracion-conversion.test.ts:66) y el auditor tuvo que mirar las migraciones a mano porque el modelo no exige columnas ni not null: issue pedido (AA7) aprendizaje-a-codigo (2026-12-29) · #142 sembró el modelo leyendo la migración del bloque: patrón para el check pedido · #151: los modelos en memoria no entienden un filtro de embebido con alias y 12 pruebas de integración fallaron al cambiar una URL · #152: el modelo en memoria de integracion-campana.test.ts no filtraba incrustados con punto; arreglarlo chocó con INT-1 · C12 (Sergio aceptó la línea, DF-003)",
       "origen": "barrido",
       "alias": [
         "pruebas/modelo-postgrest-filtros-anidados",
@@ -8647,7 +8911,8 @@
         "tests/modelo-en-memoria-vs-migracion",
         "tests/integracion-siembra-desde-migracion",
         "tests/integracion-sembrada-desde-migracion",
-        "tests/simulador-postgrest-sin-embebido-con-alias"
+        "tests/simulador-postgrest-sin-embebido-con-alias",
+        "tests/modelo-postgrest-compartido-en-test"
       ],
       "ocurrencias": [
         {
@@ -8705,6 +8970,14 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/03-constructor-bloque2-vuelta2.json:29"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "auditor-ciego",
+          "tipo": "hallazgo_auditor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/08-auditor-ciego.json:24"
         }
       ],
       "fugas": 0,
@@ -9297,7 +9570,9 @@
       "escalon": "enviada",
       "destino_actual": "buzón de salida a la fábrica (2026-12-22)",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "api/validar-antes-de-leer-la-base"
+      ],
       "ocurrencias": [
         {
           "issue": "escritura-c",
@@ -9306,10 +9581,18 @@
           "tipo": "hallazgo_revisor",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:30"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:57"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -9445,10 +9728,12 @@
     "api/postgrest-return-representation-con-select": {
       "alcance": "plataforma:supabase",
       "critica": false,
-      "escalon": "captura",
-      "destino_actual": "captura · no viaja al buzón todavía: su captura no trae causa",
+      "escalon": "enviada",
+      "destino_actual": "captura · buzón de salida a la fábrica (2026-12-31): #152 trajo síntoma, causa y prevención",
       "origen": "barrido",
-      "alias": [],
+      "alias": [
+        "api/patch-representation-select-minimo"
+      ],
       "ocurrencias": [
         {
           "issue": "escritura-c",
@@ -9457,12 +9742,21 @@
           "tipo": "hallazgo_revisor",
           "fuga": false,
           "captura": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque5-vuelta2.json:63"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json:35"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-21",
+      "ultima_cita": "2026-12-31",
       "guarda": null,
-      "verificable_con_codigo": true
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
     },
     "tanda/revision-omitida-deja-al-aprobador-ciego": {
       "alcance": "factory",
@@ -11201,7 +11495,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "bitácora (2026-12-31, #151) · buzón de salida a la fábrica (2026-12-31): en #151 una prueba de integración fuera de la §4 (src/lib/integracion-cerebro.test.ts) fijaba la lista de tipos de la cola y las migraciones donde busca columnas, y dejó el gate en rojo (antes: #125, donde se aplicó bien)",
+      "destino_actual": "bitácora (2026-12-31, #151) · buzón de salida a la fábrica (2026-12-31): en #151 una prueba de integración fuera de la §4 (src/lib/integracion-cerebro.test.ts) fijaba la lista de tipos de la cola y las migraciones donde busca columnas, y dejó el gate en rojo (antes: #125, donde se aplicó bien) · #152: enlaces-saas.test.ts fija USOS_TOKEN exacto y otro test fijaba una sola lectura de la base",
       "origen": "barrido",
       "alias": [
         "spec/pruebas-viejas-que-fijan-comportamiento",
@@ -11210,7 +11504,9 @@
         "tests/aserciones-exactas-vecinas",
         "tests/aserciones-exactas-integracion",
         "gate/test-integracion-cerebro-lista-literal",
-        "spec/test-existente-fuera-de-la-tabla"
+        "spec/test-existente-fuera-de-la-tabla",
+        "tests/usos-token-exacto",
+        "tests/conteo-de-lecturas-rigido"
       ],
       "ocurrencias": [
         {
@@ -11276,6 +11572,22 @@
           "tipo": "motivo_vuelta_aprobador",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque1-vuelta1.json:38"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RF-63.json:78"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/02-probador-rojo-bloque3.json:17"
         }
       ],
       "fugas": 0,
@@ -11324,7 +11636,8 @@
         "spec/orden-escrituras-salidas",
         "api/encolar-antes-de-marcar",
         "api/webhook-orden-de-escrituras",
-        "api/idempotencia-en-la-base-no-en-la-lectura"
+        "api/idempotencia-en-la-base-no-en-la-lectura",
+        "tests/encolar-antes-de-marcar"
       ],
       "ocurrencias": [
         {
@@ -11446,6 +11759,30 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/08-auditor-ciego.json:124"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque3-vuelta1.json:27"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-codigo",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-codigo-bloque2-vuelta1.json:20"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:74"
         }
       ],
       "fugas": 0,
@@ -12084,7 +12421,8 @@
       "destino_actual": "captura (cita de FA-128)",
       "origen": "barrido",
       "alias": [
-        "metodo/nota-no-cambio"
+        "metodo/nota-no-cambio",
+        "alcance/test-extra-fuera-de-cuatro"
       ],
       "ocurrencias": [
         {
@@ -12102,6 +12440,14 @@
           "tipo": "regla_aplicada",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/03-constructor-bloque1-vuelta3.json:57"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque4-vuelta1.json:42"
         }
       ],
       "fugas": 0,
@@ -12938,7 +13284,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "bitácora (2026-12-31, #151) · buzón de salida a la fábrica (2026-12-31) · lo propio del proyecto va en metodo/buscar-lectores-antes-de-cambiar (propuesta RO-07)",
+      "destino_actual": "bitácora (2026-12-31, #151) · buzón de salida a la fábrica (2026-12-31) · lo propio del proyecto va en metodo/buscar-lectores-antes-de-cambiar (su propuesta de regla en el PR de reglas)",
       "origen": "barrido",
       "alias": [
         "tests/columna-compartida-sin-caso-cruzado",
@@ -13277,7 +13623,8 @@
       "origen": "barrido",
       "alias": [
         "metodo/revision-vuelta-tardia-dos-diffs",
-        "git/diff-de-bloque-trae-mezcla-de-dev"
+        "git/diff-de-bloque-trae-mezcla-de-dev",
+        "metodo/diff-por-bloque-en-tanda"
       ],
       "ocurrencias": [
         {
@@ -13311,6 +13658,14 @@
           "tipo": "leccion",
           "fuga": false,
           "captura": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:102"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:71"
         }
       ],
       "fugas": 0,
@@ -13463,6 +13818,647 @@
       "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
+    },
+    "spec/asistencia-por-cita": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "bitacora",
+      "destino_actual": "bitácora (2026-12-31, #152) · la marca de asistencia vive en leads (una por lead) y reagendar no la borra; INT-1 la volvió marca por reunión (se compara con el inicio de la cita). Resuelto en el código de #152",
+      "origen": "barrido",
+      "alias": [
+        "spec/asistencia-por-reunion",
+        "spec/asistencia-reagenda",
+        "spec/asistencia-reagendar"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-INT-1.json:32"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RF-63.json:32"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RN-26.json:82"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque2-vuelta2.json:50"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/decisiones-campana-correo-b": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "issue pedido (AA7) · decisión de producto: lo que la tanda B de la campaña dejó con supuesto (PR #185, «Pendientes para Sergio»)",
+      "origen": "barrido",
+      "alias": [
+        "spec/token-asistencia-sin-cita",
+        "spec/asistencia-ventana-aviso",
+        "spec/asistencia-texto-error",
+        "spec/s2-marca-tardia",
+        "spec/aviso-dueno-sin-nombre",
+        "spec/texto-literal-no-cubre-consentimiento",
+        "ux/pantalla-promete-envio-que-se-descarta",
+        "spec/texto-literal-supone-caso-feliz",
+        "spec/texto-sin-dato-no-decidido"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-INT-1.json:66"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RF-63.json:48"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RF-63.json:63"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RN-26.json:51"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque1-vuelta1.json:74"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-ux",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-ux-bloque1-vuelta1.json:21"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-ux",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-ux-bloque3-vuelta1.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque1-vuelta1.json:74"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "auditor-ciego",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/08-auditor-ciego.json:47"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "spec/aviso-nombre-corto-y-completo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · el aviso de asistencia lleva el primer nombre en el asunto y el completo en el cuerpo; lo resolvió el constructor del bloque 2 (#152) sin tocar email-campana.ts",
+      "origen": "barrido",
+      "alias": [
+        "spec/aviso-asistencia-nombre-asunto-cuerpo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-INT-1.json:81"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque2-vuelta1.json:56"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "spec/s2-momento-del-correo": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · el diseño de la campaña §6.2 y la Spec RF-64 no cuentan igual las 2 h de s2-e2; se tomó la Spec (manda sobre el diseño)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RN-26.json:35"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "spec/s2-estado-en-correo-eventos": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · S2 lee lo enviado de correo_eventos y no reusa correo_paso, para no romper la vuelta a S1 de RN-24 (#152)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "redactor-spec",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/01-redactor-spec-RN-26.json:65"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "tests/verificar-rojo-con-prototipo": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura · no viaja al buzón todavía: sus capturas no traen síntoma, causa y prevención",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/02-probador-rojo-bloque3.json:31"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/02-probador-rojo-bloque4.json:36"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "spec/criterio-de-diff-incumplible": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31): en #152 dos criterios que acotan las líneas del diff de un archivo (bloques 1, 2 y 4) no se podían cumplir sin copiar código o sin dejar roto el modelo en memoria del test",
+      "origen": "barrido",
+      "alias": [
+        "spec/diff-de-test-limitado-sin-medir",
+        "metodo/criterio-diff-linea-exacta",
+        "spec/criterio-diff-fuerza-copia",
+        "spec/diff-acotado-sin-probar-modelo"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "probador-rojo",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/02-probador-rojo-bloque4.json:17"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque1-vuelta1.json:24"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-codigo-bloque1-vuelta1.json:20"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-codigo-bloque2-vuelta1.json:34"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_contradictoria",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque4-vuelta1.json:35"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false,
+      "enviada": "2026-12-31"
+    },
+    "typescript/import-circular-solo-en-llamada": {
+      "alcance": "plataforma:typescript",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón: sin síntoma ni causa",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque2-vuelta1.json:41"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "ui/replace-con-texto-del-usuario": {
+      "alcance": "plataforma:javascript",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31) · en #152 lo arregló la vuelta 2 del bloque 2 con una función de reemplazo",
+      "origen": "barrido",
+      "alias": [
+        "javascript/replace-con-funcion-para-texto-libre"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque2-vuelta2.json:38"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json:34"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json:57"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "git/diff-tres-puntos-ignora-arbol-de-trabajo": {
+      "alcance": "plataforma:git",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "captura (cita de una regla que se aplicó) · no viaja al buzón: sin síntoma ni causa",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque2-vuelta2.json:53"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "api/patch-compare-and-set-timestamptz": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31): un timestamptz que vuelve como filtro eq. de PostgREST va con encodeURIComponent («+00:00»)",
+      "origen": "barrido",
+      "alias": [
+        "postgrest/filtro-fecha-codificado"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "constructor",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/03-constructor-bloque4-vuelta1.json:58"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:33"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "spec/etiqueta-correo-sin-webhook": {
+      "alcance": "proyecto",
+      "critica": false,
+      "escalon": "bitacora",
+      "destino_actual": "bitácora (2026-12-31, #152) · issue pedido (AA7): prueba guardiana para que toda etiqueta de correo que arma una secuencia la reconozca codigoCorreoDelEvento · el arreglo de s2/s3/s4 es RF-97 (tanda C, #153)",
+      "origen": "barrido",
+      "alias": [
+        "spec/codigo-de-correo-sin-consumidor",
+        "spec/etiqueta-nueva-sin-webhook"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-codigo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-codigo-bloque3-vuelta1.json:26"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "regla_contradictoria",
+          "fuga": true,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque3-vuelta1.json:36"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/07-revisor-riesgo.json:47"
+        }
+      ],
+      "fugas": 1,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true
+    },
+    "factory/candado-regex-en-bash": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31): el candado del revisor-seguridad leyó como ruta un token de una regex con comillas",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json:46"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false,
+      "enviada": "2026-12-31"
+    },
+    "api/patch-marca-sin-condicion-de-estado": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31) · pariente de api/upsert-reabre-estado-cerrado (#99, de este proyecto)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json:31"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "api/valor-de-la-base-vuelve-a-la-url": {
+      "alcance": "plataforma:supabase",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31) · endurecimiento, no fuga (vecina de secretos/postgrest-filtros-solo-constantes)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:55"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "tests/fetch-global-sin-red-verificable": {
+      "alcance": "plataforma:vitest",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31)",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-seguridad",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json:76"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "tanda/spec-de-bloque-sin-salida": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "captura",
+      "destino_actual": "bitácora (2026-12-31, #152) · no viaja al buzón todavía: sus capturas traen la prevención (un pendiente con prefijo [redactor-spec]) pero no síntoma ni causa",
+      "origen": "barrido",
+      "alias": [
+        "factory/spec-de-bloque-sin-correccion"
+      ],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "aprobador",
+          "tipo": "decision_tomada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque4-vuelta1.json:60"
+        },
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "director",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/09-director.json:17"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false
+    },
+    "factory/riesgo-gate-sha-tanda": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31): riesgo.mjs compara cada gate de bloque por separado y marca «cambió después del gate» en una tanda · el script es de la fábrica: aquí no se toca",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "revisor-riesgo",
+          "tipo": "hallazgo_revisor",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/07-revisor-riesgo.json:25"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": true,
+      "enviada": "2026-12-31"
+    },
+    "factory/candado-punto-en-comando-auditor": {
+      "alcance": "factory",
+      "critica": false,
+      "escalon": "enviada",
+      "destino_actual": "buzón de salida a la fábrica (2026-12-31): el candado del auditor lee «.» como ruta fuera del git diff literal",
+      "origen": "barrido",
+      "alias": [],
+      "ocurrencias": [
+        {
+          "issue": 152,
+          "fecha": "2026-12-31",
+          "agente": "auditor-ciego",
+          "tipo": "leccion",
+          "fuga": false,
+          "captura": ".fabrica/tareas/152/aprendizajes/08-auditor-ciego.json:66"
+        }
+      ],
+      "fugas": 0,
+      "ultima_cita": "2026-12-31",
+      "guarda": null,
+      "verificable_con_codigo": false,
+      "enviada": "2026-12-31"
     }
   },
   "lapidas": {},
@@ -13471,15 +14467,15 @@
     "ventana_tareas": 10,
     "vueltas_promedio_aprobador": 1.2,
     "vueltas_extra_promedio": 0.2,
-    "gates_rojos_por_tarea": 0.2,
-    "auditorias_falla": 0,
-    "fugas_30d": 5,
-    "no_encontrado_por_tarea": 8.3,
+    "gates_rojos_por_tarea": 0.1,
+    "auditorias_falla": 1,
+    "fugas_30d": 6,
+    "no_encontrado_por_tarea": 6.1,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
-    "fugas": 21,
+    "fugas": 25,
     "fabrica": {
-      "enviadas": 79,
+      "enviadas": 90,
       "respondidas": 0,
       "fugas_fa": 0
     },
@@ -13503,9 +14499,9 @@
     },
     "flechas": {
       "vueltas_extra_promedio": "↑ peor",
-      "gates_rojos_por_tarea": "↑ peor",
-      "fugas_30d": "↓ mejor",
-      "no_encontrado_por_tarea": "↑ peor",
+      "gates_rojos_por_tarea": "=",
+      "fugas_30d": "=",
+      "no_encontrado_por_tarea": "↓ mejor",
       "bateria_ciega": "·"
     },
     "historial": [
@@ -13950,6 +14946,22 @@
       "firma": "api/email-en-url-hubspot",
       "titulo": "Leer el contacto de HubSpot sin poner el email en la dirección (URL), con su prueba",
       "cuerpo": "Qué pasó: la lectura del contacto por email de src/lib/hubspot.ts (líneas 215 a 221) pone el email en la dirección de la llamada a HubSpot (idProperty=email). En la tarea #151 la prueba de integración tuvo que dejar esa llamada como excepción para cumplir «ningún email aparece en una URL hacia HubSpot» (INT-1 · C7), porque el archivo estaba fuera de la tanda (05-revisor-seguridad-bloque4-vuelta1.json:45 y 06-aprobador-bloque4-vuelta1.json:51). Ya se vio en #66 y en la tanda C.\nDónde: src/lib/hubspot.ts (leer el id del contacto con la búsqueda de contactos, con el email en el cuerpo) y src/lib/integracion-campana.test.ts (quitar la excepción).\nQué check: la prueba de integración afirma que ninguna URL hacia api.hubapi.com lleva un email, sin excepciones.",
+      "pedido": "2026-12-31"
+    },
+    {
+      "clave": "spec/etiqueta-correo-sin-webhook",
+      "tipo": "aprendizaje-a-codigo",
+      "firma": "spec/etiqueta-correo-sin-webhook",
+      "titulo": "Una prueba que avise cuando una secuencia nueva manda correos que el aviso de Brevo no reconoce",
+      "cuerpo": "Qué pasó: en la tarea #152 los correos nuevos de S2 (etiqueta s2-e<n>) salieron sin que el aviso de Brevo los reconociera: codigoCorreoDelEvento de src/lib/correos/secuencia-escritura.ts (línea 734) solo conoce se-e<n> y s1-e<n>, así que una queja, una baja o un rebote de S2 se acusaba sin escribir y no apagaba el consentimiento de marketing. Lo vieron el revisor de código y el aprobador del bloque 3 y el revisor de riesgo (05-revisor-codigo-bloque3-vuelta1.json:26, 06-aprobador-bloque3-vuelta1.json:36 y 07-revisor-riesgo.json:47). El arreglo de s2, s3 y s4 ya está pedido como RF-97 en la tanda C (#153); falta la prueba que lo vigile para la próxima secuencia.\nDónde: src/lib/correos/secuencia-escritura.test.ts (o src/lib/email/rutas.test.ts).\nQué check: para cada código que arma una secuencia (S1, S2, S3, S4, SE y las que vengan), codigoCorreoDelEvento con esa etiqueta no devuelve null; una secuencia nueva sin su prefijo deja la prueba en rojo.",
+      "pedido": "2026-12-31"
+    },
+    {
+      "clave": "spec/decisiones-campana-correo-b",
+      "tipo": "decision-de-producto",
+      "firma": "spec/decisiones-campana-correo-b",
+      "titulo": "Campaña de correo B: decisiones que quedaron abiertas al cerrar la tanda (S2 y asistencia)",
+      "cuerpo": "Qué pasó: la tanda B de la campaña de correo (#152, PR #185 ya en dev) se construyó con supuestos escritos en sus specs; quedan decisiones que solo tú puedes tomar (lista completa en «Pendientes para Sergio» del PR #185):\n1. ¿El aviso de asistencia de una reunión que terminó hace más de 72 horas debe salir igual? Supuesto: no (01-redactor-spec-RF-63.json:48).\n2. ¿Qué texto ves si tu clic no se pudo guardar? Supuesto: vuelve a la pantalla con los botones, sin texto nuevo (01-redactor-spec-RF-63.json:63).\n3. Si marcas la asistencia después de las 72 horas, ¿no sale ningún correo (como quedó) o sale igual apenas marcas? (01-redactor-spec-RN-26.json:51)\n4. Si aprietas tarde el botón del aviso de una reunión anterior, ese clic marca la reunión nueva del mismo lead. ¿Basta así, o el enlace tiene que nombrar su reunión? (01-redactor-spec-INT-1.json:66)\n5. Sin nombre del lead, el asunto del aviso usa su email; sin empresa, ¿se omite «de {empresa}»? (03-constructor-bloque1-vuelta1.json:74 y 08-auditor-ciego.json:47)\n6. La pantalla de asistencia y los textos de S2 dicen «hoy» y prometen un correo también a quien no marcó la casilla de marketing o fue marcado tarde, que no lo recibe. ¿Se ajusta el texto? (05-revisor-ux-bloque1-vuelta1.json:21, 05-revisor-ux-bloque3-vuelta1.json:26 y 06-aprobador-bloque1-vuelta1.json:74)\n\nQué decides: cada punto en una línea.",
       "pedido": "2026-12-31"
     }
   ]

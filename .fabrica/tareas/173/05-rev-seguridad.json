@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-webhook.ts",
+      "linea": 357,
+      "detalle": "El movimiento del negocio a «Lead» se encola (l. 357) antes del PATCH condicionado `etapa_venta=eq.demo_agendada` (l. 360-367), como pide RO-06. Si entre el GET de la etapa (l. 340) y ese PATCH el lead cambió de etapa (por RF-52 o a mano), PostgREST responde 204 con 0 filas y la función devuelve `true`, pero la salida `mover_negocio` ya quedó encolada: el negocio del CRM vuelve a «Lead» aunque el lead no haya vuelto a `calificado`. Es la ventana de RN-18 que la spec §6 declara fuera de alcance («Riesgo RN-18»), reducida a milisegundos; no es un riesgo de secretos ni de datos irreversibles (HubSpot guarda historial y el responsable lo mueve a mano).",
+      "sugerencia": "Nada que arreglar en esta tarea. Si algún día se quiere cerrar la ventana, el PATCH de `leads` podría pedir `return=representation` y, con 0 filas, encolar una salida compensatoria `mover_negocio` a la etapa que quedó; hoy lo cubre la spec como riesgo aceptado."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T15:30:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "etapaTrasCancelarDemo", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué otros tests fijan el número exacto de salidas que encola el webhook de Calendly",
+        "donde_busco": [".fabrica/tareas/173/01-spec.md", ".fabrica/tareas/173/contexto.md"],
+        "respuesta_hallada_en": "src/lib/integracion-escritura.test.ts y src/lib/integracion-seguimiento.test.ts (corriendo la suite completa)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-06: el mover_negocio de la cancelación se encola antes del PATCH de la etapa, con una clave que absorbe la repetición",
+      "firma": "api/encolar-antes-del-dato",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06", "RN-18"],
+      "severidad": "media",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "calendly-webhook.test.ts › #173 · C1 y C3",
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "comando": "pnpm exec vitest run src/lib/calendly-webhook.test.ts src/lib/salidas.test.ts src/lib/proveedores/hubspot-crm.test.ts", "extracto": "Tests 88 passed (88)" }
+      ]
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "La spec ajustó las cuentas de los tests unitarios pero no las de los tests de integración de tandas que fijan las mismas salidas",
+      "firma": "spec/tests-integracion-fuera-de-alcance",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "sintoma": "La suite completa da 6 fallos en integracion-escritura.test.ts e integracion-seguimiento.test.ts, fuera de §4",
+      "causa_raiz": "El redactor y el probador buscaron solo en el test co-ubicado del archivo que cambia; los INT-1 de tandas anteriores repiten el recuento exacto de salidas",
+      "prevencion": "Al cambiar lo que se encola, el redactor busca con Grep el tipo o la clave de la salida en todo src/**/*.test.ts y suma a §4 cada test que la cuenta",
+      "severidad": "media",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de 'mover_negocio' y 'toHaveLength' sobre src/lib/integracion-*.test.ts",
+      "destino_sugerido": "ampliar_regla",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 2 failed | 60 passed (62) · Tests 6 failed | 759 passed (765)" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 571, "extracto": "expect(bd.salidas.filter((s) => s.tipo === \"mover_negocio\")).toEqual([])" }
+      ]
+    }
+  ]
+}

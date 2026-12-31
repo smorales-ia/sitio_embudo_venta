@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T15:57:45Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "parcial" },
+      { "ruta": "src/lib/etapas.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿La cola de salida garantiza el orden de las salidas de un mismo lead cuando una falla?",
+        "donde_busco": ["docs/brain/reglas/salidas.md", "skill plataforma-automatizacion"],
+        "respuesta_hallada_en": "src/lib/salidas.ts (pasadaCrm): no lo garantiza"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La cola reintenta por fila: si falla un movimiento de etapa, uno posterior del mismo lead lo adelanta y el reintento pisa el estado más nuevo",
+      "causa_raiz": "pasadaCrm trata cada salida por separado; el orden creado_en.asc solo vale si ninguna falla",
+      "prevencion": "Cuando dos salidas fijan el mismo estado externo, las posteriores esperan a la anterior; probar con un fallo en la primera",
+      "firma": "tests/orden-de-cola-con-fallo",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/salidas.ts", "linea": 498 }],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba con dos mover_negocio del mismo lead donde el primero falla y el segundo no se entrega",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

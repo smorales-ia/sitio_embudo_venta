@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T16:00:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad, Carril, Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/01-spec.md", "seccion": "§3, §4, C1-C12, S2", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/03-construccion.md", "seccion": "Desvíos y Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/04-gate.json", "util": "si" },
+      { "ruta": "src/lib/integracion-escritura.test.ts", "seccion": "C7-C12", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "INT-1 · C1", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Si el gate está rojo en archivos fuera del diff pero la causa es el propio cambio, ¿la regla de «falla ajena» (DF-063) aplica?",
+        "donde_busco": [".claude/agents/aprobador.md (prompt)", ".claude/skills/fabrica/referencia.md"],
+        "respuesta_hallada_en": "No dice nada explícito; decidí que no es ajena porque el fallo lo provoca el comportamiento que la spec pide (S2/C6)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Otra vuelta: la spec no listó en §4 dos pruebas de integración de tandas anteriores que fijan el número exacto de salidas y que el cambio rompe a propósito",
+      "sintoma": "Gate rojo, 6 fallos en integracion-escritura.test.ts e integracion-seguimiento.test.ts; los revisores no corrieron",
+      "causa_raiz": "Redactor y probador solo miraron los tests del archivo que cambia (calendly-webhook.test.ts); las pruebas INT-1 de las tandas B y C también afirman cuántas salidas se encolan y qué claves",
+      "solucion": "Sumar las dos rutas a §4 y relanzar probador-rojo solo para ajustar esas cuentas a S2 y C6; el código no cambia",
+      "prevencion": "Cuando una tarea cambia qué se encola en `salidas`, el redactor busca con Grep el tipo y las claves en src/lib/integracion-*.test.ts y los lista en §4",
+      "firma": "spec/alcance-omite-tests-integracion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44", "RF-51"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-escritura.test.ts", "linea": 513, "extracto": "expect(resumenSalidas()).toEqual([ negocio, aviso_cita prospecto, aviso_cita dueno ])" },
+        { "ruta": "src/lib/integracion-seguimiento.test.ts", "linea": 571, "extracto": "expect(bd.salidas.filter((s) => s.tipo === \"mover_negocio\")).toEqual([])" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"mover_negocio\\|toHaveLength\" src/lib/integracion-*.test.ts antes de cerrar la spec de una tarea que cambia lo que se encola",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Gate rojo fuera del diff no es «falla ajena» si lo causa el cambio de la tarea: se trata como pendiente [probador-rojo] más el ajuste de §4, no se descarta",
+      "firma": "factory/gate-rojo-fuera-del-diff-causado-por-la-tarea",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "prevencion": "Que el prompt del aprobador distinga «falla ajena» (no la causa el diff) de «test fuera de §4 que el diff rompe a propósito» (se suma a §4 y va a la etapa 2)",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/173/03-construccion.md", "extracto": "6 fallos en 2 archivos que no están en §4, ambos por el comportamiento que la spec pide a propósito" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
