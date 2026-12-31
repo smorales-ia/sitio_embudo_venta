@@ -3,31 +3,53 @@
   "issue": 148,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-30T23:30:00-03:00",
+  "fecha": "2026-12-31T11:40:00-03:00",
   "paso": "spec",
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente, Contrato de riesgo", "util": "si" },
-      { "ruta": ".fabrica/tareas/148/00-recepcion.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/148/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/02-pruebas.md", "seccion": "Aviso al director", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/03-construccion.md", "seccion": "Desvíos, Qué hace falta para seguir", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/estado.json", "seccion": "historial y desbloqueos", "util": "si" },
+      { "ruta": ".fabrica/tareas/148/issue.md", "util": "si" },
       { "ruta": "docs/brain/reglas/comandos.md", "seccion": "líneas 23-32 (FA-137 en un criterio)", "util": "si" },
-      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos, revisarGit, revisarRecursivo", "util": "si" },
-      { "ruta": "scripts/fabrica/estado.mjs", "seccion": "revisarInformes · spec", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-56, RN-22", "util": "si" },
-      { "ruta": ".claude/hooks/candado.mjs", "seccion": "cabecera", "util": "si" },
-      { "ruta": "src/lib/escritura.test.ts", "seccion": "imports, leer, C8, C12", "util": "si" }
+      { "ruta": "src/lib/fin-de-linea.test.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.test.ts", "seccion": "líneas 418-445", "util": "si" },
+      { "ruta": "src/lib/migracion-campana-segmentos.test.ts", "seccion": "líneas 1-15", "util": "si" },
+      { "ruta": "src/lib/sitio.test.ts", "seccion": "líneas 74-81", "util": "si" },
+      { "ruta": "src/lib/escritura.test.ts", "seccion": "leer, C8 (líneas 406-418)", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "Qué tests de src/ leen archivos como texto sin normalizar el fin de línea",
-        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/reglas/tests.md"],
-        "respuesta_hallada_en": "Grep readFileSync( en src/**/*.test.ts: 35 lecturas de texto, 12 sin .replace(/\\r\\n/g, \"\\n\")"
+        "pregunta": "Cuántas lecturas sin normalizar hay hoy en los tests de src/ tras la mezcla de dev",
+        "donde_busco": [".fabrica/tareas/148/01-spec.md"],
+        "respuesta_hallada_en": "Grep readFileSync( en src/**/*.test.ts del árbol de la rama: 41 llamadas, 40 de texto, 15 sin normalizar (coincide con el aviso del probador)"
       }
     ]
   },
   "items": [
     {
       "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "Una spec que enumera archivo:línea y un conteo exacto queda vieja con cada mezcla de la rama de integración entre la spec y la construcción; aquí pasó de 12 a 15 lecturas en un día.",
+      "sintoma": "C1 ([]) no se podía cumplir sin romper CE1 y C4 («exactamente 12»): la mezcla de dev trajo 3 tests nuevos con lecturas sin normalizar y movió las líneas de rutas.test.ts y sitio.test.ts.",
+      "causa_raiz": "La tarea esperó reserva y un bloqueo de candado (más de 12 h) mientras dev seguía creciendo; los criterios fijaban la lista y el número medidos el día de la spec.",
+      "solucion": "Rehacer la medición (Grep readFileSync( en src/**/*.test.ts) y la spec: §4 con 13 filas, C1 con 15 lugares, C4 con 15 líneas quitadas, C2 ubicando las lecturas de sitio.test.ts por su declaración.",
+      "prevencion": "Cuando un criterio de barrido nombra una lista medida, el test del guardián debe ser la fuente (como ya hace C2 al ubicar por declaración) y la spec dice «hoy son N» como dato, no como invariante; el director re-mide la premisa al reanudar una tarea tras una mezcla.",
+      "firma": "spec/lista-medida-envejece-con-mezcla",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/148/02-pruebas.md", "linea": 4, "extracto": "La spec midió 12 lecturas sin normalizar. En el árbol actual (`e33a783`) son **15**." },
+        { "ruta": "src/lib/correos/segmentos.test.ts", "linea": 422, "extracto": "const fuente = readFileSync(new URL(\"./segmentos.ts\", import.meta.url), \"utf8\");" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
       "tipo": "leccion",
       "resumen": "Un test que lee un archivo del repo como texto debe normalizar \\r\\n al leer; sin eso miente en Windows con core.autocrlf=true.",
       "sintoma": "escritura.test.ts › RF-56 · C8 falla en Windows (expected 1142 to be less than -1) y pasa en el gate.",
@@ -48,38 +70,19 @@
       "confianza": "medida"
     },
     {
-      "id": "redactor-spec-02",
-      "tipo": "leccion",
-      "resumen": "Una copia del repo para probar un test fuera del árbol lleva también lo que el test importa o mira fuera de src/ (next.config.ts, tsconfig.json, public/).",
-      "sintoma": "La C3 anterior copiaba solo src/, docs/, vitest.config.mts y package.json; escritura.test.ts importa ../../next.config y mira public/iapro-logo.png.",
-      "causa_raiz": "Se listaron las carpetas que lee leer() y no los imports ni los existsSync del test.",
-      "prevencion": "Antes de escribir una copia en un Verifica, Grep de import, readFileSync y existsSync del test a correr.",
-      "firma": "spec/copia-de-prueba-incompleta",
-      "alcance": "factory",
-      "evidencia": [
-        { "ruta": "src/lib/escritura.test.ts", "linea": 13, "extracto": "import nextConfig from \"../../next.config\";" },
-        { "ruta": "src/lib/escritura.test.ts", "linea": 470, "extracto": "expect(existsSync(new URL(\"public/iapro-logo.png\", raiz))).toBe(true);" }
-      ],
-      "destino_sugerido": "ampliar_regla",
-      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
-      "verificable_con_codigo": false,
-      "severidad": "baja",
-      "confianza": "medida"
-    },
-    {
       "id": "redactor-spec-03",
       "tipo": "regla_aplicada",
-      "resumen": "Se aplicó la regla de comandos.md:23-32: lo vetado en prosa sin comillas invertidas y git show rev:ruta con | tee en vez de >.",
+      "resumen": "Se mantuvieron los comandos de C3 y C4 que ya pasaron la revisión de ceguera (comandos.md:23-32): lo vetado en prosa, git show rev:ruta con | tee y la exclusión de .fabrica al final del git diff.",
       "firma": "factory/verifica-sin-git-archive",
       "alcance": "factory",
       "reglas_relacionadas": ["FA-137"],
       "evidencia": [
-        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 174, "extracto": "if (posicionales.length > 0 && posicionales.every((t) => t.includes(':'))) continue // git show rev:ruta → solo ese archivo" }
+        { "ruta": "docs/brain/reglas/comandos.md", "linea": 32, "extracto": "3. Un `git diff` o un `git log -p` lleva la exclusión al final, en su propia llamada: `-- . ':(exclude).fabrica'`." }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
       "severidad": "baja",
-      "confianza": "inferida"
+      "confianza": "medida"
     }
   ]
 }
