@@ -8,7 +8,7 @@ import {
   codigoCorreoS2,
   pantallaAsistencia,
 } from "@/content/email-campana";
-import { ERRORES_CORREO_3, type DatosCorreo } from "@/content/email-s1";
+import { varianteCorreo2, type DatosCorreo } from "@/content/email-s1";
 import { PROCESOS, type Proceso } from "@/lib/lead";
 
 const DATOS: DatosCorreo = {
@@ -55,15 +55,17 @@ function disenoNormalizado(): string {
     .replace(/\s*\n\s*/g, " ");
 }
 
-/** Párrafos, ítems y rótulos de botón de un correo, sin la firma, el pie legal ni los errores que vienen de S1. */
+/**
+ * Párrafos, ítems y rótulos de botón de un correo, sin la firma ni el pie legal. Desde que `s2-e3` lleva un caso
+ * propio (diseño §6.3) y no el error que venía de la S1, no se excluye ningún bloque: todo tiene que estar en §6.
+ */
 function textosDelCorreo(numero: number): string[] {
   const c = armarCorreoS2(numero, { ...DATOS, nombre: "{nombre}", empresa: "{empresa}" });
   const cuerpo = c.texto.split("\n\nEquipo iapro\n\n")[0] ?? "";
-  const deS1: string[] = Object.values(ERRORES_CORREO_3).map((e) => e.bloque);
   const lineas = cuerpo
     .split("\n")
     .map((l) => l.replace(`: ${DATOS.enlaceAgenda}`, "").trim())
-    .filter((l) => l !== "" && !deS1.includes(l));
+    .filter((l) => l !== "");
   return [c.asunto, c.vistaPrevia, ...lineas];
 }
 
@@ -123,17 +125,29 @@ describe("RF-64 · textos de S2, del aviso de asistencia y de /cita/asistencia",
     expect(c.html).not.toContain("sitio-prueba.cl/agendar");
   });
 
-  it("RF-64 · C3 · s2-e1 solo lleva la frase por proceso que el diseño escribe", () => {
-    expect(armarCorreoS2(1, DATOS).texto).toContain("En tu caso, el primer paso");
-    for (const proceso of PROCESOS_Y_NINGUNO.filter((p) => p !== "documentos")) {
+  it("RF-64 · C3 · s2-e1 lleva la frase del primer paso de cada proceso, y ninguna sin proceso", () => {
+    const diseno = disenoNormalizado();
+    const frases = new Set<string>();
+    for (const proceso of PROCESOS) {
       const c = armarCorreoS2(1, { ...DATOS, proceso });
-      expect(c.texto).not.toContain("En tu caso, el primer paso");
-      expect(c.html).not.toContain("En tu caso, el primer paso");
-      const bloques = c.texto.split("\n\n");
-      const lista = bloques.findIndex((b) => b.includes("3. Por cuál conviene partir, y por qué esa primero."));
-      expect(lista).toBeGreaterThan(-1);
-      expect(bloques[lista + 1]?.startsWith("Si quieres avanzar, respóndeme")).toBe(true);
+      const frase = c.texto.split("\n").find((l) => l.startsWith("En tu caso, el primer paso"));
+      expect(frase, `falta la frase del primer paso de «${proceso}»`).toBeTruthy();
+      expect(c.html).toContain("En tu caso, el primer paso");
+      // Literal del diseño §6.1 y distinta en cada proceso: ninguna se repite.
+      expect(diseno).toContain(frase);
+      expect(frases.has(frase ?? "")).toBe(false);
+      frases.add(frase ?? "");
     }
+    expect(frases.size).toBe(PROCESOS.length);
+
+    // Sin proceso no hay dato que poner: la frase entera se borra y el correo sigue bien armado.
+    const sinProceso = armarCorreoS2(1, { ...DATOS, proceso: undefined });
+    expect(sinProceso.texto).not.toContain("En tu caso, el primer paso");
+    expect(sinProceso.html).not.toContain("En tu caso, el primer paso");
+    const bloques = sinProceso.texto.split("\n\n");
+    const lista = bloques.findIndex((b) => b.includes("3. Por cuál conviene partir, y por qué esa primero."));
+    expect(lista).toBeGreaterThan(-1);
+    expect(bloques[lista + 1]?.startsWith("Si quieres avanzar, respóndeme")).toBe(true);
   });
 
   it("RF-64 · C4 · s2-e2 no asistió: reagendar con el botón", () => {
@@ -148,16 +162,34 @@ describe("RF-64 · textos de S2, del aviso de asistencia y de /cita/asistencia",
     expect(c.html).toContain('href="https://sitio-prueba.cl/agendar?t=1.abc&amp;utm_content=s2-e2"');
   });
 
-  it("RF-64 · C5 · s2-e3 no asistió: el error común de su proceso y el último botón", () => {
+  it("RF-64 · C5 · s2-e3 no asistió: un caso de su proceso, nunca el que ya recibió en la S1, y el último botón", () => {
+    const diseno = disenoNormalizado();
+    const GENERICO =
+      "Antes, una persona del equipo repetía la misma tarea cada semana, copiando datos de un lado a otro. Hoy esa parte se hace sola y ella revisa el resultado.";
+    // `contenido` y `otro` no tienen caso propio en los pilares 1 y 2; `documentos` es del pilar 2 y espera el
+    // «Confirmar» de Sergio (diseño §6.3). Los tres salen con el genérico, igual que un lead sin proceso.
+    const CON_GENERICO: (Proceso | undefined)[] = ["contenido", "otro", "documentos", undefined];
+
     for (const proceso of PROCESOS_Y_NINGUNO) {
       const c = armarCorreoS2(3, { ...DATOS, proceso });
       expect(c.asunto).toBe("Última vez que te escribo por esto");
       expect(c.vistaPrevia).toBe("Dejo tu hora disponible para otra persona.");
       expect(c.texto).toContain("No te escribo más por la reunión.");
-      expect(c.texto).toContain(ERRORES_CORREO_3[proceso ?? "otro"].bloque);
       expect(c.texto).toContain("Te voy a seguir escribiendo de vez en cuando");
       expect(c.texto).toContain(`Elegir una hora: ${DATOS.enlaceAgenda}`);
       expect(c.html).toContain('href="https://sitio-prueba.cl/agendar?t=1.abc&amp;utm_content=s2-e2"');
+
+      const caso = c.texto.split("\n").find((l) => l.startsWith("Antes, "));
+      expect(caso, `falta el caso de «${proceso ?? "sin proceso"}»`).toBeTruthy();
+      expect(diseno).toContain(caso); // literal del diseño §6.3
+      if (CON_GENERICO.includes(proceso)) expect(caso).toBe(GENERICO);
+      else expect(caso).not.toBe(GENERICO);
+    }
+
+    // Ningún caso de s2-e3 repite lo que ese mismo proceso ya recibió en el correo 2 de la S1 (el motivo del cambio).
+    for (const proceso of PROCESOS) {
+      const caso = armarCorreoS2(3, { ...DATOS, proceso }).texto.split("\n").find((l) => l.startsWith("Antes, "));
+      expect(varianteCorreo2(proceso).bloque).not.toBe(caso);
     }
   });
 

@@ -8,7 +8,6 @@
  * decide la app en otro archivo; aquí solo están los textos y su armado.
  */
 import {
-  ERRORES_CORREO_3,
   ESTILO_P,
   FIRMA,
   bloqueHtml,
@@ -62,13 +61,60 @@ export const TOTAL_CORREOS_S2 = 3;
 export const codigoCorreoS2 = (numero: number) => `s2-e${numero}`;
 
 /**
- * Frase con el primer paso concreto de cada proceso (`s2-e1`, diseño §6.1). El diseño solo la escribe para
- * `documentos`; para los demás procesos, o sin proceso, el correo va sin esa frase (diseño §6: sin dato se borra
- * la frase entera). Una frase nueva entra primero al diseño.
+ * Frase con el primer paso concreto de cada proceso (`s2-e1`, diseño §6.1), literal del diseño. Sin proceso el correo
+ * va sin esa frase (diseño §6: sin dato se borra la frase entera). Una frase nueva entra primero al diseño.
  */
-const PRIMER_PASO: Partial<Record<Proceso, string>> = {
+const PRIMER_PASO: Record<Proceso, string> = {
+  atencion:
+    "En tu caso, el primer paso es anotar las 10 preguntas que más te hacen los clientes: con eso ya se puede separar lo que se responde solo de lo que pasa a una persona.",
   documentos:
     "En tu caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la plantilla.",
+  datos:
+    "En tu caso, el primer paso es guardar 10 correos de los que copias datos, tal como llegan, y la planilla donde terminan: con eso ya se puede ver qué dato va a qué columna.",
+  ventas:
+    "En tu caso, el primer paso es anotar tus últimos 10 contactos de venta, en qué quedó cada uno y hace cuántos días: con eso ya se puede ver dónde se corta el seguimiento.",
+  contenido:
+    "En tu caso, el primer paso es elegir 10 publicaciones tuyas que te representan y anotar de qué tema trata cada una: con eso ya se puede armar el calendario y el tono.",
+  otro: "En tu caso, el primer paso es escribir en una hoja los 10 pasos de esa tarea, tal como se hace hoy: con eso ya se puede ver qué parte deja de hacerse a mano.",
+};
+
+/**
+ * Caso de `s2-e3` por proceso (diseño §6.3), de los pilares 1 y 2 de `docs/contenido/guiones.md`: nunca el que ese
+ * proceso ya recibió en el correo 2 de la S1. `contenido` y `otro` no tienen caso propio en el banco y van siempre con
+ * el genérico. Igual que `casoCorreo2()` de la S1, un caso del pilar 2 describe a un cliente real y solo sale una vez
+ * que Sergio lo confirma; mientras tanto sale el genérico.
+ */
+const CASOS_S2E3: Partial<Record<Proceso, { bloque: string; confirmado: boolean }>> = {
+  atencion: {
+    bloque:
+      "Antes, alguien leía todo el correo de contacto para repartirlo y el cliente urgente esperaba. Hoy cada mensaje se clasifica solo y llega a quien le toca.",
+    confirmado: true,
+  },
+  documentos: {
+    bloque:
+      "Antes, en una notaría revisaban a ojo que cada RUT y cada monto calzara en todo el documento. Hoy lo que no coincide va marcado y el abogado parte por ahí.",
+    confirmado: false,
+  },
+  datos: {
+    bloque:
+      "Antes, alguien copiaba a una planilla el nombre, el monto y la fecha de cada correo. Hoy la planilla se llena sola y solo se revisa lo que queda marcado.",
+    confirmado: true,
+  },
+  ventas: {
+    bloque:
+      "Antes, saber cuánto se vendió en la semana era pedir un informe y esperar. Hoy llega solo el lunes temprano, con las cotizaciones y los clientes nuevos.",
+    confirmado: true,
+  },
+};
+
+/** Bloque genérico de `s2-e3` (diseño §6.3): `contenido`, `otro`, sin proceso y todo caso sin confirmar. */
+const GENERICO_S2E3 =
+  "Antes, una persona del equipo repetía la misma tarea cada semana, copiando datos de un lado a otro. Hoy esa parte se hace sola y ella revisa el resultado.";
+
+/** El caso que le toca a un lead en `s2-e3`, o el genérico. */
+const casoS2E3 = (proceso: Proceso | undefined): string => {
+  const caso = proceso ? CASOS_S2E3[proceso] : undefined;
+  return caso?.confirmado ? caso.bloque : GENERICO_S2E3;
 };
 
 interface PlantillaS2 {
@@ -135,8 +181,8 @@ const PLANTILLAS_S2: Record<number, PlantillaS2> = {
       {
         p: "No te escribo más por la reunión. Si en algún momento te sirve, el enlace queda abajo y lo puedes usar cuando quieras.",
       },
-      // El error común de su proceso: el mismo de la S1, de los guiones del Pilar 3; sin proceso, el de `otro`.
-      { p: ERRORES_CORREO_3[d.proceso ?? "otro"].bloque },
+      // El caso de su proceso, con el antes y el después (diseño §6.3); sin caso propio o sin confirmar, el genérico.
+      { p: casoS2E3(d.proceso) },
       {
         p: "Te voy a seguir escribiendo de vez en cuando una idea o un caso de automatización, que es lo que pediste. Si ya no te sirven, te das de baja abajo en un clic.",
       },
