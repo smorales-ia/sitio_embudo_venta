@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "f2df5f2a24e5b5eff946ea1b71a10e9cc15e57ad",
+  "sha": "ab630f986b29ef326f70bdd1d7cc9feb9768fd30",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores; 25 avisos de deuda conocida (no-unused-vars), ninguno en los archivos de la tarea." },
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores; 25 avisos de deuda conocida (no-unused-vars), no cuentan." },
     { "nombre": "test", "ok": true, "resumen": "733/733 pruebas en 61 archivos (TZ=UTC, valor de gate.entorno)." },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped, de 1055 pruebas de hooks y scripts de la fabrica." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped (node --test, pruebas de hooks y scripts de la fabrica)." },
     { "nombre": "brain:check", "ok": true, "resumen": "ERRORES 0; AVISOS 42 (tamano de archivos de agentes y skills, no cuentan)." },
-    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al dia (sha 60c5fa06f63974da); 117 archivos revisados, 0 errores, 0 avisos." },
-    { "nombre": "build", "ok": true, "resumen": "next build compila; incluye /cita/asistencia (prerender parcial) y /api/cita/asistencia." }
+    { "nombre": "spec:check", "ok": true, "resumen": "117 archivos revisados · 0 errores · 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build compila (exit 0); incluye /cita/asistencia y /api/cita/asistencia." }
   ],
-  "fecha": "2026-12-31T12:21:00Z"
+  "fecha": "2026-12-31T12:33:05Z"
 }
