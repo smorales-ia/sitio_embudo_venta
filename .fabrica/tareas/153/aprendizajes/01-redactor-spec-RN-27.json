@@ -3,29 +3,31 @@
   "issue": 153,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2026-12-31T18:00:00Z",
+  "fecha": "2026-12-31T20:00:00Z",
   "paso": "spec",
   "lecturas": {
     "archivos": [
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 y §2.7.1 (RN-27, RF-65)", "util": "si" },
-      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§3, §6, §6.4 a §6.6, §8", "util": "si" },
-      { "ruta": "docs/contenido/guiones.md", "seccion": "Índice y v13", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/issue.md", "seccion": "Respuestas (RF-66 · P1 a P4)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 y §2.7.1 (RN-27, RF-65, RF-66)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.4 a §6.6", "util": "si" },
+      { "ruta": "docs/contenido/guiones.md", "seccion": "cabecera e índice", "util": "parcial" },
       { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
-      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "transicionS1 y pasadaSecuenciaDiagnostico", "util": "si" },
       { "ruta": "src/content/email-campana.ts", "util": "si" },
       { "ruta": "src/content/email-s1.ts", "util": "si" },
       { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/153/01-spec-RF-97.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/152/01-spec-RF-64.md", "util": "si" }
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-65.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-INT-1.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/tanda.md", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Qué texto literal llevan el caso, la idea y el asunto de cada correo quincenal de S3?",
-        "donde_busco": ["docs/campana-marketing/01-diseno-construccion.md §6.4", "docs/contenido/guiones.md", "docs/email/secuencia-s1.md"]
+        "pregunta": "¿Qué texto literal llevan el caso, la idea y el asunto de cada correo quincenal de S3 (y del boletín, que usa el mismo banco)?",
+        "donde_busco": ["docs/campana-marketing/01-diseno-construccion.md §6.4 y §6.6", "docs/contenido/guiones.md", "issue.md §Respuestas"]
       },
       {
-        "pregunta": "Al salir de la baja (RN-27), ¿con qué correo_estado queda el lead y retoma S1 o parte de cero?",
-        "donde_busco": ["Spec RN-27 y RN-24", "docs/campana-marketing/01-diseno-construccion.md §3 transiciones"]
+        "pregunta": "¿En qué orden recorre la rotación general el banco de casos («el mismo orden para todos»)?",
+        "donde_busco": ["issue.md §Respuestas RF-66 · P4", "docs/campana-marketing/01-diseno-construccion.md §6.4"]
       }
     ]
   },
@@ -33,15 +35,16 @@
     {
       "id": "redactor-spec-01",
       "tipo": "decision_de_producto_pendiente",
-      "resumen": "Los textos del caso, la idea y el asunto de cada quincenal de S3 no están escritos en ningún documento; hasta que Sergio los escriba sale siempre el genérico.",
-      "sintoma": "El diseño §6.4 solo describe «[El caso]» y «[La idea]»; guiones.md trae guiones de video con el llamado «comenta DIAGNÓSTICO», que el quincenal no puede llevar.",
-      "solucion": "Spec RN-27 · P1: catálogo vacío con confirmado y bloque genérico (correo 2 de S1 + la idea de s2-e2) mientras tanto.",
+      "resumen": "Los textos del caso, la idea y el asunto del banco de S3 y del boletín no están escritos; hasta que Sergio los escriba y confirme, todo quincenal y todo boletín salen con el genérico.",
+      "sintoma": "El diseño §6.4 y §6.6 solo describen «[El caso]», «[La idea]» y «[El caso del mes]»; guiones.md trae guiones de video con «Comenta DIAGNÓSTICO». La Respuesta RF-66 · P4 fija un banco común, pero no sus textos.",
+      "solucion": "Spec RN-27 · P1 (no bloquea): banco vacío con confirmado y bloque genérico (correo 2 de S1 + la idea de s2-e2) mientras tanto.",
       "firma": "spec/s3-textos-sin-escribir",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-65", "RO-03"],
+      "reglas_relacionadas": ["RF-65", "RF-66", "RO-03"],
       "evidencia": [
         { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 247 },
-        { "ruta": "docs/contenido/guiones.md", "linea": 60 }
+        { "ruta": "docs/contenido/guiones.md", "linea": 12 },
+        { "ruta": ".fabrica/tareas/153/issue.md", "linea": 34 }
       ],
       "destino_sugerido": "issue_producto",
       "verificable_con_codigo": false,
@@ -52,7 +55,7 @@
       "id": "redactor-spec-02",
       "tipo": "decision_de_producto_pendiente",
       "resumen": "RN-27 dice que la casilla marcada otra vez «saca de baja», pero ni la Spec ni el diseño dicen a qué estado vuelve ni si S1 parte de cero.",
-      "solucion": "Supuesto S1 de la spec: correo_estado vuelve a null y RN-24 decide el segmento; P3 para Sergio.",
+      "solucion": "Supuesto S1: correo_estado vuelve a null y RN-24 decide el segmento sin tocar la calificación (coherente con la Respuesta RF-66 · P3); P3 sigue para Sergio, no bloquea.",
       "firma": "spec/rn27-vuelta-de-la-baja",
       "alcance": "proyecto",
       "reglas_relacionadas": ["RN-27", "RN-24"],
@@ -68,7 +71,7 @@
     {
       "id": "redactor-spec-03",
       "tipo": "regla_contradictoria",
-      "resumen": "Spec RF-97 llama s3-e<n> y s4-e<n> a los códigos que el diseño §6.4 a §6.6 llama s3-c<n>, s3-invita y boletin-<aaaa-mm>.",
+      "resumen": "Spec RF-97 llama s3-e<n> y s4-e<n> a los códigos que el diseño §6.4 a §6.6 llama s3-c<n>, s3-invita y boletin-<aaaa-mm>; las respuestas del issue no lo resolvieron.",
       "firma": "spec/codigos-s3-s4-dos-nombres",
       "alcance": "proyecto",
       "reglas_relacionadas": ["RF-97", "RF-65", "RF-66"],
@@ -83,13 +86,15 @@
     },
     {
       "id": "redactor-spec-04",
-      "tipo": "leccion",
-      "resumen": "La recepción puso los textos del boletín en el bloque 1, pero la spec hermana de RF-66 ya los tenía en su SÍ: leer las specs hermanas de la tanda antes de repartir alcance.",
-      "firma": "factory/tanda-alcance-entre-bloques",
+      "tipo": "decision_tomada",
+      "resumen": "La Respuesta RF-66 · P4 (banco común y rotación general sin proceso) cae en el bloque 1, dueño del catálogo: una respuesta de una RF puede cambiar la spec de otro bloque de la tanda.",
+      "solucion": "La spec de RN-27 suma la rotación general (C13, S6) con orden fijo PROCESOS y luego el del catálogo; el bloque 3 solo elige qué n le toca cada mes.",
+      "prevencion": "Al rehacer specs con respuestas, leer todas las respuestas del issue, no solo las de la RF propia.",
+      "firma": "factory/respuestas-cruzan-bloques",
       "alcance": "factory",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/153/00-recepcion.md", "linea": 17 },
-        { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "linea": 42 }
+        { "ruta": ".fabrica/tareas/153/issue.md", "linea": 34 },
+        { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md" }
       ],
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,

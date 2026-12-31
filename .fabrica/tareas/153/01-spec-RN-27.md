@@ -1,14 +1,17 @@
-# Spec · tarea 153 · bloque 1 · RN-27 · la baja manda y los textos de S3
+# Spec · tarea 153 · bloque 1 · RN-27 · la baja manda, los textos de S3 y el banco de casos
 
 Estado: LISTA
 
 - **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #153 (tanda, bloque 1 de 5, base)
+- **Vuelta de specs con respuestas** (`issue.md` §Respuestas, DF-047): las cuatro respuestas son de RF-66; aquí mandan
+  RF-66 · P3 (en S1 y C3) y RF-66 · P4 (en el SÍ, S6 y C13). Ninguna respuesta toca las preguntas de este bloque.
 
 ## 1. Objetivo
 Quien se dio de baja de los correos de marketing no vuelve a ningún segmento del Diagnóstico aunque llene el formulario
 otra vez sin la casilla, y vuelve solo si la marca de nuevo: hoy esa segunda parte no pasa (`correo_estado = baja` lo
-deja fuera para siempre). El celular nunca llega a un correo. Este bloque deja además, como base de la tanda, los textos
-de S3 (el correo quincenal y la invitación bimestral) en `src/content/email-campana.ts`, con su prueba «tal cual».
+deja fuera para siempre). El celular nunca llega a un correo. Como base de la tanda, este bloque deja en
+`src/content/email-campana.ts` los textos de S3 (el quincenal y la invitación bimestral) y el banco de casos que rotan
+S3 y el boletín, con su prueba «tal cual».
 
 ## 2. Contexto (fuentes)
 - **Spec RN-27** (§2.7): con `correo_estado = baja` la persona no vuelve a entrar a ningún segmento aunque llene el
@@ -23,40 +26,62 @@ de S3 (el correo quincenal y la invitación bimestral) en `src/content/email-cam
 - **Spec RF-65** (§2.7) y **§2.7.1**: S3 manda «un caso y una idea según el proceso principal» cada 15 días y una
   invitación cada 2 meses; textos en `src/content/email-campana.ts`, literales del diseño §6, con el saludo, el pie
   legal, la baja y el escape de §2.6.1; «un caso real solo se usa con `confirmado: true`; mientras tanto va el bloque
-  genérico».
+  genérico». **RF-66**: el boletín lleva «un caso real y una idea».
+- **Respuestas del issue** (`issue.md` §Respuestas):
+  - RF-66 · P3: si el email del alta del pie ya es un lead, «solo se guarda la casilla de marketing con su fecha.
+    Conserva su calificación y su segmento, y recibe lo de su segmento, no el boletín». Para quien estaba en `baja`, eso
+    es marcar la casilla otra vez: RN-27 lo saca de la baja y RN-24 le da el segmento de su calificación (S1, C3).
+  - RF-66 · P4: el contenido del boletín sale «del mismo banco que rota S3, en el mismo orden para todos. Quien se
+    suscribe desde el pie no tiene proceso, así que le toca la rotación general». El banco vive en este bloque: lleva la
+    rotación por proceso y la rotación general (S6, C13).
 - **Diseño** `docs/campana-marketing/01-diseno-construccion.md` (la Spec manda sobre él, línea 10): §3 tabla de
   transiciones (línea 120: «cualquiera → fuera … `correo_estado` y `consentimiento_marketing = false` (RN-27)»); §6
-  (líneas 170-177: reglas de lectura, tono, pie de §2.6.1); §6.4 (líneas 247-270: plantilla quincenal, vista previa,
-  línea final «Recibes esto porque pediste ideas y casos…», «Sin botón de agenda»); §6.5 (líneas 272-290: `s3-invita`
-  completo); §8 (líneas 361-365: el celular nunca sale; la baja manda).
-- **Cuerpo del issue** («Notas»): «Un caso solo se envía con confirmado: true; mientras tanto va el bloque genérico,
-  igual que en el correo 2 de S1. Los correos quincenales de S3 NO llevan botón de agenda … La baja manda: con
-  correo_estado = baja nadie vuelve a entrar a ningún segmento aunque llene el formulario de nuevo».
-- **Código medido (FA-48):**
+  (líneas 170-177: reglas de lectura, tono, pie de §2.6.1); §6.4 (líneas 247-270: plantilla quincenal, «Se recorren los
+  contenidos … sin repetir, y cuando se acaban vuelve a empezar por el primero», vista previa, línea final «Recibes esto
+  porque pediste ideas y casos…», «Sin botón de agenda»); §6.5 (líneas 272-290: `s3-invita` completo); §8 (líneas
+  361-365: el celular nunca sale; la baja manda).
+- **Cuerpo del issue** («Notas»): «S3 no es una lista de correos distintos: es una plantilla que rota los casos e ideas
+  de docs/contenido/guiones.md según iapro_proceso_principal, sin repetir, y vuelve a empezar al terminar. Un caso solo se
+  envía con confirmado: true; mientras tanto va el bloque genérico, igual que en el correo 2 de S1. Los correos
+  quincenales de S3 NO llevan botón de agenda … La baja manda: con correo_estado = baja nadie vuelve a entrar a ningún
+  segmento aunque llene el formulario de nuevo».
+- **Código medido (FA-48, 31-dic-2026):**
   - Todo camino que escribe `correo_estado = baja` deja también `consentimiento_marketing = false`: `salidaSe`
     (`src/lib/correos/secuencia-escritura.ts:330`), `manejarBaja` (`src/lib/email/rutas.ts:190`), `transicionS1`
     (`secuencia-diagnostico.ts:207`, solo si ya no es `true`), `transicionSegmento` (`segmentos.ts:174`, ídem) y la
     importación de S1 (`supabase/migrations/20261230120000_campana_segmentos.sql:87-89`). Por eso `baja` con
     `consentimiento_marketing = true` solo existe si la persona volvió a marcar la casilla.
-  - Llenar el formulario sin la casilla ya no la saca de la baja: `leadDelContacto` (`src/lib/embudo.ts:88-106`) manda
+  - Llenar el formulario sin la casilla ya no la saca de la baja: `leadDelContacto` (`src/lib/embudo.ts:88`) manda
     `consentimientoMarketing: false` y `toLeadRow` (`src/lib/supabase.ts:27-63`) no escribe ninguna columna `correo_*`;
     `segmentoDe` la deja en `ninguna` (regla 2, `segmentos.ts:130`).
   - Marcarla otra vez **no** la saca hoy: `segmentoDe` devuelve `null` para todo estado de `ESTADOS_FUERA`
     (`segmentos.ts:132`; `secuencia-escritura.ts:67`: `baja`, `rebote`, `queja`, `convertido`). Eso es lo que falta.
+    `CambioSegmento` (`segmentos.ts:63`) hoy solo admite valores `string`: la vuelta necesita `correo_estado: null`.
+  - La pasada de correo no saca a nadie de la baja: `pasadaSecuenciaDiagnostico` (`secuencia-diagnostico.ts:652-665`)
+    no llama a la de segmentos y `transicionS1` (línea 202) solo mira a quien está `activo` en `s1`. La vuelta es solo
+    de la pasada de segmentos.
   - Ni `src/content/email-campana.ts` ni `src/lib/correos/segmentos.ts` ni `src/lib/correos/secuencia-diagnostico.ts`
-    nombran `telefono` ni `celular` (Grep, 31-dic-2026); las lecturas de `leads` no piden esa columna.
-  - `varianteCorreo2(undefined)` (`src/content/email-s1.ts:156-159`, ya exportada) devuelve el bloque genérico del
-    correo 2 de S1 (`docs/email/secuencia-s1.md:169`). El armado de S2 de `email-campana.ts` (líneas 148-177) y su prueba
-    «tal cual» (`email-campana.test.ts:40-68`) son la base que este bloque repite para S3.
+    nombran `telefono` ni `celular` (Grep); las lecturas de `leads` de esas pasadas no piden esa columna
+    (`segmentos.ts:209-220`).
+  - `email-campana.ts` no tiene nada de S3 ni un catálogo con `confirmado` (Grep `s3|confirmado`: sin resultados).
+    `varianteCorreo2(undefined)` (`src/content/email-s1.ts:156-159`, ya exportada) devuelve el bloque genérico del
+    correo 2 de S1 (asunto «Una tarea repetida, resuelta»). La idea «Una idea mientras tanto: …» ya está en
+    `email-campana.ts:124-127` (S2). El armado de S2 (`armarCorreoS2`, `email-campana.ts:154`) y su prueba «tal cual»
+    son la base que este bloque repite para S3.
+  - `docs/contenido/guiones.md` es un banco de 30 guiones de video, todos con el llamado «Comenta DIAGNÓSTICO» (línea
+    12): ninguno está escrito como caso e idea de correo (P1).
 - **Specs hermanas:** `.fabrica/tareas/153/01-spec-RF-66.md` (bloque 3) tiene en su SÍ el correo del boletín (línea
   42) y deja a este bloque «la baja definitiva y la vuelta con la casilla marcada otra vez» (línea 59).
+  `.fabrica/tareas/153/01-spec-RF-65.md` (bloque 2) deja a este bloque los textos de S3 y el catálogo con su
+  `confirmado` y su genérico (líneas 71-73) y usa el contenido `n` que elige este bloque (S8, línea 203).
   `.fabrica/tareas/153/01-spec-RF-97.md` (bloque 4) deja los códigos de S3 y S4 a los bloques 2 y 3 (línea 63).
-  `.fabrica/tareas/151/01-spec-RF-62.md:123` deja a #153 «la baja definitiva» (RN-27): está en el SÍ.
-  `.fabrica/tareas/152/01-spec-RF-64.md:59` deja a #153 los textos de S3, S4 y el boletín: S3 está en el SÍ y el
-  boletín en el de RF-66.
+  `.fabrica/tareas/153/01-spec-INT-1.md` une RN-27 · C1, C3, C4, C5, C6, C8, C9 y C10 (líneas 226-321): esos números no
+  cambian. `.fabrica/tareas/151/01-spec-RF-62.md:123` deja a #153 «la baja definitiva» (RN-27): está en el SÍ.
+  `.fabrica/tareas/152/01-spec-RF-64.md:59` deja a #153 los textos de S3, S4 y el boletín: S3 y el banco están en el SÍ;
+  el boletín, en el de RF-66.
 - RO-03 (`docs/brain/reglas/tests.md`): prueba «tal cual» contra el documento de origen. Skills `reglas-proyecto`
   (§Ley 21.719, §Textos y tono) y `plataforma-datos` (PostgREST, el email nunca en la URL).
-- Sin ⚠ en el mapa para RN-27 ni RF-65. Sin adjuntos. La sección «Respuestas» del issue está vacía.
+- Sin ⚠ en el mapa para RN-27, RF-65 ni RF-66. Sin adjuntos.
 
 ## 3. Alcance
 **SÍ**
@@ -65,7 +90,9 @@ de S3 (el correo quincenal y la invitación bimestral) en `src/content/email-cam
   correo le encola nada.
 - **Con la casilla, vuelve:** en la pasada de segmentos, un lead de la oferta `diagnostico` con `correo_estado = baja` y
   `consentimiento_marketing = true` sale de la baja: el `PATCH` deja `correo_estado = null` y, si cambia, el
-  `correo_secuencia` que RN-24 da a ese mismo lead ya sin estado (supuesto S1).
+  `correo_secuencia` que RN-24 da a ese mismo lead ya sin estado (S1). Vale igual si la casilla la marcó en `/empezar`
+  o en el alta del pie (Respuesta RF-66 · P3: conserva su calificación y recibe lo de su segmento). Hasta esa pasada,
+  la de correo no le manda nada.
 - `rebote`, `queja` y `convertido` siguen fuera aunque el consentimiento sea `true` (RN-27 solo nombra la baja), y un
   lead de la oferta `escritura` no cambia (S2).
 - **El celular nunca sale:** ninguna carga de una salida `correo` ni ninguna lectura de `leads` de las pasadas de
@@ -76,37 +103,44 @@ de S3 (el correo quincenal y la invitación bimestral) en `src/content/email-cam
     hora» al enlace de agenda);
   - la plantilla quincenal: asunto del contenido, vista previa fija, saludo, el caso, la idea, la firma y la línea
     «Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.», **sin** botón ni
-    enlace de agenda;
-  - el catálogo de contenidos de S3 por proceso principal (los 6 valores de `PROCESOS`), cada uno con asunto, caso,
-    idea y `confirmado`, y la elección del contenido número `n` de un proceso entre los confirmados, en orden y volviendo
-    a empezar al terminar; sin ninguno confirmado, va el bloque genérico (supuesto S3). Ningún contenido se inventa: el
-    catálogo solo trae entradas cuyo texto está en el diseño §6 (hoy ninguna, P1).
+    enlace de agenda.
+- **El banco de casos** en `src/content/email-campana.ts`, uno solo para S3 y el boletín (Respuesta RF-66 · P4):
+  - el catálogo por proceso principal (los 6 valores de `PROCESOS`), cada entrada con asunto, caso, idea y
+    `confirmado`. Ningún contenido se inventa: solo trae entradas cuyo texto está en el diseño §6 (hoy ninguna, P1);
+  - la **rotación por proceso**: el contenido número `n` de un proceso es el `n`-ésimo entre sus confirmados, en orden y
+    volviendo a empezar al terminar; un proceso sin ninguno confirmado da el bloque genérico (S3);
+  - la **rotación general**, para quien no tiene proceso: el contenido número `n` es el `n`-ésimo entre todos los
+    confirmados del catálogo, en un orden fijo e igual para todos (S6), volviendo a empezar al terminar; sin ninguno
+    confirmado, el bloque genérico.
 
 **NO**
 - Cuándo sale cada correo de S3 (cada 15 días, la invitación cada 2 meses, la pausa a los 90 días sin clic y la vuelta
   con un clic), qué número `n` de contenido le toca a cada lead, los códigos y la etiqueta de cada correo de S3 y sus
-  enlaces con token y UTM (→ #153 bloque 2 · Spec RF-65 y §2.7.1; el issue pide «2 S3 cada 15 días, invitación bimestral
-  y pausa a los 90 días» y `01-spec-RF-97.md:63` deja ahí los códigos). Ver P2.
-- El correo del boletín de S4 y del pie del sitio, el formulario del pie y su alta por `POST /api/lead` (→ #153
-  bloque 3 · Spec RF-66; en el SÍ de `.fabrica/tareas/153/01-spec-RF-66.md:42` y `:51`). Ese bloque solo respeta
-  `ESTADOS_FUERA`; lo que hace con un email en `baja` que marca la casilla en el pie lo resuelve esta regla en la pasada
-  de segmentos.
+  enlaces con token y UTM (→ #153 bloque 2 · Spec RF-65 y §2.7.1; en el SÍ de `.fabrica/tareas/153/01-spec-RF-65.md`,
+  líneas 54 y 86; `01-spec-RF-97.md:63` deja ahí los códigos). Ver P2.
+- El correo del boletín de S4 y del pie del sitio (asunto, vista previa y cuerpo del diseño §6.6), qué número `n` de la
+  rotación general le toca cada mes, el formulario del pie y su alta por `POST /api/lead` (→ #153 bloque 3 · Spec RF-66;
+  en el SÍ de `.fabrica/tareas/153/01-spec-RF-66.md:42` y `:51`). Ese bloque toma el contenido de la rotación general de
+  este; lo que hace con un email en `baja` que marca la casilla en el pie lo resuelve esta regla en la pasada de
+  segmentos.
 - Que la baja o la queja que avisa Brevo para un correo de S2, S3 o S4 deje `baja` (→ #153 bloque 4 · Spec RF-97; en el
   SÍ de `.fabrica/tareas/153/01-spec-RF-97.md:50`).
 - Variantes por tamaño de empresa de S3 (diseño §6.4 «y el tamaño»): el diseño no trae ningún texto para ellas (P1).
 - Sacar de `rebote` o `queja` a quien vuelve a marcar la casilla, o cambiar SE (`secuencia-escritura.ts`) y su lista
   `ESTADOS_FUERA`.
 - Cambiar `src/lib/embudo.ts`, `src/lib/lead.ts`, `src/lib/supabase.ts`, `src/lib/registroLead.ts`, `src/app/api/**`,
-  `src/lib/salidas.ts`, una migración, `n8n/**`, HubSpot o `content/legal/privacidad.md` (Brevo ya está, TBD-12).
-- Cambiar un texto de S1 (`email-s1.ts`), de S2 o del aviso de asistencia; tocar la Spec, el diseño o `docs/brain/`.
+  `src/lib/salidas.ts`, `src/lib/correos/secuencia-diagnostico.ts`, una migración, `n8n/**`, HubSpot o
+  `content/legal/privacidad.md` (Brevo ya está, TBD-12).
+- Cambiar un texto de S1 (`email-s1.ts`), de S2 o del aviso de asistencia; tocar la Spec, el diseño, `guiones.md` o
+  `docs/brain/`.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/lib/correos/segmentos.ts` | modificar | `segmentoDe` / `transicionSegmento`: la salida de `baja` con el consentimiento marcado otra vez (oferta `diagnostico`); `correo_estado` puede quedar `null` |
+| `src/lib/correos/segmentos.ts` | modificar | `segmentoDe` / `transicionSegmento` (y el tipo `CambioSegmento`): la salida de `baja` con el consentimiento marcado otra vez (oferta `diagnostico`); `correo_estado` puede quedar `null` |
 | `src/lib/correos/secuencia-diagnostico.test.ts` | modificar | `describe("RN-27 · …")` con C1 a C6 |
-| `src/content/email-campana.ts` | modificar | textos de S3 (§6.4 y §6.5), catálogo con `confirmado`, elección del contenido `n` y armado de los dos correos |
-| `src/content/email-campana.test.ts` | modificar | pruebas de C7 a C12 |
+| `src/content/email-campana.ts` | modificar | textos de S3 (§6.4 y §6.5), banco con `confirmado`, rotación por proceso y general, armado de los dos correos |
+| `src/content/email-campana.test.ts` | modificar | pruebas de C7 a C13 |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 153`; no se repiten abajo):
@@ -129,17 +163,19 @@ pasadas, la fila trae además `email: "ana@empresa-prueba.cl"`, `nombre: "Ana Pr
   `correo_secuencia: "s1"` es exactamente `{ correo_secuencia: "ninguna" }` (sin `correo_estado`)
   · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-27 · C1 · sin la casilla, la baja se queda»
 - **C2** · Dado el `fetch` simulado que responde a todo `GET /rest/v1/leads?` con dos filas: `L` con
-  `correo_secuencia: "s1"`, `consentimiento_marketing: true` y `creado_en: "2027-01-02T14:00:00Z"`, y `L` (otro `id`)
-  con `correo_secuencia: "s2"`, `consentimiento_marketing: false` y una cita `{ estado: "agendada", inicio:
-  "2027-01-04T13:00:00Z" }` · Cuando corre `pasadaSecuenciaDiagnostico` · Entonces no hay ninguna salida
+  `correo_secuencia: "s1"`, `consentimiento_marketing: true` (ya marcó la casilla, pero la pasada de segmentos todavía
+  no corrió) y `creado_en: "2027-01-02T14:00:00Z"`, y `L` (otro `id`) con `correo_secuencia: "s2"`,
+  `consentimiento_marketing: false` y una cita `{ estado: "agendada", inicio: "2027-01-04T13:00:00Z" }` · Cuando corre
+  `pasadaSecuenciaDiagnostico` · Entonces no hay ninguna salida
   · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-27 · C2 · ningún correo para quien está en baja»
-- **C3** · Dado `L` con `consentimiento_marketing: true` en cuatro casos · Cuando se llama `transicionSegmento(…, ahora)`
-  · Entonces devuelve exactamente:
+- **C3** · Dado `L` con `consentimiento_marketing: true` (como lo deja marcar la casilla en `/empezar` o en el alta del
+  pie) en cuatro casos · Cuando se llama `transicionSegmento(…, ahora)` · Entonces devuelve exactamente:
   (a) tal cual: `{ correo_secuencia: "s3", correo_estado: null }`;
   (b) con `creado_en: "2027-01-02T14:00:00Z"`: `{ correo_secuencia: "s1", correo_estado: null }`;
   (c) con `calificacion: "no_es_para_ti"` y `correo_secuencia: "s4"`: `{ correo_estado: null }`;
   (d) con `calificacion: "no_es_momento"`: `{ correo_secuencia: "s3", correo_estado: null }`;
-  y `segmentoDe` del caso (a) es `"s3"`
+  y `segmentoDe` del caso (a) es `"s3"`; ninguno de los cuatro trae la clave `calificacion`
+  · **Respuesta:** issue.md §Respuestas RF-66 · P3 (conserva su calificación y recibe lo de su segmento)
   · **Verifica:** `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-27 · C3 · con la casilla marcada otra vez sale de la baja»
 - **C4** · Dado `L` con `consentimiento_marketing: true` y, en cada caso, `correo_estado` `"rebote"`, `"queja"` o
   `"convertido"`; además `L` con `oferta: "escritura"`, `correo_secuencia: "se"` y `correo_estado: "baja"`; y `L` con
@@ -174,7 +210,7 @@ pasadas, la fila trae además `email: "ana@empresa-prueba.cl"`, `nombre: "Ana Pr
   videollamada», «Es gratis, no tienes que preparar nada y no hay nada que firmar después.», «Elegir mi hora: » seguido
   de `enlaceAgenda`, «Equipo iapro», `enlaceBaja`, `enlacePrivacidad` y la razón social de `src/config/empresa.ts`; el
   HTML contiene `href="` con `enlaceAgenda` escapado; con nombre «» el asunto es «¿Lo vemos juntos en 30 minutos?» y el
-  texto empieza con «Hola:»; con empresa «» contiene «aplicado a tu empresa,» (supuesto S4)
+  texto empieza con «Hola:»; con empresa «» contiene «aplicado a tu empresa,» (S4)
   · **Verifica:** `src/content/email-campana.test.ts` › «RN-27 · C8 · la invitación bimestral de S3»
 - **C9** · Dado `DATOS` y el contenido inventado `{ asunto: "Asunto de prueba", caso: "Caso de prueba.", idea: "Idea de
   prueba." }` · Cuando se arma el correo quincenal de S3 · Entonces el asunto es «Asunto de prueba», la vista previa
@@ -184,10 +220,10 @@ pasadas, la fila trae además `email: "ana@empresa-prueba.cl"`, `nombre: "Ana Pr
   · **Verifica:** `src/content/email-campana.test.ts` › «RN-27 · C9 · el quincenal de S3 no lleva botón de agenda»
 - **C10** · Dado un catálogo de prueba inyectado con `atencion` = [A1 `confirmado: true`, A2 `confirmado: false`, A3
   `confirmado: true`] y los otros 5 procesos sin entradas · Cuando se pide el contenido `n` = 0, 1, 2 y 3 de
-  `atencion`, el `n` = 0 de `ventas` y el `n` = 0 sin proceso · Entonces `atencion` da A1, A3, A1 y A3 (nunca A2);
-  `ventas` y sin proceso dan el genérico: asunto «Una tarea repetida, resuelta», caso igual a
-  `varianteCorreo2(undefined).bloque` de `email-s1.ts` e idea con «Una idea mientras tanto:» en negrita y «la tarea que
-  más conviene automatizar casi nunca es la más difícil, es la que se repite todos los días sin cambiar.» (supuesto S3)
+  `atencion` y el `n` = 0 de `ventas` · Entonces `atencion` da A1, A3, A1 y A3 (nunca A2); `ventas` da el genérico:
+  asunto «Una tarea repetida, resuelta», caso igual a `varianteCorreo2(undefined).bloque` de `email-s1.ts` e idea con
+  «Una idea mientras tanto:» en negrita y «la tarea que más conviene automatizar casi nunca es la más difícil, es la que
+  se repite todos los días sin cambiar.» (S3)
   · **Verifica:** `src/content/email-campana.test.ts` › «RN-27 · C10 · el caso sin confirmar no sale y la rotación vuelve a empezar»
 - **C11** · Dado el catálogo de S3 que exporta `email-campana.ts` · Cuando se leen sus claves y, para cada uno de los
   6 `PROCESOS` y sin proceso, se arma el quincenal con el contenido `n` = 0 · Entonces el catálogo tiene exactamente
@@ -198,13 +234,24 @@ pasadas, la fila trae además `email: "ana@empresa-prueba.cl"`, `nombre: "Ana Pr
   Entonces ningún HTML contiene `<img src=x` ni `<b>Hack</b>` y la invitación contiene `&lt;b&gt;Hack&lt;/b&gt;`; y el
   asunto, la vista previa y el texto de todos no contienen `!`, `¡`, `{`, `}`, `[DATO REAL` ni `[Variante`
   · **Verifica:** `src/content/email-campana.test.ts` › «RN-27 · C12 · escape del HTML, sin exclamaciones ni marcadores»
+- **C13** · Dado un catálogo de prueba inyectado con `atencion` = [A1 `confirmado: true`, A2 `confirmado: false`],
+  `documentos` = [D1 `confirmado: true`], `ventas` = [V1 `confirmado: true`] y los otros 3 procesos sin entradas; y
+  después un catálogo inyectado sin ninguna entrada confirmada · Cuando se pide el contenido sin proceso (rotación
+  general) con `n` = 0, 1, 2, 3 y 4, dos veces seguidas con el mismo `n` · Entonces el primer catálogo da A1, D1, V1, A1
+  y D1 (nunca A2; el orden sigue al de `PROCESOS` y, dentro de cada proceso, al del catálogo), las dos llamadas con el
+  mismo `n` devuelven el mismo contenido, y el segundo catálogo da con cualquier `n` el mismo genérico de C10; y con el
+  catálogo que exporta `email-campana.ts`, el contenido sin proceso `n` = 0 es igual al de C11 sin proceso
+  · **Respuesta:** issue.md §Respuestas RF-66 · P4 (el mismo banco que S3, en el mismo orden para todos; sin proceso, la
+  rotación general)
+  · **Verifica:** `src/content/email-campana.test.ts` › «RN-27 · C13 · la rotación general, igual para todos»
 
 ## 6. Riesgos y supuestos
 - **Riesgo de datos y legal (ley 21.719):** la pasada de segmentos escribe en `leads` del Supabase de producción en cada
   pasada de la cola, y el trigger `leads_crm_cambio` copia el cambio a HubSpot. Sacar de `baja` a quien no volvió a
   marcar la casilla haría que le lleguen correos de marketing a alguien que los rechazó, y eso no se deshace. Lo
   contiene que solo sale de `baja` con `consentimiento_marketing = true`, valor que ningún camino de baja deja (§2,
-  código medido), y C1, C2 y C4. Las pruebas usan solo `fetch` simulado; ninguna toca Supabase, HubSpot ni Brevo.
+  código medido), y C1, C2 y C4. Las pruebas usan solo `fetch` simulado; ninguna toca Supabase, HubSpot ni Brevo. El
+  envío real empieza en la última tanda (diseño §9).
 - **Nivel esperado:** el script da **bajo** para estos archivos (`src/lib/correos/**` y `src/content/**` no están en
   `riesgo.reglas_proyecto`); el juicio lo sube a **medio** porque cambia quién vuelve a recibir correos de la cola
   (skill `plataforma-automatizacion`, «revisor-riesgo»). La tanda entera es **alta**: el plan
@@ -212,30 +259,37 @@ pasadas, la fila trae además `email: "ana@empresa-prueba.cl"`, `nombre: "Ana Pr
   no verifica) y el bloque 3 toca la capa de servidor. Lo subiría tocar `supabase/migrations/**`, `n8n/**`,
   `src/lib/salidas.ts` o `content/legal/`.
 - **S1** · «La saca de `baja`» = `correo_estado` vuelve a `null`, como quien nunca recibió nada, y el segmento lo decide
-  RN-24 con ese lead en la misma pasada. Consecuencia: quien vuelve dentro de los 7 días de RN-09 y califica entra a
-  `s1` y recibe otra vez desde `s1-e1` (C3 b, C6); quien vuelve después entra a `s3` por el quincenal. Fuente: Spec
-  RN-27 y RN-24; el diseño no trae la transición de vuelta (§3, línea 120). Ver P3.
+  RN-24 con ese lead en la misma pasada, sin tocar su calificación. Consecuencia: quien vuelve dentro de los 7 días de
+  RN-09 y califica entra a `s1` y recibe otra vez desde `s1-e1` (C3 b, C6); quien vuelve después entra a `s3` por el
+  quincenal; quien es `no_es_para_ti` vuelve a `s4`. Quien estaba en `baja` y se suscribe desde el pie queda igual
+  (Respuesta RF-66 · P3: solo se guarda la casilla con su fecha). Fuente: Spec RN-27 y RN-24, Respuesta RF-66 · P3; el
+  diseño no trae la transición de vuelta (§3, línea 120). Ver P3.
 - **S2** · RN-27 vale para los segmentos del Diagnóstico (`s1` a `s4`, Spec §2.7); SE de la oferta `escritura` sigue
   con sus reglas (RN-19), y `rebote`, `queja` y `convertido` siguen fuera (RN-27 solo nombra la baja). Fuente: Spec
   §2.7 párrafo de entrada y RN-27.
-- **S3** · El bloque genérico del quincenal mientras ningún caso está confirmado: asunto y caso del genérico del correo
-  2 de S1 (`docs/email/secuencia-s1.md:169`, `varianteCorreo2(undefined)`), como pide el issue («igual que en el correo
-  2 de S1»), e idea «Una idea mientras tanto: …» de `s2-e2` (diseño §6.2, ya en `email-campana.ts:124-127`), porque el
+- **S3** · El bloque genérico mientras ningún caso está confirmado: asunto y caso del genérico del correo 2 de S1
+  (`docs/email/secuencia-s1.md:169`, `varianteCorreo2(undefined)`), como pide el issue («igual que en el correo 2 de
+  S1»), e idea «Una idea mientras tanto: …» de `s2-e2` (diseño §6.2, ya en `email-campana.ts:124-127`), porque el
   diseño no trae un genérico para «[La idea]». Fuente: Spec §2.7.1, cuerpo del issue, diseño §6.2. Ver P1.
 - **S4** · Sin empresa, «{empresa}» se cambia por «tu empresa» y sin nombre el asunto usa la forma «Sin nombre» del
   diseño y el saludo es «Hola:», como en S1 y S2 (`email-campana.ts:81`). Fuente: diseño §6.5 y precedente de S2.
 - **S5** · La invitación no lleva la línea «Recibes esto porque pediste ideas…»: el diseño §6.5 no la trae; sí lleva
   el pie legal de §2.6.1 con la baja, como todo correo de marketing (diseño §6, línea 177).
+- **S6** · El orden fijo de la rotación general es el de `PROCESOS` (`src/lib/lead.ts:11`) y, dentro de cada proceso, el
+  del catálogo; solo cuentan los confirmados. La respuesta pide «el mismo orden para todos» sin fijar cuál; este es el
+  que ya ordena las variantes de S1. Lo usan el quincenal sin proceso (este bloque) y el boletín (bloque 3, que fija
+  qué `n` le toca cada mes). Fuente: Respuesta RF-66 · P4 y diseño §6.4 («vuelve a empezar por el primero»).
 
 ## 7. Preguntas abiertas
 - P1 · ¿Qué texto lleva cada correo quincenal de S3 (asunto por proceso, «[El caso]» y «[La idea]», y la variante por
   tamaño)? El diseño §6.4 solo los describe y `docs/contenido/guiones.md` trae guiones de video con el llamado
-  «comenta DIAGNÓSTICO», que el quincenal no puede llevar; ningún documento los tiene escritos para correo. Mientras no
-  estén, el catálogo queda sin entradas y **todo quincenal sale con el mismo bloque genérico** (S3), es decir, la misma
-  persona recibe el mismo contenido cada 15 días hasta que haya casos confirmados · **Bloquea:** no (la Spec §2.7.1
-  ordena el genérico mientras tanto y el envío real empieza en la última tanda, cuando Sergio confirma los casos, diseño
-  §9 paso 3) · **Se resuelve con:** Sergio escribe los contenidos en el diseño §6.4 (o aprueba que se redacten desde los
-  guiones) y los confirma uno por uno.
+  «Comenta DIAGNÓSTICO», que el quincenal no puede llevar; ningún documento los tiene escritos para correo. Mientras no
+  estén, el banco queda sin entradas y **todo quincenal y todo boletín salen con el mismo bloque genérico** (S3), es
+  decir, la misma persona recibe el mismo contenido cada vez hasta que haya casos confirmados. La Respuesta RF-66 · P4
+  fija que el banco es uno solo, pero no trae sus textos · **Bloquea:** no (la Spec §2.7.1 ordena el genérico mientras
+  tanto y el envío real empieza en la última tanda, cuando Sergio confirma los casos, diseño §9 paso 3) · **Se resuelve
+  con:** Sergio escribe los contenidos en el diseño §6.4 (o aprueba que se redacten desde los guiones) y los confirma
+  uno por uno.
 - P2 · Códigos de S3: el diseño los llama `s3-c<n>` y `s3-invita` y RF-97 los llama `s3-e<n>`; los fija el bloque 2
   (RF-65) · **Bloquea:** no para este bloque (no fija códigos) · **Se resuelve con:** Spec RF-97 contra el diseño
   §6.4 y §6.5; `.fabrica/tareas/153/01-spec-RF-97.md` §7 P1.

@@ -25,10 +25,28 @@
       "resultado": "ok",
       "fecha": "2026-12-31T15:31:04.172Z",
       "sesion": "cse_019NUuk8TS1zHhnDYScPto17"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2026-12-31T16:53:20.222Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (5 bloques)",
+      "fecha": "2026-12-31T17:18:23.470Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/5 «la baja manda y los textos de S3, S4 y el boletín»: empieza",
+      "fecha": "2026-12-31T17:18:23.472Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
     }
   ],
   "tanda": {
-    "fase": "specs",
+    "fase": "construccion",
     "rfs": [
       "RN-27",
       "RF-65",
@@ -45,12 +63,17 @@
           "RN-27"
         ],
         "base": true,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/segmentos.ts"
+        ]
       },
       {
         "k": 2,
@@ -110,5 +133,5 @@
       }
     ]
   },
-  "issue_huella": "3218543c0cf38253"
+  "issue_huella": "13593ccccf1110a0"
 }
