@@ -4,7 +4,6 @@
 
 - **Fase:** cerrada · **Etapa:** cerrada
 - **Bloques:** 4 · listos 2 · parciales 2 · bloqueados 0 · por hacer 0
-- **Reparación pendiente (FA-187):** bloque 3 (aprobacion: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)) · bloque 4 (aprobacion: INT-1 · C12 no se puede cumplir a la letra: la línea de cumple() en integracion-campana.test.ts es necesaria y no nombra a FELIPE; la spec debe admitirla) · auditoría (la auditoría quedó en FALLA (veredicto e integración)) — la tanda siguiente no parte hasta resolverlos.
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |

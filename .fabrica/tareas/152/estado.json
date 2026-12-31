@@ -235,6 +235,24 @@
       "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/185",
       "fecha": "2026-12-31T13:27:24.791Z",
       "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reparación de el bloque 3/4: tanda C: lo arregla RF-97, que Sergio decidió el 31-dic-2026 y que ya está en la Spec §2.7 (PR #188, mezclado a dev a las 10:26 hora de Chile) y en la línea «Requisitos:» del issue #153. Cubre s2-e<n>, s3-e<n> y s4-e<n> porque la tanda C construye S3 y S4 y tendría el mismo hueco; no necesita migración",
+      "fecha": "2026-12-31T13:33:56.256Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reparación de el bloque 4/4: cierre: Sergio aceptó la línea el 31-dic-2026 (DF-003). La línea de cumple() en integracion-campana.test.ts:148 («if (RESERVADOS.has(columna) || columna.includes(\".\")) return true;») es correcta y necesaria: hace que el PostgREST en memoria filtre los incrustados con columnas con punto igual que el real, y sin ella la prueba de la tanda #151 quedaba roja. Lo que estaba mal redactado fue INT-1 C12, que solo admitía líneas con FELIPE, no el cambio",
+      "fecha": "2026-12-31T13:34:05.365Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reparación de la auditoría: cierre: el único FAIL de la auditoría es ese mismo punto de alcance de INT-1 C12, aceptado por Sergio el 31-dic-2026 (DF-003). El propio auditor deja constancia de que RF-64 C1-C12, RF-63 C1-C16, RN-26 C1-C11 e INT-1 C1-C11 y C13 están OK y de que la FALLA no viene de un defecto de navegación, permisos, estados ni documentos",
+      "fecha": "2026-12-31T13:34:05.421Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
     }
   ],
   "tanda": {
@@ -330,6 +348,20 @@
       "veredicto": "FALLA",
       "integracion": "FALLA",
       "desde": "2026-12-31T13:24:55.071Z"
+    },
+    "reparaciones": {
+      "3": {
+        "como": "tanda C: lo arregla RF-97, que Sergio decidió el 31-dic-2026 y que ya está en la Spec §2.7 (PR #188, mezclado a dev a las 10:26 hora de Chile) y en la línea «Requisitos:» del issue #153. Cubre s2-e<n>, s3-e<n> y s4-e<n> porque la tanda C construye S3 y S4 y tendría el mismo hueco; no necesita migración",
+        "fecha": "2026-12-31T13:33:56.256Z"
+      },
+      "4": {
+        "como": "cierre: Sergio aceptó la línea el 31-dic-2026 (DF-003). La línea de cumple() en integracion-campana.test.ts:148 («if (RESERVADOS.has(columna) || columna.includes(\".\")) return true;») es correcta y necesaria: hace que el PostgREST en memoria filtre los incrustados con columnas con punto igual que el real, y sin ella la prueba de la tanda #151 quedaba roja. Lo que estaba mal redactado fue INT-1 C12, que solo admitía líneas con FELIPE, no el cambio",
+        "fecha": "2026-12-31T13:34:05.365Z"
+      },
+      "auditoria": {
+        "como": "cierre: el único FAIL de la auditoría es ese mismo punto de alcance de INT-1 C12, aceptado por Sergio el 31-dic-2026 (DF-003). El propio auditor deja constancia de que RF-64 C1-C12, RF-63 C1-C16, RN-26 C1-C11 e INT-1 C1-C11 y C13 están OK y de que la FALLA no viene de un defecto de navegación, permisos, estados ni documentos",
+        "fecha": "2026-12-31T13:34:05.421Z"
+      }
     }
   },
   "issue_huella": "21ef777395f09eac"
