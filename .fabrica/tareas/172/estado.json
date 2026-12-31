@@ -2,7 +2,7 @@
   "id": "172",
   "titulo": "El logo del encabezado debe llevar a la oferta en que está la persona",
   "rama": "fabrica/172-logo-encabezado-lleva-oferta",
-  "etapa": "gate",
+  "etapa": "revision",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -36,6 +36,12 @@
       "etapa": "construccion",
       "resultado": "ok",
       "fecha": "2026-12-31T01:47:26.551Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T01:54:57.129Z",
       "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
     }
   ],

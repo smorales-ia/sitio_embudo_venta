@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "75d87f87e319078bd967380ade314381b417c333",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "655/655 pruebas en 54 archivos (con TZ=UTC, como gate.entorno)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1021 pasaron, 0 fallaron, 28 omitidas (1049 pruebas)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); AVISOS (42) van al resumen; 117 archivos revisados" },
+    { "nombre": "spec:check", "ok": true, "resumen": "docs/brain/spec-mapa.md al día; 117 archivos, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build compila; /escritura, /escritura/empezar, /gracias y /escritura/* generadas" }
+  ],
+  "fecha": "2026-12-31T01:54:36Z"
+}
