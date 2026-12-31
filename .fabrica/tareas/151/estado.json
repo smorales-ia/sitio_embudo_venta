@@ -2,8 +2,8 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "aprobacion",
-  "vueltas": 3,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -199,6 +199,18 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-31T00:48:26.799Z",
       "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T00:49:31.494Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/4 «frecuencia y copia al CRM»: empieza",
+      "fecha": "2026-12-31T00:49:31.515Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
     }
   ],
   "tanda": {
@@ -210,7 +222,7 @@
       "RN-25",
       "INT-1"
     ],
-    "bloque_actual": 2,
+    "bloque_actual": 3,
     "bloques": [
       {
         "k": 1,
@@ -259,12 +271,24 @@
           "RN-24"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 3,
         "causa": null,
         "commit": null,
         "archivos": [
+          ".claude/skills/plataforma-datos/SKILL.md",
+          ".claude/skills/stack-app/SKILL.md",
+          "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "docs/_pedidos/Pedidos_Nuevos_20261230/RF_ReplicaAutonoma_EmbudoVta_V1.docx",
+          "docs/brain/INDICE.md",
+          "docs/brain/spec-mapa.md",
+          "docs/campana-marketing/03-requisitos-para-la-spec.md",
+          "docs/replica-autonoma/01-diseno-construccion.md",
+          "docs/replica-autonoma/02-plan-construccion-tandas.md",
+          "docs/replica-autonoma/03-requisitos-para-la-spec.md",
+          "docs/replica-autonoma/04-sesiones-y-ultima-tanda.md",
+          "docs/replica-autonoma/README.md",
           "src/lib/correos/secuencia-escritura.test.ts",
           "src/lib/correos/secuencia-escritura.ts",
           "src/lib/correos/segmentos.test.ts",
@@ -282,12 +306,20 @@
           "RN-25"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/correos/frecuencia.test.ts",
+          "src/lib/correos/frecuencia.ts",
+          "src/lib/correos/motor.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/correos/secuencia-escritura.test.ts",
+          "src/lib/correos/secuencia-escritura.ts"
+        ]
       },
       {
         "k": 4,
