@@ -30,3 +30,12 @@ export function enlaceAgendar(search: string, pagina: PaginaSitio): string {
 export function esRutaDelSitio(pathname: string | null | undefined): boolean {
   return RUTAS_SITIO.includes((pathname ?? "").replace(/(.)\/+$/, "$1"));
 }
+
+/**
+ * A dónde lleva el wordmark «iapro» del encabezado del embudo: en `/escritura/*`, a `/escritura`; en el resto, a
+ * `/empezar` (Spec §6.1, «El logo lleva a la oferta en que estás»). `/escrituras` no es la oferta `escritura`.
+ */
+export function inicioDeLaOferta(pathname: string | null | undefined): string {
+  const ruta = (pathname ?? "").replace(/(.)\/+$/, "$1");
+  return ruta === "/escritura" || ruta.startsWith("/escritura/") ? "/escritura" : "/empezar";
+}
