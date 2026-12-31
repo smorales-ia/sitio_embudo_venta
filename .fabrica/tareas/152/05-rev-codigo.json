@@ -4,43 +4,29 @@
   "hallazgos": [
     {
       "severidad": "baja",
-      "archivo": "src/lib/salidas.ts",
-      "linea": 578,
-      "detalle": "El diff cambia sin querer una línea ajena a la tarea: `const fallo = (status…` quedó como `const fallo =(status…` (se perdió un espacio). El lint no lo marca.",
-      "sugerencia": "Restaurar `const fallo = (status: number): RespuestaRuta => ({ status, body: { ok: false } });`."
-    },
-    {
-      "severidad": "baja",
       "archivo": "src/lib/correos/asistencia.ts",
       "linea": 123,
-      "detalle": "`comoProceso` y `comoTamano` repiten `procesoDe` y `tamanoDe` de src/lib/correos/secuencia-diagnostico.ts:207-211 (con un `trim` extra). No se exigen como cambio porque ese archivo no está en la §4 de este bloque.",
-      "sugerencia": "Si el aprobador o INT-1 abren secuencia-diagnostico.ts: exportar `procesoDe` y `tamanoDe` e importarlos aquí, pasándoles `texto(v)`. Si no, dejarlo."
+      "detalle": "`comoProceso` y `comoTamano` repiten `procesoDe` y `tamanoDe` de src/lib/correos/secuencia-diagnostico.ts:207-211 (con un `trim` extra). No se exige como cambio porque ese archivo no está en la §4 de este bloque.",
+      "sugerencia": "Si INT-1 abre secuencia-diagnostico.ts: exportar `procesoDe` y `tamanoDe` e importarlos aquí, pasándoles `texto(v)`. Si no, dejarlo."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/asistencia.ts",
-      "linea": 151,
+      "linea": 153,
       "detalle": "El <title> se corrige con un `replace` sobre el HTML armado en email-campana.ts: si cambia la forma del <title> allá, el reemplazo deja de actuar sin error y ninguna prueba mira el <title>.",
       "sugerencia": "Cuando se pueda tocar src/content/email-campana.ts, dar a `armarAvisoAsistencia` un campo opcional para el nombre del asunto y quitar la segunda llamada y el `replace`."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/asistencia.ts",
-      "linea": 324,
-      "detalle": "El PATCH de la marca pide `return=representation` sin `select`, así que PostgREST devuelve la fila completa del lead (datos personales) cuando solo se mira si hubo fila.",
-      "sugerencia": "Agregar `&select=id` a la URL del PATCH (`leads?id=eq.<id>&asistio=is.null&select=id`); C10 sigue pasando."
-    },
-    {
-      "severidad": "baja",
-      "archivo": "src/lib/correos/asistencia.ts",
       "linea": 91,
-      "detalle": "La lectura de citas usa `MAX_SALIDAS_POR_PASADA` (50) como límite, en orden ascendente y sin excluir las ya avisadas: con más de 50 citas agendadas dentro de las 72 horas, las más nuevas esperarían a que salgan las viejas. Con el volumen actual (reuniones de una sola persona) no ocurre.",
+      "detalle": "La lectura de citas usa `MAX_SALIDAS_POR_PASADA` (50) como límite, en orden ascendente y sin excluir las ya avisadas: con más de 50 citas agendadas dentro de las 72 horas, las más nuevas esperarían a que salgan de la ventana las viejas. Con el volumen actual no ocurre.",
       "sugerencia": "Sin cambio obligatorio. Si se quiere cerrar, dejar un comentario en `urlCitas` que diga el supuesto."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/asistencia.ts",
-      "linea": 263,
+      "linea": 264,
       "detalle": "El tipo `RespuestaAsistencia` se exporta y nadie lo usa.",
       "sugerencia": "Borrar la línea."
     }
