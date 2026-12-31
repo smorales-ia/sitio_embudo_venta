@@ -2,7 +2,7 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 3/5 «S4 y boletín mensual, con su alta desde el pie del sitio»
+- **Fase:** construccion · **Etapa:** revision · **Bloque en curso:** 3/5 «S4 y boletín mensual, con su alta desde el pie del sitio»
 - **Bloques:** 5 · listos 2 · parciales 0 · bloqueados 0 · por hacer 3
 
 ## Bloques
@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | la baja manda y los textos de S3, S4 y el boletín | RN-27 | sí | cerrada | listo | 3 | — |
 | 2 | S3: cadencia, casos, invitación y pausa a 90 días | RF-65 | no | cerrada | listo | 2 | — |
-| 3 | S4 y boletín mensual, con su alta desde el pie del sitio | RF-66 | no | gate | — | 2 | — |
+| 3 | S4 y boletín mensual, con su alta desde el pie del sitio | RF-66 | no | revision | — | 2 | — |
 | 4 | medición de S2, S3 y S4 en el webhook de Brevo | RF-97 | no | spec | — | 0 | — |
 | 5 | integración | INT-1 | no | spec | — | 0 | — |
 
