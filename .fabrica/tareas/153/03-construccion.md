@@ -1,44 +1,37 @@
-# Construcción · tarea 153 · bloque 1/5 (RN-27) · vuelta 1
+# Construcción · tarea 153 · bloque 1/5 (RN-27) · vuelta 2
 Estado: LISTA
 
 ## Archivos
 | Ruta | A/M/D | Qué y por qué |
 |---|---|---|
-| src/lib/correos/segmentos.ts | M | RN-27: `saleDeLaBaja` (oferta `diagnostico`, fuera de SE, `correo_estado = baja` y `consentimiento_marketing = true`). En `segmentoDe`, ese lead toma el segmento que RN-24 le da al mismo lead sin estado; `rebote`, `queja` y `convertido` siguen fuera. En `transicionSegmento`, quien sale deja `correo_estado: null` y se trata como un lead sin estado (no se toca la calificación ni `correo_paso`). `CambioSegmento` admite `correo_estado: null`; los cambios se arman con `Object.fromEntries` por el tipo mixto |
-| src/content/email-campana.ts | M | S3: `CasoS3`, `ContenidoS3`, `CatalogoS3`, `CATALOGO_S3` (las 6 claves de `PROCESOS`, vacías: el diseño §6.4 no trae textos, P1), `contenidoS3` (rotación por proceso entre confirmados y rotación general en el orden de `PROCESOS`; sin confirmados, el genérico: asunto y caso de `varianteCorreo2(undefined)` y la idea «Una idea mientras tanto: …» de `s2-e2`), `armarQuincenalS3` (sin botón, con la línea «Recibes esto porque…» en cursiva tras la firma) y `armarInvitacionS3` (§6.5 literal, botón «Elegir mi hora»). Para no duplicar (FA-125): el armado de S2 pasa a una función común `armarMarketing` (salida idéntica) y la idea de `s2-e2` a la constante `IDEA_MIENTRAS_TANTO` (mismo texto); `PlantillaS2` se renombra `PlantillaCorreo` porque ahora la usa también la invitación |
+| (ninguno de código en esta vuelta) | — | El único pendiente con cambio era un test del candado (`src/lib/correos/segmentos.test.ts`), que el probador-rojo ya ajustó en el commit 35c3455 y que la spec de RN-27 ya suma a su §4. El código de la vuelta 1 (`src/lib/correos/segmentos.ts` y `src/content/email-campana.ts`, ambos M) queda igual: el aprobador dijo que no necesita cambio y la suite lo confirma |
 
 ## Criterios → test que lo cubre
-Verde en local: `pnpm exec vitest run src/lib/correos/secuencia-diagnostico.test.ts src/content/email-campana.test.ts` → 47 pasadas, 0 fallidas.
-- C1 → `secuencia-diagnostico.test.ts` › «RN-27 · C1 · sin la casilla, la baja se queda»
-- C2 → `secuencia-diagnostico.test.ts` › «RN-27 · C2 · ningún correo para quien está en baja»
-- C3 → `secuencia-diagnostico.test.ts` › «RN-27 · C3 · con la casilla marcada otra vez sale de la baja»
-- C4 → `secuencia-diagnostico.test.ts` › «RN-27 · C4 · rebote, queja, convertido y SE no cambian»
-- C5 → `secuencia-diagnostico.test.ts` › «RN-27 · C5 · la pasada de segmentos guarda la vuelta»
-- C6 → `secuencia-diagnostico.test.ts` › «RN-27 · C6 · el celular nunca va en un correo» y `grep -nE "telefono|celular" src/content/email-campana.ts src/lib/correos/segmentos.ts src/lib/correos/secuencia-diagnostico.ts` (sin salida, código 1)
-- C7 → `email-campana.test.ts` › «RN-27 · C7 · los textos de S3 están tal cual en el diseño §6.4 y §6.5»
-- C8 → `email-campana.test.ts` › «RN-27 · C8 · la invitación bimestral de S3»
-- C9 → `email-campana.test.ts` › «RN-27 · C9 · el quincenal de S3 no lleva botón de agenda»
-- C10 → `email-campana.test.ts` › «RN-27 · C10 · el caso sin confirmar no sale y la rotación vuelve a empezar»
-- C11 → `email-campana.test.ts` › «RN-27 · C11 · todo proceso tiene su correo quincenal»
-- C12 → `email-campana.test.ts` › «RN-27 · C12 · escape del HTML, sin exclamaciones ni marcadores»
-- C13 → `email-campana.test.ts` › «RN-27 · C13 · la rotación general, igual para todos»
+Sin cambios respecto de la vuelta 1 (las pruebas son las mismas):
+- C1 a C6 → `src/lib/correos/secuencia-diagnostico.test.ts` › «RN-27 · C1 … C6»; C6 además con
+  `grep -nE "telefono|celular" src/content/email-campana.ts src/lib/correos/segmentos.ts src/lib/correos/secuencia-diagnostico.ts` (sin salida)
+- C7 a C13 → `src/content/email-campana.test.ts` › «RN-27 · C7 … C13»
+- RN-24 · C15 ajustado (sin `baja`) → `src/lib/correos/segmentos.test.ts` › «RN-24 · C15 · nadie revive y la regla no usa la red»
 
-Otras verificaciones: `pnpm typecheck` en verde; `pnpm exec eslint` de los dos archivos sin avisos;
-`node scripts/fabrica/base-vigente.mjs revisar --spec .fabrica/tareas/153/01-spec.md` → «SIN PLANTILLAS», salida 0.
+Verificado en esta vuelta:
+- `pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-diagnostico.test.ts src/content/email-campana.test.ts` → 3 archivos, **84 pasadas, 0 fallidas**.
+- `TZ=UTC pnpm exec vitest run` (suite completa) → 62 archivos, **778/778**.
+- `pnpm typecheck` en verde · `pnpm lint` 0 errores (25 avisos, ninguno de los archivos del bloque).
+- `node scripts/fabrica/alcance.mjs verificar 153` → CE1, CE2, CE3 OK, «Criterios estándar: CUMPLE», salida 0.
+- `node scripts/fabrica/base-vigente.mjs revisar --spec .fabrica/tareas/153/01-spec.md` → «SIN PLANTILLAS», salida 0.
 
-## Pendientes del aprobador (vuelta 2 o 3)
-- No aplica (vuelta 1).
+## Pendientes del aprobador (vuelta 1 → 2)
+1. **[probador-rojo] `segmentos.test.ts:620` sin `baja` en la lista** · lo atendió el probador-rojo (es un test del
+   candado: el constructor no lo toca). El redactor sumó el archivo a §4 de `01-spec-RN-27.md` (línea 141). Verificado:
+   el archivo queda en verde y `alcance.mjs verificar 153` da CE1 OK.
+2. **[gate] repetir el gate completo y correr los cuatro revisores** · le toca a la etapa 4 y a los revisores; el
+   adelanto local de la suite da 778/778 (la cifra que pide el pendiente).
 
 ## Desvíos
-- Ninguno en el código. Aviso FA-128 (no lo cambié: está fuera de §4 y rompería CE1): **la suite completa queda con 1 rojo**,
-  `src/lib/correos/segmentos.test.ts` › «RN-24 · C15 · nadie revive y la regla no usa la red» (línea 620). Ese caso, de
-  la tarea #151, afirma que un lead con `correo_estado = baja` y `consentimiento_marketing = true` (su lead base trae el
-  consentimiento en `true`) da `null`; RN-27 exige justo lo contrario (sale de la baja, C3). `pnpm exec vitest run`:
-  `1 failed | 777 passed (778)`, error `baja: expected 's2' to be null`. Ver la propuesta abajo.
+- Ninguno.
+- Aviso FA-128: el `01-spec.md` compuesto del bloque (17:18) es anterior al ajuste de `01-spec-RN-27.md` (17:33) y su §4
+  todavía no lista `src/lib/correos/segmentos.test.ts`. `alcance.mjs` igual da CE1 OK hoy; si el director recompone la
+  spec del bloque con el estado, la línea entra sola. No lo edito (es del redactor y del estado).
 
-## Tests que creo mal (no los toqué: decide el aprobador)
-- `src/lib/correos/segmentos.test.ts` › «RN-24 · C15 · nadie revive y la regla no usa la red» · contradice la Spec RN-27
-  para `baja` con la casilla marcada otra vez (es exactamente el caso C3 de este bloque) · propongo sumar
-  `src/lib/correos/segmentos.test.ts` a §4 de la spec del bloque y sacar `"baja"` de la lista de ese caso
-  (`["rebote", "queja", "convertido"]`), con un comentario que remita a RN-27 · C3 y C4, que ya cubren la baja con y sin
-  la casilla. Sin ese cambio el gate de la etapa 4 sale rojo en `pnpm test`.
+## Tests que creo mal
+- Ninguno.
