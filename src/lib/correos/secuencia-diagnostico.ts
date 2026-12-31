@@ -4,7 +4,7 @@
  * lo deja en la cola de salida como `correo` de tipo `secuencia` con etiqueta `s1-e<n>`; n8n solo lo transporta con
  * Brevo (RN-15). Conserva las reglas de §2.6: quién entra (RN-09), los mínimos entre correos (RN-10), el horario hábil
  * (RN-11), el interés (RN-12), los tokens con el uuid del lead (RN-13) y la salida al agendar o retirar el
- * consentimiento (RN-14).
+ * consentimiento (RN-14). Y la de §2.7: un correo de marketing cada 2 días por persona (RN-25, `frecuencia.ts`).
  *
  * Antes de que el estado de S1 se copie desde el CRM (salida `importar_estado_s1`, Respuesta RF-61 · P1) no decide
  * nada: quien iba a mitad de S1 en HubSpot recibiría otra vez el correo 1. Quien la llama (`manejarPendientesSalidas`)
@@ -16,6 +16,7 @@
  */
 import { z } from "zod";
 import { armarCorreoS1, primerNombre, TOTAL_CORREOS_S1 } from "@/content/email-s1";
+import { puedeRecibirMarketing } from "@/lib/correos/frecuencia";
 import {
   aMs,
   CALIENTE_DURA_MS,
@@ -145,6 +146,9 @@ function urlLeads(config: SupabaseConfig, ahora: Date): string {
 export function siguienteCorreoS1(lead: FilaLeadS1, ahora: Date): number | null {
   if (!lead.email || lead.calificacion !== "califica" || lead.consentimiento_marketing !== true) return null;
   if (yaAgendo(lead.citas)) return null;
+  // RN-25: nunca dos correos de marketing con menos de 2 días, en ninguna rama (también la entrada `s1-e1`). La fecha
+  // es de la persona, no de la secuencia: suma lo que recibió de SE. Los mínimos de RN-10 siguen abajo.
+  if (!puedeRecibirMarketing([lead.correo_ultimo_envio], ahora)) return null;
   const ahoraMs = ahora.getTime();
   const estado = lead.correo_estado ?? "";
 

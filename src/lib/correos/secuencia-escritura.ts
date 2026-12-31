@@ -21,6 +21,7 @@ import { preguntas } from "@/content/escritura";
 import { armarCorreoSe, codigoCorreoSe, TOTAL_CORREOS_SE } from "@/content/email-escritura";
 import { primerNombre } from "@/content/email-s1";
 import { enlaceEntradaSaas, SAAS_ESCRITURA_URL } from "@/lib/enlaces-saas";
+import { puedeRecibirMarketing } from "@/lib/correos/frecuencia";
 import {
   aMs,
   clicNoCuenta,
@@ -49,9 +50,6 @@ export const ENTRADA_DESDE_MS = 7 * DIA;
 
 /** RF-53: días desde el correo anterior para cada correo de la secuencia. */
 export const ESPERA_DIAS_SE: Readonly<Record<number, number>> = { 2: 3, 3: 7, 4: 2, 5: 7 };
-
-/** RF-53: nunca dos correos con menos de 2 días entre medio, en ninguna rama. */
-export const MINIMO_ENTRE_CORREOS_MS = 2 * DIA;
 
 /** Leads por pasada (Spec RF-44: el mismo tope de la cola). */
 export const MAX_LEADS_POR_PASADA = 50;
@@ -222,12 +220,14 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
   // Antes de cualquier rama: quien está en `prueba` o `cliente` no recibe nada más, tenga el estado de correo que
   // tenga y haya pasado o no por una cita (un correo de prospección a un cliente contradice RF-53 y RN-19).
   if (ETAPAS_CONVERTIDAS.has(lead.etapa_venta ?? "")) return null;
+  // RF-53 · RN-25: nunca dos correos de marketing con menos de 2 días, en ninguna rama (también la entrada `se-e1`,
+  // venga de donde venga). Una sola regla para todas las secuencias (`frecuencia.ts`).
+  if (!puedeRecibirMarketing([lead.correo_ultimo_envio], ahora)) return null;
 
   const ahoraMs = ahora.getTime();
   // Desde RF-61 `correo_paso` también guarda el paso de S1: solo cuenta si la secuencia es SE (C27: SE no cambia).
   const enCurso = lead.correo_secuencia === "se" ? paso(lead.correo_paso) : 0;
   const ultimo = aMs(lead.correo_ultimo_envio);
-  const esperoElMinimo = Number.isNaN(ultimo) || ahoraMs - ultimo >= MINIMO_ENTRE_CORREOS_MS;
 
   // Rama «demo hecha»: a `demo_hecha` solo se llega habiendo agendado, así que admite también a quien salió de la
   // secuencia por agendar o terminó la rama anterior (S4).
@@ -240,7 +240,7 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
     }
     const demo = momentoDemoHecha(lead.lead_eventos);
     if (Number.isNaN(demo) || ahoraMs - demo < ESPERA_DIAS_SE[4] * DIA) return null;
-    return esperoElMinimo ? 4 : null;
+    return 4;
   }
 
   // Entrada: sin secuencia todavía, sin cita y dentro de la ventana de 2 horas a 7 días desde que calificó.
@@ -261,8 +261,7 @@ export function siguienteCorreoSe(lead: FilaLeadSe, ahora: Date): number | null 
   if (enCurso < 1 || enCurso >= 3) return null;
   if (yaAgendo(lead.citas) || Number.isNaN(ultimo)) return null;
   const siguiente = enCurso + 1;
-  if (ahoraMs - ultimo < ESPERA_DIAS_SE[siguiente] * DIA) return null;
-  return esperoElMinimo ? siguiente : null;
+  return ahoraMs - ultimo >= ESPERA_DIAS_SE[siguiente] * DIA ? siguiente : null;
 }
 
 /** Lo que queda en `leads` al encolar el correo `numero` (el estado de SE vive solo en Supabase). */
