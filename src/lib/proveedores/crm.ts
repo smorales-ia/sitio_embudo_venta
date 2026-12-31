@@ -52,9 +52,31 @@ export interface NegocioModificado {
   email: string;
 }
 
+/**
+ * El estado de la secuencia S1 de un contacto tal como lo guardaba el CRM antes de RF-61, ya validado: solo valores que
+ * son opción, fechas en ISO 8601 y el email en minúsculas. Lo copia a `leads` una sola vez la salida
+ * `importar_estado_s1` (Respuesta RF-61 · P1).
+ */
+export interface EstadoCorreoS1 {
+  email: string;
+  paso: number | null;
+  estado: string;
+  ultimoEnvio: string | null;
+  ultimaApertura: string | null;
+  ultimoClic: string | null;
+  clics: number | null;
+  agendoDesde: string | null;
+  interes: string | null;
+}
+
 export interface ProveedorCrm {
   upsertContacto(lead: LeadRow): Promise<{ idExterno: string }>;
   crearNegocio(lead: LeadRow, etapa: EtapaVenta): Promise<{ idExterno: string }>;
   moverNegocio(idExterno: string, etapa: EtapaVenta): Promise<void>;
   negociosModificadosDesde(desde: Date): Promise<NegocioModificado[]>;
+  /**
+   * Opcional: el estado de S1 que el CRM guardaba (RF-61). Un CRM que no lo tiene no lo ofrece, y la salida
+   * `importar_estado_s1` espera `pendiente` sin gastar intentos.
+   */
+  estadoCorreoS1?(): Promise<EstadoCorreoS1[]>;
 }

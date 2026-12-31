@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-30T20:40:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "parcial" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-03",
+      "tipo": "leccion",
+      "resumen": "En la etapa de pruebas faltó buscar en todo src las aserciones que el cambio vuelve falsas; solo se ajustaron las del test vecino y el gate quedó rojo en otro archivo.",
+      "causa_raiz": "integracion-cerebro.test.ts fija la lista literal de tipo=in.(…) y lee migraciones por nombre; no es vecino de salidas.ts.",
+      "solucion": "Buscar con Grep en src/**/*.test.ts las cadenas y listas que la spec cambia (tipos de la cola, columnas nuevas) y correr la suite completa en la etapa de pruebas.",
+      "firma": "tests/aserciones-exactas-fuera-del-vecino",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Tras el ajuste: Test Files 56 passed (56) · Tests 640 passed (640). Antes (04-gate.json): 638/640." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-04",
+      "tipo": "leccion",
+      "resumen": "alcance.mjs verificar solo mira lo commiteado: un CE1 OK antes del commit no dice nada de un archivo recién tocado.",
+      "firma": "alcance/ce1-solo-commiteado",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "scripts/fabrica/alcance.mjs", "linea": 232, "extracto": "git(['diff', '--name-only', `${base}...HEAD`])" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "CE1 OK · 46 archivos (con integracion-cerebro.test.ts modificado sin commitear y fuera de §4)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

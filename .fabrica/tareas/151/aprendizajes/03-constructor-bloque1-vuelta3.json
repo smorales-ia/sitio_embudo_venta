@@ -1,0 +1,69 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T21:35:00Z",
+  "paso": "construccion",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "seccion": "Vuelta 3", "util": "si" },
+      { "ruta": "src/lib/correos/motor.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-v3-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: lo común de las dos secuencias (paso, CITA_OCUPA, yaAgendo, aMs) se importa de motor.ts en vez de mantener copias; la búsqueda de copias locales sale vacía.",
+      "firma": "metodo/reutilizar-lo-comun",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["FA-125"],
+      "evidencia": [
+        { "comando": "grep -nE \"^const (CITA_OCUPA|aMs|paso|yaAgendo)\" src/lib/correos/secuencia-*.ts", "extracto": "(sin salida, código 1)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el mismo grep sin salida",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-v3-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Cuando dos secuencias comparten una columna de estado (correo_paso), cada decisión lee la columna solo si correo_secuencia es la suya; si no, la de otra secuencia cambia el comportamiento de la que no se tocaba.",
+      "firma": "api/columna-compartida-entre-secuencias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts", "extracto": "«RF-61 · C27: SE en demo_hecha no lee el paso de S1» en verde" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el caso C27 de secuencia-escritura.test.ts",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-v3-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: SE sigue topando por filas leídas (50); igualarla a S1 queda como nota en el informe y no como cambio, porque C27 pide que SE no cambie.",
+      "firma": "metodo/nota-no-cambio",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files  56 passed (56) · Tests  642 passed (642)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T00:10:00Z",
+  "paso": "aprobacion-bloque2-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/bloques/1/01-spec.md", "seccion": "RF-61 · C27", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads 143-176, siguienteCorreoSe 182-242", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "seccion": "segmentoDe y transicionSegmento 115-193", "util": "si" },
+      { "ruta": "src/lib/integracion-seguimiento.test.ts", "seccion": "cumpleFiltro y comparar 98-115", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-b2-04",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Al acotar la lectura de SE para que quien terminó SE no ocupe cupo, el filtro dejó fuera también a quien terminó la S1 y pasó a s3: el pendiente pedía no bloquear a S1 y no hubo caso que lo midiera.",
+      "sintoma": "s3/terminado/paso 7 con demo_hecha no calza con ninguna rama del or= de urlLeads; siguienteCorreoSe le daría 4, pero la pasada nunca lo lee.",
+      "causa_raiz": "El pendiente de la vuelta 1 nombró la condición de no bloqueo (RF-61 · C27) pero el caso de probador-rojo solo cubrió la exclusión (s3 con fila se) y la rama corta; el estado al que llega quien termina la S1 tras pasadaSegmentos (s3, no s1) no tenía prueba, y la prueba C27 usa s1.",
+      "solucion": "Excluir en la lectura solo el paso exacto con que SE termina (correo_paso.gte.6 como salida) y que probador-rojo sume el caso s3/terminado/7 sin fila se.",
+      "prevencion": "Cuando el aprobador pide a probador-rojo un caso de exclusión, pide en el mismo pendiente su gemelo de presencia para cada estado real desde el que se llega al filtro (aquí: el estado tras la transición de segmento, no el de la secuencia de origen).",
+      "firma": "factory/exclusion-sin-gemelo-de-presencia",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 164, "extracto": "\"and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado))\"" },
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 145, "extracto": "if (secuencia === \"s1\" && estado === \"terminado\") return \"s3\";" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 175, "extracto": "correo_estado: numero >= TOTAL_CORREOS_S1 ? \"terminado\" : \"activo\"," }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-b2-05",
+      "tipo": "leccion",
+      "resumen": "Un filtro PostgREST que excluye por columnas debe acotarse al valor exacto que distingue el caso (aquí el paso 5 de SE), no a un rango que comparten otras secuencias.",
+      "firma": "api/postgrest-filtro-exclusion-por-valor-exacto",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "linea": 10, "extracto": "correo_paso.gte.${TOTAL_CORREOS_SE + 1}" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

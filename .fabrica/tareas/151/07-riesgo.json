@@ -1,0 +1,96 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: .fabrica/tareas/151/estado.json — alto — tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 4 bloques",
+    "script: supabase/migrations/20261230120000_campana_segmentos.sql — alto — migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)",
+    "script: * — medio — más de 400 líneas cambiadas (2309)",
+    "script: src/app/api/email/enviado/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/email/enviado/route.ts — medio — borra un archivo",
+    "script: src/app/api/email/pendientes/route.ts — medio — Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)",
+    "script: src/app/api/email/pendientes/route.ts — medio — borra un archivo",
+    "script: src/lib/email/secuencia.test.ts — medio — borra un archivo",
+    "script: src/lib/email/secuencia.ts — medio — borra un archivo",
+    "script: src/lib/proveedores/hubspot-crm.ts — medio — cliente de HubSpot: escribe contactos en el portal de producción (src/lib/**/*hubspot*)",
+    "script: src/lib/salidas.ts — medio — cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción (src/lib/salidas.ts)",
+    "script: src/lib/supabase.ts — medio — escritura en la fuente principal de leads (tabla leads de producción) (src/lib/supabase.ts)",
+    "juicio: (tanda) — alto — no subo: el script ya da alto y es el máximo; el juicio lo confirma por cuatro causas propias (abajo). Sin auto-merge: lo mezcla Sergio, con la etiqueta de revisión",
+    "juicio: src/app/api/email/pendientes/route.ts y src/app/api/email/enviado/route.ts — alto — se borran las dos rutas que llama el workflow embudo-email-envios, publicado en el n8n iapro · PRODUCCIÓN (n8n/workflows/pruebas/embudo-email-envios.json las sigue nombrando y no cambia en el diff); tras el despliegue recibe 404 cada 10 minutos hasta que Sergio lo despublique (01-spec-INT-1.md §6, paso 3). Cambio en el orquestador que el gate no puede verificar",
+    "juicio: supabase/migrations/20261230120000_campana_segmentos.sql — alto — escritura irreversible en leads de producción: importar_estado_s1 copia el estado de S1 desde el CRM y pone consentimiento_marketing = false a quien tiene baja o queja; el trigger leads_crm_cambio rehecho encola una salida crm por cada cambio de correo_* (cambia lo que un trigger de leads encola, skill plataforma-automatizacion)",
+    "juicio: src/lib/salidas.ts — alto — orden de despliegue que el gate no verifica: si el código llega a main antes que la migración, COLUMNAS_LEAD_CRM pide correo_ultima_apertura y la pasada crm se salta entera (upsert_contacto, negocio y mover_negocio dejan de salir), y POST /api/email/brevo responde 502 en las aperturas de s1-e<n> (05-rev-codigo del bloque 4, bajas). La migración va antes de mezclar a main (Respuesta INT-1 · P1)",
+    "juicio: src/lib/proveedores/hubspot-crm.ts — medio — cambia qué se escribe en HubSpot (skill plataforma-datos): upsertContacto suma las 9 propiedades iapro_email_* e iapro_interes en el único portal real, y estadoCorreoS1 lee todos los contactos con estado de S1 (la búsqueda corta en 50 páginas sin avisar, 05-rev-seguridad del bloque 1, baja). Las opciones calzan con Spec §2.1.1 en el test, pero el gate no las mide contra el portal",
+    "juicio: src/lib/correos/secuencia-diagnostico.ts, segmentos.ts, frecuencia.ts y secuencia-escritura.ts — medio — S1 cambia de motor y manda correos reales por la cola; la primera pasada pasa a s3 a todos los califica con consentimiento sin nada por delante (D9) y puede encolar cientos de upsert al CRM. Lógica nueva con su test (secuencia-diagnostico, segmentos, frecuencia, integracion-campana: 699/699 en el gate de c8ab5bf)",
+    "juicio: descartes de los 4 bloques — sin cambio — ningún hallazgo alta descartado; la única media descartada (email en la URL de la lectura del contacto en src/lib/hubspot.ts, bloque 4) ya existía en origin/dev y ese archivo no está en el diff: razón sólida. Las bajas quedan como deuda para «Pendientes» del PR"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": ".fabrica/tareas/151/estado.json",
+        "nivel": "alto",
+        "regla": "tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 4 bloques"
+      },
+      {
+        "archivo": "supabase/migrations/20261230120000_campana_segmentos.sql",
+        "nivel": "alto",
+        "regla": "migración de Supabase: se aplica a mano en la base de producción y no se deshace (supabase/migrations/**)"
+      },
+      {
+        "archivo": "*",
+        "nivel": "medio",
+        "regla": "más de 400 líneas cambiadas (2309)"
+      },
+      {
+        "archivo": "src/app/api/email/enviado/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/email/enviado/route.ts",
+        "nivel": "medio",
+        "regla": "borra un archivo"
+      },
+      {
+        "archivo": "src/app/api/email/pendientes/route.ts",
+        "nivel": "medio",
+        "regla": "Route Handlers: la única puerta del navegador a HubSpot (src/app/api/**)"
+      },
+      {
+        "archivo": "src/app/api/email/pendientes/route.ts",
+        "nivel": "medio",
+        "regla": "borra un archivo"
+      },
+      {
+        "archivo": "src/lib/email/secuencia.test.ts",
+        "nivel": "medio",
+        "regla": "borra un archivo"
+      },
+      {
+        "archivo": "src/lib/email/secuencia.ts",
+        "nivel": "medio",
+        "regla": "borra un archivo"
+      },
+      {
+        "archivo": "src/lib/proveedores/hubspot-crm.ts",
+        "nivel": "medio",
+        "regla": "cliente de HubSpot: escribe contactos en el portal de producción (src/lib/**/*hubspot*)"
+      },
+      {
+        "archivo": "src/lib/salidas.ts",
+        "nivel": "medio",
+        "regla": "cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción (src/lib/salidas.ts)"
+      },
+      {
+        "archivo": "src/lib/supabase.ts",
+        "nivel": "medio",
+        "regla": "escritura en la fuente principal de leads (tabla leads de producción) (src/lib/supabase.ts)"
+      }
+    ],
+    "lineas": 2309,
+    "lineas_fabrica": 9323,
+    "lineas_tests": 3819,
+    "archivos": 120,
+    "confirmacion": null
+  }
+}

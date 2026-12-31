@@ -296,7 +296,8 @@ describe("RF-44 · cola de salida", () => {
     expect(p[0].body.estado).toBe("fallida");
     expect(typeof p[0].body.error).toBe("string");
     expect((p[0].body.error as string).length).toBeGreaterThan(0);
-    const urls = lecturas(f).filter((u) => u.includes("/rest/v1/salidas"));
+    // La lectura por `clave` del estado de la importación de S1 (RF-61) no es una lectura de la cola.
+    const urls = lecturas(f).filter((u) => u.includes("/rest/v1/salidas") && !u.includes("clave="));
     expect(urls.length).toBeGreaterThan(0);
     for (const u of urls) expect(u).toContain("intentos=lt.5");
   });
@@ -357,8 +358,9 @@ describe("RF-51 · negocio y movimientos por la cola", () => {
 
     const lecturaCrm = lecturas(f).find((u) => u.includes("destino=eq.crm"));
     expect(lecturaCrm).toBeDefined();
+    const tipos = /tipo=in\.\(([^)]*)\)/.exec(lecturaCrm!)?.[1].split(",");
+    expect(tipos).toEqual(expect.arrayContaining(["upsert_contacto", "negocio", "mover_negocio"]));
     for (const trozo of [
-      "tipo=in.(upsert_contacto,negocio,mover_negocio)",
       "estado=eq.pendiente",
       "intentos=lt.5",
       "order=creado_en.asc",
@@ -538,6 +540,212 @@ describe("RF-44 · alta de salidas y migración", () => {
     const bloque = sql.match(/create table if not exists public\.salidas \(([\s\S]*?)\n\);/i);
     expect(bloque).not.toBeNull();
     expect(bloque![1]).toMatch(/^\s*id_externo text\b/m);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// RF-61 · la copia del estado de S1 (una vez), S1 detrás de ella y el estado de correo hacia el CRM
+// ---------------------------------------------------------------------------------------------
+
+/** Lo que `estadoCorreoS1()` del adaptador devuelve de Ana (Spec RF-61 · C5). */
+const ESTADO_S1 = {
+  email: EMAIL,
+  paso: 3,
+  estado: "activo",
+  ultimoEnvio: "2026-12-12T13:00:00.000Z",
+  ultimaApertura: "2026-12-13T13:00:00.000Z",
+  clics: 1,
+  interes: "tibio",
+};
+const filaImportacion = (intentos: number) => ({
+  id: id(8),
+  tipo: "importar_estado_s1",
+  intentos,
+  creado_en: "2026-12-15T12:00:00.000Z",
+  lead_id: null,
+  carga: {},
+  leads: null,
+});
+const crmConEstado = (leer: () => Promise<never> = async () => [ESTADO_S1] as never) =>
+  Object.assign(crmSimulado(), { estadoCorreoS1: vi.fn(leer) });
+const crmCaido = () =>
+  crmConEstado(async () => {
+    throw new Error("HubSpot respondió 503");
+  });
+const URL_IMPORTAR = `${SB.url}/rest/v1/rpc/importar_estado_s1`;
+const esLecturaDeImportacion = (u: string) => decodeURIComponent(u).includes("clave=eq.crm:importar_estado_s1");
+
+/** Como `supabaseSimulado`, más la función de la copia (`rpc`: su estado) y las escrituras POST. */
+function conImportacion(o: Simulado & { rpc?: number } = {}) {
+  return vi.fn<typeof fetch>(async (url, init) => {
+    const u = String(url);
+    const metodo = init?.method ?? "GET";
+    if (metodo === "PATCH") return new Response(null, { status: 204 });
+    if (u === URL_IMPORTAR) {
+      return new Response(JSON.stringify({ actualizados: 1, sin_lead: 0 }), { status: o.rpc ?? 200 });
+    }
+    if (metodo === "POST") return new Response(null, { status: 201 });
+    if (u.includes("destino=in.(correo,social)")) return responder(o.correoSocial ?? []);
+    if (u.includes("destino=eq.crm")) return responder(o.crm ?? []);
+    return responder(o.otros?.(u) ?? []);
+  });
+}
+const llamadasImportar = (f: F) => f.mock.calls.filter(([u]) => String(u) === URL_IMPORTAR);
+
+describe("RF-61 · copia del estado de S1 por la cola", () => {
+  it("C6 · la importación copia por email y cierra la salida", async () => {
+    const f = conImportacion({ crm: [filaImportacion(0)] });
+    const orden: string[] = [];
+    const registrado = vi.fn<typeof fetch>(async (url, init) => {
+      if (String(url) === URL_IMPORTAR) orden.push("rpc");
+      if (init?.method === "PATCH" && String(url).includes(`id=eq.${id(8)}`)) orden.push("patch");
+      return f(url, init);
+    });
+    const crm = crmConEstado(async () => {
+      orden.push("estado");
+      return [ESTADO_S1] as never;
+    });
+    const { r, logger } = await pasada(registrado, { crm });
+
+    expect(r.status).toBe(200);
+    expect(crm.estadoCorreoS1).toHaveBeenCalledTimes(1);
+    expect(orden).toEqual(["estado", "rpc", "patch"]);
+
+    const rpc = llamadasImportar(registrado);
+    expect(rpc).toHaveLength(1);
+    expect(rpc[0][1]?.method).toBe("POST");
+    const cuerpo = JSON.parse(String(rpc[0][1]?.body)) as { p_filas: unknown[] };
+    expect(cuerpo.p_filas).toHaveLength(1);
+    expect(JSON.stringify(cuerpo.p_filas)).toContain(EMAIL);
+    for (const [u] of registrado.mock.calls) {
+      expect(String(u)).not.toContain("@");
+      expect(String(u)).not.toContain("%40");
+    }
+
+    const cierre = parcheDe(registrado, 8);
+    expect(cierre).toHaveLength(1);
+    expect(cierre[0].url).toContain("/rest/v1/salidas");
+    expect(cierre[0].url).toContain("estado=eq.pendiente");
+    expect(cierre[0].body).toMatchObject({ estado: "hecha", hecha_en: AHORA.toISOString() });
+
+    const registros = [...logger.log.mock.calls, ...logger.error.mock.calls].map((c) => String(c[0]));
+    const importado = registros.find((l) => l.includes("s1_importado"));
+    expect(importado).toBeDefined();
+    expect(Object.values(JSON.parse(importado!) as Record<string, unknown>).some((v) => typeof v === "number")).toBe(true);
+    expect(textoLogs(logger)).not.toContain(EMAIL);
+  });
+
+  it("C7 · sin CRM espera y un fallo suma un intento", async () => {
+    for (const crm of [null, crmSimulado()]) {
+      const f = conImportacion({ crm: [filaImportacion(2)] });
+      await pasada(f, { crm });
+      expect(lecturas(f).some((u) => u.includes("destino=eq.crm"))).toBe(true);
+      expect(parcheDe(f, 8)).toHaveLength(0);
+      expect(llamadasImportar(f)).toHaveLength(0);
+    }
+
+    const lanza = conImportacion({ crm: [filaImportacion(2)] });
+    await pasada(lanza, { crm: crmCaido() });
+    const p = parcheDe(lanza, 8);
+    expect(p).toHaveLength(1);
+    expect(p[0].url).toContain("intentos=eq.2");
+    expect(p[0].body).toEqual({ intentos: 3, error: "HubSpot respondió 503" });
+    expect(llamadasImportar(lanza)).toHaveLength(0);
+
+    const sinFuncion = conImportacion({ crm: [filaImportacion(2)], rpc: 503 });
+    await pasada(sinFuncion, { crm: crmConEstado() });
+    expect(llamadasImportar(sinFuncion)).toHaveLength(2);
+    const q = parcheDe(sinFuncion, 8);
+    expect(q).toHaveLength(1);
+    expect(q[0].body.intentos).toBe(3);
+    expect(q[0].body).not.toHaveProperty("estado");
+
+    const ultimo = conImportacion({ crm: [filaImportacion(4)] });
+    await pasada(ultimo, { crm: crmCaido() });
+    expect(parcheDe(ultimo, 8)[0].body).toMatchObject({ intentos: 5, estado: "fallida" });
+
+    // Ya `hecha`: la cola no la vuelve a entregar (solo lee las pendientes).
+    const hecha = conImportacion({ otros: (u) => (esLecturaDeImportacion(u) ? [{ estado: "hecha" }] : []) });
+    const crm = crmConEstado();
+    await pasada(hecha, { crm });
+    expect(lecturas(hecha).find((u) => u.includes("destino=eq.crm"))).toContain("estado=eq.pendiente");
+    expect(crm.estadoCorreoS1).not.toHaveBeenCalled();
+    expect(llamadasImportar(hecha)).toHaveLength(0);
+  });
+
+  it("C8 · la cola le pasa a S1 el estado de la importación", async () => {
+    const leadS1 = {
+      id: id(7),
+      email: EMAIL,
+      nombre: "Ana Prueba",
+      empresa: "Empresa Prueba",
+      oferta: "diagnostico",
+      calificacion: "califica",
+      consentimiento_marketing: true,
+      proceso_principal: "ventas",
+      tamano_empresa: "11-50",
+      citas: [],
+      correo_secuencia: null,
+      correo_estado: null,
+      correo_paso: null,
+      correo_ultimo_envio: null,
+      correo_ultimo_clic: null,
+      interes: null,
+      creado_en: "2026-12-15T10:00:00.000Z",
+    };
+    const clavesS1 = (f: F) =>
+      f.mock.calls
+        .filter(([u, init]) => init?.method === "POST" && String(u).includes("/rest/v1/salidas"))
+        .map(([, init]) => (JSON.parse(String(init?.body)) as { clave: string }).clave)
+        .filter((clave) => /^secuencia:.*:s1-e/.test(clave));
+    const mundo = (importacion: unknown[] | number) => {
+      const interno = conImportacion({
+        otros: (u) => (u.includes("/rest/v1/leads?") && !u.includes("oferta=eq.escritura") ? [leadS1] : []),
+      });
+      return vi.fn<typeof fetch>(async (url, init) =>
+        esLecturaDeImportacion(String(url)) ? responder(importacion) : interno(url, init),
+      );
+    };
+
+    for (const importacion of [[{ estado: "pendiente" }], [{ estado: "fallida" }], [], 500]) {
+      const f = mundo(importacion);
+      const { r } = await pasada(f);
+      expect(r.status).toBe(200);
+      const urls = lecturas(f);
+      const lectura = urls.findIndex(esLecturaDeImportacion);
+      const cola = urls.findIndex((u) => u.includes("destino=eq.crm") && !esLecturaDeImportacion(u));
+      expect(cola).toBeGreaterThanOrEqual(0);
+      expect(lectura, JSON.stringify(importacion)).toBeGreaterThan(cola);
+      expect(urls[lectura]).toContain("/rest/v1/salidas?");
+      expect(clavesS1(f), JSON.stringify(importacion)).toEqual([]);
+    }
+
+    const hecha = mundo([{ estado: "hecha" }]);
+    await pasada(hecha);
+    expect(clavesS1(hecha)).toEqual([`secuencia:${id(7)}:s1-e1`]);
+  });
+
+  it("C19 · la pasada crm lleva el estado de correo al adaptador", async () => {
+    const correo = {
+      correo_secuencia: "s1",
+      correo_paso: 3,
+      correo_estado: "activo",
+      correo_ultimo_envio: "2026-12-12T13:00:00.000Z",
+      correo_ultima_apertura: "2026-12-13T13:00:00.000Z",
+      correo_ultimo_clic: "2026-12-13T13:05:00.000Z",
+      correo_clics: 2,
+      correo_agendo_desde: null,
+      interes: "tibio",
+    };
+    const f = supabaseSimulado({ crm: [filaCrm(4, 0, { ...leadPendiente, ...correo })] });
+    const crm = crmSimulado();
+    await pasada(f, { crm });
+
+    const lecturaCrm = lecturas(f).find((u) => u.includes("destino=eq.crm"));
+    const columnas = /leads\(([^)]*)\)/.exec(lecturaCrm ?? "")?.[1].split(",");
+    expect(columnas).toEqual(expect.arrayContaining(Object.keys(correo)));
+    expect(crm.upsertContacto).toHaveBeenCalledTimes(1);
+    expect(crm.upsertContacto).toHaveBeenCalledWith(expect.objectContaining(correo));
   });
 });
 

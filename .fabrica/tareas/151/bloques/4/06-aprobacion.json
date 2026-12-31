@@ -1,0 +1,17 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/hubspot.ts:221 (media) — la lectura del contacto por email de RF-43 (GET /crm/v3/objects/contacts/<email>?idProperty=email) pone el email en una URL hacia api.hubapi.com; INT-1 · C7 al pie de la letra no se cumple y el test la aparta por su forma exacta",
+      "razon": "ya existía en la rama de integración (origin/dev:src/lib/hubspot.ts:215 trae la misma lectura; git diff --name-only origin/dev...HEAD -- src/lib/hubspot.ts vacío) y hubspot.ts está en la lista de C12 que no puede cambiar, así que la spec no deja arreglarlo aquí; el test (integracion-campana.test.ts:904-912) aparta solo esa lectura por método, ruta e idProperty y exige que ninguna otra URL hacia HubSpot lleve un @. Se cumple el sentido de C7 (la tanda no suma ningún email en una URL). Va a «Pendientes» del PR para Sergio como tarea aparte (buscar el id con POST /crm/v3/objects/contacts/search o desde la respuesta del batch upsert)"
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/correos/secuencia-escritura.ts:669 (baja) — el arreglo de C4 toca secuencia-escritura.ts y segmentos.ts, fuera de la §4 de INT-1, aunque su §3 NO dice que un criterio roto se arregla en su bloque",
+      "razon": "desvío aceptado: los bloques 1 a 3 ya están cerrados y el defecto (RF-62 sumó lead_eventos.correo_secuencia a la lectura de SE) solo aparece al juntar los bloques, que es lo que INT-1 mide; los dos archivos están en la §4 de la tanda (CE1 CUMPLE, 117 archivos), el cambio es el mínimo (ante 42703 repite la lectura con la forma de origin/dev) y lo declaran 02-pruebas.md y 03-construccion.md §Desvíos (FA-128). Sin él SE, que ya está en producción, dejaba de enviar si el código llega antes que la migración, contra la Respuesta INT-1 · P1. El PR lo nombra"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T21:30:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-int1-v2-01",
+      "tipo": "leccion",
+      "resumen": "Una excepción en el §3 NO de INT-1 («no se modifica X salvo…») choca con el criterio que mide con git diff que X no cambia; hay que sacar X de ese pathspec en el mismo cambio o el auditor marca FAIL.",
+      "causa_raiz": "El pendiente pedía solo la línea del NO, pero C12 listaba src/lib/integracion-cerebro.test.ts en un git diff que debe salir vacío.",
+      "solucion": "Al sumar una excepción a un archivo «intocable», buscar con Grep ese archivo en los Verifica de la misma spec y ajustar el pathspec.",
+      "firma": "spec/excepcion-no-contra-diff-vacio",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "§5 C12", "extracto": "git diff --name-only origin/dev...HEAD -- … 'src/lib/integracion-cerebro.test.ts' … (versión anterior)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

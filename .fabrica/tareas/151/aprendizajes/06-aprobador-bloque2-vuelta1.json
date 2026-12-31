@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-30T23:30:00Z",
+  "paso": "aprobacion-bloque2-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "RF-62 §3 SÍ/NO, C6, C7, S4; RN-24 §3", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads 147-159, siguienteCorreoSe 179-226, entregar 507-558", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "RF-61 · C27 (317-349)", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "vista embudo_metrica 201-243", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué prefijo lleva un pendiente cuando falta un caso de prueba (no uno mal escrito) y el archivo de prueba está en el candado del constructor.",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", "prompt del aprobador"],
+        "respuesta_hallada_en": "no hay regla escrita: usé [probador-rojo], que hace que el director relance la etapa 2 solo para ese caso"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-b2-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "La vuelta de SE a s3 (RF-62 · C6) vuelve a abrirle la rama «demo hecha» de SE a quien ya recibió se-e5: el lead entra en un ciclo de marcas y correo_eventos falsos.",
+      "sintoma": "Para un lead se/terminado/paso 5/demo_hecha que pasa a 's3', siguienteCorreoSe devuelve 4 a los 2 días: la clave repetida evita reenviar, pero marcaDelEnvio y el correo_eventos 'enviado' sí corren.",
+      "causa_raiz": "SE distingue «terminó» solo con correo_secuencia = 'se' (enCurso, línea 190, y el filtro de urlLeads). La spec cambió correo_secuencia sin tocar correo_paso ni correo_estado y no midió qué lectores de SE dependen de ese campo; además puso «cualquier otra regla de secuencia-escritura.ts» en Alcance NO.",
+      "solucion": "En la rama demo_hecha, devolver null a quien está terminado con paso ≥ 5 y ya estuvo en SE (fila de lead_eventos con correo_secuencia 'se'), sin bloquear a quien viene de S1 (C27); quitarle el cupo en la lectura; probador-rojo suma el caso.",
+      "prevencion": "Cuando una spec cambia el valor de una columna que otra pasada usa para decidir (aquí correo_secuencia), el redactor busca con Grep cada lectura de esa columna en src/lib/ y escribe un criterio con el efecto en esa pasada, aunque la ponga en Alcance NO.",
+      "firma": "spec/cambio-de-columna-sin-mirar-sus-lectores",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 154, "extracto": "and(etapa_venta.eq.demo_hecha,or(correo_secuencia.is.null,correo_secuencia.neq.se,…))" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 190, "extracto": "const enCurso = lead.correo_secuencia === \"se\" ? paso(lead.correo_paso) : 0;" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 542, "extracto": "marcaDelEnvio(lead, numero, ahora)," },
+        { "ruta": ".fabrica/tareas/151/01-spec.md", "linea": 140, "extracto": "Cualquier otra regla de `secuencia-escritura.ts`: ventana, ramas, salida de SE…" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/redactor-spec.md",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-b2-02",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Sumar una condición al trigger leads_evento_cambio multiplica las filas de lead_eventos que la vista embudo_metrica y momentoDemoHecha leen como el momento de la demo.",
+      "sintoma": "Con correo_secuencia en el when, cada cambio de segmento de un lead en demo_hecha deja otra fila con etapa_venta 'demo_hecha': la métrica mensual la cuenta en cada mes y Math.max corre el reloj de se-e4.",
+      "causa_raiz": "Los lectores de lead_eventos suponían una fila por cambio de etapa; la spec amplió el trigger sin revisar a quién lee esa tabla.",
+      "solucion": "La vista toma min(creado_en) por lead para demo_hecha y momentoDemoHecha usa Math.min.",
+      "prevencion": "Antes de sumar una condición a un trigger que inserta en una tabla de historial, buscar cada lector de esa tabla (vistas en supabase/migrations y lecturas en src/lib) y decidir si cuenta filas o momentos.",
+      "firma": "datos/trigger-de-historial-cambia-sus-lectores",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 217, "extracto": "select e.lead_id, e.creado_en, 'demo_hecha' from public.lead_eventos e where e.etapa_venta = 'demo_hecha'" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 171, "extracto": "return momentos.length > 0 ? Math.max(...momentos) : Number.NaN;" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-b2-03",
+      "tipo": "decision_tomada",
+      "resumen": "Un caso de prueba que falta, en un archivo del candado, va como pendiente [probador-rojo], aunque la regla nombra ese prefijo solo para un test mal escrito.",
+      "firma": "fabrica/caso-faltante-en-archivo-del-candado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/02-pruebas.md", "linea": 58, "extracto": "src/lib/correos/segmentos.test.ts (nuevo)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

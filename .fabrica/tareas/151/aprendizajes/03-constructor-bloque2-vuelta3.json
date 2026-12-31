@@ -1,0 +1,55 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T00:05:00Z",
+  "paso": "construccion",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "seccion": "vuelta 2 · Desvíos", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "urlLeads y siguienteCorreoSe, líneas 143-245", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.test.ts", "seccion": "casos RF-61 · C27 y RF-62 · C6, líneas 371-428", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Si dos secuencias comparten la columna del paso, el filtro excluye el paso exacto con que termina la propia, no todo paso mayor: la S1 termina en 7.",
+      "sintoma": "La rama and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,...)) dejaba fuera a s3/terminado/7 (S1 terminada) y nunca recibía se-e4.",
+      "solucion": "Sumar correo_paso.gte.${TOTAL_CORREOS_SE + 1} dentro del or de la cuarta rama de leQuedaSe.",
+      "firma": "datos/paso-compartido-entre-secuencias",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61", "RF-62"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 57 passed (57) · Tests 682 passed (682)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: la deuda baja que cambia comportamiento sin criterio en la spec (terminoSeCompleta sin 'terminado') no se aplica en la última vuelta; se deja anotada con el camino que abriría.",
+      "firma": "metodo/deuda-baja-sin-criterio-no-se-aplica",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

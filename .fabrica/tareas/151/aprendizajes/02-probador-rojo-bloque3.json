@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T00:55:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "El candado del probador niega armar una copia descartable que enlace node_modules; el rojo se revisa entonces por lectura de la suite.",
+      "sintoma": "Al copiar el repo a /tmp para correr los casos contra una implementación descartable, el comando fue negado.",
+      "solucion": "No se rodeó: se revisaron por búsqueda las filas de otras pruebas que entran a una secuencia con un envío previo.",
+      "firma": "factory/candado-copia-descartable",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "tar del repo a un directorio temporal y enlace simbólico a node_modules",
+          "extracto": "Bloqueado por el candado de probador-rojo (.claude/hooks/candado.mjs): «…/node_modules» es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos."
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

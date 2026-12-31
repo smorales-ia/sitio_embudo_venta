@@ -20,7 +20,8 @@ export function leerConfigSupabase(env: Record<string, string | undefined>): Sup
   return { url, key };
 }
 
-export type LeadRow = Record<string, string | boolean | null>;
+/** Una fila de `leads`; los números son las columnas enteras (`correo_paso`, `correo_clics`, Spec RF-61). */
+export type LeadRow = Record<string, string | number | boolean | null>;
 
 /** Convierte el lead validado en una fila de `leads`. Solo incluye las columnas que vienen. */
 export function toLeadRow(lead: Lead, ahora: Date = new Date()): LeadRow {

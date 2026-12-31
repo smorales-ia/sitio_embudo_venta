@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-30T23:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "RF-62 §3, C8-C19 · RN-24 C18-C19", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3, 5", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "seccion": "líneas 119-146 (leads_registrar_evento original)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "En una tanda, el diff de seguridad del bloque k se mide desde la última mezcla de dev anterior al bloque, no desde origin/dev: así no se re-revisa el bloque 1 y el informe habla solo de lo nuevo.",
+      "causa_raiz": "git diff origin/dev...HEAD trae los 25 archivos de toda la tanda (bloque 1 incluido); el bloque 2 son 6.",
+      "solucion": "git log --oneline origin/dev..HEAD para ubicar el commit «mezcla dev en #151» previo al bloque y diffear desde él (9edf2b5...HEAD), leyendo igual entero cada archivo tocado.",
+      "firma": "factory/diff-por-bloque-en-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff --stat origin/dev...HEAD -- ':(exclude).fabrica'", "extracto": "25 files changed, 3429 insertions(+), 1292 deletions(-)" },
+        { "comando": "git diff --stat 9edf2b5...HEAD -- ':(exclude).fabrica'", "extracto": "6 files changed, 1127 insertions(+), 8 deletions(-)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Al redefinir con create or replace una función security definer en una migración nueva, el constructor conservó search_path = '' y agregó el revoke execute from public, anon, authenticated que la versión original no tenía.",
+      "prevencion": "Revisar siempre la función original (git show o la migración anterior) y comparar security definer, search_path y revokes: un create or replace que los pierda abre la función a anon.",
+      "firma": "plataforma-supabase/security-definer-revoke",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-62"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 130, "extracto": "security definer / set search_path = ''" },
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 140, "extracto": "revoke execute on function public.leads_registrar_evento() from public, anon, authenticated;" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 123, "extracto": "la versión original no traía revoke" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/migracion-campana-segmentos.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba sobre el texto de cada migración: toda `create or replace function` con `security definer` va seguida de `set search_path = ''` y de un `revoke execute ... from public, anon, authenticated` para esa misma firma.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Leer el cuerpo de un error 4xx de PostgREST para sacar su `code` es seguro si se parsea con zod a un solo campo y se descarta el resto: el `message`/`details` de un 409 puede traer el valor de la columna en conflicto (el email).",
+      "firma": "plataforma-supabase/error-4xx-solo-code",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 96, "extracto": "codigoDelError: z.object({ code: z.string() }).safeParse(cuerpo) → devuelve solo code; nada del cuerpo va al log" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'res.json' src/lib/salidas.ts: el único uso en el camino de error pasa por un schema de un campo.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
