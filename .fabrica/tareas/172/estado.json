@@ -2,7 +2,7 @@
   "id": "172",
   "titulo": "El logo del encabezado debe llevar a la oferta en que está la persona",
   "rama": "fabrica/172-logo-encabezado-lleva-oferta",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "bajo",
   "bloqueo": null,
@@ -66,6 +66,12 @@
       "etapa": "auditoria",
       "resultado": "PASA",
       "fecha": "2026-12-31T02:07:43.982Z",
+      "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/175",
+      "fecha": "2026-12-31T02:09:50.279Z",
       "sesion": "cse_019NUukBJz7BgzmSaLZZk8Nb"
     }
   ],
