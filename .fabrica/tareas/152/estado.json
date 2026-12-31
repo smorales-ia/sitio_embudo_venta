@@ -1,0 +1,24 @@
+{
+  "id": "152",
+  "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
+  "rama": "fabrica/152-campana-correo-b-s2",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-31T02:49:45.848Z",
+      "sesion": "cse_019NUuk9rsCbY6NDu4g7oM8P"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
