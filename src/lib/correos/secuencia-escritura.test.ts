@@ -368,6 +368,30 @@ describe("RF-53 · secuencia SE: entrada, mínimos y armado de 5 correos", () =>
     expect(parchesDe(f, uid(3))).toHaveLength(0);
   });
 
+  it("RF-61 · C27 · quien terminó la S1 y pasó a s3 sigue recibiendo se-e4 al llegar a demo_hecha", async () => {
+    // Terminó la S1 (paso 7), el segmento lo pasó a s3 sin tocar paso ni estado y nunca estuvo en SE: el paso es de la
+    // S1, así que no le puede quitar el cupo en la lectura de SE.
+    const deS1EnS3 = lead(MARTES_10, {
+      creado_en: hace(MARTES_10, 40 * D),
+      etapa_venta: "demo_hecha",
+      citas: [{ estado: "hecha" }],
+      correo_secuencia: "s3",
+      correo_estado: "terminado",
+      correo_paso: 7,
+      correo_ultimo_envio: hace(MARTES_10, 10 * D),
+      lead_eventos: [{ etapa_venta: "demo_hecha", correo_secuencia: "s3", creado_en: hace(MARTES_10, 12 * D) }],
+    });
+
+    expect(siguienteCorreoSe(deS1EnS3 as unknown as FilaLeadSe, MARTES_10)).toBe(4);
+
+    const { f } = await correr([deS1EnS3], MARTES_10);
+    expect(admiteLaLectura(lecturasLeads(f)[0], deS1EnS3)).toBe(true);
+
+    expect(claves(f)).toEqual([`secuencia:${UUID}:se-e4`]);
+    expect(parchesDe(f, UUID)).toHaveLength(1);
+    expect(parchesDe(f, UUID)[0].body).toMatchObject({ correo_secuencia: "se", correo_paso: 4, correo_estado: "activo" });
+  });
+
   it("RF-62 · C6 · quien terminó SE completa y volvió a s3 no recibe otra vez se-e4", async () => {
     // Las dos vienen de s3 y pasaron por SE: la fila `se` de `lead_eventos` la dejó el trigger al entrar.
     const volvioAs3 = (id: string, correo_paso: number) =>

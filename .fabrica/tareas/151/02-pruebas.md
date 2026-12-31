@@ -1,37 +1,29 @@
-# Pruebas en rojo · tarea 151 · bloque 2/4 (RF-62 · RN-24) · vuelta 2
+# Pruebas en rojo · tarea 151 · bloque 2/4 (RF-62 · RN-24) · vuelta 3
 
 ## Criterio → test
 `S` = `src/lib/correos/segmentos.test.ts`. `E` = `src/lib/correos/secuencia-escritura.test.ts`.
 
-### Vuelta 2 (pendiente `[probador-rojo]` de `06-aprobacion.json`)
+### Vuelta 3 (pendiente `[probador-rojo]` de `06-aprobacion.json`)
 | Cn | Test | Nombre del caso | Falla con |
 |---|---|---|---|
-| RF-62 C6 · RF-53 · RN-19 | E | «RF-62 · C6 · quien terminó SE completa y volvió a s3 no recibe otra vez se-e4» | `expected 4 to be null` (`siguienteCorreoSe`, código de 0160be4) |
+| RF-61 C27 · RF-62 C6 | E | «RF-61 · C27 · quien terminó la S1 y pasó a s3 sigue recibiendo se-e4 al llegar a demo_hecha» | `expected false to be true` en `admiteLaLectura` (código de e12be0b) |
 
-El caso lleva su gemelo de presencia: quien cerró la rama corta (se-e3, paso 3), volvió a `s3` y tuvo su demo sigue
-recibiendo se-e4. De quien terminó SE completa afirma además que la lectura de SE no lo admite, que no se encola nada,
-que no hay `PATCH` ni fila en `correo_eventos`.
+El lead del caso: `escritura`, `s3` / `terminado` / paso 7, `demo_hecha`, sin fila `se` en `lead_eventos`. Afirma que
+`siguienteCorreoSe` da 4 (ya pasa), que la lectura de SE lo admite (falla), y que la pasada encola `se-e4` una vez con
+un solo `PATCH` a su `id` (`se` · paso 4 · `activo`).
 
-### Vuelta 1 (ya en verde con 0160be4)
+### Vueltas anteriores (ya en verde)
 - RF-62 · C1 a C6 y C8 a C19: `S`, con los nombres de la spec. RF-62 · C7: `E`.
 - RN-24 · C1 a C19: `S`, con los nombres de la spec.
+- Vuelta 2: «RF-62 · C6 · quien terminó SE completa y volvió a s3 no recibe otra vez se-e4» (`E`).
 
 ## Comando corrido
-`pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-escritura.test.ts`
-→ 67 pasados · 1 fallido (el caso nuevo).
+`pnpm exec vitest run src/lib/correos/secuencia-escritura.test.ts`
+→ 31 pasados · 1 fallido (el caso nuevo).
 
-`pnpm typecheck` en verde. `eslint` de los dos archivos: 0 errores y 1 aviso que ya existía (`ENLACE_AGENDA`).
+`pnpm typecheck` en verde. `eslint` del archivo: 0 errores y 1 aviso que ya existía (`ENLACE_AGENDA`).
 
-No se comprobó el verde con un arreglo descartable: el candado negó la copia de `src/` fuera del árbol.
-
-## Para el constructor
-- La señal «ya estuvo en SE» de `lead_eventos` pide sumar `correo_secuencia` a `lead_eventos(…)` en `urlLeads` y a
-  `eventoSchema`. `S` se ajustó para que eso no haga pasar la lectura de SE por la de segmentos.
-- `admiteLaLectura` (en `E`) lee el `or=(…)` con `and`, `or`, `eq`, `neq`, `lt`, `gte`, `is.null` y `not.is.null` sobre
-  columnas de `leads`, y también un embebido con alias: `se:lead_eventos(correo_secuencia)` +
-  `se.correo_secuencia=eq.se` + `se.is.null` dentro del `or`. No entiende un filtro puesto fuera del `or`.
-- En el caso de RF-61 · C27, `completoSe` no tiene fila `se` en `lead_eventos` y la lectura debe seguir sin admitirlo:
-  la exclusión por `correo_secuencia = 'se'` y paso 5 no se puede reemplazar por la del historial; se suma.
+El verde con el arreglo pedido no se ejecutó (el probador no toca código). `admiteLaLectura` ya entiende `gte` numérico.
 
 ## Criterios sin test
 - Ninguno. La segunda verificación de RF-62 C19 (`git diff … --diff-filter=A -- src/app/api n8n` vacío) es una
