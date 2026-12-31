@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "issue": 152,
+  "fecha": "2026-12-31T04:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda; Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 RN-13; §2.7 RF-63, RF-64; §2.7.1; §6.3 RF-44", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0, §3, §4, §5, §6.7, §6.8, §8", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "Tanda B", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas, encolarSalida, armarSalida", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "parcial" },
+      { "ruta": "src/app/email/baja/page.tsx", "util": "si" },
+      { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "util": "si" },
+      { "ruta": "src/lib/enlaces-saas.test.ts", "seccion": "C4 (USOS_TOKEN exacto)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está el fin de una cita del Diagnóstico en Supabase?",
+        "donde_busco": ["supabase/migrations/20261214120000_embudo_escritura.sql (tabla citas)", "docs/campana-marketing/01-diseno-construccion.md §5"],
+        "respuesta_hallada_en": "La tabla citas solo tiene inicio; el diseño §5 usa inicio + 30 min"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-63 no dice quién vuelve asistio a nulo cuando la persona reagenda: la cita nueva vería «Ya estaba marcada».",
+      "firma": "spec/asistencia-reagenda",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-63", "RF-64", "RN-24"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 208, "extracto": "RF-63 ... es idempotente y nunca da de baja a nadie" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 102, "extracto": "Reagenda → vuelve a S2 desde cero" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-63 no pone límite de antigüedad al aviso; la spec supone 72 h (RF-64) para no mandar avisos de reuniones viejas al encender.",
+      "firma": "spec/asistencia-ventana-aviso",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-63", "RF-64"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 209, "extracto": "sin respuesta a asistio después de 72 horas, no sale ninguno" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño §6.8 no trae texto para un fallo del servidor al marcar asistencia; la spec vuelve a la pantalla con botones.",
+      "firma": "spec/asistencia-texto-error",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-63"],
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 322, "extracto": "6.8 Pantallas de /cita/asistencia (literal): cinco casos, ninguno de error del servidor" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Agregar un uso de token rompe enlaces-saas.test.ts, que fija USOS_TOKEN exacto: va en «Archivos a tocar».",
+      "firma": "tests/usos-token-exacto",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/enlaces-saas.test.ts", "linea": 73, "extracto": "expect(USOS_TOKEN).toEqual([\"agendar\", \"baja\", \"saas\"]);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"USOS_TOKEN).toEqual\" src/lib/*.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
