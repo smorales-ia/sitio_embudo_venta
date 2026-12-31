@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.4, §2.6, §2.7, §2.7.1", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0, §3, §4, §5, §6.1-§6.3, §6.7, §6.8", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§Tanda B y C, issues", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
+      { "ruta": "src/lib/correos/motor.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "seccion": "helpers y C13, RN-25", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "seccion": "S3, S4, S5", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Desde qué momento se cuentan las 2 horas de s2-e2: desde el fin de la cita o desde la hora reservada?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md RF-64", "docs/campana-marketing/01-diseno-construccion.md §6.2"],
+        "respuesta_hallada_en": "La Spec manda sobre el diseño (diseño línea 10): RF-64 lo pone tras «a las 2 horas del fin»"
+      },
+      {
+        "pregunta": "Una marca de asistencia que llega después de las 72 horas, ¿dispara los correos de S2?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md RF-64", "docs/campana-marketing/01-diseno-construccion.md §3 y §5"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "El diseño §6.2 dice que s2-e2 sale a las 2 h de la hora reservada; la Spec RF-64 dice a las 2 h del fin. Se tomó la Spec.",
+      "firma": "spec/s2-momento-del-correo",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 203, "extracto": "### 6.2 S2 · no asistió · `s2-e2` · a las 2 horas de la hora reservada" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 209, "extracto": "Con asistio = true, un correo de resumen y próximos pasos a las 2 horas del fin; con asistio = false, dos correos para reagendar (a las 2 horas y a los 3 días)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/campana-marketing/01-diseno-construccion.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-64 no dice qué pasa si la marca de asistencia llega después de las 72 horas: la spec la toma como sin respuesta (no sale ningún correo).",
+      "firma": "spec/s2-marca-tardia",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 209, "extracto": "sin respuesta a asistio después de 72 horas, no sale ninguno y el lead espera" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "S2 no reusa correo_paso (lee lo enviado de correo_eventos) para no romper la vuelta a S1 de RN-24 que pidió la spec RN-24 de #151.",
+      "firma": "spec/s2-estado-en-correo-eventos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RF-64"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "linea": 342, "extracto": "Si #152 reusa correo_paso para contar S2, tiene que conservar esta lectura de «le quedan correos»." },
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 92, "extracto": "return enCurso >= 1 && enCurso <= TOTAL_CORREOS_S1 - 1 && lead.correo_agendo_desde === codigoCorreoS1(enCurso);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C2 y C3 de 01-spec-RN-26.md: el PATCH de S2 no lleva correo_paso",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "asistio vive en leads (uno por lead) y reagendar no lo borra: una marca vieja puede disparar S2 de otra cita si no se compara con el inicio de la cita actual.",
+      "firma": "spec/asistencia-por-cita",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-63", "RF-64"],
+      "evidencia": [
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 19, "extracto": "add column if not exists asistio boolean," },
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 320, "extracto": "Una reprogramación cancela solo la cita vieja: la nueva llega con su propio invitee.created." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C1 (d) y C9 de 01-spec-RN-26.md",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

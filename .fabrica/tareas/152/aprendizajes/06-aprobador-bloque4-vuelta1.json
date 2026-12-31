@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 152,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T13:15:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/SKILL.md", "seccion": "§3 etapa 6 · §Tanda fase 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/estado.json", "seccion": "tanda.bloques[3]", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§3 SÍ/NO · §4 · C1..C13 · §6 S2", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "tabla Cn · Desvío de C12", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Archivos · Criterios · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "ok true, sha 570b0b0", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-codigo.json", "seccion": "1 alta (C12), 3 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-seguridad.json", "seccion": "aprobado, 1 baja", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ux.json", "seccion": "aprobado, 2 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ui.json", "seccion": "aprobado", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "280-340 (urlLeadsS2, citaActual)", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.ts", "seccion": "diff del bloque 4", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo se corrige a mitad de un bloque de tanda un criterio de la spec que la prueba correcta no puede cumplir (ni constructor ni probador-rojo tienen salida)?",
+        "donde_busco": [".claude/skills/fabrica/SKILL.md §Tanda", ".claude/skills/fabrica/referencia.md §Tanda", ".claude/agents/aprobador.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "Un criterio de higiene del diff («cada línea +/- contiene FELIPE») no previó que el modelo en memoria del test necesitara arreglarse para que la aserción nueva pudiera pasar.",
+      "sintoma": "revisor-codigo: alta en integracion-campana.test.ts:148; el git diff de C12 trae un par -/+ en cumple() sin FELIPE.",
+      "causa_raiz": "El redactor-spec acotó el cambio del test a las líneas de la aserción sin correr la aserción nueva contra el modelo existente (FA-48): el modelo trataba los filtros de un incrustado como columnas de leads y la lectura de S2 volvía vacía.",
+      "solucion": "Bloque 4 bloqueado en la vuelta 1 (no base, queda PARCIAL): el código y las pruebas están bien; falta que la spec admita la línea de cumple(). Sin cambio de código.",
+      "prevencion": "En spec-factory, un criterio que limita las líneas que cambian en un test existente exige que el redactor pruebe antes la aserción nueva con un prototipo en memoria, o que admita los arreglos del modelo de prueba que no relajen aserciones.",
+      "firma": "spec/diff-acotado-sin-probar-modelo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- src/lib/integracion-campana.test.ts ':(exclude).fabrica'", "extracto": "-    if (RESERVADOS.has(columna)) return true;\n+    if (RESERVADOS.has(columna) || columna.includes(\".\")) return true; // `citas.estado=…` filtra el incrustado, no la fila" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 296, "extracto": "`citas.estado=in.(${[...CITA_OCUPA].join(\",\")})`," },
+        { "ruta": ".fabrica/tareas/152/01-spec.md", "linea": 345, "extracto": "cada línea que empieza con `+` o `-` (sin las cabeceras `+++` y `---`) contiene `FELIPE`." }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_tomada",
+      "resumen": "Una alta verdadera sobre la letra de un criterio no se descarta aunque el código esté bien: se bloquea el bloque con la corrección de spec escrita, sin gastar una vuelta que nadie puede cerrar.",
+      "solucion": "bloqueado con la causa primero y la corrección de C12 como segundo pendiente; el aprobador no puede descartar una alta que no es falsa (referencia §Escala de severidad).",
+      "prevencion": "Que la fábrica tenga un camino para corregir la spec de un bloque en curso (p. ej. pendiente con prefijo [redactor-spec]), igual que [probador-rojo] para un test.",
+      "firma": "factory/spec-de-bloque-sin-correccion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/152/bloques/3/06-aprobacion.json", "extracto": "bloque 3 también quedó bloqueado porque la spec del bloque no se podía corregir a mitad de camino" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "adr",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El código no cambió entre el sha del gate (570b0b0) y HEAD; las tres pruebas del bloque dan 39/39 y el comando de C13 sale vacío.",
+      "solucion": "git diff --stat 570b0b0 HEAD fuera de .fabrica vacío; vitest de los tres archivos en verde; alcance.mjs verificar 152 CUMPLE.",
+      "prevencion": "Contrastar el sha de 04-gate.json con HEAD antes de aprobar (FA-111).",
+      "firma": "metodo/sha-del-gate-contra-head",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm exec vitest run src/lib/integracion-asistencia.test.ts src/lib/integracion-campana.test.ts src/lib/correos/asistencia.test.ts", "extracto": "Test Files 3 passed (3) · Tests 39 passed (39)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

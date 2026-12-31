@@ -1,0 +1,30 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 525,
+      "detalle": "El PATCH de la marca de envío de S2 (`correo_ultimo_envio` y, en el último correo, `correo_estado: terminado`) va solo por `id=eq.<id>` (urlLead), mientras que el PATCH de cierre a los 15 días (línea 591) sí lleva `&correo_secuencia=eq.s2&or=(correo_estado.is.null,correo_estado.eq.agendo)`. Si entre el GET y el PATCH entra una baja (`correo_estado: baja` + `consentimiento_marketing: false`, secuencia-escritura.ts:331), `terminado` la pisaría. El daño está acotado: segmentos.ts:124 y :130 no dan segmento sin consentimiento, así que no sale otro correo; y es el mismo patrón que ya tiene S1 (`marcaDelEnvioS1`, línea 559). Ventana de milisegundos.",
+      "sugerencia": "Opcional: condicionar el PATCH de la marca igual que el de cierre (misma URL con `correo_secuencia=eq.s2` y el `or=` de estados en curso), o anotarlo para INT-1 junto con el de S1 para resolverlos iguales. No bloquea."
+    }
+  ],
+  "revisado": {
+    "tarea": 152,
+    "bloque": "3/4",
+    "vuelta": 1,
+    "sha": "0612d8194a1d76574ca64c3ca48ff831828f356e",
+    "diff": "git diff origin/dev...HEAD: 13 archivos fuera de .fabrica/ (bloques 1 y 2 cerrados más los 2 de este bloque). Bloque 3 (f73beec...HEAD): solo src/lib/correos/secuencia-diagnostico.ts (+347/-31) y su test (+367). Leídos enteros los dos; además motor.ts (aMs, CITA_OCUPA), email-campana.ts y email-s1.ts (escapar), salidas.ts (pedirSupabase: clave solo en el header apikey vía cabecerasSupabase; logs) y segmentos.ts (consentimiento). `git diff --stat 0612d81 HEAD -- . ':(exclude).fabrica'` vacío: el sha del gate es el código final.",
+    "comprobado": [
+      "Secretos: barrido de las líneas agregadas de todo el diff de la tarea (sb_secret, Bearer, x-api-key, api_key/secret con valor, JWT eyJ, ghp_, webhooks, NEXT_PUBLIC_* sensibles, supabase.co, api.hubapi.com, api.brevo.com, graph.facebook.com, ref ymoppdobhtffxoojkskt): solo el host inventado del test del bloque 2 (`proyecto-prueba.supabase.co` / `clave-prueba`) y un `not.toContain(\"api.hubapi.com\")`. El `sb_secret_x` con ref `abcdefghijklmnopqrst` de secuencia-diagnostico.test.ts:9 ya estaba en origin/dev (no lo agrega este bloque) y es un marcador obvio, no la ref de producción. Ningún `.env*` agregado.",
+      "Cliente: secuencia-diagnostico.ts lo importan solo salidas.ts (servidor) y segmentos.ts (constantes); ningún archivo con \"use client\" lo importa; no toca src/app ni componentes.",
+      "Inyección en PostgREST: urlLeadsS2 (línea 290) solo lleva constantes (CITA_OCUPA, CODIGOS_S2, MAX_LEADS_LEIDOS); urlLead (484) pasa el id por encodeURIComponent y el id llega de la base validado con zod (`z.string().min(1)`); el PATCH de cierre (591) agrega solo literales. El email nunca va en una URL (plataforma-datos). El HTML lo arma armarCorreoS2 (bloque 1) con `escapar` sobre nombre, empresa, campos y enlaces; S2 pasa `LeadCorreo` (Pick sin teléfono): C6 afirma que el JSON de la carga no contiene el teléfono y que ninguna URL lleva `@`, `%40` ni el nombre.",
+      "Logs (RN-16 · C10): aLosLogs recibe `comun = { clave, lead_id, codigo }` más `status`/`intentos`; `secuencia_s2_no_terminada` lleva lead_id y status. Nunca el email, el nombre ni el cuerpo del correo. C10 lo afirma en verde (04-gate.json: 743/743).",
+      "Datos: tests solo con `vi.fn<typeof fetch>` inyectado como fetchImpl y sleep simulado, sin red; sin IDs de base fijos ni URL real (DF-004); la clave `secuencia:<lead>:<código>:<cita>` es recalculable y la cola la ignora si se repite (RO-06, C10); el PATCH de cierre a los 15 días va condicionado al estado en curso (no pisa un cambio de segmento); S2 no escribe `correo_paso`, `correo_agendo_desde`, `correo_secuencia`, `asistio*` (C2, C3, C5 cuerpos exactos). No toca webhooks, firma.ts ni migraciones. El único punto dudoso es el hallazgo baja (PATCH de la marca sin condición).",
+      "Skills de proyecto: plataforma-automatizacion (la app arma el correo, n8n solo transporta; UTM `utm_source=email&utm_medium=s2&utm_content=<código>`; enlaces con token `<id>.<firma>` RN-13; sin hosts de Brevo/Meta/HubSpot en el código nuevo); plataforma-datos (fetch a PostgREST, clave solo en el header, email en el select y nunca como filtro de URL); reglas-proyecto (textos desde src/content/email-campana.ts, sin texto propio; Ley 21.719: S2 exige `consentimiento_marketing = true` y el teléfono no entra a la carga). Sin choques entre skills y spec.",
+      "Factory: el diff no toca .claude/, .github/, hooks, scripts/fabrica ni factory.config.json. C11: `git diff origin/dev...HEAD --stat -- src/lib/recordatorios.ts src/content/recordatorios.ts src/lib/correos/segmentos.ts src/lib/correos/frecuencia.ts` vacío (el constructor lo reporta; la lista de archivos del diff lo confirma).",
+      "Adjuntos (FA-147): el pedido no trae adjuntos (no existe <T>/adjuntos/ ni 00-adjuntos.md). Barrido de correos, celulares y RUT en 01-spec.md, 02-pruebas.md, 03-construccion.md, las capturas del bloque 3 y las líneas agregadas del diff: solo `ana@empresa-prueba.cl`, `beto@empresa-prueba.cl` y `+56900000000`, valores de prueba obvios declarados en la spec §5."
+    ]
+  }
+}

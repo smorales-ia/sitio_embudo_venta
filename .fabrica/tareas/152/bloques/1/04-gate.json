@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "d97b95555a12772d57176870c78fb486a8ba515c",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores; 25 avisos de deuda conocida (no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "716/716 pruebas en 60/60 archivos (TZ=UTC, de gate.entorno)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped de 1055 (node --test)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); 42 avisos (31 excepcion-nucleo, 11 tamano)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "117 archivos revisados; 0 errores; 0 avisos; spec-mapa al dia" },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; 30/30 paginas generadas" }
+  ],
+  "fecha": "2026-12-31T12:04:40Z"
+}

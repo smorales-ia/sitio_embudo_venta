@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "issue": 152,
+  "fecha": "2026-12-31T04:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda; Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar 6 y 7; Innegociables 4", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.6, §2.7, RF-61 a RF-64, RN-13, RN-26", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6, §2.7, §2.7.1", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0, §3, §5, §6, §6.1 a §6.3, §6.7, §6.8", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "Tanda B; issues de B y C", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "ERRORES_CORREO_3; ayudantes exportados", "util": "si" },
+      { "ruta": "src/content/email-s1.test.ts", "util": "si" },
+      { "ruta": "src/content/email-escritura.ts", "seccion": "avisoDueno", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "preguntas", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RF-62.md", "seccion": "Alcance NO (→ #152)", "util": "si" },
+      { "ruta": "docs/contenido/guiones.md", "seccion": "Pilar 3", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuáles son las frases por proceso de s2-e1 (primer paso) y s2-e3 (error común)?",
+        "donde_busco": ["docs/campana-marketing/", "docs/contenido/guiones.md", "docs/email/secuencia-s1.md"],
+        "respuesta_hallada_en": "Solo el ejemplo de documentos en el diseño §6.1; para s2-e3 lo más cercano es ERRORES_CORREO_3 de src/content/email-s1.ts"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño de la campaña pide variantes por proceso en s2-e1 y s2-e3 pero solo escribe la de documentos en s2-e1; las demás faltan.",
+      "sintoma": "Spec §2.7.1 exige variantes por proceso principal (6) literales del diseño §6; §6.1 da un solo ejemplo y §6.3 remite a los guiones sin texto.",
+      "causa_raiz": "El diseño se escribió con marcadores [Variante por proceso] sin completar para S2.",
+      "solucion": "Supuestos S1 (sin frase si no hay texto) y S2 (reutilizar ERRORES_CORREO_3 de S1) en la spec, con P1 y P2 para Sergio.",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 193, "extracto": "[Variante por proceso] — una frase con el primer paso concreto de su proceso. Ejemplo para `documentos`" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 236, "extracto": "[Variante por proceso] — un error común de su proceso, en dos líneas, de los guiones de `docs/contenido/`." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 222, "extracto": "las variantes por proceso principal (6)" }
+      ],
+      "alcance": "proyecto",
+      "destino_sugerido": "issue_producto",
+      "destino_ruta": "docs/campana-marketing/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de «[Variante por proceso]» en docs/campana-marketing/01-diseno-construccion.md §6.1 a §6.3 sin las 6 frases escritas debajo",
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RF-64", "RO-03"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "La recepción puso RF-64 en el bloque de textos, pero en la Spec RF-64 es casi todo comportamiento: la rama de S2 queda en la spec de RN-26.",
+      "sintoma": "Tabla de bloques: bloque 1 «textos» con RF-64 y bloque 3 «rama de S2» con RN-26; los criterios de RF-64 en la Spec son de secuencia-diagnostico.test.ts.",
+      "causa_raiz": "Cada RF va en un solo bloque y el bloque de textos no tiene RF propia (§2.7.1 no es un ID).",
+      "solucion": "La spec de RF-64 lleva solo los textos y deja la rama al bloque 3 con «→ #152 bloque 3 · RN-26» y P5.",
+      "prevencion": "Cuando un bloque base es de textos sin ID, la recepción debería nombrar en la tabla qué criterios de la RF se mueven a otro bloque.",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 209, "extracto": "RF-64 | Segmento S2 (agendó): ningún correo antes de la cita (RN-26). Con `asistio = true`, un correo..." }
+      ],
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RF-64", "RN-26"]
+    }
+  ]
+}

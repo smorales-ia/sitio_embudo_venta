@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk8Hx27Gcow8988GpPX",
+  "fecha": "2026-12-31T13:26:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 30,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "En una tanda no hay camino para corregir la spec de un bloque en curso cuando un criterio resulta imposible a la letra (INT-1 · C12, y antes el bloque 3 por el alcance §4): el bloque queda PARCIAL aunque el código esté bien. Hace falta un prefijo de pendiente para el redactor-spec, como [probador-rojo] para una prueba.",
+      "firma": "tanda/spec-de-bloque-sin-salida",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041", "DF-043", "FA-187"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs reparaciones 152", "extracto": "bloque 3 ... la spec deja ese archivo fuera; bloque 4 ... la spec debe admitirla" }],
+      "destino_sugerido": "skill fabrica §3 detalle 6 (aprobación) y §Tanda",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-02",
+      "tipo": "leccion",
+      "resumen": "estado.mjs pedido rechaza una tanda; el prompt de cada etapa se arma a mano con '· bloque k/n' y la vuelta, y para riesgo y auditoría de la fase de integración no hay texto fijo documentado. Que pedido acepte la tanda y arme la línea con el bloque en curso.",
+      "firma": "tanda/pedido-no-arma-prompt",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs pedido 152", "extracto": "RECHAZADO: «152» es una tanda: el pedido lleva el bloque y la RF" }],
+      "destino_sugerido": "scripts/fabrica/estado.mjs",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T12:34:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.7, §6.8", "util": "si" },
+      { "ruta": "src/app/email/baja/page.tsx", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde están las secciones «Mensajes» y «Regla D» (feedback de progreso) que el revisor de UX debe aplicar?",
+        "donde_busco": [".claude/skills/reglas-proyecto/SKILL.md", ".claude/skills/stack-app/SKILL.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "puntero_roto",
+      "resumen": "El revisor de UX remite a «Mensajes» y «Regla D» de reglas-proyecto, y la skill no trae ninguna de las dos secciones.",
+      "firma": "brain/reglas-proyecto-sin-mensajes-ni-regla-d",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "extracto": "Secciones presentes: Producto, La Spec, Textos y tono, Reglas de descarte, Ley 21.719, Decisiones de producto, Qué mira cada agente." }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/reglas-proyecto/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
