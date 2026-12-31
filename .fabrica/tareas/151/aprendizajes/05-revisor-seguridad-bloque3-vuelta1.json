@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "issue": 151,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T01:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec.md", "seccion": "RN-25 §3, §5 C1-C7, §6 S3-S4", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/02-pruebas.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/151/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3, 5", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "si" },
+      { "ruta": "src/lib/correos/motor.ts", "seccion": "aMs, enHorarioHabil", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json", "seccion": "ítem 01 (diff por bloque)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 3 de la tanda: el diff de seguridad se midió desde la mezcla de dev previa al bloque (6 archivos de código), no desde origin/dev (99 archivos, con los bloques 1 y 2 ya revisados).",
+      "causa_raiz": "origin/dev...HEAD acumula toda la tanda; el bloque solo cambia src/lib/correos/{frecuencia,secuencia-diagnostico,secuencia-escritura}(.test).ts.",
+      "firma": "factory/diff-por-bloque-en-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git log --oneline -5 · git diff 3166f5e..HEAD --stat", "extracto": "3166f5e chore(embudo-iapro): mezcla dev en #151 → 14 files changed, 377 insertions(+), 15 deletions(-); 6 de código" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Una regla de frecuencia de marketing pura, con reloj inyectado y antes de elegir rama, falla cerrada con fecha reciente o futura y solo abre con nulo o ilegible (lo decide la spec, S4).",
+      "causa_raiz": "puedeRecibirMarketing calcula ahora - max(envios) >= 48 h: una fecha futura da negativo y devuelve false (espera); nulo o NaN se filtran y, sin ninguna fecha válida, devuelve true como pide la spec.",
+      "prevencion": "Al revisar una regla que decide si se envía un correo de producción, mirar los tres bordes: reciente, futura y sin dato; y que consentimiento y calificación sigan antes de la regla (secuencia-diagnostico.ts:147, secuencia-escritura.ts:216-219).",
+      "firma": "api/frecuencia-marketing-falla-cerrada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RN-8"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/frecuencia.ts", "linea": 23, "extracto": "return ahora.getTime() - Math.max(...validos) >= MINIMO_ENTRE_MARKETING_MS;" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 151, "extracto": "if (!puedeRecibirMarketing([lead.correo_ultimo_envio], ahora)) return null;" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 225, "extracto": "if (!puedeRecibirMarketing([lead.correo_ultimo_envio], ahora)) return null;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en frecuencia.test.ts con una fecha 1 hora en el futuro → false (hoy C1 no cubre ese borde).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Los fixtures de Supabase de las suites de correos usan una ref inventada y una clave marcador; la ref del proyecto de producción no aparece en el código ni en la carpeta de la tarea.",
+      "firma": "secretos/fixture-supabase-ref-inventada",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 8, "extracto": "const SB = { url: \"https://abcdefghijklmnopqrst.supabase.co\", key: \"sb_secret_x\" };" },
+        { "comando": "grep -rn <ref de producción> src/ .fabrica/tareas/151 (fuera de bloques/)", "extracto": "sin resultados" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 151", "extracto": "CE2 OK · ninguna línea agregada calza con un patrón de secreto" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn '<ref de producción>.supabase.co' src/ debe seguir vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
