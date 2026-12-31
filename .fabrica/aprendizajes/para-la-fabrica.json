@@ -1876,6 +1876,78 @@
       ],
       "tarea": 173,
       "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "tests/fin-de-linea-crlf",
+      "alcance": "plataforma:vitest",
+      "resumen": "Un test que lee un archivo del repo como texto y busca literales con salto de línea da un falso rojo en Windows con core.autocrlf=true; hay que normalizar \\r\\n al leer.",
+      "sintoma": "escritura.test.ts › RF-56 · C8 falla en Windows (expected 1142 to be less than -1) y pasa en el gate.",
+      "causa_raiz": "El helper leer() no normaliza y la aserción busca el literal \"\\n  }\\n\"; en CRLF indexOf da -1.",
+      "prevencion": "Guardián src/lib/fin-de-linea.test.ts en el gate.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/148/aprendizajes/01-redactor-spec.json",
+          "linea": 52
+        },
+        {
+          "ruta": ".fabrica/tareas/148/aprendizajes/00-recepcion.json",
+          "linea": 30
+        },
+        {
+          "ruta": "src/lib/escritura.test.ts",
+          "linea": 416
+        }
+      ],
+      "tarea": 148,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "spec/lista-medida-envejece-con-mezcla",
+      "alcance": "factory",
+      "resumen": "Una spec que enumera archivo:línea y un conteo exacto queda vieja con cada mezcla de la rama de integración entre la spec y la construcción; aquí pasó de 12 a 15 lecturas.",
+      "sintoma": "C1 no se podía cumplir sin romper CE1 y C4 («exactamente 12»): la mezcla de dev trajo 3 tests nuevos con lecturas sin normalizar y movió las líneas de rutas.test.ts y sitio.test.ts.",
+      "causa_raiz": "La tarea esperó reserva y un bloqueo de candado (más de 12 h) mientras dev seguía creciendo; los criterios fijaban la lista y el número medidos el día de la spec.",
+      "prevencion": "Cuando un criterio de barrido nombra una lista medida, el test del guardián debe ser la fuente y la spec dice «hoy son N» como dato, no como invariante; el director re-mide la premisa al reanudar una tarea tras una mezcla.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/148/aprendizajes/01-redactor-spec.json",
+          "linea": 32
+        },
+        {
+          "ruta": ".fabrica/tareas/148/aprendizajes/02-probador-rojo.json",
+          "linea": 18
+        },
+        {
+          "ruta": ".fabrica/tareas/148/aprendizajes/09-director.json",
+          "linea": 69
+        }
+      ],
+      "tarea": 148,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/candado-lee-todo-el-informe-de-pruebas",
+      "alcance": "factory",
+      "resumen": "El candado cierra todo test que 02-pruebas.md nombre en cualquier parte, no solo en su sección «Candado»: si el informe lista los tests a editar, el constructor no puede tocarlos.",
+      "sintoma": "Con la spec al día y todos=false, las 15 ediciones de tests de #148 salieron negadas igual: «src/lib/<x>.test.ts es un test de la etapa 2 (bajo candado)».",
+      "causa_raiz": "testsDeEtapa2 pasa el texto entero de 02-pruebas.md a rutasDeTests, una regex que calza con cualquier <nombre>.test.ts; el aviso del probador y la lista de C1 nombran los tests que la construcción debe editar.",
+      "prevencion": "Que testsDeEtapa2 lea solo la sección «## Candado» cuando existe, o que la plantilla del probador prohíba nombrar fuera de esa sección tests que no son suyos; caso nuevo en el check del candado.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/148/aprendizajes/03-constructor-vuelta1.json",
+          "linea": 80
+        },
+        {
+          "ruta": ".fabrica/tareas/148/aprendizajes/09-director.json",
+          "linea": 88
+        },
+        {
+          "ruta": ".claude/hooks/candado.mjs",
+          "linea": 187
+        }
+      ],
+      "tarea": 148,
+      "version_fabrica": "1.1.19"
     }
   ]
 }
