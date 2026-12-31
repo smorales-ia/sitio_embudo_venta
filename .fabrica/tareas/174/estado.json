@@ -1,0 +1,18 @@
+{
+  "id": "174",
+  "titulo": "El estado «construido» de la Spec se mueve solo, después de promover a main",
+  "rama": "fabrica/174-estado-construido-spec-solo",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2026-12-31T02:35:06.656Z",
+      "sesion": "cse_019NUuk7hM9fZP9jEfFT67Rs"
+    }
+  ]
+}
