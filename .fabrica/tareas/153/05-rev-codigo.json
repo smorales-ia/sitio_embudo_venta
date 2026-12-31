@@ -1,27 +1,41 @@
 {
   "revisor": "codigo",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "hallazgos": [
     {
-      "severidad": "media",
-      "archivo": "src/lib/correos/segmentos.ts",
-      "linea": 150,
-      "detalle": "Quien sale de la baja dentro de los 7 días vuelve a s1 con correo_estado null y el correo_paso que tenía. siguienteCorreoS1 (secuencia-diagnostico.ts:163-170) devuelve 1 para todo estado vacío, sin mirar correo_paso. La clave secuencia:<lead>:s1-e1 ya existe en salidas (la persona recibió ese correo antes de darse de baja) y encolarSalida usa ignore-duplicates, que responde ok. entregarCorreo (secuencia-diagnostico.ts:515-538) no distingue ese caso: no se manda nada, pero deja correo_paso = 1, activo, clics 0, interés frio, correo_ultimo_envio = ahora y un evento 'enviado' falso en correo_eventos. Lo mismo pasa con cada correo ya enviado antes de la baja. El supuesto S1 de la spec ('recibe otra vez desde s1-e1') no se cumple. Las pruebas no lo ven: C6 usa correo_paso null y ninguna simula la salida ya existente.",
-      "sugerencia": "No se puede arreglar solo en segmentos.ts, porque C3 (b) fija el cambio exacto {correo_secuencia: 's1', correo_estado: null} con correo_paso 3. El director suma src/lib/correos/secuencia-diagnostico.ts y su test a §4 (vía redactor-spec, como con segmentos.test.ts en la vuelta 1). En la rama `if (!estado)` de siguienteCorreoS1, si paso(lead.correo_paso) >= 1, retomar: devolver enCurso + 1 (null si pasa de TOTAL_CORREOS_S1), respetando ESPERA_DIAS_S1[enCurso + 1] desde correo_ultimo_envio y sin exigir la ventana de entrada distinta de la que ya pide la lectura. La clave nueva nunca se usó y coincide con 'retoma en el mismo paso'. El redactor ajusta S1 y P3 de la spec. probador-rojo agrega el caso baja con correo_paso 3 y vuelta: se encola s1-e4 y no s1-e1."
+      "severidad": "baja",
+      "archivo": ".fabrica/tareas/153/01-spec.md",
+      "linea": 143,
+      "detalle": "La spec compuesta del bloque quedó con la versión anterior de RN-27: no trae C14, su «Alcance NO» excluye secuencia-diagnostico.ts y su §4 no lo lista. El cambio sí está cubierto por 01-spec-RN-27.md (§4 línea 158 y C14), que es la que pidió el aprobador; el código está dentro de ese alcance. estado.mjs solo compone 01-spec.md al empezar el bloque (componerSpec, desde empezarBloque).",
+      "sugerencia": "No es del constructor y no bloquea. El director lo deja anotado para quien audite el bloque 1: la spec vigente de RN-27 es 01-spec-RN-27.md. No editar 01-spec.md a mano."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 169,
+      "detalle": "La retoma solo ocurre dentro de los 7 días desde creado_en: la lectura de S1 (urlLeads, rama de entrada, línea 129) filtra creado_en >= desde y, pasado ese plazo, segmentos.ts lleva a s3 a quien sigue en s1 sin estado. Si la espera de RN-10 no se cumple antes, la persona no recibe el resto de S1. El comentario dice «retoma donde iba» sin ese límite, y el comentario de la rama de entrada de urlLeads (línea 128) no nombra la retoma. C14 (a) usa paso 3 con alta de 3 días, que la función pura acepta. El comportamiento es coherente con RN-24 y RN-09.",
+      "sugerencia": "Mejora opcional: agregar al comentario de las líneas 167-168 «solo mientras la lectura lo traiga (7 días desde el alta, RN-09); después pasa a s3»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 171,
+      "detalle": "Las líneas 171-175 repiten el cálculo de la rama activo (185-189): tope de TOTAL_CORREOS_S1, fecha del último envío y espera ESPERA_DIAS_S1.",
+      "sugerencia": "Mejora opcional: una función local del tipo correoSiguiente(enCurso, ultimoEnvio, ahoraMs) usada por las dos ramas."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/segmentos.ts",
-      "linea": 29,
-      "detalle": "Dos comentarios dejan de ser ciertos con RN-27. La línea 29 dice que de ESTADOS_FUERA 'nadie vuelve, RN-19 · RN-14' (en el Diagnóstico ya se vuelve de baja). La línea 183 dice que 'quien vuelve a S1 retoma en el mismo paso' (quien sale de la baja deja estado vacío y la pasada de S1 parte en el correo 1).",
-      "sugerencia": "Línea 29: 'de ahí nadie vuelve, salvo la baja del Diagnóstico con la casilla marcada otra vez (RN-27, saleDeLaBaja)'. Línea 183: acotar 'retoma en el mismo paso' a quien vuelve desde agendo, o dejarlo como está si se aplica el arreglo del hallazgo anterior."
+      "linea": 125,
+      "detalle": "saleDeLaBaja excluye correo_secuencia = 'se'. En segmentoDe esa condición no se alcanza (SE retorna antes). El efecto que queda es de regla: quien se dio de baja estando en SE y después marca la casilla en el Diagnóstico sigue con secuencia se y estado baja, y no vuelve a ningún segmento. El supuesto S2 de RN-27 habla de la oferta escritura, no de este caso.",
+      "sugerencia": "No cambiar en este bloque. Anotarlo en Pendientes del PR como borde de RN-27 (baja en SE y casilla marcada después en el Diagnóstico)."
     },
     {
       "severidad": "baja",
       "archivo": "src/lib/correos/segmentos.ts",
-      "linea": 195,
-      "detalle": "correo_estado = null no llega a HubSpot: propiedadesDeCorreo (proveedores/hubspot-crm.ts) omite los valores vacíos, así que el contacto sigue mostrando iapro_email_estado = baja hasta el próximo envío (s3 y s4 aún no envían). No afecta decisiones (D4), pero quien mire el CRM lo lee como dado de baja.",
-      "sugerencia": "No cambiar en este bloque (hubspot-crm.ts está fuera de §4). Anotarlo en Pendientes del PR o en el bloque 2, cuyo primer envío de S3 escribe 'activo'."
+      "linea": 196,
+      "detalle": "Sigue de la vuelta 2: correo_estado = null no llega a HubSpot, porque propiedadesDeCorreo (proveedores/hubspot-crm.ts) omite los valores vacíos. El contacto muestra iapro_email_estado = baja hasta el próximo envío. No afecta decisiones de la app.",
+      "sugerencia": "No cambiar en este bloque (hubspot-crm.ts está fuera de §4). Anotarlo en Pendientes del PR."
     }
   ]
 }

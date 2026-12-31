@@ -5,8 +5,8 @@
     {
       "severidad": "baja",
       "archivo": "src/content/email-campana.ts",
-      "linea": 291,
-      "detalle": "Con el banco vacío, cada quincenal de S3 sale igual: asunto «Una tarea repetida, resuelta», el mismo caso y la misma idea, cada 15 días. La persona recibiría un correo repetido que además ya pudo leer en S1 o S2. Es lo que ordenan la Spec §2.7.1 y el supuesto S3 de RN-27 (pregunta P1), y este bloque no envía nada todavía.",
+      "linea": 278,
+      "detalle": "Con el banco vacío, cada quincenal de S3 sale igual: asunto «Una tarea repetida, resuelta», el mismo caso y la misma idea, cada 15 días. La persona recibiría un correo repetido que además ya pudo leer en S1 o S2. Es lo que ordenan la Spec §2.7.1 y el supuesto S3 de RN-27 (pregunta P1), y este bloque no envía S3.",
       "sugerencia": "Sin cambio de código. Antes de activar el envío, Sergio debe tener casos escritos en el diseño §6.4 y confirmados; dejarlo en los pendientes del PR."
     },
     {
