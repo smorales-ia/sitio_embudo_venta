@@ -2,15 +2,15 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 2/4 «asistencia en un clic: token, aviso y pantalla»
-- **Bloques:** 4 · listos 1 · parciales 0 · bloqueados 0 · por hacer 3
+- **Fase:** construccion · **Etapa:** pruebas · **Bloque en curso:** 3/4 «rama de S2 y silencio hasta el fin de la cita»
+- **Bloques:** 4 · listos 2 · parciales 0 · bloqueados 0 · por hacer 2
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
 | 1 | textos de S2 y del aviso de asistencia | RF-64 | sí | cerrada | listo | 1 | — |
-| 2 | asistencia en un clic: token, aviso y pantalla | RF-63 | no | aprobacion | — | 2 | — |
-| 3 | rama de S2 y silencio hasta el fin de la cita | RN-26 | no | spec | — | 0 | — |
+| 2 | asistencia en un clic: token, aviso y pantalla | RF-63 | no | cerrada | listo | 2 | — |
+| 3 | rama de S2 y silencio hasta el fin de la cita | RN-26 | no | pruebas | — | 0 | — |
 | 4 | integración | INT-1 | no | spec | — | 0 | — |
 
 ## Specs de la fase «solo specs»
