@@ -5,7 +5,8 @@
  * - el aviso de asistencia al dueño (Spec RF-63, diseño §6.7): no es marketing y no lleva baja;
  * - las cinco pantallas de `/cita/asistencia` (diseño §6.8);
  * - S3 (Spec RF-65 · RN-27): la plantilla quincenal (§6.4, sin botón de agenda) y la invitación bimestral `s3-invita`
- *   (§6.5), con el banco de casos que rotan S3 y el boletín (Respuesta RF-66 · P4).
+ *   (§6.5), con el banco de casos que rotan S3 y el boletín (Respuesta RF-66 · P4);
+ * - el boletín mensual de S4 y del pie del sitio (Spec RF-66, diseño §6.6), sin botón de agenda ni oferta.
  * n8n recibe cada correo ya armado por la cola de salida: no cambia ni decide nada del texto. Cuándo sale cada uno lo
  * decide la app en otro archivo; aquí solo están los textos y su armado.
  */
@@ -351,6 +352,68 @@ const INVITACION_S3: PlantillaCorreo = {
 /** Arma la invitación bimestral de S3, con el botón «Elegir mi hora» al enlace de agenda y el pie legal con la baja. */
 export function armarInvitacionS3(d: DatosCorreo): CorreoArmado {
   return armarMarketing(INVITACION_S3.asunto(d), INVITACION_S3.vistaPrevia, INVITACION_S3.cuerpo(d), d);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Boletín mensual de S4 y del pie del sitio (diseño §6.6 · Spec RF-66). Cuándo sale lo decide la app en otro archivo.
+// ---------------------------------------------------------------------------------------------
+
+const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+] as const;
+
+/** Año y mes (1 a 12) de una fecha en hora de Chile. */
+function mesEnChile(ahora: Date): { anio: number; mes: number } {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Santiago",
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(ahora);
+  return {
+    anio: Number(partes.find((p) => p.type === "year")?.value),
+    mes: Number(partes.find((p) => p.type === "month")?.value),
+  };
+}
+
+/** Código del boletín del mes en hora de Chile: su etiqueta, su `utm_content` y su fila en `correo_eventos`. */
+export function codigoBoletin(ahora: Date): string {
+  const { anio, mes } = mesEnChile(ahora);
+  return `boletin-${anio}-${String(mes).padStart(2, "0")}`;
+}
+
+/** Comienzo del asunto (el mes va al final), vista previa y línea final del boletín (diseño §6.6, literal). */
+const ASUNTO_BOLETIN = "Un caso real de IA aplicada a PyMEs · ";
+const VISTA_PREVIA_BOLETIN = "Qué se automatizó, qué cambió y qué puedes copiar.";
+const CIERRE_BOLETIN = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
+
+/**
+ * Arma el boletín del mes (diseño §6.6): el caso del mes y la idea para copiar, sin botón de agenda ni oferta. El
+ * contenido es el de la rotación general del banco de S3, igual para todos (Respuesta RF-66 · P4): el mes `m` del año
+ * `a` en Chile lleva la entrada `a × 12 + m − 1` entre las confirmadas; sin ninguna, el bloque genérico. El proceso de
+ * la persona no cuenta. El asunto del banco no se usa: el del boletín es fijo, con el mes.
+ */
+export function armarCorreoBoletin(ahora: Date, d: DatosCorreo, catalogo: CatalogoS3 = CATALOGO_S3): CorreoArmado {
+  const { anio, mes } = mesEnChile(ahora);
+  const contenido = contenidoS3(anio * 12 + mes - 1, undefined, catalogo);
+  const idea: Bloque = contenido.negrita ? { negrita: contenido.negrita, p: contenido.idea } : { p: contenido.idea };
+  return armarMarketing(
+    `${ASUNTO_BOLETIN}${MESES[mes - 1]}`,
+    VISTA_PREVIA_BOLETIN,
+    [{ p: contenido.caso }, idea],
+    d,
+    CIERRE_BOLETIN,
+  );
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -59,6 +59,9 @@ export function toLeadRow(lead: Lead, ahora: Date = new Date()): LeadRow {
   set("utm_campaign", lead.utm?.campaign);
   set("utm_content", lead.utm?.content);
 
+  // Alta del boletín desde el pie del sitio (Spec RF-66): entra directo al segmento `s4`.
+  set("correo_secuencia", lead.correoSecuencia);
+
   return fila;
 }
 
@@ -95,28 +98,97 @@ export async function upsertLeadRow(
   config: SupabaseConfig,
   options: SupabaseOptions = {},
 ): Promise<SupabaseResult> {
+  const r = await pedirConReintento(
+    { url: urlUpsertLeads(config), method: "POST", body: fila, prefer: "resolution=merge-duplicates,return=minimal" },
+    config,
+    options,
+  );
+  return r.ok ? { ok: true, status: r.status, attempts: r.attempts } : r;
+}
+
+/** Resultado de la búsqueda por email: el id del lead, o null si no hay ninguno con ese email. */
+export type BusquedaLeadResult = { ok: true; id: string | null } | Extract<SupabaseResult, { ok: false }>;
+
+/**
+ * Busca el lead por email con la función `lead_por_email` (supabase/migrations/20261216120000_lead_por_email.sql):
+ * el email va en el cuerpo, nunca en la URL. Reintenta en 429, 5xx y errores de red. Nunca lanza.
+ */
+export async function buscarLeadPorEmail(
+  email: string,
+  config: SupabaseConfig,
+  options: SupabaseOptions = {},
+): Promise<BusquedaLeadResult> {
+  const r = await pedirConReintento(
+    { url: `${config.url}/rest/v1/rpc/lead_por_email`, method: "POST", body: { p_email: email }, leerJson: true },
+    config,
+    options,
+  );
+  if (!r.ok) return r;
+  if (!Array.isArray(r.datos)) {
+    return { ok: false, status: r.status, attempts: r.attempts, error: "Supabase devolvió una búsqueda ilegible" };
+  }
+  const primero: unknown = r.datos[0];
+  if (primero === undefined) return { ok: true, id: null };
+  const id = typeof primero === "object" && primero !== null ? (primero as { id?: unknown }).id : undefined;
+  if (typeof id !== "string" || id === "") {
+    return { ok: false, status: r.status, attempts: r.attempts, error: "Supabase devolvió una búsqueda ilegible" };
+  }
+  return { ok: true, id };
+}
+
+/** Actualiza solo las columnas de `cambios` del lead con ese id. Reintenta en 429, 5xx y errores de red. Nunca lanza. */
+export async function actualizarLeadPorId(
+  id: string,
+  cambios: LeadRow,
+  config: SupabaseConfig,
+  options: SupabaseOptions = {},
+): Promise<SupabaseResult> {
+  const r = await pedirConReintento(
+    {
+      url: `${config.url}/rest/v1/leads?id=eq.${encodeURIComponent(id)}`,
+      method: "PATCH",
+      body: cambios,
+      prefer: "return=minimal",
+    },
+    config,
+    options,
+  );
+  return r.ok ? { ok: true, status: r.status, attempts: r.attempts } : r;
+}
+
+type RespuestaSupabase =
+  | { ok: true; status: number; attempts: number; datos: unknown }
+  | Extract<SupabaseResult, { ok: false }>;
+
+/** Una llamada a la API REST con reintento en 429, 5xx y errores de red; con `leerJson`, lee el cuerpo en `datos`. */
+async function pedirConReintento(
+  peticion: { url: string; method: "POST" | "PATCH"; body: unknown; prefer?: string; leerJson?: boolean },
+  config: SupabaseConfig,
+  options: SupabaseOptions,
+): Promise<RespuestaSupabase> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const sleep = options.sleep ?? defaultSleep;
   const maxRetries = options.maxRetries ?? 1;
   const baseDelayMs = options.baseDelayMs ?? 300;
-  const body = JSON.stringify(fila);
+  const body = JSON.stringify(peticion.body);
+  const headers: Record<string, string> = { ...cabecerasSupabase(config.key), "Content-Type": "application/json" };
+  if (peticion.prefer) headers.Prefer = peticion.prefer;
 
-  let ultimo: SupabaseResult = { ok: false, attempts: 0, error: "sin intentos" };
+  let ultimo: RespuestaSupabase = { ok: false, attempts: 0, error: "sin intentos" };
 
   for (let intento = 0; intento <= maxRetries; intento++) {
     try {
-      const res = await fetchImpl(urlUpsertLeads(config), {
-        method: "POST",
-        headers: {
-          ...cabecerasSupabase(config.key),
-          "Content-Type": "application/json",
-          Prefer: "resolution=merge-duplicates,return=minimal",
-        },
+      const res = await fetchImpl(peticion.url, {
+        method: peticion.method,
+        headers,
         body,
         signal: AbortSignal.timeout(8_000),
       });
 
-      if (res.ok) return { ok: true, status: res.status, attempts: intento + 1 };
+      if (res.ok) {
+        const datos = peticion.leerJson ? ((await res.json().catch(() => null)) as unknown) : null;
+        return { ok: true, status: res.status, attempts: intento + 1, datos };
+      }
 
       const detalle = await res.text().catch(() => "");
       ultimo = {

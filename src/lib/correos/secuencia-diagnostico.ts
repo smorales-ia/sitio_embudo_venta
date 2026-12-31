@@ -23,13 +23,18 @@
  * e ideas de su proceso (o la rotación general sin proceso), la invitación al diagnóstico en el turno 5, 9, 13… y la
  * pausa a los 90 días sin clic válido, de la que se vuelve con un clic o dejando otra vez la casilla de marketing.
  * Lo enviado se lee de `correo_eventos` (`s3-e<n>`, correlativo) y la clave es `secuencia:<lead>:s3-e<n>`.
+ *
+ * Al final corre S4 (Spec RF-66 · §2.7), para quien está en `s4` («no es para ti» o suscrito desde el pie del sitio):
+ * un boletín por mes calendario de Chile, sin botón de agenda, con clave `secuencia:<lead>:boletin-<aaaa-mm>`.
  * Sin dependencias de Next.js: fetch, reloj y logger se inyectan para probarla sin red.
  */
 import { z } from "zod";
 import {
+  armarCorreoBoletin,
   armarCorreoS2,
   armarInvitacionS3,
   armarQuincenalS3,
+  codigoBoletin,
   codigoCorreoS2,
   contenidoS3,
 } from "@/content/email-campana";
@@ -549,6 +554,72 @@ export function decisionS3(lead: FilaLeadS3, ahora: Date): DecisionS3 {
 }
 
 // ---------------------------------------------------------------------------------------------
+// S4: el boletín mensual (Spec RF-66 · §2.7), el mismo para «no es para ti» y para quien se suscribió en el pie
+// ---------------------------------------------------------------------------------------------
+
+/** «S4 sin estado de salida»: sin estado o con uno de los que no sacan a la persona del marketing. */
+const ESTADOS_S4_EN_CURSO: ReadonlySet<string> = new Set(["", "activo", "terminado", "agendo"]);
+
+const COLUMNAS_LEAD_S4 = [
+  "id",
+  "email",
+  "nombre",
+  "empresa",
+  "consentimiento_marketing",
+  "correo_secuencia",
+  "correo_estado",
+  "correo_ultimo_envio",
+  "boletin_ultimo_envio",
+].join(",");
+
+const filaLeadS4Schema = z.object({
+  id: z.string().min(1),
+  email: z.string().min(1),
+  nombre: z.string().nullable().optional(),
+  empresa: z.string().nullable().optional(),
+  consentimiento_marketing: z.boolean().nullable().optional(),
+  correo_secuencia: z.string().nullable().optional(),
+  correo_estado: z.string().nullable().optional(),
+  correo_ultimo_envio: z.string().nullable().optional(),
+  boletin_ultimo_envio: z.string().nullable().optional(),
+});
+
+/** Una fila de `leads` con lo que el boletín necesita, como la devuelve PostgREST. */
+export type FilaLeadS4 = z.infer<typeof filaLeadS4Schema>;
+
+/**
+ * Los leads en `s4` con consentimiento y sin estado de salida. La app vuelve a decidir todo igual (RN-15). Primero
+ * quien lleva más tiempo sin boletín, para que el tope de la página nunca deje fuera a quien ya le toca.
+ */
+function urlLeadsS4(config: SupabaseConfig): string {
+  const enCurso = [...ESTADOS_S4_EN_CURSO].filter(Boolean).join(",");
+  const filtros = [
+    `select=${COLUMNAS_LEAD_S4}`,
+    "correo_secuencia=eq.s4",
+    "consentimiento_marketing=is.true",
+    `or=(correo_estado.is.null,correo_estado.in.(${enCurso}))`,
+    "order=boletin_ultimo_envio.asc.nullsfirst",
+    `limit=${MAX_LEADS_LEIDOS}`,
+  ].join("&");
+  return `${config.url}/rest/v1/leads?${filtros}`;
+}
+
+/**
+ * El código del boletín que le toca al lead ahora (`boletin-<aaaa-mm>`), o null (Spec RF-66). Función pura: no mira el
+ * horario hábil, que aplica la pasada. Uno por mes calendario de Chile; el primero sale apenas está en `s4` (supuesto
+ * S7), y con RN-25 para todos los correos de marketing de la persona, el boletín incluido.
+ */
+export function decisionS4(lead: FilaLeadS4, ahora: Date): string | null {
+  if (!lead.email || lead.correo_secuencia !== "s4" || lead.consentimiento_marketing !== true) return null;
+  if (!ESTADOS_S4_EN_CURSO.has(lead.correo_estado ?? "")) return null;
+  const codigo = codigoBoletin(ahora);
+  const anterior = aMs(lead.boletin_ultimo_envio);
+  if (!Number.isNaN(anterior) && codigoBoletin(new Date(anterior)) === codigo) return null;
+  if (!puedeRecibirMarketing([lead.correo_ultimo_envio, lead.boletin_ultimo_envio], ahora)) return null;
+  return codigo;
+}
+
+// ---------------------------------------------------------------------------------------------
 // El armado: el correo que n8n va a enviar, con sus enlaces firmados (RN-13) y sus UTM
 // ---------------------------------------------------------------------------------------------
 
@@ -568,7 +639,7 @@ const utmCorreoS1 = (numero: number) =>
   }).toString();
 
 /** Los UTM de cada correo de S2 y S3 (Spec §2.7.1): `utm_medium` es el segmento y `utm_content` el código del correo. */
-const utmSegmento = (segmento: "s2" | "s3", codigo: string) =>
+const utmSegmento = (segmento: "s2" | "s3" | "s4", codigo: string) =>
   new URLSearchParams({ utm_source: "email", utm_medium: segmento, utm_content: codigo }).toString();
 
 /** Lo que S1 y S2 necesitan del lead para armar un correo. */
@@ -670,6 +741,26 @@ export function armarSalidaS3(entrada: {
       esInvitacionS3(numero)
         ? armarInvitacionS3(datos)
         : armarQuincenalS3(contenidoS3(quincenalDeS3(numero) - 1, datos.proceso), datos),
+  });
+}
+
+/**
+ * Arma el boletín del mes (Spec RF-66) con los textos de `src/content/email-campana.ts`: sin botón ni enlace de agenda,
+ * con el pie y la baja de S1. El contenido es el de la rotación general, igual para todos.
+ */
+export function armarSalidaBoletin(entrada: {
+  lead: FilaLeadS4;
+  ahora: Date;
+  sitio: string;
+  secreto: string;
+}): CorreoSecuencia & { nombre: string } {
+  const { ahora, ...resto } = entrada;
+  const codigo = codigoBoletin(ahora);
+  return armarSalidaCorreo({
+    ...resto,
+    codigo,
+    utm: utmSegmento("s4", codigo),
+    armar: (datos) => armarCorreoBoletin(ahora, datos),
   });
 }
 
@@ -885,6 +976,49 @@ async function pasadaS3(ahora: Date, deps: PasadaSecuenciaDiagnosticoDeps, op: O
 }
 
 /**
+ * Una pasada de S4 (Spec RF-66): lee los leads en `s4`, decide y encola el boletín del mes con la clave
+ * `secuencia:<lead>:boletin-<aaaa-mm>`. Al encolar deja `boletin_ultimo_envio` y `correo_ultimo_envio` (supuesto S5:
+ * así S1, S2, S3 y SE lo cuentan para RN-25 y el filtro del clic de robot vale también aquí). Nunca cambia
+ * `correo_estado`. Sin la columna de la migración (42703) deja su línea y no hace nada. Su tope de correos es propio.
+ */
+async function pasadaS4(ahora: Date, deps: PasadaSecuenciaDiagnosticoDeps, op: OpcionesSalidas, logger: Logger) {
+  const lectura = await pedirSupabase(urlLeadsS4(deps.supabase), "GET", deps.supabase, op);
+  if (!lectura.ok) {
+    if (lectura.codigo === COLUMNA_QUE_NO_EXISTE) {
+      logger.log(JSON.stringify({ evento: "secuencia_sin_migracion", secuencia: "s4" }));
+    } else {
+      aLosLogs(logger, "secuencia_supabase_fallido", { secuencia: "s4", status: lectura.status ?? null, intentos: lectura.attempts });
+    }
+    return;
+  }
+
+  let encolados = 0;
+  for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
+    if (encolados >= MAX_LEADS_POR_PASADA) break;
+    const fila = filaLeadS4Schema.safeParse(cruda);
+    if (!fila.success) continue;
+    const lead = fila.data;
+    const codigo = decisionS4(lead, ahora);
+    if (!codigo) continue;
+
+    const entregado = await entregarCorreo(
+      {
+        leadId: lead.id,
+        codigo,
+        clave: `secuencia:${lead.id}:${codigo}`,
+        armar: () => armarSalidaBoletin({ lead, ahora, sitio: deps.sitio, secreto: deps.secreto }),
+        marca: { correo_ultimo_envio: ahora.toISOString(), boletin_ultimo_envio: ahora.toISOString() },
+      },
+      ahora,
+      deps,
+      op,
+      logger,
+    );
+    if (entregado) encolados += 1;
+  }
+}
+
+/**
  * Guarda los cambios de estado que tocan antes de decidir el correo (RN-14 y RN-12) y dice si el lead salió de S1.
  * La salida lleva su condición en el filtro, así que dos pasadas seguidas no se pisan; si el `PATCH` falla, la
  * pasada siguiente lo vuelve a intentar desde el mismo estado.
@@ -916,7 +1050,7 @@ async function aplicarTransicion(
 
 /**
  * Una pasada del Diagnóstico: S1 lee los leads, guarda las salidas y el interés que bajó, decide qué correo le toca
- * a cada uno y lo encola; después corren S2 (`pasadaS2`) y S3 (`pasadaS3`). Sin la copia del estado desde el CRM, o fuera del horario
+ * a cada uno y lo encola; después corren S2 (`pasadaS2`), S3 (`pasadaS3`) y el boletín de S4 (`pasadaS4`). Sin la copia del estado desde el CRM, o fuera del horario
  * hábil de Chile (RN-11), no hace nada. Nunca lanza: lo que falle queda en los logs y se reintenta.
  */
 export async function pasadaSecuenciaDiagnostico(deps: PasadaSecuenciaDiagnosticoDeps): Promise<void> {
@@ -930,9 +1064,10 @@ export async function pasadaSecuenciaDiagnostico(deps: PasadaSecuenciaDiagnostic
 
   const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
   await pasadaS1(ahora, deps, op, logger);
-  // S2 y S3 corren aunque otra haya tropezado: cada una lee su página y reintenta lo suyo.
+  // S2, S3 y S4 corren aunque otra haya tropezado: cada una lee su página y reintenta lo suyo.
   await pasadaS2(ahora, deps, op, logger);
   await pasadaS3(ahora, deps, op, logger);
+  await pasadaS4(ahora, deps, op, logger);
 }
 
 /** La parte de S1 de la pasada (RF-61). */

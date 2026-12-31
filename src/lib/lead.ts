@@ -106,10 +106,23 @@ export const respuestasEscrituraSchema = z.object({
 export type RespuestasEscritura = z.infer<typeof respuestasEscrituraSchema>;
 
 /**
+ * Segmento con que entra el alta del boletín desde el pie del sitio (Spec RF-66): solo `s4`. Un cuerpo que lo trae es
+ * un alta del boletín y no un paso del embudo.
+ */
+export const SECUENCIA_BOLETIN = "s4";
+
+/** Lo que el alta del boletín no guarda aunque venga (Spec RF-66: sin teléfono ni preguntas). */
+const DESCARTES_BOLETIN = ["nombre", "telefono", "empresa", "respuestas", "respuestasEscritura", "oferta"] as const;
+
+/**
  * Cuerpo de POST /api/lead. Se llama hasta 4 veces (contacto, preguntas,
  * agenda con el celular y agendado; Spec RF-15) y siempre trae el email,
  * que es la llave del upsert en HubSpot. El resto de los campos son opcionales
  * y solo se envían a HubSpot los que vienen.
+ *
+ * Con `correoSecuencia: "s4"` es el alta del boletín del pie (Spec RF-66): exige el paso de contacto, la privacidad
+ * (RN-05), la casilla de marketing y `calificacion = no_es_para_ti`, y descarta nombre, empresa, teléfono, respuestas
+ * y oferta. Sin `correoSecuencia` el cuerpo se valida y se guarda igual que antes.
  */
 export const leadSchema = z
   .object({
@@ -127,14 +140,31 @@ export const leadSchema = z
     // Opcional y sin valor por defecto: sin `oferta` la fila de Supabase queda como hoy (default `diagnostico`).
     oferta: z.enum(OFERTAS).optional(),
     respuestasEscritura: respuestasEscrituraSchema.optional(),
+    correoSecuencia: z.literal(SECUENCIA_BOLETIN).optional(),
   })
   .superRefine((lead, ctx) => {
     // Sin aceptar la política de privacidad no guardamos datos de contacto.
     if (lead.paso === "contacto" && lead.aceptaPrivacidad !== true) {
       ctx.addIssue({ code: "custom", path: ["aceptaPrivacidad"], message: errores.privacidad });
     }
+    if (lead.correoSecuencia === undefined) return;
+    // El alta del boletín (Spec RF-66): sin las dos casillas no se guarda nada (RN-05, RN-27).
+    if (lead.paso !== "contacto") {
+      ctx.addIssue({ code: "custom", path: ["paso"], message: errores.resumen });
+    }
+    if (lead.consentimientoMarketing !== true) {
+      ctx.addIssue({ code: "custom", path: ["consentimientoMarketing"], message: errores.resumen });
+    }
+    if (lead.calificacion !== "no_es_para_ti") {
+      ctx.addIssue({ code: "custom", path: ["calificacion"], message: errores.resumen });
+    }
   })
   .transform((lead): typeof lead => {
+    if (lead.correoSecuencia !== undefined) {
+      const alta = { ...lead };
+      for (const clave of DESCARTES_BOLETIN) delete alta[clave];
+      return alta;
+    }
     // Las respuestas de la oferta escritura solo cuentan con `oferta: "escritura"`; si no, se ignoran
     // como cualquier campo desconocido y el cuerpo del Diagnóstico se guarda igual que antes.
     if (lead.oferta === "escritura" || lead.respuestasEscritura === undefined) return lead;
