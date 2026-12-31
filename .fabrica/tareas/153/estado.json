@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue bloque 4/5 «medición de S2, S3 y S4 en el webhook de Brevo»",
+    "desde": "2026-12-31T19:13:22.798Z",
+    "ultima": "2026-12-31T19:13:22.798Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -247,6 +251,12 @@
       "resultado": "bloque 4/5 «medición de S2, S3 y S4 en el webhook de Brevo»: empieza",
       "fecha": "2026-12-31T19:13:15.131Z",
       "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/5 «medición de S2, S3 y S4 en el webhook de Brevo»",
+      "fecha": "2026-12-31T19:13:22.798Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
     }
   ],
   "tanda": {
@@ -315,7 +325,7 @@
         "resultado": "listo",
         "vueltas": 2,
         "causa": null,
-        "commit": null,
+        "commit": "2e0a1538f790325731ee1aea8cbea7fbdc808163",
         "archivos": [
           "src/components/BoletinPie.tsx",
           "src/components/SiteFooter.tsx",
