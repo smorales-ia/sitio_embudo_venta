@@ -1,0 +1,13 @@
+{
+  "revisor": "ui",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/app/cita/asistencia/page.tsx",
+      "linea": 17,
+      "detalle": "El boton 'No llego' usa un estilo nuevo (botonSecundario: borde de 1 px gris border-line, texto text-ink) cuando ya existe el secundario sobre fondo claro: botonContorno en src/components/sitio/ui.tsx:9 (border-2 border-primary text-primary), el mismo aspecto de los botones de CookieBanner.tsx:14. Duplica lo existente, no calza con las pantallas vecinas y el borde #d1d5db sobre blanco (cerca de 1,5:1) casi no se ve: a 375 px la segunda respuesta parece una caja y no un boton.",
+      "sugerencia": "Borrar la constante local e importar { botonContorno } de @/components/sitio/ui y usar className={`${botonContorno} cursor-pointer`}. Dentro del form en columna ocupa todo el ancho (items-stretch), tambien desde sm, y conserva min-h-12."
+    }
+  ]
+}

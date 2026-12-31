@@ -1,0 +1,32 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/asistencia.ts",
+      "linea": 151,
+      "detalle": "cuerpo.html.replace(`<title>…</title>`, `<title>${escapar(asunto)}</title>`) usa un string como reemplazo, y String.prototype.replace interpreta en él los patrones `$&`, `` $` `` y `$'`. El asunto lleva el primer nombre y la empresa que la persona escribió en el formulario (texto libre de hasta 100 caracteres, src/lib/lead.ts:68), y escapar() no toca el `$`; además convierte `'` en `&#39;`, con lo que un nombre `$'` pasa a `$&#39;` y `$&` inserta el <title> original completo dentro del nuevo. Lo que se inserta es markup propio ya escapado (el <title> o lo que lo precede), así que no entra HTML del lead sin escapar: el efecto es un <title> malformado en el aviso, no una inyección. El bloque 1 evitó esta misma trampa en el asunto con una función de reemplazo (src/content/email-campana.ts:234).",
+      "sugerencia": "Pasar una función como segundo argumento, que devuelve el string sin interpretar patrones: cuerpo.html.replace(`<title>${escapar(cuerpo.asunto)}</title>`, () => `<title>${escapar(asunto)}</title>`). Opcional: una prueba con nombre `$'` y `$&` que afirme que el html contiene un solo `<title>` y un solo `</title>`."
+    }
+  ],
+  "revisado": {
+    "tarea": 152,
+    "bloque": "2/4",
+    "vuelta": 1,
+    "sha": "f2df5f2a24e5b5eff946ea1b71a10e9cc15e57ad",
+    "diff": "git diff origin/dev...HEAD · archivos del bloque 2: src/lib/correos/asistencia.ts y .test.ts (nuevos), src/app/api/cita/asistencia/route.ts (nuevo), src/app/cita/asistencia/page.tsx (nuevo), src/lib/salidas.ts, src/app/api/salidas/pendientes/route.ts, src/lib/email/token.ts, src/lib/enlaces-saas.test.ts; leídos enteros, más los módulos que reutilizan (salidas.ts, supabase.ts, token.ts, email-campana.ts §aviso, email-s1.ts escapar)",
+    "comprobado": [
+      "Secretos: ninguna línea agregada con token, clave, Bearer, x-api-key, URL de webhook, host de Supabase de producción (ref ymoppdobhtffxoojkskt), portal 52065410, NEXT_PUBLIC_ ni .env; el único host de Supabase es inventado (proyecto-prueba.supabase.co) y la clave del test es `clave-prueba`; el diff no agrega ningún .env*",
+      "Cliente: page.tsx es un Server Component (sin \"use client\"), lee process.env.N8N_HMAC_SECRET solo para validar el token en el servidor, no importa supabase.ts, hubspot.ts, registroLead.ts ni salidas.ts, no hace fetch (C16 lo afirma sobre el archivo); el token viaja en un hidden input que React escapa",
+      "Capa de servidor · POST /api/cita/asistencia: la autorización es el token HMAC de uso «asistencia» (clave derivada de N8N_HMAC_SECRET, comparación con timingSafeEqual, token.ts:50) y se verifica antes de cualquier fetch (asistencia.ts:308-309); `r` se valida con zod (línea 310-311) antes de tocar la base; el id del token se restringe a uuid; respuestas al usuario sin detalle técnico ({ ok: false } o 303 a la pantalla); solo POST, sin GET ni runtime (C15); Location relativa con ruta fija y URLSearchParams: sin redirección abierta ni inyección de cabecera",
+      "Capa de servidor · POST /api/salidas/pendientes: la pasada del aviso corre dentro del bloque ya protegido por verificarFirma sobre el cuerpo crudo (salidas.ts:586-590) y solo con sitio y secreto; EMAIL_AVISOS_DUENO solo se pasa como destinatario, su valor no va a ningún log (asistencia.ts:182 registra solo el nombre de la variable)",
+      "Inyección: las consultas a PostgREST llevan ids uuid validados con regex y encodeURIComponent (asistencia.ts:234, 316-319, 333), fechas ISO del reloj y constantes; los datos del lead en el HTML del aviso pasan por escapar() (email-campana.ts:258-263 y bloqueHtml para el href); sin dangerouslySetInnerHTML, rutas de archivo ni comandos. Único resto: el replace del <title> con reemplazo string (hallazgo baja)",
+      "Datos: ninguna escritura posible a producción desde tests (fetch simulado en todos los casos, vi.stubGlobal/vi.stubEnv en los de ruta, sin red); sin IDs de base fijos (DF-004); la marca es un PATCH condicionado a asistio=is.null (idempotente, C10-C11) y solo escribe asistio/asistio_en, nunca correo_estado ni consentimiento_marketing (C13); el aviso es idempotente por clave aviso_asistencia:<cita> y se encola antes de escribir asistio_aviso_en (RO-06); el trigger leads_crm_cambio no mira asistio, así que no encola nada al CRM; firmas de webhooks intactas (firma.ts no cambia)",
+      "Datos personales: ninguna URL lleva email ni nombre (C6: los botones solo llevan t, r y UTM); los logs de asistencia.ts llevan lead_id, id de cita, status e intentos, nunca email, nombre ni el destinatario (C9 y C14 lo afirman); el email y el nombre del lead van solo en el cuerpo del correo interno al dueño, que es lo que pide RF-63 y el diseño §6.7, sin teléfono ni enlace de baja",
+      "Skills de proyecto: plataforma-automatizacion (la app arma, n8n transporta; UTM en los botones; webhook firmado sobre el cuerpo crudo; sin host de Brevo/Meta/HubSpot en el código nuevo), plataforma-datos (PostgREST con fetch, email nunca en la URL, clave solo en el header apikey vía cabecerasSupabase), stack-app (sin runtime en el Route Handler; secretos solo en el servidor): sin choques con la spec",
+      "Factory: el diff no toca .claude/, .github/, hooks, scripts/fabrica ni factory.config.json",
+      "Adjuntos (FA-147): el pedido no trae adjuntos (no existe <T>/adjuntos/ ni 00-adjuntos.md); el cuerpo del issue llegó sin RUT, correos ni teléfonos; los correos y el teléfono del test son valores de prueba (@ejemplo.cl, +56911111111) y contacto@iapro.cl es el correo público de la empresa que ya está en el texto literal del diseño §6.8"
+    ]
+  }
+}

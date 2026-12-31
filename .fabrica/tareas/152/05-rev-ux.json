@@ -1,0 +1,27 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/app/cita/asistencia/page.tsx",
+      "linea": 43,
+      "detalle": "La pantalla no toma en cuenta el `r` del enlace: quien aprieta «No llegó» en el correo llega a una pantalla donde el botón relleno y primero es «Sí, asistió». El comentario de la línea 17 dice que las dos respuestas pesan lo mismo, pero una va rellena y la otra con borde. La primera marca no se puede deshacer y decide qué correo recibe la persona.",
+      "sugerencia": "Sin cambiar textos ni botones: dar a los dos el mismo estilo, o rellenar el que coincide con `r` del enlace."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/api/cita/asistencia/route.ts",
+      "linea": 40,
+      "detalle": "Si Supabase no responde o falta configuración, la ruta vuelve a «¿Asistió a la reunión?» sin decir que no se guardó. Sergio puede creer que no apretó, aunque no ve ninguna pantalla de éxito. Es el supuesto S8 / P3 de la spec (el diseño §6.8 no trae texto para este caso) y C15 fija esa `Location`; no se pide cambiarlo sin texto aprobado.",
+      "sugerencia": "Que Sergio apruebe un texto en el diseño §6.8, por ejemplo «No pudimos guardar tu respuesta. Inténtalo de nuevo en unos minutos.», y mostrarlo con role=\"alert\", como `bajaCorreo.error` en /email/baja."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/asistencia.ts",
+      "linea": 318,
+      "detalle": "Como `asistio` no vuelve a nulo al reagendar, el clic en el aviso de una reunión nueva del mismo lead muestra «Ya estaba marcada · Esta reunión ya tenía respuesta», lo que no es cierto para esa reunión. Está fuera del alcance de este bloque (spec §3 NO y P1).",
+      "sugerencia": "Resolverlo en el bloque 3 (RN-26) o en INT-1: dejar `asistio` en nulo cuando se agenda una cita nueva. No requiere texto nuevo."
+    }
+  ]
+}
