@@ -30,7 +30,7 @@ import {
 } from "@/lib/hubspot";
 import { emailSchema, type Oferta } from "@/lib/lead";
 import type { EtapaVenta } from "@/lib/proveedores/crm";
-import { encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
+import { encolarMoverNegocio, encolarSalida, pedirSupabase, type OpcionesSalidas } from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
 
 export const RUTA_CALENDLY = "/api/calendly";
@@ -294,10 +294,20 @@ async function reservaEnSupabase(
     config,
     op,
   );
-  return negocio.ok ? true : supabaseFallida(logger, "negocio", negocio);
+  if (!negocio.ok) return supabaseFallida(logger, "negocio", negocio);
+
+  // Spec §6.1 (#173): tras una cancelación el negocio quedó en «Lead»; al reagendar vuelve solo a «Demo agendada».
+  // La clave lleva la cita: cada ciclo cuenta y el mismo aviso repetido no encola dos veces.
+  const vuelta = await encolarMoverNegocio({ leadId: lead.id, etapa: ETAPA_DEMO, cita: reserva.uri }, config, op);
+  return vuelta.ok ? true : supabaseFallida(logger, "negocio", vuelta);
 }
 
-/** Cancelación: la cita queda `cancelada`; si era una demo de la oferta (y no una reprogramación), vuelve a `calificado`. */
+const etapaLeadSchema = z.array(z.object({ etapa_venta: z.string().nullish() }));
+
+/**
+ * Cancelación: la cita queda `cancelada`; si era una demo de la oferta (y no una reprogramación) y el lead sigue en
+ * `demo_agendada`, encola el negocio de vuelta a «Lead» y después lo deja en `calificado` (Spec §6.1, RF-47, RN-18).
+ */
 async function cancelacionEnSupabase(
   cancelacion: z.infer<typeof cancelacionSchema>,
   config: SupabaseConfig,
@@ -326,9 +336,27 @@ async function cancelacionEnSupabase(
   if (!demo) return true;
   avisos.cancelacion = { leadId: demo.lead_id, idExterno: cancelacion.uri };
 
+  // La etapa actual del lead, por su id (el email nunca va en la URL): sin ella no se encola ni se cambia nada.
+  const lectura = await pedirSupabase(
+    urlRest(config, `leads?id=eq.${encodeURIComponent(demo.lead_id)}&select=etapa_venta`),
+    "GET",
+    config,
+    op,
+  );
+  if (!lectura.ok) return supabaseFallida(logger, "lead", lectura);
+  const etapas = etapaLeadSchema.safeParse(lectura.datos);
+  if (!etapas.success) return supabaseFallida(logger, "lead", lectura);
+  const actual = (etapas.data[0]?.etapa_venta ?? null) as EtapaVenta | null;
+
   // RN-18 (src/lib/etapas.ts): la única vuelta atrás automática, y solo desde `demo_agendada`.
-  const anterior = etapaTrasCancelarDemo(ETAPA_DEMO);
+  const anterior = etapaTrasCancelarDemo(actual);
   if (anterior === null) return true;
+
+  // Spec §6.1 (#173) y RO-06: el negocio vuelve a «Lead» y se encola antes del PATCH que lo condiciona; si la cola
+  // falla, el lead y el negocio quedan los dos en `demo_agendada`.
+  const mover = await encolarMoverNegocio({ leadId: demo.lead_id, etapa: "lead", cita: cancelacion.uri }, config, op);
+  if (!mover.ok) return supabaseFallida(logger, "negocio", mover);
+
   const vuelta = await pedirSupabase(
     urlRest(config, `leads?id=eq.${encodeURIComponent(demo.lead_id)}&${filtroEtapaExacta(ETAPA_DEMO)}`),
     "PATCH",
