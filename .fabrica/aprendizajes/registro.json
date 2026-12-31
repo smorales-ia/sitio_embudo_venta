@@ -7213,7 +7213,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "propuesta [.claude] en el PR «Aprendizajes · reglas» (2026-12-31, 2.ª tarea: #106 y #172): secciones §Innegociables y §Móvil en la skill stack-app, que el agente revisor-ui (archivo de la fábrica) cita y no existen; la propuesta del 2026-12-21 nunca llegó a la skill · no viaja al buzón todavía: sus capturas no traen síntoma, causa ni prevención",
+      "destino_actual": "propuesta [.claude] pendiente (2026-12-31, 2.ª tarea: #106 y #172): secciones §Innegociables y §Móvil en la skill stack-app, que el agente revisor-ui (archivo de la fábrica) cita y no existen; la nube negó el permiso de editar .claude/skills/stack-app/SKILL.md (2026-12-31, igual que el 2026-12-22): va en el próximo barrido con ese permiso · no viaja al buzón todavía: sus capturas no traen síntoma, causa ni prevención",
       "origen": "barrido",
       "alias": [
         "factory/seccion-citada-inexistente"
