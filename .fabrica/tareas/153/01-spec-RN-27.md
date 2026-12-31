@@ -138,6 +138,7 @@ S3 y el boletín, con su prueba «tal cual».
 | Ruta | Acción | Qué |
 |---|---|---|
 | `src/lib/correos/segmentos.ts` | modificar | `segmentoDe` / `transicionSegmento` (y el tipo `CambioSegmento`): la salida de `baja` con el consentimiento marcado otra vez (oferta `diagnostico`); `correo_estado` puede quedar `null` |
+| `src/lib/correos/segmentos.test.ts` | modificar | solo «RN-24 · C15 · nadie revive y la regla no usa la red»: deja de afirmar `baja` → `null` (su lead base es `diagnostico` con `consentimiento_marketing: true`, el caso que RN-27 saca de la baja); la lista queda `rebote`, `queja`, `convertido`, con un comentario que remite a RN-27 · C1, C3 y C4 de `secuencia-diagnostico.test.ts` |
 | `src/lib/correos/secuencia-diagnostico.test.ts` | modificar | `describe("RN-27 · …")` con C1 a C6 |
 | `src/content/email-campana.ts` | modificar | textos de S3 (§6.4 y §6.5), banco con `confirmado`, rotación por proceso y general, armado de los dos correos |
 | `src/content/email-campana.test.ts` | modificar | pruebas de C7 a C13 |

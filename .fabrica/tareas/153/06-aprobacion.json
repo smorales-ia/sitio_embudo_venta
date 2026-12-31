@@ -1,0 +1,9 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "pendientes": [
+    "[probador-rojo] src/lib/correos/segmentos.test.ts:620 — en «RN-24 · C15 · nadie revive y la regla no usa la red» sacar \"baja\" de la lista del for (queda [\"rebote\", \"queja\", \"convertido\"]) con un comentario que remita a RN-27 · C1, C3 y C4 de secuencia-diagnostico.test.ts: su lead base (datosBase, línea 34) trae oferta diagnostico y consentimiento_marketing: true, que es justo el caso que la Spec RN-27 saca de la baja (RN-27 · C3); la Spec RN-24 no dice «nadie revive» para la baja. El archivo no está en §4 de 01-spec-RN-27.md: el director debe sumarlo a §4 (redactor-spec, «modificar · RN-24 · C15 deja de afirmar baja → null por RN-27») antes de relanzar la etapa 2, o CE1 falla en la auditoría — verifica: `pnpm exec vitest run src/lib/correos/segmentos.test.ts` en verde y `node scripts/fabrica/alcance.mjs verificar 153` con CE1 en verde",
+    "[gate] src/lib/correos/segmentos.test.ts:622 — repetir el gate completo con el ajuste de arriba y, con el gate verde, correr los cuatro revisores del carril completo (la revisión de la vuelta 1 quedó omitida por el gate rojo); el código de src/lib/correos/segmentos.ts no necesita cambio por este fallo — verifica: 04-gate.json con ok: true y test en 778/778, y los cuatro 05-rev-*.json con su captura 05-revisor-<x>-bloque1-vuelta2.json"
+  ],
+  "descartes": []
+}

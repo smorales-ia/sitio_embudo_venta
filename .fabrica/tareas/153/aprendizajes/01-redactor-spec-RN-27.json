@@ -12,6 +12,7 @@
       { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.4 a §6.6", "util": "si" },
       { "ruta": "docs/contenido/guiones.md", "seccion": "cabecera e índice", "util": "parcial" },
       { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.test.ts", "seccion": "RN-24 · C15 (líneas 616-629)", "util": "si" },
       { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "transicionS1 y pasadaSecuenciaDiagnostico", "util": "si" },
       { "ruta": "src/content/email-campana.ts", "util": "si" },
       { "ruta": "src/content/email-s1.ts", "util": "si" },
@@ -99,6 +100,24 @@
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,
       "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "decision_tomada",
+      "resumen": "Una regla que cambia un comportamiento ya probado (RN-27 saca de baja a quien vuelve a marcar la casilla) deja en rojo una prueba vieja que afirmaba lo contrario (RN-24 · C15 «nadie revive» con baja) en un archivo que la §4 no nombraba; el gate falló y CE1 habría fallado al ajustarla.",
+      "sintoma": "src/lib/correos/segmentos.test.ts:620 afirmaba baja → null con un lead base diagnostico y consentimiento_marketing: true; 06-aprobacion.json vuelta 1 pidió sumarlo a §4.",
+      "solucion": "§4 de 01-spec-RN-27.md suma src/lib/correos/segmentos.test.ts (modificar, solo RN-24 · C15 sin baja, con remisión a RN-27 · C1, C3 y C4).",
+      "prevencion": "Al medir la premisa (FA-48), si la regla nueva invierte un resultado del código actual, buscar con Grep las pruebas que afirman el resultado viejo (p. ej. el valor del estado junto a toBeNull) y ponerlas en §4 con qué cambia.",
+      "firma": "factory/regla-nueva-invierte-prueba-vieja",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.test.ts", "linea": 620 },
+        { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
       "confianza": "medida"
     }
   ]

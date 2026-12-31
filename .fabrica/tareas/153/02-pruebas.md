@@ -53,7 +53,22 @@ saludo y la firma.
 
 Ninguno. C6 pide además el comando `grep -nE "telefono|celular" …` (mide el código): hoy no imprime nada.
 
+## Vuelta 2 · pendiente del aprobador
+
+`src/lib/correos/segmentos.test.ts` › «RN-24 · C15 · nadie revive y la regla no usa la red»: `"baja"` sale de la
+lista (queda `rebote`, `queja`, `convertido`), con un comentario que remite a RN-27 · C1, C3 y C4. No es un rojo
+nuevo: ajusta una aserción anterior que RN-27 · C3 contradice (el gate de la vuelta 1 falló con `baja: expected 's2'
+to be null`). El código no cambia.
+
+`pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-diagnostico.test.ts
+src/content/email-campana.test.ts` → **84 pasadas, 0 fallidas**. `pnpm typecheck` en verde; eslint del archivo sin
+avisos.
+
+Falta, fuera de mi alcance: `segmentos.test.ts` no está en §4 de `01-spec-RN-27.md` ni de `01-spec.md`. CE1 lee solo
+el diff ya commiteado, así que su OK de hoy no cubre este cambio: al commitearlo fallará si §4 no lo trae.
+
 ## Candado
 
 - `src/lib/correos/secuencia-diagnostico.test.ts`
 - `src/content/email-campana.test.ts`
+- `src/lib/correos/segmentos.test.ts` (vuelta 2)
