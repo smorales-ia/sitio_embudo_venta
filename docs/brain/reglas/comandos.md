@@ -20,3 +20,13 @@
 - Elegir el puerto antes de servir, no suponer que el 3000 está libre: `node -e "const s=require('net').createServer();
   s.listen(0,()=>{console.log(s.address().port);s.close()})"` y pasar ese número con `-p`. Así dos agentes de la misma
   sesión no chocan.
+- **Un comando escrito dentro de un criterio `Cn` de una spec de la fábrica lo tiene que poder correr el auditor
+  ciego** (FA-137; lo revisa `criteriosCiegos` de `.claude/hooks/ceguera.mjs` cuando se cierra la etapa `spec`, y un
+  criterio rechazado dos veces bloquea la tarea). Tres trampas, las tres juntas en la tarea #148 (30-dic-2026):
+  1. Se revisa **todo lo que va entre comillas invertidas dentro del criterio**, aunque la frase diga lo contrario:
+     escribir «sin `git archive`» o «sin `find -exec`» hace que rechace el criterio. Esas palabras van en prosa,
+     sin comillas invertidas.
+  2. Un `git show` vale solo si todos sus argumentos son `rev:ruta`, y la revisión corta en el primer `;`, `&` o `|`:
+     `git show <rev>:<ruta> > destino` se rechaza, porque el destino del `>` entra en la cuenta y no tiene `:`.
+     Con `git show <rev>:<ruta> | tee destino > /dev/null` pasa, porque el `|` corta ahí lo que se revisa.
+  3. Un `git diff` o un `git log -p` lleva la exclusión al final, en su propia llamada: `-- . ':(exclude).fabrica'`.
