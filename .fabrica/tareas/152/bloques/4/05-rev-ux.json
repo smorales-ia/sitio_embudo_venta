@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/asistencia.ts",
+      "linea": 321,
+      "detalle": "Si la persona reagenda y la reunión anterior no se marcó, un clic en el aviso anterior antes de que salga el aviso nuevo escribe la marca y la pantalla responde «Listo, quedó como…» con su promesa de correo. Esa marca es anterior al inicio de la cita actual y S2 la ignora, así que no sale nada. Después del aviso nuevo se puede volver a marcar (cambio de este bloque). El token firma solo el lead (RN-13), así que hoy la ruta no distingue la reunión (INT-1 P1). El texto es literal del diseño §6.8 y C7 cubre el caso con marca previa, no este.",
+      "sugerencia": "Sumar el caso a INT-1 · P1 para Sergio. Si decide cubrirlo, que el enlace del aviso nombre su reunión y el clic viejo muestre el texto ya aprobado «Este enlace ya no sirve · Puede que esté incompleto o que sea de otra reunión. Escríbenos a contacto@iapro.cl.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/app/cita/asistencia/page.tsx",
+      "linea": 33,
+      "detalle": "El formulario no tiene estado de envío: con doble toque, la primera petición marca y el navegador puede mostrar la respuesta de la segunda, «Ya estaba marcada», justo después de marcar. No hay doble escritura (los dos PATCH van condicionados) y es el mismo patrón nativo de /email/baja.",
+      "sugerencia": "Mejora opcional, sin texto nuevo: deshabilitar los dos botones mientras se envía, conservando el valor de `r` del botón apretado."
+    }
+  ]
+}

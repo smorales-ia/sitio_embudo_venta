@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 148,
+      "detalle": "ABRE_HTML y CUERPO_HTML copian el marco HTML de armarCorreoS1 (email-s1.ts:380-385), que email-escritura.ts:415-419 ya repetía: quedan tres copias. No es exigible en este bloque porque la spec §4 y C12 solo dejan exportar ERRORES_CORREO_3 de email-s1.ts.",
+      "sugerencia": "No cambiar en este bloque. En una tarea que pueda tocar email-s1.ts, exportar el marco desde ahí y usarlo en las tres secuencias."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 51,
+      "detalle": "«contacto@iapro.cl» queda con dos fuentes (FA-05): literal aquí y empresa.emailPrivacidad en src/config/empresa.ts, que usa el pie legal de estos mismos correos. 03-construccion.md dice que C1 obliga al literal, pero C1 compara el valor armado y la interpolación da el mismo texto. src/content/landing.ts:173-174 ya lo escribe literal (precedente).",
+      "sugerencia": "Opcional: importar `empresa` de @/config/empresa y escribir el texto de `invalido` como plantilla con ${empresa.emailPrivacidad}. C1 sigue en verde."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 232,
+      "detalle": "El aviso sin nombre usa el email en el asunto. La spec (S3) solo define el caso sin empresa y ninguna prueba fija esta rama (FA-06). Está declarado como desvío en 03-construccion.md.",
+      "sugerencia": "Dejarlo como está y que el bloque 2 (o INT-1) sume el caso sin nombre a sus pruebas; el test del candado de este bloque no lo toca el constructor."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 7,
+      "detalle": "La cabecera afirma en presente que n8n recibe cada correo por la cola y que «cuándo sale cada uno lo decide la app en otro archivo»: en este bloque nada arma ni encola estos correos y ese archivo todavía no existe.",
+      "sugerencia": "Escribir: «n8n los recibirá armados por la cola de salida; cuándo sale cada uno no se decide aquí»."
+    }
+  ]
+}

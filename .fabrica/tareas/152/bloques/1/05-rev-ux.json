@@ -1,0 +1,34 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 39,
+      "detalle": "El texto de «asistió» promete un resumen («En un par de horas le llega el resumen…») y el de «antes» dice que se manda el correo que corresponde. Un lead sin casilla de marketing queda en el segmento ninguna (Spec RF-62) y no recibe nada de S2, pero el aviso de asistencia sale por cada cita (RF-63). En ese caso la pantalla le diría a Sergio algo que no va a pasar. El texto es literal del diseño §6.8, así que no se corrige en este bloque.",
+      "sugerencia": "Para los bloques 2 y 3 y como pendiente para Sergio. Si se acepta, agregar primero al diseño §6.8 una variante para quien no marcó la casilla: «Listo, quedó como asistió. No se le manda correo porque no pidió recibirlos.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 85,
+      "detalle": "«lo que vimos hoy» (s2-e1) y «Te esperamos hoy» (s2-e2, línea 116) solo son ciertos si el correo sale el mismo día de la cita. RF-64 espera la marca de asistencia hasta 72 horas, así que una marca tardía mandaría un correo que dice «hoy» días después. El texto es literal del diseño §6.1 y §6.2.",
+      "sugerencia": "Para el bloque 3: decidir con Sergio si, al marcar en otro día, se usa otro texto. Propuesta, que tiene que entrar primero al diseño: «{nombre}, lo que vimos y por dónde partir» y «Te esperábamos y no alcanzaste a entrar. Pasa, no hay problema.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 139,
+      "detalle": "En s2-e3 el bloque de S1 entra sin frase de paso: tras «No te escribo más por la reunión…» viene «El error: …», que se puede leer como un reproche por no haber llegado. Además es más largo que las «dos líneas» del diseño §6.3 (pregunta P2 de la spec, ya abierta).",
+      "sugerencia": "Sumar a P2 un texto de paso para que Sergio lo apruebe en el diseño §6.3, antes del bloque: «Te dejo una idea por si te sirve: hay un error que se repite al automatizar, y no es de las personas.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 43,
+      "detalle": "La pantalla «no llegó» dice que tras dos correos «lo dejamos tranquilo», pero s2-e3 (línea 141) anuncia que se le seguirá escribiendo de vez en cuando y RF-64 lo pasa a S3. Son textos literales del diseño que se contradicen para quien los lee.",
+      "sugerencia": "Pendiente para Sergio (diseño §6.8): «Le vamos a escribir dos veces para que elija otra hora, y después solo le llegan ideas y casos de vez en cuando.»"
+    }
+  ]
+}

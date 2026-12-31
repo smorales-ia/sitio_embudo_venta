@@ -1,0 +1,9 @@
+{
+  "decision": "bloqueado",
+  "vuelta": 1,
+  "pendientes": [
+    "[C12] src/lib/integracion-campana.test.ts:148 — causa del bloqueo: INT-1 · C12 exige que en el git diff de ese archivo cada línea +/- contenga FELIPE, y §3 NO prohíbe cambiar otra línea; la prueba de la etapa 2 cambió además la línea de cumple() (`|| columna.includes(\".\")`), que no nombra a FELIPE. Esa línea es necesaria y correcta: sin ella el modelo en memoria trata `citas.estado=in.(…)` y `correo_eventos.tipo=eq.enviado` (src/lib/correos/secuencia-diagnostico.ts:296-298) como columnas de leads, la lectura de S2 vuelve vacía y Felipe nunca llega a s3; la app vuelve a filtrar las citas en citaActual (secuencia-diagnostico.ts:314) y la línea no relaja ninguna aserción. Ni el constructor (la prueba está en el candado) ni probador-rojo (sin esa línea C12 no puede pasar, y disfrazarla con FELIPE sería engañar la búsqueda) lo pueden cerrar: el criterio de la spec de la tanda no tiene salida y la spec del bloque no se edita a mitad de bloque. Todo lo demás está en verde: gate ok en 570b0b0 (= HEAD fuera de .fabrica), C1 a C11 con su caso, la parte de comportamiento de C12 y los dos comandos de C13 — verifica: `git diff origin/dev...HEAD -- src/lib/integracion-campana.test.ts ':(exclude).fabrica'` muestra el par -/+ de la línea 148 sin FELIPE",
+    "[C12] .fabrica/tareas/152/01-spec-INT-1.md (C12 y §3 NO) — para cerrar el bloque sin tocar código: que la spec admita, además de las líneas con FELIPE, la línea de cumple() que salta los filtros de un incrustado (columna con punto); el código y las pruebas quedan como están — verifica: con la spec corregida, el mismo git diff de C12 cumple el criterio y `TZ=UTC pnpm exec vitest run src/lib/integracion-asistencia.test.ts src/lib/integracion-campana.test.ts src/lib/correos/asistencia.test.ts` sigue en 39/39"
+  ],
+  "descartes": []
+}

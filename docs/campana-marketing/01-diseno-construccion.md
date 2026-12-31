@@ -190,8 +190,8 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
   > 2. Cómo se puede hacer sin que nadie la repita a mano.
   > 3. Por cuál conviene partir, y por qué esa primero.
   >
-  > **[Variante por proceso]** — una frase con el primer paso concreto de su proceso. Ejemplo para `documentos`: «En tu
-  > caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la plantilla.»
+  > **[Variante por proceso]** — la frase con el primer paso concreto de su proceso, de la lista de más abajo. Sin
+  > proceso, el correo va sin esta frase.
   >
   > Si quieres avanzar, respóndeme este correo con una línea y te mando la propuesta. Si prefieres esperar, también
   > está bien: te seguiré escribiendo una idea o un caso cada tanto.
@@ -199,6 +199,17 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
   > Equipo iapro
 
 - **utm_content:** `s2-e1`
+
+- **Las frases del primer paso**, una por proceso. Casi todas piden juntar 10 ejemplos de lo que ya existe, que es lo
+  que de verdad destraba el diagnóstico; `contenido` pide 3, porque quien recién empieza puede no tener 10
+  publicaciones que lo representen, y `otro` pide los pasos de la tarea, no una cantidad. Sin proceso no va ninguna.
+
+  - **atención** — «En tu caso, el primer paso es anotar las 10 preguntas que más te hacen los clientes: con eso ya se puede ver cuáles se pueden responder automáticamente y cuáles necesitan a una persona.»
+  - **documentos** — «En tu caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la plantilla.»
+  - **datos** — «En tu caso, el primer paso es guardar 10 ejemplos de donde sacas los datos, sean correos, facturas o mensajes, y la planilla donde los anotas: con eso ya se puede ver qué dato va a qué columna.»
+  - **ventas** — «En tu caso, el primer paso es anotar las últimas 10 personas que te preguntaron por lo que vendes, en qué quedó cada una y cuándo hablaste con ella por última vez: con eso ya se puede ver dónde se corta el seguimiento.»
+  - **contenido** — «En tu caso, el primer paso es elegir 3 publicaciones tuyas que te representan y anotar qué te gusta de cada una: con eso ya se puede armar el calendario y el tono.»
+  - **otro** — «En tu caso, el primer paso es escribir paso a paso cómo haces hoy la tarea que más horas te quita: con eso ya se puede ver qué parte deja de hacerse a mano.»
 
 ### 6.2 S2 · no asistió · `s2-e2` · a las 2 horas de la hora reservada
 
@@ -233,7 +244,12 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
   > No te escribo más por la reunión. Si en algún momento te sirve, el enlace queda abajo y lo puedes usar cuando
   > quieras.
   >
-  > **[Variante por proceso]** — un error común de su proceso, en dos líneas, de los guiones de `docs/contenido/`.
+  > **[Variante por proceso]** — un caso de su proceso, en dos líneas, de los guiones de los pilares 1 y 2 de
+  > `docs/contenido/guiones.md`. Nunca el caso que ese proceso ya recibió en el correo 2 de la S1. **La forma dice de
+  > qué se está hablando** (`pilares.md`): un guion del pilar 2 es un cliente real de iapro y se cuenta con el antes y
+  > el después («Antes, … Hoy, …»); uno del pilar 1 es una demostración de lo que se puede hacer, no algo que le haya
+  > pasado a nadie, y se cuenta como posibilidad («Un ejemplo de lo que se puede hacer: en vez de …»). Nunca al revés:
+  > una demostración contada en pasado afirma un cliente que no existe.
   >
   > Te voy a seguir escribiendo de vez en cuando una idea o un caso de automatización, que es lo que pediste. Si ya no
   > te sirven, te das de baja abajo en un clic.
@@ -243,6 +259,28 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
   > Equipo iapro
 
 - **utm_content:** `s2-e3`
+
+- **Los casos por proceso.** Decidido por Sergio el 31-dic-2026: este correo lleva un **caso**, no un error. La S1 ya
+  reparte una idea del pilar 3 en cinco de sus siete correos, así que cualquier error que se eligiera acá rozaría un
+  correo que esa persona ya leyó. Un caso además cumple lo que el propio correo promete dos párrafos más abajo («una
+  idea o un caso»), y es el último correo de la secuencia: cierra mostrando algo que funcionó y no señalando otro error.
+
+  - **atención** (v08, pilar 1) — «Un ejemplo de lo que se puede hacer: en vez de que alguien lea todo el correo de contacto para repartirlo, cada mensaje se ordena solo y le llega a la persona que corresponde.»
+  - **documentos** (v16, pilar 2, **Confirmar**) — «Antes, en una notaría revisaban a ojo que cada RUT y cada monto calzara en todo el documento. Hoy lo que no coincide va marcado y el abogado parte por ahí.»
+  - **datos** (v03, pilar 1) — «Un ejemplo de lo que se puede hacer: en vez de copiar a mano a una planilla el nombre, el monto y la fecha de cada correo, la planilla se llena sola y tú revisas solo lo que no calza.»
+  - **ventas** (v10, pilar 1) — «Un ejemplo de lo que se puede hacer: en vez de pedir un informe para saber cuánto vendiste, el lunes temprano te llega solo un resumen con las ventas, las cotizaciones y los clientes nuevos.»
+  - **contenido** y **otro** — el bloque genérico: no tienen caso propio en el banco (`contenido` no tiene ninguno en
+    los pilares 1 y 2, y el único de `otro` ya se lo lleva el correo 2 de la S1). Un caso de otro rubro se nota de
+    inmediato que no es sobre esa persona, así que va una verdad general bien dicha.
+
+- **El bloque genérico** de `s2-e3`, para `contenido`, `otro` y para un lead sin proceso:
+
+  > Un ejemplo de lo que se puede hacer: en vez de que alguien repita la misma tarea cada semana, esa parte queda hecha sola y la persona solo revisa el resultado.
+
+- **Confirmar** (igual que el correo 2 de la S1): los casos del pilar 2 describen clientes reales, así que no se mandan
+  hasta que Sergio los confirme; mientras tanto sale el genérico. Hoy eso alcanza solo a `documentos` (v16): falta
+  confirmar que ese caso incluye la verificación automática de datos. Si no la incluye, el guion pasa al pilar 1 como
+  posibilidad y el texto se reescribe. Los otros tres son del pilar 1 y salen desde el primer envío.
 
 ### 6.4 S3 · cada 15 días · `s3-c<n>`
 
@@ -381,7 +419,9 @@ En la última tanda, en su PC ([04-sesiones-y-ultima-tanda.md](04-sesiones-y-ult
 1. Aplicar la migración `20261230120000_campana_segmentos.sql` en Supabase (la sesión le marca dónde pegar).
 2. Despublicar `embudo-email-envios` en el n8n de iapro · **PRODUCCIÓN**, cuando la pasada nueva responda bien.
 3. Confirmar los casos de S3 y del boletín, uno por uno: «real» o «no». Mientras un caso no esté confirmado, ese
-   proceso recibe el bloque genérico.
+   proceso recibe el bloque genérico. Lo mismo vale para **v16 en `s2-e3`** (§6.3), el único caso del pilar 2 que esa
+   secuencia usa: falta confirmar que incluye la verificación automática de datos. Mientras tanto, `documentos` recibe
+   el genérico.
 4. Después de cada reunión: un clic en el correo. Eso reemplaza a marcar `iapro_asistio` a mano.
 
 ---

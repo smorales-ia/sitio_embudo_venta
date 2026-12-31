@@ -103,12 +103,13 @@ preguntas**.
 
 ### Tanda C · S3, S4 y el boletín mensual
 
-- **Requisitos:** RF-65, RF-66, RN-27.
+- **Requisitos:** RF-65, RF-66, RN-27 y **RF-97** (la medición de S2, S3 y S4 en el webhook de Brevo: Sergio lo
+  decidió el 31-dic-2026, cuando el bloque 3 de la tanda B lo detectó y su alcance no lo dejaba arreglar).
 - **Qué deja:** S3 cada 15 días con su rotación de casos por proceso, la invitación bimestral y la pausa a los 90 días
   sin clic; S4 y el boletín mensual del pie del sitio con su alta por `POST /api/lead` sin preguntas ni teléfono; la
   baja definitiva de RN-27.
-- **Bloques estimados:** 5 (textos y rotación de casos · S3 y la pausa · S4 y el boletín · alta desde el pie del sitio ·
-  integración). Dos sesiones.
+- **Bloques estimados:** 6 (textos y rotación de casos · S3 y la pausa · S4 y el boletín · alta desde el pie del sitio ·
+  la medición de S2, S3 y S4 en el webhook · integración). Dos sesiones.
 - **Lo que hace Sergio:** nada hasta la última tanda, donde confirma los casos.
 
 ### Tanda D · el aviso cuando la copia de S1 se rinde (decidida el 30-dic-2026)

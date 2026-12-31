@@ -1,16 +1,18 @@
 /**
  * Token de los enlaces de los correos (Spec RN-13): `<id>.<firma>`.
  * No lleva datos personales: solo el ID y una firma HMAC-SHA256 que depende
- * del uso («agendar», «baja» o «saas»), así un token de un uso no sirve para otro.
+ * del uso («agendar», «baja», «saas» o «asistencia»), así un token de un uso no sirve para otro.
  * «saas» es el `l` del enlace de entrada al SaaS de la oferta `escritura` (Spec RF-54): lo firma el servidor y
  * `src/lib/enlaces-saas.ts` lo recibe ya armado.
+ * «asistencia» es el `t` de los dos botones del aviso al dueño (Spec RF-63): firma el uuid del lead y solo sirve para
+ * marcar si llegó a la reunión, nunca para dar de baja ni para agendar.
  * El id es el del contacto de HubSpot (numérico, secuencia S1 · §2.6) o el uuid del lead de Supabase
  * (secuencia SE de la oferta `escritura`, cuyo estado vive solo en Supabase · Spec RF-53).
  * La clave se deriva de `N8N_HMAC_SECRET`: no hace falta otro secreto.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export const USOS_TOKEN = ["agendar", "baja", "saas"] as const;
+export const USOS_TOKEN = ["agendar", "baja", "saas", "asistencia"] as const;
 export type UsoToken = (typeof USOS_TOKEN)[number];
 
 const ETIQUETA_CLAVE = "iapro-email-token-v1";

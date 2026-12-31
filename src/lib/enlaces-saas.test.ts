@@ -70,7 +70,7 @@ describe("RF-54 · enlace de entrada al SaaS", () => {
   });
 
   it("C4 · el token se verifica con el propósito saas y no con el de agendar", () => {
-    expect(USOS_TOKEN).toEqual(["agendar", "baja", "saas"]);
+    expect(USOS_TOKEN).toEqual(["agendar", "baja", "saas", "asistencia"]);
     const t = firmarToken(UUID, "saas", SECRETO);
     expect(leerToken(t, "saas", SECRETO)).toBe(UUID);
     expect(leerToken(t, "agendar", SECRETO)).toBeNull();
