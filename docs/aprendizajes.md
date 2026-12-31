@@ -436,3 +436,25 @@ alcance que Sergio aceptó el 31-dic-2026 (DF-003); PR #185, ya en `dev`. Duró 
   del candado (regex con comillas en el revisor-seguridad; «.» en el auditor). El candado volvió a negar copiar `src` a
   un temporal (fuga de `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda
   (`tanda/pedido-en-integracion`, 6.ª tarea).
+
+### 2026-12-31 — Tarea #173 · Demo cancelada: el negocio del CRM vuelve a «Lead»
+**Contexto:** riesgo medio, una RF; 1 gate rojo y 1 verde, el aprobador pidió otra vuelta una vez, revisión con
+1 cambio y 0 bloqueantes, auditoría PASA; PR #194. Duró ~14,4 h de reloj, pero ~13,5 h fueron espera de archivos
+reservados por #151 y #152; el trabajo en sí, menos de 1 h.
+- **Pruebas de integración de tandas anteriores fuera de la §4 dejaron el gate rojo** (3.ª tarea, después de #151 y
+  #152): `src/lib/integracion-escritura.test.ts` e `integracion-seguimiento.test.ts` cuentan las salidas exactas que
+  encola el webhook de Calendly y la spec solo miró `calendly-webhook.test.ts`. Costó la vuelta. Ya está en el buzón
+  (`tests/pruebas-que-fijan-comportamiento-viejo`); en el proyecto va una fila del índice que nombra esas pruebas.
+- **Una clave de salida fija por lead se traga el segundo ciclo** de cancelar y reagendar (`ignore-duplicates` la
+  descarta y el negocio queda en Demo agendada). Se resolvió con la cita en la clave (prueba «#173 · C8» de
+  `src/lib/salidas.test.ts`). Es la 2.ª tarea de la familia (#66: la clave `crm` depende de que el trigger toque
+  `actualizado_en`): propuesta RO-08.
+- **La cola no guarda el orden por lead si falla un movimiento** (`pasadaCrm` de `src/lib/salidas.ts`): ya estaba en
+  `dev`, y la ida y vuelta Lead ↔ Demo agendada lo hace más probable. Issue pedido para la prueba
+  (`api/cola-orden-por-lead`). Otro pedido suma `calendly-webhook.ts` y `crm-etapas.ts` a las reglas de riesgo
+  (`factory/riesgo-lib-que-mueve-el-negocio`).
+- RF-51 de la Spec no nombra la cancelación: solo la fila de §6.1 dice que el negocio vuelve a «Lead». Lo ajusta la
+  sesión que pone al día la Spec; el índice lo apunta mientras tanto.
+- Al buzón: el PATCH condicionado que toca 0 filas con `return=minimal` (la salida ya encolada sale igual) y un criterio
+  de «ningún log con email» que no midió el log de respaldo existente. El candado volvió a negar un comando que nombraba
+  `node_modules` y el guardia frenó un heredoc para editar tests (2 fugas de FA-135).
