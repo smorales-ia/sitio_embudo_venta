@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "4d1630a15e29a86cf0353543592c940aae2b96db",
+  "sha": "15d683635a7593ab86c4523b769f6c5959a2d359",
   "pasos": [
     { "nombre": "typecheck", "ok": true, "resumen": "next typegen + tsc --noEmit: sin errores de tipos." },
     { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida: variables _x sin uso)." },
-    { "nombre": "test", "ok": true, "resumen": "778/778 tests en 62 archivos (TZ=UTC, de gate.entorno)." },
+    { "nombre": "test", "ok": true, "resumen": "779/779 tests en 62 archivos (TZ=UTC, de gate.entorno)." },
     { "nombre": "test:hooks", "ok": true, "resumen": "node --test: 1055 pruebas, 1027 pasan, 0 fallan, 28 omitidas." },
-    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados, 0 errores; solo avisos de tamaño de .claude/agents y hooks." },
-    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha 77b9729e8b215361); 0 errores, 0 avisos." },
+    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados, 0 errores (ERRORES (0)); solo avisos de tamaño de .claude/agents y hooks." },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha 77b9729e8b215361); 117 archivos, 0 errores, 0 avisos." },
     { "nombre": "build", "ok": true, "resumen": "pnpm run build: compila sin errores; rutas /escritura/* y /legal/* generadas." }
   ],
-  "fecha": "2026-12-31T17:39:32Z"
+  "fecha": "2026-12-31T17:56:59Z"
 }
