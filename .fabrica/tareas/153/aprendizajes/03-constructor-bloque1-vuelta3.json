@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T17:55:00Z",
+  "paso": "construccion",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carpeta de una tarea", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Vuelta 3 · pendiente del aprobador", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "seccion": "§3 SÍ/NO · §4 · C14", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "specsDeLaTarea (unión de §4 en una tanda)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "siguienteCorreoS1", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la retoma de S1 reutiliza la regla de la rama `activo` (paso, aMs, ESPERA_DIAS_S1) en vez de escribir otra; el cambio queda en 10 líneas dentro de la rama sin estado, como pide el Alcance NO",
+      "firma": "codigo/reutilizar-regla-vecina",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm exec vitest run", "extracto": "Test Files 62 passed (62) · Tests 779 passed (779)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff de secuencia-diagnostico.ts acotado a siguienteCorreoS1",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111: el informe del aprobador pedía recomponer 01-spec.md; se contrastó con el disco y solo 01-spec-RN-27.md cambió. Se midió en alcance.mjs que en una tanda CE1 usa la unión de las §4, así que no frena; se avisa al director en vez de editar la spec",
+      "firma": "tanda/spec-compuesta-desfasada",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "scripts/fabrica/alcance.mjs", "linea": 208 },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 153", "extracto": "CE1 OK · 43 archivos, todos en la spec o en .fabrica/tareas/153/" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de cada ruta de §4 de las 01-spec-<RF>.md del bloque en 01-spec.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado: el caso C14 lo escribió el probador-rojo; el constructor no tocó ningún test del candado",
+      "firma": "candado/constructor-no-toca-tests",
+      "alcance": "factory",
+      "evidencia": [{ "ruta": ".fabrica/tareas/153/02-pruebas.md", "linea": 74 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

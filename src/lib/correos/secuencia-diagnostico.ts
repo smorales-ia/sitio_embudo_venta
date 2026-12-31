@@ -164,6 +164,16 @@ export function siguienteCorreoS1(lead: FilaLeadS1, ahora: Date): number | null 
     // RN-19 · RN-24: sin secuencia todavía, o ya en el segmento `s1`; quien anda en otra no entra.
     if (lead.correo_secuencia && lead.correo_secuencia !== "s1") return null;
     if (lead.oferta !== "diagnostico") return null;
+    // RN-27: quien sale de la baja con correos ya recibidos retoma donde iba, con la espera de RN-10 (la misma regla
+    // de `activo`). Repetir `s1-e1` no mandaría nada: su clave ya existe en la cola (RF-44).
+    const recibidos = paso(lead.correo_paso);
+    if (recibidos >= 1) {
+      if (recibidos >= TOTAL_CORREOS_S1) return null;
+      const ultimoEnvio = aMs(lead.correo_ultimo_envio);
+      if (Number.isNaN(ultimoEnvio)) return null;
+      const retoma = recibidos + 1;
+      return ahoraMs - ultimoEnvio >= ESPERA_DIAS_S1[retoma] * DIA ? retoma : null;
+    }
     const creado = aMs(lead.creado_en);
     if (Number.isNaN(creado)) return null;
     const edad = ahoraMs - creado;

@@ -26,8 +26,9 @@ type Logger = Pick<Console, "log" | "error">;
 export const SEGMENTOS = ["s1", "s2", "s3", "s4", "ninguna"] as const;
 export type Segmento = (typeof SEGMENTOS)[number];
 
-// `ESTADOS_FUERA` (de ahí nadie vuelve, RN-19 · RN-14) y `ETAPAS_CONVERTIDAS` (ya convirtió: no vuelve a un segmento
-// de marketing, RF-53) son las de SE (`secuencia-escritura.ts`): una sola lista para las dos reglas (FA-125).
+// `ESTADOS_FUERA` (de ahí nadie vuelve, salvo la baja del Diagnóstico con la casilla marcada otra vez (RN-27,
+// saleDeLaBaja); RN-19 · RN-14) y `ETAPAS_CONVERTIDAS` (ya convirtió: no vuelve a un segmento de marketing, RF-53)
+// son las de SE (`secuencia-escritura.ts`): una sola lista para las dos reglas (FA-125).
 
 /** Etapas con la demo por delante o recién hecha: SE todavía tiene correos para ellas (`se-e4`, `se-e5`). */
 const ETAPAS_CON_DEMO: ReadonlySet<string> = new Set(["demo_agendada", "demo_hecha"]);

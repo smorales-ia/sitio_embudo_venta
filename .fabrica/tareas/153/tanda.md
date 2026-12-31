@@ -2,13 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** construccion · **Bloque en curso:** 1/5 «la baja manda y los textos de S3, S4 y el boletín»
+- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 1/5 «la baja manda y los textos de S3, S4 y el boletín»
 - **Bloques:** 5 · listos 0 · parciales 0 · bloqueados 0 · por hacer 5
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | la baja manda y los textos de S3, S4 y el boletín | RN-27 | sí | construccion | — | 3 | — |
+| 1 | la baja manda y los textos de S3, S4 y el boletín | RN-27 | sí | gate | — | 3 | — |
 | 2 | S3: cadencia, casos, invitación y pausa a 90 días | RF-65 | no | spec | — | 0 | — |
 | 3 | S4 y boletín mensual, con su alta desde el pie del sitio | RF-66 | no | spec | — | 0 | — |
 | 4 | medición de S2, S3 y S4 en el webhook de Brevo | RF-97 | no | spec | — | 0 | — |
@@ -26,7 +26,7 @@
 ## Preguntas para Sergio
 - **RN-27** · P1 · ¿Qué texto lleva cada correo quincenal de S3 (asunto por proceso, «[El caso]» y «[La idea]», y la variante por tamaño)? El diseño §6.4 solo los describe y `docs/contenido/guiones.md` trae guiones de video con el llamado «Comenta DIAGNÓSTICO», que el quincenal no puede llevar; ningún documento los tiene escritos para correo. Mientras no estén, el banco queda sin entradas y **todo quincenal y todo boletín salen con el mismo bloque genérico** (S3), es decir, la misma persona recibe el mismo contenido cada vez hasta que haya casos confirmados. La Respuesta RF-66 · P4 fija que el banco es uno solo, pero no trae sus textos · **Bloquea:** no (la Spec §2.7.1 ordena el genérico mientras tanto y el envío real empieza en la última tanda, cuando Sergio confirma los casos, diseño §9 paso 3) · **Se resuelve con:** Sergio escribe los contenidos en el diseño §6.4 (o aprueba que se redacten desde los guiones) y los confirma uno por uno.
 - **RN-27** · P2 · Códigos de S3: el diseño los llama `s3-c<n>` y `s3-invita` y RF-97 los llama `s3-e<n>`; los fija el bloque 2 (RF-65) · **Bloquea:** no para este bloque (no fija códigos) · **Se resuelve con:** Spec RF-97 contra el diseño §6.4 y §6.5; `.fabrica/tareas/153/01-spec-RF-97.md` §7 P1.
-- **RN-27** · P3 · Quien vuelve a marcar la casilla dentro de los 7 días de RN-09, ¿recibe S1 desde el correo 1 (como se escribió, S1) o retoma donde iba? · **Bloquea:** no · **Se resuelve con:** Spec RN-27 («la saca de `baja`») y RN-24.
+- **RN-27** · P3 · **Cerrada.** Quien sale de la baja y vuelve a `s1` retoma en `correo_paso + 1` (S1, C14). La resuelve la skill `plataforma-automatizacion`, que manda sobre esta spec: la clave `secuencia:<lead>:s1-e<n>` es idempotente con `ignore-duplicates`, así que repetir `s1-e1` no manda nada; `segmentos.ts:183` ya dice «quien vuelve a S1 retoma en el mismo paso».
 - **RN-27** · P4 · ¿Quien quedó en `queja` (marcó spam) y vuelve a marcar la casilla también vuelve? RN-27 solo nombra la baja; aquí sigue fuera (S2) · **Bloquea:** no · **Se resuelve con:** Spec RN-27 y RN-14.
 - **RF-65** · P1 · ¿Los correos de S3 se etiquetan `s3-e<n>`, como dice la Spec RF-97, o `s3-c<n>` y `s3-invita`, como dice el diseño §6.4 y §6.5? · **Bloquea:** no · **Se resuelve con:** Spec RF-97, que manda sobre el diseño según su cabecera: `s3-e<n>` (S1). Si Sergio prefiere los del diseño, hay que cambiar también la Spec RF-97 y el bloque 4.
 - **RF-65** · P2 · La invitación cada 2 meses, ¿reemplaza al quincenal de ese turno (un correo cada 15 días en total) o se suma como un correo aparte? · **Bloquea:** no · **Se resuelve con:** Spec RN-25 y diseño §10, que cuidan la frecuencia: reemplaza (S2).
