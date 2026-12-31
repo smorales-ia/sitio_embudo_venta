@@ -15,6 +15,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Migraciones de Supabase: cuáles están aplicadas en producción (registro) | [migraciones-aplicadas.md](migraciones-aplicadas.md) |
 | Al agregar una migración o promover `dev` → `main`: anotarla y revisar el registro (RO-02) | [reglas/migraciones.md](reglas/migraciones.md) |
 | Al agregar textos a `src/content/` con su prueba «tal cual»: de qué documento sale cada pantalla (RO-03) | [reglas/tests.md](reglas/tests.md) |
+| Un test que lee un archivo del repo como texto (`readFileSync(…, "utf8")`): normalizar `\r\n` a `\n` al leer, o miente en Windows con CRLF (#148); qué lecturas quedan sin normalizar lo dice el guardián | `src/lib/fin-de-linea.test.ts` |
 | Al tocar una salida de la cola que crea algo que no se deshace (el negocio del CRM): cerrarla y dejar rastro (RO-04) | [reglas/salidas.md](reglas/salidas.md) |
 | Al escribir un webhook que responde 502 para que el emisor reintente: qué va antes de qué y qué se prueba (RO-06) | [reglas/salidas.md](reglas/salidas.md) |
 | Al armar la `clave` de una salida nueva o cambiar lo que la arma: que cambie con cada evento que debe contar (RO-08) | [reglas/salidas.md](reglas/salidas.md) |
