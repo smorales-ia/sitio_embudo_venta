@@ -1,0 +1,77 @@
+{
+  "version": 3,
+  "issue": 148,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T02:56:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "La lista de archivos y líneas de una spec que barre todos los tests quedó vieja al mezclar dev: 12 pasaron a ser 15.",
+      "causa_raiz": "La spec fija recuentos y números de línea de un barrido, y la rama siguió recibiendo dev después.",
+      "prevencion": "Tras mezclar dev en una tarea con criterios de barrido, volver a medir la lista antes de las pruebas; citar las lecturas por nombre y no por línea.",
+      "firma": "spec/lista-de-barrido-vieja",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/fin-de-linea.test.ts",
+          "extracto": "AssertionError: expected [ 'src/lib/avisos.test.ts:89', …(14) ] to deeply equal []\nTest Files  1 failed (1)\nTests  1 failed | 1 passed (2)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "El candado del probador-rojo bloquea copiar la carpeta src a una carpeta temporal, así que no pudo correr la verificación CRLF de la spec.",
+      "causa_raiz": "El candado lee la carpeta src como destino de escritura aunque solo sea origen de una copia.",
+      "prevencion": "Una spec no debe encargar al probador-rojo un comando que nombre carpetas de la app; dárselo al auditor.",
+      "firma": "factory/candado-bloquea-copia-de-src",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        {
+          "comando": "cp -r de src y otras rutas a la carpeta temporal de la sesión",
+          "extracto": "Bloqueado por el candado de probador-rojo (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos."
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-03",
+      "tipo": "leccion",
+      "resumen": "Un test que compara literales con salto de línea contra un archivo del repo solo es fiable si normaliza CRLF al leer.",
+      "solucion": "Encadenar .replace(/\\r\\n/g, \"\\n\") en cada lectura de texto; lo vigila src/lib/fin-de-linea.test.ts.",
+      "firma": "tests/lectura-sin-normalizar-crlf",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/fin-de-linea.test.ts",
+          "extracto": "15 lecturas de texto sin normalizar en src/**/*.test.ts, entre ellas src/lib/escritura.test.ts:16"
+        }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/fin-de-linea.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
