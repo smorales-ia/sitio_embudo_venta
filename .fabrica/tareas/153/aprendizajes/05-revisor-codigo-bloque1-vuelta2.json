@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T17:45:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Volver a un paso ya enviado repite la clave de la salida: ignore-duplicates responde ok y la app marca enviado un correo que no salió",
+      "sintoma": "Quien sale de la baja dentro de los 7 días recibe correo_paso = 1 y un evento 'enviado' de s1-e1 sin que se mande nada",
+      "causa_raiz": "Se borra correo_estado sin mirar que las claves secuencia:<lead>:s1-e<n> ya existen; encolarSalida no distingue insertada de ignorada",
+      "solucion": "Retomar en correo_paso + 1 cuando el estado está vacío y ya hubo envíos",
+      "prevencion": "Toda transición que reinicia una secuencia prueba el caso con la salida anterior ya en la cola",
+      "firma": "api/clave-repetida-marca-enviado",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 163 },
+        { "ruta": "src/lib/salidas.ts", "linea": 797, "extracto": "resolution=ignore-duplicates,return=minimal" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba con correo_paso >= 1, estado vacío y secuencia s1 que afirme que la clave encolada no es de un paso ya enviado",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

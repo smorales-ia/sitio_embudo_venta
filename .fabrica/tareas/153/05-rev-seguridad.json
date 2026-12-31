@@ -1,0 +1,24 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [],
+  "revisado": {
+    "tarea": 153,
+    "bloque": "1/5",
+    "vuelta": 2,
+    "sha_gate": "4d1630a15e29a86cf0353543592c940aae2b96db",
+    "diff": "git diff origin/dev...HEAD · 5 archivos de src/ (src/content/email-campana.ts, src/content/email-campana.test.ts, src/lib/correos/segmentos.ts, src/lib/correos/segmentos.test.ts, src/lib/correos/secuencia-diagnostico.test.ts) y la carpeta .fabrica/tareas/153/",
+    "comprobado": [
+      "Secretos: ninguna línea agregada con clave, token, Bearer, x-api-key, URL de webhook, ref de Supabase de producción ni host de HubSpot/Meta/Brevo en código, tests o informes; ningún .env en el diff. Los valores de los tests (`sb_secret_x`, `secreto-de-prueba`, ref `abcdefghijklmnopqrst`) son de mentira evidente y ya existían en dev.",
+      "Datos personales: todos los correos y el celular de los tests son valores de prueba obvios (`@ejemplo.cl`, `@empresa-prueba.cl`, `@tuempresa.cl`, `+56900000000`). Sin adjuntos en el pedido (no hay carpeta adjuntos/ ni 00-adjuntos.md).",
+      "Cliente: ningún archivo tocado lleva \"use client\"; no se toca ningún componente ni ruta de pantalla; email-campana.ts solo lo importan módulos de servidor (salidas.ts, secuencia-diagnostico.ts, asistencia.ts) y una página de servidor.",
+      "Capa de servidor: no se toca src/app/api/**; la pasada de segmentos sigue corriendo dentro de POST /api/salidas/pendientes con su firma HMAC intacta.",
+      "Inyección HTML: el armado de S3 (`armarMarketing`, email-campana.ts:211-239) escapa título, vista previa, saludo, cierre y cada bloque con `escapar` de email-s1.ts (bloqueHtml escapa también `negrita`, email-s1.ts:358); el test C12 lo prueba con nombre y empresa hostiles. PostgREST: el PATCH va por `id=eq.<uuid codificado>` (segmentos.ts:326) y el email nunca sale en la URL (C5).",
+      "Logs: `segmento_no_marcado` imprime solo `lead_id` y `status` (segmentos.ts:333); C5 afirma que el log no contiene el email ni el nombre.",
+      "Datos de producción (ley 21.719): la salida de la baja (segmentos.ts:122-126 y 150) exige `consentimiento_marketing === true`. Verificado en disco que todo camino que escribe `correo_estado = baja` deja también el consentimiento en false o solo corre cuando ya no es true: salidaSe (secuencia-escritura.ts:330, usada por bajaSeDelLead desde manejarBaja en email/rutas.ts:228 y por el evento `unsubscribed` de Brevo), transicionS1 (secuencia-diagnostico.ts:207), transicionSegmento (segmentos.ts:197) y la importación de S1 (migración 20261230120000, líneas 87-89). `rebote`, `queja` y `convertido` siguen fuera (C4).",
+      "Celular: `grep -nE \"telefono|celular\"` sobre email-campana.ts, segmentos.ts y secuencia-diagnostico.ts sin salida; la lectura de leads de la pasada (segmentos.ts:233-244) no pide esa columna.",
+      "Permisos de la fábrica: el diff no toca .claude/, .github/, hooks, scripts ni factory.config.json.",
+      "Tests sin red: fetch, reloj y logger inyectados (secuencia-diagnostico.test.ts, RN-27 · C2, C5, C6)."
+    ]
+  }
+}

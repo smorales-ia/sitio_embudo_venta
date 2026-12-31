@@ -1,0 +1,20 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 291,
+      "detalle": "Con el banco vacío, cada quincenal de S3 sale igual: asunto «Una tarea repetida, resuelta», el mismo caso y la misma idea, cada 15 días. La persona recibiría un correo repetido que además ya pudo leer en S1 o S2. Es lo que ordenan la Spec §2.7.1 y el supuesto S3 de RN-27 (pregunta P1), y este bloque no envía nada todavía.",
+      "sugerencia": "Sin cambio de código. Antes de activar el envío, Sergio debe tener casos escritos en el diseño §6.4 y confirmados; dejarlo en los pendientes del PR."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 325,
+      "detalle": "El quincenal termina con la línea «Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.» y justo después el pie legal empieza con «Recibes este correo porque marcaste…»: la misma explicación dos veces seguidas. Ambos textos son literales (diseño §6.4 y pie de §2.6.1).",
+      "sugerencia": "Mejora opcional que decide Sergio: quitar del diseño §6.4 la línea final y dejar solo el pie legal. Sin esa decisión, queda como está."
+    }
+  ]
+}

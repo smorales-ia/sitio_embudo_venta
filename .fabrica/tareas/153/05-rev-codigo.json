@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/segmentos.ts",
+      "linea": 150,
+      "detalle": "Quien sale de la baja dentro de los 7 días vuelve a s1 con correo_estado null y el correo_paso que tenía. siguienteCorreoS1 (secuencia-diagnostico.ts:163-170) devuelve 1 para todo estado vacío, sin mirar correo_paso. La clave secuencia:<lead>:s1-e1 ya existe en salidas (la persona recibió ese correo antes de darse de baja) y encolarSalida usa ignore-duplicates, que responde ok. entregarCorreo (secuencia-diagnostico.ts:515-538) no distingue ese caso: no se manda nada, pero deja correo_paso = 1, activo, clics 0, interés frio, correo_ultimo_envio = ahora y un evento 'enviado' falso en correo_eventos. Lo mismo pasa con cada correo ya enviado antes de la baja. El supuesto S1 de la spec ('recibe otra vez desde s1-e1') no se cumple. Las pruebas no lo ven: C6 usa correo_paso null y ninguna simula la salida ya existente.",
+      "sugerencia": "No se puede arreglar solo en segmentos.ts, porque C3 (b) fija el cambio exacto {correo_secuencia: 's1', correo_estado: null} con correo_paso 3. El director suma src/lib/correos/secuencia-diagnostico.ts y su test a §4 (vía redactor-spec, como con segmentos.test.ts en la vuelta 1). En la rama `if (!estado)` de siguienteCorreoS1, si paso(lead.correo_paso) >= 1, retomar: devolver enCurso + 1 (null si pasa de TOTAL_CORREOS_S1), respetando ESPERA_DIAS_S1[enCurso + 1] desde correo_ultimo_envio y sin exigir la ventana de entrada distinta de la que ya pide la lectura. La clave nueva nunca se usó y coincide con 'retoma en el mismo paso'. El redactor ajusta S1 y P3 de la spec. probador-rojo agrega el caso baja con correo_paso 3 y vuelta: se encola s1-e4 y no s1-e1."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/segmentos.ts",
+      "linea": 29,
+      "detalle": "Dos comentarios dejan de ser ciertos con RN-27. La línea 29 dice que de ESTADOS_FUERA 'nadie vuelve, RN-19 · RN-14' (en el Diagnóstico ya se vuelve de baja). La línea 183 dice que 'quien vuelve a S1 retoma en el mismo paso' (quien sale de la baja deja estado vacío y la pasada de S1 parte en el correo 1).",
+      "sugerencia": "Línea 29: 'de ahí nadie vuelve, salvo la baja del Diagnóstico con la casilla marcada otra vez (RN-27, saleDeLaBaja)'. Línea 183: acotar 'retoma en el mismo paso' a quien vuelve desde agendo, o dejarlo como está si se aplica el arreglo del hallazgo anterior."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/segmentos.ts",
+      "linea": 195,
+      "detalle": "correo_estado = null no llega a HubSpot: propiedadesDeCorreo (proveedores/hubspot-crm.ts) omite los valores vacíos, así que el contacto sigue mostrando iapro_email_estado = baja hasta el próximo envío (s3 y s4 aún no envían). No afecta decisiones (D4), pero quien mire el CRM lo lee como dado de baja.",
+      "sugerencia": "No cambiar en este bloque (hubspot-crm.ts está fuera de §4). Anotarlo en Pendientes del PR o en el bloque 2, cuyo primer envío de S3 escribe 'activo'."
+    }
+  ]
+}
