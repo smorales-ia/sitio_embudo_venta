@@ -1,14 +1,14 @@
 {
-  "ok": false,
-  "sha": "a0e8f7a1f79ed7afec554b0ea41b1bcba7939f85",
+  "ok": true,
+  "sha": "8e55b88460172b6cbbf4052006d05c931a7b091a",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)." },
-    { "nombre": "test", "ok": false, "resumen": "1 falla de 796 (795 ok) en 63 archivos. Falla C1 de fin-de-linea: src/lib/fin-de-linea.test.ts:54; la lectura sin normalizar esta en src/lib/correos/secuencia-diagnostico.test.ts:1024 (readFileSync sin replace de \\r\\n)." },
-    { "nombre": "test:hooks", "ok": true, "resumen": "node --test: 1055 tests, 1027 pass, 0 fail." },
-    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados, 0 errores, 0 avisos de error (avisos de tamano en .claude/agents/*.md, no cuentan)." },
-    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa al dia (sha 77b9729e8b215361); refs sin errores." },
-    { "nombre": "build", "ok": true, "resumen": "next build termino con codigo 0 (sin variables de gate.entorno)." }
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 25 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "63/63 archivos, 796/796 tests (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1055 tests: 1027 pass, 0 fail, 28 skipped" },
+    { "nombre": "brain:check", "ok": true, "resumen": "117 archivos revisados, 0 errores, avisos de tamano en .claude/agents (no cuentan)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha 77b9729e8b215361)" },
+    { "nombre": "build", "ok": true, "resumen": "pnpm build terminó sin error; rutas estáticas y dinámicas generadas" }
   ],
-  "fecha": "2026-12-31T18:20:00Z"
+  "fecha": "2026-12-31T18:30:00Z"
 }
