@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T19:35:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/estado.json", "seccion": "tanda.bloques[3]", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "RF-97 §3 a §6, C1 a C11", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ui.json", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "diff 2e0a153..HEAD (condicionDeSalida, CODIGOS_MEDIDOS, codigoDeLaBaja)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El bloque 4 (RF-97) cerró en la vuelta 1: la spec ya traía la corrección del rebote de S2 a S4 que había medido la spec de integración, y por eso no hizo falta otra vuelta.",
+      "sintoma": "Sin pendientes: gate verde sobre 8c36024, los 4 revisores aprobaron y quedaron solo 5 hallazgos de severidad baja (comentarios desfasados, regex sin tope de dígitos, rebote tardío tras cambio de segmento).",
+      "causa_raiz": "La spec de RF-97 tomó C5 y C6 de 01-spec-INT-1.md (filtro or=(correo_estado.is.null,...not.in.(ESTADOS_FUERA))) antes de construir, en vez de dejar que la integración lo deshiciera.",
+      "solucion": "condicionDeSalida en secuencia-escritura.ts:402 separa el rebote de S2 a S4 del de S1/SE y la conversión; C4 lo fija con la URL exacta.",
+      "prevencion": "En una tanda, cuando la spec INT-1 mide un choque con una RF anterior, se lleva el criterio a la spec de esa RF (con el mismo nombre de caso) antes de construirla.",
+      "firma": "factory/tanda-int-corrige-antes",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 402, "extracto": "function condicionDeSalida(tipo: string, secuencia: SecuenciaMedida): string {" },
+        { "ruta": ".fabrica/tareas/153/04-gate.json", "extracto": "\"sha\": \"8c36024837d96186ce464745d3b5186176d93f2c\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
