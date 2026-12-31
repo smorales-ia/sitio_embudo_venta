@@ -12937,7 +12937,7 @@
       "alcance": "factory",
       "critica": false,
       "escalon": "enviada",
-      "destino_actual": "bitácora (2026-12-31, #151) · buzón de salida a la fábrica (2026-12-31) · lo propio del proyecto va en metodo/buscar-lectores-antes-de-cambiar (propuesta RO-07)",
+      "destino_actual": "bitácora (2026-12-31, #151) · buzón de salida a la fábrica (2026-12-31) · lo propio del proyecto va en metodo/buscar-lectores-antes-de-cambiar (su propuesta de regla en el PR de reglas)",
       "origen": "barrido",
       "alias": [
         "tests/columna-compartida-sin-caso-cruzado",
