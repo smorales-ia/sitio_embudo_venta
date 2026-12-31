@@ -1,0 +1,18 @@
+{
+  "id": "79",
+  "titulo": "[lección a código] Que una salida al CRM espere, y no gaste intentos, cuando falta el token de HubSpot",
+  "rama": "claude/tanda-a-cerebro-arquitectura-o2fvt2",
+  "etapa": "cerrada",
+  "vueltas": 2,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "cerrada",
+      "resultado": "cerrada a mano: el issue #79 se cerró el 19-dic-2026 y su carpeta llegó a dev sin estado.json ni 02-pruebas.md (PR #95, rama de sesión, no de la fábrica). Sin estado.json, candado.mjs testsDeEtapa2 la tomaba por activa y cerraba TODOS los tests a cualquier constructor; eso bloqueó la tarea #148 el 31-dic-2026",
+      "fecha": "2026-12-31T03:15:00.000Z",
+      "sesion": "cse_012gisQNRo53H4iwAvTjtpS1"
+    }
+  ]
+}
