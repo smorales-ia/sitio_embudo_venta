@@ -1,0 +1,53 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T23:45:00Z",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda; §Candado; §Carril", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de salidas, avisos y pruebas de integración", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06, RO-08 (títulos)", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-44, RF-61, RF-63, RF-96", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 líneas 200–214", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 Tanda D", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "seccion": "encabezado", "util": "parcial" },
+      { "ruta": "src/lib/correos/asistencia.ts", "seccion": "cabecera y guarda asistio_aviso_en", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "importar_estado_s1 y MAX_INTENTOS", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde vive el aviso de asistencia de RF-63 (la cañería de avisos de servicio que RF-96 cita)?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/spec-mapa.md"],
+        "respuesta_hallada_en": "src/lib/correos/asistencia.ts (Grep de asistio_aviso_en)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec RF-96 nombra src/lib/avisos.ts como cañería de RF-63, pero RF-63 vive en correos/asistencia.ts.",
+      "sintoma": "El texto de RF-96 apunta a un archivo cuyo encabezado es de la demo de escritura (RF-48).",
+      "causa_raiz": "La Spec cita la cañería por el nombre de servicio y no por el archivo que hace el aviso de asistencia.",
+      "solucion": "El redactor decide dónde va el aviso y lo escribe en la spec.",
+      "prevencion": "Al citar una cañería compartida en la Spec, nombrar el archivo que la implementa hoy.",
+      "firma": "spec/cañeria-avisos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-63"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 1, "extracto": "Avisos de la demo de la oferta escritura (Spec RF-48)" },
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 6, "extracto": "leads.asistio_aviso_en para que el aviso salga una sola vez por cita" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep -n asistio_aviso_en src/lib",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
