@@ -2,7 +2,7 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "construccion",
+  "etapa": "gate",
   "vueltas": 3,
   "riesgo": null,
   "bloqueo": null,
@@ -181,6 +181,12 @@
       "resultado": "otra_vuelta 3",
       "fecha": "2026-12-31T00:00:59.290Z",
       "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T00:03:53.482Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
     }
   ],
   "tanda": {
@@ -241,7 +247,7 @@
           "RN-24"
         ],
         "base": false,
-        "etapa": "construccion",
+        "etapa": "gate",
         "resultado": null,
         "vueltas": 3,
         "causa": null,

@@ -150,18 +150,20 @@ export type FilaLeadSe = z.infer<typeof filaLeadSchema>;
  * ventana de 7 días desde `creado_en` (quien agendó conserva `correo_estado` nulo para siempre), y quien está en
  * `demo_hecha` solo mientras le quede algún correo de SE por recibir (`correo_paso < 5` de SE; desde RF-61 el paso
  * de otra secuencia, como la S1, no cuenta). Desde RF-62, quien terminó SE completa y volvió a `s3` (`s3`,
- * `terminado`, paso 5) tampoco ocupa un cupo. La lectura lo reconoce solo por columnas de `leads`: la señal «ya estuvo
- * en SE» del historial la aplica `siguienteCorreoSe`. El orden es por `creado_en.desc`
+ * `terminado`, paso 5) tampoco ocupa un cupo; quien terminó la S1 y pasó a `s3` (`s3`, `terminado`, paso 7) sí lo
+ * ocupa, porque su paso es de la S1 (RF-61 · C27). La lectura lo reconoce solo por columnas de `leads` (el paso exacto
+ * con que SE termina): la señal «ya estuvo en SE» del historial la aplica `siguienteCorreoSe`. El orden es por `creado_en.desc`
  * para que un lead nuevo entre siempre en la página y `se-e1` nunca deje de salir.
  */
 function urlLeads(config: SupabaseConfig, ahora: Date): string {
   const desde = new Date(ahora.getTime() - ENTRADA_DESDE_MS).toISOString();
-  // Con paso 5 o más solo queda SE si el paso es de otra secuencia y no es quien volvió de SE a `s3`.
+  // Con paso 5 o más solo queda SE si el paso es de otra secuencia. En `s3` y `terminado`, el paso exacto con que SE
+  // termina (5) es el de quien volvió de SE a `s3`; cualquier otro paso es de la S1 (que termina en 7) y sí entra.
   const leQuedaSe = [
     "correo_paso.is.null",
     `correo_paso.lt.${TOTAL_CORREOS_SE}`,
     "correo_secuencia.is.null",
-    "and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado))",
+    `and(correo_secuencia.neq.se,or(correo_secuencia.neq.s3,correo_estado.is.null,correo_estado.neq.terminado,correo_paso.gte.${TOTAL_CORREOS_SE + 1}))`,
   ].join(",");
   const filtros = [
     `select=${COLUMNAS_LEAD},citas(estado),lead_eventos(etapa_venta,correo_secuencia,creado_en)`,
