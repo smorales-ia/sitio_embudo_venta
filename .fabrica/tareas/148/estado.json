@@ -6,11 +6,7 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "archivos reservados por #151 (tanda): src/lib/email/rutas.test.ts",
-    "desde": "2026-12-30T23:17:58.667Z",
-    "ultima": "2026-12-30T23:17:58.667Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -53,6 +49,12 @@
       "resultado": "en espera: archivos reservados por #151 (tanda): src/lib/email/rutas.test.ts",
       "fecha": "2026-12-30T23:17:58.667Z",
       "sesion": "cse_019NUukAE3vG3fcpCz3E1ryF"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T02:53:20.161Z",
+      "sesion": "cse_019NUukBeJxak493PZDrie7t"
     }
   ],
   "desbloqueos": [
