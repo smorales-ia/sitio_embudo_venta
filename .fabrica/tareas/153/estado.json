@@ -1,0 +1,24 @@
+{
+  "id": "153",
+  "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
+  "rama": "fabrica/153-campana-correo-s3-s4-boletin",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-31T15:06:43.088Z",
+      "sesion": "cse_019NUuk8TS1zHhnDYScPto17"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
