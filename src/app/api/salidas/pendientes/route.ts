@@ -20,6 +20,8 @@ export async function POST(request: Request): Promise<Response> {
     crm: crearProveedorCrm(process.env, { logger: console }),
     // Para los enlaces firmados de la secuencia SE (Spec RF-53); sin ella la cola sigue y la secuencia espera.
     sitio: urlSitio(),
+    // Destinatario del aviso de asistencia al dueño (Spec RF-63); sin él, el aviso no se lee ni se encola.
+    emailDueno: process.env.EMAIL_AVISOS_DUENO,
   });
   return Response.json(r.body, { status: r.status, headers: { "Cache-Control": "no-store" } });
 }
