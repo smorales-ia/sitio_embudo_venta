@@ -2,8 +2,8 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -259,6 +259,12 @@
       "resultado": "reanudada",
       "fecha": "2026-12-31T01:31:09.795Z",
       "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T01:35:46.225Z",
+      "sesion": "cse_019NUuk8gqRG4RABPEx3bB9f"
     }
   ],
   "tanda": {
@@ -377,9 +383,9 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
