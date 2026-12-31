@@ -1,0 +1,25 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "pendientes": [
+    "[rev-ux] src/components/BoletinPie.tsx:147-160 — la fila de la casilla de marketing tiene que verse inválida cuando errores.consentimientoMarketing (hoy solo lleva aria-invalid, que una casilla nativa no pinta, y el resumen «Revisa los campos marcados…» no señala nada a la vista; supuesto S6 dice «queda marcada como inválida»): agregar un estilo condicional con tokens, sin texto nuevo, por ejemplo envolver la fila en `rounded-brand ring-2 ring-error p-2` (o un contorno claro u naranjo con contraste sobre el azul marino) solo en ese caso; mantener aria-invalid — verifica: renderToStaticMarkup de BoletinPieVista con errores de C7 trae la clase del estado inválido en la fila de marketing y sin errores no la trae; RF-66 · C10 sigue en verde (mismo hallazgo de rev-ui, línea 148)",
+    "[rev-ui] src/components/BoletinPie.tsx:120 y :147 — las dos filas de casilla no llegan al blanco de toque de 44 px a 375 px (skill stack-app, revisor-ui): dar a cada fila o etiqueta `min-h-11` (o `py-2.5`) y reajustar el margen superior de la casilla para que siga alineada con el texto — verifica: grep -n \"min-h-11\" src/components/BoletinPie.tsx muestra las dos filas; RF-66 · C9 y C10 siguen en verde"
+  ],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/registroLead.ts:97 — fecha_consentimiento del lead existente viene del navegador (baja)",
+      "razon": "La spec la fija así en RF-66 · C5 (fecha_consentimiento: F) y es el mismo diseño que /empezar ya tiene en dev (toLeadRow, src/lib/supabase.ts:39); cambiarlo es otra tarea que toque C5 y RF-22. Queda como deuda baja."
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/registroLead.ts:93 — carrera entre lead_por_email y el upsert con merge-duplicates (baja)",
+      "razon": "Ventana de milisegundos, sin fuga de datos; el constructor la declaró en 03-construccion.md §Notas. Queda como deuda baja para el PR; no la exige ningún Cn del bloque."
+    },
+    {
+      "origen": "rev-ui",
+      "hallazgo": "src/components/SiteFooter.tsx:31 — el boletín también sale en el pie de /escritura (baja)",
+      "razon": "Lo pide la spec en §3 SÍ y C12 (esRutaDelSitio); va como aviso para el responsable en los pendientes del PR, no como cambio de código."
+    }
+  ]
+}
