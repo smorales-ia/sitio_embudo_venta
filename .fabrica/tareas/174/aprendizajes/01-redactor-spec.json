@@ -1,0 +1,113 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T03:30:00Z",
+  "paso": "spec",
+  "issue": 174,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente; Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "Nota metodológica, §1.2, §2.4, §2.6, §5, §6.3, §7.2", "util": "si" },
+      { "ruta": "scripts/brain/spec-mapa.mjs", "seccion": "sha (línea 46) y ESTADO (línea 105)", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "checkout y pasos de gate.completo", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "líneas 7-12 (sha y CRLF)", "util": "si" },
+      { "ruta": "vitest.config.mts", "seccion": "include", "util": "si" },
+      { "ruta": "src/lib/calendly-suscribir.test.ts", "seccion": "import de un script", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo distingue un programa si el criterio de un requisito está cumplido en main?",
+        "donde_busco": ["Spec nota metodológica", "docs/brain/INDICE.md", "docs/brain/spec-mapa.md"],
+        "respuesta_hallada_en": "No está escrito: la spec 174 lo deja como supuesto S1 (prueba citada que existe y nombra el caso o el ID)"
+      },
+      {
+        "pregunta": "¿Dónde corren las pruebas de scripts/brain/*.test.mjs?",
+        "donde_busco": ["package.json scripts", "vitest.config.mts"],
+        "respuesta_hallada_en": "En ninguna parte del gate: vitest incluye solo src/**/*.test.ts y test:hooks solo .claude/hooks y scripts/fabrica"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La columna Estado del mapa de la Spec no guarda pendiente/construido; el issue y la Spec piden «comparar el mapa con lo construido».",
+      "firma": "spec/mapa-sin-estado-construido",
+      "evidencia": [
+        { "ruta": "scripts/brain/spec-mapa.mjs", "linea": 105, "extracto": "const ESTADO = (s) => (/⛔|RETIRAD/i.test(s) ? 'retirada' : /SUPERSEDED/.test(s) ? 'superseded' : /\\bCERRADA\\b|✅/.test(s) ? 'cerrada' : '');" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 21, "extracto": "compara el mapa con lo construido y toca solo la columna de estado" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/brain/INDICE.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de ESTADO en scripts/brain/spec-mapa.mjs",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec no dice si un «construido» vuelve a «pendiente» cuando un revert en main borra su prueba.",
+      "firma": "spec/estado-tras-revert",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 21, "extracto": "marcaría como construido algo que aún no está en main y que un revert puede deshacer" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Un pedido que exige un workflow nuevo y un chequeo del gate solo se construye a medias: los scripts sí, .github y factory.config.json quedan para el responsable.",
+      "firma": "factory/pedido-con-workflow-bajo-candado",
+      "evidencia": [
+        { "ruta": ".claude/hooks/candado.mjs", "linea": 104, "extracto": "['.github/**', 'CI, workflows y auto-merge']" },
+        { "ruta": ".github/workflows/gate.yml", "linea": 80, "extracto": "actions/checkout sin fetch-depth: el gate no ve la base del PR" }
+      ],
+      "solucion": "La spec construye el programa (scripts/brain) y deja el workflow y el gate como paso del responsable, con el comando exacto en Riesgos.",
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "Tras esta tarea, comandos.md líneas 7-12 (sha del mapa sobre bytes crudos, dejar la Spec en LF en Windows) quedará viejo.",
+      "firma": "brain/sha-mapa-lf",
+      "evidencia": [
+        { "ruta": "docs/brain/reglas/comandos.md", "linea": 7, "extracto": "El sha que guarda spec-mapa.md se calcula sobre los bytes crudos del archivo de la Spec" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/comandos.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba C13 de src/lib/spec-estado.test.ts",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "Las pruebas scripts/brain/*.test.mjs no corren en el gate (vitest solo incluye src/**/*.test.ts); la prueba de un script va en src/lib.",
+      "firma": "tests/scripts-brain-fuera-del-gate",
+      "evidencia": [
+        { "ruta": "vitest.config.mts", "linea": 10, "extracto": "include: [\"src/**/*.test.ts\"]" },
+        { "ruta": "package.json", "linea": 12, "extracto": "test:hooks: node --test .claude/hooks/*.check.mjs scripts/fabrica/*.check.mjs" }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}
