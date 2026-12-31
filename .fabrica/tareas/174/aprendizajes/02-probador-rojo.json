@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T02:46:00Z",
+  "paso": "pruebas",
+  "issue": 174,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente; FA-134, FA-135, FA-138", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "parcial" },
+      { "ruta": "src/lib/calendly-suscribir.test.ts", "seccion": "import de un script", "util": "si" },
+      { "ruta": "scripts/brain/spec-mapa.mjs", "seccion": "sha y --check", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Probar un .mjs que aún no existe con import dinámico por URL y tipos propios: cada caso falla por separado y tsc no depende de los tipos inferidos del .mjs.",
+      "firma": "tests/script-mjs-import-dinamico",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/spec-estado.test.ts",
+          "extracto": "src/lib/spec-estado.test.ts (16 tests | 16 failed) · Error: Cannot find module 'file:///home/user/sitio_embudo_venta/scripts/brain/spec-estado.mjs'"
+        },
+        { "comando": "pnpm typecheck", "extracto": "Types generated successfully; tsc --noEmit sin errores" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "plataforma:vitest"
+    }
+  ]
+}
