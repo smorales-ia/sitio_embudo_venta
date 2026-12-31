@@ -2,8 +2,8 @@
   "id": "153",
   "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
   "rama": "fabrica/153-campana-correo-s3-s4-boletin",
-  "etapa": "aprobacion",
-  "vueltas": 3,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -115,6 +115,18 @@
       "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-31T18:02:06.789Z",
       "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T18:03:12.906Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/5 «S3: cadencia, casos, invitación y pausa a 90 días»: empieza",
+      "fecha": "2026-12-31T18:03:12.932Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
     }
   ],
   "tanda": {
@@ -126,7 +138,7 @@
       "RF-97",
       "INT-1"
     ],
-    "bloque_actual": 1,
+    "bloque_actual": 2,
     "bloques": [
       {
         "k": 1,
@@ -135,8 +147,8 @@
           "RN-27"
         ],
         "base": true,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 3,
         "causa": null,
         "commit": null,
@@ -144,6 +156,8 @@
           "src/content/email-campana.test.ts",
           "src/content/email-campana.ts",
           "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/correos/segmentos.test.ts",
           "src/lib/correos/segmentos.ts"
         ]
       },
@@ -154,12 +168,20 @@
           "RF-65"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/lib/correos/motor.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/integracion-asistencia.test.ts",
+          "src/lib/integracion-campana.test.ts"
+        ]
       },
       {
         "k": 3,
