@@ -2,8 +2,11 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST as postBaja } from "@/app/api/email/baja/route";
 import { publico } from "@/config/publico";
+import { codigoBoletin, codigoCorreoS2 } from "@/content/email-campana";
 import { bajaCorreo } from "@/content/landing";
 import { agendaDeOferta, rutaGracias } from "@/lib/calendly";
+import { codigoCorreoS3 } from "@/lib/correos/secuencia-diagnostico";
+import { codigoCorreoDelEvento, codigoSeDelEvento } from "@/lib/correos/secuencia-escritura";
 import {
   bearerValido,
   leadDelToken,
@@ -780,5 +783,280 @@ describe("RN-19 · baja global y salida de la secuencia SE", () => {
     expect(bajaCorreo.error).toBe(
       "No pudimos completar la baja. Inténtalo de nuevo en unos minutos o escríbenos a contacto@iapro.cl.",
     );
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// RF-97 · los eventos de Brevo de S2, S3 y S4 se miden en Supabase igual que los de S1 y SE
+// ---------------------------------------------------------------------------------------------
+describe("RF-97 · medición de S2, S3 y S4 en el webhook de Brevo", () => {
+  const UUID = "00000000-0000-4000-8000-000000000097";
+  const EMAIL = "persona@empresa-prueba.cl";
+  const URL_LEAD = `${REST_S1}/leads?id=eq.${UUID}`;
+  const AGENDAR = `${SITIO}/agendar?t=x`;
+  const BAJA = { correo_estado: "baja", consentimiento_marketing: false };
+  const QUEJA = { correo_estado: "queja", consentimiento_marketing: false };
+
+  const lead = (o: Record<string, unknown> = {}) => filaS1({ id: UUID, email: EMAIL, correo_secuencia: "s3", ...o });
+  const mundo = (o: Record<string, unknown> = {}) => mundoS1({ filas: [lead(o)] });
+  const cuerpo = (extra: Record<string, unknown>) =>
+    JSON.stringify({ email: EMAIL, ts_event: AHORA.getTime() / 1000, ...extra });
+
+  async function enviar(f: FetchSimulado, extra: Record<string, unknown>) {
+    const deps = {
+      ...entorno(),
+      cuerpo: cuerpo(extra),
+      autorizacion: `Bearer ${TOKEN_BREVO}`,
+      tokenWebhook: TOKEN_BREVO,
+      token: TOKEN,
+      supabase: SB_S1,
+      ahora: AHORA,
+      fetchImpl: f,
+    };
+    const r = await manejarEventoBrevo(deps);
+    return { r, deps };
+  }
+
+  const decodificadas = (f: FetchSimulado) => parchesS1(f).map((p) => ({ ...p, url: decodeURIComponent(p.url) }));
+
+  /** Ningún evento de estas secuencias toca el CRM ni lleva el email en una URL. */
+  const sinCrmNiEmail = (f: FetchSimulado) => {
+    expect(aHubSpotS1(f)).toHaveLength(0);
+    sinEmailEnUrlS1(f);
+  };
+
+  it("RF-97 · C1 · un evento de `s2-e1` deja su fila en `correo_eventos`", async () => {
+    const f = mundo({ correo_secuencia: "s2" });
+    const { r } = await enviar(f, { event: "click", tags: ["s2-e1"], link: AGENDAR });
+    expect(r.status).toBe(200);
+
+    expect(busquedasS1(f)).toHaveLength(1);
+    expect(busquedasS1(f)[0].body).toEqual({ p_email: EMAIL });
+    expect(eventosS1(f)).toHaveLength(1);
+    expect(eventosS1(f)[0].body).toEqual({
+      lead_id: UUID,
+      codigo: "s2-e1",
+      tipo: "clic",
+      enlace: AGENDAR,
+      en: AHORA.toISOString(),
+    });
+    const parches = decodificadas(f);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toBe(URL_LEAD);
+    expect(parches[0].body).toEqual({
+      correo_clics: 1,
+      correo_ultimo_clic: AHORA.toISOString(),
+      interes: "caliente",
+    });
+    sinCrmNiEmail(f);
+  });
+
+  it("RF-97 · C2 · la baja de un correo de S3 retira el consentimiento de marketing", async () => {
+    for (const codigo of ["s3-e1", "s3-c1", "s3-invita"]) {
+      const f = mundo();
+      const { r } = await enviar(f, { event: "unsubscribed", tags: [codigo] });
+      expect(r.status, codigo).toBe(200);
+      expect(eventosS1(f), codigo).toHaveLength(1);
+      expect(eventosS1(f)[0].body).toMatchObject({ lead_id: UUID, codigo, tipo: "baja" });
+      const parches = decodificadas(f);
+      expect(parches, codigo).toHaveLength(1);
+      expect(parches[0].url).toBe(URL_LEAD);
+      expect(parches[0].body).toEqual(BAJA);
+      sinCrmNiEmail(f);
+    }
+  });
+
+  it("RF-97 · C3 · una queja de S2 o del boletín retira el consentimiento", async () => {
+    for (const [secuencia, codigo] of [
+      ["s2", "s2-e2"],
+      ["s4", "boletin-2027-01"],
+    ]) {
+      const f = mundo({ correo_secuencia: secuencia });
+      const { r } = await enviar(f, { event: "spam", tags: [codigo] });
+      expect(r.status, codigo).toBe(200);
+      expect(eventosS1(f), codigo).toHaveLength(1);
+      expect(eventosS1(f)[0].body).toMatchObject({ lead_id: UUID, codigo, tipo: "queja" });
+      const parches = decodificadas(f);
+      expect(parches, codigo).toHaveLength(1);
+      expect(parches[0].url).toBe(URL_LEAD);
+      expect(parches[0].body).toEqual(QUEJA);
+      sinCrmNiEmail(f);
+    }
+  });
+
+  it("RF-97 · C4 · el rebote duro saca a quien sigue en su segmento sin estado de salida", async () => {
+    const rebotar = async (secuencia: string, estado: string | null, codigo: string) => {
+      const f = mundo({ correo_secuencia: secuencia, correo_estado: estado });
+      const { r } = await enviar(f, { event: "hard_bounce", tags: [codigo] });
+      expect(r.status, codigo).toBe(200);
+      expect(eventosS1(f), codigo).toHaveLength(1);
+      expect(eventosS1(f)[0].body).toMatchObject({ lead_id: UUID, codigo, tipo: "rebote" });
+      const parches = decodificadas(f);
+      expect(parches, codigo).toHaveLength(1);
+      expect(parches[0].body).toEqual({ correo_estado: "rebote" });
+      expect(parches[0].url).toContain(`id=eq.${UUID}`);
+      sinCrmNiEmail(f);
+      return parches[0].url;
+    };
+
+    for (const [secuencia, estado, codigo] of [
+      ["s2", "terminado", "s2-e2"],
+      ["s3", null, "s3-e1"],
+      ["s3", "pausado", "s3-c1"],
+      ["s4", "activo", "boletin-2027-01"],
+    ] as const) {
+      const url = await rebotar(secuencia, estado, codigo);
+      expect(url, codigo).toContain(`correo_secuencia=eq.${secuencia}`);
+      expect(url, codigo).toContain("or=(correo_estado.is.null,correo_estado.not.in.(baja,rebote,queja,convertido))");
+      expect(url, codigo).not.toContain("correo_estado=eq.activo");
+    }
+
+    // S1 y SE siguen como hoy.
+    for (const [secuencia, codigo] of [
+      ["s1", "s1-e2"],
+      ["se", "se-e2"],
+    ]) {
+      const url = await rebotar(secuencia, "activo", codigo);
+      expect(url, codigo).toContain(`correo_secuencia=eq.${secuencia}`);
+      expect(url, codigo).toContain("correo_estado=eq.activo");
+      expect(url, codigo).not.toContain("or=");
+    }
+  });
+
+  it("RF-97 · C5 · la apertura de S2, S3 y S4 queda como la de S1", async () => {
+    for (const [secuencia, codigo] of [
+      ["s3", "s3-e2"],
+      ["s2", "s2-e1"],
+      ["s4", "boletin-2027-01"],
+    ]) {
+      const f = mundo({ correo_secuencia: secuencia });
+      const { r } = await enviar(f, { event: "opened", tags: [codigo] });
+      expect(r.status, codigo).toBe(200);
+      expect(eventosS1(f), codigo).toHaveLength(1);
+      expect(eventosS1(f)[0].body).toMatchObject({ lead_id: UUID, codigo, tipo: "apertura" });
+      // Un solo PATCH y sin `correo_clics` ni `interes`.
+      const parches = decodificadas(f);
+      expect(parches, codigo).toHaveLength(1);
+      expect(parches[0].url).toBe(URL_LEAD);
+      expect(parches[0].body).toEqual({ correo_ultima_apertura: AHORA.toISOString() });
+      sinCrmNiEmail(f);
+    }
+  });
+
+  it("RF-97 · C6 · un clic de S3 a menos de 2 minutos no cuenta", async () => {
+    const f = mundo({ correo_ultimo_envio: new Date(AHORA.getTime() - 60_000).toISOString() });
+    const { r } = await enviar(f, { event: "click", tags: ["s3-e1"], link: AGENDAR });
+    expect(r.status).toBe(200);
+    expect(busquedasS1(f)).toHaveLength(1);
+    expect(eventosS1(f)).toHaveLength(0);
+    expect(parchesS1(f)).toHaveLength(0);
+  });
+
+  it("RF-97 · C7 · los códigos `s3-e<n>` y `s4-e<n>` de la Spec también se miden", async () => {
+    const clic = mundo({ correo_secuencia: "s4" });
+    const enlace = `${SITIO}/blog`;
+    expect((await enviar(clic, { event: "click", tags: ["s4-e1"], link: enlace })).r.status).toBe(200);
+    expect(eventosS1(clic)).toHaveLength(1);
+    expect(eventosS1(clic)[0].body).toMatchObject({ lead_id: UUID, codigo: "s4-e1", tipo: "clic", enlace });
+    expect(parchesS1(clic)).toHaveLength(1);
+    expect(parchesS1(clic)[0].body).toEqual({
+      correo_clics: 1,
+      correo_ultimo_clic: AHORA.toISOString(),
+      interes: "tibio",
+    });
+
+    const rebote = mundo({ correo_secuencia: "s4" });
+    expect((await enviar(rebote, { event: "hard_bounce", tag: "s3-e1" })).r.status).toBe(200);
+    const parches = decodificadas(rebote);
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toContain("correo_secuencia=eq.s3");
+    expect(parches[0].body).toEqual({ correo_estado: "rebote" });
+  });
+
+  it("RF-97 · C8 · todo código que sale por la cola se reconoce en el webhook", () => {
+    const codigos = [
+      ...[1, 2, 3, 4, 5, 6, 7].map((n) => `s1-e${n}`),
+      ...[1, 2, 3, 4, 5].map((n) => `se-e${n}`),
+      ...[1, 2, 3].map(codigoCorreoS2),
+      "s3-e1",
+      "s3-e12",
+      "s3-c1",
+      "s3-c12",
+      "s3-invita",
+      "s4-e1",
+      "boletin-2027-01",
+      "boletin-2027-12",
+      // Los que arman de verdad S3 y S4 (bloques 2 y 3).
+      codigoCorreoS3(1),
+      codigoCorreoS3(30),
+      codigoBoletin(AHORA),
+      codigoBoletin(new Date("2027-10-15T15:00:00Z")),
+    ];
+    for (const codigo of codigos) {
+      expect(codigoCorreoDelEvento({ tags: [codigo] }), codigo).toBe(codigo);
+      expect(codigoCorreoDelEvento({ tag: JSON.stringify([codigo]) }), codigo).toBe(codigo);
+    }
+  });
+
+  it("RF-97 · C9 · una etiqueta desconocida se sigue acusando sin escribir", async () => {
+    for (const etiqueta of ["aviso-asistencia", "s5-e1", "boletin", "boletin-2027-13", "s3-x"]) {
+      for (const event of ["click", "spam"]) {
+        const f = mundo();
+        const { r } = await enviar(f, { event, tags: [etiqueta], link: AGENDAR });
+        expect(r.status, `${event} ${etiqueta}`).toBe(200);
+        expect(f, `${event} ${etiqueta}`).not.toHaveBeenCalled();
+      }
+    }
+    expect(codigoSeDelEvento({ tags: ["s2-e1"] })).toBeNull();
+
+    // Gemelo de presencia: con una etiqueta medida, el mismo mundo sí escribe.
+    const conocida = mundo();
+    await enviar(conocida, { event: "spam", tags: ["s3-e1"] });
+    expect(eventosS1(conocida)).toHaveLength(1);
+  });
+
+  it("RF-97 · C10 · Supabase caído con un evento de S3 responde 502", async () => {
+    const f = vi.fn<typeof fetch>(async () => new Response("{}", { status: 503 }));
+    const { r, deps } = await enviar(f, { event: "spam", tags: ["s3-e1"], link: AGENDAR });
+    expect(r.status).toBe(502);
+    expect(f).toHaveBeenCalled();
+    expect(parchesS1(f)).toHaveLength(0);
+    const logs = deps.logger.error.mock.calls.map(([m]) => String(m));
+    expect(logs.map((l) => JSON.parse(l) as Record<string, unknown>)).toContainEqual(
+      expect.objectContaining({ evento: "email_supabase_fallido", ruta: "/api/email/brevo" }),
+    );
+    for (const log of logs) {
+      expect(log).not.toContain(EMAIL);
+      expect(log).not.toContain(AGENDAR);
+    }
+  });
+
+  it("RF-97 · C11 · la baja del pie de S2, S3 y S4 queda con el código de su segmento", async () => {
+    for (const [secuencia, paso, codigo] of [
+      ["s3", 2, "s3"],
+      ["s2", null, "s2"],
+      ["s4", null, "s4"],
+      // S1 y SE quedan como hoy.
+      ["s1", 3, "s1-e3"],
+      ["se", 2, "se-e2"],
+    ] as const) {
+      const f = mundo({ correo_secuencia: secuencia, correo_paso: paso });
+      const r = await manejarBaja({
+        ...entorno(),
+        tokenEnlace: firmarToken(UUID, "baja", SECRETO),
+        secreto: SECRETO,
+        token: TOKEN,
+        supabase: SB_S1,
+        fetchImpl: f,
+      });
+      expect(r.status, secuencia).toBe(200);
+      const parches = decodificadas(f);
+      expect(parches, secuencia).toHaveLength(1);
+      expect(parches[0].url).toBe(URL_LEAD);
+      expect(parches[0].body).toEqual(BAJA);
+      expect(eventosS1(f), secuencia).toHaveLength(1);
+      expect(eventosS1(f)[0].body).toEqual({ lead_id: UUID, codigo, tipo: "baja" });
+      sinCrmNiEmail(f);
+    }
   });
 });
