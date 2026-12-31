@@ -2,8 +2,8 @@
   "id": "151",
   "titulo": "Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)",
   "rama": "fabrica/151-campana-correo-un-motor",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -235,6 +235,18 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2026-12-31T01:28:24.816Z",
       "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T01:29:30.347Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/4 «integración»: empieza",
+      "fecha": "2026-12-31T01:29:30.364Z",
+      "sesion": "cse_012gisQLtYrVczHNGuYfMssV"
     }
   ],
   "tanda": {
@@ -246,7 +258,7 @@
       "RN-25",
       "INT-1"
     ],
-    "bloque_actual": 3,
+    "bloque_actual": 4,
     "bloques": [
       {
         "k": 1,
@@ -330,12 +342,13 @@
           "RN-25"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
+          "docs/brain/reglas/comandos.md",
           "src/lib/correos/frecuencia.test.ts",
           "src/lib/correos/frecuencia.ts",
           "src/lib/correos/motor.ts",
@@ -352,12 +365,14 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/lib/integracion-campana.test.ts"
+        ]
       }
     ]
   },

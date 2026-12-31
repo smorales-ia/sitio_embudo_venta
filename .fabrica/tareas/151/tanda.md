@@ -2,16 +2,16 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 3/4 «frecuencia y copia al CRM»
-- **Bloques:** 4 · listos 2 · parciales 0 · bloqueados 0 · por hacer 2
+- **Fase:** construccion · **Etapa:** pruebas · **Bloque en curso:** 4/4 «integración»
+- **Bloques:** 4 · listos 3 · parciales 0 · bloqueados 0 · por hacer 1
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
 | 1 | un solo motor de S1 (migración y copia) | RF-61 | sí | cerrada | listo | 3 | — |
 | 2 | segmentos y transiciones | RF-62, RN-24 | no | cerrada | listo | 3 | — |
-| 3 | frecuencia y copia al CRM | RN-25 | no | aprobacion | — | 1 | — |
-| 4 | integración | INT-1 | no | spec | — | 0 | — |
+| 3 | frecuencia y copia al CRM | RN-25 | no | cerrada | listo | 1 | — |
+| 4 | integración | INT-1 | no | pruebas | — | 0 | — |
 
 ## Specs de la fase «solo specs»
 | RF | Bloque | Spec | Causa |
