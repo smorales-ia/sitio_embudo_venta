@@ -1,0 +1,94 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T03:00:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "issue": 174,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente; FA-150; carpeta de la tarea", "util": "si" },
+      { "ruta": ".fabrica/tareas/174/01-spec.md", "seccion": "§3, §4, §5, §6 S1", "util": "si" },
+      { "ruta": ".fabrica/tareas/174/02-pruebas.md", "seccion": "contrato que fijan las pruebas", "util": "si" },
+      { "ruta": "scripts/brain/spec-mapa.mjs", "seccion": "sha y localización de la Spec", "util": "si" },
+      { "ruta": "scripts/fabrica/manifiesto.mjs", "seccion": "CARPETAS, deriva y desvíos", "util": "si" },
+      { "ruta": "scripts/fabrica/instalar.mjs", "seccion": "huella del origen (línea 172)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "fin de línea de la Spec en Windows", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Una tarea del proyecto puede crear o cambiar un archivo en scripts/brain/ sin romper el gate?",
+        "donde_busco": [".fabrica/tareas/174/01-spec.md", ".claude/skills/fabrica/referencia.md §Contrato de riesgo", ".claude/hooks/candado.mjs"],
+        "respuesta_hallada_en": "scripts/fabrica/manifiesto.mjs (CARPETAS incluye scripts/brain) y manifiesto.check.mjs en test:hooks"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "scripts/brain/** es carpeta de la fábrica en el manifiesto: en una copia, un archivo nuevo o cambiado ahí deja rojo test:hooks y su arreglo está bajo candado.",
+      "sintoma": "Con la tarea construida, 40 casos de test:hooks en rojo (manifiesto.check y las pruebas de instalación); en un worktree limpio de HEAD, 1027 en verde.",
+      "causa_raiz": "La spec ubicó el script nuevo en scripts/brain/ (y C13 cambia spec-mapa.mjs) sin medir que esa carpeta es de la fábrica (CARPETAS de manifiesto.mjs) y que el repo es una copia (es_fabrica false).",
+      "solucion": "BLOQUEADO para el responsable: llevar el cambio a la fábrica, o deriva + desvíos en .fabrica/ (candado).",
+      "prevencion": "El redactor de spec revisa CARPETAS de scripts/fabrica/manifiesto.mjs antes de ubicar un archivo nuevo; si cae en una carpeta de la fábrica en una copia, la tarea es de la fábrica (o va a Alcance NO con su paso del responsable).",
+      "firma": "factory/archivo-nuevo-en-carpeta-de-fabrica",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/manifiesto.mjs verificar", "extracto": "El manifiesto no calza (2): scripts/brain/spec-estado.mjs: archivo nuevo de la factory · scripts/brain/spec-mapa.mjs: cambió" },
+        { "comando": "pnpm test:hooks", "extracto": "not ok 758 - gate: el manifiesto de la factory calza con los archivos de hoy · not ok 673 - C3 · config propia válida … (scripts/brain/spec-mapa.mjs: su contenido en el origen no calza con la huella de .fabrica/manifiesto.json)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/redactor-spec.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "alcance.mjs ver: avisar si una fila de §4 de 01-spec.md cae en CARPETAS del manifiesto y proyecto.es_fabrica es false.",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory",
+      "candidata_fabrica": true
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-150 (cambiar un archivo de la fábrica exige el manifiesto en el mismo PR) hizo correr el manifiesto antes de dar por cerrada la etapa.",
+      "firma": "factory/manifiesto-mismo-pr",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/manifiesto.mjs verificar", "extracto": "Regenéralo: node scripts/fabrica/manifiesto.mjs generar" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-04: un worktree limpio de HEAD probó que los 40 rojos de test:hooks venían del cambio y no del ambiente.",
+      "firma": "metodo/linea-base-en-worktree",
+      "evidencia": [
+        { "comando": "node --test \".claude/hooks/*.check.mjs\" \"scripts/fabrica/*.check.mjs\" (en un worktree de HEAD)", "extracto": "# pass 1027 · # fail 0" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "decision_tomada",
+      "resumen": "spec-mapa.mjs calcula el sha en LF en su propia línea en vez de importar shaSpec: viaja solo a cada proyecto que instala la fábrica.",
+      "firma": "brain/spec-mapa-autonomo",
+      "evidencia": [
+        { "ruta": "scripts/brain/spec-mapa.mjs", "linea": 48 },
+        { "ruta": "scripts/fabrica/instalar.mjs", "linea": 172 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "factory"
+    }
+  ]
+}

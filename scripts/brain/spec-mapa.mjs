@@ -43,7 +43,9 @@ if (specs.length !== 1) {
 const SPEC_FILE = join(MD, specs[0]);
 const fileVer = specs[0].match(/_v(\d+)_(\d+)_(\d+)\.md$/).slice(1).join('.');
 const raw = readFileSync(SPEC_FILE);
-const sha = createHash('sha256').update(raw).digest('hex');
+// Sobre el texto en LF: el mismo sha en Windows (CRLF en el disco) y en Linux (#174). Igual a `shaSpec` de
+// spec-estado.mjs, sin importarlo: spec-mapa.mjs viaja solo a cada proyecto que instala la fábrica.
+const sha = createHash('sha256').update(raw.toString('utf8').replace(/\r\n/g, '\n'), 'utf8').digest('hex');
 const L = raw.toString('utf8').split(/\r?\n/);
 const bodyVer = (L.slice(0, 10).join('\n').match(/\*\*v(\d+\.\d+\.\d+)\*\*/) || [])[1] || '?';
 

@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 174,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk7hM9fZP9jEfFT67Rs",
+  "fecha": "2026-12-31T02:59:00Z",
+  "paso": "construccion",
+  "operacion": {
+    "minutos": 24,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "La spec ubicó un archivo nuevo en scripts/brain/, carpeta de la fábrica en el manifiesto de una copia: el gate (test:hooks) queda rojo y la tarea se bloquea en construcción. El redactor-spec debería revisar las carpetas del manifiesto antes de fijar la ruta de un archivo nuevo, o la recepción marcar el pedido como de la fábrica.",
+      "firma": "spec/ruta-en-carpeta-de-la-fabrica",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/manifiesto.mjs verificar", "extracto": "scripts/brain/spec-estado.mjs: archivo nuevo de la factory" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
