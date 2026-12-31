@@ -2,15 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** specs · **Etapa:** pruebas
+- **Fase:** construccion · **Etapa:** pruebas · **Bloque en curso:** 1/4 «textos de S2 y del aviso de asistencia»
 - **Bloques:** 4 · listos 0 · parciales 0 · bloqueados 0 · por hacer 4
-- **Detenida:** terminó la fase «solo specs». La construcción empieza cuando Sergio responde las preguntas de abajo.
-- **Cómo responder:** edita el texto del issue y agrega al final una sección `## Respuestas` con una línea por pregunta («RF-53 · P2: solo horas»; la factory no lee comentarios); después quita la etiqueta «revision-responsable» de este PR. Cada respuesta manda sobre lo que la spec suponía: la factory rehace todas las specs con ellas antes de construir.
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | textos de S2 y del aviso de asistencia | RF-64 | sí | spec | — | 0 | — |
+| 1 | textos de S2 y del aviso de asistencia | RF-64 | sí | pruebas | — | 0 | — |
 | 2 | asistencia en un clic: token, aviso y pantalla | RF-63 | no | spec | — | 0 | — |
 | 3 | rama de S2 y silencio hasta el fin de la cita | RN-26 | no | spec | — | 0 | — |
 | 4 | integración | INT-1 | no | spec | — | 0 | — |

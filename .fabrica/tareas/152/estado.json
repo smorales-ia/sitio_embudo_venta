@@ -25,10 +25,22 @@
       "resultado": "ok",
       "fecha": "2026-12-31T03:12:02.836Z",
       "sesion": "cse_019NUuk9rsCbY6NDu4g7oM8P"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (4 bloques)",
+      "fecha": "2026-12-31T11:53:56.377Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/4 «textos de S2 y del aviso de asistencia»: empieza",
+      "fecha": "2026-12-31T11:53:56.378Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
     }
   ],
   "tanda": {
-    "fase": "specs",
+    "fase": "construccion",
     "rfs": [
       "RF-64",
       "RF-63",
@@ -44,12 +56,16 @@
           "RF-64"
         ],
         "base": true,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/content/email-s1.ts"
+        ]
       },
       {
         "k": 2,
