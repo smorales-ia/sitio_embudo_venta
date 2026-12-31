@@ -380,3 +380,82 @@ describe("RF-61 · S1 sobre Supabase", () => {
     }
   });
 });
+
+describe("RN-25 · S1: un correo de marketing cada 2 días por persona", () => {
+  const ID_BETO = "00000000-0000-4000-8000-000000000002";
+  const BETO = { id: ID_BETO, email: "beto@empresa-prueba.cl" };
+  const conLead = (f: F, id: string) => ({
+    salidas: salidas(f).filter((c) => c.body?.lead_id === id),
+    parches: parches(f).filter((c) => c.url.includes(`id=eq.${id}`)),
+    eventos: eventos(f).filter((c) => c.body?.lead_id === id),
+  });
+
+  it("RN-25 · C2 · nunca dos correos de marketing con menos de 2 días", async () => {
+    // La entrada a S1 con y sin el segmento ya calculado (RF-62): en ninguna de las dos se salta la regla.
+    for (const correo_secuencia of [null, "s1"]) {
+      const ana = filaLeadS1(AHORA, { correo_secuencia, correo_ultimo_envio: hace(DIA + 23 * HORA) });
+      const beto = filaLeadS1(AHORA, { ...BETO, correo_secuencia, correo_ultimo_envio: hace(2 * DIA) });
+      const f = supabaseSimulado([ana, beto]);
+      await pasada(f);
+
+      const encoladas = salidas(f);
+      expect(encoladas, String(correo_secuencia)).toHaveLength(1);
+      expect(encoladas[0].body).toMatchObject({
+        destino: "correo",
+        tipo: "secuencia",
+        lead_id: ID_BETO,
+        carga: { etiqueta: "s1-e1" },
+      });
+      expect(conLead(f, ID_BETO).parches).toHaveLength(1);
+      expect(conLead(f, ID).parches).toHaveLength(0);
+      expect(conLead(f, ID).eventos).toHaveLength(0);
+    }
+  });
+
+  it("RN-25 · C3 · un recordatorio no desplaza un correo", async () => {
+    const manana = new Date(AHORA.getTime() + DIA).toISOString();
+    const ana = enS1(1, 2 * DIA + HORA, { citas: [{ estado: "cancelada", inicio: manana }] });
+    const f = supabaseSimulado([ana]);
+    await pasada(f);
+
+    const encoladas = salidas(f);
+    expect(encoladas).toHaveLength(1);
+    expect(encoladas[0].body).toMatchObject({
+      destino: "correo",
+      tipo: "secuencia",
+      lead_id: ID,
+      carga: { etiqueta: "s1-e2" },
+    });
+    for (const { url } of llamadas(f)) {
+      expect(url).not.toContain("api.hubapi.com");
+      expect(url).not.toContain("aviso_cita");
+      expect(url).not.toContain("recordatorio");
+    }
+  });
+
+  it("RN-25 · C5 · los mínimos de RN-10 siguen valiendo", async () => {
+    // A Ana la deja pasar RN-25 (más de 2 días), pero `s1-e4` pide 3.
+    const f = supabaseSimulado([enS1(3, 2 * DIA + HORA), enS1(3, 3 * DIA, BETO)]);
+    await pasada(f);
+
+    const encoladas = salidas(f);
+    expect(encoladas).toHaveLength(1);
+    expect(encoladas[0].body).toMatchObject({ lead_id: ID_BETO, carga: { etiqueta: "s1-e4" } });
+    expect(conLead(f, ID).parches).toHaveLength(0);
+  });
+
+  it("RN-25 · C6 · el horario hábil de RN-11 sigue valiendo", async () => {
+    const sabado = new Date("2026-12-26T13:00:00.000Z"); // 10:00 en Chile
+    const betoEn = (ahora: Date) => enS1(3, 3 * DIA, { ...BETO, correo_ultimo_envio: hace(3 * DIA, ahora) });
+
+    const f = supabaseSimulado([betoEn(sabado)]);
+    await pasada(f, { ahora: sabado });
+    expect(salidas(f)).toHaveLength(0);
+    expect(parches(f)).toHaveLength(0);
+
+    // Gemelo de presencia: la misma fila en día hábil sí recibe su correo.
+    const habil = supabaseSimulado([betoEn(AHORA)]);
+    await pasada(habil);
+    expect(salidas(habil)).toHaveLength(1);
+  });
+});

@@ -823,6 +823,19 @@ describe("RN-19 · salida de la secuencia SE", () => {
     });
   });
 
+  it("RN-25 · C4 · la entrada a SE también espera 2 días desde el último correo", async () => {
+    // Todos los segmentos desde los que se entra a SE (RF-62 · Respuesta P2), no solo quien no tiene ninguno.
+    for (const correo_secuencia of [null, "s3", "s4", "ninguna"]) {
+      const reciente = lead(MARTES_10, { id: uid(1), correo_secuencia, correo_ultimo_envio: hace(MARTES_10, 1 * D) });
+      const gemelo = lead(MARTES_10, { id: uid(2), correo_secuencia, correo_ultimo_envio: hace(MARTES_10, 2 * D) });
+      const { f } = await correr([reciente, gemelo], MARTES_10);
+
+      expect(claves(f), String(correo_secuencia)).toEqual([`secuencia:${uid(2)}:se-e1`]);
+      expect(parchesDe(f, uid(1)), String(correo_secuencia)).toHaveLength(0);
+      expect(parchesDe(f, uid(2))).toHaveLength(1);
+    }
+  });
+
   it("RN-19 · C3 · quien agenda sale con su último correo", async () => {
     const { f } = await correr([activoEnPaso2({ citas: [{ estado: "agendada" }] })], MARTES_10);
 
