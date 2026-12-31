@@ -52,7 +52,7 @@ function disenoNormalizado(): string {
   const diseno = readFileSync(
     new URL("../../docs/campana-marketing/01-diseno-construccion.md", import.meta.url),
     "utf8",
-  );
+  ).replace(/\r\n/g, "\n");
   const desde = diseno.indexOf("## 6. Los textos");
   const hasta = diseno.indexOf("## 7.", desde);
   expect(desde).toBeGreaterThan(-1);

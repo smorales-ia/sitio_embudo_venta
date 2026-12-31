@@ -68,7 +68,7 @@ describe("RF-46 · flujo por oferta", () => {
   });
 
   it("RF-46 · P1 · C6 · las 4 llamadas de Funnel llevan la oferta del flujo", () => {
-    const funnel = readFileSync("src/components/funnel/Funnel.tsx", "utf8");
+    const funnel = readFileSync("src/components/funnel/Funnel.tsx", "utf8").replace(/\r\n/g, "\n");
     expect(funnel.split("enviarLead(").length - 1).toBe(4);
     const lineas = funnel.split("\n");
     for (const nombre of ["leadDelContacto", "leadDeLasPreguntas", "leadDelCelular", "leadDelAgendado"]) {
@@ -78,7 +78,7 @@ describe("RF-46 · flujo por oferta", () => {
         nombre,
       ).toBe(true);
     }
-    expect(readFileSync("src/app/empezar/page.tsx", "utf8")).toContain("<Funnel />");
+    expect(readFileSync("src/app/empezar/page.tsx", "utf8").replace(/\r\n/g, "\n")).toContain("<Funnel />");
   });
 
   it("RF-46 · C6 · 7 pantallas y solo quien califica ve el celular", () => {
@@ -118,7 +118,7 @@ describe("RF-46 · envío del lead", () => {
 });
 
 describe("RF-46 · estructura", () => {
-  const leer = (ruta: string) => readFileSync(ruta, "utf8");
+  const leer = (ruta: string) => readFileSync(ruta, "utf8").replace(/\r\n/g, "\n");
 
   it("RF-46 · C11 · Funnel toma todo del flujo y /empezar sigue igual", () => {
     expect(leer("src/app/escritura/empezar/page.tsx")).toContain('<Funnel oferta="escritura" />');
