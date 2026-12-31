@@ -298,8 +298,10 @@ function supabaseFallido(logger: Logger, leadId: string, r: { status?: number; a
 
 /**
  * Marca si la persona llegó a la reunión. Valida el token y la respuesta antes de tocar la base; escribe solo si
- * `asistio` todavía es nulo (la primera respuesta manda: la segunda ve «ya marcada»). Solo escribe `asistio` y
- * `asistio_en`: el trigger del CRM no las mira, así que no encola nada, y nunca toca la baja ni el consentimiento.
+ * `asistio` todavía es nulo (la primera respuesta manda: la segunda ve «ya marcada»). La marca es por reunión: si la
+ * que hay es de una reunión anterior (después de ella salió otro aviso), el clic la reemplaza (INT-1 §3). Solo
+ * escribe `asistio` y `asistio_en`: el trigger del CRM no las mira, así que no encola nada, y nunca toca la baja ni
+ * el consentimiento.
  */
 export async function manejarAsistencia(deps: AsistenciaDeps): Promise<RespuestaRuta> {
   const logger = deps.logger ?? console;
@@ -330,11 +332,49 @@ export async function manejarAsistencia(deps: AsistenciaDeps): Promise<Respuesta
     return { status: 200, body: { ok: true, estado: "marcada" } };
   }
 
-  // Nada cambió: o ya estaba marcada o el lead no existe.
-  const lectura = await pedirSupabase(`${config.url}/rest/v1/leads?select=id&id=eq.${id}&limit=1`, "GET", config, op);
+  // Nada cambió: o ya estaba marcada, o la marca es de una reunión anterior, o el lead no existe.
+  const lectura = await pedirSupabase(
+    `${config.url}/rest/v1/leads?select=id,asistio_en,asistio_aviso_en&id=eq.${id}&limit=1`,
+    "GET",
+    config,
+    op,
+  );
   if (!lectura.ok) return supabaseFallido(logger, leadId, lectura);
   if (!Array.isArray(lectura.datos) || lectura.datos.length === 0) return fallo(404);
+
+  const marcaPrevia = marcaDeReunionAnterior(lectura.datos[0]);
+  if (!marcaPrevia) return { status: 200, body: { ok: true, estado: "ya_marcada" } };
+
+  // La marca leída es de una reunión anterior: después de ella salió un aviso nuevo (diseño §4 y §6.8). Se reemplaza
+  // solo si nadie la cambió entre la lectura y ahora: así dos clics simultáneos dejan una sola marca.
+  const nueva = await pedirSupabase(
+    `${config.url}/rest/v1/leads?id=eq.${id}&asistio_en=eq.${encodeURIComponent(marcaPrevia)}&select=id`,
+    "PATCH",
+    config,
+    op,
+    { asistio: respuesta.data === "si", asistio_en: ahora.toISOString() },
+    "return=representation",
+    true,
+  );
+  if (!nueva.ok) return supabaseFallido(logger, leadId, nueva);
+  if (Array.isArray(nueva.datos) && nueva.datos.length > 0) {
+    return { status: 200, body: { ok: true, estado: "marcada" } };
+  }
   return { status: 200, body: { ok: true, estado: "ya_marcada" } };
+}
+
+/**
+ * El `asistio_en` leído si la marca es de una reunión anterior, o `null` si es de la reunión actual (pura): la marca
+ * es vieja cuando después de ella salió un aviso nuevo (`asistio_aviso_en` posterior a `asistio_en`, S2 de INT-1).
+ */
+export function marcaDeReunionAnterior(fila: unknown): string | null {
+  if (!fila || typeof fila !== "object") return null;
+  const { asistio_en: marca, asistio_aviso_en: aviso } = fila as Record<string, unknown>;
+  if (typeof marca !== "string" || typeof aviso !== "string") return null;
+  const enMarca = Date.parse(marca);
+  const enAviso = Date.parse(aviso);
+  if (!Number.isFinite(enMarca) || !Number.isFinite(enAviso)) return null;
+  return enAviso > enMarca ? marca : null;
 }
 
 /**
