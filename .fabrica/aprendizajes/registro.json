@@ -4808,6 +4808,7 @@
       "verificable_con_codigo": true
     },
     "spec/clave-salida-depende-actualizado": {
+      "ro": "RO-08",
       "alcance": "proyecto",
       "critica": false,
       "escalon": "bitacora",

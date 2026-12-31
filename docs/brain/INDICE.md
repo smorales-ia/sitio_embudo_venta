@@ -17,6 +17,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Al agregar textos a `src/content/` con su prueba «tal cual»: de qué documento sale cada pantalla (RO-03) | [reglas/tests.md](reglas/tests.md) |
 | Al tocar una salida de la cola que crea algo que no se deshace (el negocio del CRM): cerrarla y dejar rastro (RO-04) | [reglas/salidas.md](reglas/salidas.md) |
 | Al escribir un webhook que responde 502 para que el emisor reintente: qué va antes de qué y qué se prueba (RO-06) | [reglas/salidas.md](reglas/salidas.md) |
+| Al armar la `clave` de una salida nueva o cambiar lo que la arma: que cambie con cada evento que debe contar (RO-08) | [reglas/salidas.md](reglas/salidas.md) |
 | Al escribir una columna de `leads` que otra secuencia ya lee, o cambiar un trigger de `lead_eventos`: buscar cada lector y darle su caso (RO-07) | [reglas/datos.md](reglas/datos.md) |
 | Al hacer que la app use un objeto de HubSpot que no usaba (negocios, pipelines): revisar los alcances del token (RO-05) | [reglas/hubspot.md](reglas/hubspot.md) |
 | Bitácora de aprendizajes (historia, nunca fuente de un dato actual) | [../aprendizajes.md](../aprendizajes.md) |
