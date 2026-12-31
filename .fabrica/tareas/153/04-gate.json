@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "sha": "23d5a39a368916e5bd0c2ffed76d5e48a56f3b64",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "pnpm run typecheck: sin errores de tipos." },
+    { "nombre": "lint", "ok": true, "resumen": "pnpm run lint: sin errores." },
+    { "nombre": "test", "ok": false, "resumen": "777/778 tests (62 archivos, 61 verdes). Falla RN-24 · C15 «nadie revive y la regla no usa la red» en src/lib/correos/segmentos.test.ts:622: AssertionError «baja: expected 's2' to be null». Corrida con TZ=UTC." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "pnpm run test:hooks: sin errores." },
+    { "nombre": "brain:check", "ok": true, "resumen": "pnpm run brain:check: sin errores." },
+    { "nombre": "spec:check", "ok": true, "resumen": "pnpm run spec:check: sin errores." },
+    { "nombre": "build", "ok": true, "resumen": "pnpm run build: compila sin errores." }
+  ],
+  "fecha": "2026-12-31T17:30:00Z"
+}
