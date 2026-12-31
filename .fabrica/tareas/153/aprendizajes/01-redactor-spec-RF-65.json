@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T16:30:00Z",
+  "paso": "spec",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-65, RF-66, RF-97, RN-24, RN-25, RN-27", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.6 y §2.7 (líneas 174 a 225)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 a §4, §6.4 a §6.6, §7, §8, §10", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§1 y §4 Tanda C", "util": "si" },
+      { "ruta": "docs/contenido/guiones.md", "seccion": "Índice", "util": "parcial" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
+      { "ruta": "src/lib/correos/motor.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "ESTADOS_FUERA, SEGMENTOS_ABIERTOS_A_SE, codigoCorreoDelEvento, medirEventoSe", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas (orden de las pasadas)", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "toLeadRow", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/152/01-spec-RN-26.md", "seccion": "reparto de textos con el bloque 1", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Con qué código se etiquetan los correos de S3: s3-e<n> (Spec RF-97) o s3-c<n> y s3-invita (diseño §6.4 y §6.5)?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §2.7 y §2.7.1", "docs/campana-marketing/01-diseno-construccion.md §6.4 a §6.6"],
+        "respuesta_hallada_en": "No se resuelve en una fuente sola: la cabecera del diseño dice que la Spec manda, y la spec toma s3-e<n> como supuesto S1 con la pregunta P1 no bloqueante."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La Spec RF-97 mide s3-e<n> y s4-e<n>, pero el diseño §6.4 a §6.6 nombra los correos s3-c<n>, s3-invita y boletin-<aaaa-mm>.",
+      "sintoma": "Si S3 usa los códigos del diseño, el webhook de Brevo de RF-97 no los reconoce: el clic que reactiva y la baja avisada por Brevo no se escriben.",
+      "causa_raiz": "RF-97 se escribió el 31-dic-2026 copiando el patrón de S1 y SE, sin mirar los códigos que el diseño del 30-dic-2026 había fijado para S3 y el boletín.",
+      "solucion": "La spec de RF-65 toma s3-e<n> correlativo (la Spec manda sobre el diseño) y lo deja como supuesto S1 y pregunta P1 para Sergio. Lo mismo vale para RF-66 con s4-e<n> frente a boletin-<aaaa-mm>.",
+      "prevencion": "Al escribir una RF de medición, contrastar las etiquetas con los códigos de §6 del diseño que la Spec cita.",
+      "firma": "spec/codigo-correo-s3-s4",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-65", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "reconoce las etiquetas `s2-e<n>`, `s3-e<n>` y `s4-e<n>`" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 247, "extracto": "### 6.4 S3 · cada 15 días · `s3-c<n>`" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 272, "extracto": "### 6.5 S3 · cada 2 meses · `s3-invita`" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 292, "extracto": "### 6.6 S4 y el pie del sitio · boletín mensual · `boletin-<aaaa-mm>`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Una prueba de integración que mande por POST /api/email/brevo un evento con la etiqueta que arma S3 y afirme la fila en correo_eventos.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-65 no dice si la invitación cada 2 meses reemplaza al quincenal de ese turno o se suma; tampoco desde cuándo se cuentan los 90 días.",
+      "sintoma": "Dos lecturas posibles de «un correo cada 15 días … y cada 2 meses una invitación» y de «90 días corridos sin ningún clic válido».",
+      "causa_raiz": "La Spec y el diseño fijan la cadencia y la pausa, pero no el orden entre los dos correos ni el punto de partida de la cuenta.",
+      "solucion": "Supuestos S2 (la invitación ocupa los turnos 5, 9, 13…) y S4 (90 días desde el último clic, el último formulario o el primer correo de S3), con la pregunta P2 no bloqueante.",
+      "prevencion": "Cuando una regla de cadencia combina dos frecuencias, la Spec debería decir si comparten turno.",
+      "firma": "spec/cadencia-s3-invitacion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-65", "RN-25"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 210, "extracto": "un correo cada 15 días con un caso y una idea según el proceso principal, y cada 2 meses una invitación al diagnóstico" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En una tanda donde el bloque base lleva los textos, la spec de la RF que los usa los deja en NO con una fila «solo si falta», como hizo #152.",
+      "sintoma": "La spec de RN-27 (bloque 1, con los textos de S3) aún no estaba escrita al redactar RF-65: no se podía confirmar que los tuviera en su SÍ.",
+      "causa_raiz": "Las specs de la fase «solo specs» se escriben en paralelo y la regla de DF-063 de comprobar la spec hermana no se puede cumplir dentro de la misma tanda.",
+      "solucion": "Textos en NO citando el bloque 1, y en §4 las filas de email-campana.ts marcadas «solo si falta», con el punto del SÍ que lo autoriza.",
+      "prevencion": "El director podría lanzar primero la spec del bloque base de la tanda y después las demás.",
+      "firma": "factory/tanda-textos-bloque-base",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/152/01-spec-RF-63.md", "linea": 62, "extracto": "Si al construir este bloque falta en `src/content/email-campana.ts` algún texto de §6.7 o §6.8 (lo deja el bloque 1," }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

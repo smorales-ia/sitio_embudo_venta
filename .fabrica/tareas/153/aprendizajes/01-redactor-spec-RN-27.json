@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T18:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 y §2.7.1 (RN-27, RF-65)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§3, §6, §6.4 a §6.6, §8", "util": "si" },
+      { "ruta": "docs/contenido/guiones.md", "seccion": "Índice y v13", "util": "parcial" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-97.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec-RF-64.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué texto literal llevan el caso, la idea y el asunto de cada correo quincenal de S3?",
+        "donde_busco": ["docs/campana-marketing/01-diseno-construccion.md §6.4", "docs/contenido/guiones.md", "docs/email/secuencia-s1.md"]
+      },
+      {
+        "pregunta": "Al salir de la baja (RN-27), ¿con qué correo_estado queda el lead y retoma S1 o parte de cero?",
+        "donde_busco": ["Spec RN-27 y RN-24", "docs/campana-marketing/01-diseno-construccion.md §3 transiciones"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Los textos del caso, la idea y el asunto de cada quincenal de S3 no están escritos en ningún documento; hasta que Sergio los escriba sale siempre el genérico.",
+      "sintoma": "El diseño §6.4 solo describe «[El caso]» y «[La idea]»; guiones.md trae guiones de video con el llamado «comenta DIAGNÓSTICO», que el quincenal no puede llevar.",
+      "solucion": "Spec RN-27 · P1: catálogo vacío con confirmado y bloque genérico (correo 2 de S1 + la idea de s2-e2) mientras tanto.",
+      "firma": "spec/s3-textos-sin-escribir",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-65", "RO-03"],
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 247 },
+        { "ruta": "docs/contenido/guiones.md", "linea": 60 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-27 dice que la casilla marcada otra vez «saca de baja», pero ni la Spec ni el diseño dicen a qué estado vuelve ni si S1 parte de cero.",
+      "solucion": "Supuesto S1 de la spec: correo_estado vuelve a null y RN-24 decide el segmento; P3 para Sergio.",
+      "firma": "spec/rn27-vuelta-de-la-baja",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-27", "RN-24"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 220 },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 120 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_contradictoria",
+      "resumen": "Spec RF-97 llama s3-e<n> y s4-e<n> a los códigos que el diseño §6.4 a §6.6 llama s3-c<n>, s3-invita y boletin-<aaaa-mm>.",
+      "firma": "spec/codigos-s3-s4-dos-nombres",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-65", "RF-66"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213 },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 269 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "La recepción puso los textos del boletín en el bloque 1, pero la spec hermana de RF-66 ya los tenía en su SÍ: leer las specs hermanas de la tanda antes de repartir alcance.",
+      "firma": "factory/tanda-alcance-entre-bloques",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/00-recepcion.md", "linea": 17 },
+        { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "linea": 42 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

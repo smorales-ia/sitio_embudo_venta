@@ -1,0 +1,107 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T18:00:00Z",
+  "paso": "spec",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/issue.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-65.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-97.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec-INT-1.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-INT-1.md", "seccion": "§3 NO", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 y §2.7.1 (líneas 200-224)", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§3 líneas 101-120", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "Tanda C", "util": "parcial" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "salidaSe, aplicarSalidaSe, codigoDeLaBaja, codigoCorreoDelEvento, medirEventoSe", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "seccion": "segmentoDe, transicionSegmento", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo, manejarBaja, leadDelToken", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "C1 a C6, helpers", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "toLeadRow", "util": "si" },
+      { "ruta": "src/lib/embudo.ts", "seccion": "leadDelContacto, leadDeLasPreguntas", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Con qué estado está en curso un lead de S2 o S3, para que el rebote duro lo saque?",
+        "donde_busco": [".fabrica/tareas/153/01-spec-RF-97.md C4", ".fabrica/tareas/153/01-spec-RF-65.md S5 y S6", "src/lib/correos/segmentos.ts"],
+        "respuesta_hallada_en": "RF-65 S5/S6 y segmentos.ts:166-181: nulo, terminado, agendo o activo; RF-97 C4 solo saca a activo."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "RF-97 · C4 condiciona el rebote duro de S2 a S4 a correo_estado = activo, pero en S2 y S3 el lead en curso casi nunca está activo: el rebote no sacaría a nadie.",
+      "sintoma": "Un hard_bounce de un correo s3-e<n> a un lead con correo_estado nulo o terminado hace un PATCH que no cambia ninguna fila y S3 le sigue escribiendo cada 15 días.",
+      "causa_raiz": "RF-97 copió el filtro de S1 y SE, donde estar en la secuencia es estar activo; RF-65 decidió (S5) que S3 no cambia el estado al enviar.",
+      "solucion": "INT-1 une los dos bloques (C5, C6): para s2 a s4 el filtro es el segmento y la exclusión de baja, rebote, queja y convertido; S1 y SE quedan igual.",
+      "prevencion": "Cuando una RF reutiliza un filtro de estado de otra secuencia, comprobar qué estados tiene un lead en curso en la secuencia nueva.",
+      "firma": "spec/rebote-filtro-activo-s2-s4",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-65", "RN-27"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 410, "extracto": "const condicion = salida.soloActivo ? `&correo_secuencia=eq.${secuencia}&correo_estado=eq.activo` : \"\";" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 120, "extracto": "| cualquiera | fuera | Baja, rebote duro o queja de spam |" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C5 y C6 de 01-spec-INT-1.md (integracion-campana-s3.test.ts y rutas.test.ts).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "La spec de un bloque que cambia el comportamiento de la cola no lista en su §4 las integraciones anteriores que ese cambio vuelve falsas: su gate queda en rojo sin poder arreglarse.",
+      "sintoma": "01-spec-RF-65.md no lista integracion-campana.test.ts, y S3 vuelve falsas nueve aserciones de ese archivo (líneas 736-738, 771, 814, 817, 818, 825, 847, 852, 866).",
+      "causa_raiz": "El redactor de un bloque mide los archivos de su RF y no busca qué pruebas de integración de tandas anteriores afirman la ausencia del comportamiento que agrega.",
+      "solucion": "INT-1 de #153 incluye el archivo con una regla de ajuste acotada (C11) y deja la pregunta P2 para corregir la §4 de RF-65 antes de construir.",
+      "prevencion": "Antes de cerrar la §4 de un bloque, hacer Grep en src/lib/integracion-*.test.ts de las aserciones vacías ([] o toHaveLength(0)) sobre el dato que el bloque empieza a escribir.",
+      "firma": "spec/integracion-previa-fuera-de-alcance",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 825, "extracto": "for (const id of [CARLA, DANI, EVA, FELIPE, HUGO, OLGA]) expect(codigosDe(id)).toEqual([]);" },
+        { "ruta": ".fabrica/tareas/152/tanda.md", "linea": 13, "extracto": "rama de S2 ... PARCIAL ... la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-27 dice que marcar la casilla otra vez saca de la baja, pero quien deja el formulario en la primera pantalla queda con calificacion = pendiente y RN-24 no le da segmento.",
+      "sintoma": "Un lead en baja que marca la casilla y no responde las preguntas queda con consentimiento_marketing = true y sigue en baja sin recibir nada.",
+      "causa_raiz": "leadDelContacto manda calificacion pendiente y segmentoDe devuelve null para una calificación distinta de las tres conocidas.",
+      "solucion": "INT-1 recorre el formulario completo (C4) y deja la pregunta P3 sin bloquear.",
+      "firma": "spec/vuelta-de-baja-con-calificacion-pendiente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-27", "RN-24"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/embudo.ts", "linea": 102, "extracto": "calificacion: \"pendiente\"," },
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 143, "extracto": "if (lead.calificacion !== \"califica\") return null;" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un caso en secuencia-diagnostico.test.ts con baja, consentimiento true y calificacion pendiente.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

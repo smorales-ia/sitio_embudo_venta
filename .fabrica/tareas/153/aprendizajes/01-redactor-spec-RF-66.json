@@ -1,0 +1,146 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T16:30:00Z",
+  "paso": "spec",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§1.2 RF-01, §1.3 RN-05, §2.7, §5 TBD-16", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§3, §4, §6.6, §8", "util": "parcial" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 Tanda C, §5", "util": "si" },
+      { "ruta": "docs/contenido/sitio-iapro-v3.md", "seccion": "decisiones (línea 17) y §2.10", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "util": "si" },
+      { "ruta": "src/components/SiteFooter.tsx", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-24.md", "seccion": "§7 P1", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/01-spec-RN-25.md", "seccion": "§6 S5", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué textos lleva el formulario del boletín del pie además del título y «Suscribirme» (casilla, enviando, listo, error)?",
+        "donde_busco": ["docs/contenido/sitio-iapro-v3.md §2.10", "docs/campana-marketing/01-diseno-construccion.md §6.6 y §8", "docs/decisiones-equipo.md", "src/content/landing.ts"]
+      },
+      {
+        "pregunta": "¿De dónde sale el caso del mes del boletín y cuál es su bloque genérico?",
+        "donde_busco": ["docs/campana-marketing/01-diseno-construccion.md §6.6", "docs/contenido/guiones.md", "src/content/email-s1.ts"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-66 pide solo email y casilla de marketing en el pie; RN-05 exige aceptar la privacidad para guardar cualquier dato de contacto.",
+      "sintoma": "El formulario del boletín no se puede especificar sin elegir entre romper RN-05 o agregar una casilla que RF-66 no nombra.",
+      "causa_raiz": "RF-66 y TBD-16 se escribieron pensando en la casilla de marketing y no dicen nada de la de privacidad.",
+      "solucion": "BLOQUEADO con P1 de 01-spec-RF-66.md: tres opciones cerradas para Sergio.",
+      "firma": "spec/bolet-privacidad-rn05",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RN-05"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 211, "extracto": "El formulario del pie pide el email y la casilla de marketing" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 77, "extracto": "RN-05 | Sin aceptar la política de privacidad no se guarda ningún dato de contacto" },
+        { "ruta": "src/lib/lead.ts", "linea": 133, "extracto": "if (lead.paso === \"contacto\" && lead.aceptaPrivacidad !== true)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Faltan los textos del formulario del boletín: casilla, enviando, listo y error; el copy §2.10 solo trae título y botón.",
+      "firma": "spec/bolet-textos-formulario",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/contenido/sitio-iapro-v3.md", "linea": 376, "extracto": "TÍTULO ARRIBA DEL EMAIL INPUT · Un caso real de IA aplicada a PyMEs, cada mes en tu correo. · BOTÓN DE SUSCRIPCIÓN · Texto: Suscribirme" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Un lead que ya calificó y se suscribe al boletín quedaría con calificacion = no_es_para_ti en Supabase y HubSpot por el upsert por email.",
+      "sintoma": "RF-66 al pie de la letra pisa la calificación, el segmento y el paso de un lead existente; con paso contacto, HubSpot vuelve a lifecyclestage = lead.",
+      "causa_raiz": "RF-66 describe solo el alta de un email nuevo.",
+      "solucion": "P3 de 01-spec-RF-66.md, bloqueante.",
+      "firma": "spec/bolet-lead-existente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RN-24", "RN-04"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/supabase.ts", "linea": 67, "extracto": "return `${config.url}/rest/v1/leads?on_conflict=email`;" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 24, "extracto": "if (lead.paso === \"contacto\") props.lifecyclestage = \"lead\";" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño §6.6 no dice de dónde sale el caso del mes del boletín ni escribe su bloque genérico.",
+      "firma": "spec/bolet-contenido-mensual",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 302, "extracto": "**[El caso del mes]** — una empresa, qué hacía a mano, qué se automatizó y qué se midió." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "dato_brain_falso",
+      "resumen": "Spec RF-01 y sitio-iapro-v3.md:17 siguen diciendo «sin boletín» aunque TBD-16 se cerró y pasó a RF-66.",
+      "firma": "spec/rf01-sin-boletin-viejo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-01", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 51, "extracto": "es la Home de docs/contenido/sitio-iapro-v3.md §2 (sin widget de Calendly ni boletín)" },
+        { "ruta": "docs/contenido/sitio-iapro-v3.md", "linea": 17, "extracto": "Boletín del footer (§2.10) | No se construye. Queda pendiente (Spec TBD-16)" },
+        { "ruta": "src/lib/sitio.test.ts", "linea": 195, "extracto": "it(\"sin boletín, sin /seguridad y sin Términos\"" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep «ni boletín» en la Spec y «No se construye» en docs/contenido/sitio-iapro-v3.md tras cerrar la tanda",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "regla_contradictoria",
+      "resumen": "RF-97 nombra la etiqueta s4-e<n> para S4, pero el diseño §6.6 llama al boletín boletin-<aaaa-mm>.",
+      "firma": "spec/etiqueta-boletin-rf97",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "reconoce las etiquetas s2-e<n>, s3-e<n> y s4-e<n>" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 311, "extracto": "**utm_content:** `boletin-<aaaa-mm>`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
