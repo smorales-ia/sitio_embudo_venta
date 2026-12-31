@@ -1448,6 +1448,398 @@
       ],
       "tarea": 172,
       "version_fabrica": "1.1.15"
+    },
+    {
+      "firma": "spec/columna-compartida-entre-motores",
+      "alcance": "factory",
+      "resumen": "Una spec que empieza a escribir columnas que otro motor ya lee cuidó al otro motor solo corriendo su suite vieja, que no tenía filas del motor nuevo: el cambio pasó sin test.",
+      "sintoma": "En #151, al pasar el estado de S1 a columnas que SE ya leía, la rama demo_hecha de SE empezó a leer el paso de S1 (un lead con paso 5 no recibía se-e4 ni se-e5); y al devolver un lead de SE a s3 se le reabrió una rama ya terminada.",
+      "causa_raiz": "La spec pidió que SE no cambiara (C27) y lo verificó con la suite existente, que no tenía ninguna fila con correo_secuencia = s1; tampoco midió qué lectores usan el campo que cambia como señal de cierre.",
+      "prevencion": "Cuando una spec empieza a escribir o cambia el valor de una columna que otra pasada lee para decidir, el redactor busca con Grep cada lectura de esa columna y pide un caso de ese lector con la fila nueva (no basta con correr la suite vieja); el aprobador lo verifica.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque1-vuelta2.json",
+          "linea": 30
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque2-vuelta1.json",
+          "linea": 39
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/02-probador-rojo-bloque1-vuelta3.json",
+          "linea": 25
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-codigo-bloque2-vuelta1.json",
+          "linea": 24
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/exclusion-sin-gemelo-de-presencia",
+      "alcance": "factory",
+      "resumen": "Un pendiente del aprobador pidió excluir filas de una lectura y el caso nuevo solo probó la exclusión: el filtro dejó fuera también a otro grupo que debía seguir entrando.",
+      "sintoma": "En #151 el filtro de SE dejó fuera a quien terminó la S1 y pasó a s3 (s3/terminado/paso 7 con demo_hecha), aunque el pendiente pedía no bloquear a S1; costó la vuelta 3 del bloque 2.",
+      "causa_raiz": "El caso pedido a probador-rojo cubrió solo la exclusión; el estado real al que llega quien termina la S1 tras la pasada de segmentos (s3, no s1) no tenía prueba, y la prueba vieja usaba s1.",
+      "prevencion": "Cuando el aprobador pide un caso de exclusión, pide en el mismo pendiente su gemelo de presencia para cada estado real desde el que se llega al filtro, y la expresión exacta del filtro.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque2-vuelta2.json",
+          "linea": 33
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque2-vuelta3.json",
+          "linea": 28
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque3-vuelta1.json",
+          "linea": 28
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "spec/tope-de-lectura-al-reemplazar-motor",
+      "alcance": "factory",
+      "resumen": "El motor nuevo copió del motor vecino un tope de 50 filas leídas; el motor que reemplazaba leía todas las páginas y topaba solo los envíos.",
+      "sintoma": "En #151, con más de 50 leads de S1 activos, los más antiguos no se leían: no recibían su correo, no salían al agendar y su interés no bajaba.",
+      "causa_raiz": "La spec pidió leer «igual que SE» sin comparar el tope con el del motor que se reemplaza, que ya está en producción con más filas.",
+      "prevencion": "Al reemplazar un motor en producción, la spec compara qué acota cada tope (lectura o envío) con el viejo, fija un criterio para cada uno y lo prueba con más filas que el tope.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque1-vuelta2.json",
+          "linea": 53
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-codigo-bloque1-vuelta2.json",
+          "linea": 25
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "tests/pruebas-que-fijan-comportamiento-viejo",
+      "alcance": "factory",
+      "resumen": "Una prueba de integración que ninguna §4 nombraba fijaba literales que la tanda cambia (tipos de la cola, migraciones donde busca columnas) y dejó el gate en rojo.",
+      "sintoma": "En #151 pnpm test dio 638/640: dos casos de src/lib/integracion-cerebro.test.ts fallaron porque esperaban la lista de tipos de la cola sin el tipo nuevo y una columna en tres migraciones fijas.",
+      "causa_raiz": "La spec sumó un tipo a la pasada crm y una columna a la lectura del lead, pero su §4 no incluyó la prueba de integración previa que fija ambas cosas; la spec de integración además la declaraba intocable.",
+      "prevencion": "Al cambiar una lista de tipos o una columna que lee la cola, el redactor busca el literal con Grep en src/**/*.test.ts y suma a la §4 cada prueba que lo fija; probador-rojo corre la suite completa antes de cerrar.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque1-vuelta1.json",
+          "linea": 38
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/03-constructor-bloque1-vuelta1.json",
+          "linea": 29
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/04-probador-gate-vuelta1.json",
+          "linea": 31
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "tanda/int1-arregla-bloque-cerrado",
+      "alcance": "factory",
+      "resumen": "El bloque de integración halló un defecto de un bloque ya cerrado; su §3 NO decía «se arregla en su bloque», pero la tanda no tiene paso para reabrir un bloque.",
+      "sintoma": "En #151 INT-1 · C4 falló por una columna que el bloque 2 (cerrado) sumó a la lectura de SE; el constructor lo arregló en INT-1, en un archivo fuera de la §4 de INT-1, como desvío declarado.",
+      "causa_raiz": "La plantilla de la spec de integración asume que un bloque roto se reabre, pero la tanda no tiene paso para reabrir un bloque cerrado.",
+      "prevencion": "Que la frase del §3 NO de INT-1 en la skill spec-factory §Tanda diga: un defecto de un bloque cerrado se arregla aquí con el mínimo, solo en archivos de la §4 de la tanda, y se declara.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/06-aprobador-bloque4-vuelta1.json",
+          "linea": 33
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/03-constructor-bloque4-vuelta1.json",
+          "linea": 48
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/09-director.json",
+          "linea": 23
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/diff-por-bloque-en-tanda",
+      "alcance": "factory",
+      "resumen": "En una tanda, el diff del bloque contra origin/dev trae toda la tanda y el diff desde el cierre del bloque anterior trae lo que entró por la mezcla de dev.",
+      "sintoma": "En #151 el diff del bloque de integración desde el cierre del anterior mostró dos archivos de docs que no eran de la tarea (entraron por la mezcla de dev); y origin/dev...HEAD trajo 25 a 99 archivos de bloques ya revisados.",
+      "causa_raiz": "git diff origin/dev...HEAD acumula toda la tanda, y el commit de cierre del bloque anterior es anterior a la última mezcla de dev.",
+      "prevencion": "Dos diffs por vuelta: desde la mezcla de dev previa al bloque (o la aprobación anterior) para leer lo nuevo, y origin/dev...HEAD para los grep de secretos y permisos; el informe dice cuál usó para qué.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 102
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json",
+          "linea": 33
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque2-vuelta3.json",
+          "linea": 47
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/riesgo-ruta-borrada-con-workflow",
+      "alcance": "plataforma:n8n",
+      "resumen": "La tanda borró dos Route Handlers que un workflow publicado de n8n sigue llamando y riesgo.mjs los marcó medio, no alto.",
+      "sintoma": "En #151 riesgo.mjs marcó src/app/api/email/pendientes/route.ts y enviado/route.ts solo como medio, aunque n8n/workflows/pruebas/embudo-email-envios.json las sigue nombrando y el workflow está publicado.",
+      "causa_raiz": "El script mira cada archivo por su ruta; no cruza una ruta borrada con los JSON de workflows que la llaman.",
+      "prevencion": "Que riesgo.mjs suba a alto cuando se borra un src/app/api/**/route.ts cuya ruta aparece en n8n/workflows/**.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/07-revisor-riesgo.json",
+          "linea": 38
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/riesgo-migracion-pendiente-con-codigo",
+      "alcance": "plataforma:supabase",
+      "resumen": "El código de la tanda lee una columna que trae una migración pendiente: si se mezcla a producción antes de aplicarla, una pasada se salta entera.",
+      "sintoma": "En #151 la lectura del lead de la pasada crm pide una columna que solo crea la migración de la tanda, pendiente en el registro de migraciones; el gate, con Supabase simulado, no lo ve.",
+      "causa_raiz": "El orden migración → código es un paso manual del responsable y ningún chequeo cruza las columnas que lee el código con las migraciones aplicadas.",
+      "prevencion": "Que riesgo.mjs avise (alto) cuando el diff trae una migración cuya fila en el registro de migraciones queda pendiente.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/07-revisor-riesgo.json",
+          "linea": 59
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "datos/select-columna-antes-de-migracion",
+      "alcance": "plataforma:supabase",
+      "resumen": "Una columna nueva en un select de PostgREST detiene una pasada que ya corre en producción si el código llega antes que la migración (responde 400, código 42703).",
+      "sintoma": "En #151 la lectura de SE pidió una columna que crea la migración de la tanda; sin ella la lectura responde 400 y SE no envía. Las pruebas por bloque pasaban en verde.",
+      "causa_raiz": "Una respuesta «el código puede llegar primero sin romper nada» se tradujo en un criterio que mide solo dos pasadas; otras lecturas y escrituras seguían dependiendo de la columna.",
+      "prevencion": "Si una spec promete orden libre de despliegue, el criterio recorre cada select y PATCH que nombra columnas nuevas, con un modelo sin la migración que responde 42703.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/02-probador-rojo-bloque4.json",
+          "linea": 23
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-codigo-bloque4-vuelta1.json",
+          "linea": 28
+        },
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/03-constructor-bloque4-vuelta1.json",
+          "linea": 29
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "api/paginacion-con-tope-sin-marca-de-corte",
+      "alcance": "plataforma:hubspot",
+      "resumen": "Una lectura paginada de contactos con tope de páginas devuelve ok sin decir que cortó, y una copia de una sola vez puede cerrarse hecha con parte de los datos.",
+      "sintoma": "En #151 la copia única del estado de S1 desde HubSpot usa una búsqueda que corta en 50 páginas de 100 y responde ok; si el portal pasara de 5000 contactos, los que quedaron fuera recibirían otra vez el correo 1.",
+      "causa_raiz": "La búsqueda corta al tope y devuelve ok sin decir si quedaba otra página, y quien la llama no distingue una lista completa de una cortada.",
+      "prevencion": "Una salida que copia datos una sola vez debe fallar (sumar un intento) cuando la fuente se cortó por un tope, nunca cerrarse hecha con parte de los datos.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/151/aprendizajes/05-revisor-seguridad-bloque1-vuelta3.json",
+          "linea": 73
+        }
+      ],
+      "tarea": 151,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/candado-regex-en-bash",
+      "alcance": "factory",
+      "resumen": "Un barrido con grep por Bash que lleva corchetes y comillas anidadas lo bloquea el candado del revisor (lee «]+'» como ruta); para buscar correos, RUT o URLs conviene la herramienta Grep sobre los…",
+      "sintoma": "PreToolUse hook: «]+'» está fuera de lo que revisor-seguridad puede escribir",
+      "causa_raiz": "candado.mjs toma como ruta cualquier token del comando que parezca archivo; una regex con comillas escapadas ('\"'\"') produce ese token",
+      "prevencion": "En la ficha del revisor-seguridad: para datos personales usar Grep sobre los archivos tocados, no un pipe de git diff con regex compleja",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque1-vuelta1.json",
+          "linea": 46
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "ui/replace-con-texto-del-usuario",
+      "alcance": "plataforma:javascript",
+      "resumen": "Un String.replace con reemplazo string que lleva texto del usuario interpreta $&, $` y $': con escapar() que vuelve ' en &#39;, un nombre $' se convierte en $& y duplica el markup",
+      "sintoma": "asistencia.ts:151 reemplaza el <title> del aviso con `<title>${escapar(asunto)}</title>` como string; el asunto lleva el primer nombre y la empresa que el lead escribió. Un nombre con $' o $` deja un <title> malformado (markup propio duplicado, sin HTML del lead sin escapar)",
+      "causa_raiz": "String.prototype.replace interpreta patrones $ en el reemplazo cuando es un string; escapar() no toca el $ y convierte ' en &#39;, lo que fabrica un $& a partir de $'. El bloque 1 lo evitó en el asunto con una función (email-campana.ts:234), pero el bloque 2 volvió al string en otro punto",
+      "prevencion": "Regla corta para revisores y constructores: todo replace cuyo reemplazo lleve texto que no controla la app va con función, nunca con string; vale para cualquier proyecto en JavaScript o TypeScript",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json",
+          "linea": 34
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "api/postgrest-return-representation-con-select",
+      "alcance": "plataforma:supabase",
+      "resumen": "Pedir `select=id` en un PATCH con return=representation deja que la ruta confirme la escritura sin traer la fila completa del lead: menos datos personales en vuelo por el mismo precio",
+      "sintoma": "En la vuelta 1 el PATCH condicionado de la marca (`leads?id=eq.<id>&asistio=is.null`) con `Prefer: return=representation` devolvía todas las columnas del lead (email, nombre, teléfono) solo para saber si cambió una fila. Lo pidió rev-codigo; el efecto es también de seguridad",
+      "causa_raiz": "PostgREST devuelve la fila entera en return=representation salvo que la URL lleve `select`; la ruta solo necesitaba saber si hubo 0 o 1 filas",
+      "prevencion": "Todo PATCH o POST a PostgREST con return=representation lleva `select=` con las columnas mínimas que la app va a leer; si solo se cuenta, `select=id`",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque2-vuelta2.json",
+          "linea": 35
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "api/patch-marca-sin-condicion-de-estado",
+      "alcance": "plataforma:supabase",
+      "resumen": "Un PATCH que cierra una secuencia debe ir condicionado al estado que leyó, igual que el de cierre por tiempo; si no, puede pisar una baja que entró entre el GET y el PATCH",
+      "sintoma": "En S2 el PATCH de cierre a los 15 días lleva `&correo_secuencia=eq.s2&or=(correo_estado.is.null,correo_estado.eq.agendo)`, pero el PATCH de la marca de envío (que también escribe `correo_estado: terminado` en s2-e1 y s2-e3) va solo por `id=eq.<id>`",
+      "causa_raiz": "El patrón de `entregarCorreo` viene de S1, donde la marca tampoco va condicionada; el constructor condicionó el cierre nuevo pero reutilizó la entrega tal cual (FA-125)",
+      "prevencion": "Al revisar una escritura de estado en PostgREST, comparar todas las URL de PATCH del mismo archivo: si una lleva condición de estado y otra que escribe el mismo campo no, es deuda al menos baja",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json",
+          "linea": 31
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "api/patch-compare-and-set-timestamptz",
+      "alcance": "plataforma:supabase",
+      "resumen": "Reemplazar una marca ya escrita en PostgREST va con un PATCH condicionado al valor leído (compare-and-set) y ese valor pasa por encodeURIComponent: el `+` de un timestamptz sin codificar se vuelve…",
+      "sintoma": "La marca de asistencia pasó a ser por reunión: el primer PATCH (`asistio=is.null`) ya no basta cuando la marca es de una cita anterior y hay que sobrescribirla sin que dos clics simultáneos dejen dos escrituras",
+      "causa_raiz": "Una escritura idempotente por «campo nulo» deja de serlo cuando el mismo campo tiene que reescribirse; la condición tiene que ser el valor exacto que se leyó",
+      "prevencion": "Al revisar un PATCH que reemplaza un valor existente, pedir las dos cosas: la condición sobre el valor leído y la codificación del valor en la URL (timestamptz trae `+00:00`)",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 33
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "api/valor-de-la-base-vuelve-a-la-url",
+      "alcance": "plataforma:supabase",
+      "resumen": "Un valor leído de la base que vuelve como filtro de URL conviene validarlo por forma (ISO estricta), no solo con Date.parse: endurecimiento, no fuga",
+      "sintoma": "`marcaDeReunionAnterior` devuelve el string `asistio_en` tal cual si `Date.parse` da un número finito, y ese string entra al filtro `asistio_en=eq.<valor>`",
+      "causa_raiz": "El valor viene de PostgREST (columna timestamptz), así que el constructor lo trató como confiable; la comprobación se hizo por parseo y no por forma",
+      "prevencion": "Cuando un dato de la base vuelve a una URL de la base, validarlo por forma antes de interpolarlo aunque vaya codificado",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 55
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "tests/fetch-global-sin-red-verificable",
+      "alcance": "plataforma:vitest",
+      "resumen": "En un test de integración con `fetch` global simulado, la garantía de «sin red real» se lee en dos líneas: el host no simulado lanza y `afterEach` exige vacía la lista de fallos del modelo",
+      "sintoma": "Un test de 848 líneas con `vi.stubGlobal(\"fetch\", …)`: revisar que ninguna ruta real llegue a una API exige saber qué pasa con un host que el modelo no conoce",
+      "causa_raiz": "Un stub global que devolviera algo genérico para cualquier URL ocultaría una llamada a un host real; el patrón de este repo lanza y lo anota",
+      "prevencion": "Al revisar un test con fetch global, buscar primero el `else`/`throw` del dispatcher y el `afterEach` que lo afirma; sin esas dos piezas, pedirlas como hallazgo media",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 76
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "specs/criterio-de-escape-en-que-capa",
+      "alcance": "factory",
+      "resumen": "El test de C8 es más estrecho que la spec (no exige la empresa escapada en s2-e3) y es el correcto: el diseño §6.3 no nombra {empresa} y C1 prohíbe agregar texto.",
+      "sintoma": "La spec C8 pide que todos los HTML contengan &lt;b&gt;Hack&lt;/b&gt;; el probador-rojo lo declaró como desvío y exige la empresa escapada solo en s2-e1, s2-e2 y el aviso.",
+      "causa_raiz": "El redactor escribió C8 para «todos» sin cruzarlo con el cuerpo de s2-e3 del diseño, que no lleva la empresa; dos criterios de la misma spec (C1 tal cual y C8) quedaban incompatibles.",
+      "prevencion": "Un criterio de escape que dice «todos los correos» se contrasta con qué campos del lead nombra cada texto del diseño antes de fijarlo.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque1-vuelta1.json",
+          "linea": 29
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "spec/criterio-de-diff-incumplible",
+      "alcance": "factory",
+      "resumen": "Un criterio de higiene del diff («cada línea +/- contiene FELIPE») no previó que el modelo en memoria del test necesitara arreglarse para que la aserción nueva pudiera pasar.",
+      "sintoma": "revisor-codigo: alta en integracion-campana.test.ts:148; el git diff de C12 trae un par -/+ en cumple() sin FELIPE.",
+      "causa_raiz": "El redactor-spec acotó el cambio del test a las líneas de la aserción sin correr la aserción nueva contra el modelo existente (FA-48): el modelo trataba los filtros de un incrustado como columnas de leads y la lectura de S2 volvía vacía.",
+      "prevencion": "En spec-factory, un criterio que limita las líneas que cambian en un test existente exige que el redactor pruebe antes la aserción nueva con un prototipo en memoria, o que admita los arreglos del modelo de prueba que no relajen aserciones.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/06-aprobador-bloque4-vuelta1.json",
+          "linea": 35
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/riesgo-gate-sha-tanda",
+      "alcance": "factory",
+      "resumen": "En una tanda el script marca «cambió después del gate» contra los sha de bloques viejos aunque el gate del último bloque coincide con HEAD.",
+      "sintoma": "riesgo.mjs da 21 motivos medio «cambió después del gate» con los sha de los bloques 1 a 3 (d97b955, ab630f9, 0612d81), pero git diff 570b0b0 HEAD fuera de .fabrica está vacío: el gate del bloque 4 probó exactamente lo que entra.",
+      "causa_raiz": "El script compara cada 04-gate.json de bloques/<k>/ por separado; en una tanda los bloques siguientes cambian por diseño archivos de bloques anteriores.",
+      "prevencion": "En una tanda, comparar solo con el gate más reciente (el del último bloque o el de la raíz), o con el sha más nuevo de todos los 04-gate.json.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/07-revisor-riesgo.json",
+          "linea": 25
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/candado-punto-en-comando-auditor",
+      "alcance": "factory",
+      "resumen": "El candado del auditor bloquea un `-- .` fuera de git diff (ls/xargs con «.»): nombrar rutas exactas o usar Grep.",
+      "sintoma": "Un comando con `git diff --name-only … -- . | xargs grep` fue rechazado: «“.” es una carpeta con archivos que auditor-ciego no puede escribir».",
+      "causa_raiz": "El candado lee el «.» como ruta de escritura cuando el comando no es el git diff literal de FA-137.",
+      "prevencion": "En la definición del auditor: para buscar dentro de los archivos del diff, usar Grep con glob, no un pipe con «.».",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/152/aprendizajes/08-auditor-ciego.json",
+          "linea": 66
+        }
+      ],
+      "tarea": 152,
+      "version_fabrica": "1.1.19"
     }
   ]
 }
