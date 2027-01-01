@@ -1,14 +1,14 @@
 {
-  "ok": false,
-  "sha": "08f758f8dbda15cbf90199db0e050a6e3382c1e0",
+  "ok": true,
+  "sha": "dfc9ba2075c9e05b1c900be678d243994900ccbb",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida, no cuentan)" },
-    { "nombre": "test", "ok": false, "resumen": "885/886 tests (1 archivo fallido). Falla C1 en src/lib/fin-de-linea.test.ts:54: lecturas sin normalizar el fin de línea en src/lib/proveedores/espejo-funcion.test.ts:226 y src/lib/replica-migracion.test.ts:10" },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail" },
-    { "nombre": "brain:check", "ok": true, "resumen": "0 errores. Avisos de tamaño (61 líneas, máx. 60) en .claude/agents/revisor-seguridad.md, revisor-ui.md y revisor-ux.md" },
-    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa al día (sin errores)" },
-    { "nombre": "build", "ok": true, "resumen": "next build en verde" }
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida, no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "886/886 tests en 69 archivos (TZ=UTC)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1055 pruebas: 1027 pasan, 0 fallan, 28 omitidas (no fallan)." },
+    { "nombre": "brain:check", "ok": true, "resumen": "118 archivos revisados: 0 errores, 0 avisos (solo avisos de tamaño en .claude/agents/, no cuentan)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha 83ef21a44998555c); refs sin errores." },
+    { "nombre": "build", "ok": true, "resumen": "next build sin errores; rutas /empezar, /escritura y /legal generadas." }
   ],
-  "fecha": "2027-01-01T19:16:00Z"
+  "fecha": "2027-01-01T19:22:41Z"
 }
