@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T20:17:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/bloques/4/05-rev-codigo.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "leccion",
+      "resumen": "Un hallazgo dejado «para integración» no se puede aplicar ahí: la spec de integración prohíbe tocar los bloques si ningún criterio falla.",
+      "causa_raiz": "La revisión de un bloque difiere un arreglo al bloque INT-1, cuyo alcance NO excluye rehacer los bloques anteriores.",
+      "solucion": "Anotar el arreglo diferido en los pendientes del PR, no en el bloque de integración.",
+      "firma": "factory/hallazgo-diferido-a-integracion",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "extracto": "NO: Rehacer o cambiar un bloque (... salud.ts ...): si un criterio falla por un bloque, se arregla en ese bloque" },
+        { "ruta": "src/lib/salud.ts", "linea": 169 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

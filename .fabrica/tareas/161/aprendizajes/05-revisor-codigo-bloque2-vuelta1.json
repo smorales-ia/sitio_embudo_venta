@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T19:34:09Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y escala de severidad", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" },
+      { "ruta": "docs/brain/reglas/datos.md", "seccion": "RO-07", "util": "no" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "supabase/functions/hubspot-espejo/index.ts",
+      "linea": 9,
+      "detalle": "La función acepta cualquier `Bearer` y no lo compara con nada (líneas 9 a 11 y 193 a 199: arranca sin revisar la cabecera) y la spec la manda desplegar con `--no-verify-jwt` (S7). Quien conozca la dirección puede insertar filas arbitrarias en `hubspot_espejo` del Supabase de pruebas (solo inserta: `guardar` hace un POST a `/rest/v1/hubspot_espejo`, líneas 85 a 99, y ninguna ruta devuelve datos guardados). Riesgo aceptado por la spec (§6 S7) y acotado al proyecto de pruebas; no toca producción ni el portal. Se deja escrito para el revisor-riesgo y la última tanda.",
+      "sugerencia": "En la última tanda (TBD-22, `04-sesiones-y-ultima-tanda.md` §2 paso 4) no publicar la dirección de la función fuera de la variable `CRM_ESPEJO_URL` de `dev`, y vigilar el tamaño de `hubspot_espejo` con la limpieza a 30 días (RF-85). Si más adelante se quiere cerrar la puerta, una cabecera fija comparada en tiempo constante en la función sería un cambio de diseño (§2 del diseño): decisión para Sergio, no para este bloque."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/espejo.ts",
+      "linea": 40,
+      "detalle": "El espejo reenvía la ruta tal cual desde `/crm/v3/` (`url.slice(desde)`), y la lectura del contacto de `src/lib/hubspot.ts:222` (sin cambios) lleva el email en la ruta (`/crm/v3/objects/contacts/<email>?idProperty=email`). Hacia HubSpot es la forma de su API (ya existía); hacia el espejo, ese email queda en la URL que recibe la función de borde y que el runtime de Supabase registra en sus logs de invocación. En `dev` los datos son los inventados de la réplica y la función no guarda las lecturas (`manejarEspejo` línea 142 a 152 no llama a `guardar`). No es un cambio nuevo de este bloque.",
+      "sugerencia": "Nada que cambiar aquí (RF-93 exige la misma ruta que HubSpot). Anotar en la última tanda que los logs de la función del proyecto de pruebas pueden traer el email de los leads de réplica, por si algún día `dev` recibe una persona real desde `/empezar`."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2027-01-01T19:16:00Z",
+  "paso": "gate",
+  "issue": 161,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "verificación en orden del gate", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo y entorno", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate.completo, gate.entorno", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§4 Archivos a tocar, C9 a C16", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "error_gate",
+      "resumen": "El test C1 de fin-de-linea falla: espejo-funcion.test.ts y replica-migracion.test.ts leen texto sin normalizar \\r\\n.",
+      "sintoma": "pnpm run test falla con 885/886 tests; el único rojo es fin-de-linea.test.ts C1.",
+      "causa_raiz": "Los tests nuevos de la tarea 161 usan readFileSync con utf8 sin el .replace(/\\r\\n/g, \"\\n\") que exige la convención #148.",
+      "solucion": "Añadir .replace(/\\r\\n/g, \"\\n\") después de cada lectura de texto en esos dos archivos de prueba.",
+      "prevencion": "Toda lectura de texto en un test normaliza el fin de línea (ya vigilado por fin-de-linea.test.ts).",
+      "firma": "tests/fin-de-linea",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-46"],
+      "fuga": true,
+      "evidencia": [
+        {
+          "comando": "TZ=UTC pnpm run test",
+          "extracto": "AssertionError: expected [ …(2) ] to deeply equal []. Received: src/lib/proveedores/espejo-funcion.test.ts:226, src/lib/replica-migracion.test.ts:10. ❯ src/lib/fin-de-linea.test.ts:54:66"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "fin-de-linea.test.ts ya es el check; basta con que el constructor lo corra antes del gate.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-suscripcion.ts",
+      "linea": 139,
+      "detalle": "Desde este bloque la app escribe en una cuenta externa real al arrancar: cualquier instancia que tenga `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET` y una dirección `https://` crea una suscripción en la cuenta de Calendly de iapro apuntando a su propio dominio (líneas 139-168), sin mirar el ambiente (C9, `src/lib/calendly-suscripcion.test.ts:335-350`, fija que `RAILWAY_ENVIRONMENT*` y `NODE_ENV` no cambian nada). Es lo que la Spec RF-95 y la Respuesta RF-95 · P3 piden, y la implementación cumple lo que a seguridad le importa: el token y el secreto viajan solo a `https://api.calendly.com` (constante `API`, línea 23; el `next_page` de la paginación se sigue solo si empieza por la ruta de la propia API, línea 134, así el `Bearer` nunca sale a otro host), ningún registro lleva el cuerpo de una respuesta ni el mensaje de un error (`FalloCalendly` guarda solo `paso` y `status`, líneas 36-43; el `catch` final no copia `err.message`, líneas 169-176; C8 lo prueba con cuerpos que repiten el token y el secreto), solo hay `GET` y un `POST` (C10, C15), y `src/instrumentation.ts` importa el módulo dentro de `register()` solo en Node y fuera del build (líneas 7-9), así que no entra al cliente ni al edge. No hay nada que corregir. Queda escrito porque es una escritura en producción externa que el gate no puede ver, reversible solo a mano en Calendly (la app nunca borra), y cuya única guardia para que `dev` no la haga es que Sergio no ponga el token ahí (DF-005; la salud de RF-94 lo delata).",
+      "sugerencia": "Para el revisor-riesgo: nivel `alto` por juicio, como anticipa la spec §6 (skill `plataforma-automatizacion`: «un cambio que el gate no puede verificar en … Calendly → alto»). Para el responsable, fuera de este bloque: la skill `plataforma-automatizacion` («`CALENDLY_TOKEN` se usa una sola vez, para suscribir el webhook») queda vieja con RF-95 y vive en `.claude/` (candado); conviene que diga que la app lo usa en cada arranque y que va solo en `production`."
+    }
+  ]
+}

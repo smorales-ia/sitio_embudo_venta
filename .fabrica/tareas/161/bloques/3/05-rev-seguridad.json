@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salud.ts",
+      "linea": 226,
+      "detalle": "`GET /api/salud` es una ruta pública sin sesión (`src/app/api/salud/route.ts:10-15`, `Cache-Control: no-store`) y desde este bloque publica qué secretos del servidor están configurados (seis booleanos, líneas 227-233), si la suscripción del webhook de Calendly está activa (`calendly_webhook`) y qué propiedades `iapro_*` le faltan al CRM (`crm_propiedades`). Es exactamente lo que la Spec RF-94 permite y lo que el verificador de la réplica necesita (L-13), y la implementación cumple lo que importa: ningún valor ni porción de valor sale al cuerpo (C3, `src/lib/salud.test.ts:199-260`, busca cada secreto ficticio y sus tramos de 6 caracteres en los tres escenarios, incluido un CRM y un Calendly que repiten los valores en su error), las dos lecturas son solo `GET` (C8, C9), el token de HubSpot no aparece en los errores del adaptador (C16, `src/lib/proveedores/hubspot-crm.ts:238-240`), y la caché de 24 h (líneas 88-110) acota a una lectura por campo, por proceso y por día lo que un anónimo puede hacer que la app pida a Calendly y a HubSpot. No hay nada que corregir; queda escrito porque es el juicio que la spec §6 le pide a este revisor para el riesgo: la superficie de información de una ruta pública crece (presencia de secretos y estado de configuración del portal y de la agenda), y eso no lo ve ninguna prueba del gate.",
+      "sugerencia": "Para el revisor-riesgo: nivel `alto` por juicio, como anticipa la spec §6 (L-13), aunque por regla salga `medio`. Para el futuro (no en este bloque, la spec lo excluye): si `configuracion` llegara a crecer con más detalle, convendría que la ruta exija una firma HMAC como las rutas de §2.4 y que `GET /api/salud` sin firma siga devolviendo solo `ok`, `supabase` y `commit`."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2027-01-01T14:50:00Z",
+  "paso": "recepcion",
+  "issue": 161,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado por agente, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 5", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de Supabase, salud, RNF-08, migraciones, HubSpot", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-33, RF-92 a RF-95, RNF-08, RN-28", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 (491-502), §7.9 (503-518)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§0, §2, §14", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 tanda A", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "commits.tipos, interfaces APP, riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Producto y scope", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase, HubSpot, Token, riesgo", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Calendly y secretos", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor", "util": "parcial" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "seccion": "Procedimiento", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde va el código de la función de borde hubspot-espejo?",
+        "donde_busco": ["docs/brain/INDICE.md", "supabase/", "docs/replica-autonoma/01-diseno-construccion.md §2"]
+      },
+      {
+        "pregunta": "¿En qué punto arranca la app para la suscripción de Calendly al arrancar (RF-95)?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/_md Spec §7.8", "stack-app"]
+      },
+      {
+        "pregunta": "¿Qué alcance de HubSpot necesita leer el esquema de propiedades?",
+        "donde_busco": ["docs/brain/reglas/hubspot.md", "plataforma-datos §Token", "docs/guias/tus-pasos.md §2a"]
+      }
+    ]
+  },
+  "items": []
+}

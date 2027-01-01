@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:31:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3 y §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "estadoSalud", "util": "si" },
+      { "ruta": "src/app/api/salud/route.ts", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-51: antes de cambiar la forma del cuerpo de estadoSalud busqué a todos sus consumidores (solo la ruta de salud y los tests); así confirmé que sumar commit no rompe a nadie y que la ruta no necesitaba cambio, que era del bloque 3",
+      "firma": "metodo/buscar-consumidores-antes-de-cambiar-un-contrato",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-51", "FA-128"],
+      "evidencia": [
+        { "comando": "grep -rln \"sin_configurar\\|api/salud\" src replica scripts", "extracto": "src/app/api/salud/route.ts\nsrc/lib/supabase.test.ts\nsrc/lib/supabase-despierto.test.ts\nsrc/lib/supabase.ts" },
+        { "comando": "pnpm exec vitest run src/lib/supabase.test.ts src/lib/supabase-despierto.test.ts src/lib/fin-de-linea.test.ts", "extracto": "Test Files  3 passed (3)\n      Tests  28 passed (28)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

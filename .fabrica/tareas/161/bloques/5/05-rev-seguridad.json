@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-replica-a.test.ts",
+      "linea": 211,
+      "detalle": "Los casos C4 a C8 (líneas 336 a 474) no simulan el `fetch` global: solo inyectan `fetchImpl`, y el `afterEach` (líneas 215 a 219, `vi.unstubAllGlobals()`) deja el `fetch` real del proceso entre un caso y otro. Hoy no hay red real porque la inyección llega a todas las piezas (`src/lib/salud.ts:217` y `:249`, `src/lib/proveedores/elegir.ts:73` y `:82`, `src/lib/proveedores/hubspot-crm.ts:213` pasa `fetchImpl` a `hubspot.ts`, `src/lib/calendly-suscripcion.ts:80`), y las aserciones «ningún pedido va a api.hubapi.com» (líneas 447 y 466) miran solo los pedidos que pasaron por el doble. Si una pieza futura de la cadena hiciera `fetch` sin `fetchImpl`, ese pedido saldría a la red real con las variables inventadas y la prueba seguiría en verde: la regla «nunca red real» (CLAUDE.md innegociable 3) quedaría sin guardia en esos cinco casos.",
+      "sugerencia": "Mejora opcional, fuera de este bloque si el aprobador lo prefiere: en `beforeEach`, junto a `ponerEnv({})`, poner `vi.stubGlobal(\"fetch\", () => { throw new Error(\"red real en la prueba\"); })`; los casos C1 a C3 lo pisan con su propio `vi.stubGlobal(\"fetch\", red.fetchImpl)` y en C4 a C8 cualquier llamada que se escape del `fetchImpl` inyectado rompe el caso en vez de salir a internet."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-replica-a.test.ts",
+      "linea": 280,
+      "detalle": "C2 comprueba que el cuerpo público de `GET /api/salud` no trae ningún valor de variable con `texto.includes(valor)` sobre el valor entero (líneas 280 a 282). La spec §6 dice que «un valor o un tramo de uno en la respuesta es bloqueante», y esta aserción no detectaría un tramo (por ejemplo un host recortado o una clave truncada en un mensaje de error). La cobertura de tramos existe, pero en la prueba unitaria del bloque 3 (`src/lib/salud.test.ts`, C3, tramos de 6 caracteres), no en la de integración, que es la que recorre la ruta real con los cuatro bloques juntos.",
+      "sugerencia": "Mejora opcional: en el bucle de `prohibidos`, además del valor entero, recorrer sus ventanas de 6 caracteres (como hace `src/lib/salud.test.ts` C3) y fallar nombrando la variable. No cambia el comportamiento de la app ni el veredicto de hoy."
+    }
+  ]
+}

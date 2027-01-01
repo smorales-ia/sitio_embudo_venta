@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/salud.ts",
+      "linea": 36,
+      "detalle": "Las 9 propiedades de correo (iapro_email_secuencia a iapro_interes) quedan escritas dos veces, idénticas y en el mismo orden: en PROPIEDADES_CRM y en PROPIEDADES_CORREO de src/lib/proveedores/hubspot-crm.ts:118-128. Es una constante con dos fuentes (FA-05, FA-55): si el adaptador cambia un nombre, la salud puede seguir diciendo «completas» sobre la lista vieja. C17 solo compara la copia de salud.ts.",
+      "sugerencia": "Mover PROPIEDADES_CORREO a src/lib/proveedores/crm.ts (está en §4 de la spec y no es un adaptador concreto, así que la guardia C7 no se rompe) como `export const PROPIEDADES_CORREO: readonly string[]`; importarla en hubspot-crm.ts (donde hoy se usa en `propiedades: [\"email\", ...PROPIEDADES_CORREO]`) y en salud.ts reemplazar las líneas 36 a 44 por `...PROPIEDADES_CORREO`. El orden no cambia, C17 sigue igual y no se toca ningún test. Las 12 del lead y las 7 de la cita se dejan como están: unificarlas obligaría a tocar archivos fuera de §4."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salud.ts",
+      "linea": 70,
+      "detalle": "Las uniones de estados leídos se repiten a mano en CacheSalud (líneas 70 y 71), leerWebhookCalendly (línea 136) y leerPropiedadesCrm (línea 183), aparte de EstadoWebhookCalendly y EstadoPropiedadesCrm (líneas 47 y 48).",
+      "sugerencia": "Derivarlas: `type LecturaWebhook = Exclude<EstadoWebhookCalendly, \"sin_token\">` y `type LecturaCrm = Exclude<EstadoPropiedadesCrm, \"sin_token\">`, y usarlas en esos cuatro lugares."
+    }
+  ]
+}

@@ -22,8 +22,10 @@ Regla de seguridad: el token de HubSpot y la clave secreta de Supabase van **dir
 1. Entra a HubSpot → menú **Desarrollo** (si no lo ves, abre `https://app.hubspot.com/developer-overview/52065410`).
 2. En el menú de la izquierda: **Claves → Claves de servicio**.
 3. **Crear clave de servicio**, arriba a la derecha. Nombre: `Embudo iapro`.
-4. En los **Permisos** marca `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read` y `crm.objects.deals.write`. Nada más. (La clave que ya existe tiene además `crm.schemas.deals.read`, que HubSpot suma solo al marcar los de negocios.)
+4. En los **Permisos** marca `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read`, `crm.objects.deals.write` y `crm.schemas.contacts.read`. Nada más. (La clave que ya existe tiene además `crm.schemas.deals.read`, que HubSpot suma solo al marcar los de negocios.)
    - Los dos de `deals` (negocios) son los que dejan a la app crear y mover el negocio de cada lead en el pipeline «Escritura en un clic» (Spec RF-51 y RF-52). Sin ellos, los contactos llegan igual, pero la pasada horaria de etapas falla con 502 (pasó el 22-dic-2026, issue #117).
+   - `crm.schemas.contacts.read` solo lee la lista de propiedades de contactos: sirve para que `GET /api/salud` diga si falta alguna de las `iapro_*` (Spec RF-94). No deja crear ni cambiar nada. Sin él, los leads llegan igual y la salud dice `no_verificable` en `crm_propiedades`.
+   - **Paso de Sergio (clave que ya existe):** en `https://app.hubspot.com/service-keys/52065410` → abre `Embudo iapro` → **Editar** → marca `crm.schemas.contacts.read` → **Guardar**.
 5. Crea la clave y luego **Mostrar**. Déjala copiada; la pegas en el paso 2c. El valor se ve una sola vez.
 
 Para **agregarle un permiso a la clave que ya existe**: se abre la clave, **Editar**, se marca el permiso y se guarda. El valor de la clave se cambia con **Rotar**, que es un botón aparte, así que editar permisos no debería obligar a pegar nada nuevo en Railway — pero eso **no está comprobado**: si al guardar HubSpot muestra un valor distinto, hay que pegarlo en Railway y anotarlo acá.

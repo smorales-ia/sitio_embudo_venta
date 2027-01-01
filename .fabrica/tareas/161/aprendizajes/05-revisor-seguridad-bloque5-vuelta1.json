@@ -1,0 +1,260 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T21:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      {
+        "ruta": ".claude/skills/fabrica/referencia.md",
+        "seccion": "§Tanda · §Escala de severidad · §El diff de la tarea · §Candado por agente",
+        "util": "si"
+      },
+      {
+        "ruta": "CLAUDE.md",
+        "seccion": "Innegociables 2 y 3",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/01-spec.md",
+        "seccion": "§3 SÍ/NO · C1 a C12 · §6 riesgo de seguridad («un valor o un tramo es bloqueante») · datos inventados",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/02-pruebas.md",
+        "seccion": "nacen en verde · límite de la verificación",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/03-construccion.md",
+        "seccion": "sin archivos de código · C9 a C12",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/04-gate.json",
+        "seccion": "sha 9c379d7",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/contexto.md",
+        "util": "parcial"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/bloques/1/05-rev-seguridad.json",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/bloques/2/05-rev-seguridad.json",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/bloques/3/05-rev-seguridad.json",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/161/bloques/4/05-rev-seguridad.json",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md",
+        "util": "parcial"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md",
+        "util": "no"
+      },
+      {
+        "ruta": "src/lib/integracion-replica-a.test.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/salud.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/calendly-suscripcion.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/instrumentation.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/app/api/salud/route.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/proveedores/espejo.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/proveedores/elegir.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "src/lib/proveedores/hubspot-crm.ts",
+        "seccion": "línea 213: fetchImpl hacia hubspot.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "supabase/functions/hubspot-espejo/index.ts",
+        "util": "si"
+      },
+      {
+        "ruta": "supabase/replica/20270101120000_replica.sql",
+        "util": "si"
+      }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "En el bloque de integración de una tanda, ¿el revisor-seguridad revisa solo el diff del bloque o el de toda la rama contra la integración? La referencia define «el diff de la tarea» como `git diff origin/<integración>...HEAD`, y §Tanda dice «se trabaja solo ese bloque».",
+        "donde_busco": [
+          ".claude/skills/fabrica/referencia.md",
+          ".fabrica/brain/decisiones/DF-041-modo-tanda.md"
+        ],
+        "respuesta_hallada_en": "Criterio propio: se leen enteros los archivos del bloque y se hace un barrido de secretos y `.env*` sobre el diff completo de la rama (es el único bloque que ve los cuatro juntos), sin repetir los hallazgos que los informes de los bloques 1 a 4 ya dejaron escritos."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La prueba de integración vacía en beforeEach todas las variables que la tanda lee (vi.stubEnv a undefined): el entorno de quien corre la suite nunca entra a un caso.",
+      "causa_raiz": "Una prueba que lee `process.env` (aquí por `GET()` de la ruta y por `register()`) toma lo que haya en la consola de quien la corre; si alguien tuviera un `CALENDLY_TOKEN` real exportado, un caso con `fetch` sin simular lo usaría.",
+      "prevencion": "Toda prueba que pase `process.env` a la pieza probada lista los nombres que esa pieza lee y los deja en `undefined` antes de cada caso; después pone solo los valores inventados del caso.",
+      "firma": "tests/env-vacio-por-caso",
+      "alcance": "plataforma:vitest",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [
+        "RF-92",
+        "RF-94",
+        "RF-95"
+      ],
+      "evidencia": [
+        {
+          "ruta": "src/lib/integracion-replica-a.test.ts",
+          "linea": 183,
+          "extracto": "const VARIABLES = [ ...Object.keys(SECRETOS), \"SUPABASE_URL\", \"SITIO_URL\", \"RAILWAY_PUBLIC_DOMAIN\", \"RAILWAY_GIT_COMMIT_SHA\", \"CRM_PROVEEDOR\", \"CRM_ESPEJO_URL\", \"NEXT_RUNTIME\", \"NEXT_PHASE\" ];"
+        },
+        {
+          "ruta": "src/lib/integracion-replica-a.test.ts",
+          "linea": 211,
+          "extracto": "beforeEach(() => { ponerEnv({}); });"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-rojo.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'ponerEnv({})' src/lib/integracion-replica-a.test.ts → 1 línea dentro de beforeEach",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Casos que solo inyectan fetchImpl sin simular el fetch global dejan la red real alcanzable: si una pieza hace fetch sin la inyección, sale a internet y la prueba sigue verde.",
+      "sintoma": "C4 a C8 de la prueba de integración no llaman a `vi.stubGlobal(\"fetch\", …)` y el `afterEach` restaura el `fetch` real; las aserciones «ningún pedido a api.hubapi.com» solo ven lo que pasó por el doble.",
+      "causa_raiz": "La inyección de dependencias protege cuando toda la cadena la respeta; hoy lo hace (`hubspot-crm.ts:213` reenvía `fetchImpl` a `hubspot.ts`), pero no hay una guardia que falle si deja de hacerlo.",
+      "prevencion": "En una prueba que simula red por inyección, un `beforeEach` con `vi.stubGlobal(\"fetch\", () => { throw new Error(\"red real en la prueba\"); })`: lo que se escape de la inyección rompe el caso en vez de salir a la red.",
+      "firma": "tests/fetch-global-que-falla",
+      "alcance": "plataforma:vitest",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [
+        "RF-93",
+        "RF-94",
+        "RF-95"
+      ],
+      "evidencia": [
+        {
+          "ruta": "src/lib/integracion-replica-a.test.ts",
+          "linea": 215,
+          "extracto": "afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });"
+        },
+        {
+          "ruta": "src/lib/integracion-replica-a.test.ts",
+          "linea": 337,
+          "extracto": "const red = simularRed(); const cache = crearCacheSalud(); const leer = (fecha: string) => respuestaSalud(ENV_AGENDA, { fetchImpl: red.fetchImpl, cache, ahora: () => new Date(fecha) });"
+        },
+        {
+          "ruta": "src/lib/proveedores/hubspot-crm.ts",
+          "linea": 213,
+          "extracto": "const opcionesHubspot: UpsertOptions = { token, fetchImpl: opciones.fetchImpl, sleep: opciones.sleep };"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-rojo.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'stubGlobal(\"fetch\"' src/lib/integracion-replica-a.test.ts → hoy 3 (C1 a C3); con la guardia, una más en beforeEach",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Comparar el valor entero no detecta un tramo del secreto (host recortado, clave truncada): la prueba de integración de RF-94 mira valores enteros; solo la unitaria mira tramos.",
+      "causa_raiz": "La spec de INT-1 pidió «ninguno de los seis secretos» y el probador lo cumplió al pie de la letra; el criterio de riesgo de la misma spec («un valor o un tramo») quedó cubierto solo por la prueba unitaria del bloque 3.",
+      "prevencion": "Cuando una spec diga que un tramo de un valor es bloqueante, la prueba que lo verifica recorre ventanas del valor (6 caracteres basta) además del valor entero, y el revisor-seguridad lo mira en la prueba que recorre la ruta real.",
+      "firma": "secretos/no-fuga-por-tramos",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": [
+        "RF-94"
+      ],
+      "evidencia": [
+        {
+          "ruta": "src/lib/integracion-replica-a.test.ts",
+          "linea": 280,
+          "extracto": "for (const [variable, valor] of Object.entries(prohibidos)) { expect(texto.includes(valor), `la respuesta trae el valor de ${variable}`).toBe(false); }"
+        },
+        {
+          "ruta": ".fabrica/tareas/161/01-spec.md",
+          "linea": 252,
+          "extracto": "Riesgo de seguridad: la ruta de salud es pública; C2 prueba con la tanda completa que ningún valor sale en la respuesta (L-13). Un valor o un tramo de uno en la respuesta es bloqueante."
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'slice\\(|tramo|ventana' src/lib/integracion-replica-a.test.ts → hoy sin salida en C2",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "En el bloque de integración de una tanda el diff trae los bloques previos: se barre entero por secretos y .env*, y se leen los 05-rev-seguridad.json anteriores para no repetirlos.",
+      "causa_raiz": "El bloque de integración es el único que ve la tanda junta; revisar solo su archivo dejaría sin barrido final lo que los bloques sumaron, y repetir hallazgos ya escritos ensucia la aprobación.",
+      "prevencion": "Bloque de integración: `git diff origin/<integración>...HEAD` con `grep` de patrones de secreto sobre las líneas agregadas y `--diff-filter=A` para `.env*` y `adjuntos/`; los hallazgos de los bloques previos se citan, no se reabren.",
+      "firma": "metodo/integracion-barrido-tanda-entera",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        {
+          "comando": "git diff origin/dev...HEAD -- . ':(exclude).fabrica' | grep -nE '^\\+' | grep -nEi 'pat-[a-z0-9-]{20,}|sb_secret_|eyJ[A-Za-z0-9_-]{20,}\\.|-----BEGIN|x-api-key'",
+          "extracto": "(sin coincidencias)"
+        },
+        {
+          "comando": "git diff origin/dev...HEAD --name-only --diff-filter=A | grep -Ei '(^|/)\\.env|adjuntos'",
+          "extracto": "(ninguno)"
+        },
+        {
+          "ruta": ".fabrica/tareas/161/bloques/4/05-rev-seguridad.json",
+          "extracto": "hallazgo baja ya escrito: la skill plataforma-automatizacion dice «CALENDLY_TOKEN se usa una sola vez» y queda vieja con RF-95"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
