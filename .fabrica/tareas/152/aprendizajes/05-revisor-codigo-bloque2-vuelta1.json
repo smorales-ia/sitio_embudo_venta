@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T12:23:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§5 y §6.7-§6.8", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El aviso de asistencia se encola con clave por cita antes de escribir la marca que lo condiciona, así el reintento no lo pierde ni lo duplica.",
+      "firma": "tests/encolar-antes-de-marcar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-06"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/lib/correos/asistencia.ts", "linea": 203 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una §4 que solo deja tocar el archivo de textos «si falta un texto» obligó a corregir el título del correo con un replace sobre el HTML.",
+      "firma": "spec/criterio-diff-fuerza-copia",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/lib/correos/asistencia.ts", "linea": 151 }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

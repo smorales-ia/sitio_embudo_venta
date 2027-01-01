@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-campana-c.test.ts",
+      "linea": 657,
+      "detalle": "INT-1 · C1 pide que Ana siga en `s3` y con `correo_estado` nulo durante toda la fase. El bucle excluye el paso A7 y la afirmación posterior sobre `leadDe(ANA)` (línea 666) no mira `correo_secuencia` ni `correo_estado`: un clic que cambiara el segmento o el estado no se detectaría. El código actual no los cambia.",
+      "sugerencia": "Quitar el `.filter((n) => n !== \"A7\")` y recorrer todos los pasos, o sumar `correo_secuencia: \"s3\", correo_estado: null` al `toMatchObject` de la línea 666. Es un test del candado: lo cambia solo la etapa 2; no justifica otra vuelta."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-campana-c.test.ts",
+      "linea": 936,
+      "detalle": "El comentario «El estado tras C1: la fase 1 completa, con los mensajes de Ana a mano» está sobre `agendarDe`, que solo saca el token de agendar de un mensaje de Ana; no corre ni describe la fase 1.",
+      "sugerencia": "Cambiarlo por «El `t` del enlace de agenda que lleva el correo `codigo` de Ana»."
+    }
+  ]
+}

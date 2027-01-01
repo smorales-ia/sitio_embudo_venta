@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T02:00:00Z",
+  "paso": "recepcion",
+  "issue": 173,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea; Candado; Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Filas de la Spec, RO-04/05/06 y capa de servidor", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§6.1, §6.4, §6.5, RF-47, RF-51, RF-52, RN-18", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.1 línea 296 · RF-47 línea 335 · §6.5 líneas 348 a 353", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 y RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "parcial" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "reservaEnSupabase, cancelacionEnSupabase", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "encolarMoverNegocio", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "seccion": "ETIQUETA_ETAPA", "util": "si" },
+      { "ruta": "src/lib/etapas.ts", "seccion": "etapaTrasCancelarDemo", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "encolarNegocio", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "commits.tipos, interfaces", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué dijo el issue #100 en su pregunta 5 (la decisión del negocio al cancelar)?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/spec-mapa.md"],
+        "respuesta_hallada_en": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §6.1 línea 296 (la recoge la Spec, no el issue original)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "leccion",
+      "resumen": "Reagendar no mueve un negocio que ya existe: la clave negocio:<lead> ya se usó en la primera reserva.",
+      "sintoma": "C2 pide que reagendar vuelva a Demo agendada, pero el camino actual encola negocio con la misma clave.",
+      "causa_raiz": "La clave de la salida negocio se fija por lead, no por ciclo de la cita, y ignore-duplicates la descarta.",
+      "solucion": "Mover el negocio existente con mover_negocio cuando el lead ya tiene crm_negocio_id, como en conversion.ts.",
+      "prevencion": "La prueba de la cancelación y el reagendado debe ejecutar el ciclo completo dos veces.",
+      "firma": "api/clave-repetida-ciclo",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/calendly-webhook.ts", "linea": 293, "extracto": "clave: `negocio:${lead.id}`" }
+      ],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: reservar, cancelar, reagendar: el negocio termina en Demo agendada con un movimiento encolado.",
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RO-04", "RO-06"]
+    }
+  ]
+}

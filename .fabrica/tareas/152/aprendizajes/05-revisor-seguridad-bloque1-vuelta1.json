@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T13:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda · Escala de severidad · Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§3 Alcance · §5 C8 · §6 Riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "escapar · bloqueHtml · pieHtml (líneas 311 a 401)", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "preguntas.proceso / tamano", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar escapar() y bloqueHtml() de email-s1.ts dejó el HTML del aviso y de S2 sin inyección posible sin escribir escape nuevo; C8 lo prueba con nombre y empresa hostiles",
+      "firma": "ui/escape-html-correos-reutilizado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-64", "RF-63"],
+      "evidencia": [
+        { "ruta": "src/content/email-campana.ts", "linea": 261, "extracto": "escapar(t.campos[c]): escapar(datos[c])" },
+        { "ruta": "src/content/email-campana.ts", "linea": 234, "extracto": "plantilla.replace(/\\{(nombre|empresa)\\}/g, (_, clave) => valores[clave] ?? \"\")" },
+        { "ruta": "src/content/email-campana.test.ts", "linea": 189, "extracto": "RF-64 · C8 · escapa lo que viene del lead en el HTML" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/content/email-campana.test.ts -t C8",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Un barrido con grep por Bash que lleva corchetes y comillas anidadas lo bloquea el candado del revisor (lee «]+'» como ruta); para buscar correos, RUT o URLs conviene la herramienta Grep sobre los archivos",
+      "firma": "factory/candado-regex-en-bash",
+      "alcance": "factory",
+      "sintoma": "PreToolUse hook: «]+'» está fuera de lo que revisor-seguridad puede escribir",
+      "causa_raiz": "candado.mjs toma como ruta cualquier token del comando que parezca archivo; una regex con comillas escapadas ('\"'\"') produce ese token",
+      "solucion": "Repetir el barrido con la herramienta Grep (archivo por archivo) y dejar Bash solo para el git diff con patrones simples",
+      "prevencion": "En la ficha del revisor-seguridad: para datos personales usar Grep sobre los archivos tocados, no un pipe de git diff con regex compleja",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep -nE '^\\+' | grep -noE '<regex de correo>' (bloqueado por el candado)", "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «]+'» está fuera de lo que revisor-seguridad puede escribir" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T18:35:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "util": "parcial" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.4 y §6.5", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El quincenal de S3 no tiene enlace de contenido: la pausa a 90 días depende del único clic posible, el de la invitación del día 60",
+      "firma": "spec/pausa-por-clic-sin-enlace",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 541 }],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

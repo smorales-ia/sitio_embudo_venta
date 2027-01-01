@@ -1,0 +1,55 @@
+{
+  "revisor": "ux",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "alta",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 708,
+      "detalle": "El cierre dice algo falso: «el motivo queda en los logs de Railway». El log de esa falla (`salida_fallida`, src/lib/salidas.ts, función sumarFallo de pasadaCrm) lleva evento, destino, id, intentos y estado, pero no el motivo; tampoco lo registran entregarImportacionS1 ni estadoCorreoS1. El motivo queda solo en la columna `error` de `public.salidas`, en Supabase. Como no llega un segundo aviso, Sergio quedaría buscando en Railway algo que no está (y el texto no dice dónde mirar), con los correos detenidos otra vez sin que nadie se entere. El texto es el de la spec (tabla «Textos del aviso», n.º 10): la spec está equivocada en este punto.",
+      "sugerencia": "Cierre: «Este aviso llega una sola vez: si vuelve a fallar, no te va a llegar otro. Por eso revisa el resultado como dice el paso 3.» El motivo se lee en Supabase con la línea del paso 3 (hallazgo siguiente). Cambiarlo en la tabla de la spec, el diseño §6.9, email-campana.ts y la prueba C1/C2."
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 706,
+      "detalle": "No hay forma de saber si el arreglo funcionó. «3. La cola vuelve a intentarla en su próxima pasada, dentro de 10 minutos.» no es un paso que él haga. Además, al correr el UPDATE, Supabase responde «Success. No rows returned», que a alguien que no programa le puede sonar a que no hizo nada. Tampoco llega correo de éxito ni de un segundo fallo.",
+      "sugerencia": "Paso 3: «3. Espera 15 minutos. En la misma pantalla, borra lo anterior, pega esta otra línea y aprieta Run:» + línea «select estado, error from public.salidas where clave = 'crm:importar_estado_s1';» + «Si en estado dice hecha, quedó arreglado y los correos vuelven a salir en su horario habitual. Si dice pendiente, todavía lo está intentando: vuelve a mirar en una hora. Si dice fallida, falló de nuevo: copia lo que dice en error y mándaselo a Claude.»"
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 702,
+      "detalle": "«1. Corrige primero el motivo de arriba.» no es accionable. El motivo es un mensaje técnico, por ejemplo «HubSpot no devolvió el estado de S1 (estado 401, 1 intentos)» o «Supabase respondió 404». Él no sabe qué significa ni qué corregir; ante una caída pasajera (503) no hay nada que corregir y quedaría detenido en el paso 1. Con «sin detalle» el paso pide corregir algo que no se informa. Mostrar el motivo crudo lo pide RF-96 y el lector es el dueño, no un usuario final: no se marca bloqueante, pero el paso tiene que decirle qué hacer con él.",
+      "sugerencia": "Paso 1: «1. No necesitas entender el motivo. Copia este correo completo en una conversación con Claude y pregúntale si hay algo que arreglar antes de seguir. Si te dice que no, pasa al paso 2.»"
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 703,
+      "detalle": "«2. En Supabase, abre SQL Editor y New query…» no dice por dónde entrar, con qué cuenta ni qué proyecto. Hay dos cuentas de Supabase y la de Gmail es de otro proyecto (docs/brain/infra-y-cuentas.md, fila «Supabase del embudo»). En el proyecto equivocado la línea devuelve un error en inglés y no hay cómo saber por qué.",
+      "sugerencia": "«2. Entra a supabase.com/dashboard con tu cuenta @iapro.cl, abre el proyecto embudo-iapro, entra a SQL Editor y elige New query. Pega esta línea completa y aprieta Run. Está bien si responde «Success. No rows returned»:»"
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 697,
+      "detalle": "Asunto e introducción dicen que solo está detenida la S1, y es menos de lo que pasa: sin la copia, pasadaSecuenciaDiagnostico retorna antes de S1, S2, S3 y S4 (incluidos el boletín y los correos de después de la reunión) y pasadaSegmentos tampoco asigna segmentos. Sergio puede creer que el resto sigue saliendo. Además «La copia del estado de la S1 desde el CRM» y «la cola» son jerga interna que no le dice qué se rompió.",
+      "sugerencia": "Asunto: «Los correos de seguimiento del Diagnóstico están detenidos». Introducción: «La app no pudo traer desde HubSpot el registro de qué correos ya recibió cada persona. Lo intentó 5 veces y dejó de intentar. Mientras no se arregle, no sale ningún correo de seguimiento del Diagnóstico ni el boletín.» Título: «Para arreglarlo:»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 727,
+      "detalle": "Las líneas para pegar van como un párrafo más (Arial, se parte en 2 o 3 líneas en el teléfono): no se ve dónde empieza ni termina lo que hay que copiar.",
+      "sugerencia": "Dar a la línea SQL un estilo propio en el HTML (monoespaciada, con fondo y borde), sin cambiar su texto."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/proveedores/hubspot-crm.ts",
+      "linea": 404,
+      "detalle": "Fuera del diff: el motivo puede decir «1 intentos» (mal concordado), justo debajo de «falló 5 veces», y parece contradecirlo.",
+      "sugerencia": "En otra tarea: quitar el conteo del mensaje o concordarlo («1 intento»)."
+    }
+  ]
+}

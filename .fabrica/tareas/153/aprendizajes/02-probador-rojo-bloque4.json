@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T19:20:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Copiar el proyecto a una carpeta temporal para probar que el rojo se puede poner en verde lo niega el candado si el comando nombra node_modules",
+      "firma": "factory/candado-copia-desechable",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "tar del proyecto a la carpeta temporal y enlace a node_modules",
+          "extracto": "Bloqueado por el candado de probador-rojo: «node_modules» es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos."
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Con la medición de S2 a S4 ausente los 11 casos de RF-97 fallan por aserción y los 24 anteriores siguen en verde; typecheck sin errores",
+      "firma": "tests/rojo-por-comportamiento-ausente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97"],
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/email/rutas.test.ts",
+          "extracto": "Tests 11 failed | 24 passed (35) · C8: s2-e1: expected null to be 's2-e1' · C10: expected 200 to be 502"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

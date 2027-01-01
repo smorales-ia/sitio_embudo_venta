@@ -1,0 +1,61 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "vuelta": 2,
+  "pendientes_comprobados": [
+    "[rev-ux] casilla de marketing inválida a la vista: atendido en src/components/BoletinPie.tsx:34 y :152 (ring-2 ring-error-soft solo con errores.consentimientoMarketing; token en src/app/globals.css:21; aria-invalid sigue en :159; sin texto nuevo). Comprobado leyendo el código; no queda prueba en el repo que fije la clase.",
+    "[rev-ui] blanco de toque de 44 px: atendido en src/components/BoletinPie.tsx:135 y :163 (min-h-11 py-2.5 en las dos etiquetas) y :32 (casilla con mt-3). Comprobado leyendo el código, sin medir en navegador.",
+    "Alcance de la vuelta 2: en src/ solo cambió BoletinPie.tsx (git diff 2d00264 HEAD -- src); ningún test del candado tocado. Gate en verde sobre f9af353 (04-gate.json, 820/820)."
+  ],
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/registroLead.ts",
+      "linea": 55,
+      "detalle": "soloConsentimiento fuerza con «as unknown as Lead» un objeto sin paso, que el tipo Lead exige. El tipo deja de decir la verdad: si processLead o toHubSpotProperties empiezan a dar paso por presente, tsc no lo ve.",
+      "sugerencia": "En src/lib/hubspot.ts (en §4 de la spec) tipar la entrada de toHubSpotProperties y processLead como Pick<Lead, \"email\"> & Partial<Lead> y quitar el cast. Lo que se envía no cambia."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/supabase.ts",
+      "linea": 164,
+      "detalle": "pedirConReintento queda casi igual a pedirSupabase de src/lib/salidas.ts:110 (mismo reintento en 429, 5xx y red, POST y PATCH, Prefer y lectura de JSON). Sale del ciclo que upsertLeadRow ya tenía y la spec pide la búsqueda y el PATCH en supabase.ts, pero quedan dos caminos genéricos a PostgREST.",
+      "sugerencia": "No cambiar en este bloque (salidas.ts importa supabase.ts: usar pedirSupabase desde aquí haría un ciclo). Si se unifica, que pedirSupabase viva en supabase.ts y salidas.ts lo importe."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 409,
+      "detalle": "La línea que arma el bloque de la idea (const idea: Bloque = contenido.negrita ? …) está copiada tal cual de armarQuincenalS3 (línea 331).",
+      "sugerencia": "Sacar una función bloquesDeContenido(contenido: ContenidoS3): Bloque[] que devuelva [{ p: caso }, idea] y usarla en armarQuincenalS3 y armarCorreoBoletin."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 377,
+      "detalle": "mesEnChile repite el literal «America/Santiago», que ya está en src/lib/recordatorios.ts:32 (ZONA_CHILE) y src/lib/correos/motor.ts:42 (FA-05).",
+      "sugerencia": "Exportar ZONA_CHILE desde un solo módulo de src/lib y usarla en mesEnChile."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 561,
+      "detalle": "ESTADOS_S4_EN_CURSO tiene exactamente los mismos cuatro valores que ESTADOS_S3_EN_CURSO: la regla «sin estado de salida» queda escrita dos veces.",
+      "sugerencia": "Declarar una sola constante (por ejemplo ESTADOS_SIN_SALIDA) y usarla en S3 y en S4."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 641,
+      "detalle": "Comentarios que ya no dicen la verdad con S4: línea 641 («S2 y S3», utmSegmento ya recibe s4), línea 645 («Lo que S1 y S2 necesitan», LeadCorreo) y línea 785 («Lo usan S1 y S2», entregarCorreo lo usan S1 a S4).",
+      "sugerencia": "Actualizar los tres a S1–S4 (el de utmSegmento, a «S2, S3 y S4»)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/sitio.ts",
+      "linea": 4,
+      "detalle": "La cabecera dice que el sitio va «sin boletín», y este bloque agrega boletinPie en el mismo archivo (la constructora lo dejó porque describe el documento de copy, que aún no se actualiza).",
+      "sugerencia": "Reescribir el paréntesis como «(agendar va a /empezar, sin widget de Calendly ni /seguridad; el boletín entró con la Spec RF-66)»."
+    }
+  ]
+}

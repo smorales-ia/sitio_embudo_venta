@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T12:06:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un criterio «de ese archivo solo se exporta X» deja sin reutilizar el marco HTML de los correos: ya hay tres copias.",
+      "firma": "spec/criterio-diff-fuerza-copia",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/content/email-campana.ts", "linea": 148 },
+        { "ruta": "src/content/email-s1.ts", "linea": 381 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "regla_aplicada",
+      "resumen": "La prueba «tal cual» de los textos de la campaña compara contra el diseño §6, que es su fuente real.",
+      "firma": "tests/tal-cual-fuente-real",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-03"],
+      "fuga": false,
+      "evidencia": [{ "ruta": "src/content/email-campana.test.ts", "linea": 43 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

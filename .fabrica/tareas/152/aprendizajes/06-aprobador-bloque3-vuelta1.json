@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 152,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T13:00:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/estado.json", "seccion": "tanda.bloques[2]", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "RN-26 §3 · §4 · C1..C11", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec-INT-1.md", "seccion": "§4 · C13 (lista de archivos que no cambian)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "tabla Cn → test · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Archivos · Desvíos · Notas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "ok true, sha 0612d81", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-codigo.json", "seccion": "1 alta, 2 medias, 2 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-seguridad.json", "seccion": "aprobado, 1 baja", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ux.json", "seccion": "aprobado, 2 bajas", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RF-36, RN-14, §2.7 (RF-61..RN-27)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-escritura.ts", "seccion": "378-415 y 696-740", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo 120-160", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.ts", "seccion": "1-40 (constantes)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo se corrige la spec de un bloque en curso de una tanda cuando un revisor encuentra una alta real en un archivo que la §4 del bloque no incluye y que INT-1 prohíbe cambiar?",
+        "donde_busco": [".claude/skills/fabrica/SKILL.md §Tanda", ".claude/skills/fabrica/referencia.md §Tanda"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "La spec de la tanda dejó fuera el webhook de Brevo para las etiquetas s2-e<n> y además prohíbe tocar secuencia-escritura.ts (INT-1 · C13), aunque la Spec RF-36 cubre los correos de S2.",
+      "sintoma": "revisor-codigo: alta en secuencia-escritura.ts:734; codigoCorreoDelEvento solo reconoce se-e y s1-e, y rutas.ts:142-143 acusa sin escribir los eventos de s2-e2.",
+      "causa_raiz": "Al escribir las specs de RN-26 y de INT-1 nadie buscó quién mide los eventos de una etiqueta nueva (FA-51): una secuencia que empieza a mandar correos necesita que el webhook reconozca su código.",
+      "solucion": "Bloque 3 bloqueado en la vuelta 1: el constructor no puede arreglarlo sin salirse de la §4 y sin romper INT-1 · C13. Hay que corregir la spec y después hacer el cambio de 4 líneas con una prueba de la etapa 2.",
+      "prevencion": "En la spec de una secuencia nueva, criterio obligatorio: grep de codigoCorreoDelEvento y codigoDeLaBaja para que reconozcan el prefijo del código nuevo.",
+      "firma": "spec/etiqueta-nueva-sin-webhook",
+      "alcance": "proyecto",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-36", "RN-14", "RF-64"],
+      "fuga": true,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 734, "extracto": "return codigoQueCalza(evento, CODIGO_SE) ?? codigoQueCalza(evento, CODIGO_S1);" },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 142, "extracto": "const codigo = codigoCorreoDelEvento(parsed.data); if (!codigo) continue;" },
+        { "ruta": ".fabrica/tareas/152/01-spec-INT-1.md", "linea": 343, "extracto": "C13: git diff --name-only … 'src/lib/correos/secuencia-escritura.ts' … no imprime nada" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba que recorra los códigos de cada secuencia que encola correo (s1, s2, se…) y afirme que codigoCorreoDelEvento los reconoce.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El código no cambió entre el sha del gate (0612d81) y HEAD, y C11 (recordatorios, segmentos y frecuencia sin cambios) dio vacío.",
+      "solucion": "git diff --stat 0612d81 HEAD fuera de .fabrica vacío y el comando de C11 vacío antes de decidir.",
+      "prevencion": "Contrastar el sha de 04-gate.json con HEAD antes de aprobar (FA-111).",
+      "firma": "metodo/sha-del-gate-contra-head",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git diff --stat 0612d81 HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -375,11 +375,20 @@ Acción: WhatsApp (ver sección 5.1)
 
 **TÍTULO ARRIBA DEL EMAIL INPUT**
 
-Un caso real de IA aplicada a PyMEs, cada mes en tu correo.
+Una idea de automatización para tu pyme, cada mes en tu correo.
 
 **BOTÓN DE SUSCRIPCIÓN**
 
 Texto: Suscribirme
+
+**MENSAJE DESPUÉS DE SUSCRIBIRSE** (31-dic-2026)
+
+Listo, quedaste inscrito. Te llega una idea al mes a tu correo.
+
+> Antes decía «Listo, te llega el próximo caso del mes», de la Respuesta RF-66 · P2 del issue #153. Cambió dos veces
+> el 31-dic-2026: primero por la promesa nueva del boletín (§6.4 del diseño de la campaña), y después porque «el
+> próximo» hacía pensar que había que esperar al mes siguiente, cuando el primer boletín sale apenas la persona
+> entra al segmento S4.
 
 **ENLACES DEL MENÚ FOOTER**
 

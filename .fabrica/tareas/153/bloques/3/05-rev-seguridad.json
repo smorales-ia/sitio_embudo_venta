@@ -1,0 +1,33 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/registroLead.ts",
+      "linea": 93,
+      "detalle": "Sigue igual que en la vuelta 1 (el aprobador lo descartó con razón en 06-aprobacion.json): carrera entre `lead_por_email` vacío (línea 93 → null) y el upsert de la línea 129 con `Prefer: resolution=merge-duplicates` (supabase.ts:102). Si el mismo email entra por `/empezar` en esa ventana de milisegundos, el alta del boletín le pisa `calificacion`, `paso_embudo` y `correo_secuencia`. Es integridad del dato, no fuga.",
+      "sugerencia": "Deuda para el PR: el alta nueva del boletín con `Prefer: resolution=ignore-duplicates,return=minimal` y, si no insertó, seguir por «ya es lead». No se exige en este bloque."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/registroLead.ts",
+      "linea": 97,
+      "detalle": "Sigue igual que en la vuelta 1 (descartado con razón por el aprobador): `fecha_consentimiento` del lead que ya existe se escribe tal cual la manda el navegador (`boletin.ts:62`), y esa fecha la usan `decisionS3` y `segmentos.ts` para reactivar o sacar de la baja. Es el mismo diseño de `/empezar` (toLeadRow) y la spec lo fija en C5.",
+      "sugerencia": "Tarea propia que cambie C5 y RF-22: el servidor pone `fecha_consentimiento = ahora()` cuando `consentimiento_marketing` es true. Aquí no se toca."
+    }
+  ],
+  "notas": {
+    "tarea": "153 · bloque 3/5 (RF-66) · vuelta 2 · sha del gate f9af353 = código revisado (`git diff f9af353..HEAD --name-only -- . ':(exclude).fabrica'` sin salida; HEAD 0c1aa93 solo suma el informe del gate)",
+    "que_cambio_en_la_vuelta_2": "Un solo archivo de código: `src/components/BoletinPie.tsx` (+11/−5, commit f9af353). Cambios: constante `casilla` con `mt-3`; constante nueva `filaInvalida = \"ring-2 ring-error-soft\"` (token `--brand-error-soft` existe en src/styles/tokens.css:29); las dos etiquetas de casilla con `min-h-11 py-2.5`; la fila de marketing con `-mx-2 rounded-brand px-2` y la clase condicional `${errores.consentimientoMarketing ? filaInvalida : \"\"}` (línea 152). Todo son clases constantes: ningún texto nuevo (C11 sigue prohibiendo copiar textos de /empezar), ningún import nuevo (líneas 3-8 iguales a la vuelta 1), sin `dangerouslySetInnerHTML`, sin variable de entorno, sin cambio en la trampa (líneas 108-120), en el envío (195-205) ni en `target=\"_blank\"` del enlace legal (misma origin, igual que ContactStep).",
+    "diff_completo": "`git diff origin/dev...HEAD --name-status -- . ':(exclude).fabrica'`: 19 archivos, todos bajo src/ (ninguno fuera: sin .claude/, .github/, hooks, scripts/, factory.config.json, n8n/**, supabase/migrations/**, .env*). Los 18 archivos que no cambiaron en esta vuelta se revisaron enteros en la vuelta 1 (bloque 3) y se volvieron a leer `registroLead.ts` y `boletin.ts` completos y los hunks de `lead.ts`, `supabase.ts`, `SiteFooter.tsx`, `sitio.ts`, `sitio.test.ts` y `secuencia-diagnostico.ts`.",
+    "secretos": "Barrido de las líneas agregadas del diff entero (sin .fabrica/) con patrones de Bearer con valor, x-api-key, sb_secret_, pat-, JWT (eyJ…), URLs de webhook, hosts api.hubapi.com / api.brevo.com / graph.*, ref del Supabase de producción, portal de HubSpot, NEXT_PUBLIC_, xkeysib, whsec_: sin coincidencias. Ningún `.env*` agregado.",
+    "datos_personales": "En líneas agregadas solo valores de prueba obvios: pedro@ejemplo.cl (8), nombre@tuempresa.cl (placeholder de la interfaz, 2), beto@ejemplo.cl (2), ana@ejemplo.cl (1), Pedro@Ejemplo.cl (1), un celular +56900000000; ningún RUT. Sin adjuntos en el pedido (no existe <T>/adjuntos/ ni <T>/00-adjuntos.md).",
+    "cliente": "`\"use client\"` solo en BoletinPie.tsx y SiteFooter.tsx. `grep -nE 'from \"@/lib/(supabase|hubspot|registroLead|salidas|correos)|process\\.env'` sobre BoletinPie.tsx, SiteFooter.tsx, boletin.ts, enviarLead.ts, lead.ts, content/sitio.ts y content/landing.ts: sin salida. El navegador solo hace fetch a `/api/lead` (boletin.test.ts:94).",
+    "servidor": "Sin cambios respecto de la vuelta 1: `POST /api/lead` (route.ts, sin tocar) aplica la trampa antes de validar (línea 20), `leadSchema.safeParse` (25) con 400 sin detalle técnico (29) y llama a `registrarLead` (33). `leadSchema` revalida el alta del boletín en el servidor (lead.ts: paso contacto, privacidad RN-05, casilla de marketing, `no_es_para_ti`) y descarta nombre, teléfono, empresa, respuestas y oferta. Lead existente: un PATCH por `id=eq.<encodeURIComponent(id)>` con solo `{ consentimiento_marketing, fecha_consentimiento }` (registroLead.ts:96-98, supabase.ts:148) y HubSpot solo con email + casilla + fecha (`soloConsentimiento`, 50-55). HubSpot se escribe solo por src/lib/hubspot.ts (sin cambios en el diff), sin propiedad nueva.",
+    "inyeccion": "El email nunca va en una URL: `POST /rest/v1/rpc/lead_por_email` con `{ p_email }` en el cuerpo (supabase.ts:122); C4 lo afirma sobre todas las URLs pedidas. Las URLs de S3/S4 se arman solo con constantes y fechas ISO (secuencia-diagnostico.ts: `select`, `or=`, `limit=`), nunca con el email ni el nombre. El HTML del boletín pasa por el escape de email-s1 (C16 con nombre y empresa hostiles). La clase condicional nueva de BoletinPie.tsx:152 interpola una constante propia, no un dato de la persona.",
+    "datos_produccion": "Ninguna migración, política RLS ni id de base fijo. Los tests inyectan `fetchImpl`/stubean `fetch` global (boletin.test.ts:88-94, con `vi.unstubAllGlobals()` en 54); hosts en tests: `abcdefghijklmnopqrst.supabase.co`, `x.supabase.co`, `sitio-prueba.cl`, `localhost`, `spam.example`; la única `api.hubapi.com` está en un test que ya existía en dev (no aparece en las líneas agregadas). Logs de S4 con evento, secuencia, status e intentos (secuencia-diagnostico.ts: `secuencia_sin_migracion`, `secuencia_supabase_fallido`), sin email ni nombre (C23). `lead_sin_supabase` / `lead_supabase_fallido` llevan la fila: es el respaldo del lead de RF-17, igual que hoy.",
+    "automatizacion": "Sin cambios en n8n/**, sin webhooks nuevos, sin firmas tocadas; `n8n-sin-negocio.test.ts` dentro de los 820/820 del gate.",
+    "descartes_previos": "Los dos hallazgos bajos de la vuelta 1 los descartó el aprobador con razón escrita (06-aprobacion.json vuelta 1); el código no cambió en esos puntos, así que se mantienen como bajas para que queden en el PR como deuda."
+  }
+}

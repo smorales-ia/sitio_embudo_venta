@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T17:59:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "leccion",
+      "resumen": "En una tanda, si el redactor rehace la spec de una RF a mitad de bloque, 01-spec.md del bloque queda con la versión vieja",
+      "sintoma": "01-spec.md no trae C14 y excluye el archivo que el aprobador mandó tocar",
+      "causa_raiz": "estado.mjs solo compone 01-spec.md al empezar el bloque (componerSpec desde empezarBloque)",
+      "solucion": "Contrastar contra 01-spec-<RF>.md",
+      "prevencion": "Recomponer 01-spec.md cuando cambia una spec de RF del bloque en curso",
+      "firma": "factory/spec-de-bloque-sin-recomponer",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "scripts/fabrica/estado.mjs", "linea": 943 },
+        { "comando": "grep -n C14 .fabrica/tareas/153/01-spec.md", "extracto": "sin resultados" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/estado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Al pasar a construcción en una tanda, comparar 01-spec.md con la composición de las 01-spec-<RF>.md del bloque",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -476,3 +476,58 @@ describe("RF-46 · cuerpos de POST /api/lead por oferta", () => {
     expect(leadDelContacto(contacto, fecha, null).utm ?? null).toBeNull();
   });
 });
+
+describe("RF-66 · el alta del boletín en leadSchema", () => {
+  const ALTA = {
+    email: "pedro@ejemplo.cl",
+    paso: "contacto",
+    aceptaPrivacidad: true,
+    consentimientoMarketing: true,
+    fechaConsentimiento: "2027-02-01T12:59:00.000Z",
+    calificacion: "no_es_para_ti",
+    correoSecuencia: "s4",
+  };
+
+  it("RF-66 · C1 · el alta del boletín no pide teléfono ni preguntas", () => {
+    const conDeMas = {
+      ...ALTA,
+      telefono: "+56900000000",
+      nombre: "Pedro",
+      empresa: "Empresa Prueba",
+      respuestas: { rol: "dueno" },
+      oferta: "escritura",
+    };
+    for (const cuerpo of [ALTA, conDeMas]) {
+      const r = leadSchema.safeParse(cuerpo);
+      expect(r.success).toBe(true);
+      expect(r.data?.email).toBe("pedro@ejemplo.cl");
+      expect(r.data).toHaveProperty("correoSecuencia", "s4");
+      for (const clave of ["telefono", "nombre", "empresa", "respuestas", "respuestasEscritura", "oferta"]) {
+        expect(r.data, clave).not.toHaveProperty(clave);
+      }
+    }
+  });
+
+  it("RF-66 · C3 · sin privacidad o sin la casilla de marketing no se guarda nada", () => {
+    const { consentimientoMarketing: _sinCasilla, ...sinMarketing } = ALTA;
+    const casos: Array<[string, Record<string, unknown>, string]> = [
+      ["a", { ...ALTA, aceptaPrivacidad: false }, "aceptaPrivacidad"],
+      ["b", { ...ALTA, consentimientoMarketing: false }, "consentimientoMarketing"],
+      ["c", sinMarketing, "consentimientoMarketing"],
+      ["d", { ...ALTA, calificacion: "califica" }, "calificacion"],
+      ["e", { ...ALTA, paso: "preguntas" }, ""],
+      ["f", { ...ALTA, correoSecuencia: "s1" }, "correoSecuencia"],
+    ];
+    for (const [caso, cuerpo, campo] of casos) {
+      const r = leadSchema.safeParse(cuerpo);
+      expect(r.success, caso).toBe(false);
+      if (!r.success && campo) expect(erroresPorCampo(r.error), caso).toHaveProperty(campo);
+      if (!r.success && caso === "a") {
+        expect(erroresPorCampo(r.error).aceptaPrivacidad).toBe(
+          "Para continuar debes aceptar la política de privacidad.",
+        );
+      }
+    }
+    expect(leadSchema.safeParse(ALTA).data).toHaveProperty("correoSecuencia", "s4");
+  });
+});

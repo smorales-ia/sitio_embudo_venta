@@ -1,0 +1,20 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/avisos.test.ts",
+      "linea": 549,
+      "detalle": "El bloque «Y el camino del error inesperado (el catch de la pasada)» de C8 no llega al catch de `pasadaAvisoImportacionS1` (src/lib/avisos.ts:309-311): el `fetchImpl` que lanza lo captura `pedirSupabase` (src/lib/salidas.ts:128-146) y devuelve `{ ok: false }`, así que la línea que el test recoge es la de `supabaseFallido` (avisos.ts:277, evento `aviso_importacion_s1_supabase_fallido`), no la del catch. Hoy el catch registra solo texto fijo (`motivo: \"inesperado\"`) y no puede filtrar nada; pero es el único punto de la pasada donde una edición futura podría colar `e.message` o `String(e)` y ninguna prueba lo vería, porque la que cree cubrirlo no lo alcanza. Test bajo candado del probador-rojo: lo decide el aprobador.",
+      "sugerencia": "Alcanzar el catch con una dependencia que lance dentro del `try`: en C8 `deps` es `Record<string, unknown>`, así que basta `emailDueno: { trim() { throw new Error(\"sb_secret_prueba181\"); } }` (revienta en avisos.ts:279) y afirmar que la única línea de log tiene `evento: \"aviso_importacion_s1_supabase_fallido\"`, `motivo: \"inesperado\"` y no contiene el mensaje lanzado. Así el centinela falla si alguien agrega `e.message` al catch. En el código, dejar el catch como está (texto fijo)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 705,
+      "detalle": "Observación pedida por el director sobre la línea SQL del correo. No es peligrosa en sí: es texto fijo sin ningún dato de entrada, la app nunca la ejecuta, toca una sola fila por su clave única (`crm:importar_estado_s1`), se puede correr dos veces sin daño (reabre la salida y la RPC `importar_estado_s1` no pisa estados, salidas.ts:391-394) y solo nombra tabla y columnas que ya están en la migración del repo. No revela ningún secreto. El único riesgo residual es de hábito: acostumbra al dueño a pegar en Supabase una sentencia que le llega por correo, y un correo falso con el mismo aspecto podría traer otra sentencia; el aviso no lleva más autenticación que el remitente de Brevo. No exige cambio en esta vuelta.",
+      "sugerencia": "Para Sergio, no para esta tarea: dejar la misma línea en `docs/guias/tus-pasos.md` (la spec cita en :82 que ahí ya corre SQL) y, si quiere, que el paso 2 del correo diga que la línea es la misma de la guía; así cualquier correo cuya línea no calce con la guía es señal de alerta. Es decisión de producto sobre el texto (P1 de la spec)."
+    }
+  ]
+}

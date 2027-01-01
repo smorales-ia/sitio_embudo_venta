@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/avisos.ts",
+      "linea": 305,
+      "detalle": "El cierre del correo (texto 10, src/content/email-campana.ts:708) promete que, si vuelve a fallar, «el motivo queda en los logs de Railway», y no es cierto. El log salida_fallida de la pasada crm (src/lib/salidas.ts:494) lleva id, intentos y estado, sin el error, y el adaptador no registra nada. En la segunda caída la pasada del aviso encuentra la fila ya creada y hace `continue` sin ningún log. El motivo queda solo en la columna salidas.error de Supabase: Sergio lo buscaría en Railway y no lo encontraría.",
+      "sugerencia": "Sin tocar los textos literales: antes de ese `continue`, registrar logger.log(JSON.stringify({ evento: \"aviso_importacion_s1_ya_avisado\", salida: id, motivo: fila.data.error?.trim() || \"sin detalle\" })), sin destinatario. Se repite cada 10 min mientras siga fallida, igual que la línea de sin destinatario que §6 de la spec ya acepta. Ningún criterio C3 a C10 lo prohíbe. Un caso en avisos.test.ts que lo fije lo agrega la etapa 2."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 573,
+      "detalle": "El comentario de PendientesSalidasDeps.emailDueno dice que es el destinatario del aviso de asistencia (RF-63) y que sin él «la pasada del aviso no lee nada». Ahora también lo usa el aviso de RF-96, que sin destinatario sí lee las salidas fallidas.",
+      "sugerencia": "Nombrar los dos avisos: RF-63 (sin destinatario no lee nada) y RF-96 (sin destinatario lee las fallidas y deja el aviso en los logs)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.test.ts",
+      "linea": 305,
+      "detalle": "La exclusión en la guarda RF-44 · C12 es más ancha de lo necesario: cualquier lectura futura de salidas con estado=eq.fallida queda fuera del barrido, también una que entregara o reintentara fallidas de otro tipo o destino.",
+      "sugerencia": "Excluir solo la lectura exacta: !u.includes(\"select=id,error&tipo=eq.importar_estado_s1&estado=eq.fallida\"). La aplica la etapa 2 (test del candado)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 705,
+      "detalle": "La línea SQL del correo repite la clave 'crm:importar_estado_s1', que vive en CLAVE_IMPORTAR_S1 (src/lib/salidas.ts:74). Son dos fuentes sin prueba que las amarre: si la clave cambia, la línea que Sergio pega actualiza 0 filas sin avisar. El literal se queda porque es texto «tal cual» del diseño.",
+      "sugerencia": "Exportar CLAVE_IMPORTAR_S1 y agregar una aserción de que avisoImportacionS1.sql la contiene (la prueba la agrega la etapa 2)."
+    }
+  ]
+}

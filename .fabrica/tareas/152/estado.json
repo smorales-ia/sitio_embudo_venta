@@ -1,0 +1,368 @@
+{
+  "id": "152",
+  "titulo": "Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita",
+  "rama": "fabrica/152-campana-correo-b-s2",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-31T02:49:45.848Z",
+      "sesion": "cse_019NUuk9rsCbY6NDu4g7oM8P"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T02:52:10.786Z",
+      "sesion": "cse_019NUuk9rsCbY6NDu4g7oM8P"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-31T03:12:02.836Z",
+      "sesion": "cse_019NUuk9rsCbY6NDu4g7oM8P"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (4 bloques)",
+      "fecha": "2026-12-31T11:53:56.377Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/4 «textos de S2 y del aviso de asistencia»: empieza",
+      "fecha": "2026-12-31T11:53:56.378Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T11:56:53.045Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T12:00:53.414Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T12:04:55.277Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T12:07:56.878Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T12:09:25.691Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/4 «asistencia en un clic: token, aviso y pantalla»: empieza",
+      "fecha": "2026-12-31T12:09:25.716Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T12:12:33.151Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T12:17:46.388Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T12:21:27.452Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-31T12:25:09.206Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-31T12:26:32.430Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T12:28:31.293Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T12:33:25.995Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T12:36:28.886Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T12:37:29.729Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/4 «rama de S2 y silencio hasta el fin de la cita»: empieza",
+      "fecha": "2026-12-31T12:37:29.758Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T12:40:15.085Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T12:45:17.133Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T12:49:07.277Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-31T12:52:26.880Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "PARCIAL bloque 3/4 «rama de S2 y silencio hasta el fin de la cita»: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)",
+      "fecha": "2026-12-31T12:55:35.075Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/4 «integración»: empieza",
+      "fecha": "2026-12-31T12:55:35.103Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/4 «integración»",
+      "fecha": "2026-12-31T12:55:52.739Z",
+      "sesion": "cse_019NUukA8BwUsbcMvbkprsgs"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T12:57:16.465Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T13:01:22.621Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T13:04:17.713Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T13:07:28.794Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-31T13:11:04.197Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "PARCIAL bloque 4/4 «integración»: INT-1 · C12 no se puede cumplir a la letra: la línea de cumple() en integracion-campana.test.ts es necesaria y no nombra a FELIPE; la spec debe admitirla",
+      "fecha": "2026-12-31T13:13:27.057Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-31T13:13:27.080Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-31T13:16:10.606Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "FALLA",
+      "fecha": "2026-12-31T13:24:55.071Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/185",
+      "fecha": "2026-12-31T13:27:24.791Z",
+      "sesion": "cse_019NUuk8Hx27Gcow8988GpPX"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reparación de el bloque 3/4: tanda C: lo arregla RF-97, que Sergio decidió el 31-dic-2026 y que ya está en la Spec §2.7 (PR #188, mezclado a dev a las 10:26 hora de Chile) y en la línea «Requisitos:» del issue #153. Cubre s2-e<n>, s3-e<n> y s4-e<n> porque la tanda C construye S3 y S4 y tendría el mismo hueco; no necesita migración",
+      "fecha": "2026-12-31T13:33:56.256Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reparación de el bloque 4/4: cierre: Sergio aceptó la línea el 31-dic-2026 (DF-003). La línea de cumple() en integracion-campana.test.ts:148 («if (RESERVADOS.has(columna) || columna.includes(\".\")) return true;») es correcta y necesaria: hace que el PostgREST en memoria filtre los incrustados con columnas con punto igual que el real, y sin ella la prueba de la tanda #151 quedaba roja. Lo que estaba mal redactado fue INT-1 C12, que solo admitía líneas con FELIPE, no el cambio",
+      "fecha": "2026-12-31T13:34:05.365Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reparación de la auditoría: cierre: el único FAIL de la auditoría es ese mismo punto de alcance de INT-1 C12, aceptado por Sergio el 31-dic-2026 (DF-003). El propio auditor deja constancia de que RF-64 C1-C12, RF-63 C1-C16, RN-26 C1-C11 e INT-1 C1-C11 y C13 están OK y de que la FALLA no viene de un defecto de navegación, permisos, estados ni documentos",
+      "fecha": "2026-12-31T13:34:05.421Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
+    }
+  ],
+  "tanda": {
+    "fase": "cerrada",
+    "rfs": [
+      "RF-64",
+      "RF-63",
+      "RN-26",
+      "INT-1"
+    ],
+    "bloque_actual": 4,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "textos de S2 y del aviso de asistencia",
+        "rfs": [
+          "RF-64"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "ee4914a43388ec3e99bd6402610fab7b771b7c42",
+        "archivos": [
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/content/email-s1.ts"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "asistencia en un clic: token, aviso y pantalla",
+        "rfs": [
+          "RF-63"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 2,
+        "causa": null,
+        "commit": "f73beec747513c1faca66993c5d75ee2c151471c",
+        "archivos": [
+          "src/app/api/cita/asistencia/route.ts",
+          "src/app/api/salidas/pendientes/route.ts",
+          "src/app/cita/asistencia/page.tsx",
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/lib/correos/asistencia.test.ts",
+          "src/lib/correos/asistencia.ts",
+          "src/lib/email/token.ts",
+          "src/lib/enlaces-saas.test.ts",
+          "src/lib/salidas.ts"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "rama de S2 y silencio hasta el fin de la cita",
+        "rfs": [
+          "RN-26"
+        ],
+        "base": false,
+        "etapa": "bloqueada",
+        "resultado": "parcial",
+        "vueltas": 1,
+        "causa": "aprobacion: el webhook de Brevo no reconoce s2-e<n> (secuencia-escritura.ts:734) y la spec deja ese archivo fuera (§4 del bloque 3; INT-1 C13 lo prohíbe)",
+        "commit": "b9739c33905d9d07ae788ec26e438d9af8cafc7b",
+        "archivos": [
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "bloqueada",
+        "resultado": "parcial",
+        "vueltas": 1,
+        "causa": "aprobacion: INT-1 · C12 no se puede cumplir a la letra: la línea de cumple() en integracion-campana.test.ts es necesaria y no nombra a FELIPE; la spec debe admitirla",
+        "commit": "9991c75c3805993b87f2629b26bb4f389ff0d4b9",
+        "archivos": [
+          "src/lib/correos/asistencia.ts",
+          "src/lib/integracion-asistencia.test.ts",
+          "src/lib/integracion-campana.test.ts"
+        ]
+      }
+    ],
+    "auditoria": {
+      "veredicto": "FALLA",
+      "integracion": "FALLA",
+      "desde": "2026-12-31T13:24:55.071Z"
+    },
+    "reparaciones": {
+      "3": {
+        "como": "tanda C: lo arregla RF-97, que Sergio decidió el 31-dic-2026 y que ya está en la Spec §2.7 (PR #188, mezclado a dev a las 10:26 hora de Chile) y en la línea «Requisitos:» del issue #153. Cubre s2-e<n>, s3-e<n> y s4-e<n> porque la tanda C construye S3 y S4 y tendría el mismo hueco; no necesita migración",
+        "fecha": "2026-12-31T13:33:56.256Z"
+      },
+      "4": {
+        "como": "cierre: Sergio aceptó la línea el 31-dic-2026 (DF-003). La línea de cumple() en integracion-campana.test.ts:148 («if (RESERVADOS.has(columna) || columna.includes(\".\")) return true;») es correcta y necesaria: hace que el PostgREST en memoria filtre los incrustados con columnas con punto igual que el real, y sin ella la prueba de la tanda #151 quedaba roja. Lo que estaba mal redactado fue INT-1 C12, que solo admitía líneas con FELIPE, no el cambio",
+        "fecha": "2026-12-31T13:34:05.365Z"
+      },
+      "auditoria": {
+        "como": "cierre: el único FAIL de la auditoría es ese mismo punto de alcance de INT-1 C12, aceptado por Sergio el 31-dic-2026 (DF-003). El propio auditor deja constancia de que RF-64 C1-C12, RF-63 C1-C16, RN-26 C1-C11 e INT-1 C1-C11 y C13 están OK y de que la FALLA no viene de un defecto de navegación, permisos, estados ni documentos",
+        "fecha": "2026-12-31T13:34:05.421Z"
+      }
+    }
+  },
+  "issue_huella": "21ef777395f09eac"
+}

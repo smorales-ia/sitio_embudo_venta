@@ -42,9 +42,11 @@ if (specs.length !== 1) {
 }
 const SPEC_FILE = join(MD, specs[0]);
 const fileVer = specs[0].match(/_v(\d+)_(\d+)_(\d+)\.md$/).slice(1).join('.');
-const raw = readFileSync(SPEC_FILE);
+// El fin de línea se normaliza antes del sha (#148): con `core.autocrlf=true` la Spec llega en CRLF al disco y
+// en el repo está en LF, así que hashear los bytes crudos da un sha distinto en Windows que en la nube.
+const raw = readFileSync(SPEC_FILE, 'utf8').replace(/\r\n/g, '\n');
 const sha = createHash('sha256').update(raw).digest('hex');
-const L = raw.toString('utf8').split(/\r?\n/);
+const L = raw.split(/\r?\n/);
 const bodyVer = (L.slice(0, 10).join('\n').match(/\*\*v(\d+\.\d+\.\d+)\*\*/) || [])[1] || '?';
 
 // ── 2. Encabezados y secciones ───────────────────────────────────────────────────────────────

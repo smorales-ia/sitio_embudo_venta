@@ -1,0 +1,91 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T12:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda · Escala de severidad · Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§3 Alcance · §5 C10-C16 · §6 Seguridad", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Archivos · Desvíos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/152/bloques/1/05-rev-seguridad.json", "seccion": "comprobado (no repetir lo del bloque 1)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase · verificarEntrada · encolarSalida", "util": "si" },
+      { "ruta": "src/lib/email/token.ts", "seccion": "firma · leerToken (timingSafeEqual)", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "armarAvisoAsistencia (líneas 180 a 268)", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "escapar · primerNombre", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase · cabecerasSupabase", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un String.replace con reemplazo string que lleva texto del usuario interpreta $&, $` y $': con escapar() que vuelve ' en &#39;, un nombre $' se convierte en $& y duplica el markup",
+      "firma": "ui/replace-con-texto-del-usuario",
+      "alcance": "plataforma:javascript",
+      "reglas_relacionadas": ["RF-63"],
+      "sintoma": "asistencia.ts:151 reemplaza el <title> del aviso con `<title>${escapar(asunto)}</title>` como string; el asunto lleva el primer nombre y la empresa que el lead escribió. Un nombre con $' o $` deja un <title> malformado (markup propio duplicado, sin HTML del lead sin escapar)",
+      "causa_raiz": "String.prototype.replace interpreta patrones $ en el reemplazo cuando es un string; escapar() no toca el $ y convierte ' en &#39;, lo que fabrica un $& a partir de $'. El bloque 1 lo evitó en el asunto con una función (email-campana.ts:234), pero el bloque 2 volvió al string en otro punto",
+      "solucion": "Reemplazo con función: .replace(patron, () => nuevo). Severidad baja porque lo insertado es markup ya escapado",
+      "prevencion": "Regla corta para revisores y constructores: todo replace cuyo reemplazo lleve texto que no controla la app va con función, nunca con string; vale para cualquier proyecto en JavaScript o TypeScript",
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 151, "extracto": "const html = cuerpo.html.replace(`<title>${escapar(cuerpo.asunto)}</title>`, `<title>${escapar(asunto)}</title>`);" },
+        { "ruta": "src/content/email-s1.ts", "linea": 319, "extracto": ".replaceAll(\"'\", \"&#39;\")" },
+        { "ruta": "src/content/email-campana.ts", "linea": 234, "extracto": "plantilla.replace(/\\{(nombre|empresa)\\}/g, (_, clave: string) => valores[clave] ?? \"\")" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE '\\.replace\\([^,]+,\\s*`' src --include=*.ts --include=*.tsx | grep -v '=>' (candidatos a revisar a mano: reemplazo string con template literal)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Validar el token HMAC y la respuesta con zod antes del primer fetch dejó la ruta sin lectura de la base para un token inválido; C12 lo prueba con fetch sin llamadas",
+      "firma": "api/validar-antes-de-leer-la-base",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-13", "RF-63"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 308, "extracto": "const leadId = leerToken(deps.tokenEnlace, \"asistencia\", deps.secreto); if (!leadId || !UUID.test(leadId)) return fallo(401);" },
+        { "ruta": "src/lib/correos/asistencia.test.ts", "linea": 451, "extracto": "expect(f).not.toHaveBeenCalled();" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/correos/asistencia.test.ts -t C12",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Encolar el aviso con clave por cita antes de escribir asistio_aviso_en (RO-06) hace que un PATCH caído no pierda el aviso ni lo duplique; C4 cubre el fallo intermedio seguido del reintento",
+      "firma": "api/encolar-antes-de-marcar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-6", "RF-44", "RF-63"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 203, "extracto": "const encolada = await encolarSalida({ destino: \"correo\", tipo: TIPO_AVISO_ASISTENCIA, clave: claveAvisoAsistencia(cita.id), …" },
+        { "ruta": "src/lib/correos/asistencia.test.ts", "linea": 299, "extracto": "// El PATCH falló: la segunda pasada repite el POST con la misma clave." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/correos/asistencia.test.ts -t C4",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

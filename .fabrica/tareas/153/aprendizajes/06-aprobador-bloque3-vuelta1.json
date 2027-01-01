@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T19:05:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "RF-66 §3, C9 a C12, S6, §7 P2", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ui.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/components/BoletinPie.tsx", "seccion": "líneas 28-31 y 118-160", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Formulario nuevo del pie: la casilla de marketing obligatoria solo lleva aria-invalid (invisible) y las filas de casilla no llegan a 44 px de toque.",
+      "sintoma": "rev-ux y rev-ui marcan media en src/components/BoletinPie.tsx:147-160 (estado inválido sin señal visible) y rev-ui media en :30 (blanco de toque menor a 44 px a 375 px).",
+      "causa_raiz": "El constructor copió el patrón de casillas de ContactStep.tsx, donde la casilla de marketing es opcional y nunca muestra error; aquí es obligatoria y no tiene texto propio (S6), así que necesita una marca visual que el patrón de origen no trae. La spec decía «queda marcada como inválida» y el test (C10) solo mide aria-invalid.",
+      "solucion": "Estilo condicional con tokens en la fila de marketing cuando hay error, y min-h-11 en las filas de casilla.",
+      "prevencion": "Cuando una spec reutiliza un patrón de /empezar con una regla distinta (opcional → obligatorio), el criterio pide también la marca visual del estado inválido, no solo el atributo ARIA.",
+      "firma": "ui/casilla-obligatoria-sin-marca-visual",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/components/BoletinPie.tsx", "linea": 30, "extracto": "const casilla = \"mt-0.5 size-5 shrink-0 cursor-pointer accent-accent focus-visible:outline-accent\";" },
+        { "ruta": "src/components/BoletinPie.tsx", "linea": 153, "extracto": "aria-invalid={errores.consentimientoMarketing ? true : undefined}" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "renderToStaticMarkup de BoletinPieVista con errores trae una clase de estado inválido en la fila de marketing.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

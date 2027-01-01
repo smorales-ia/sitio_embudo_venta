@@ -1,0 +1,34 @@
+{
+  "revisor": "ux",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/BoletinPie.tsx",
+      "linea": 56,
+      "detalle": "Al terminar, el formulario entero se reemplaza: el foco se pierde (el botón desaparece) y el role=\"status\" nace ya con su texto, así que algunos lectores de pantalla no lo anuncian. Viene de la vuelta 1.",
+      "sugerencia": "Dejar montado un contenedor role=\"status\" desde el inicio y escribir en él «Listo, te llega el próximo caso del mes.», o llevar el foco a ese párrafo (tabIndex={-1})."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/boletin.ts",
+      "linea": 66,
+      "detalle": "Sin red, o si el servidor responde con error, se muestra «Listo, te llega el próximo caso del mes.» aunque el alta no se haya guardado. Lo mismo ve un lead existente que por su segmento no recibirá el boletín (spec §7 P3). Es lo que fija la spec (supuesto S3, C8), no un defecto de la construcción.",
+      "sugerencia": "Decisión de Sergio (spec §7 P1). Si quiere un aviso propio, texto propuesto: «No pudimos guardar tu correo. Intenta de nuevo en un momento.»"
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/content/email-campana.ts",
+      "linea": 410,
+      "detalle": "Sin casos confirmados en el catálogo, todo boletín sale con el bloque genérico bajo el asunto «Un caso real de IA aplicada a PyMEs · <mes>», sin ningún caso real, y repite el mismo contenido cada mes. Lo fija la spec (C15).",
+      "sugerencia": "Para Sergio: confirmar al menos un caso en CATALOGO_S3 antes de que salga el primer boletín."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/SiteFooter.tsx",
+      "linea": 28,
+      "detalle": "El enlace «Contacto» del menú (#contacto) aterriza en el pie, y ahora lo primero que se ve ahí es el formulario del boletín; a 375 px los datos de contacto quedan más abajo.",
+      "sugerencia": "Mover id=\"contacto\" al bloque de datos de contacto, o poner el boletín debajo de ese bloque."
+    }
+  ]
+}

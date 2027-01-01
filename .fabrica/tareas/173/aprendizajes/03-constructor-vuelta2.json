@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T15:55:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/173/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/02-pruebas.md", "seccion": "Ajustes de esta vuelta", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carpeta de una tarea", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48 y FA-111: antes de tocar código en la vuelta 2 se midió si los pendientes ya estaban atendidos por la spec y el probador; lo estaban y no hizo falta cambiar código",
+      "firma": "vuelta/medir-antes-de-cambiar",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-48", "FA-111"],
+      "severidad": "baja",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run sobre los 5 archivos del candado y la suite completa",
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 62 passed (62) · Tests 765 passed (765)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 173", "extracto": "CE1 OK · 23 archivos, todos en la spec o en .fabrica/tareas/173/" }
+      ]
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado: las pruebas de integración que fijaban las salidas de antes del cambio se ajustaron en la etapa 2, no por el constructor",
+      "firma": "candado/tests-de-otra-etapa",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128"],
+      "severidad": "media",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git log de src/lib/integracion-*.test.ts: el commit es del probador (7a83724)",
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "comando": "git log --oneline -3", "extracto": "7a83724 test(embudo-iapro): corrige prueba de #173 en la vuelta 2" }
+      ]
+    }
+  ]
+}

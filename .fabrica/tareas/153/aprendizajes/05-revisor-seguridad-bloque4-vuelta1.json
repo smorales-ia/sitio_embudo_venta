@@ -1,0 +1,115 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 153,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T20:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carpeta de una tarea (vueltas, capturas) · §Escala de severidad · FA-135 · FA-141", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§2 (rebote de S2 a S4) · §3 SÍ/NO · §4 · C1-C11 · §6 riesgo de datos y S6", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "Archivos · Notas FA-128", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "seccion": "sha 8c36024", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/bloques/3/05-rev-seguridad.json", "seccion": "formato del informe y qué ya se barrió en la tanda", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "seccion": "el servidor revalida", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "versión 3 · alcance", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad · email en el cuerpo, nunca en la URL", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§Firmas y webhooks · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Pantalla y servidor", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase (110-150): cabeceras y qué no se registra", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un filtro de PostgREST que se arma por interpolación es seguro cuando cada pieza es un literal de un tipo unión o un set constante y el id va con encodeURIComponent; el dato que llega del webhook solo viaja en el cuerpo JSON.",
+      "causa_raiz": "RF-97 suma a la URL del PATCH un `or=(…not.in.(…))` con la secuencia y los estados de salida. Si la secuencia saliera del texto de la etiqueta de Brevo, un webhook con el Bearer podría torcer el filtro.",
+      "solucion": "Verificado: `secuencia` es `SecuenciaMedida` (literal de la tabla `CODIGOS_MEDIDOS`, elegida por regex anclada `^…$`), `ESTADOS_FUERA` es un `ReadonlySet` fijo, `leadId` va con `encodeURIComponent` (línea 436) y `deps.codigo` entra solo en el cuerpo de `correo_eventos` (líneas 342-355). C1 a C5 y C11 afirman además que ninguna URL contiene `@` ni `%40`.",
+      "prevencion": "Al revisar una URL de PostgREST nueva, seguir cada `${…}` hasta su origen: si alguno nace del cuerpo de una petición externa sin pasar por un tipo cerrado o un `encodeURIComponent`, es hallazgo alto.",
+      "firma": "api/filtro-postgrest-solo-con-literales",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-97", "RN-27"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 405, "extracto": "return `&correo_secuencia=eq.${secuencia}&or=(correo_estado.is.null,correo_estado.not.in.(${fuera}))`;" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 788, "extracto": "const secuenciaDelCodigo = (codigo: string): SecuenciaMedida => CODIGOS_MEDIDOS.find(([patron]) => patron.test(codigo))?.[1] ?? \"se\";" },
+        { "comando": "grep -nE 'logger\\.(log|error)|aLosLogs\\(' src/lib/correos/secuencia-escritura.ts | grep -iE 'email|enlace|nombre|destinatario|link'", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba existente: `rutas.test.ts` › «RF-97 · C4» afirma la URL literal del PATCH y `sinEmailEnUrlS1` sobre todas las llamadas.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "En PostgREST `col=not.in.(…)` descarta las filas con `col` nulo: un filtro «cualquiera salvo los estados de salida» necesita `or=(col.is.null,col.not.in.(…))`, y un filtro `eq.activo` en un segmento cuyo estado en curso puede ser nulo deja a la persona recibiendo correo después de rebotar.",
+      "sintoma": "El bloque de integración (01-spec-INT-1 C5 y C6) midió que el rebote duro de S2 o S3 con `correo_estado=eq.activo` no cambiaría ninguna fila: S3 corre con estado nulo, `terminado`, `agendo` o `pausado`.",
+      "causa_raiz": "SE y S1 siempre están `activo` mientras corren; los segmentos de la campaña no cambian el estado al enviar, así que el filtro heredado era un falso «seguro» que en la práctica no escribía nada.",
+      "solucion": "El constructor armó `condicionDeSalida`: `eq.activo` para S1, SE y la conversión; `or=(is.null, not.in.(ESTADOS_FUERA))` solo para el rebote de S2 a S4, con `correo_secuencia=eq.<seg>` para no tocar a quien ya pasó a otra secuencia. C4 lo afirma literal para los cuatro casos y comprueba que S1 y SE siguen sin `or=`.",
+      "prevencion": "Al revisar una escritura condicionada en Supabase, preguntar qué valores puede tener la columna del filtro en ese segmento (incluido NULL) y si un rebote o una baja que no escribe nada deja a alguien recibiendo correo: ese es el riesgo de datos, no la escritura de más.",
+      "firma": "api/postgrest-not-in-excluye-nulos",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-97", "RN-27", "RN-19"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 402, "extracto": "function condicionDeSalida(tipo: string, secuencia: SecuenciaMedida): string {\n  if (tipo === \"rebote\" && SEGMENTOS_CAMPANA.has(secuencia)) {" },
+        { "ruta": "src/lib/email/rutas.test.ts", "linea": 910, "extracto": "expect(url, codigo).toContain(\"or=(correo_estado.is.null,correo_estado.not.in.(baja,rebote,queja,convertido))\");" },
+        { "ruta": ".fabrica/tareas/153/01-spec.md", "linea": 50, "extracto": "Rebote de S2 a S4 (corrección pedida por el bloque de integración): … el filtro `correo_estado=eq.activo` … no calza con S2 ni S3" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'not\\.in\\.\\(' src/lib --include=*.ts | grep -v 'is\\.null' debe salir vacío (todo `not.in` sobre una columna anulable va con su `is.null`).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Los patrones de código `s3-e\\d*`, `s3-c\\d*` y `s4-e\\d*` no tienen tope de dígitos: una etiqueta autenticada de cualquier largo pasa y se guarda tal cual en `correo_eventos.codigo`.",
+      "causa_raiz": "La spec exige reconocer `s3-e12`, `s3-c12` y `codigoCorreoS3(30)`, y el constructor eligió `[1-9]\\d*` para no limitar la campaña.",
+      "solucion": "Hallazgo bajo en `05-rev-seguridad.json`: acotar a `[1-9]\\d{0,2}`. No bloquea: solo lo puede mandar quien tiene el Bearer del webhook y el valor nunca entra en una URL.",
+      "prevencion": "Un patrón que acepta un dato externo para guardarlo en la base lleva tope de largo aunque la columna sea texto libre.",
+      "firma": "api/patron-externo-sin-tope",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 732, "extracto": "const CODIGO_S3 = /^s3-(?:e[1-9]\\d*|c[1-9]\\d*|invita)$/;" },
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 735, "extracto": "const CODIGO_S4 = /^(?:s4-e[1-9]\\d*|boletin-\\d{4}-(?:0[1-9]|1[0-2]))$/;" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE '\\\\d\\*' src/lib/correos/secuencia-escritura.ts debe salir vacío tras acotar.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "En un bloque de tanda, el diff que se revisa entero es el del bloque (desde su commit de mezcla con dev, `e0c066b..HEAD`); el barrido de secretos y datos personales va sobre el diff completo contra origin/dev, y se comprueba que el sha del gate cubre HEAD.",
+      "causa_raiz": "La rama de la tanda trae 118 archivos de cuatro bloques; releer los de bloques cerrados repetiría sus revisiones sin señal nueva, pero saltarse el barrido global dejaría pasar un secreto colado en cualquier commit.",
+      "solucion": "`git diff e0c066b..HEAD --stat -- src/` (3 archivos, los de §4), `git diff 8c36024..HEAD --name-only -- . ':(exclude).fabrica'` (vacío), `git diff origin/dev...HEAD --name-only | grep -vE '^src/|^\\.fabrica/tareas/153/'` (vacío) y el barrido de líneas agregadas del diff completo por secretos, hosts reales y datos personales (sin coincidencias nuevas).",
+      "prevencion": "Antes de leer código en una tanda: ubicar el commit de mezcla del bloque en `git log`, medir el diff del bloque, comprobar el sha del gate y barrer el diff completo; después leer enteros solo los archivos del bloque.",
+      "firma": "metodo/revision-de-bloque-en-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff e0c066b..HEAD --stat -- src/", "extracto": "src/lib/correos/secuencia-escritura.ts |  86 ++++++++--\n src/lib/email/rutas.test.ts            | 278 +++++++++++++++++++++++++++++++++\n src/lib/email/rutas.ts                 |   8 +-" },
+        { "comando": "git diff 8c36024837d96186ce464745d3b5186176d93f2c..HEAD --name-only -- . ':(exclude).fabrica'", "extracto": "(sin salida)" },
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -vE '^src/|^\\.fabrica/tareas/153/'", "extracto": "(sin salida)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

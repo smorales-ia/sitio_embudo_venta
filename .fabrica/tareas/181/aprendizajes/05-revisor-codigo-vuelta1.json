@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T04:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/03-construccion.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06, RO-08", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un texto de correo prometía que el motivo queda en los logs, pero ningún log lo lleva: al redactar un aviso, comprobar en el código lo que el texto afirma.",
+      "causa_raiz": "La spec fijó el texto sin mirar qué campos registra el log salida_fallida.",
+      "prevencion": "El redactor verifica con grep cada afirmación de un texto sobre logs o reintentos antes de fijarlo como literal.",
+      "firma": "spec/texto-afirma-algo-no-verificado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 494, "extracto": "evento: \"salida_fallida\", destino: \"crm\", id, intentos, estado (sin el error)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

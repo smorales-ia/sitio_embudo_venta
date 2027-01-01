@@ -1,0 +1,343 @@
+{
+  "nivel": "alto",
+  "motivos": [
+    "script: .fabrica/tareas/153/estado.json — alto — tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 5 bloques",
+    "script: * — medio — más de 400 líneas cambiadas (1331)",
+    "script: src/components/BoletinPie.tsx — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/components/BoletinPie.tsx — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/components/SiteFooter.tsx — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/components/SiteFooter.tsx — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/content/email-campana.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/content/email-campana.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/content/email-campana.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/content/email-campana.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/content/sitio.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/content/sitio.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/boletin.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/boletin.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/boletin.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/boletin.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/correos/secuencia-diagnostico.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/correos/secuencia-diagnostico.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/correos/secuencia-diagnostico.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/correos/secuencia-diagnostico.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/correos/secuencia-escritura.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/correos/secuencia-escritura.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/correos/secuencia-escritura.ts — medio — cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)",
+    "script: src/lib/correos/segmentos.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/email/rutas.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/email/rutas.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/email/rutas.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)",
+    "script: src/lib/email/rutas.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/email/rutas.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/email/rutas.ts — medio — cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)",
+    "script: src/lib/integracion-campana-c.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/integracion-campana-c.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/integracion-campana-c.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)",
+    "script: src/lib/integracion-campana-c.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8c36024 de .fabrica/tareas/153/bloques/4/04-gate.json)",
+    "script: src/lib/integracion-campana.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/integracion-campana.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/lead.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/lead.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/lead.ts — medio — modelo del lead: sus valores son las opciones de las propiedades de HubSpot en producción (src/lib/lead.ts)",
+    "script: src/lib/lead.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/lead.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/registroLead.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/registroLead.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/registroLead.ts — medio — orden de escritura del lead: Supabase primero y HubSpot después (RN-16) (src/lib/registroLead.ts)",
+    "script: src/lib/registroLead.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/registroLead.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/sitio.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/sitio.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/supabase.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/supabase.test.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "script: src/lib/supabase.ts — medio — escritura en la fuente principal de leads (tabla leads de producción) (src/lib/supabase.ts)",
+    "script: src/lib/supabase.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)",
+    "script: src/lib/supabase.ts — medio — cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)",
+    "juicio: (toda la tanda) — alto — el script ya da alto (tanda de 5 bloques); el juicio no lo sube más, lo confirma por sus propias razones: correo saliente real a personas (S3 quincenal, invitaciones, S4 y boletín) y privacidad, que el gate no verifica; el plan docs/campana-marketing/02-plan-construccion-tandas.md §1 la fija «riesgo alto siempre»",
+    "juicio: src/lib/correos/secuencia-diagnostico.ts — alto — encola correos nuevos de marketing (s3-e<n>, s3-invita, boletin-<aaaa-mm>) que n8n entrega con Brevo: escritura irreversible (un correo enviado no se retira) y la entrega real no la ve el gate; depende de la migración 20261230120000_campana_segmentos.sql aplicada en producción (boletin_ultimo_envio, correo_pausado_en), paso fuera del PR",
+    "juicio: src/lib/registroLead.ts — alto — vía pública nueva sin sesión: el alta del boletín (POST /api/lead con correoSecuencia s4) busca por email y hace PATCH de consentimiento_marketing = true a un lead existente, sin doble confirmación; ley 21.719 (CLAUDE.md innegociable 1), lo decide el responsable",
+    "juicio: src/lib/correos/segmentos.ts — alto — saleDeLaBaja (RN-27): un lead en correo_estado = baja vuelve a S1 a S4 si su casilla de marketing queda en true; sumado al alta del pie, cualquiera que conozca un email puede volver a suscribir a quien se dio de baja (/empezar ya lo permitía por el upsert). Es la regla de la spec, pero cambia a quién se le manda marketing y el gate solo lo prueba en memoria",
+    "juicio: src/lib/email/rutas.ts — medio — los eventos de Brevo con las etiquetas nuevas (s2-e<n>, s3-*, s4-e<n>, boletin-*) ahora sacan del marketing por rebote, queja o baja: cambia lo que un evento escribe en leads (skill plataforma-automatizacion)",
+    "juicio: src/lib/supabase.ts · src/lib/lead.ts — medio — toLeadRow escribe correo_secuencia = s4 en el alta y leadSchema acepta un campo nuevo del navegador; HubSpot recibe solo email y casilla (soloConsentimiento), sin propiedad ni valor nuevo; columna leads.correo_secuencia ya existe (20261214120000_embudo_escritura.sql)",
+    "juicio: (gate) — informativo, no baja nada — los «cambió después del gate» de los bloques 1 a 4 son propios de la tanda: el gate del bloque 5 (sha 4c6e5d1) corrió los 7 pasos en verde sobre el código final (git diff 4c6e5d1..HEAD fuera de .fabrica, vacío)",
+    "juicio: descartes — sin subida — los 4 descartes del bloque 3 son de severidad baja (fecha_consentimiento del navegador, carrera lead_por_email/upsert, boletín también en /escritura, clase ring-error-soft sin prueba); ninguna alta descartada. Lógica nueva con test co-ubicado (844/844 pruebas)"
+  ],
+  "auto_merge": false,
+  "script": {
+    "nivel": "alto",
+    "auto_merge": false,
+    "motivos": [
+      {
+        "archivo": ".fabrica/tareas/153/estado.json",
+        "nivel": "alto",
+        "regla": "tanda (varias RF por bloques en un PR): nunca entra sola, la revisa el responsable (T7 · DF-043) · 5 bloques"
+      },
+      {
+        "archivo": "*",
+        "nivel": "medio",
+        "regla": "más de 400 líneas cambiadas (1331)"
+      },
+      {
+        "archivo": "src/components/BoletinPie.tsx",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/components/BoletinPie.tsx",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/components/SiteFooter.tsx",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/components/SiteFooter.tsx",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/content/email-campana.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/content/email-campana.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/content/email-campana.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/content/email-campana.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/content/sitio.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/content/sitio.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/boletin.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/boletin.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/boletin.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/boletin.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/secuencia-diagnostico.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/secuencia-diagnostico.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/secuencia-escritura.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/secuencia-escritura.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/secuencia-escritura.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/correos/segmentos.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/email/rutas.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/email/rutas.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/email/rutas.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/email/rutas.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/email/rutas.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/email/rutas.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/integracion-campana-c.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/integracion-campana-c.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/integracion-campana-c.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha f9af353 de .fabrica/tareas/153/bloques/3/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/integracion-campana-c.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8c36024 de .fabrica/tareas/153/bloques/4/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/integracion-campana.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/integracion-campana.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/lead.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/lead.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/lead.ts",
+        "nivel": "medio",
+        "regla": "modelo del lead: sus valores son las opciones de las propiedades de HubSpot en producción (src/lib/lead.ts)"
+      },
+      {
+        "archivo": "src/lib/lead.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/lead.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/registroLead.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/registroLead.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/registroLead.ts",
+        "nivel": "medio",
+        "regla": "orden de escritura del lead: Supabase primero y HubSpot después (RN-16) (src/lib/registroLead.ts)"
+      },
+      {
+        "archivo": "src/lib/registroLead.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/registroLead.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/sitio.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/sitio.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/supabase.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/supabase.test.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/supabase.ts",
+        "nivel": "medio",
+        "regla": "escritura en la fuente principal de leads (tabla leads de producción) (src/lib/supabase.ts)"
+      },
+      {
+        "archivo": "src/lib/supabase.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 15d6836 de .fabrica/tareas/153/bloques/1/04-gate.json)"
+      },
+      {
+        "archivo": "src/lib/supabase.ts",
+        "nivel": "medio",
+        "regla": "cambió después del gate: el código que entra no es el que probó (sha 8e55b88 de .fabrica/tareas/153/bloques/2/04-gate.json)"
+      }
+    ],
+    "lineas": 1331,
+    "lineas_fabrica": 9521,
+    "lineas_tests": 3035,
+    "archivos": 147,
+    "confirmacion": null
+  }
+}

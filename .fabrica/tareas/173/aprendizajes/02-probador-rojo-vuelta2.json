@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T15:48:00Z",
+  "paso": "pruebas",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Las pruebas de integración de otras tandas fijaban las salidas exactas y no estaban en la spec: el gate quedó rojo",
+      "firma": "spec/pruebas-de-integracion-fuera-de-alcance",
+      "alcance": "factory",
+      "severidad": "media",
+      "confianza": "medida",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Al escribir la spec de un cambio en lo que se encola, buscar con Grep el tipo de salida en src/lib/integracion-*.test.ts",
+      "destino_sugerido": "bitacora",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-escritura.test.ts src/lib/integracion-seguimiento.test.ts", "extracto": "Antes del ajuste: Tests 6 failed | 16 passed (22). Después: Tests 22 passed (22)" }
+      ],
+      "costo": { "vueltas_aprobador": 1 }
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado bloqueó un comando que nombraba node_modules para probar contra la rama de integración; no se rodeó",
+      "firma": "comandos/candado-por-carpeta-nombrada",
+      "alcance": "factory",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": true,
+      "verificable_con_codigo": true,
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "comando": "git archive de origin/dev a una carpeta temporal con un enlace a las dependencias", "extracto": "Bloqueado por el candado de probador-rojo: es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "revisor": "ui",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/components/BoletinPie.tsx",
+      "linea": 29,
+      "detalle": "Sigue de la vuelta 1: focus-visible:outline-accent (líneas 29 y 32) no tiene efecto porque la regla de foco de globals.css está fuera de @layer y gana a las utilidades. En el pie azul marino, el email y las casillas muestran el anillo --brand-focus (cerca de 3:1) y no el naranjo de fondos oscuros.",
+      "sugerencia": "Sumar input a la lista de .fondo-oscuro :where(...) en globals.css (fuera de la tabla de la spec), en otra tarea."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/components/BoletinPie.tsx",
+      "linea": 56,
+      "detalle": "Sigue de la vuelta 1: al pasar a «listo» se desmonta el formulario; el foco de teclado se pierde y el role=status nace ya con su texto, por lo que algunos lectores de pantalla no lo anuncian.",
+      "sugerencia": "Mantener montado el contenedor role=status, o mover el foco al aviso (tabIndex -1)."
+    }
+  ]
+}

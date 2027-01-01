@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T15:30:00Z",
+  "paso": "recepcion",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado por agente, §Carpeta de una tarea", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/issue.md", "seccion": "Cuerpo", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de email marketing y campaña", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.7 y RF-65, RF-66, RF-97, RN-27", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 líneas 200 a 225", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 Tanda C y §1", "util": "si" },
+      { "ruta": "docs/campana-marketing/03-requisitos-para-la-spec.md", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 y §1 (resto no leído)", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/152/tanda.md", "seccion": "bloques 3 y 4", "util": "si" },
+      { "ruta": ".fabrica/tareas/151/estado.json", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "commits.tipos e interfaces", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿El PR de la tanda B (#152) ya está mezclado en dev por completo?",
+        "donde_busco": ["docs/brain/INDICE.md", ".fabrica/tareas/152/estado.json", ".fabrica/tareas/152/tanda.md"],
+        "respuesta_hallada_en": "No: el estado de #152 solo dice fase cerrada con bloques 3 y 4 PARCIAL. La mezcla en dev solo se ve con git, que la recepción no tenía en esta sesión."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "leccion",
+      "resumen": "Una tanda que espera a otra mezclada en dev no puede comprobarlo desde la recepción sin git: se deja como duda.",
+      "sintoma": "El issue #153 pide empezar cuando la tanda B esté mezclada en dev; el estado de #152 dice cerrada pero con bloques parciales.",
+      "causa_raiz": "La recepción solo lee archivos; no hay forma de confirmar una mezcla en el repo desde su herramienta.",
+      "solucion": "Anotar la condición en Dudas para que Sergio la confirme antes de la etiqueta, sin bloquear.",
+      "prevencion": "El director o el estado podrían leer el estado de la tanda dependiente antes de lanzar la siguiente.",
+      "firma": "factory/dependencia-tanda-no-verificable",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-65"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/152/tanda.md", "linea": 5, "extracto": "Fase: cerrada · Etapa: cerrada; bloques 3 y 4 PARCIAL/bloqueada" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

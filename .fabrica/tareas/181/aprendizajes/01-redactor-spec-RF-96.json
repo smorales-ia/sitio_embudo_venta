@@ -1,0 +1,122 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T23:59:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar 7; Innegociables 4", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda; §Candado; §Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-44, RF-61, RF-63, RF-96, §2.7", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 y §2.7.1 (líneas 200–225)", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§4 Tanda D", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6 y §6.7", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06, RO-08", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pasadaCrm, manejarPendientesSalidas, encolarSalida", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.ts", "seccion": "pasadaAvisoAsistencia", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "aviso de asistencia", "util": "si" },
+      { "ruta": "src/content/email-campana.test.ts", "seccion": "RF-64 · C1 tal cual", "util": "si" },
+      { "ruta": "src/lib/integracion-cerebro.test.ts", "seccion": "modelo de filtros PostgREST", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es el texto literal del aviso de RF-96 al dueño?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §2.7.1", "docs/campana-marketing/01-diseno-construccion.md §6", "docs/campana-marketing/02-plan-construccion-tandas.md §4"]
+      },
+      {
+        "pregunta": "¿Cómo se reintenta a mano una salida que quedó fallida?",
+        "donde_busco": ["docs/brain/", "docs/campana-marketing/", "src/lib/salidas.ts"],
+        "respuesta_hallada_en": "src/lib/salidas.ts:479 (la pasada crm solo lee estado=pendiente e intentos<5): basta volver esos dos campos"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-96 fija el contenido del aviso (motivo y cómo reintentar) pero ni la Spec ni el diseño §6 traen su texto literal; la spec propone uno.",
+      "sintoma": "La regla de textos literales (CLAUDE.md innegociable 4, RO-03) exige un documento fuente y no existe para este correo.",
+      "causa_raiz": "RF-96 se agregó a la Spec después del diseño de la campaña, sin su sección de textos en §6.",
+      "solucion": "La spec propone el texto (tabla «Textos del aviso») y lo manda a una §6.9 nueva del diseño; P1 a Sergio, no bloquea.",
+      "prevencion": "Al agregar a la Spec un correo nuevo, sumar en el mismo PR su texto al documento de diseño que prueba el archivo de textos.",
+      "firma": "spec/texto-sin-documento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RO-03"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 212, "extracto": "con el motivo del último intento y qué hacer para reintentarla" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 352, "extracto": "### 6.7 Aviso de asistencia al dueño (única sección de avisos en §6)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep -n \"6.9\" docs/campana-marketing/01-diseno-construccion.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "«Una sola vez por salida» (RF-96) deja sin aviso una segunda caída tras reabrir la salida a mano, al revés de RO-08 (clave por evento).",
+      "sintoma": "La salida importar_estado_s1 es única (clave crm:importar_estado_s1) y no tiene columna que distinga cada caída.",
+      "causa_raiz": "La Spec dice una sola vez; RO-08 pide que la clave cambie con cada evento que puede repetirse.",
+      "solucion": "Se sigue la Spec (clave aviso_importacion_s1:<id>), el correo lo dice y queda P2 a Sergio, no bloquea.",
+      "firma": "spec/aviso-una-vez-por-salida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RO-08"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/brain/reglas/salidas.md", "linea": 26, "extracto": "RO-08 · La clave de una salida cambia con cada evento que debe llegar a la herramienta" },
+        { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "linea": 121, "extracto": "values ('crm', 'importar_estado_s1', 'crm:importar_estado_s1')" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Spec RF-96 llama a src/lib/avisos.ts «la cañería de avisos de servicio de RF-63», pero RF-63 vive en src/lib/correos/asistencia.ts.",
+      "sintoma": "avisos.ts es de RF-48 (demo de escritura); el aviso de asistencia lo arma correos/asistencia.ts.",
+      "causa_raiz": "La Spec nombra la cañería por su función y no por el archivo que la implementa.",
+      "solucion": "La spec sigue la Spec (va en avisos.ts) y lo anota como supuesto S3.",
+      "prevencion": "Al citar una cañería compartida en la Spec, nombrar el archivo de cada requisito que la usa.",
+      "firma": "spec/caneria-avisos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-63", "RF-48"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 2, "extracto": "Avisos de la demo de la oferta escritura (Spec RF-48)" },
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 179, "extracto": "export async function pasadaAvisoAsistencia" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep -n \"pasadaAvisoAsistencia\" src/lib",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Los modelos PostgREST de las pruebas de integración lanzan «filtro no modelado»: la spec limita la pasada nueva a filtros eq.",
+      "causa_raiz": "Una lectura nueva dentro de POST /api/salidas/pendientes corre en todas las integraciones que llaman esa ruta.",
+      "solucion": "Supuesto S4 y C11: filtros solo eq. y las integraciones sin cambios.",
+      "firma": "tests/modelo-postgrest-filtros",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-03"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-cerebro.test.ts", "linea": 94, "extracto": "throw new Error(`filtro no modelado: ${columna}`)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/integracion-campana.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T04:45:00Z",
+  "paso": "auditoria-bloque-1",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA-137 · CE1-CE4 · Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "seccion": "§3 · §5 · Textos del aviso", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-96 · §2.7", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 líneas 200-225", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06 · RO-08", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "La cola de salida · Los workflows", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase · Secretos", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué correos frena exactamente la importación de S1 pendiente (y cuáles no)?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/brain/reglas/salidas.md", "Spec §2.7"],
+        "respuesta_hallada_en": "src/lib/correos/secuencia-diagnostico.ts:1056-1070 y src/lib/salidas.ts:660-695: S1-S4 y segmentos sí; recordatorios de cita y aviso de asistencia no"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "Cada promesa de un correo de servicio se verifica contra la línea de código que la cumple, no contra la spec que la fija.",
+      "sintoma": "El cierre prometía que el motivo quedaba en los logs y el asunto decía que se detenía «la S1»: dos afirmaciones que el código no cumplía hasta que se corrigieron antes de la auditoría.",
+      "causa_raiz": "Los textos de un correo salen de la spec y se prueban «tal cual» (RO-03), pero la prueba tal cual no mide si lo que dicen es verdad en el código.",
+      "solucion": "En la auditoría se armó una tabla afirmación → evidencia (ruta:línea) para las 9 afirmaciones del correo: intentos, filtros de la cola, la línea SQL contra la migración, el intervalo del workflow y la línea de log.",
+      "prevencion": "Cuando una spec fija el texto de un correo operativo, el auditor (y el revisor-codigo) recorren cada afirmación con una evidencia de código; una afirmación sin evidencia es hallazgo.",
+      "firma": "metodo/promesas-del-correo-contra-codigo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RO-03", "RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 307, "extracto": "evento: \"aviso_importacion_s1_ya_avisado\" … motivo: fila.data.error?.trim() || avisoImportacionS1.sinMotivo" },
+        { "ruta": "n8n/workflows/pruebas/embudo-salidas.json", "linea": 10, "extracto": "\"minutesInterval\": 10" },
+        { "ruta": "src/lib/salidas.ts", "linea": 480, "extracto": "&destino=eq.crm&tipo=in.(…)&estado=eq.pendiente&intentos=lt.5" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/auditor-ciego.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El asunto «Los correos del Diagnóstico están detenidos» abarca más de lo que se frena: los recordatorios de la cita y el aviso de asistencia siguen saliendo.",
+      "sintoma": "pasadaSecuenciaDiagnostico y pasadaSegmentos se frenan sin la importación; pasadaAvisoAsistencia y embudo-recordatorios no la miran.",
+      "causa_raiz": "El asunto resume en una línea lo que la introducción del correo sí acota («de seguimiento … ni el boletín»).",
+      "solucion": "Texto de producto fijado por la spec (C2): queda en P1 para Sergio; una opción es «Los correos de seguimiento del Diagnóstico están detenidos».",
+      "firma": "spec/asunto-mas-amplio-que-lo-frenado",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-63"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 1058, "extracto": "if (!deps.importacionS1Hecha) { logger.log(… \"s1_esperando_importacion\" …); return; }" },
+        { "ruta": "src/lib/salidas.ts", "linea": 692, "extracto": "await pasadaAvisoAsistencia({ ...secuencia, emailDueno: deps.emailDueno });" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "regla_aplicada",
+      "resumen": "La marca «ya se avisó» como fila de la propia cola con clave recalculable evitó migración y absorbe dos pasadas simultáneas (RO-06); el apartarse de RO-08 quedó declarado en la spec y en el correo.",
+      "firma": "tests/marca-en-la-cola-sin-columna",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RO-06", "RO-08", "RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 240, "extracto": "claveAvisoImportacionS1 = (salidaId) => `aviso_importacion_s1:${salidaId}`" },
+        { "ruta": "supabase/migrations/20261214120000_embudo_escritura.sql", "linea": 42, "extracto": "tipo text not null, … clave text not null unique" },
+        { "comando": "git diff --stat origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "7 archivos; ninguno en supabase/migrations/**" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "vitest «RF-96 · C4 · no avisa dos veces por la misma salida»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-04",
+      "tipo": "leccion",
+      "resumen": "Una línea de log por pasada (cada 10 min) mientras una salida siga fallida es ruido acotado que la spec debería nombrar cuando la pide como garantía de un texto.",
+      "sintoma": "La spec §3 decía «si existe, no hace nada más con esa fila»; el código agrega aviso_importacion_s1_ya_avisado en cada pasada para cumplir el cierre del correo.",
+      "causa_raiz": "El cierre del correo prometió logs y la spec no dijo qué línea los produce ni con qué frecuencia.",
+      "prevencion": "Si un texto promete «queda en los logs», la spec nombra el evento, sus campos y su frecuencia, como ya hizo con aviso_importacion_s1_sin_destinatario.",
+      "firma": "spec/log-prometido-sin-evento",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/avisos.ts", "linea": 305, "extracto": "// El aviso ya salió y no llega otro: el cierre del correo promete que el motivo queda en los logs … Se repite en cada pasada mientras la salida siga `fallida`." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

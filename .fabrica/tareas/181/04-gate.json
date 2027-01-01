@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "tarea": "181",
+  "bloque": 1,
+  "rf": "RF-96",
+  "carril": "con-codigo",
+  "modo": "completo",
+  "resultado": "verde",
+  "comandos": [
+    { "nombre": "test", "estado": "verde", "detalle": "65 archivos · 855 pruebas" },
+    { "nombre": "typecheck", "estado": "verde", "detalle": "0 errores" },
+    { "nombre": "lint", "estado": "verde", "detalle": "0 errores · 28 avisos previos" },
+    { "nombre": "spec:check", "estado": "verde", "detalle": "118 archivos · 0 errores · 0 avisos" },
+    { "nombre": "brain:check", "estado": "verde", "detalle": "0 errores" },
+    { "nombre": "build", "estado": "verde", "detalle": "compila" }
+  ],
+  "nota": "Gate corrido por el director de la sesión, no por la rutina de la fábrica: esta tanda se construyó a mano porque el flujo de la fábrica no podía continuarla."
+}

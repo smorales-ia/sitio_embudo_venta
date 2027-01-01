@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "alta",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 734,
+      "detalle": "Los eventos de Brevo de los correos S2 se pierden. n8n manda tags [s2-e<n>], pero codigoCorreoDelEvento solo reconoce se-e<n> y s1-e<n>, así que manejarEventoBrevo (src/lib/email/rutas.ts:142-143) responde 200 sin escribir nada. Una queja de spam, una baja hecha en Brevo o un rebote duro sobre s2-e2 no quedan en Supabase: consentimiento_marketing sigue en true y decisionS2 manda igual s2-e3 tres días después (RF-36, RN-27, ley 21.719). La baja por el enlace o por List-Unsubscribe de la app sí funciona. El archivo no está en la tabla §4 del bloque y la spec INT-1 tampoco lo cubre (FA-128: el director tiene que saber que se amplía el alcance).",
+      "sugerencia": "En secuencia-escritura.ts: agregar CODIGO_S2 = /^s2-e[1-3]$/; sumar \"s2\" a SecuenciaMedida (línea 384); incluirlo en codigoCorreoDelEvento (línea 734) y en secuenciaDelCodigo (línea 739). En aplicarSalidaSe (línea 410), la condición de soloActivo para s2 debe ser &correo_secuencia=eq.s2&or=(correo_estado.is.null,correo_estado.eq.agendo), porque S2 en curso no está en activo y el rebote no lo sacaría. La prueba la escribe la etapa 2: un evento spam y uno hard_bounce con etiqueta s2-e2 quedan escritos en correo_eventos y leads. Sumar el archivo a §4 (de este bloque o de INT-1)."
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 378,
+      "detalle": "codigoDeLaBaja solo distingue s1; para correo_secuencia = 's2' cae en codigoCorreoSe(correo_paso). Quien se da de baja desde un correo S2 (correo_paso = 3 heredado de S1) queda en correo_eventos con codigo se-e3, un correo de la oferta escritura que nunca recibió. Con este bloque es la primera vez que un lead en s2 recibe un enlace de baja de S2. Ensucia la medición de bajas por segmento (diseño §7).",
+      "sugerencia": "Antes del retorno final de codigoDeLaBaja: if (fila.secuencia === \"s2\") return \"s2\"; (correo_paso es el de S1 y no sirve para nombrar el correo de S2). Va en el mismo cambio del hallazgo anterior, con su caso de prueba de etapa 2."
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 216,
+      "detalle": "DURACION_CITA_MS queda exportada dos veces con el mismo valor (aquí y en src/lib/correos/asistencia.ts:29, del bloque 2), y el plazo de 72 horas de RF-64 también: S2_MARCA_HASTA_MS (línea 222) y VENTANA_AVISO_MS (asistencia.ts:33). Dos fuentes para una regla (FA-05, FA-55): si cambia una, el aviso y S2 calculan distinto fin de cita o distinto plazo.",
+      "sugerencia": "Mover DURACION_CITA_MS y el plazo (p. ej. MARCA_ASISTENCIA_HASTA_MS = 72 h) a src/lib/correos/motor.ts, que no importa a ninguno de los dos, e importarlos en secuencia-diagnostico.ts y asistencia.ts (VENTANA_AVISO_MS y S2_MARCA_HASTA_MS toman ese valor). Ninguna prueba importa estos nombres hoy."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 525,
+      "detalle": "El PATCH de marca de S2 con correo_estado = terminado no lleva condición de estado; una baja o queja que llegue entre la lectura y el PATCH queda pisada por 'terminado' (el consentimiento sigue en false, así que no salen más correos). El cierre a los 15 días sí la lleva. S1 tiene el mismo patrón.",
+      "sugerencia": "Opcional: que entregarCorreo reciba un filtro extra y S2 pase &or=(correo_estado.is.null,correo_estado.eq.agendo), el mismo del cierre."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-diagnostico.ts",
+      "linea": 320,
+      "detalle": "citaActual devuelve null si cualquier cita agendada o hecha no trae inicio, aunque sea antigua: ese lead queda en s2 sin correos y sin cierre a los 15 días. Está declarado como desvío en 03-construccion.md.",
+      "sugerencia": "Opcional: dejarlo así y anotarlo en el PR, o ignorar las citas sin inicio solo cuando otra cita con inicio tenga reservada más reciente (requiere leer otra columna)."
+    }
+  ]
+}

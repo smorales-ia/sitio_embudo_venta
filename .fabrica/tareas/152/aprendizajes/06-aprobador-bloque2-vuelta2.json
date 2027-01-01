@@ -1,0 +1,71 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 152,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:40:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad · §Tanda · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/estado.json", "seccion": "tanda.bloques[1]", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "RF-63 · C1..C16", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "tabla Cn → test · Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "seccion": "Pendientes del aprobador (vuelta 2)", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/04-gate.json", "seccion": "ok true, sha ab630f9, 7 pasos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-codigo.json", "seccion": "aprobado, 4 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-seguridad.json", "seccion": "aprobado, sin hallazgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ui.json", "seccion": "aprobado, sin hallazgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ux.json", "seccion": "aprobado, 3 bajas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/06-aprobacion.json", "seccion": "vuelta 1, 4 pendientes", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Los cuatro pendientes de la vuelta 1 se comprobaron con grep en el código, no solo en 03-construccion.md, y el sha del gate es el código final.",
+      "solucion": "grep de botonContorno, del replace con función y de asistio=is.null&select=id; git diff ab630f9 HEAD fuera de .fabrica vacío; tests del candado sin commits después del rojo (6f2d5f1).",
+      "prevencion": "Contrastar cada pendiente con su verificación literal antes de decidir listo (FA-111).",
+      "firma": "metodo/verificar-pendientes-en-codigo",
+      "alcance": "factory",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["FA-111"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "grep -n botonContorno src/app/cita/asistencia/page.tsx", "extracto": "4: import { botonContorno } · 39: className={`${botonContorno} cursor-pointer`}" },
+        { "comando": "grep -n 'asistio=is.null' src/lib/correos/asistencia.ts", "extracto": "320: leads?id=eq.${id}&asistio=is.null&select=id" },
+        { "comando": "git diff --stat ab630f9 HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_tomada",
+      "resumen": "RF-63 · P1 (asistio no vuelve a nulo al reagendar) queda fuera del bloque 2 y debe entrar en el bloque 3 (RN-26) o en INT-1.",
+      "sintoma": "rev-ux baja en asistencia.ts:320: el aviso de una reunión nueva del mismo lead mostraría «Ya estaba marcada».",
+      "causa_raiz": "La spec del bloque 2 lo deja en §3 NO y P1.",
+      "solucion": "Se aprueba el bloque como baja-deuda; el director lo lleva a la spec del bloque 3 o de INT-1.",
+      "firma": "spec/asistencia-reagendar",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-63", "RN-26"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/152/05-rev-ux.json", "linea": 1, "extracto": "Resolverlo en el bloque 3 (RN-26) o en INT-1: dejar asistio en nulo cuando se agenda una cita nueva" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

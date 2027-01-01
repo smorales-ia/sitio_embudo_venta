@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T17:33:00Z",
+  "paso": "pruebas",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§4", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Si un Cn cambia una regla ya probada, buscar la aserción anterior que la contradice antes de cerrar las pruebas; en la vuelta 1 no se corrió segmentos.test.ts y el gate quedó rojo",
+      "firma": "tests/asercion-anterior-contradicha",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "cat .fabrica/tareas/153/04-gate.json",
+          "extracto": "777/778 tests. Falla RN-24 · C15 en src/lib/correos/segmentos.test.ts:622: baja: expected 's2' to be null"
+        },
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/segmentos.test.ts src/lib/correos/secuencia-diagnostico.test.ts src/content/email-campana.test.ts",
+          "extracto": "Test Files 3 passed (3) · Tests 84 passed (84)"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

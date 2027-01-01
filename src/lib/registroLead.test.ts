@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { HUBSPOT_UPSERT_URL } from "@/lib/hubspot";
-import type { Lead } from "@/lib/lead";
+import { leadSchema, type Lead } from "@/lib/lead";
 import { registrarLead } from "@/lib/registroLead";
 
 const supabase = { url: "https://abcdefghijklmnopqrst.supabase.co", key: "sb_secret_x" };
@@ -283,5 +283,152 @@ describe("registrarLead · RN-16 con oferta escritura", () => {
     const supa = eventos.find((e) => e.evento === "lead_supabase_fallido");
     expect(supa?.fila).toMatchObject({ oferta: "escritura", rol: "titular" });
     expect(eventos.some((e) => e.evento === "lead_hubspot_fallido")).toBe(true);
+  });
+});
+
+describe("RF-66 · el alta del boletín en registrarLead", () => {
+  const F = "2027-02-01T12:59:00.000Z";
+  const A = "2027-02-01T13:00:00.000Z";
+  const U = "00000000-0000-4000-8000-000000000066";
+  const EMAIL = "pedro@ejemplo.cl";
+  const REST = `${supabase.url}/rest/v1`;
+  const ALTA = {
+    email: EMAIL,
+    paso: "contacto",
+    aceptaPrivacidad: true,
+    consentimientoMarketing: true,
+    fechaConsentimiento: F,
+    calificacion: "no_es_para_ti",
+    correoSecuencia: "s4",
+  };
+  const FILA = {
+    email: EMAIL,
+    paso_embudo: "contacto",
+    calificacion: "no_es_para_ti",
+    consentimiento_marketing: true,
+    fecha_consentimiento: F,
+    privacidad_aceptada_en: A,
+    correo_secuencia: "s4",
+  };
+  const SOLO_CONSENTIMIENTO = {
+    email: EMAIL,
+    iapro_consentimiento_marketing: "true",
+    iapro_fecha_consentimiento: F,
+  };
+
+  /** Supabase responde `lead_por_email` con `existentes` (o `caido` a todo) y HubSpot 200. */
+  function servicios(o: { existentes?: unknown[]; caido?: number } = {}) {
+    return vi.fn<typeof fetch>(async (url, init) => {
+      const u = String(url);
+      if (u.startsWith(HUBSPOT_UPSERT_URL)) return new Response(null, { status: 200 });
+      if (o.caido) return new Response("{}", { status: o.caido });
+      if (u === `${REST}/rpc/lead_por_email`) return Response.json(o.existentes ?? []);
+      return new Response(null, { status: init?.method === "PATCH" ? 204 : 201 });
+    });
+  }
+  const llamadas = (f: ReturnType<typeof servicios>) =>
+    f.mock.calls.map(([url, init]) => ({
+      url: String(url),
+      metodo: init?.method ?? "GET",
+      crudo: String(init?.body ?? ""),
+      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+    }));
+  const aHubspot = (f: ReturnType<typeof servicios>) =>
+    llamadas(f).filter((c) => c.url.startsWith(HUBSPOT_UPSERT_URL));
+
+  async function registrar(f: ReturnType<typeof servicios>, sb: typeof supabase | null = supabase) {
+    const logger = loggerSimulado();
+    const r = await registrarLead(leadSchema.parse(ALTA), {
+      supabase: sb,
+      supabaseOptions: { fetchImpl: f, sleep: sinEspera },
+      hubspot: { token: "pat-123", fetchImpl: f, sleep: sinEspera },
+      logger,
+      ahora: () => new Date(A),
+    });
+    return { r, logger };
+  }
+
+  it("RF-66 · C4 · un email nuevo queda en s4 y en HubSpot como lead", async () => {
+    const f = servicios({ existentes: [] });
+    const { r } = await registrar(f);
+
+    const todas = llamadas(f);
+    expect(todas.map((c) => `${c.metodo} ${c.url}`)).toEqual([
+      `POST ${REST}/rpc/lead_por_email`,
+      `POST ${REST}/leads?on_conflict=email`,
+      `POST ${HUBSPOT_UPSERT_URL}`,
+      `POST ${REST}/leads?on_conflict=email`,
+    ]);
+    expect(todas[0].body).toEqual({ p_email: EMAIL });
+    expect(todas[1].body).toStrictEqual(FILA);
+    expect(todas[2].body.inputs).toHaveLength(1);
+    expect(todas[2].body.inputs[0].properties).toStrictEqual({
+      email: EMAIL,
+      lifecyclestage: "lead",
+      iapro_paso_embudo: "contacto",
+      iapro_calificacion: "no_es_para_ti",
+      iapro_consentimiento_marketing: "true",
+      iapro_fecha_consentimiento: F,
+    });
+    expect(todas[3].body).toEqual({ email: EMAIL, hubspot_sincronizado: true, hubspot_intento_en: A });
+    expect(r.status).toBe(200);
+    for (const { url } of todas) {
+      expect(url).not.toContain("@");
+      expect(url).not.toContain("%40");
+    }
+  });
+
+  it("RF-66 · C5 · un lead que ya existe solo guarda la casilla de marketing", async () => {
+    const f = servicios({ existentes: [{ id: U, oferta: "diagnostico", email: EMAIL }] });
+    await registrar(f);
+
+    const parches = llamadas(f).filter((c) => c.metodo === "PATCH");
+    expect(parches).toHaveLength(1);
+    expect(parches[0].url).toBe(`${REST}/leads?id=eq.${U}`);
+    expect(parches[0].body).toStrictEqual({ consentimiento_marketing: true, fecha_consentimiento: F });
+
+    expect(aHubspot(f)).toHaveLength(1);
+    expect(aHubspot(f)[0].body.inputs[0].properties).toStrictEqual(SOLO_CONSENTIMIENTO);
+
+    const enviado = llamadas(f)
+      .map((c) => c.crudo)
+      .join("\n");
+    for (const prohibido of [
+      "no_es_para_ti",
+      '"s4"',
+      "calificacion",
+      "correo_secuencia",
+      "paso_embudo",
+      "iapro_paso_embudo",
+      "lifecyclestage",
+    ]) {
+      expect(enviado).not.toContain(prohibido);
+    }
+  });
+
+  it("RF-66 · C6 · Supabase caído: el alta queda en los logs y no pisa nada", async () => {
+    for (const [sb, evento] of [
+      [supabase, "lead_supabase_fallido"],
+      [null, "lead_sin_supabase"],
+    ] as const) {
+      const f = servicios({ caido: 500 });
+      const { r, logger } = await registrar(f, sb);
+
+      expect(r.status, evento).toBe(202);
+      expect(r.guardadoEnSupabase, evento).toBe(false);
+      const escrituras = llamadas(f).filter(
+        (c) => c.metodo === "PATCH" || c.url.startsWith(`${REST}/leads`),
+      );
+      expect(escrituras, evento).toEqual([]);
+      expect(aHubspot(f), evento).toHaveLength(1);
+      expect(aHubspot(f)[0].body.inputs[0].properties, evento).toStrictEqual(SOLO_CONSENTIMIENTO);
+
+      const lineas = [...logger.log.mock.calls, ...logger.error.mock.calls].map(
+        ([m]) => JSON.parse(String(m)) as Record<string, unknown>,
+      );
+      const delAlta = lineas.filter((l) => l.evento === evento);
+      expect(delAlta, evento).toHaveLength(1);
+      expect(delAlta[0].fila, evento).toStrictEqual(FILA);
+    }
   });
 });

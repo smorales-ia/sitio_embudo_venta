@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T19:50:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/estado.json", "seccion": "tanda.bloques[4]", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "INT-1 §3, §4, C14 y C15", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ux.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-ui.json", "util": "si" },
+      { "ruta": "src/lib/integracion-campana-c.test.ts", "seccion": "nombres de los 13 casos (líneas 651 a 1016)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El bloque de integración de la tanda cerró en la vuelta 1 sin código nuevo: los 13 casos pasaron de entrada porque los bloques 1 a 4 ya habían absorbido los choques que INT-1 medía.",
+      "sintoma": "02-pruebas.md sin rojo, constructor sin archivos, gate verde sobre 4c6e5d1, 4 revisores aprobados con solo 2 hallazgos baja del revisor-codigo (una afirmación de C1 que no mira correo_secuencia/correo_estado y un comentario desfasado en la línea 936).",
+      "causa_raiz": "Las specs de RF-65, RF-66 y RF-97 traían ya los ajustes de las integraciones anteriores (RF-65 · C16, RF-66 · C25) y la corrección del rebote; INT-1 quedó como verificación pura.",
+      "solucion": "Contrastado en disco: C15 segundo comando sin salida, C14 grep de '^-.*it(' = 0, y vitest de las tres integraciones 35/35 en verde. Los 2 hallazgos baja quedan como deuda del test del candado.",
+      "prevencion": "En una tanda, que INT-1 no tenga rojo es esperable si las specs de RF llevaron antes lo que la integración mide; el aprobador lo verifica con los comandos de C14 y C15 en vez de exigir un rojo.",
+      "firma": "factory/tanda-int-sin-rojo",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/04-gate.json", "extracto": "\"sha\": \"4c6e5d1787bba45b8705218a816aa21646a18738\"" },
+        { "ruta": "src/lib/integracion-campana-c.test.ts", "linea": 651, "extracto": "it(\"INT-1 · C1 · S3 cada 15 días y la invitación en el quinto, medidos por el webhook\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

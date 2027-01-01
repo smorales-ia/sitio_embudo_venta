@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T12:06:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§5 y §6", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 (RF-61 a RF-66, RN-26)", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La pantalla de asistencia promete un correo también para quien no marcó la casilla de marketing, que no recibe S2 (RF-62).",
+      "firma": "spec/texto-literal-no-cubre-consentimiento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-62", "RF-63", "RF-64"],
+      "evidencia": [
+        { "ruta": "src/content/email-campana.ts", "linea": 39, "extracto": "En un par de horas le llega el resumen con los próximos pasos." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}
