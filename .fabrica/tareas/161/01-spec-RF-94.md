@@ -99,9 +99,12 @@ La respuesta nunca trae un valor de variable, y el contrato actual de la ruta (R
 CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/161/` · CE2 ninguna línea agregada con un
 secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
 
-**Valores ficticios de las pruebas:** cada secreto se arma con la palabra `ficticio` y letras y números al azar (por
-ejemplo `ficticioHS7qZt2Wv9Kx4`), sin el prefijo de ningún token real, para que el job `secretos` no los confunda;
-`SUPABASE_URL` = `https://abcdefghijklmnopqrst.supabase.co` y `SITIO_URL` = `https://embudo-prueba.example`.
+**Valores ficticios de las pruebas** (los mismos de la spec de integración de esta tanda): cada secreto es de baja
+entropía, solo letras minúsculas y guiones, sin dígitos, sin mayúsculas y sin el prefijo de ningún token real, para
+que el job `secretos` (gitleaks, regla `generic-api-key`) no los confunda con una clave: `HUBSPOT_TOKEN` =
+`hubspot-inventado`, `CALENDLY_TOKEN` = `calendly-de-prueba`, `CALENDLY_WEBHOOK_SECRET` = `webhook-agenda-falso`,
+`N8N_HMAC_SECRET` = `hmac-del-transporte`, `BREVO_WEBHOOK_TOKEN` = `brevo-simulado` y `SUPABASE_SECRET_KEY` =
+`base-secreta-ejemplo`; `SUPABASE_URL` = `https://abcdefghijklmnopqrst.supabase.co` y `SITIO_URL` = `https://embudo-prueba.example`.
 
 **Del cambio:**
 - **C1** · Dado un `env` con `HUBSPOT_TOKEN`, `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET`, `N8N_HMAC_SECRET`,
@@ -118,8 +121,11 @@ ejemplo `ficticioHS7qZt2Wv9Kx4`), sin el prefijo de ningún token real, para que
   (b) Calendly y el CRM responden 500 con un cuerpo que repite cada valor ficticio; (c) sin red para Calendly y el CRM
   · Cuando se llama `respuestaSalud(env, { fetchImpl, cache: crearCacheSalud() })` en cada escenario · Entonces
   `JSON.stringify(cuerpo)` no contiene ningún valor ficticio completo ni ningún tramo de 6 caracteres seguidos de
-  ninguno de ellos, ni `SUPABASE_URL`, ni `abcdefghijklmnopqrst`; la prueba recorre la lista de valores y falla
-  nombrando la variable cuyo valor aparece
+  ninguno de ellos, ni `SUPABASE_URL`, ni `abcdefghijklmnopqrst`; la prueba descarta solo los tramos que forman parte
+  de un nombre fijo del contrato (las claves y estados de §3 «Forma», `PROPIEDADES_CRM` y las claves y valores fijos
+  del cuerpo de `estadoSalud`), que con los valores de arriba son `hubspo`, `ubspot`, `calend`, `alendl`, `lendly`,
+  `webhoo`, `ebhook` y `secret`; los demás tramos (entre ellos todos los que llevan guion) se buscan; la prueba
+  recorre la lista de valores y falla nombrando la variable cuyo valor aparece
   · **Verifica:** `src/lib/salud.test.ts` › «C3 · la respuesta no contiene ningún valor de variable: busca cada secreto ficticio y falla si aparece»
 - **C4** · Dado `HUBSPOT_TOKEN` ficticio, sin `CRM_PROVEEDOR`, y `GET https://api.hubapi.com/crm/v3/properties/contacts`
   que responde 200 con `results` con las 28 de `PROPIEDADES_CRM` más `email` y `firstname` · Cuando se llama

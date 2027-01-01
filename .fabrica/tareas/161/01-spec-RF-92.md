@@ -81,10 +81,10 @@ CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producció
   `fetch` que responde 200 `[]` · Cuando se llama `estadoSalud(env, fetchImpl)` · Entonces en las dos devuelve
   `{ status: 200, cuerpo: { ok: true, supabase: "ok", commit: "desconocido" } }`.
   · **Verifica:** `src/lib/supabase.test.ts` › «C4 · una variable vacía dice desconocido»
-- **C5** · Dado el `env` de C1 más `HUBSPOT_TOKEN: "pat-ficticio-hubspot-123"` y `N8N_HMAC_SECRET: "hmac-ficticio-456"`
+- **C5** · Dado el `env` de C1 más `HUBSPOT_TOKEN: "valor-ficticio-hubspot"` y `N8N_HMAC_SECRET: "valor-ficticio-hmac"`
   · Cuando se llama `estadoSalud(env, fetchImpl)` con `fetch` que responde 200 `[]` · Entonces
   `Object.keys(cuerpo).sort()` es `["commit", "ok", "supabase"]` y `JSON.stringify(cuerpo)` no contiene
-  `sb_secret_x`, `abcdefghijklmnopqrst`, `pat-ficticio-hubspot-123` ni `hmac-ficticio-456`.
+  `sb_secret_x`, `abcdefghijklmnopqrst`, `valor-ficticio-hubspot` ni `valor-ficticio-hmac`.
   · **Verifica:** `src/lib/supabase.test.ts` › «C5 · el cuerpo solo trae ok, supabase y commit»
 - **C6** · Dado el cambio aplicado · Cuando se corre `pnpm typecheck` · Entonces termina con código 0 (el tipo
   `EstadoSalud` declara `commit` y `src/app/api/salud/route.ts` compila sin cambios).

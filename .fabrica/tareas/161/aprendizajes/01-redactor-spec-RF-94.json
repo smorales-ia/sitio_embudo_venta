@@ -19,7 +19,8 @@
       { "ruta": "src/lib/proveedores/crm.ts", "util": "si" },
       { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7, C9", "util": "si" },
       { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
-      { "ruta": "scripts/calendly-suscribir.mjs", "util": "si" }
+      { "ruta": "scripts/calendly-suscribir.mjs", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "seccion": "Datos inventados de todos los casos", "util": "si" }
     ],
     "no_encontrado": [
       {
@@ -89,6 +90,36 @@
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
       "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "error_gate",
+      "resumen": "El job secretos del gate (gitleaks, regla generic-api-key) marcó como clave real un valor inventado de alta entropía (mezcla de mayúsculas y dígitos) escrito en una spec; los valores inventados de secretos en specs y tests van solo en minúsculas y guiones.",
+      "firma": "gate/gitleaks-valor-inventado-alta-entropia",
+      "alcance": "plataforma:gitleaks",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "extracto": "Valores ficticios de las pruebas: hubspot-inventado, calendly-de-prueba, webhook-agenda-falso, hmac-del-transporte, brevo-simulado, base-secreta-ejemplo" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "gitleaks detect sobre el diff de la spec sin hallazgos generic-api-key",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "leccion",
+      "resumen": "Con valores inventados legibles (hubspot-…, calendly-…, webhook-…, …-secreta-…), una prueba de «ningún tramo de 6 caracteres en la respuesta» choca con los nombres de campo (hubspot_token, calendly_webhook, *_secret): el criterio tiene que descartar los tramos que forman parte de los nombres fijos del contrato.",
+      "firma": "spec/tramos-valor-vs-nombres-de-campo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-94"],
+      "evidencia": [{ "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "extracto": "C3 · la prueba descarta solo los tramos que forman parte de un nombre fijo del contrato" }],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida"
     }

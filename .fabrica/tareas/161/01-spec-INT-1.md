@@ -73,10 +73,10 @@ escritura externa es la suscripción de Calendly, que va en C3 y C4 (clase estad
 `COMMIT = "0b078a2c4d5e6f708192a3b4c5d6e7f809112233"` · `SITIO_URL = "https://sitio-prueba.cl"` y
 `DESTINO = "https://sitio-prueba.cl/api/calendly"` · `SUPABASE_URL = "https://abcdefghijklmnopqrst.supabase.co"` ·
 `CRM_ESPEJO_URL = "https://espejo.ejemplo.test/functions/v1/hubspot-espejo"` · Supabase de pruebas de la función
-`https://pruebas.ejemplo.test` con clave `clave-ficticia` · secretos: `HUBSPOT_TOKEN = "ficticioHS7qZt2Wv9Kx4"`,
-`CALENDLY_TOKEN = "ficticioCL3mNp8Rt5Yw1"`, `CALENDLY_WEBHOOK_SECRET = "ficticioCW6bVx2Lq9Hd4"`,
-`N8N_HMAC_SECRET = "ficticioN84kTz7Pm1Gs6"`, `BREVO_WEBHOOK_TOKEN = "ficticioBW9eJr3Uk6Fa2"`,
-`SUPABASE_SECRET_KEY = "ficticioSB5hQw8Nc2Zv7"` · lead `{ email: "persona.prueba@estudio-prueba.cl", nombre: "Persona
+`https://pruebas.ejemplo.test` con clave `clave-ficticia` · secretos: `HUBSPOT_TOKEN = "hubspot-inventado"`,
+`CALENDLY_TOKEN = "calendly-de-prueba"`, `CALENDLY_WEBHOOK_SECRET = "webhook-agenda-falso"`,
+`N8N_HMAC_SECRET = "hmac-del-transporte"`, `BREVO_WEBHOOK_TOKEN = "brevo-simulado"`,
+`SUPABASE_SECRET_KEY = "base-secreta-ejemplo"` · lead `{ email: "persona.prueba@estudio-prueba.cl", nombre: "Persona
 Prueba", empresa: "Estudio Prueba", paso_embudo: "contacto", utm_source: "instagram" }` (la fila de RF-93).
 **Red simulada** (una sola función que reparte por host): `abcdefghijklmnopqrst.supabase.co` → 200 `[]` (o 503 donde el
 caso lo diga); `api.calendly.com` → Calendly con estado compartido como en RF-95 C4 (`GET /users/me` con `USR1` y
