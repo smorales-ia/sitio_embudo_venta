@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:40:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "issue": 161,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3, §5 C1..C6", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "EstadoSalud, commitDesplegado, estadoSalud", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 2 (RF-92) listo en la primera vuelta: gate verde sobre el sha del código, seguridad y código aprobados con solo bajas, C1..C5 con su caso en src/lib/supabase.test.ts y C6 por typecheck.",
+      "sintoma": "Ninguno: la vuelta cerró sin pendientes.",
+      "causa_raiz": "Spec acotada a un archivo de código y un test, con los casos nombrados por la propia Spec RF-92 y el contrato de 503 fijado por C2 y C3.",
+      "solucion": "Se contrastó el diff: después del sha del gate (2630fbc) solo cambió .fabrica/; el constructor no tocó supabase.test.ts (git diff 09a9afa..2630fbc). Las dos bajas (ejemplo de docs/guias/tus-pasos.md:97 y validar el hash en el decisor de INT-1) quedan como deuda.",
+      "prevencion": "El bloque 5 (INT-1) puede tomar la sugerencia de seguridad: aceptar commit solo si calza con ^[0-9a-f]{7,40}$ o es desconocido.",
+      "firma": "aprobador/bloque-chico-primera-vuelta",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/04-gate.json", "extracto": "\"ok\": true, \"sha\": \"2630fbc5ebf0fe65781342708f6a93a7fde37ccb\"" },
+        { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "extracto": "\"veredicto\": \"aprobado\"" },
+        { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "extracto": "\"veredicto\": \"aprobado\"" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --stat 2630fbc..HEAD solo lista .fabrica/; 04-gate.json ok: true",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
