@@ -494,6 +494,13 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
     expect(delDiseno).toEqual(delCodigo);
     // Si el catálogo se vacía, la comparación de arriba se cumple sola: este número lo delata.
     expect(delCodigo).toHaveLength(15);
+    // Y si una línea del diseño queda mal formada (un id de tres dígitos, un pilar 3, un «—» perdido), la expresión de
+    // arriba simplemente no la ve y la prueba pasaría igual. Acá se cuentan todas las que se presentan como entradas
+    // del banco y se exige que cada una haya calzado.
+    const comoEntrada = diseno.match(/- (?:atención|documentos|datos|ventas|contenido|otro) · [^·]+ · pilar /g) ?? [];
+    expect(comoEntrada).toHaveLength(delDiseno.length);
+    // Dos entradas con el mismo asunto pasarían la comparación si se copiaran en los dos lados a la vez.
+    expect(new Set(delCodigo.map((e) => e.asunto)).size).toBe(15);
     // Ningún proceso se queda sin entrada: los seis reciben contenido del banco, no el bloque genérico.
     for (const proceso of PROCESOS) {
       expect(CATALOGO_S3[proceso].filter((e) => e.confirmado).length, proceso).toBeGreaterThan(0);
@@ -545,6 +552,21 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
             expect(`${c.asunto}\n${c.vistaPrevia}\n${c.texto}`).not.toMatch(/[!¡{}]|\[DATO REAL|\[Variante/);
           }
         }
+      }
+    }
+
+    // Lo de arriba arma una entrada por proceso, así que solo mira la primera de cada uno: un `[DATO REAL: …]` o un
+    // signo de exclamación escrito en cualquiera de las otras le llegaría a un lead sin que nada lo detenga. Acá pasan
+    // las 15, una por una, y también por el armado del correo, no solo como texto suelto.
+    for (const proceso of PROCESOS) {
+      for (const entrada of CATALOGO_S3[proceso]) {
+        const c = armarQuincenalS3({ asunto: entrada.asunto, caso: entrada.caso, idea: entrada.idea }, DATOS);
+        expect(`${entrada.asunto}\n${entrada.caso}\n${entrada.idea}`, `${proceso}: ${entrada.asunto}`).not.toMatch(
+          /[!¡{}]|\[DATO REAL|\[Variante/,
+        );
+        expect(`${c.asunto}\n${c.vistaPrevia}\n${c.texto}`, `${proceso}: ${entrada.asunto}`).not.toMatch(
+          /[!¡{}]|\[DATO REAL|\[Variante/,
+        );
       }
     }
   });

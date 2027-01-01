@@ -206,7 +206,7 @@ describe("sitio · textos literales del copy v3", () => {
     expect(boletinPie.boton).toBe("Suscribirme");
     // Estos dos salen de la Respuesta RF-66 · P2 del issue, no del copy.
     expect(boletinPie.enviando).toBe("Suscribiendo…");
-    expect(boletinPie.listo).toBe("Listo, te llega la próxima idea del mes.");
+    expect(boletinPie.listo).toBe("Listo, quedaste inscrito. Te llega una idea al mes a tu correo.");
 
     // Los textos de /empezar se importan de `landing.ts`, no se copian.
     for (const ruta of ["../content/sitio.ts", "../components/BoletinPie.tsx"]) {
