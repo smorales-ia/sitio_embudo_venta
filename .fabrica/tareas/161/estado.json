@@ -2,9 +2,9 @@
   "id": "161",
   "titulo": "Tanda: réplica A · la app lista para la réplica y el espejo del CRM",
   "rama": "fabrica/161-replica-app-espejo-crm",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
-  "riesgo": null,
+  "riesgo": "alto",
   "bloqueo": null,
   "espera": null,
   "historial": [
@@ -259,6 +259,12 @@
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2027-01-01T20:20:52.637Z",
       "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2027-01-01T20:23:50.930Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
     }
   ],
   "tanda": {
@@ -367,7 +373,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "2e1a2a11f1dcc5748e272f15b55d8bf6c054c85b",
         "archivos": [
           "src/lib/integracion-replica-a.test.ts"
         ]

@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 161,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T21:00:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo · Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/bloques/1/01-spec.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/bloques/4/01-spec.md", "seccion": "6. Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/bloques/3/06-aprobacion.json", "seccion": "descartes", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "riesgo.reglas_proyecto", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El SQL de supabase/replica/ y la función de supabase/functions/ no los alcanza ninguna regla del script: solo el juicio los sube a alto.",
+      "sintoma": "riesgo.mjs no nombra supabase/replica/20270101120000_replica.sql ni supabase/functions/hubspot-espejo/index.ts; la tanda sale alta solo por la regla de tanda.",
+      "causa_raiz": "riesgo.reglas_proyecto cubre supabase/migrations/** pero no las otras carpetas de Supabase que se aplican o despliegan a mano.",
+      "solucion": "Juicio: alto para los dos archivos (el gate no los corre contra Postgres ni contra el runtime de Supabase).",
+      "prevencion": "Sumar a riesgo.reglas_proyecto supabase/** en alto (o supabase/replica/** y supabase/functions/**).",
+      "firma": "factory/riesgo-supabase-fuera-de-migrations",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "ningún motivo nombra supabase/replica/ ni supabase/functions/" },
+        { "ruta": "factory.config.json", "extracto": "alto supabase/migrations/** (única regla de Supabase en alto)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla en riesgo.reglas_proyecto: { nivel: alto, patron: supabase/**, motivo: SQL o función de Supabase que el gate no corre contra el servicio, excepto_tests: false }.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "src/instrumentation.ts y src/lib/calendly-suscripcion.ts escriben en la cuenta real de Calendly al arrancar y el script los da bajo.",
+      "sintoma": "El script solo los marca medio por «cambió después del gate», no por lo que hacen.",
+      "causa_raiz": "Ninguna regla cubre el arranque del servidor ni los clientes de Calendly; herramientas[] solo trae los de HubSpot.",
+      "solucion": "Juicio: alto (escritura en producción que la app no deshace y que el gate no puede ver; skill plataforma-automatizacion).",
+      "prevencion": "Sumar src/instrumentation.ts (alto: corre en cada arranque de producción) y src/lib/**/*calendly* (medio como mínimo) a riesgo.reglas_proyecto.",
+      "firma": "factory/riesgo-arranque-y-calendly",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/calendly-suscripcion.ts", "extracto": "POST a https://api.calendly.com/webhook_subscriptions con signing_key, llamado desde register() de src/instrumentation.ts" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Reglas en riesgo.reglas_proyecto: { nivel: alto, patron: src/instrumentation.ts, excepto_tests: true } y { nivel: medio, patron: src/lib/**/*calendly*, excepto_tests: true }.",
+      "severidad": "critica",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "En una tanda, «cambió después del gate» se mide contra los gates de cada bloque y no contra el último, que probó todo: 38 motivos de ruido.",
+      "sintoma": "El script da medio por cada archivo tocado por un bloque posterior al gate de los bloques 1 a 4, aunque el gate del bloque 5 (sha 9c379d7) está verde y git diff 9c379d7 HEAD sin .fabrica no trae cambios.",
+      "causa_raiz": "riesgo.mjs revisa cada 04-gate.json de bloques/<k>/ por separado, en vez de tomar el gate más reciente de la tanda.",
+      "solucion": "Juicio: sin efecto en el nivel (ya alto por tanda); anotado como ruido en los motivos.",
+      "prevencion": "En una tanda, comparar solo contra el sha del gate del último bloque (o el de la raíz si existe).",
+      "firma": "factory/riesgo-gate-por-bloque-en-tanda",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff --stat 9c379d7 HEAD -- . ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "ruta": ".fabrica/tareas/161/bloques/5/04-gate.json", "extracto": "ok: true, sha 9c379d7, 7 pasos en verde" }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Check en riesgo.check.mjs: tanda con bloques 1 y 2, el 2 toca un archivo después del gate del 1 y su propio gate es el último → ningún motivo «cambió después del gate».",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
