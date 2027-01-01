@@ -1,0 +1,92 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T05:35:00Z",
+  "paso": "auditoria-bloque-2",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "FA-137 · CE1-CE4 · Tanda · Auditoría vigente", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/01-spec-INT-1.md", "seccion": "§3 · §5 C1-C10 · §6 S2-S3", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "seccion": "§3 · §5 Textos del aviso", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "La cola de salida · Nunca en tests", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Supabase · Token y ambientes · Nunca en tests", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Tests y gate · Qué mira el auditor", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué camino del adaptador de HubSpot lee un contacto antes de escribir (GET por email) y cuál no?",
+        "donde_busco": ["docs/brain/INDICE.md", ".claude/skills/plataforma-datos/SKILL.md"],
+        "respuesta_hallada_en": "src/lib/proveedores/hubspot-crm.ts:278-311 (solo crearNegocio y moverNegocio leen el contacto; upsertContacto va directo al batch/upsert de src/lib/hubspot.ts:137-151)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "Un doble copiado de otra integración trae una rama muerta con un comentario que describe un camino que el código no recorre",
+      "sintoma": "src/lib/integracion-aviso-importacion.test.ts:310-313 dice que la copia de un upsert_contacto «lee antes el contacto» y responde a GET /crm/v3/objects/contacts/…; en este recorrido nunca hay un GET a HubSpot",
+      "causa_raiz": "La rama se heredó de integracion-campana.test.ts:382-383, donde la ejercitan los negocios de leads escritura; aquí el lead es diagnostico y upsertContacto (hubspot-crm.ts:292-300) solo hace el POST batch/upsert",
+      "solucion": "Borrar la rama o cambiar el comentario por «heredada del patrón; no se ejercita aquí». No afecta ningún Cn: veredicto PASA con hallazgo baja",
+      "prevencion": "Al copiar un doble de otra integración, cada rama que se conserve debe citar la llamada real del código que la provoca (ruta:línea) o borrarse; el revisor-codigo lo puede pedir como regla de los dobles",
+      "firma": "tests/doble-rama-muerta-comentario-falso",
+      "alcance": "plataforma:vitest",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 310, "extracto": "// La copia de un `upsert_contacto` (la encola el trigger cuando S1 escribe en el lead) lee antes el contacto." },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 292, "extracto": "async upsertContacto(fila) { … const r = await upsertContact(propiedadesDeFila(fila, email), opcionesHubspot);" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 137, "extracto": "export async function upsertContact(…) { const r = await pedirConReintentos(HUBSPOT_UPSERT_URL, { method: \"POST\", … }" },
+        { "comando": "grep -n \"negocio\" src/lib/integracion-aviso-importacion.test.ts", "extracto": "420:    crm_negocio_id: null," }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "leccion",
+      "resumen": "alcance.mjs verificar mide el diff commiteado: con el test aún sin seguimiento dijo «CE1 OK · 0 archivos» y no miró el archivo real",
+      "sintoma": "node scripts/fabrica/alcance.mjs verificar 181 → «CE1 OK · 0 archivos, todos en la spec…» y «CE2 OK» mientras src/lib/integracion-aviso-importacion.test.ts (801 líneas) estaba sin commit",
+      "causa_raiz": "El bloque 2 se auditó antes del commit del test; el script compara origin/dev...HEAD y no ve archivos sin seguimiento",
+      "solucion": "El auditor midió CE1 y CE2 a mano sobre el archivo (git ls-files --others y grep de patrones de secreto) y lo dejó anotado en O1",
+      "prevencion": "Lanzar al auditor con el código ya commiteado, o que alcance.mjs verificar avise cuando haya archivos sin seguimiento fuera de .fabrica/ (git ls-files --others --exclude-standard) y los cuente en CE1/CE2",
+      "firma": "factory/alcance-sin-seguimiento",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 181", "extracto": "CE1 OK · 0 archivos, todos en la spec o en .fabrica/tareas/181/\nCE2 OK · ninguna línea agregada calza con un patrón de secreto" },
+        { "comando": "git ls-files --others --exclude-standard | grep -v '^\\.fabrica/'", "extracto": "src/lib/integracion-aviso-importacion.test.ts" },
+        { "comando": "git rev-parse HEAD origin/dev", "extracto": "c720b776bdb0dbf6f14bbf5ead3b042245f80432 (ambos)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "alcance.mjs verificar: si `git ls-files --others --exclude-standard` (sin .fabrica/) no está vacío, imprimir un aviso y sumar esos archivos a CE1 y CE2",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Leer la línea SQL del propio correo y aplicarla al modelo (en vez de copiarla) hace que la integración caiga si el texto y la clave real se separan",
+      "firma": "tests/integracion-lee-el-documento-no-lo-copia",
+      "alcance": "plataforma:vitest",
+      "reglas_relacionadas": ["RF-96", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 526, "extracto": "function aplicarLineaDeSergio() { const texto = String((avisos()[0].carga as Fila).texto); const linea = texto.split(\"\\n\").find((l) => l.startsWith(\"update public.salidas\")) …" },
+        { "ruta": ".fabrica/tareas/181/01-spec-INT-1.md", "linea": 281, "extracto": "S3 · … La línea de Sergio se aplica al modelo leyendo sus valores del correo, no copiándolos: así C4 falla si el texto del correo y la clave real se separan." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
