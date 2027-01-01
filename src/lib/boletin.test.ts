@@ -35,7 +35,7 @@ const VALIDO: Formulario = { email: " Pedro@Ejemplo.cl ", aceptaPrivacidad: true
 const ERROR_EMAIL = "Escribe un email válido, por ejemplo nombre@tuempresa.cl.";
 const ERROR_PRIVACIDAD = "Para continuar debes aceptar la política de privacidad.";
 const RESUMEN = "Revisa los campos marcados para continuar.";
-const LISTO = "Listo, te llega el próximo caso del mes.";
+const LISTO = "Listo, quedaste inscrito. Te llega una idea al mes a tu correo.";
 
 function erroresDe(formulario: Formulario): Record<string, string> {
   const r = boletinSchema.safeParse(formulario);

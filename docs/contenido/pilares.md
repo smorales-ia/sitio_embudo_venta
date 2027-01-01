@@ -18,13 +18,20 @@ Roadmap, Fase 0 (entregable 0.5) y Fase 3. Ordenan los 30 guiones de [guiones.md
 
 **Objetivo:** que el dueño vea una tarea que hace todas las semanas resuelta en pantalla y piense «esto pasa en mi empresa». Es el pilar que más alcance busca: ganchos amplios, demos simples, un solo proceso por video.
 
-**De qué se habla:** las cinco tareas que la landing pregunta en «¿Qué te quita más horas hoy?»:
+**De qué se habla:** las tareas que la landing pregunta en «¿Qué te quita más horas hoy?», con el texto que la landing
+usa hoy (`src/content/landing.ts`, pregunta `proceso`):
 
 - Responder clientes por WhatsApp o correo.
 - Cotizaciones, contratos o documentos.
 - Ingresar datos y mantener planillas.
 - Prospectar y hacer seguimiento de ventas.
-- Informes y resúmenes que hoy se arman a mano.
+- Crear contenido para redes.
+- Otra cosa (quien no se reconoce en ninguna).
+
+> Hasta el 31-dic-2026 esta lista decía «las cinco tareas» y ponía «Informes y resúmenes que hoy se arman a mano» en
+> quinto lugar, que la landing no pregunta: esos casos quedaron dentro de «Ingresar datos y mantener planillas» (los
+> guiones v05 y v10). Faltaban «Crear contenido para redes» y «Otra cosa», que la landing sí pregunta y para las que el
+> banco del correo sí tiene entradas (diseño de la campaña §6.4).
 
 **Cómo se ve:** la tarea hecha a mano durante 5 segundos y después la misma tarea resuelta, con datos ficticios.
 
