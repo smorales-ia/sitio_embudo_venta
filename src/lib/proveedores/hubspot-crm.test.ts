@@ -623,3 +623,38 @@ describe("RF-61 · estado de correo en el adaptador de HubSpot", () => {
 probarContratoCrm("hubspot", (escenario) =>
   adaptador(escenario === "arriba" ? crearFetch() : crearFetchCaido()),
 );
+
+describe("RF-94 · propiedades de contactos", () => {
+  const URL_PROPIEDADES = `${BASE}/crm/v3/properties/contacts`;
+  type ConLectura = { propiedadesFaltantes?: (nombres: readonly string[]) => Promise<string[]> };
+  const lector = (fetchImpl: typeof fetch) => adaptador(fetchImpl) as ReturnType<typeof adaptador> & ConLectura;
+
+  it("C16 · propiedadesFaltantes lee las propiedades de contactos sin exponer el token", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => json(200, { results: [{ name: "iapro_rol" }, { name: "email" }] }));
+    const crm = lector(fetchImpl);
+    expect(typeof crm.propiedadesFaltantes).toBe("function");
+
+    await expect(crm.propiedadesFaltantes!(["iapro_rol", "iapro_plazo"])).resolves.toEqual(["iapro_plazo"]);
+    const llamadas = llamadasDe(fetchImpl);
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0].method).toBe("GET");
+    expect(llamadas[0].url).toBe(URL_PROPIEDADES);
+    expect(new Headers(llamadas[0].headers).get("authorization")).toBe(`Bearer ${TOKEN}`);
+
+    const prohibido = vi.fn<typeof fetch>(async () => json(403, { message: `sin permiso para ${TOKEN}` }));
+    const sinRed = vi.fn<typeof fetch>(async () => {
+      throw new TypeError(`fetch failed ${TOKEN}`);
+    });
+    for (const fallo of [prohibido, sinRed]) {
+      const error = await lector(fallo)
+        .propiedadesFaltantes!(["iapro_rol"])
+        .then(
+          () => null,
+          (e: unknown) => e,
+        );
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).not.toContain(TOKEN);
+      expect(fallo).toHaveBeenCalled();
+    }
+  });
+});

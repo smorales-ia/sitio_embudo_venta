@@ -2,8 +2,8 @@
   "id": "161",
   "titulo": "Tanda: réplica A · la app lista para la réplica y el espejo del CRM",
   "rama": "fabrica/161-replica-app-espejo-crm",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -139,6 +139,12 @@
       "resultado": "bloque 3/5 «configuración en GET /api/salud»: empieza",
       "fecha": "2027-01-01T19:36:49.238Z",
       "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T19:39:57.710Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
     }
   ],
   "tanda": {
@@ -187,7 +193,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "ff1af7d91a48bc88fc28758935a62489d0ff44b5",
         "archivos": [
           "src/lib/supabase.test.ts",
           "src/lib/supabase.ts"
@@ -200,9 +206,9 @@
           "RF-94"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
