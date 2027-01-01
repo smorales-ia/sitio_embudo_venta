@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue bloque 4/5 «suscripción de Calendly al arrancar»",
+    "desde": "2027-01-01T19:52:59.927Z",
+    "ultima": "2027-01-01T19:52:59.927Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -175,6 +179,12 @@
       "resultado": "bloque 4/5 «suscripción de Calendly al arrancar»: empieza",
       "fecha": "2027-01-01T19:52:47.016Z",
       "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/5 «suscripción de Calendly al arrancar»",
+      "fecha": "2027-01-01T19:52:59.927Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
     }
   ],
   "tanda": {
@@ -240,7 +250,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "e5ad23e1eb7c5fbb0b63abbdc6922b8492cb3107",
         "archivos": [
           "docs/guias/tus-pasos.md",
           "src/app/api/salud/route.ts",
