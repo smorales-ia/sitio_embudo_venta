@@ -1,0 +1,89 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T17:00:00Z",
+  "paso": "spec",
+  "issue": 161,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-92.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-95.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 y §7.9 (líneas 491-508)", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/app/api/salud/route.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La caché de un día de calendly_webhook (RF-94) puede guardar no_suscrito si la salud se lee antes de que RF-95 termine de suscribir al arrancar.",
+      "sintoma": "Juntas, RF-94 y RF-95 dejan una ventana tras cada despliegue en que la salud diría no_suscrito por 24 h aunque la suscripción ya exista.",
+      "causa_raiz": "RF-94 fija la caché de un día sin excepción y RF-95 lanza la suscripción sin esperar; ninguna de las dos habla de la otra.",
+      "solucion": "P1 de 01-spec-INT-1.md, sin bloquear; las pruebas de integración usan una caché nueva para cada lectura.",
+      "prevencion": "Cuando una RF cachea un estado que otra RF cambia, preguntar quién invalida la caché.",
+      "firma": "spec/cache-salud-vs-suscripcion-al-arrancar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-94", "RF-95", "RF-90"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 500, "extracto": "con caché de un día, `calendly_webhook` (`suscrito`, `no_suscrito` o `sin_token`)" },
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-95.md", "extracto": "lanza `asegurarSuscripcionCalendly()` **sin esperar** su respuesta (S6)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "Las specs de RF-94 y RF-95 dan la tanda por alta «por la migración del bloque 1», pero RF-93 S1 sacó el SQL de supabase/migrations: el alto queda solo por juicio.",
+      "sintoma": "01-spec-RF-94.md §6 y 01-spec-RF-95.md §6 citan supuesto de la recepción (migración en supabase/migrations) que la spec del bloque 1 descartó.",
+      "causa_raiz": "Las specs de una tanda se redactan en paralelo y heredan el riesgo previsible de la recepción sin releer la spec base.",
+      "solucion": "01-spec-INT-1.md §6 lo avisa y C9 comprueba que no hay archivo en supabase/migrations; el revisor-riesgo debe subir a alto por juicio (RF-95 Calendly en production).",
+      "prevencion": "En la spec de integración, contrastar el «Nivel esperado» de cada spec hermana con la tabla §4 de la spec base.",
+      "firma": "spec/riesgo-tanda-heredado-de-recepcion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "extracto": "La tanda entera ya sale `alta` por la migración del bloque 1." },
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "extracto": "S1 · El SQL de la réplica va en `supabase/replica/`, no en `supabase/migrations/`." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff origin/dev...HEAD --name-only -- supabase/migrations ':(exclude).fabrica' vacío (C9 de 01-spec-INT-1.md)",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Spec §7.8 dice que cada uno de RF-92 a RF-95 «entra con su propio issue», y el issue #161 los pide juntos en una tanda.",
+      "sintoma": "El encabezado de §7.8 y el plan de tandas (tanda A) no coinciden en cómo entran los cuatro cambios.",
+      "causa_raiz": "El plan de tandas se escribió después del texto de §7.8 y no se ajustó la frase.",
+      "solucion": "Se sigue el issue (reglas-proyecto permite la tanda cuando el issue la pide); S4 de 01-spec-INT-1.md. Sergio puede quitar la frase de la Spec.",
+      "prevencion": "Al pedir una tanda, revisar si la sección de la Spec fija otro modo de entrada.",
+      "firma": "spec/seccion-7-8-un-issue-por-cambio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-92", "RF-93", "RF-94", "RF-95"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 494, "extracto": "Cada uno entra con su propio issue." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

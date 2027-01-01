@@ -1,0 +1,103 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T16:00:00Z",
+  "paso": "spec",
+  "issue": 161,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/00-recepcion.md", "seccion": "Dudas 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-92.md", "seccion": "forma de la spec hermana", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 RF-95 (línea 501), RF-91", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§0, §2, §4.3, §10.1 H-05, §14 L-14", "util": "si" },
+      { "ruta": "scripts/calendly-suscribir.mjs", "util": "si" },
+      { "ruta": "src/lib/calendly-suscribir.test.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/instrumentation.md", "util": "si" },
+      { "ruta": "node_modules/next/dist/docs/01-app/02-guides/instrumentation.md", "seccion": "Importing runtime-specific code", "util": "si" },
+      { "ruta": "README.md", "seccion": "variables y despliegue, líneas 55-80", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo sabe la app su «propio dominio» al arrancar?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md RF-95", "docs/brain/infra-y-cuentas.md", ".claude/skills/stack-app/SKILL.md"],
+        "respuesta_hallada_en": "src/config/publico.ts urlSitio() (SITIO_URL, publico.sitioUrl o RAILWAY_PUBLIC_DOMAIN)"
+      },
+      {
+        "pregunta": "¿Next.js 16 llama a register() de instrumentation durante next build?",
+        "donde_busco": ["node_modules/next/dist/docs/01-app/02-guides/instrumentation.md", "node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/instrumentation.md"],
+        "respuesta_hallada_en": "Inferido del código: next/dist/server/route-modules/route-module.js:449 espera ensureInstrumentationRegistered y next/dist/build/index.js:1232 fija NEXT_PHASE; la guía no lo dice"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "Con RF-95 deja de ser cierto que CALENDLY_TOKEN «solo lo usa el script, no la app» (README) y que «se usa una sola vez» (skill plataforma-automatizacion).",
+      "sintoma": "README.md:64 y la skill plataforma-automatizacion §Firmas dicen que el token solo sirve para correr el script una vez; desde RF-95 la app lo usa en cada arranque.",
+      "causa_raiz": "Los textos se escribieron cuando la suscripción era un paso humano (H-05).",
+      "solucion": "La spec de RF-95 actualiza README.md (C11); la skill vive en .claude/ y queda para el responsable.",
+      "prevencion": "Cuando una RF convierte un paso humano en paso de la app, buscar con grep el nombre del script y de su variable en README y skills.",
+      "firma": "brain/calendly-token-uso-al-arrancar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-95", "RF-25"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "README.md", "linea": 64, "extracto": "Token personal de Calendly. Solo lo usa el script de suscripción del webhook, no la app." },
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "`CALENDLY_TOKEN` se usa una sola vez, para suscribir el webhook" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c \"no la app\" README.md da 0 (C11 de 01-spec-RF-95.md)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-95 no dice qué pasa con la suscripción vieja cuando cambia el dominio: la app crea otra, nunca borra, y cada aviso de Calendly llegaría dos veces.",
+      "sintoma": "Al pasar SITIO_URL de Railway a iapro.cl (TBD-03), urlSitio() cambia y la suscripción existente deja de coincidir.",
+      "causa_raiz": "La Spec fija «si ya existe, no hace nada» por dirección exacta y el diseño L-14 fija «nunca borra»; ninguno cubre el cambio de dominio.",
+      "solucion": "Queda como P1 de 01-spec-RF-95.md, sin bloquear: borrar la vieja a mano o decidir que la app lo haga.",
+      "prevencion": "Al especificar una suscripción idempotente por URL, preguntar qué pasa con la URL anterior cuando cambia el dominio.",
+      "firma": "spec/suscripcion-calendly-cambio-de-dominio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-95"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 501, "extracto": "no hay una suscripción hacia `POST /api/calendly` del propio dominio, la app la crea ...; si ya existe, no hace nada" },
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 592, "extracto": "Idempotente, comprueba antes de crear, nunca borra" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En Next.js 16 register() de instrumentation se espera antes de atender pedidos: una llamada externa adentro debe lanzarse sin await y saltarse el build (NEXT_PHASE).",
+      "sintoma": "Si register() esperara a Calendly, un Calendly lento atrasaría el chequeo de salud del hosting; si corriera en next build con las variables del hosting, crearía la suscripción desde el build.",
+      "causa_raiz": "La referencia dice «must complete before the server is ready»; route-module.js también espera el registro, lo que sugiere que corre en la generación estática del build.",
+      "solucion": "C9 y C10 de 01-spec-RF-95.md: register() resuelve sin esperar el fetch y no llama fuera de nodejs ni en phase-production-build.",
+      "prevencion": "Toda tarea que use src/instrumentation.ts para un efecto externo fija por prueba que no bloquea el arranque y que no corre en el build.",
+      "firma": "spec/instrumentation-register-sin-esperar",
+      "alcance": "plataforma:nextjs",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/instrumentation.md", "linea": 18, "extracto": "called once when a new Next.js server instance is initiated, and must complete before the server is ready to handle requests" },
+        { "ruta": "node_modules/next/dist/server/route-modules/route-module.js", "linea": 449, "extracto": "await ensureInstrumentationRegistered(absoluteProjectDir, this.distDir);" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/instrumentation.test.ts › C9 y C10",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

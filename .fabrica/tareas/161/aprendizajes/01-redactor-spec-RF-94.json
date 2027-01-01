@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T15:30:00Z",
+  "paso": "spec",
+  "issue": 161,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/00-recepcion.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-94, RF-33, §2.1.1, §7.8", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.1.1, §2.5, §4 RNF-08, §7.8", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§0, §2, §10.1, §14 L-13", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "si" },
+      { "ruta": "docs/guias/tus-pasos.md", "seccion": "§2a", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "estadoSalud, leerConfigSupabase", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7, C9", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "scripts/calendly-suscribir.mjs", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué dice crm_propiedades cuando no hay HUBSPOT_TOKEN?",
+        "donde_busco": ["Spec §7.8 RF-94", "docs/replica-autonoma/01-diseno-construccion.md §10.1"]
+      },
+      {
+        "pregunta": "¿Qué dirección es «el propio dominio» para comparar la suscripción de Calendly?",
+        "donde_busco": ["Spec §7.8 RF-94 y RF-95", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "src/config/publico.ts urlSitio"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-94 no dice qué vale crm_propiedades sin HUBSPOT_TOKEN: su criterio dice «sin token dice sin_token» pero la enumeración pone sin_token solo en calendly_webhook.",
+      "firma": "spec/rf94-crm-propiedades-sin-token",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-94"],
+      "evidencia": [{ "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 500 }],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-94 pide caché de un día sin decir si un no_verificable también se guarda un día; la spec lo supone así (literal) y lo deja como P2.",
+      "firma": "spec/rf94-cache-no-verificable",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-94", "RF-90"],
+      "evidencia": [{ "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 500 }],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill plataforma-datos §Token y tus-pasos §2a no listan crm.schemas.contacts.read, que RF-94 necesita para leer las propiedades de contactos (RO-05).",
+      "firma": "brain/hubspot-alcance-schemas-contacts",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-05", "RF-94"],
+      "evidencia": [
+        { "ruta": "docs/guias/tus-pasos.md", "linea": 25 },
+        { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "extracto": "§Token y ambientes: crm.objects.contacts.read|write y crm.objects.deals.read|write" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep crm.schemas.contacts.read en docs/guias/tus-pasos.md y en la skill plataforma-datos",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "regla_aplicada",
+      "resumen": "La guardia n8n-sin-negocio C9 deja api.hubapi.com solo en hubspot.ts y proveedores/: la lectura de propiedades de RF-94 va como método opcional del adaptador, no en salud.ts.",
+      "firma": "spec/host-crm-solo-en-adaptador",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-94"],
+      "evidencia": [{ "ruta": "src/lib/n8n-sin-negocio.test.ts", "linea": 69 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/n8n-sin-negocio.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
