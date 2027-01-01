@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión · corte: límite de uso · reset 2027-01-02T03:00:00.000Z",
+    "desde": "2027-01-01T22:36:40.648Z",
+    "ultima": "2027-01-01T22:36:40.648Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -25,6 +29,18 @@
       "resultado": "ok",
       "fecha": "2027-01-01T21:44:00.508Z",
       "sesion": "cse_019NUuk7kvD5E8feUi4hHVYH"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2027-01-01T22:23:16.175Z",
+      "sesion": "cse_012gisQL6m3dhA6DL4hEzVbN"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión · corte: límite de uso · reset 2027-01-02T03:00:00.000Z",
+      "fecha": "2027-01-01T22:36:40.648Z",
+      "sesion": "cse_012gisQL6m3dhA6DL4hEzVbN"
     }
   ],
   "tanda": {
@@ -125,7 +141,11 @@
         "commit": null,
         "archivos": []
       }
-    ]
+    ],
+    "respec": {
+      "huella": "405431dfd0ac50e3",
+      "desde": "2027-01-01T22:23:16.175Z"
+    }
   },
   "issue_huella": "534773b9948181b7"
 }
