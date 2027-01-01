@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2027-01-01T00:00:00Z",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/issue.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo; Candado por agente", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-43, RF-44, RF-51, RN-15", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-08", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "líneas 324, 325, 329, 351", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "interfaces", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está la letra que el issue dice en la línea 283 de la Spec (RF-44 con n8n enviando CRM)?",
+        "donde_busco": ["docs/brain/spec-mapa.md", "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md"],
+        "respuesta_hallada_en": "La línea 283 es TBD-25. RF-44 está en la línea 325 y ya dice que la app manda las salidas crm."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "El issue cita la Spec línea 283 como letra de RF-44 que falla; ya está corregida en la línea 325.",
+      "sintoma": "El issue pide pasar a la Spec correcciones que ya están.",
+      "causa_raiz": "El pedido del bibliotecario cita una línea vieja de la Spec.",
+      "prevencion": "Cuando un pedido cite una línea de la Spec, buscar el ID en el mapa antes de darlo por pendiente.",
+      "firma": "spec/lineas-citadas-desactualizadas",
+      "alcance": "proyecto",
+      "severidad": "baja",
+      "confianza": "medida",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "TBD-25 · Clave de solo lectura de la API del n8n…" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 325, "extracto": "RF-44 · Las salidas crm las manda la propia app con su HUBSPOT_TOKEN" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "reglas_relacionadas": ["RO-01"],
+      "fuga": false
+    },
+    {
+      "id": "recepcion-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Pedido de confirmar 5 supuestos de la tanda A de escritura: decisión de Sergio, no de la fábrica.",
+      "firma": "spec/respuestas-fuera-de-la-spec",
+      "alcance": "proyecto",
+      "severidad": "media",
+      "confianza": "medida",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/186/issue.md", "linea": 27, "extracto": "Qué se pide: un sí para pasar todo esto a la Spec" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "fuga": false
+    }
+  ]
+}
