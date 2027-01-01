@@ -62,6 +62,8 @@ pnpm build
 | `BREVO_WEBHOOK_TOKEN` | Token que Brevo manda como Bearer en su webhook (se genera en Railway con `${{secret(48)}}` y se pega en Brevo). Secreto | `POST /api/email/brevo` responde 503 y registra `email_sin_config` |
 | `SITIO_URL` | Dirección pública para los enlaces de los correos. Opcional: sin ella se usa `sitioUrl` de `src/config/publico.ts` y, si está vacío, el dominio de Railway (`RAILWAY_PUBLIC_DOMAIN`) | Las secuencias de correo esperan: la cola de salida registra `secuencia_sin_config` y no encola ningún correo |
 | `CALENDLY_TOKEN` | Token personal de Calendly. Solo lo usa el script de suscripción del webhook, no la app. Secreto | El script no corre |
+| `CRM_PROVEEDOR` | A qué CRM va la cola de salida `crm`: `hubspot` (por defecto), `espejo` (solo en dev: la copia de pruebas, Spec RF-93) o `ninguno` (no se le manda nada). No es secreta | Se usa `hubspot` |
+| `CRM_ESPEJO_URL` | Dirección `https://` de la función `hubspot-espejo` del Supabase de pruebas. Solo dev y solo con `CRM_PROVEEDOR=espejo`. No es secreta | Con `espejo`, la cola `crm` no manda nada (sus salidas esperan `pendiente`) y registra `crm_espejo_invalido`; lo mismo si no empieza por `https://`. Nunca se vuelve a HubSpot |
 | `NEXT_PUBLIC_CALENDLY_URL` | Enlace del evento de Calendly | El paso de agenda muestra "La agenda está en configuración" |
 | `NEXT_PUBLIC_META_PIXEL_ID` | ID del Meta Pixel. Solo se carga si la persona acepta cookies | No se envía nada a Meta |
 | `NEXT_PUBLIC_VIDEO_GRACIAS_YOUTUBE_ID` | ID del video de YouTube para `/gracias` | No aparece la sección del video |

@@ -3,6 +3,7 @@
  * Fuera de esta carpeta nadie lee estas variables ni importa un adaptador concreto (Spec RNF-08).
  */
 import type { ProveedorCrm } from "@/lib/proveedores/crm";
+import { crearProveedorCrmEspejo } from "@/lib/proveedores/espejo";
 import { crearProveedorCrmHubspot } from "@/lib/proveedores/hubspot-crm";
 
 export type TipoProveedor = "crm" | "correo" | "social" | "agenda";
@@ -32,10 +33,20 @@ export function elegirProveedor(tipo: TipoProveedor, env: Entorno): string {
   return valor ? valor : POR_DEFECTO[tipo];
 }
 
+/** Una dirección `https://` con servidor: la única que acepta el espejo del CRM. */
+function esDireccionHttps(url: string): boolean {
+  if (!url.startsWith("https://")) return false;
+  try {
+    return new URL(url).hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
 export interface DependenciasCrm {
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
-  /** Para dejar rastro de una configuración rota (herramienta con adaptador y sin su token). Sin logger no se registra nada. */
+  /** Para dejar rastro de una configuración rota (herramienta con adaptador y sin su token, o el espejo sin una dirección válida). Sin logger no se registra nada. */
   logger?: Pick<Console, "error">;
 }
 
@@ -46,9 +57,21 @@ export interface DependenciasCrm {
  *
  * Con `ninguno` el silencio es una decisión y no se registra nada; con la herramienta elegida sin su token sí queda el
  * log `crm_sin_token`, que nombra solo la herramienta: nunca el token ni un dato de la persona.
+ *
+ * Con `espejo` (Spec RF-93, solo en `dev`) las llamadas van a la función de `CRM_ESPEJO_URL`, que tiene que empezar por
+ * `https://`. Si falta o no sirve, el espejo queda apagado (`null`) con el log `crm_espejo_invalido`, sin la dirección
+ * (RNF-07), y **no** se vuelve a HubSpot: eso mandaría datos de prueba al portal real (RN-28).
  */
 export function crearProveedorCrm(env: Entorno, deps: DependenciasCrm = {}): ProveedorCrm | null {
   const nombre = elegirProveedor("crm", env);
+  if (nombre === "espejo") {
+    const url = env.CRM_ESPEJO_URL?.trim() ?? "";
+    if (!esDireccionHttps(url)) {
+      deps.logger?.error(JSON.stringify({ evento: "crm_espejo_invalido", proveedor: nombre }));
+      return null;
+    }
+    return crearProveedorCrmEspejo({ url, fetchImpl: deps.fetchImpl, sleep: deps.sleep });
+  }
   if (nombre === "hubspot") {
     const token = env.HUBSPOT_TOKEN?.trim() ?? "";
     if (!token) {

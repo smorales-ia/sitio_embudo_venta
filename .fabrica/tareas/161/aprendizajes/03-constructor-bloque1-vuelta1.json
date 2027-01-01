@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:15:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "seccion": "Para el constructor", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "si" },
+      { "ruta": "src/lib/fin-de-linea.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Reutilizar el adaptador de HubSpot envolviendo su fetchImpl (reescribir la URL desde /crm/v3/) evitó duplicar su lógica y nombrar el host de HubSpot fuera de los dos archivos permitidos",
+      "firma": "api/adaptador-reutiliza-por-fetch",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-43", "RF-93"],
+      "evidencia": [
+        { "comando": "grep -rl \"api.hubapi.com\" src --include=*.ts --exclude=*.test.ts", "extracto": "src/lib/proveedores/hubspot-crm.ts\nsrc/lib/hubspot.ts" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Correr pnpm test completo antes de cerrar mostró que los tests nuevos del candado rompen el guardián de fin de línea (#148): el probador-rojo debe normalizar \\r\\n tras cada lectura utf8",
+      "firma": "tests/fin-de-linea-en-tests-nuevos",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/fin-de-linea.test.ts", "extracto": "\"src/lib/proveedores/espejo-funcion.test.ts:226\", \"src/lib/replica-migracion.test.ts:10\"" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el probador-rojo corre src/lib/fin-de-linea.test.ts junto con sus tests nuevos antes de entregar el rojo",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: leer cabecerasSupabase antes de escribir la función de borde permitió copiar el mismo criterio de cabeceras (apikey y Bearer solo si es JWT) sin importar de src",
+      "firma": "metodo/reutilizar-antes-de-crear",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/supabase.ts", "linea": 74, "extracto": "export function cabecerasSupabase(key: string)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

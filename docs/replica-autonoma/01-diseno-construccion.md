@@ -384,7 +384,7 @@ Lista cerrada: nada se le agrega durante una réplica (RN-35).
 
 | Diferencia | Por qué es esperada |
 |---|---|
-| `guardadoEnHubSpot: true` apunta al espejo, no al CRM | En `dev` no hay token real; el espejo acepta cualquiera |
+| `guardadoEnHubSpot: false` en la respuesta de `POST /api/lead` (202), y el contacto llega al espejo, no al CRM | En `dev` no hay `HUBSPOT_TOKEN`: `processLead` no escribe en el CRM y el contacto llega al espejo por la cola `crm` (RF-44) |
 | `privacidad_aceptada_en`, `fecha_consentimiento`, `creado_en` y `hubspot_intento_en` cambian en cada corrida | Son horas del servidor |
 | El `iframe` de Calendly muestra la agenda real | Es el enlace público; el runner solo lo mira y nunca reserva |
 | Los eventos del Pixel aparecen como «intentados» y no como enviados | La red los bloquea a propósito |
