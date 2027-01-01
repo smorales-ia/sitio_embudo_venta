@@ -477,7 +477,7 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
     const diseno = disenoNormalizado();
     // Las líneas del banco en el diseño: «- <proceso> · <guion> · pilar <n> — «asunto» — «el caso» — «la idea»».
     const delDiseno = [
-      ...diseno.matchAll(/- (\S+) · v\d\d · pilar ([12]) — «([^»]+)» — «([^»]+)» — «([^»]+)»/g),
+      ...diseno.matchAll(/- (\S+) · [vb]\d\d · pilar ([12]) — «([^»]+)» — «([^»]+)» — «([^»]+)»/g),
     ].map((m) => ({ rotulo: m[1], pilar: Number(m[2]), asunto: m[3], caso: m[4], idea: m[5] }));
     const delCodigo = PROCESOS.flatMap((proceso) =>
       CATALOGO_S3[proceso].map((e) => ({
@@ -493,7 +493,11 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
     // entradas entre procesos o cambiarle el pilar a una.
     expect(delDiseno).toEqual(delCodigo);
     // Si el catálogo se vacía, la comparación de arriba se cumple sola: este número lo delata.
-    expect(delCodigo).toHaveLength(8);
+    expect(delCodigo).toHaveLength(15);
+    // Ningún proceso se queda sin entrada: los seis reciben contenido del banco, no el bloque genérico.
+    for (const proceso of PROCESOS) {
+      expect(CATALOGO_S3[proceso].filter((e) => e.confirmado).length, proceso).toBeGreaterThan(0);
+    }
 
     // Toda demostración va como posibilidad: contada en pasado afirma un cliente que no existe (§6.3, pilares.md).
     for (const e of PROCESOS.flatMap((proceso) => CATALOGO_S3[proceso])) {
@@ -506,8 +510,6 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
         .filter((e) => e.pilar === 2)
         .map((e) => e.confirmado),
     ).toEqual([false]);
-    expect(CATALOGO_S3.contenido).toEqual([]);
-    expect(CATALOGO_S3.otro).toEqual([]);
   });
 
   it("RN-27 · C11 · todo proceso tiene su correo quincenal", () => {
@@ -605,7 +607,6 @@ describe("RF-66 · textos del boletín mensual", () => {
 
   it("RF-66 · C14 · el boletín sin botón de agenda ni oferta", () => {
     const prueba = catalogo({
-      // El boletín solo manda casos REALES del pilar 2 confirmados (§6.4): una demostración no sirve acá.
       atencion: [
         { asunto: "Asunto de prueba", caso: "Caso de prueba.", idea: "Idea de prueba.", pilar: 2, confirmado: true },
       ],

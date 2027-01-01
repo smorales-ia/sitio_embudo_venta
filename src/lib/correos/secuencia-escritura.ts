@@ -726,8 +726,9 @@ const CODIGO_S1 = /^s1-e[1-7]$/;
 const CODIGO_S2 = /^s2-e[1-3]$/;
 
 /**
- * Los códigos de S3 (RF-97): `s3-e<n>`, el de la Spec y el que arma RF-65, y `s3-c<n>` y `s3-invita`, los del diseño
- * §6.4 y §6.5 (las dos familias se miden mientras la Spec y el diseño no elijan una).
+ * Los códigos de S3 (RF-97): `s3-e<n>`, el de la Spec, el que arma RF-65 y, desde el 31-dic-2026, también el del
+ * diseño §6.4 y §6.5. `s3-c<n>` y `s3-invita` eran los del diseño antes de esa fecha y se siguen midiendo: no llegó
+ * a salir ninguno (nada de la campaña está en producción), pero quitarlos no gana nada y perdería los de antes.
  */
 const CODIGO_S3 = /^s3-(?:e[1-9]\d*|c[1-9]\d*|invita)$/;
 

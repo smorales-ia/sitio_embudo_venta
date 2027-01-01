@@ -256,7 +256,7 @@ export interface CasoS3 {
   asunto: string;
   caso: string;
   idea: string;
-  /** 1 = demostración (va como posibilidad); 2 = caso de un cliente real (solo sale confirmado, y solo en el boletín). */
+  /** 1 = demostración (va como posibilidad); 2 = caso de un cliente real, que no sale hasta que Sergio lo confirma. */
   pilar: 1 | 2;
   confirmado: boolean;
 }
@@ -375,9 +375,88 @@ export const CATALOGO_S3: CatalogoS3 = {
       pilar: 1,
       confirmado: true,
     },
+    {
+      // b01 · pilar 1
+      asunto:
+        "Cuando no sabes a cuántos clientes les debes una respuesta",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de buscar en Instagram, en el correo y en WhatsApp para saber quién preguntó y quién quedó esperando, cada consulta entra sola a una sola lista con la fecha, por dónde llegó y en qué quedó. Tu vendedor abre esa lista en la mañana y sabe a quién le toca.",
+      idea:
+        "Esta semana anota en una planilla cada persona que te preguntó por lo que vendes: el día, por dónde te escribió y en qué quedó la conversación. Al viernes vas a ver, solo con mirarla, a quién nadie le volvió a escribir.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // b02 · pilar 1
+      asunto:
+        "Los clientes que te compraron una vez y no volviste a llamar",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de acordarte de un cliente antiguo cuando aparece por casualidad, cada mes llega una lista con los que llevan meses sin comprar y nadie ha vuelto a contactar. Tu vendedor elige a cuáles llamar y queda anotado qué respondió cada uno.",
+      idea:
+        "Esta semana ordena tus ventas del año pasado por fecha y mira quiénes no aparecen hace más de seis meses. Parte llamando a los tres que más te compraron.",
+      pilar: 1,
+      confirmado: true,
+    },
   ],
-  contenido: [],
-  otro: [],
+  contenido: [
+    {
+      // b03 · pilar 1
+      asunto:
+        "Cuando hay que publicar y no se te ocurre nada",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de sentarte a pensar de cero qué publicar, las preguntas que más te hacen los clientes se juntan en una lista de temas y cada una llega como un borrador corto, con tu manera de decir las cosas. Tú eliges cuál sirve, lo arreglas y lo publicas.",
+      idea:
+        "Esta semana anota las diez preguntas que más te hicieron los clientes, tal como las preguntan ellos. Cada una de esas preguntas es un tema para publicar.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // b04 · pilar 1
+      asunto:
+        "Publicar tres días seguidos y después desaparecer un mes",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de buscar un rato libre cada día para publicar, una vez al mes revisas y apruebas los borradores de todo el mes, y cada uno sale solo el día y la hora que le toca. Si una semana no alcanzas a aprobar nada, no sale nada: no se publica sin que tú lo veas.",
+      idea:
+        "Esta semana elige un día fijo para escribir y deja listas cuatro publicaciones de una vez. Con el programador que ya viene en Instagram y Facebook las dejas agendadas ese mismo día.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // b05 · pilar 1
+      asunto:
+        "El trabajo que quedó bien y nadie vio",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que cada trabajo terminado quede solo en las fotos que alguien alcanzó a sacar, al cerrarlo se arma un borrador de publicación con las fotos y un texto corto de qué se hizo. Queda esperando que tú lo revises y decidas si lo publicas.",
+      idea:
+        "Esta semana elige un trabajo que te haya quedado bien y escribe en tres líneas qué pedía el cliente, qué hiciste y cómo quedó. Antes de publicarlo, pídele permiso al cliente y saca de las fotos su nombre, su dirección y cualquier dato suyo.",
+      pilar: 1,
+      confirmado: true,
+    },
+  ],
+  otro: [
+    {
+      // b06 · pilar 1
+      asunto:
+        "Los clientes que llaman para preguntar en qué va lo suyo",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que el cliente llame para saber en qué va su pedido, su trabajo o su trámite, cada vez que eso cambia de etapa le llega un mensaje corto con dónde va y qué sigue. El que igual quiera hablar con una persona, puede.",
+      idea:
+        "Esta semana escribe las etapas por las que pasa un trabajo tuyo de principio a fin, con el nombre que usarías para contárselas a un cliente. Esa lista ya sirve para avisar, aunque por ahora avises a mano.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // b07 · pilar 1
+      asunto:
+        "Lo que siempre falta que mande el cliente",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de ir pidiendo por WhatsApp un papel a la vez y perder días esperando, al cliente le llega una sola lista con todo lo que tiene que mandar y, si algo falta, se le recuerda solo hasta que lo complete. Tu equipo parte el trabajo cuando ya está todo.",
+      idea:
+        "Esta semana escribe la lista de todo lo que necesitas del cliente para empezar y mándasela completa al próximo que entre, en un solo mensaje. Fíjate cuántas veces tuviste que volver a pedir algo.",
+      pilar: 1,
+      confirmado: true,
+    },
+  ],
 };
 
 /**

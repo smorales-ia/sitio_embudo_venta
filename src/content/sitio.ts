@@ -56,7 +56,7 @@ export const boletinPie = {
   titulo: "Una idea de automatización para tu pyme, cada mes en tu correo.",
   boton: "Suscribirme",
   enviando: "Suscribiendo…",
-  listo: "Listo, te llega el próximo caso del mes.",
+  listo: "Listo, te llega la próxima idea del mes.",
 } as const;
 
 export interface Pregunta {
