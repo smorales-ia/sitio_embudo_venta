@@ -2,8 +2,8 @@
   "id": "161",
   "titulo": "Tanda: réplica A · la app lista para la réplica y el espejo del CRM",
   "rama": "fabrica/161-replica-app-espejo-crm",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -43,6 +43,12 @@
       "resultado": "bloque 1/5 «espejo del CRM: migración, función y adaptador»: empieza",
       "fecha": "2027-01-01T19:03:59.699Z",
       "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T19:07:21.248Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
     }
   ],
   "tanda": {
@@ -63,9 +69,9 @@
           "RF-93"
         ],
         "base": true,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [

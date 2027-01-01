@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T19:08:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "El candado bloquea un comando que arma archivos no-test en la carpeta temporal con rutas relativas tras un cd: no se puede validar el rojo contra una implementación de referencia así",
+      "firma": "factory/candado-temporales-ruta-relativa",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "cd <temporal> && mkdir -p supabase/functions/hubspot-espejo && cat > supabase/functions/hubspot-espejo/index.ts",
+          "extracto": "Bloqueado por el candado de probador-rojo: «$R/$S/supabase/functions/hubspot-espejo/index.ts» está fuera de lo que probador-rojo puede escribir"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Importar por ruta en tiempo de ejecución un módulo que la spec va a crear deja el typecheck limpio y cada caso falla por separado",
+      "firma": "tests/import-por-ruta-modulo-nuevo",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/proveedores/espejo.test.ts src/lib/proveedores/espejo-funcion.test.ts src/lib/replica-migracion.test.ts && pnpm typecheck",
+          "extracto": "Tests 21 failed | 1 passed (22); Cannot find module '.../supabase/functions/hubspot-espejo/index.ts'; typecheck: Types generated successfully, sin errores"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
