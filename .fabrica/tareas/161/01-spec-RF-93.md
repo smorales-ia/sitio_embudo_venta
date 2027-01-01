@@ -146,10 +146,13 @@ simulados siempre (CLAUDE.md, innegociable 3).
   salida `importar_estado_s1` espera `pendiente` sin gastar intentos, RF-61).
   · **Verifica:** `src/lib/proveedores/espejo.test.ts` › «C8 · el espejo no ofrece el estado de S1»
 - **C9** · Dado el cambio aplicado · Cuando se corren `grep -rl "api.hubapi.com" src --include=*.ts --exclude=*.test.ts`
-  y `git diff origin/dev...HEAD --stat -- src/lib/hubspot.ts src/lib/proveedores/hubspot-crm.ts src/lib/registroLead.ts ':(exclude).fabrica'`
+  y `git diff origin/dev...HEAD --stat -- src/lib/hubspot.ts src/lib/registroLead.ts ':(exclude).fabrica'`
   · Entonces la primera salida son exactamente dos líneas, `src/lib/hubspot.ts` y `src/lib/proveedores/hubspot-crm.ts`
   (en cualquier orden; RNF-08: el espejo no escribe el host de HubSpot), la segunda sale vacía (el espejo se alimenta
   por la cola `crm` y `hubspot.ts` no cambia), y `pnpm vitest run src/lib/n8n-sin-negocio.test.ts` pasa sin editarlo.
+  `src/lib/proveedores/hubspot-crm.ts` sale de la segunda lista porque RF-94 §4, en esta misma tanda, le agrega
+  `propiedadesFaltantes` (solo lectura); RF-93 no lo modifica. Corrección posterior a la auditoría de la tanda,
+  autorizada por Sergio: la versión anterior de C9 lo exigía intacto y chocaba con RF-94 §4.
   · **Respuesta:** issue #161 §Respuestas RF-93 · P2
   · **Verifica:** los tres comandos y su salida
 

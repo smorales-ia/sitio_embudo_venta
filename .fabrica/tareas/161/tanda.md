@@ -4,7 +4,6 @@
 
 - **Fase:** integracion · **Etapa:** pr
 - **Bloques:** 5 · listos 5 · parciales 0 · bloqueados 0 · por hacer 0
-- **Reparación pendiente (FA-187):** auditoría (la auditoría quedó en FALLA (veredicto)) — la tanda siguiente no parte hasta resolverlos.
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |

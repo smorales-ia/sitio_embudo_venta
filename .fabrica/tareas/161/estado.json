@@ -271,6 +271,12 @@
       "resultado": "FALLA",
       "fecha": "2027-01-01T20:34:54.432Z",
       "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "reparación de la auditoría: arreglado: C9 de RF-93 chocaba con RF-94 §4 (ambas de esta tanda) por src/lib/proveedores/hubspot-crm.ts; Sergio autorizó corregir C9 para que no exija intacto ese archivo, que RF-94 amplía con propiedadesFaltantes de solo lectura; hubspot.ts y registroLead.ts siguen intactos",
+      "fecha": "2027-01-01T20:42:29.759Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
     }
   ],
   "tanda": {
@@ -389,6 +395,12 @@
       "veredicto": "FALLA",
       "integracion": "PASA",
       "desde": "2027-01-01T20:34:54.432Z"
+    },
+    "reparaciones": {
+      "auditoria": {
+        "como": "arreglado: C9 de RF-93 chocaba con RF-94 §4 (ambas de esta tanda) por src/lib/proveedores/hubspot-crm.ts; Sergio autorizó corregir C9 para que no exija intacto ese archivo, que RF-94 amplía con propiedadesFaltantes de solo lectura; hubspot.ts y registroLead.ts siguen intactos",
+        "fecha": "2027-01-01T20:42:29.759Z"
+      }
     }
   },
   "issue_huella": "c633cf0c5ddb1354"
