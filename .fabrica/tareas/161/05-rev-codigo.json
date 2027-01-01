@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salud.ts",
+      "linea": 169,
+      "detalle": "La salud arma el destino con el literal \"/api/calendly\" y la suscripción al arrancar lo arma con RUTA_CALENDLY (src/lib/calendly-webhook.ts:36): dos fuentes del mismo dato (FA-55). La revisión del bloque 4 lo dejó para la integración, pero la spec de INT-1 (§3 NO) no permite tocar salud.ts. Hoy coinciden, y INT-1 · C3 se pondría en rojo si se separan.",
+      "sugerencia": "No tocarlo en este bloque. Anotarlo en «Pendientes» del PR: la próxima tarea que toque salud.ts importa RUTA_CALENDLY y usa `${sitio}${RUTA_CALENDLY}`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-replica-a.test.ts",
+      "linea": 351,
+      "detalle": "C4 usa una caché inyectada que el arranque no recibe, así que la lectura de las 12:05 no puede detectar un arranque que limpiara o refrescara la caché del proceso (CACHE_PROCESO, la que usa GET /api/salud). El test cumple el texto de C4 y la ventana de 24 h sí queda probada; hoy calendly-suscripcion.ts no importa salud.ts.",
+      "sugerencia": "No bloquea ni pide cambios en esta vuelta. Si el probador vuelve a abrir el archivo, repetir la lectura de las 12:05 con `respuestaSalud` sin `cache` (la del proceso, tras vi.resetModules()) antes y después del arranque."
+    }
+  ]
+}
