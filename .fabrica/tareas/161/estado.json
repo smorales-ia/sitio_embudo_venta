@@ -2,8 +2,8 @@
   "id": "161",
   "titulo": "Tanda: réplica A · la app lista para la réplica y el espejo del CRM",
   "rama": "fabrica/161-replica-app-espejo-crm",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -163,6 +163,18 @@
       "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
       "fecha": "2027-01-01T19:51:18.730Z",
       "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-01T19:52:46.995Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/5 «suscripción de Calendly al arrancar»: empieza",
+      "fecha": "2027-01-01T19:52:47.016Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
     }
   ],
   "tanda": {
@@ -174,7 +186,7 @@
       "RF-95",
       "INT-1"
     ],
-    "bloque_actual": 3,
+    "bloque_actual": 4,
     "bloques": [
       {
         "k": 1,
@@ -224,8 +236,8 @@
           "RF-94"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -246,12 +258,19 @@
           "RF-95"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "README.md",
+          "scripts/calendly-suscribir.mjs",
+          "src/instrumentation.test.ts",
+          "src/instrumentation.ts",
+          "src/lib/calendly-suscripcion.test.ts",
+          "src/lib/calendly-suscripcion.ts"
+        ]
       },
       {
         "k": 5,
