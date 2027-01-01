@@ -1,309 +1,287 @@
-# Spec · bloque 4/5 · suscripción de Calendly al arrancar (tarea 161)
+# Spec · bloque 5/5 · integración (tarea 161)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-95 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «INT-1 · C1». -->
 
-- **Bloque:** 4/5 · **RF:** RF-95 · **Base:** no
+- **Bloque:** 5/5 · **RF:** INT-1 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-95.md -->
-# Spec · tarea 161 · bloque 4 · RF-95 · suscripción del webhook de Calendly al arrancar
+<!-- 01-spec-INT-1.md -->
+# Spec · tarea 161 · bloque 5 · INT-1 · integración de la tanda A (réplica A)
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #161 (tanda A, bloque 4 de 5)
-- **Rehecha con las Respuestas del issue** (`issue.md` §Respuestas: RF-95 · P1, P2, P3 e INT-1 · P1). Ninguna choca
-  con la Spec ni con las skills de proyecto.
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #161 (tanda A, bloque 5 de 5, integración)
+- **Versión:** reescrita con las Respuestas del issue (issue.md §Respuestas: INT-1 · P1, y las de RF-93, RF-94 y RF-95
+  que cambian cómo calzan los bloques: RF-93 · P1, P2 y P3, RF-94 · P1, RF-95 · P1, P2 y P3). Los números de criterio
+  de las specs hermanas que se citan abajo son los de sus versiones rehechas.
 
 ## 1. Objetivo
-Al arrancar, el servidor de la app comprueba en Calendly si ya existe la suscripción del webhook hacia su propio
-`POST /api/calendly` y, si no está, la crea con la misma lógica del script `scripts/calendly-suscribir.mjs`. Así
-Sergio ya no tiene que correr el script a mano en la consola del hosting (paso humano H-05), y una falla nunca impide
-que la app arranque. La app nunca borra, edita ni reactiva una suscripción.
+Probar juntas las cuatro piezas que los bloques 1 a 4 construyeron por separado: `GET /api/salud` con `commit` (RF-92)
+y `configuracion` (RF-94) en la misma respuesta, el adaptador `espejo` (RF-93) visto desde la salud, y la suscripción de
+Calendly al arrancar (RF-95) vista desde `calendly_webhook`. Sirve al decisor y al verificador de la réplica, que leen
+esa ruta, y a Sergio, que deja de hacer a mano el paso H-05. No agrega comportamiento: solo comprueba que los bloques
+calzan.
 
 ## 2. Contexto (fuentes)
-- Spec RF-95 (§7.8): con `CALENDLY_TOKEN` y `CALENDLY_WEBHOOK_SECRET`, y sin una suscripción hacia `POST /api/calendly`
-  del propio dominio, la app la crea con la lógica de `scripts/calendly-suscribir.mjs` (`invitee.created` e
-  `invitee.canceled`); si ya existe, no hace nada; comprueba de nuevo antes de crear para que dos instancias no creen
-  dos; sin token no llama a Calendly y registra `calendly_webhook_sin_token`; un error de Calendly se registra sin el
-  token y no se reintenta hasta el siguiente arranque. Su criterio nombra `src/lib/calendly-suscripcion.test.ts` con
-  cuatro casos: «con la suscripción puesta no crea otra y registra calendly_webhook_ok», «sin ella y con token la crea
-  una sola vez aunque arranquen dos», «sin token no llama a Calendly», «un error queda registrado sin el token».
-- Spec §7.8 (encabezado): los cambios de la app convierten un paso humano en un paso de la app, que es la reparación
-  definitiva de un hallazgo de configuración (RN-36). RF-91: de `production` solo se repara por programa lo que la app
-  hace al arrancar (RF-95).
-- Spec RF-25 (§2.4): el webhook `POST /api/calendly` verifica `Calendly-Webhook-Signature` con `CALENDLY_WEBHOOK_SECRET`;
-  el script de hoy lo suscribe (`src/lib/calendly-suscribir.test.ts`, C27 y C28).
-- Spec RF-94 (§7.8, bloque 3 de esta tanda): `calendly_webhook` de `GET /api/salud` dice si la suscripción está.
-- Spec RNF-02 y `CLAUDE.md` innegociables 2 y 3: los secretos nunca en un log ni en un test; las pruebas nunca llaman a
-  Calendly real (`fetch` simulado).
-- Skill `stack-app` §Hosting: Railway, un ambiente por rama; dominio provisorio `*.up.railway.app`. `urlSitio()` de
-  `src/config/publico.ts` (líneas 50 a 56) da la dirección pública del ambiente sin `/` final: `SITIO_URL`, luego
-  `publico.sitioUrl` (hoy vacío) y luego `https://<RAILWAY_PUBLIC_DOMAIN>`. `RUTA_CALENDLY = "/api/calendly"` ya existe
-  en `src/lib/calendly-webhook.ts` (línea 36).
-- Next.js 16, `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/instrumentation.md`: `register`
-  de `src/instrumentation.ts` se llama **una vez** por instancia del servidor y «must complete before the server is
-  ready to handle requests»; la guía `01-app/02-guides/instrumentation.md` pide importar el código de Node dentro de
-  `register` con `if (process.env.NEXT_RUNTIME === 'nodejs')`. `route-module.js` (línea 449) espera
-  `ensureInstrumentationRegistered` y el build fija `process.env.NEXT_PHASE = PHASE_PRODUCTION_BUILD`
-  (`next/dist/build/index.js`, línea 1232).
-- Diseño (no normativo, manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §10.1 filas H-05 («la app lo
-  hace sola al arrancar (RF-95)») y H-14 (dominio, paso de Sergio), §4.3 («en `dev` no hay suscripción real a
-  Calendly») y §14 L-14 («idempotente, comprueba antes de crear, nunca borra»).
-- **Respuestas** (`issue.md` §Respuestas):
-  - RF-95 · P1: la suscripción vieja la borra Sergio a mano en Calendly el día que cambie el dominio (H-14); la app
-    nunca borra.
-  - RF-95 · P2: RF-94 da `suscrito` solo con `state: active`; una `disabled` da `no_suscrito` y abre el hallazgo.
-    RF-95 no la toca.
-  - RF-95 · P3: `CALENDLY_TOKEN` es solo de `production`; RF-95 no agrega guardia por ambiente. Si aparece en `dev`, la
-    salud lo delata y Sergio lo saca.
-  - INT-1 · P1: el arranque no toca la caché de la salud; basta el verificador diario.
-  - RF-93 · P1 (afecta el nivel de riesgo de §6): el SQL de la réplica va en `supabase/replica/`, fuera de
-    `supabase/migrations/`.
-- En el mapa no hay ⚠ para RF-95. Premisa medida (FA-48): no existen `src/lib/calendly-suscripcion.ts`,
-  `src/lib/calendly-suscripcion.test.ts` ni `src/instrumentation.ts`; el script solo crea (no lista) y `README.md`
-  línea 64 dice que el token «solo lo usa el script … no la app».
+- **Specs de la tanda** (cada criterio de abajo cita los que une): `01-spec-RF-93.md` (bloque 1, base),
+  `01-spec-RF-92.md` (bloque 2), `01-spec-RF-94.md` (bloque 3) y `01-spec-RF-95.md` (bloque 4), en esta misma carpeta.
+- **Spec §7.8** (RF-92 a RF-95) y **RF-33** (§2.5): la ruta de salud conserva su 503 en todo lo que no es `ok` y solo
+  suma campos (issue #161, notas). **RNF-08** (§4): el CRM solo por su adaptador; `api.hubapi.com` solo en
+  `src/lib/hubspot.ts` y `src/lib/proveedores/`. **RN-28** (§7.9): nada de prueba llega a `production` ni al portal.
+- **Respuestas** (issue.md §Respuestas):
+  - INT-1 · P1: basta el verificador diario; el arranque no toca la caché de la salud; la ventana dura segundos y se
+    corrige a las 24 h (C4, §3 NO, §6).
+  - RF-95 · P2: `calendly_webhook` da `suscrito` solo con `state: active`; una `disabled` da `no_suscrito` y RF-95 no
+    la toca (C1, C3, C5).
+  - RF-94 · P1: sin `HUBSPOT_TOKEN`, `crm_propiedades` dice `sin_token` y no llama al CRM (C7).
+  - RF-93 · P1: el SQL de la réplica va en `supabase/replica/`, fuera de `supabase/migrations/` (C11). RF-93 · P2:
+    `hubspot.ts` no se toca y el espejo se alimenta por la cola `crm` (C7, C11). RF-93 · P3 y RF-95 · P1 y P3: los dos
+    bloques editan `README.md` (C12).
+- Skill `stack-app` §Pantalla y servidor («Sin sesión de usuario: la landing es pública y no hay sesión») y §Tests y gate
+  («El build no necesita ninguna variable»). Skill `plataforma-automatizacion` §Nunca en tests: `fetch` simulado
+  siempre. Skill `plataforma-datos` §Ambiente `dev` (el espejo con `CRM_PROVEEDOR=espejo`, RN-28).
+- **RO-02** (`docs/brain/reglas/migraciones.md`): sin archivo en `supabase/migrations/`, sin fila `pendiente`.
+- Patrón de las pruebas de integración ya existentes: `src/lib/integracion-*.test.ts` (`vi.stubGlobal("fetch", …)` y
+  `vi.stubEnv`, p. ej. `src/lib/integracion-asistencia.test.ts`).
+- Sin ⚠ en el mapa para RF-92 a RF-95, RF-33, RNF-08 ni RN-28. Premisa medida (FA-48, 1-ene-2027): ninguna de las cuatro
+  piezas está construida (no existen `src/lib/salud.ts`, `src/lib/calendly-suscripcion.ts`, `src/instrumentation.ts`
+  ni `src/lib/proveedores/espejo.ts`; `src/app/api/salud/route.ts` llama hoy a `estadoSalud`; la fila de
+  `CALENDLY_TOKEN` del README, línea 64, dice «no la app»).
 
 ## 3. Alcance
 **SÍ**
-- Módulo nuevo `src/lib/calendly-suscripcion.ts` con `asegurarSuscripcionCalendly(opciones)`; `opciones` =
-  `{ env?, fetchImpl?, logger? }` (por defecto `process.env`, el `fetch` global leído en el momento de la llamada y
-  `console`; `logger` es `Pick<Console, "log" | "error">`). Devuelve una promesa que **nunca rechaza** y resuelve uno de
-  `"ok" | "creado" | "sin_token" | "sin_dominio" | "error"`.
-- La dirección destino es `urlSitio(env) + "/api/calendly"`. Sin dirección, o si no empieza por `https://`, no llama a
-  Calendly y registra `calendly_webhook_sin_dominio` (S2).
-- Sin `CALENDLY_TOKEN` o sin `CALENDLY_WEBHOOK_SECRET` (ausente, vacío o solo espacios) no llama a Calendly y registra
-  `calendly_webhook_sin_token` con `falta`: la lista de los **nombres** de las variables que faltan (S3).
-- Lee la cuenta con `GET https://api.calendly.com/users/me` y lista las suscripciones con
-  `GET https://api.calendly.com/webhook_subscriptions` (parámetros `organization`, `user` y `scope=user`), ambas con
-  `Authorization: Bearer <CALENDLY_TOKEN>`. Una suscripción cuyo `callback_url` es exactamente la dirección destino
-  cuenta como existente, con cualquier `state`; una hacia otro dominio no.
-- Si existe: no crea nada y registra `calendly_webhook_ok` con `estado` (el `state` que da Calendly). Si ese `state` es
-  `disabled`, tampoco la reactiva, edita ni crea otra (Respuesta RF-95 · P2).
-- Si no existe: vuelve a listar; si sigue sin existir, la crea con un solo `POST` cuyo cuerpo es el mismo del script
-  (`url`, `events: ["invitee.created", "invitee.canceled"]`, `organization`, `user`, `scope: "user"`,
-  `signing_key`) y registra `calendly_webhook_creado` con el `uri` de la suscripción.
-- Dos llamadas a la vez contra la misma cuenta terminan con una sola suscripción y sin error registrado; un `409` de
-  Calendly al crear («ya existe», S4) no es error.
-- Un error de Calendly (respuesta no `2xx` distinta del `409` al crear, o un fallo de red) registra
-  `calendly_webhook_error` con `paso` y `status` (si lo hay), sin el token ni el secreto aunque Calendly los devuelva en
-  el cuerpo, y no repite el pedido que falló.
-- El comportamiento no depende del ambiente: con token, secreto y dirección, hace lo mismo en `dev` que en
-  `production` (Respuesta RF-95 · P3).
-- `src/instrumentation.ts` exporta `register()`: solo con `NEXT_RUNTIME === "nodejs"` y fuera del build
-  (`NEXT_PHASE !== "phase-production-build"`) importa el módulo dentro de la función y lanza
-  `asegurarSuscripcionCalendly()` **sin esperar** su respuesta (S5).
-- `README.md`: la fila de `CALENDLY_TOKEN` dice que la app lo usa al arrancar para suscribir el webhook y que va solo en
-  `production`; el paso 5 del despliegue dice que la app suscribe el webhook al arrancar, qué registra sin token, que el
-  script queda como camino manual y que, si cambia el dominio, la suscripción vieja se borra a mano en Calendly
-  (Respuestas RF-95 · P1 y P3).
+- Una prueba de integración, `src/lib/integracion-replica-a.test.ts`, con `fetch` simulado (Supabase de producción,
+  Supabase de pruebas, Calendly, HubSpot y la función `hubspot-espejo`), que recorre:
+  - la respuesta de `GET()` de `src/app/api/salud/route.ts` con `commit` y `configuracion` juntos, en 200 y en 503 (C1);
+  - lo que ve quien llama a esa ruta pública: ningún valor de variable, salvo el hash de `commit` (C2);
+  - la suscripción de Calendly vista desde la salud: `no_suscrito` → `register()` de `src/instrumentation.ts` →
+    `suscrito` con una lectura nueva (C3);
+  - la caché de la salud frente al arranque: lo que el arranque crea se ve recién a las 24 h de la lectura guardada
+    (C4, Respuesta INT-1 · P1);
+  - una suscripción `disabled` hacia el propio dominio: el arranque no la toca y la salud dice `no_suscrito` (C5);
+  - el token de Calendly sin su secreto: el arranque no crea y la salud lo muestra (C6);
+  - el ambiente `dev` completo: la copia del lead llega a `hubspot_espejo` y la salud y el arranque no llaman al CRM
+    real ni a Calendly (C7);
+  - el espejo con `HUBSPOT_TOKEN` puesto: `crm_propiedades` no consulta `api.hubapi.com` (C8).
+- Los chequeos de la tanda entera: la guardia `n8n-sin-negocio.test.ts` y el host de HubSpot en dos archivos (C9), el
+  build sin variables y sin llamar a Calendly (C10), el diff sin migración en `supabase/migrations/` ni cambios en los
+  archivos que las specs hermanas dejan fuera (C11), y el `README.md` con las filas de los dos bloques que lo editan (C12).
 
 **NO**
-- Borrar, desactivar, reactivar o editar una suscripción de Calendly (ningún `DELETE` ni `PATCH`), aunque apunte a
-  otro dominio o esté `disabled`: la vieja la borra Sergio a mano el día que cambie el dominio (Respuesta RF-95 · P1,
-  H-14; diseño §14 L-14).
-- Decidir si una suscripción `disabled` está «suscrita»: lo decide `calendly_webhook` de RF-94 (→ bloque 3 de esta
-  misma tanda #161 · RF-94 · Spec §7.8; Respuesta RF-95 · P2).
-- Una guardia por ambiente: no leer `RAILWAY_ENVIRONMENT`, `RAILWAY_ENVIRONMENT_NAME`, `NODE_ENV` ni otra variable para
-  decidir si suscribe (Respuesta RF-95 · P3).
-- Leer, escribir o refrescar la caché de `GET /api/salud`, ni llamar a `crearCacheSalud`, `estadoConfiguracion` o
-  `respuestaSalud` de `src/lib/salud.ts` (Respuesta INT-1 · P1). Este bloque no toca `src/app/api/salud/route.ts`,
-  `src/lib/salud.ts` ni `src/lib/supabase.ts`; el campo `calendly_webhook` es de RF-94 (→ bloque 3 de esta misma tanda
-  #161 · RF-94 · Spec §7.8, `01-spec-RF-94.md`).
-- Borrar el script `scripts/calendly-suscribir.mjs` o cambiar su uso por consola; modificar
-  `src/lib/calendly-suscribir.test.ts`.
-- Reintentar dentro del mismo arranque, con espera o sin ella (RF-95: «no reintenta hasta el siguiente arranque»).
-- Tocar `src/app/api/calendly/route.ts`, `src/lib/calendly-webhook.ts` o `src/config/publico.ts` (ni llenar
-  `publico.sitioUrl`).
-- Un adaptador de agenda en `src/lib/proveedores/` o leer `AGENDA_PROVEEDOR` (la Spec RF-95 fija el módulo y su prueba
-  en `src/lib/`, S6).
-- Cambiar `next.config.ts`, `package.json` o la configuración del despliegue; dependencias nuevas.
-- Actualizar la skill `plataforma-automatizacion` («`CALENDLY_TOKEN` se usa una sola vez»): vive en `.claude/` (candado);
-  queda para `<responsable>`. Marcar RF-95 como construido en la Spec (`docs/_md/`) o tocar `docs/brain/INDICE.md`.
+- Rehacer o cambiar un bloque (`elegir.ts`, `espejo.ts`, la función de borde, el SQL, `supabase.ts`, `salud.ts`, la ruta,
+  `calendly-suscripcion.ts`, `instrumentation.ts`, `README.md`, `docs/guias/tus-pasos.md`, el diseño): si un criterio
+  de abajo falla por un bloque, se arregla en ese bloque y con su spec, no aquí.
+- Que la suscripción creada al arrancar limpie, refresque o lea la caché de `calendly_webhook` de la salud: el arranque
+  no toca la caché y basta el verificador diario (Respuesta INT-1 · P1).
+- Que el arranque reactive, edite o duplique una suscripción `disabled`, o que la salud la cuente como `suscrito`
+  (Respuesta RF-95 · P2). El hallazgo que eso abre es del verificador (RF-90, otra tanda).
+- Llevar al espejo las escrituras directas a HubSpot (`processLead` de RF-15, el webhook de Calendly, los recordatorios):
+  Respuesta RF-93 · P2.
+- La entrega de la cola de salida (`POST /api/salidas/pendientes`) hacia el espejo: es RF-44, ya construida, no un
+  bloque de esta tanda.
+- Correr el SQL, desplegar la función, definir `CRM_PROVEEDOR`/`CRM_ESPEJO_URL` en un ambiente, sumar alcances a la
+  clave de HubSpot o borrar una suscripción vieja en Calendly: pasos de la última tanda y de Sergio (RF-93 §8, RF-94 §6,
+  Respuesta RF-95 · P1).
+- Editar la Spec (`docs/_md/`), el mapa, `docs/brain/INDICE.md` o una skill de `.claude/`.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `src/lib/calendly-suscripcion.ts` | crear | `asegurarSuscripcionCalendly`: dirección destino, variables, listar, volver a listar, crear con la lógica del script, registros |
-| `src/lib/calendly-suscripcion.test.ts` | crear | C1 a C10, con `fetch` y `logger` simulados |
-| `src/instrumentation.ts` | crear | `register()` que lanza la suscripción sin esperarla, solo en Node y fuera del build |
-| `src/instrumentation.test.ts` | crear | C11 y C12, con `fetch` global simulado y `vi.stubEnv` |
-| `scripts/calendly-suscribir.mjs` | modificar | solo si hace falta para reusar su lógica desde la app (p. ej. exportar una pieza); su uso por consola y su prueba no cambian |
-| `README.md` | modificar | fila de `CALENDLY_TOKEN` (línea 64) y paso 5 del despliegue (línea 78): C13 |
+| `src/lib/integracion-replica-a.test.ts` | crear | C1 a C8, con `fetch` global simulado, `vi.stubEnv`, `vi.mock("next/server")` para `connection` y `vi.resetModules()` entre casos |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 161`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto ·
-CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producción).
+CE1 el diff solo trae archivos de §4 (de los cinco bloques) y de la carpeta de la tarea · CE2 ninguna línea agregada con
+un secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
 
-**Datos comunes de C1 a C10** (inventados): `TOKEN = "tok-prueba-calendly"`, `SECRETO = "sec-prueba-calendly"`,
-`env` base `{ CALENDLY_TOKEN: TOKEN, CALENDLY_WEBHOOK_SECRET: SECRETO, SITIO_URL: "https://sitio-prueba.cl" }`,
-`DESTINO = "https://sitio-prueba.cl/api/calendly"`, `USR = "https://api.calendly.com/users/USR1"`,
-`ORG = "https://api.calendly.com/organizations/ORG1"`, `WH1 = "https://api.calendly.com/webhook_subscriptions/WH1"`.
-Calendly simulado (`fetchImpl = vi.fn`): `GET /users/me` → 200 `{ resource: { uri: USR, current_organization: ORG } }`;
-`GET /webhook_subscriptions` → 200 `{ collection: [...], pagination: { next_page: null } }`, donde cada elemento trae
-`uri`, `callback_url`, `state`, `events` y `scope`; `POST /webhook_subscriptions` → 201 `{ resource: { uri: WH1 } }`.
-«Línea registrada» = el primer argumento de una llamada a `logger.log` o `logger.error`, leído con `JSON.parse`.
+**No aplica: navegación** — la tanda no tiene pantallas: todo es servidor (`src/app/api/salud/route.ts`, `src/lib/`,
+`src/instrumentation.ts`, `supabase/`), skill `stack-app` §Pantalla y servidor; Spec §7.8 no nombra ninguna pantalla.
+**No aplica: documentos** — ninguna RF de la tanda dispara un PDF ni un correo (Spec §7.8, RF-92 a RF-95); la única
+escritura externa es la suscripción de Calendly, que va en C3 a C6 (clase estados).
+
+**Datos inventados de todos los casos** (ningún valor real; los secretos, como en `01-spec-RF-94.md`, solo con letras
+minúsculas y guiones): `COMMIT = "0b078a2c4d5e6f708192a3b4c5d6e7f809112233"` · `SITIO_URL = "https://sitio-prueba.cl"` y
+`DESTINO = "https://sitio-prueba.cl/api/calendly"` · `SUPABASE_URL = "https://abcdefghijklmnopqrst.supabase.co"` ·
+`CRM_ESPEJO_URL = "https://espejo.ejemplo.test/functions/v1/hubspot-espejo"` · Supabase de pruebas de la función
+`https://pruebas.ejemplo.test` con clave `clave-ficticia` · secretos: `HUBSPOT_TOKEN = "hubspot-inventado"`,
+`CALENDLY_TOKEN = "calendly-de-prueba"`, `CALENDLY_WEBHOOK_SECRET = "webhook-agenda-falso"`,
+`N8N_HMAC_SECRET = "hmac-del-transporte"`, `BREVO_WEBHOOK_TOKEN = "brevo-simulado"`,
+`SUPABASE_SECRET_KEY = "base-secreta-ejemplo"` · lead `{ email: "persona.prueba@estudio-prueba.cl", nombre: "Persona
+Prueba", empresa: "Estudio Prueba", paso_embudo: "contacto", utm_source: "instagram" }` (la fila de RF-93).
+**Red simulada** (una sola función que reparte por host): `abcdefghijklmnopqrst.supabase.co` → 200 `[]` (o 503 donde el
+caso lo diga); `api.calendly.com` → Calendly con estado compartido como en RF-95 · C4 (`GET /users/me` con `USR1` y
+`ORG1`; el listado devuelve lo guardado, cada elemento con `uri`, `callback_url`, `state`, `events` y `scope`; el `POST`
+guarda la suscripción nueva **con `state: "active"`** y responde 201, o 409 si ya hay una hacia el mismo
+`callback_url`); `api.hubapi.com/crm/v3/properties/contacts` → 200 con las 28 de `PROPIEDADES_CRM`;
+`espejo.ejemplo.test` → `manejarEspejo` de `supabase/functions/hubspot-espejo/index.ts` con `supabaseUrl:
+"https://pruebas.ejemplo.test"`, `clave: "clave-ficticia"` y su propio `fetch` simulado que responde 201. Cada caso
+registra cada pedido (método, URL, cabeceras y cuerpo) para sus «ningún pedido va a…». «Env completo» = las seis
+variables secretas de arriba más `SUPABASE_URL`, `SITIO_URL` y `RAILWAY_GIT_COMMIT_SHA = COMMIT`. «Env de agenda» =
+el objeto `{ CALENDLY_TOKEN, CALENDLY_WEBHOOK_SECRET, SUPABASE_URL, SUPABASE_SECRET_KEY, SITIO_URL }` con los valores de
+arriba, pasado como `env` (sin `vi.stubEnv`). «Suscripción activa» = `{ uri:
+"https://api.calendly.com/webhook_subscriptions/WH1", callback_url: DESTINO, state: "active", events:
+["invitee.created", "invitee.canceled"], scope: "user" }`.
 
 **Del cambio:**
-- **C1** · Dado el `env` base y un listado con un elemento `{ uri: WH1, callback_url: DESTINO, state: "active",
-  events: ["invitee.created", "invitee.canceled"], scope: "user" }` · Cuando se llama
-  `await asegurarSuscripcionCalendly({ env, fetchImpl, logger })` · Entonces resuelve `"ok"`; ningún pedido usa el método
-  `POST`, `DELETE` ni `PATCH`; cada pedido lleva `Authorization: Bearer tok-prueba-calendly`; el pedido a
-  `/webhook_subscriptions` lleva en su consulta `organization=<ORG>`, `user=<USR>` y `scope=user`; y `logger.log`
-  registró una línea con `evento: "calendly_webhook_ok"` y `estado: "active"`.
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C1 · con la suscripción puesta no crea otra y registra calendly_webhook_ok»
-- **C2** · Dado el `env` base y un listado que, en cada consulta, trae solo `{ uri: "https://api.calendly.com/webhook_subscriptions/WH9",
-  callback_url: "https://otro-sitio.cl/api/calendly", state: "active", events: [...], scope: "user" }` · Cuando se llama
-  `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` · Entonces resuelve `"creado"`; hubo exactamente 1 `POST`, a
-  `https://api.calendly.com/webhook_subscriptions`, con cuerpo `toEqual({ url: DESTINO, events: ["invitee.created",
-  "invitee.canceled"], organization: ORG, user: USR, scope: "user", signing_key: "sec-prueba-calendly" })`; antes de ese
-  `POST` hubo al menos 2 `GET` a `/webhook_subscriptions`; ningún pedido usa `DELETE` ni `PATCH` (la de `otro-sitio.cl`
-  sigue sin tocar); y `logger.log` registró una línea con `evento: "calendly_webhook_creado"` y `uri: WH1`
-  · **Respuesta:** issue.md §Respuestas RF-95 · P1
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C2 · sin ella y con token la crea una sola vez con el cuerpo del script»
-- **C3** · Dado el `env` base y un listado que la primera vez viene vacío y desde la segunda trae el elemento de C1
-  (otra instancia la creó entre medio) · Cuando se llama `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` ·
-  Entonces resuelve `"ok"`, no hubo ningún `POST` y `logger.log` registró `evento: "calendly_webhook_ok"`.
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C3 · comprueba de nuevo antes de crear»
-- **C4** · Dado el `env` base y un Calendly simulado con estado compartido: el listado devuelve las suscripciones
-  guardadas; el `POST` guarda una nueva y responde 201 si no hay otra con el mismo `callback_url`, y si la hay responde
-  409 `{ "title": "Already Exists", "message": "Hook with this url already exists" }` · Cuando se llaman dos
-  `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` a la vez (`Promise.all`) y, después, una tercera ·
-  Entonces las tres resuelven en `"ok"` o `"creado"` (ninguna en `"error"`), la tercera en `"ok"`; el Calendly simulado
-  termina con exactamente 1 suscripción hacia `DESTINO`; la tercera no hizo ningún `POST`; y ninguna línea registrada
-  tiene `evento: "calendly_webhook_error"`.
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C4 · sin ella y con token la crea una sola vez aunque arranquen dos»
-- **C5** · Dado el `env` base y un listado con un elemento `{ uri: WH1, callback_url: DESTINO, state: "disabled",
-  events: ["invitee.created", "invitee.canceled"], scope: "user" }` en cada consulta · Cuando se llama
-  `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` · Entonces resuelve `"ok"`; ningún pedido usa el método
-  `POST`, `DELETE` ni `PATCH`; y `logger.log` registró una línea con `evento: "calendly_webhook_ok"` y
-  `estado: "disabled"` · **Respuesta:** issue.md §Respuestas RF-95 · P2
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C5 · una suscripción desactivada no se toca ni se duplica»
-- **C6** · Dado, por separado, (a) `env = { SITIO_URL: "https://sitio-prueba.cl" }`; (b) el `env` base sin
-  `CALENDLY_WEBHOOK_SECRET`; (c) el `env` base con `CALENDLY_TOKEN: "   "` · Cuando se llama
-  `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` en cada uno · Entonces resuelve `"sin_token"`, `fetchImpl`
-  no se llamó y `logger.error` registró una línea con `evento: "calendly_webhook_sin_token"` y `falta` igual a
-  (a) `["CALENDLY_TOKEN", "CALENDLY_WEBHOOK_SECRET"]`, (b) `["CALENDLY_WEBHOOK_SECRET"]`, (c) `["CALENDLY_TOKEN"]`; y
-  ninguna línea registrada contiene `sec-prueba-calendly`.
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C6 · sin token no llama a Calendly»
-- **C7** · Dado el token y el secreto del `env` base con, por separado, (a) sin `SITIO_URL` ni `RAILWAY_PUBLIC_DOMAIN`;
-  (b) `SITIO_URL: "http://sitio-prueba.cl"`; (c) sin `SITIO_URL` y con `RAILWAY_PUBLIC_DOMAIN:
-  "sitio-prueba.up.railway.app"`, y un listado con un elemento cuyo `callback_url` es
-  `"https://sitio-prueba.up.railway.app/api/calendly"` · Cuando se llama `asegurarSuscripcionCalendly({ env, fetchImpl,
-  logger })` · Entonces en (a) y (b) resuelve `"sin_dominio"`, `fetchImpl` no se llamó y `logger.error` registró
-  `evento: "calendly_webhook_sin_dominio"`; en (c) resuelve `"ok"` sin ningún `POST`.
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C7 · la dirección es la del propio dominio y con https»
-- **C8** · Dado el `env` base y, por separado, (a) el listado responde 401 con cuerpo
-  `{"message":"token tok-prueba-calendly invalido"}`; (b) el listado viene vacío y el `POST` responde 500 con cuerpo
-  `{"message":"fallo con sec-prueba-calendly"}`; (c) `GET /users/me` rechaza con `new Error("sin red")` · Cuando se
-  llama `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` · Entonces la promesa resuelve (no rechaza) en
-  `"error"`; `logger.error` registró una línea con `evento: "calendly_webhook_error"`, con `status: 401` en (a) y
-  `status: 500` en (b); ningún argumento de ninguna llamada a `logger.log` o `logger.error` contiene
-  `tok-prueba-calendly` ni `sec-prueba-calendly`; y no repite el pedido que falló: en (a) 1 solo `GET` a
-  `/webhook_subscriptions` y ningún `POST`; en (b) exactamente 1 `POST`; en (c) `fetchImpl` se llamó 1 sola vez.
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C8 · un error queda registrado sin el token y no se reintenta»
-- **C9** · Dado el `env` base más `RAILWAY_ENVIRONMENT_NAME: "dev"`, `RAILWAY_ENVIRONMENT: "dev"` y
-  `NODE_ENV: "development"`, y un listado vacío en cada consulta · Cuando se llama
-  `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` · Entonces resuelve `"creado"` con exactamente 1 `POST` a
-  `https://api.calendly.com/webhook_subscriptions` cuyo cuerpo tiene `url: DESTINO`: el nombre del ambiente no cambia
-  lo que hace · **Respuesta:** issue.md §Respuestas RF-95 · P3
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C9 · no hay guardia por ambiente»
-- **C10** · Dado el `env` base y un Calendly simulado que registra cada pedido · Cuando se corren los casos C1 a C9 ·
-  Entonces ningún pedido sale a un host distinto de `api.calendly.com` y ninguno usa el método `DELETE` ni `PATCH`
-  · **Respuesta:** issue.md §Respuestas RF-95 · P1
-  · **Verifica:** `src/lib/calendly-suscripcion.test.ts` › «C10 · solo habla con la API de Calendly y nunca borra»
-- **C11** · Dado `vi.stubEnv("NEXT_RUNTIME", "nodejs")`, `NEXT_PHASE` sin definir, `CALENDLY_TOKEN`,
-  `CALENDLY_WEBHOOK_SECRET` y `SITIO_URL` con los valores de los datos comunes, y un `fetch` global simulado
-  (`vi.stubGlobal`) que devuelve una promesa que nunca se resuelve · Cuando se hace `await register()` de
-  `src/instrumentation.ts` · Entonces `register()` resuelve dentro del tiempo por defecto de vitest (no espera a
-  Calendly) y, con `vi.waitFor`, el `fetch` simulado recibe un pedido a `https://api.calendly.com/users/me`; ningún
-  pedido del caso va a otro host que `api.calendly.com` (el arranque no llama a la salud ni a Supabase)
+- **C1** · Dado el env completo puesto con `vi.stubEnv`, la red simulada con Calendly que ya guarda la suscripción
+  activa y, por separado, (a) Supabase respondiendo 200, (b) Supabase respondiendo 503 y (c) el env completo sin
+  `SUPABASE_URL` ni `RAILWAY_GIT_COMMIT_SHA` · Cuando se hace `await GET()` de `src/app/api/salud/route.ts` (importada
+  de nuevo tras `vi.resetModules()`, para empezar con la caché del proceso vacía) · Entonces la respuesta trae
+  `Cache-Control: no-store`; `Object.keys(cuerpo).sort()` es `["commit", "configuracion", "ok", "supabase"]` en los
+  tres; (a) `status` 200, `ok: true`, `supabase: "ok"`, `commit: COMMIT`; (b) `status` 503, `ok: false`,
+  `supabase: "error"`, `commit: COMMIT`; (c) `status` 503, `ok: true`, `supabase: "sin_configurar"`,
+  `commit: "desconocido"` y `configuracion.supabase: false`; en (a) y (b) `configuracion` es exactamente (`toEqual`)
+  `{ hubspot_token: true, calendly_token: true, calendly_webhook_secret: true, n8n_hmac_secret: true,
+  brevo_webhook_token: true, supabase: true, calendly_webhook: "suscrito", crm_propiedades: "completas" }`
+  · **Integración:** estados (une RF-92 · C1, C2 y C3 con RF-94 · C1, C4, C8 y C15)
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C1 · salud trae commit y configuracion juntos y conserva su 200 y su 503»
+- **C2** · Dado el env completo más `CRM_ESPEJO_URL` (sin `CRM_PROVEEDOR`), Supabase respondiendo 200, y Calendly y
+  HubSpot respondiendo 500 con un cuerpo que repite cada valor de la lista de datos inventados · Cuando quien no tiene
+  sesión pide la ruta: `await GET()` de `src/app/api/salud/route.ts` · Entonces `JSON.stringify(cuerpo)` no contiene
+  ninguno de los seis secretos, ni `SUPABASE_URL`, ni `abcdefghijklmnopqrst`, ni `CRM_ESPEJO_URL`, ni
+  `espejo.ejemplo.test`, ni `sitio-prueba.cl` (la prueba recorre la lista y falla nombrando la variable cuyo valor
+  aparece); `COMMIT` aparece solo como valor de `cuerpo.commit` y `JSON.stringify(cuerpo.configuracion)` no lo contiene;
+  `calendly_webhook` y `crm_propiedades` son `"no_verificable"` y `status` es 200
+  · **Integración:** permisos — la ruta es pública y la app no tiene sesión ni roles (skill `stack-app` §Pantalla y
+  servidor); el único rol es quien llama sin credenciales y solo ve booleanos, estados cerrados y el hash público de
+  RF-92 (une RF-92 · C5 con RF-94 · C3, C6 y C11)
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C2 · quien llama sin sesión no ve ningún valor de variable, solo el commit»
+- **C3** · Dado `vi.stubEnv` con `CALENDLY_TOKEN`, `CALENDLY_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+  `SITIO_URL = "https://sitio-prueba.cl/"` (con la `/` final), `NEXT_RUNTIME = "nodejs"` y sin `NEXT_PHASE`; la red
+  simulada puesta con `vi.stubGlobal("fetch", …)`, Calendly **sin** suscripciones y Supabase respondiendo 200; y una
+  primera lectura `respuestaSalud(process.env, { cache: crearCacheSalud() })` que da `calendly_webhook: "no_suscrito"` ·
+  Cuando se hace `await register()` de `src/instrumentation.ts` y se espera con `vi.waitFor` a que el Calendly simulado
+  guarde una suscripción · Entonces esa suscripción tiene `url` = `DESTINO`, `events` = `["invitee.created",
+  "invitee.canceled"]`, `scope: "user"`, `signing_key` = `CALENDLY_WEBHOOK_SECRET` y `state: "active"`; una lectura
+  nueva `respuestaSalud(process.env, { cache: crearCacheSalud() })` da `calendly_webhook: "suscrito"`; una llamada
+  posterior a `asegurarSuscripcionCalendly({ logger })` resuelve `"ok"`; en todo el caso hubo exactamente 1 `POST` a
+  `https://api.calendly.com/webhook_subscriptions`, ningún `DELETE` ni `PATCH`, y ningún argumento de `logger` ni de
+  `console.log`/`console.error` (espiados con `vi.spyOn`) contiene `CALENDLY_TOKEN` ni `CALENDLY_WEBHOOK_SECRET`
+  · **Integración:** estados — la suscripción recorre `no_suscrito` → creada al arrancar → `suscrito`; la línea
+  `calendly_webhook_creado` es su rastro (une RF-94 · C8 y C9 (a) con RF-95 · C2, C4 y C11)
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C3 · lo que el arranque suscribe, la salud lo ve suscrito»
+- **C4** · Dado el env de agenda, Calendly **sin** suscripciones, Supabase respondiendo 200, una sola
+  `cache = crearCacheSalud()` y una primera lectura `respuestaSalud(env, { fetchImpl, cache, ahora })` con `ahora` =
+  `2027-01-02T12:00:00Z` que da `calendly_webhook: "no_suscrito"` · Cuando corre el arranque,
+  `await asegurarSuscripcionCalendly({ env, fetchImpl, logger })`, y después se lee la salud con la misma `cache` a
+  `2027-01-02T12:05:00Z` y a `2027-01-03T12:00:00Z` · Entonces el arranque resuelve `"creado"` y el Calendly simulado
+  guarda 1 suscripción activa hacia `DESTINO`; la lectura de las 12:05 sigue dando `calendly_webhook: "no_suscrito"` y
+  no hace ningún pedido a `api.calendly.com` (el arranque no tocó la caché); la de 24 h después vuelve a leer Calendly
+  (el recuento de sus `GET` sube) y da `calendly_webhook: "suscrito"`; `status` es 200 en las tres lecturas
   · **Respuesta:** issue.md §Respuestas INT-1 · P1
-  · **Verifica:** `src/instrumentation.test.ts` › «C11 · al arrancar lanza la suscripción sin frenar el arranque»
-- **C12** · Dado el `env` y el `fetch` simulado de C11 con, por separado, (a) `NEXT_PHASE: "phase-production-build"` y
-  (b) `NEXT_RUNTIME: "edge"` · Cuando se hace `await register()` y después se espera 50 ms · Entonces el `fetch`
-  simulado no se llamó.
-  · **Verifica:** `src/instrumentation.test.ts` › «C12 · ni en el build ni en edge llama a Calendly»
-- **C13** · Dado el cambio aplicado · Cuando se corren `grep -c "no la app" README.md`,
-  `grep -c "calendly_webhook_sin_token" README.md`, `grep -n "^| .CALENDLY_TOKEN. |" README.md` y
-  `grep -n "calendly-suscribir" README.md` · Entonces el primero da `0`; el segundo, al menos `1`; la fila de
-  `CALENDLY_TOKEN` que imprime el tercero contiene `production` y dice que la app lo usa al arrancar; y la línea del
-  paso 5 que nombra `node scripts/calendly-suscribir.mjs` dice que la app suscribe el webhook al arrancar, que el
-  script es el camino manual y contiene `a mano en Calendly` (la suscripción vieja se borra a mano cuando cambia el
-  dominio) · **Respuesta:** issue.md §Respuestas RF-95 · P1 y P3
-  · **Verifica:** los cuatro `grep` de arriba y la lectura de las dos líneas que imprimen.
-- **C14** · Dado el cambio aplicado · Cuando se corre
-  `git diff origin/dev...HEAD --stat -- src/lib/calendly-suscribir.test.ts ':(exclude).fabrica'` y después
-  `pnpm vitest run src/lib/calendly-suscribir.test.ts` · Entonces el primero no imprime nada y el segundo pasa con sus 2
-  casos (C27 y C28) en verde: el script sigue funcionando por consola.
-  · **Verifica:** los dos comandos de arriba.
-- **C15** · Dado el cambio aplicado · Cuando se corre
-  `grep -nE "crearCacheSalud|estadoConfiguracion|respuestaSalud|RAILWAY_ENVIRONMENT|NODE_ENV|DELETE|PATCH" src/lib/calendly-suscripcion.ts src/instrumentation.ts`
-  · Entonces no imprime nada (código de salida 1): el arranque no toca la caché de la salud, no mira el ambiente y no
-  nombra un método de borrar ni de editar · **Respuesta:** issue.md §Respuestas INT-1 · P1, RF-95 · P1 y P3
-  · **Verifica:** el comando de arriba, con salida vacía.
+  · **Integración:** estados — la ventana entre el arranque y la caché de la salud dura hasta la lectura siguiente, como
+  mucho 24 h (une RF-95 · C2 y C15 con RF-94 · C13)
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C4 · el arranque no toca la caché de la salud y se ve a las 24 horas»
+- **C5** · Dado el env de agenda, Supabase respondiendo 200 y Calendly que guarda solo `{ uri:
+  "https://api.calendly.com/webhook_subscriptions/WH1", callback_url: DESTINO, state: "disabled", events:
+  ["invitee.created", "invitee.canceled"], scope: "user" }` · Cuando corre `await asegurarSuscripcionCalendly({ env,
+  fetchImpl, logger })` y después `respuestaSalud(env, { fetchImpl, cache: crearCacheSalud() })` · Entonces el arranque
+  resuelve `"ok"` y registra `calendly_webhook_ok` con `estado: "disabled"`; la salud da `calendly_webhook:
+  "no_suscrito"` y `status` 200; en todo el caso no hubo ningún `POST`, `DELETE` ni `PATCH` a `api.calendly.com` y el
+  Calendly simulado termina con esa única suscripción, todavía `disabled`
+  · **Respuesta:** issue.md §Respuestas RF-95 · P2
+  · **Integración:** estados — una suscripción desactivada no cambia de estado y la salud la delata (une RF-95 · C5 con
+  RF-94 · C9 (c))
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C5 · una suscripción desactivada no se toca y la salud dice no_suscrito»
+- **C6** · Dado `env = { CALENDLY_TOKEN, SITIO_URL, SUPABASE_URL, SUPABASE_SECRET_KEY }` (sin
+  `CALENDLY_WEBHOOK_SECRET`), Calendly sin suscripciones y Supabase respondiendo 200 · Cuando corre el arranque,
+  `asegurarSuscripcionCalendly({ env, fetchImpl, logger })`, y después `respuestaSalud(env, { fetchImpl, cache:
+  crearCacheSalud() })` · Entonces el arranque resuelve `"sin_token"`, registra `calendly_webhook_sin_token` con
+  `falta: ["CALENDLY_WEBHOOK_SECRET"]` y no hace ningún pedido; la salud da `calendly_token: true`,
+  `calendly_webhook_secret: false` y `calendly_webhook: "no_suscrito"`, y solo hace pedidos `GET` a Calendly; el
+  Calendly simulado termina con 0 suscripciones
+  · **Integración:** estados — sin el secreto la suscripción se queda en `no_suscrito` y la salud muestra la causa
+  (une RF-95 · C6 (b) con RF-94 · C1 y C9 (a))
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C6 · con token y sin secreto no se crea y la salud lo muestra»
+- **C7** · Dado el env del ambiente `dev`: `CRM_PROVEEDOR = "espejo"`, `CRM_ESPEJO_URL`, `SUPABASE_URL`,
+  `SUPABASE_SECRET_KEY`, `SITIO_URL` y `RAILWAY_GIT_COMMIT_SHA = COMMIT`, **sin** `HUBSPOT_TOKEN`, `CALENDLY_TOKEN` ni
+  `CALENDLY_WEBHOOK_SECRET`; la red simulada con `sleep` simulado · Cuando se hace
+  `crearProveedorCrm(env, { fetchImpl, sleep })` y su `upsertContacto(lead)`, y después `respuestaSalud(env, {
+  fetchImpl, cache: crearCacheSalud() })` y `asegurarSuscripcionCalendly({ env, fetchImpl, logger })` · Entonces el
+  upsert resuelve con un `idExterno` no vacío y el Supabase de pruebas recibió exactamente 1 `POST` a
+  `https://pruebas.ejemplo.test/rest/v1/hubspot_espejo` con `ruta: "/crm/v3/objects/contacts/batch/upsert"` y
+  `cuerpo.inputs[0].id = "persona.prueba@estudio-prueba.cl"` (la fila que la réplica relee); la salud da `status` 200,
+  `commit: COMMIT`, `hubspot_token: false`, `calendly_token: false`, `calendly_webhook: "sin_token"`,
+  `crm_propiedades: "sin_token"` y `supabase: true`; el arranque resuelve `"sin_token"`; ningún pedido de todo el caso
+  va a `api.hubapi.com` ni a `api.calendly.com`
+  · **Respuesta:** issue.md §Respuestas RF-94 · P1 (`sin_token` sin llamar al CRM) y RF-93 · P2 (el espejo recibe por
+  el adaptador, no por `hubspot.ts`)
+  · **Integración:** estados — el lead de prueba queda en `hubspot_espejo` y nada sale hacia el portal ni hacia
+  Calendly (RN-28; une RF-93 · C1 y C15 con RF-92 · C1, RF-94 · C2 y RF-95 · C6 (a))
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C7 · en dev el lead llega al espejo y nada toca HubSpot ni Calendly»
+- **C8** · Dado `HUBSPOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CRM_PROVEEDOR = "espejo"`, Supabase
+  respondiendo 200 y, por separado, (a) `CRM_ESPEJO_URL` válida y (b) `CRM_ESPEJO_URL =
+  "http://espejo.ejemplo.test/functions/v1/hubspot-espejo"` · Cuando se llama `respuestaSalud(env, { fetchImpl, cache:
+  crearCacheSalud() })` · Entonces en los dos `configuracion.hubspot_token` es `true`, `crm_propiedades` es
+  `"no_verificable"`, `status` es 200, ningún pedido va a `api.hubapi.com` y `JSON.stringify(cuerpo)` no contiene
+  `espejo.ejemplo.test`; en (b) ningún pedido va a `espejo.ejemplo.test`
+  · **Integración:** estados (une RF-93 · C6 y C8 con RF-94 · C7 y su línea NO sobre el espejo)
+  · **Verifica:** `src/lib/integracion-replica-a.test.ts` › «C8 · con el espejo elegido la salud no lee las propiedades del portal»
+- **C9** · Dado los cinco bloques aplicados · Cuando se corren `pnpm vitest run src/lib/n8n-sin-negocio.test.ts` y
+  `grep -rl "api.hubapi.com" src --include=*.ts --exclude=*.test.ts` · Entonces la guardia pasa sin editarla y el `grep`
+  imprime exactamente dos líneas, `src/lib/hubspot.ts` y `src/lib/proveedores/hubspot-crm.ts`, en cualquier orden (la
+  lectura de propiedades de RF-94 queda dentro del adaptador y el espejo no escribe el host)
+  · **Verifica:** los dos comandos y su salida (une RF-93 · C9 con RF-94 · C16 y C18)
+- **C10** · Dado los cinco bloques aplicados y ninguna variable de entorno del proyecto definida · Cuando se corre
+  `pnpm build` · Entonces termina con código 0 y su salida no contiene `calendly_webhook_`
+  · **Verifica:** `pnpm build 2>&1 | grep -c "calendly_webhook_"` da `0` tras un build con código 0 (une RF-95 · C12 y
+  S5 con RF-92 · S4 y RF-94 · C15; skill `stack-app` §Tests y gate: el build no necesita ninguna variable)
+- **C11** · Dado el diff de la tanda · Cuando se corre
+  `git diff origin/dev...HEAD --name-only -- supabase/migrations docs/brain/migraciones-aplicadas.md src/lib/hubspot.ts src/lib/registroLead.ts src/lib/salidas.ts src/lib/calendly-suscribir.test.ts src/lib/calendly-webhook.ts src/app/api/calendly/route.ts src/config/publico.ts next.config.ts package.json pnpm-lock.yaml ':(exclude).fabrica'`
+  · Entonces no imprime nada: el SQL de la réplica quedó fuera de `supabase/migrations/` y sin fila `pendiente` (RO-02),
+  `hubspot.ts`, `registroLead.ts` y `salidas.ts` no se tocaron, la prueba del script de Calendly sigue igual, el webhook
+  de Calendly y `urlSitio` no cambiaron, y no entró ninguna dependencia ni cambio de configuración del framework
+  · **Respuesta:** issue.md §Respuestas RF-93 · P1 y P2
+  · **Verifica:** el comando, con salida vacía (une RF-93 · C9, C19 y su NO con RF-95 · C14 y su NO)
+- **C12** · Dado los cinco bloques aplicados (los bloques 1 y 4 editan `README.md` en líneas distintas) · Cuando se
+  corren `grep -c '^| .CRM_PROVEEDOR. |' README.md`, `grep -c '^| .CRM_ESPEJO_URL. |' README.md`,
+  `grep -c '^| .CALENDLY_TOKEN. |' README.md`, `grep -c "calendly_webhook_sin_token" README.md` y
+  `grep -c "no la app" README.md` · Entonces dan `1`, `1`, `1`, un número mayor o igual a `1` y `0`, en ese orden:
+  ninguno de los dos bloques pisó las filas del otro
+  · **Respuesta:** issue.md §Respuestas RF-93 · P3 y RF-95 · P1 y P3
+  · **Verifica:** los cinco `grep -c` y su salida (une RF-93 · C20 con RF-95 · C13)
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** ninguna escritura en Supabase ni en el CRM. Sí hay una **escritura externa en `production`**: al
-  arrancar, la app de `main` puede crear una suscripción en la cuenta real de Calendly (no una reserva). Es
-  irreversible desde la app, porque nunca borra (NO; Respuesta RF-95 · P1). La cubren C1 a C5 (idempotencia), C10 y
-  C15 (nunca borra). Lo que el gate no puede ver es la cuenta real: lo comprueba la sesión de la última tanda
-  (`docs/replica-autonoma/04-sesiones-y-ultima-tanda.md`, paso 13; Sergio solo mira en Calendly).
-- **Riesgo de dos suscripciones:** si la que hoy existe la creó Sergio a mano hacia una dirección distinta de la que da
-  `urlSitio()` en `production` (otro dominio, una `/` final), la app crea una segunda y cada aviso de Calendly llega dos
-  veces hasta que Sergio borre la vieja. Pasa lo mismo el día que `SITIO_URL` cambie a `iapro.cl`: ese día la borra él
-  a mano (Respuesta RF-95 · P1, H-14; el README lo dice, C13).
-- **Riesgo de una desactivada:** si Calendly desactiva la suscripción (`state: disabled`), la app no la reactiva ni
-  crea otra (C5) y los avisos no llegan; lo delata `calendly_webhook = no_suscrito` en la salud (RF-94, Respuesta
-  RF-95 · P2) y lo repara Sergio.
-- **Riesgo de ambiente:** sin guardia (Respuesta RF-95 · P3), si `dev` recibiera `CALENDLY_TOKEN` se suscribiría su
-  propio dominio a la cuenta real. Lo cubre la regla de Sergio (el token es solo de `production`) y lo delata la salud
-  de `dev` (`calendly_token: true`, RF-94).
-- **Riesgo de seguridad:** el token y el secreto viajan solo en el encabezado `Authorization` y en `signing_key` hacia
-  `api.calendly.com`; ningún registro los lleva (C6, C8). El módulo no se importa desde un componente `"use client"`.
-- **Riesgo de arranque:** `register()` se espera antes de que el servidor atienda; si esperara a Calendly, un Calendly
-  lento atrasaría `GET /api/salud` y el chequeo del hosting. C11 fija que no espera; C12, que el build no llama a Calendly.
-- **Nivel esperado: alto** por juicio: la skill `plataforma-automatizacion` («un cambio que el gate no puede verificar
-  en … Calendly → `alto`») y la recepción (L-14). Por archivo, el script da `bajo` (`src/lib/`, `src/instrumentation.ts`,
-  `scripts/calendly-suscribir.mjs` y `README.md` no están en su tabla ni en `riesgo.reglas_proyecto`). Con la Respuesta
-  RF-93 · P1 el SQL de la réplica va en `supabase/replica/`, así que la tanda **no** sube por `supabase/migrations/**`:
-  el alto viene del juicio del revisor-riesgo (y, por regla, la tanda llega a medio por `src/app/api/**` y
-  `src/lib/supabase.ts` de otros bloques). Lo subiría además tocar `next.config.ts`, `package.json` o la configuración
-  del despliegue.
-- **S1** · El punto de arranque es `register()` de `src/instrumentation.ts` · fuente: la referencia de Next.js citada en
-  §2 (se llama una vez por instancia del servidor; va en `src/` cuando el proyecto usa esa carpeta) y la recepción, Duda 3.
-- **S2** · «Del propio dominio» = `urlSitio(env)` + `/api/calendly`, y sin esa dirección o sin `https://` no se llama a
-  Calendly · fuente: RF-95; `urlSitio()` ya es la dirección pública de los correos (`src/config/publico.ts`) y el script
-  exige `https://<dominio>/api/calendly` (`scripts/calendly-suscribir.mjs`, línea 34). El nombre del registro
-  `calendly_webhook_sin_dominio` es técnico, no de producto.
-- **S3** · Sin el secreto también se registra `calendly_webhook_sin_token` (con `falta` por nombre) · fuente: RF-95
-  exige las dos variables para crear y nombra un solo registro para la falta; el secreto es la `signing_key` del `POST`.
-- **S4** · Calendly responde `409` al crear una suscripción con una URL que ya tiene · fuente: comportamiento conocido de
-  la API v2 de Calendly, no medido desde la fábrica (no se llama a Calendly real). Si no fuera así, C3 (comprobar de
-  nuevo) sigue protegiendo el caso de dos instancias casi a la vez; el de dos instancias exactamente a la vez queda como
-  el script de hoy.
-- **S5** · `register()` no espera a Calendly y no corre en el build (`NEXT_PHASE`) ni en `edge` · fuente: la referencia
-  y la guía de Next.js citadas en §2; `next/dist/build/index.js` (línea 1232) y `route-module.js` (línea 449). Que el
-  build llame a `register` se infiere del código de Next, no se midió con un build (lo cubre INT-1 · C8).
-- **S6** · El módulo va en `src/lib/` y no en `src/lib/proveedores/` · fuente: el criterio de RF-95 nombra
-  `src/lib/calendly-suscripcion.test.ts` y la lógica del script; RNF-08 pide adaptador para «usar» la agenda, y esta
-  pieza es configuración de la cuenta, igual que el script de hoy.
-- **S7** · En `dev` no hay `CALENDLY_TOKEN`, así que ahí la función registra `calendly_webhook_sin_token` y no hace
-  nada · fuente: Respuesta RF-95 · P3 («`CALENDLY_TOKEN` es solo de `production`») y diseño §4.3.
-- **S8** · El listado se lee con los parámetros `organization`, `user` y `scope=user`, los mismos con que el script crea;
-  si Calendly pagina (`pagination.next_page`), el constructor puede seguir las páginas o pedir un `count` mayor · fuente:
-  `scripts/calendly-suscribir.mjs` (líneas 59 a 69). Ningún criterio fija la paginación. El constructor puede reusar la
-  lectura de Calendly de RF-94 (`01-spec-RF-94.md` §6) siempre que no pase por la caché de la salud (C15).
+- **Riesgo de datos:** este bloque no escribe en ninguna base, ni en el CRM, ni en Calendly: solo agrega una prueba con
+  red simulada. Lo irreversible de la tanda es de los bloques: la suscripción que la app de `main` crea en la cuenta real
+  de Calendly al arrancar (RF-95, nunca borra ni reactiva) y las lecturas diarias al portal `52065410` y a Calendly
+  (RF-94). El SQL y la función no los corre ni despliega la fábrica (Respuesta RF-93 · P1).
+- **Riesgo de seguridad:** la ruta de salud es pública; C2 prueba con la tanda completa que ningún valor sale en la
+  respuesta (L-13). Un valor o un tramo de uno en la respuesta es bloqueante.
+- **Aviso al verificador (Respuesta INT-1 · P1):** si la salud se lee justo después de un despliegue y antes de que el
+  arranque cree la suscripción, `calendly_webhook` dice `no_suscrito` hasta la lectura siguiente, como mucho 24 h o
+  hasta que el proceso se reinicie (C4). Es lo aceptado: el verificador diario lo corrige.
+- **Nivel esperado de la tanda: alto, por juicio**, no por archivo: RF-95 escribe en Calendly de `production` y el gate
+  no ve la cuenta real (skill `plataforma-automatizacion`, revisor-riesgo); el SQL de `supabase/replica/` y la función
+  de borde no los prueba el gate contra Supabase (RF-93 §6). Por regla sube a **medio** por `src/app/api/**`,
+  `src/lib/**/*hubspot*` y `src/lib/supabase.ts`. Este bloque solo (un `*.test.ts`) es **bajo**. Con la Respuesta
+  RF-93 · P1 no hay archivo en `supabase/migrations/` (C11), así que nada sube por esa regla; las specs hermanas rehechas
+  ya lo dicen así (`01-spec-RF-94.md` §6, `01-spec-RF-95.md` §6). Lo subiría por regla tocar `supabase/migrations/**`,
+  `package.json`, `next.config.ts` o la configuración del despliegue (C11 vigila los tres primeros).
+- **S1** · La prueba importa `manejarEspejo` desde `supabase/functions/hubspot-espejo/index.ts` por ruta relativa y la
+  ruta de salud con `vi.mock("next/server")` para `connection` · fuente: RF-93 C10 a C16 y RF-94 C15.
+- **S2** · La caché de la salud vive en el proceso (RF-94 §3): cada caso que usa `GET()` la reinicia con
+  `vi.resetModules()`; los que usan `respuestaSalud` le pasan `crearCacheSalud()`, y C4 comparte una sola con `ahora`
+  inyectado · fuente: `01-spec-RF-94.md` §3 («se puede inyectar para las pruebas») y su C13.
+- **S3** · `urlSitio()` quita la `/` final, así que la salud y el arranque comparan contra el mismo `DESTINO` · fuente:
+  `src/config/publico.ts` líneas 51 a 56; RF-94 S4 y RF-95 S2.
+- **S4** · La Spec §7.8 dice que cada uno de los cuatro cambios «entra con su propio issue»; aquí entran juntos porque
+  el issue #161 pide la tanda y la skill `reglas-proyecto` lo permite («Una RF por tarea, salvo que el issue pida una
+  tanda») · fuente: issue #161, `docs/replica-autonoma/02-plan-construccion-tandas.md` §4 (tanda A).
+- **S5** · El Calendly simulado guarda la suscripción creada con `state: "active"` (así responde Calendly a una
+  suscripción nueva): sin eso, C3 y C4 darían `no_suscrito` por la regla de la Respuesta RF-95 · P2 · fuente:
+  `01-spec-RF-94.md` C8 y S10; `01-spec-RF-95.md` S4 (comportamiento de la API no medido desde la fábrica).
+- **S6** · Los comandos de C9 a C12 no los corrió este redactor (sin consola); el `grep` de C9 se midió con Grep sobre
+  el código de hoy y ya da esos dos archivos, y las filas del README de C12 se midieron hoy (una sola fila de
+  `CALENDLY_TOKEN`, línea 64, con «no la app»; ninguna de `CRM_`).
 
 ## 7. Preguntas abiertas
-Ninguna. Las tres de la vuelta anterior (RF-95 · P1, P2 y P3) y la de integración (INT-1 · P1) quedaron respondidas en
-`issue.md` §Respuestas y aplicadas en C2, C5, C9, C10, C11, C13 y C15.
+- Ninguna. La de la versión anterior (INT-1 · P1, la caché de la salud frente al arranque) la respondió Sergio
+  (issue.md §Respuestas INT-1 · P1) y quedó aplicada en §3 NO, C4 y §6.
 
 ## 8. Fuera de la Spec
-- «Nunca borra» viene del issue, del diseño (§14 L-14) y de la Respuesta RF-95 · P1, no del texto de RF-95: entra solo
-  como NO y como C10 y C15 (ningún `DELETE` ni `PATCH`), sin comportamiento nuevo.
-- Borrar la suscripción vieja al cambiar el dominio es un paso de Sergio en Calendly (H-14), no de la app: el README lo
-  nombra (C13) y no entra código para eso.
+- Nada: la integración no agrega comportamiento. Que el arranque refresque la caché de la salud quedó descartado por la
+  Respuesta INT-1 · P1.
