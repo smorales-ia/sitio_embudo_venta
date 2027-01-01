@@ -50,6 +50,16 @@ Test Files 3 failed (3) · Tests **21 failed | 1 passed (22)** (el que pasa es C
   armaba en la carpeta temporal y no se reintentó. Sí se midió, con un test temporal ya borrado, que el import por ruta
   resuelve el alias y que `vi.resetModules` vuelve a evaluar el módulo.
 
+## Vuelta 2 · pendientes [probador-rojo] de 06-aprobacion.json
+La lectura de texto normaliza el fin de línea (guardián #148) en `espejo-funcion.test.ts` (C16) y en `leer()` de
+`replica-migracion.test.ts` (C17 a C19). Las aserciones no cambian. La tabla de arriba es el rojo de la vuelta 0; con el
+código ya construido estos casos pasan.
+
+    pnpm exec vitest run src/lib/fin-de-linea.test.ts src/lib/proveedores/espejo-funcion.test.ts src/lib/replica-migracion.test.ts src/lib/proveedores/espejo.test.ts
+
+Test Files 4 passed (4) · Tests **24 passed, 0 failed (24)**. `pnpm typecheck`: sin errores. `pnpm exec eslint` sobre
+los dos archivos tocados: sin avisos.
+
 ## Candado (el constructor no puede editarlos)
 - `src/lib/proveedores/espejo.test.ts`
 - `src/lib/proveedores/espejo-funcion.test.ts`

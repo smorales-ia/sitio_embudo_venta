@@ -7,7 +7,7 @@ const RUTA = "supabase/replica/20270101120000_replica.sql";
 
 function leer(ruta: string): string {
   try {
-    return readFileSync(new URL(ruta, RAIZ), "utf8");
+    return readFileSync(new URL(ruta, RAIZ), "utf8").replace(/\r\n/g, "\n");
   } catch {
     return ""; // aún no existe: el criterio falla por su aserción, no por un error de lectura
   }

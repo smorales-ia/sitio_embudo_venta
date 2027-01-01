@@ -223,7 +223,7 @@ describe("función hubspot-espejo", () => {
     vi.resetModules();
     const modulo = await cargar();
     expect(typeof modulo.manejarEspejo).toBe("function");
-    expect(readFileSync(ARCHIVO, "utf8")).not.toMatch(/^import/m);
+    expect(readFileSync(ARCHIVO, "utf8").replace(/\r\n/g, "\n")).not.toMatch(/^import/m);
 
     // Gemelo: con Deno presente sí arranca el servidor, una vez.
     const serve = vi.fn();
