@@ -2,7 +2,7 @@
   "id": "161",
   "titulo": "Tanda: réplica A · la app lista para la réplica y el espejo del CRM",
   "rama": "fabrica/161-replica-app-espejo-crm",
-  "etapa": "aprobacion",
+  "etapa": "riesgo",
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
@@ -247,10 +247,22 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2027-01-01T20:19:57.131Z",
       "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-01T20:20:52.621Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2027-01-01T20:20:52.637Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
     }
   ],
   "tanda": {
-    "fase": "construccion",
+    "fase": "integracion",
     "rfs": [
       "RF-93",
       "RF-92",
@@ -351,8 +363,8 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
