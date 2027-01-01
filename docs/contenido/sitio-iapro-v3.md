@@ -375,7 +375,7 @@ Acción: WhatsApp (ver sección 5.1)
 
 **TÍTULO ARRIBA DEL EMAIL INPUT**
 
-Un caso real de IA aplicada a PyMEs, cada mes en tu correo.
+Una idea de automatización para tu pyme, cada mes en tu correo.
 
 **BOTÓN DE SUSCRIPCIÓN**
 

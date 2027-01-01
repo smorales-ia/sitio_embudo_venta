@@ -9,7 +9,7 @@ import { leadDelContacto } from "@/lib/embudo";
 import { leadSchema } from "@/lib/lead";
 import { toLeadRow } from "@/lib/supabase";
 
-// RF-65 · el banco de casos de S3 hoy está vacío: para ver la rotación se cambia solo el catálogo de `contenidoS3`; la
+// RF-65 · el banco de casos de S3 (diseño §6.4) trae demostraciones del pilar 1: para ver la rotación se cambia solo el catálogo de `contenidoS3`; la
 // elección y el armado son los reales. Con `catalogo` en null (todas las demás pruebas) no cambia nada.
 const banco = vi.hoisted(() => ({ catalogo: null as unknown }));
 vi.mock("@/content/email-campana", async (importOriginal) => {
@@ -1171,7 +1171,14 @@ describe("RF-65 · S3: un correo cada 15 días, la invitación cada 2 meses y la
     ...enlaces(codigo),
   });
 
-  const caso = (id: string) => ({ asunto: `Asunto ${id}`, caso: `Caso ${id}`, idea: `Idea ${id}`, confirmado: true });
+  // pilar 1: una demostración, que es lo que manda el quincenal de S3. El boletín solo manda pilar 2 (§6.4).
+  const caso = (id: string) => ({
+    asunto: `Asunto ${id}`,
+    caso: `Caso ${id}`,
+    idea: `Idea ${id}`,
+    pilar: 1 as const,
+    confirmado: true,
+  });
   const catalogo = (cambios: Partial<CatalogoS3>): CatalogoS3 => ({
     atencion: [],
     documentos: [],
@@ -1557,7 +1564,7 @@ describe("RF-66 · S4: el boletín mensual", () => {
     const carga = cargaDe(f);
     expect(carga.etiqueta).toBe("boletin-2027-02");
     expect(carga.destinatario).toBe(EMAIL_B);
-    expect(carga.asunto).toBe("Un caso real de IA aplicada a PyMEs · febrero");
+    expect(carga.asunto).toBe("Una idea de automatización para tu pyme · febrero");
     expect(Object.keys(carga).sort()).toEqual([
       "asunto",
       "cabeceras",
@@ -1610,7 +1617,7 @@ describe("RF-66 · S4: el boletín mensual", () => {
 
     const marzo = await correr(enviado, new Date("2027-03-01T13:00:00.000Z"));
     unBoletin(marzo.f, "2027-03");
-    expect(cargaDe(marzo.f).asunto).toBe("Un caso real de IA aplicada a PyMEs · marzo");
+    expect(cargaDe(marzo.f).asunto).toBe("Una idea de automatización para tu pyme · marzo");
 
     const primero = await correr({ boletin_ultimo_envio: null });
     unBoletin(primero.f, "2027-02", "sin boletín previo");

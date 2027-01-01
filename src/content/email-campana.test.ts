@@ -348,10 +348,11 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
   const IDEA_GENERICA =
     "la tarea que más conviene automatizar casi nunca es la más difícil, es la que se repite todos los días sin cambiar.";
 
-  const caso = (id: string, confirmado = true): CasoS3 => ({
+  const caso = (id: string, confirmado = true, pilar: 1 | 2 = 1): CasoS3 => ({
     asunto: `Asunto ${id}`,
     caso: `Caso ${id}.`,
     idea: `Idea ${id}.`,
+    pilar,
     confirmado,
   });
   const catalogo = (entradas: Partial<Record<Proceso, CasoS3[]>>): Record<Proceso, CasoS3[]> => ({
@@ -472,6 +473,43 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
     expect(c.html).toContain(IDEA_GENERICA);
   });
 
+  it("RN-27 · C7 · el banco del diseño §6.4 y CATALOGO_S3 son la misma lista", () => {
+    const diseno = disenoNormalizado();
+    // Las líneas del banco en el diseño: «- <proceso> · <guion> · pilar <n> — «asunto» — «el caso» — «la idea»».
+    const delDiseno = [
+      ...diseno.matchAll(/- (\S+) · v\d\d · pilar ([12]) — «([^»]+)» — «([^»]+)» — «([^»]+)»/g),
+    ].map((m) => ({ rotulo: m[1], pilar: Number(m[2]), asunto: m[3], caso: m[4], idea: m[5] }));
+    const delCodigo = PROCESOS.flatMap((proceso) =>
+      CATALOGO_S3[proceso].map((e) => ({
+        rotulo: ROTULO[proceso],
+        pilar: e.pilar as number,
+        asunto: e.asunto,
+        caso: e.caso,
+        idea: e.idea,
+      })),
+    );
+    // En los dos sentidos: falla tanto una entrada del código que no esté escrita en el diseño como una línea del
+    // diseño que el código no tenga. Un `toContain` por texto dejaba pasar lo segundo, y también intercambiar dos
+    // entradas entre procesos o cambiarle el pilar a una.
+    expect(delDiseno).toEqual(delCodigo);
+    // Si el catálogo se vacía, la comparación de arriba se cumple sola: este número lo delata.
+    expect(delCodigo).toHaveLength(8);
+
+    // Toda demostración va como posibilidad: contada en pasado afirma un cliente que no existe (§6.3, pilares.md).
+    for (const e of PROCESOS.flatMap((proceso) => CATALOGO_S3[proceso])) {
+      if (e.pilar === 1) expect(e.caso, e.asunto).toMatch(/^Un ejemplo de lo que se puede hacer: en vez de /);
+    }
+    // Hoy ningún caso de cliente está confirmado: v11 espera el «sí» de Sergio. Si alguien lo pone en `true` sin
+    // tener esa confirmación, esta prueba falla y obliga a mirarlo.
+    expect(
+      PROCESOS.flatMap((proceso) => CATALOGO_S3[proceso])
+        .filter((e) => e.pilar === 2)
+        .map((e) => e.confirmado),
+    ).toEqual([false]);
+    expect(CATALOGO_S3.contenido).toEqual([]);
+    expect(CATALOGO_S3.otro).toEqual([]);
+  });
+
   it("RN-27 · C11 · todo proceso tiene su correo quincenal", () => {
     expect(Object.keys(CATALOGO_S3).sort()).toEqual([...PROCESOS].sort());
     for (const proceso of PROCESOS_Y_NINGUNO) {
@@ -534,15 +572,16 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
 });
 
 describe("RF-66 · textos del boletín mensual", () => {
-  const VISTA_PREVIA = "Qué se automatizó, qué cambió y qué puedes copiar.";
-  const LINEA_FINAL = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
-  const COMIENZO_ASUNTO = "Un caso real de IA aplicada a PyMEs · ";
+  const VISTA_PREVIA = "Qué se puede automatizar y qué puedes probar esta semana.";
+  const LINEA_FINAL = "Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.";
+  const COMIENZO_ASUNTO = "Una idea de automatización para tu pyme · ";
   const FEBRERO = new Date("2027-02-01T13:00:00.000Z");
 
-  const caso = (id: string, confirmado = true): CasoS3 => ({
+  const caso = (id: string, confirmado = true, pilar: 1 | 2 = 1): CasoS3 => ({
     asunto: `Asunto ${id}`,
     caso: `Caso ${id}.`,
     idea: `Idea ${id}.`,
+    pilar,
     confirmado,
   });
   const catalogo = (cambios: Partial<Record<Proceso, CasoS3[]>>) => ({
@@ -566,11 +605,14 @@ describe("RF-66 · textos del boletín mensual", () => {
 
   it("RF-66 · C14 · el boletín sin botón de agenda ni oferta", () => {
     const prueba = catalogo({
-      atencion: [{ asunto: "Asunto de prueba", caso: "Caso de prueba.", idea: "Idea de prueba.", confirmado: true }],
+      // El boletín solo manda casos REALES del pilar 2 confirmados (§6.4): una demostración no sirve acá.
+      atencion: [
+        { asunto: "Asunto de prueba", caso: "Caso de prueba.", idea: "Idea de prueba.", pilar: 2, confirmado: true },
+      ],
     });
     const c = armarCorreoBoletin(FEBRERO, DATOS, prueba);
 
-    expect(c.asunto).toBe("Un caso real de IA aplicada a PyMEs · febrero");
+    expect(c.asunto).toBe("Una idea de automatización para tu pyme · febrero");
     expect(c.vistaPrevia).toBe(VISTA_PREVIA);
     const posiciones = [
       "Hola Ana:",
@@ -593,10 +635,14 @@ describe("RF-66 · textos del boletín mensual", () => {
   });
 
   it("RF-66 · C15 · la rotación general, igual para todos", () => {
+    // El boletín usa el MISMO banco que el quincenal, demostraciones incluidas. Hasta el 31-dic-2026 su asunto
+    // prometía «Un caso real de IA aplicada a PyMEs», y anunciada así una demostración afirma un cliente que no
+    // existe; Sergio decidió cambiar la promesa a «Una idea de automatización para tu pyme» (§6.4 y §6.6), así que
+    // ahora una demostración cabe. Lo que no cabe, nunca, es una entrada sin confirmar.
     const prueba = catalogo({
       atencion: [caso("A1"), caso("A2", false)],
       documentos: [caso("D1")],
-      ventas: [caso("V1")],
+      ventas: [caso("V1", true, 2)],
     });
     for (const [mes, id] of ["A1", "D1", "V1", "A1"].entries()) {
       const ahora = new Date(Date.UTC(2027, mes, 15, 13));
@@ -608,12 +654,24 @@ describe("RF-66 · textos del boletín mensual", () => {
       expect(sinProceso.html).toBe(conProceso.html);
     }
 
-    const sinConfirmados = catalogo({ atencion: [caso("A1", false)], ventas: [caso("V1", false)] });
     const generico = contenidoS3(0, undefined, catalogo({}));
+    const sinConfirmados = catalogo({ atencion: [caso("A1", false)], ventas: [caso("V1", false, 2)] });
     const c = armarCorreoBoletin(FEBRERO, DATOS, sinConfirmados);
     expect(c.texto).toContain(generico.caso);
     expect(c.texto).toContain(generico.idea);
     expect(c.texto).not.toContain("Caso A1.");
+
+    // Con el catálogo de verdad el boletín ya lleva contenido del banco, no el genérico, y promete una idea.
+    const real = armarCorreoBoletin(FEBRERO, DATOS);
+    expect(real.asunto).toBe("Una idea de automatización para tu pyme · febrero");
+    expect(real.texto).not.toContain(generico.caso);
+    // v11 es el único caso de cliente y espera el «sí» de Sergio: no sale en ningún mes.
+    const v11 = CATALOGO_S3.documentos.find((e) => e.pilar === 2);
+    expect(v11?.confirmado).toBe(false);
+    for (let mes = 0; mes < 12; mes += 1) {
+      const ahora = new Date(Date.UTC(2027, mes, 15, 13));
+      expect(armarCorreoBoletin(ahora, DATOS).texto, `mes ${mes + 1}`).not.toContain(v11?.caso ?? "");
+    }
   });
 
   it("RF-66 · C16 · el mes en hora de Chile y el escape", () => {

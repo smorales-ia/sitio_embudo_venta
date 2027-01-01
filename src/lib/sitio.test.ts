@@ -202,7 +202,7 @@ describe("sitio · textos literales del copy v3", () => {
     expect(boletinPie, "falta `boletinPie` en src/content/sitio.ts").toBeDefined();
     expect(doc).toContain(boletinPie.titulo);
     expect(doc).toContain(boletinPie.boton);
-    expect(boletinPie.titulo).toBe("Un caso real de IA aplicada a PyMEs, cada mes en tu correo.");
+    expect(boletinPie.titulo).toBe("Una idea de automatización para tu pyme, cada mes en tu correo.");
     expect(boletinPie.boton).toBe("Suscribirme");
     // Estos dos salen de la Respuesta RF-66 · P2 del issue, no del copy.
     expect(boletinPie.enviando).toBe("Suscribiendo…");

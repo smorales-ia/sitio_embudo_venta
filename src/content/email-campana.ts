@@ -256,6 +256,8 @@ export interface CasoS3 {
   asunto: string;
   caso: string;
   idea: string;
+  /** 1 = demostración (va como posibilidad); 2 = caso de un cliente real (solo sale confirmado, y solo en el boletín). */
+  pilar: 1 | 2;
   confirmado: boolean;
 }
 
@@ -272,15 +274,108 @@ export type CatalogoS3 = Readonly<Record<Proceso, readonly CasoS3[]>>;
 
 /**
  * El banco único que rotan S3 y el boletín (Respuesta RF-66 · P4). Una entrada entra solo con su texto ya escrito en
- * el diseño §6 (prueba «tal cual»): hoy el diseño no trae ninguno (pregunta P1 de RN-27), así que todo correo sale con
- * el bloque genérico. Para sumar un caso: escribirlo primero en el diseño §6.4 y ponerlo aquí con `confirmado: true`
- * cuando Sergio lo confirme.
+ * el diseño §6.4 (prueba «tal cual»), en la línea de su proceso. Un guion del pilar 1 es una demostración y entra
+ * `confirmado: true`: va escrito como posibilidad, así que no hay cliente real que proteger. Un guion del pilar 2
+ * describe a un cliente real y entra `confirmado: false` hasta que Sergio lo confirme (hoy, v11). `contenido` y `otro`
+ * no tienen entrada porque el banco no trae guiones de esos procesos: salen con el bloque genérico (supuesto S7).
  */
 export const CATALOGO_S3: CatalogoS3 = {
-  atencion: [],
-  documentos: [],
-  datos: [],
-  ventas: [],
+  atencion: [
+    {
+      // v01 · pilar 1
+      asunto:
+        "Lo que tus clientes preguntan fuera de horario",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que un mensaje de las once de la noche espere hasta la mañana, un asistente responde al tiro el precio, las horas libres y dónde estás. Lo que no sabe, lo deja anotado para que alguien de tu equipo conteste al otro día.",
+      idea:
+        "Esta semana anota las cinco preguntas que más te llegan fuera de horario. Esa lista es un buen punto de partida.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // v07 · pilar 1
+      asunto:
+        "Las horas que quedan vacías porque nadie alcanzó a confirmar",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que alguien pase la mañana llamando para confirmar, el día antes cada cliente recibe su hora con dos opciones, confirmar o cambiar. Tu equipo llama solo a los que no contestaron.",
+      idea:
+        "Esta semana cuenta cuántas horas se perdieron porque alguien no llegó ni avisó. Con ese número sabes si vale la pena automatizar la confirmación.",
+      pilar: 1,
+      confirmado: true,
+    },
+  ],
+  documentos: [
+    {
+      // v02 · pilar 1
+      asunto:
+        "¿Cuánto tarda en salir una cotización tuya?",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de abrir la planilla de precios y copiar los datos a un documento en cada pedido, el pedido entra por un formulario y la cotización se arma sola con tus precios y tus condiciones. Alguien de tu equipo la revisa y la aprueba con un clic.",
+      idea:
+        "Esta semana mide cuánto pasa entre que llega un pedido y sale la cotización. Ese es el número que vas a querer comparar después.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // v06 · pilar 1
+      asunto:
+        "El dato del cliente anterior que se puede quedar sin cambiar",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de abrir el contrato anterior y cambiar a mano el nombre, el RUT, la dirección y los montos, los datos se ingresan una sola vez en un formulario. El contrato se arma solo desde tu plantilla aprobada y queda listo para que una persona lo revise y lo firme.",
+      idea:
+        "Esta semana elige la plantilla que más usas y deja escrito qué datos cambian siempre. Con eso basta para partir.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // v11 · pilar 2
+      asunto:
+        "Tasaciones: el informe que se armaba copiando a mano",
+      caso:
+        "Antes, en una empresa de tasaciones el tasador volvía de la propiedad y pasaba los datos, las fotos y los antecedentes a un documento, uno por uno. Hoy ingresa los datos una sola vez, el informe se arma solo con el formato de la empresa, y él revisa, ajusta su opinión profesional y firma.",
+      idea:
+        "Esta semana junta tres informes ya entregados y marca qué partes son siempre iguales. Eso es lo que se puede armar solo.",
+      pilar: 2,
+      confirmado: false,
+    },
+  ],
+  datos: [
+    {
+      // v05 · pilar 1
+      asunto:
+        "Cuando nadie anota lo que se acordó en la reunión",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de salir de una reunión sin que nadie anote lo acordado, la videollamada se transcribe y al terminar llega un resumen corto con qué se habló, qué se acordó y quién hace cada tarea, con fecha.",
+      idea:
+        "Esta semana, al terminar cada reunión, anota en tres líneas qué se acordó, quién hace qué y para cuándo, y mándaselo a quienes estuvieron. Si después quieres grabar para que el resumen salga solo, avisa antes para qué es y pide permiso a todos.",
+      pilar: 1,
+      confirmado: true,
+    },
+    {
+      // v09 · pilar 1
+      asunto:
+        "Los pedidos que alguien vuelve a escribir en otra parte",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de copiar a la planilla cada pedido de WhatsApp, el pedido se ordena solo por producto y cantidad, y el cliente recibe un resumen para confirmar antes del despacho. Lo que no se entiende, lo ve una persona.",
+      idea:
+        "Esta semana junta diez pedidos tal como llegaron, sin corregir lo que escribió el cliente. Borra nombres, teléfonos y direcciones antes de mostrárselos a alguien de afuera.",
+      pilar: 1,
+      confirmado: true,
+    },
+  ],
+  ventas: [
+    {
+      // v04 · pilar 1
+      asunto:
+        "Cuando nadie vuelve a seguir una cotización",
+      caso:
+        "Un ejemplo de lo que se puede hacer: en vez de que el seguimiento quede para después y no llegue nunca, al mandar una cotización queda anotada la fecha. Si a los tres días no hay respuesta sale un mensaje corto con tu firma, y si el cliente responde la conversación llega a tu vendedor con todo el historial.",
+      idea:
+        "Esta semana cuenta las cotizaciones del último mes que quedaron sin respuesta y nadie volvió a tocar. Ese es tu punto de partida.",
+      pilar: 1,
+      confirmado: true,
+    },
+  ],
   contenido: [],
   otro: [],
 };
@@ -393,9 +488,9 @@ export function codigoBoletin(ahora: Date): string {
 }
 
 /** Comienzo del asunto (el mes va al final), vista previa y línea final del boletín (diseño §6.6, literal). */
-const ASUNTO_BOLETIN = "Un caso real de IA aplicada a PyMEs · ";
-const VISTA_PREVIA_BOLETIN = "Qué se automatizó, qué cambió y qué puedes copiar.";
-const CIERRE_BOLETIN = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
+const ASUNTO_BOLETIN = "Una idea de automatización para tu pyme · ";
+const VISTA_PREVIA_BOLETIN = "Qué se puede automatizar y qué puedes probar esta semana.";
+const CIERRE_BOLETIN = "Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.";
 
 /**
  * Arma el boletín del mes (diseño §6.6): el caso del mes y la idea para copiar, sin botón de agenda ni oferta. El

@@ -913,10 +913,10 @@ it("INT-1 · C10 · S3 y el boletín salen armados para Brevo con la etiqueta qu
 
   const meses: Record<string, string> = { "01": "enero", "02": "febrero", "03": "marzo" };
   for (const { codigo, mensaje } of mensajes.filter((m) => m.id !== ANA)) {
-    expect(mensaje.subject).toBe(`Un caso real de IA aplicada a PyMEs · ${meses[codigo.slice(-2)]}`);
+    expect(mensaje.subject).toBe(`Una idea de automatización para tu pyme · ${meses[codigo.slice(-2)]}`);
     for (const cuerpo of [mensaje.htmlContent, mensaje.textContent]) {
       expect(cuerpo).not.toMatch(/\/agendar|Elegir|agendar/);
-      expect(cuerpo).toContain("Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.");
+      expect(cuerpo).toContain("Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.");
     }
   }
   const sinSaludoNiEnlaces = (texto: string) => texto.split("\n").slice(1).join("\n").replace(/https:\/\/\S+/g, "");
