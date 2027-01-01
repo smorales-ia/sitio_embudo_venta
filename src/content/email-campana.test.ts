@@ -712,3 +712,84 @@ describe("RF-66 · textos del boletín mensual", () => {
     for (const texto of [c.asunto, c.vistaPrevia, c.texto]) expect(texto).not.toMatch(/[!¡{}[]/);
   });
 });
+
+// RF-96 · el aviso al dueño cuando la copia del estado de S1 se rinde. Se importa así porque la constante y la función
+// las crea la construcción: la prueba falla por su ausencia y no por los tipos.
+interface ModuloAvisoImportacion {
+  avisoImportacionS1: unknown;
+  armarAvisoImportacionS1: (motivo: string) => { asunto: string; texto: string; html: string };
+}
+const moduloImportacion = async () =>
+  (await import("@/content/email-campana")) as unknown as Partial<ModuloAvisoImportacion>;
+
+/** Tabla «Textos del aviso» de la spec de RF-96, en su orden. */
+const TEXTOS_RF96 = {
+  asunto: "Los correos de seguimiento del Diagnóstico están detenidos",
+  introduccion:
+    "La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín.",
+  rotulo: "Motivo del último intento",
+  sinMotivo: "sin detalle",
+  titulo: "Para reintentarla:",
+  paso1: "1. Corrige primero el motivo de arriba.",
+  paso2: "2. En Supabase, abre SQL Editor y New query, pega esta línea y aprieta Run:",
+  sql: "update public.salidas set estado = 'pendiente', intentos = 0 where clave = 'crm:importar_estado_s1';",
+  paso3: "3. La cola vuelve a intentarla en su próxima pasada, dentro de 10 minutos.",
+  cierre:
+    "Este aviso llega una sola vez. Si después de reintentarla vuelve a fallar, no llega otro: el motivo queda en los logs de Railway.",
+};
+
+/** Todos los textos de un valor, sin depender de cómo se llamen sus llaves. */
+const cadenasDe = (v: unknown): string[] =>
+  typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(cadenasDe) : [];
+
+describe("RF-96 · textos del aviso de la importación de S1", () => {
+  it("RF-96 · C1 · los textos del aviso de la importación están tal cual en el diseño §6.9", async () => {
+    const { avisoImportacionS1 } = await moduloImportacion();
+    expect(avisoImportacionS1, "falta avisoImportacionS1 en email-campana.ts").toBeDefined();
+    const textos = cadenasDe(avisoImportacionS1);
+    expect([...textos].sort()).toEqual(Object.values(TEXTOS_RF96).sort());
+
+    const seccion6 = disenoNormalizado();
+    const desde = seccion6.indexOf("### 6.9");
+    expect(desde, "falta la sección §6.9 en el diseño").toBeGreaterThan(-1);
+    const diseno = seccion6.slice(desde);
+    for (const texto of Object.values(TEXTOS_RF96)) {
+      expect(texto).not.toBe("");
+      expect(diseno).toContain(texto);
+    }
+  });
+
+  it("RF-96 · C2 · arma el aviso con el motivo escapado y sin baja", async () => {
+    const { armarAvisoImportacionS1 } = await moduloImportacion();
+    expect(typeof armarAvisoImportacionS1, "falta armarAvisoImportacionS1 en email-campana.ts").toBe("function");
+    const armar = armarAvisoImportacionS1!;
+    const t = TEXTOS_RF96;
+    const a = armar("<b>HubSpot respondió 503</b>");
+
+    expect(a.asunto).toBe(t.asunto);
+    let desde = 0;
+    for (const fragmento of [
+      t.introduccion,
+      "Motivo del último intento: <b>HubSpot respondió 503</b>",
+      t.titulo,
+      t.paso1,
+      t.paso2,
+      t.sql,
+      t.paso3,
+      t.cierre,
+    ]) {
+      const i = a.texto.indexOf(fragmento, desde);
+      expect(i, `falta «${fragmento}» (en orden)`).toBeGreaterThanOrEqual(0);
+      desde = i + fragmento.length;
+    }
+
+    expect(a.html).toContain("&lt;b&gt;HubSpot respondió 503&lt;/b&gt;");
+    expect(a.html).not.toContain("<b>HubSpot");
+    for (const fragmento of [t.introduccion, t.titulo, t.paso1, t.paso2, "update public.salidas set estado", t.paso3, t.cierre]) {
+      expect(a.html).toContain(fragmento);
+    }
+    for (const contenido of [a.texto, a.html]) expect(contenido).not.toMatch(/baja|unsubscribe/i);
+
+    expect(armar("").texto).toContain("Motivo del último intento: sin detalle");
+  });
+});

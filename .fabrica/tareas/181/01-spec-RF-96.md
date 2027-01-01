@@ -113,7 +113,7 @@ en la rama de integración y no borra elementos que esta spec no nombra (DF-066)
   «### 6.9» y «## 7.» (normalizado como `disenoNormalizado`) y ninguno está vacío
   · **Verifica:** `src/content/email-campana.test.ts` › «RF-96 · C1 · los textos del aviso de la importación están tal cual en el diseño §6.9»
 - **C2** · Dado el motivo `<b>HubSpot respondió 503</b>` · Cuando se arma el aviso · Entonces el `asunto` es
-  «Los correos de la S1 están detenidos»; el `texto` contiene, en este orden, la introducción,
+  «Los correos de seguimiento del Diagnóstico están detenidos»; el `texto` contiene, en este orden, la introducción,
   «Motivo del último intento: <b>HubSpot respondió 503</b>», «Para reintentarla:», el paso 1, el paso 2, la línea SQL,
   el paso 3 y el cierre; el `html` contiene `&lt;b&gt;HubSpot respondió 503&lt;/b&gt;` y no contiene `<b>HubSpot`; ni el
   `texto` ni el `html` contienen «baja» ni «unsubscribe»; con motivo `""` el texto dice
@@ -174,8 +174,8 @@ en la rama de integración y no borra elementos que esta spec no nombra (DF-066)
 
 | # | Texto |
 |---|---|
-| 1 · asunto | Los correos de la S1 están detenidos |
-| 2 · introducción | La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, la S1 no le manda ningún correo a nadie. |
+| 1 · asunto | Los correos de seguimiento del Diagnóstico están detenidos |
+| 2 · introducción | La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín. |
 | 3 · rótulo | Motivo del último intento |
 | 4 · sin motivo | sin detalle |
 | 5 · título | Para reintentarla: |
@@ -219,7 +219,7 @@ pasada `crm` (`estado=eq.pendiente&intentos=lt.5`, `src/lib/salidas.ts:479`).
   (hasta 10 min después), igual que el aviso de asistencia.
 
 ## 7. Preguntas abiertas
-- P1 · ¿Te sirve el texto del aviso de la tabla «Textos del aviso» (asunto «Los correos de la S1 están detenidos», el
+- P1 · ¿Te sirve el texto del aviso de la tabla «Textos del aviso» (asunto «Los correos de seguimiento del Diagnóstico están detenidos», el
   motivo y los 3 pasos con la línea para pegar en Supabase), o prefieres otras palabras? · **Bloquea:** no ·
   **Se resuelve con:** Spec RF-96 fija el contenido; el diseño §6 no trae el texto (S1).
 - P2 · Si reintentas la importación y vuelve a fallar, ¿quieres un segundo aviso? Hoy la spec dice que no (RF-96: «una

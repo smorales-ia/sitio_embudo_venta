@@ -429,6 +429,27 @@ Viven en `src/content/email-campana.ts`.
 | Enlace que no sirve | Título | Este enlace ya no sirve |
 | | Texto | Puede que esté incompleto o que sea de otra reunión. Escríbenos a contacto@iapro.cl. |
 
+### 6.9 Aviso al dueño cuando la copia del estado de S1 se rinde · `aviso_importacion_s1`
+
+No es marketing: va a `EMAIL_AVISOS_DUENO` y no lleva baja. Sale una sola vez por salida, cuando la copia del estado de
+S1 queda `fallida` tras sus 5 intentos (RF-96). Vive en `src/content/email-campana.ts`.
+
+| Elemento | Texto |
+|---|---|
+| Asunto | Los correos de seguimiento del Diagnóstico están detenidos |
+| Introducción | La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín. |
+| Rótulo del motivo | Motivo del último intento |
+| Sin motivo guardado | sin detalle |
+| Título de los pasos | Para reintentarla: |
+| Paso 1 | 1. Corrige primero el motivo de arriba. |
+| Paso 2 | 2. En Supabase, abre SQL Editor y New query, pega esta línea y aprieta Run: |
+| Línea para pegar | update public.salidas set estado = 'pendiente', intentos = 0 where clave = 'crm:importar_estado_s1'; |
+| Paso 3 | 3. La cola vuelve a intentarla en su próxima pasada, dentro de 10 minutos. |
+| Cierre | Este aviso llega una sola vez. Si después de reintentarla vuelve a fallar, no llega otro: el motivo queda en los logs de Railway. |
+
+El rótulo va como «Motivo del último intento: {motivo}», con el motivo escapado en el HTML. El aviso nunca lleva el
+token ni ningún secreto.
+
 ---
 
 ## 7. Medición

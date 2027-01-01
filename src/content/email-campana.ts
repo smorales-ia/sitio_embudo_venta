@@ -6,7 +6,8 @@
  * - las cinco pantallas de `/cita/asistencia` (diseño §6.8);
  * - S3 (Spec RF-65 · RN-27): la plantilla quincenal (§6.4, sin botón de agenda) y la invitación bimestral, que también va como `s3-e<n>`
  *   (§6.5), con el banco de casos que rotan S3 y el boletín (Respuesta RF-66 · P4);
- * - el boletín mensual de S4 y del pie del sitio (Spec RF-66, diseño §6.6), sin botón de agenda ni oferta.
+ * - el boletín mensual de S4 y del pie del sitio (Spec RF-66, diseño §6.6), sin botón de agenda ni oferta;
+ * - el aviso al dueño cuando la copia del estado de S1 se rinde (Spec RF-96, diseño §6.9): tampoco es marketing.
  * n8n recibe cada correo ya armado por la cola de salida: no cambia ni decide nada del texto. Cuándo sale cada uno lo
  * decide la app en otro archivo; aquí solo están los textos y su armado.
  */
@@ -680,4 +681,50 @@ export function armarAvisoAsistencia(d: DatosAvisoAsistencia): AvisoArmado {
   ].join("");
 
   return { asunto, texto, html };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Aviso al dueño cuando la copia del estado de S1 se rinde (Spec RF-96, diseño §6.9)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Asunto, cuerpo y pasos del aviso, literales del diseño §6.9. Es de servicio, como el de asistencia: va a
+ * `EMAIL_AVISOS_DUENO`, sin pie y sin baja. El motivo es la columna `error` de la salida fallida; sin ella, `sinMotivo`.
+ */
+export const avisoImportacionS1 = {
+  asunto: "Los correos de seguimiento del Diagnóstico están detenidos",
+  introduccion:
+    "La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín.",
+  rotulo: "Motivo del último intento",
+  sinMotivo: "sin detalle",
+  titulo: "Para reintentarla:",
+  pasos: [
+    "1. Corrige primero el motivo de arriba.",
+    "2. En Supabase, abre SQL Editor y New query, pega esta línea y aprieta Run:",
+  ],
+  sql: "update public.salidas set estado = 'pendiente', intentos = 0 where clave = 'crm:importar_estado_s1';",
+  ultimoPaso: "3. La cola vuelve a intentarla en su próxima pasada, dentro de 10 minutos.",
+  cierre:
+    "Este aviso llega una sola vez. Si después de reintentarla vuelve a fallar, no llega otro: el motivo queda en los logs de Railway.",
+} as const;
+
+/**
+ * Arma el aviso de RF-96 con el motivo del último intento. El motivo viene de la base y se muestra escapado en el HTML:
+ * nunca entra crudo al correo. Sin motivo (vacío o solo espacios) va «sin detalle», igual que `cuerpoIntentoFallido`.
+ */
+export function armarAvisoImportacionS1(motivo: string): AvisoArmado {
+  const t = avisoImportacionS1;
+  const detalle = motivo.trim() || t.sinMotivo;
+  const lineas = [t.introduccion, `${t.rotulo}: ${detalle}`, t.titulo, ...t.pasos, t.sql, t.ultimoPaso, t.cierre];
+
+  const html = [
+    ABRE_HTML,
+    `<title>${escapar(t.asunto)}</title></head>`,
+    '<body style="margin:0;padding:0;background:#f5f7fa">',
+    CUERPO_HTML,
+    ...lineas.map((linea) => `<p style="${ESTILO_P}">${escapar(linea)}</p>`),
+    "</div></body></html>",
+  ].join("");
+
+  return { asunto: t.asunto, texto: lineas.join("\n\n"), html };
 }

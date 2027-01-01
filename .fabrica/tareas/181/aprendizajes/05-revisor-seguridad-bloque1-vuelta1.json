@@ -1,0 +1,132 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T05:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente, FA-135, FA-141, FA-147", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "seccion": "§3 SÍ/NO, §5 C3-C10, §6 riesgo de seguridad y S2", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/03-construccion.md", "seccion": "Desvíos (encolar adaptada, TIPO_IMPORTAR_S1 exportado)", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/02-pruebas.md", "seccion": "Candado: los tres tests los escribió probador-rojo", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06, RO-08", "util": "parcial" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "estadoCorreoS1 (:394-412), pedir (:215-234): de dónde sale el texto de la columna error", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "pedirConReintentos (:84-124), buscarContactos (:173-208)", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "escapar (:313-320)", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "mensajeBrevoSalida: textContent/htmlContent/headers", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "seccion": "emailDueno desde process.env", "util": "si" },
+      { "ruta": ".fabrica/tareas/escritura-c/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json", "seccion": "precedente sb_secret_x pasa CE2", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Con qué patrones corre el job `secretos` del gate (para saber si una clave de prueba con prefijo real lo dispara)?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", "scripts/fabrica/alcance.mjs"],
+        "respuesta_hallada_en": "alcance.mjs no tiene patrón de Supabase (CE2 no mira sb_secret_); el workflow del gate no se leyó porque el candado bloqueó el comodín .github/workflows/*.yml en Bash y no se reintentó (FA-141). El precedente de escritura-c y el CUMPLE del constructor bastan."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un test que quiere cubrir el catch de una pasada haciendo que fetch lance no lo alcanza si un ayudante intermedio (pedirSupabase) se traga el error: el catch queda sin prueba y la cobertura es ilusoria.",
+      "sintoma": "C8 de RF-96 dice «el camino del error inesperado (el catch de la pasada)» con un fetchImpl que lanza, pero pedirSupabase captura el throw y devuelve ok:false; la línea que el test lee es la de supabaseFallido, no la del catch.",
+      "causa_raiz": "Se asumió que un throw en la dependencia más baja sube hasta el catch del llamador, sin mirar que el ayudante ya tenía su propio try/catch.",
+      "prevencion": "Para alcanzar un catch, lanzar desde algo que el try llame directo (aquí `emailDueno.trim()` o el propio logger), con un centinela en el mensaje, y afirmar que la línea del catch no lo contiene.",
+      "firma": "tests/catch-inalcanzable-por-ayudante",
+      "alcance": "plataforma:vitest",
+      "evidencia": [
+        { "ruta": "src/lib/avisos.test.ts", "linea": 549, "extracto": "// Y el camino del error inesperado (el `catch` de la pasada): también deja su línea sin la clave ni el correo." },
+        { "ruta": "src/lib/salidas.ts", "linea": 144, "extracto": "} catch {\n      ultimo = { ok: false, attempts: intento + 1, error: \"Error de red con Supabase\" };" },
+        { "ruta": "src/lib/avisos.ts", "linea": 309, "extracto": "} catch {\n    logger.error(JSON.stringify({ evento: EVENTO_IMPORTACION_FALLIDO, motivo: \"inesperado\" }));" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/avisos.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En C8, deps con `emailDueno: { trim() { throw new Error(\"centinela\") } }` y `expect(lineas(logger).join()).not.toContain(\"centinela\")` junto a `toContain('\"motivo\":\"inesperado\"')`.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El texto de un servicio externo que va a terminar en un correo o un log pasa por el adaptador, que lo reescribe: por eso el cuerpo de la respuesta de HubSpot nunca llega a la columna error ni al aviso del dueño.",
+      "sintoma": "RF-96 manda por correo la columna `error` de la salida fallida; había que confirmar que ningún camino arrastra el cuerpo de HubSpot, un token o la clave de Supabase.",
+      "solucion": "hubspot.ts deja hasta 1000 caracteres del cuerpo de HubSpot en `r.error`, pero estadoCorreoS1 del adaptador no lo usa: arma su propio mensaje con estado e intentos. Los otros escritores de `error` para esa salida son pedirSupabase (texto fijo) y exigirToken (texto fijo). El token viaja solo en el header Authorization y la clave de Supabase solo en el header apikey; ninguno toca un mensaje.",
+      "firma": "secretos/error-externo-reescrito-en-adaptador",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-61"],
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 119, "extracto": "error: `HubSpot respondió ${res.status}: ${detalle.slice(0, 1000)}`," },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 404, "extracto": "throw new Error(`HubSpot no devolvió el estado de S1 (estado ${r.status ?? \"sin respuesta\"}, ${r.attempts} intentos)`);" },
+        { "ruta": "src/lib/salidas.ts", "linea": 407, "extracto": "return { tipo: \"error\", error: e instanceof Error ? e.message : \"El CRM no devolvió el estado de S1\" };" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'r.error' src/lib/proveedores/hubspot-crm.ts debe devolver vacío (el adaptador nunca reenvía el texto crudo de hubspot.ts).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Una sentencia SQL fija en un correo al dueño no es una fuga ni una inyección, pero crea el hábito de pegar lo que llega por correo; conviene que la misma línea viva en la guía del dueño para que un correo distinto sea señal de alerta.",
+      "sintoma": "RF-96 le da a Sergio la línea `update public.salidas …` para pegar en Supabase. No lleva datos de entrada, la app no la ejecuta, es idempotente y solo nombra lo que ya está en la migración; el riesgo es de suplantación del correo, no del código.",
+      "prevencion": "Cuando un aviso de servicio traiga una acción manual (SQL, comando, enlace a un panel), dejarla también en la documentación del dueño y decirlo en el correo.",
+      "firma": "secretos/accion-manual-por-correo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96"],
+      "evidencia": [
+        { "ruta": "src/content/email-campana.ts", "linea": 705, "extracto": "sql: \"update public.salidas set estado = 'pendiente', intentos = 0 where clave = 'crm:importar_estado_s1';\"," },
+        { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "linea": 206, "extracto": "La línea SQL sigue la forma en que Sergio ya corre SQL en Supabase (`docs/guias/tus-pasos.md:82`)." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "El revisor de seguridad corrió antes del gate: 04-gate.json no existía en la carpeta, aunque la referencia lo lista como lectura del revisor. La revisión se hizo igual sobre el diff sin commit.",
+      "sintoma": "ls .fabrica/tareas/181/ muestra 00, 01, 02, 03, contexto, estado, issue y tanda; no hay 04-gate.json. estado.json sigue en etapa `pruebas`.",
+      "prevencion": "Si el director lanza los revisores antes del gate, que el prompt lo diga (como aquí: «todavía sin commit») para que el revisor no lo busque ni lo anote como faltante.",
+      "firma": "factory/revisor-antes-del-gate",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "ls -la .fabrica/tareas/181/", "extracto": "00-recepcion.md 01-spec-INT-1.md 01-spec-RF-96.md 02-pruebas.md 03-construccion.md aprendizajes contexto.md estado.json issue.md tanda.md" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "test -f .fabrica/tareas/181/04-gate.json antes de lanzar 05-*.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado bloquea en Bash un comodín que alcanza archivos fuera de lo que el agente escribe, aunque el comando solo lea; se lee con Grep o Read sobre la ruta exacta y no se reintenta el comando (FA-135, FA-141).",
+      "sintoma": "`grep -ln secretos .github/workflows/*.yml` fue bloqueado por el candado de revisor-seguridad.",
+      "solucion": "No se reintentó; la pregunta (patrones del job `secretos`) se respondió con alcance.mjs y el precedente de escritura-c.",
+      "firma": "factory/candado-comodin-en-lectura",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "grep -ln \"secretos\" .github/workflows/*.yml", "extracto": "Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): el comodín «.github/workflows/*.yml» alcanza archivos fuera de lo que revisor-seguridad puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
