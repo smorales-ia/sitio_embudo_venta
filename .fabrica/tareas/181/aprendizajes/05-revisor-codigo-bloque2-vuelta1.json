@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T12:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/181/01-spec-INT-1.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06, RO-08", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una prueba de «no escribe nada» con un correo que no es lead pasa igual si el código sí procesa el evento: hay que afirmar cero llamadas.",
+      "causa_raiz": "El criterio solo pedía que no hubiera escrituras, y con un destinatario sin fila no puede haberlas.",
+      "prevencion": "En un caso negativo, afirmar la señal que distingue: ninguna llamada, o un gemelo que cambie una sola variable.",
+      "firma": "tests/negativo-vacio-por-semilla",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 644 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El Supabase en memoria se copia entre las pruebas de integración; conviene un test-kit compartido.",
+      "firma": "tests/doble-supabase-duplicado",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "grep -n \"dividirNivel\\|function cumpleFiltro\" src/lib/*.test.ts", "extracto": "integracion-asistencia, -aviso-importacion, -campana, -campana-c, -conversion, -escritura, -seguimiento" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

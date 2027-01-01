@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 320,
+      "detalle": "`fetchSimulado` guarda de cada llamada el método, la URL y el cuerpo (`llamadas`, :322) y lee las cabeceras (:320) solo para sacar `Prefer`. La regla común de C1 a C9 (`logsSinDatosPersonales`, :541-545) mira los logs, y C2 (:612-616) mira el mensaje y la carga; pero ninguna afirmación recorre `llamadas` para comprobar que el valor de los cuatro secretos no viaja en la URL ni en el cuerpo de ninguna petición a Supabase o a HubSpot (hoy van solo en `apikey`, src/lib/supabase.ts:75, y en `Authorization`, src/lib/hubspot.ts:103). Es una prueba de integración por las rutas reales, así que es el lugar natural para fijar que la clave nunca sale de la cabecera. No es una falla: el código actual lo cumple; es una mejora opcional de cobertura.",
+      "sugerencia": "Sumar a `logsSinDatosPersonales` (o a un ayudante vecino) un `expect(llamadas.filter((l) => SECRETOS.some((s) => l.url.includes(s) || JSON.stringify(l.cuerpo ?? \"\").includes(s)))).toEqual([])`. Una línea, sin cambiar ningún caso."
+    }
+  ]
+}
