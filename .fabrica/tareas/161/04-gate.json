@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "sha": "08f758f8dbda15cbf90199db0e050a6e3382c1e0",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": false, "resumen": "885/886 tests (1 archivo fallido). Falla C1 en src/lib/fin-de-linea.test.ts:54: lecturas sin normalizar el fin de línea en src/lib/proveedores/espejo-funcion.test.ts:226 y src/lib/replica-migracion.test.ts:10" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail" },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores. Avisos de tamaño (61 líneas, máx. 60) en .claude/agents/revisor-seguridad.md, revisor-ui.md y revisor-ux.md" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa al día (sin errores)" },
+    { "nombre": "build", "ok": true, "resumen": "next build en verde" }
+  ],
+  "fecha": "2027-01-01T19:16:00Z"
+}
