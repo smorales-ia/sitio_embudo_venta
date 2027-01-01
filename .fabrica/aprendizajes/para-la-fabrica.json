@@ -2064,6 +2064,38 @@
       ],
       "tarea": 153,
       "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "spec/respuestas-sin-renumerar",
+      "alcance": "factory",
+      "resumen": "Al rehacer las specs de una tanda con respuestas, los números de criterio de las hermanas cambian (RF-95: el sin_token pasó de C5 a C6, el build de C10 a C12, el script de C12 a C14) y la spec de int…",
+      "sintoma": "La versión anterior de 01-spec-INT-1.md citaba RF-95 · C5 (b), C10 y C12, que en la versión rehecha son otros criterios.",
+      "causa_raiz": "La respuesta RF-95 · P2 sumó un criterio (C5, suscripción disabled) y corrió la numeración de los siguientes.",
+      "prevencion": "El redactor de INT-1 con · respuestas corre después de las hermanas rehechas y contrasta cada «une RF-xx · Cn» con su número actual.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/161/aprendizajes/01-redactor-spec-INT-1.json",
+          "linea": 54
+        }
+      ],
+      "tarea": 161,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "secretos/funcion-borde-sin-jwt",
+      "alcance": "plataforma:supabase",
+      "resumen": "Una función de borde de Supabase desplegada con --no-verify-jwt es una puerta abierta de inserción: el revisor la registra como riesgo aceptado solo si vive en un proyecto de pruebas y no devuelve da…",
+      "sintoma": "La función `hubspot-espejo` acepta cualquier `Bearer`, no lo compara y solo inserta en `hubspot_espejo`; la spec lo acepta en S7 porque es el Supabase de pruebas.",
+      "causa_raiz": "El adaptador de HubSpot manda `Authorization: Bearer <token>` y el espejo no tiene token real que validar; el diseño §2 pide «guardar cada llamada tal cual llegó».",
+      "prevencion": "Si alguna vez una función así apunta a un proyecto con datos reales, exigir una cabecera fija comparada en tiempo constante antes de leer el cuerpo (misma regla que los webhooks de la app).",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/161/aprendizajes/05-revisor-seguridad-bloque1-vuelta2.json",
+          "linea": 60
+        }
+      ],
+      "tarea": 161,
+      "version_fabrica": "1.1.19"
     }
   ]
 }

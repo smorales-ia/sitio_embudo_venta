@@ -512,3 +512,22 @@ y el aprobador pidió otra vuelta 4 veces (bloques 1, 2 y 3). Duró ~4,9 h, de l
   solo con filtros `eq.` (suma a `tests/modelo-supabase-en-memoria-copiado-por-tanda`).
 - La skill `plataforma-automatizacion` no nombra los tipos de aviso de la cola (suma a `spec/skills-atrasadas`, duda
   para Sergio). La captura de la recepción quedó inválida por una firma con «ñ».
+
+### 2027-01-01 — Tarea #161 · Tanda réplica A: la app lista para la réplica y el espejo del CRM (RF-92 a RF-95)
+**Contexto:** tanda de 5 bloques (espejo del CRM, `commit` en la salud, la configuración en la salud, la suscripción
+de Calendly al arrancar e integración), ~6 h (la mayor parte en pruebas, por rehacer las specs con las respuestas),
+1 gate rojo, 1 vuelta extra del aprobador y auditoría FALLA por un choque entre specs. Ya está en `dev` (PR #211).
+- **El choque de specs hermanas volvió:** RF-93 · C9 pedía `hubspot-crm.ts` intacto y RF-94 §4 ordenaba cambiarlo;
+  el código estaba bien y se corrigió el criterio (be447e3). Al rehacer las specs con respuestas, los números de
+  criterio se corrieron y la integración citaba números viejos (al buzón, `spec/respuestas-sin-renumerar`, 2.ª tarea).
+- **La guardiana del fin de línea atrapó dos tests nuevos** del bloque 1 que leían texto sin normalizar: costó la
+  vuelta 2 del bloque (fuga, `tests/fin-de-linea-crlf`).
+- **Las skills quedaron atrás otra vez:** la app ahora usa el token de Calendly en cada arranque y lee el esquema de
+  contactos de HubSpot, pero las skills dicen «una sola vez» y no nombran `crm.schemas.contacts.read` ni
+  `src/instrumentation.ts` (fuga de RO-01, `spec/skills-atrasadas`, duda para Sergio).
+- **El arranque escribe en la cuenta real de Calendly** en cualquier ambiente con token (decisión de Sergio); la
+  barrera es no darle el token a `dev`. Tras el primer despliegue a `main`, revisar que no queden dos suscripciones.
+  El riesgo de esos archivos y del SQL de `supabase/replica/` lo subió el juicio, no el script (issue pedido
+  `factory/riesgo-replica-a-sin-regla`).
+- Al buzón: la función de borde sin verificación de JWT solo se acepta en el proyecto de pruebas. Lo que Sergio
+  respondió en el issue y todavía no dice la Spec va en `spec/decisiones-tanda-replica-a` (issue pedido).
