@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:25:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "issue": 161,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "seccion": "Tests que creo mal", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/fin-de-linea.test.ts", "seccion": "C1 (#148)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Vuelta 2 del bloque 1 por dos tests de la etapa 2 que leen texto sin normalizar el fin de línea (guardián #148).",
+      "sintoma": "Gate rojo: pnpm test 885/886, falla fin-de-linea.test.ts C1 con espejo-funcion.test.ts:226 y replica-migracion.test.ts:10. Revisión omitida.",
+      "causa_raiz": "El probador-rojo escribió lecturas readFileSync(…, \"utf8\") sin .replace(/\\r\\n/g, \"\\n\"); el guardián barre todos los *.test.ts de src/.",
+      "solucion": "Pendiente [probador-rojo] para las dos líneas; el constructor no puede tocarlas (candado).",
+      "prevencion": "El probador-rojo corre src/lib/fin-de-linea.test.ts junto con sus tests nuevos antes de entregar el rojo.",
+      "firma": "tests/fin-de-linea",
+      "alcance": "proyecto",
+      "fuga": true,
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/espejo-funcion.test.ts", "linea": 226, "extracto": "expect(readFileSync(ARCHIVO, \"utf8\")).not.toMatch(/^import/m);" },
+        { "ruta": "src/lib/replica-migracion.test.ts", "linea": 10, "extracto": "return readFileSync(new URL(ruta, RAIZ), \"utf8\");" },
+        { "ruta": ".fabrica/tareas/161/04-gate.json", "extracto": "885/886 tests (1 archivo fallido). Falla C1 en src/lib/fin-de-linea.test.ts:54" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-rojo.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/fin-de-linea.test.ts junto con los tests nuevos de la etapa 2",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

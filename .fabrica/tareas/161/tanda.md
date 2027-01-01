@@ -2,13 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 1/5 «espejo del CRM: migración, función y adaptador»
+- **Fase:** construccion · **Etapa:** construccion · **Bloque en curso:** 1/5 «espejo del CRM: migración, función y adaptador»
 - **Bloques:** 5 · listos 0 · parciales 0 · bloqueados 0 · por hacer 5
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | espejo del CRM: migración, función y adaptador | RF-93 | sí | aprobacion | — | 1 | — |
+| 1 | espejo del CRM: migración, función y adaptador | RF-93 | sí | construccion | — | 2 | — |
 | 2 | commit en GET /api/salud | RF-92 | no | spec | — | 0 | — |
 | 3 | configuración en GET /api/salud | RF-94 | no | spec | — | 0 | — |
 | 4 | suscripción de Calendly al arrancar | RF-95 | no | spec | — | 0 | — |
