@@ -6,6 +6,7 @@
 - **Bloques:** 6 · listos 0 · parciales 0 · bloqueados 0 · por hacer 6
 - **Detenida:** terminó la fase «solo specs». La construcción empieza cuando Sergio responde las preguntas de abajo.
 - **Cómo responder:** edita el texto del issue y agrega al final una sección `## Respuestas` con una línea por pregunta («RF-53 · P2: solo horas»; la factory no lee comentarios); después quita la etiqueta «revision-responsable» de este PR. Cada respuesta manda sobre lo que la spec suponía: la factory rehace todas las specs con ellas antes de construir.
+- **Respuestas recibidas:** el issue cambió; se están rehaciendo todas las specs antes de construir.
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
