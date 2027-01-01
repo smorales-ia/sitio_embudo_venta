@@ -3,35 +3,48 @@
 Estado: LISTA
 
 - **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #161 (tanda A, bloque 1 de 5, base)
+- **Versión:** rehecha con las respuestas de Sergio (issue #161 §Respuestas, RF-93 · P1, P2 y P3).
 
 ## 1. Objetivo
 El ambiente `dev` necesita un CRM de mentira donde quede lo que la app le mandaría a HubSpot, para que la réplica lo
 relea sin tocar el portal real. Este bloque suma el adaptador `espejo` (se elige con `CRM_PROVEEDOR=espejo`), la
-función de borde `hubspot-espejo` que guarda cada envío en `hubspot_espejo`, y el SQL de las tablas de la réplica. Sin
-la variable, todo sigue yendo a HubSpot igual que hoy.
+función de borde `hubspot-espejo` que guarda cada envío en `hubspot_espejo`, el SQL de las tablas de la réplica y su
+documentación (README y la fila §9.4 del diseño). Sin la variable, todo sigue yendo a HubSpot igual que hoy.
 
 ## 2. Contexto (fuentes)
 - **Spec RF-93** (§7.8): el adaptador, `CRM_ESPEJO_URL`, el mismo cuerpo que el adaptador de HubSpot, la función que
   guarda tal cual en `hubspot_espejo` y responde con la misma forma, la batería de contrato, «sin la variable nada
-  cambia», `crm_espejo_invalido`. Sus cuatro casos de prueba nombrados van en C1, C3, C5 y C6.
+  cambia», `crm_espejo_invalido`. Sus cuatro casos de prueba nombrados van en C2, C3, C5 y C6.
 - **Spec RNF-08** (§4): todo CRM por su adaptador en `src/lib/proveedores/` y la batería `contrato.test-kit.ts`;
   `api.hubapi.com` solo en `hubspot.ts` y `hubspot-crm.ts`.
 - **Spec RN-28** (§7.9) y **RNF-11** (§4): nada de prueba llega al portal `52065410`, y los secretos quedan separados
   por ambiente. **RNF-07** (§4): ningún log imprime el valor de `CRM_PROVEEDOR` ni de las otras variables.
 - **Spec RF-43** (§6.3): interfaz `ProveedorCrm` y elección por variable (`src/lib/proveedores/crm.ts`, `elegir.ts`).
   El método opcional `estadoCorreoS1` (RF-61) no lo ofrece un CRM que no tiene ese dato (comentario de `crm.ts`).
+- **Spec RF-44** (§6.3): la cola `salidas` con destino `crm` es el camino por el que el espejo recibe el contacto en
+  `dev`. **RF-15** y **RF-30** (§2): `processLead` escribe directo en HubSpot con `HUBSPOT_TOKEN` y la respuesta de
+  `POST /api/lead` trae `guardadoEnHubSpot`.
 - **Spec TBD-22** (§5): el Supabase de pruebas tiene la misma migración que producción y la función de borde del
   espejo. **RF-68** (bucket `replica`), **RF-72** y **RF-84** (fila de `replica_corridas`), **RF-90**
   (`replica_configuracion`) y **RF-85** (limpieza a 30 y 90 días) definen lo que guardan las tablas de la réplica.
 - **RO-02** (`docs/brain/reglas/migraciones.md`): todo archivo de `supabase/migrations/` se registra `pendiente` y
   bloquea el paso de `dev` a `main` hasta que se aplica en producción.
+- **Respuestas de Sergio** (issue #161 §Respuestas): **RF-93 · P1** el SQL de la réplica va en `supabase/replica/`,
+  fuera de `supabase/migrations/`, y se aplica solo en el Supabase de pruebas en la última tanda · **RF-93 · P2**
+  RF-93 no cambia: `hubspot.ts` no se toca, el espejo se alimenta por la cola `crm` (RF-44), en `dev`
+  `guardadoEnHubSpot` es `false` y se corrige la fila §9.4 del diseño · **RF-93 · P3** la fila de `CRM_PROVEEDOR` y
+  `CRM_ESPEJO_URL` en el README la agrega la fábrica en esta tanda; la skill `plataforma-datos` la edita Sergio.
 - **Diseño (no normativo):** `docs/replica-autonoma/01-diseno-construccion.md` §0 D3 y D4, §2 (la función «acepta las
-  rutas del CRM que usa la app»), §8.1, §9.4 («el espejo acepta cualquiera»), §11.3, §12.2 y §14 L-15;
+  rutas del CRM que usa la app y guarda cada llamada tal cual llegó»), §8.1, §9.4, §11.3, §12.2 y §14 L-15;
   `02-plan-construccion-tandas.md` §4 tanda A; `04-sesiones-y-ultima-tanda.md` §2, pasos 3, 4 y 7.
 - **Issue #161** (notas): el espejo es un adaptador, no una variable de dirección; `hubspot.ts` no se toca; la
   migración de las tablas de la réplica va con RLS activo y sin políticas y **no** se aplica en producción.
-- El mapa no marca ⚠ en RF-93, RNF-08 ni RN-28. Premisa medida (FA-48): no hay `espejo` en `src/` ni `supabase/`;
-  `crearProveedorCrm` hoy solo conoce `hubspot` y devuelve `null` con cualquier otro nombre.
+- El mapa no marca ⚠ en RF-93, RNF-08 ni RN-28. Premisa medida (FA-48, 1-ene-2027): no hay `espejo` en `src/` ni en
+  `supabase/` (no existen `supabase/functions/` ni `supabase/replica/`); `crearProveedorCrm` solo conoce `hubspot` y
+  devuelve `null` con cualquier otro nombre; el README no tiene fila de `CRM_PROVEEDOR` ni de `CRM_ESPEJO_URL`; la
+  fila §9.4 del diseño (hoy línea 387) dice «`guardadoEnHubSpot: true` apunta al espejo».
+- Otras specs de la tanda: `01-spec-RF-95.md` también modifica `README.md` (fila de `CALENDLY_TOKEN` y paso 5 del
+  despliegue), en otras líneas. Ninguna spec deja nada a esta (Grep `→ #161`: sin resultados).
 
 ## 3. Alcance
 **SÍ**
@@ -43,34 +56,44 @@ la variable, todo sigue yendo a HubSpot igual que hoy.
 - Sin `CRM_PROVEEDOR`, el proveedor sigue siendo `hubspot` aunque exista `CRM_ESPEJO_URL`.
 - Función de borde `hubspot-espejo`: responde como HubSpot en las rutas que usa el adaptador, guarda cada escritura tal
   cual en `hubspot_espejo` y, si no puede guardarla, responde 503 (para el adaptador es un CRM caído).
-- SQL de la réplica, fuera de `supabase/migrations/` (S1): tablas `hubspot_espejo`, `replica_corridas` y
-  `replica_configuracion` y bucket privado `replica`, con RLS activo, sin políticas y con `grant` solo a `service_role`.
+- SQL de la réplica en `supabase/replica/`, fuera de `supabase/migrations/` (Respuesta RF-93 · P1): tablas
+  `hubspot_espejo`, `replica_corridas` y `replica_configuracion` y bucket privado `replica`, con RLS activo, sin
+  políticas y con `grant` solo a `service_role`.
+- README: filas de `CRM_PROVEEDOR` y `CRM_ESPEJO_URL` en la tabla «Variables de entorno» (Respuesta RF-93 · P3).
+- Diseño §9.4: la fila de `guardadoEnHubSpot` pasa a decir que en `dev` es `false` y que el contacto llega al espejo por
+  la cola `crm` (RF-44), sin sumar ni quitar filas a esa lista cerrada (Respuesta RF-93 · P2).
 
 **NO**
-- Tocar `src/lib/hubspot.ts` (issue) ni `src/lib/proveedores/hubspot-crm.ts`: el espejo reutiliza su lógica sin
-  cambiarlos (RF-43). Sus tests (`hubspot-crm.test.ts`, `elegir.test.ts`) quedan como están.
+- Tocar `src/lib/hubspot.ts` (issue; Respuesta RF-93 · P2) ni `src/lib/proveedores/hubspot-crm.ts`: el espejo
+  reutiliza su lógica sin cambiarlos (RF-43). Sus tests (`hubspot-crm.test.ts`, `elegir.test.ts`) quedan como están.
 - Llevar al espejo las llamadas directas a HubSpot que no pasan por el adaptador: `processLead` (RF-15), el webhook de
-  Calendly, los recordatorios y las rutas de correo siguen con `HUBSPOT_TOKEN` (ver P2).
+  Calendly, los recordatorios y las rutas de correo siguen con `HUBSPOT_TOKEN` (Respuesta RF-93 · P2).
+- Tocar `src/lib/registroLead.ts`, `src/lib/salidas.ts` o los triggers de `leads`: la cola `crm` ya encola y entrega
+  con el proveedor que devuelve `crearProveedorCrm` (RF-44).
 - `GET /api/salud` (`commit` y `configuracion`) y la suscripción de Calendly: son RF-92, RF-94 y RF-95, bloques 2, 3 y
-  4 de esta misma tanda (#161).
-- Poner un archivo en `supabase/migrations/` o una fila en `docs/brain/migraciones-aplicadas.md` (S1, RO-02).
+  4 de esta misma tanda (#161). Las filas del README de `CALENDLY_TOKEN` y del paso 5 del despliegue son de RF-95.
+- Poner un archivo en `supabase/migrations/` o una fila en `docs/brain/migraciones-aplicadas.md` (Respuesta RF-93 · P1, RO-02).
 - Desplegar la función, correr el SQL en un Supabase o definir `CRM_PROVEEDOR` / `CRM_ESPEJO_URL` en un ambiente:
   son pasos de la última tanda (TBD-22, `04-sesiones-y-ultima-tanda.md` §2, pasos 3, 4 y 7).
 - El runner, el verificador y todo `replica/` (Spec §7.2 a §7.7, RF-67 a RF-91).
 - Dependencias nuevas (ni `@supabase/supabase-js` ni ninguna: PostgREST con `fetch`, skill `plataforma-datos`), otros
   tipos de proveedor (`correo`, `social`, `agenda`) y textos de `src/content/`.
-- Editar `.claude/skills/plataforma-datos` o el README para documentar `CRM_ESPEJO_URL` (ver P3).
+- Editar `.claude/skills/plataforma-datos` para documentar `CRM_ESPEJO_URL`: lo hace Sergio al mezclar (Respuesta
+  RF-93 · P3; `.claude/` está bajo candado).
+- Otras filas o secciones del diseño: la respuesta pide corregir solo la fila §9.4.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
 | `src/lib/proveedores/elegir.ts` | modificar | rama `espejo` en `crearProveedorCrm`: valida `CRM_ESPEJO_URL`, registra `crm_espejo_invalido` |
 | `src/lib/proveedores/espejo.ts` | crear | adaptador `espejo` de `ProveedorCrm` |
-| `src/lib/proveedores/espejo.test.ts` | crear | C1 a C9 |
+| `src/lib/proveedores/espejo.test.ts` | crear | C1 a C8 |
 | `supabase/functions/hubspot-espejo/index.ts` | crear | función de borde; exporta `manejarEspejo` y arranca el servidor solo si existe `Deno` |
 | `src/lib/proveedores/espejo-funcion.test.ts` | crear | C10 a C16 |
 | `supabase/replica/20270101120000_replica.sql` | crear | tablas `hubspot_espejo`, `replica_corridas`, `replica_configuracion` y bucket `replica` |
 | `src/lib/replica-migracion.test.ts` | crear | C17 a C19 (prueba de texto del SQL, como la de `segmentos.test.ts`) |
+| `README.md` | modificar | filas de `CRM_PROVEEDOR` y `CRM_ESPEJO_URL` en «Variables de entorno»: C20 |
+| `docs/replica-autonoma/01-diseno-construccion.md` | modificar | fila de `guardadoEnHubSpot` de §9.4: C21 |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 161`; no se repiten abajo):
@@ -122,10 +145,13 @@ simulados siempre (CLAUDE.md, innegociable 3).
 - **C8** · Dado el espejo del env de C1 · Cuando se lee su propiedad `estadoCorreoS1` · Entonces es `undefined` (la
   salida `importar_estado_s1` espera `pendiente` sin gastar intentos, RF-61).
   · **Verifica:** `src/lib/proveedores/espejo.test.ts` › «C8 · el espejo no ofrece el estado de S1»
-- **C9** · Dado el diff de la tarea · Cuando se corre `grep -rl "api.hubapi.com" src --include=*.ts --exclude=*.test.ts`
-  · Entonces la salida son exactamente dos líneas: `src/lib/hubspot.ts` y `src/lib/proveedores/hubspot-crm.ts`
-  (RNF-08: el espejo no escribe el host de HubSpot), y `pnpm vitest run src/lib/n8n-sin-negocio.test.ts` pasa sin editarlo.
-  · **Verifica:** los dos comandos y su salida
+- **C9** · Dado el cambio aplicado · Cuando se corren `grep -rl "api.hubapi.com" src --include=*.ts --exclude=*.test.ts`
+  y `git diff origin/dev...HEAD --stat -- src/lib/hubspot.ts src/lib/proveedores/hubspot-crm.ts src/lib/registroLead.ts ':(exclude).fabrica'`
+  · Entonces la primera salida son exactamente dos líneas, `src/lib/hubspot.ts` y `src/lib/proveedores/hubspot-crm.ts`
+  (en cualquier orden; RNF-08: el espejo no escribe el host de HubSpot), la segunda sale vacía (el espejo se alimenta
+  por la cola `crm` y `hubspot.ts` no cambia), y `pnpm vitest run src/lib/n8n-sin-negocio.test.ts` pasa sin editarlo.
+  · **Respuesta:** issue #161 §Respuestas RF-93 · P2
+  · **Verifica:** los tres comandos y su salida
 
 **Función de borde** (`src/lib/proveedores/espejo-funcion.test.ts`, que importa `manejarEspejo(req: Request,
 deps: { supabaseUrl: string; clave: string; fetchImpl?: typeof fetch }): Promise<Response>` de
@@ -186,30 +212,53 @@ sin comentarios, en minúsculas y con los espacios juntados):
   · **Verifica:** `src/lib/replica-migracion.test.ts` › «C18 · las tablas de la réplica existen con RLS activo»
 - **C19** · Dado el SQL · Cuando la prueba lo lee · Entonces crea el bucket con
   `insert into storage.buckets (id, name, public) values ('replica', 'replica', false) on conflict (id) do nothing`;
-  no trae `create policy` ni ningún `grant` a `anon` ni a `authenticated`.
-  · **Verifica:** `src/lib/replica-migracion.test.ts` › «C19 · el bucket replica es privado y nada queda abierto»
+  no trae `create policy` ni ningún `grant` a `anon` ni a `authenticated`; y la carpeta `supabase/migrations/` no trae
+  ningún archivo cuyo nombre contenga `replica` (`ls supabase/migrations | grep -c replica` da `0`).
+  · **Respuesta:** issue #161 §Respuestas RF-93 · P1
+  · **Verifica:** `src/lib/replica-migracion.test.ts` › «C19 · el bucket replica es privado y nada queda abierto» y el comando
+
+**Documentación** (se verifica con los comandos, no con vitest; en los patrones, el `.` a cada lado del nombre de la
+variable calza con su comilla invertida):
+- **C20** · Dado el cambio aplicado · Cuando se corren `grep -c '^| .CRM_PROVEEDOR. |' README.md` y
+  `grep -c '^| .CRM_ESPEJO_URL. |' README.md` · Entonces cada uno da `1`; las dos líneas están en la tabla de
+  «## Variables de entorno» (después de su encabezado `| Variable | Para qué | Si falta |` y antes de la línea «Las
+  variables `NEXT_PUBLIC_*` quedan fijadas al compilar»); la de `CRM_PROVEEDOR` contiene `hubspot`, `espejo` y
+  `ninguno`; la de `CRM_ESPEJO_URL` contiene `https://`, `dev` y `crm_espejo_invalido`; y ninguna de las dos contiene
+  `supabase.co` (sin una dirección real).
+  · **Respuesta:** issue #161 §Respuestas RF-93 · P3
+  · **Verifica:** los dos `grep -c` y `grep -n 'CRM_PROVEEDOR\|CRM_ESPEJO_URL\|^| Variable |\|^Las variables' README.md`
+  (lectura de las líneas y de su orden)
+- **C21** · Dado el cambio aplicado · Cuando se corren `grep -c "guardadoEnHubSpot: true" docs/replica-autonoma/01-diseno-construccion.md`,
+  `awk '/^### 9.4/,/^### 9.5/' docs/replica-autonoma/01-diseno-construccion.md | grep -c '^| '` y
+  `awk '/^### 9.4/,/^### 9.5/' docs/replica-autonoma/01-diseno-construccion.md | grep 'guardadoEnHubSpot: false'`
+  · Entonces el primero da `0`, el segundo da `8` (el encabezado y las mismas 7 filas de hoy: la lista cerrada no
+  crece ni pierde filas) y el tercero da una sola línea, que empieza con `| ` y contiene `RF-44` y `HUBSPOT_TOKEN` (en
+  `dev` no hay token, `processLead` no escribe en el CRM y el contacto llega al espejo por la cola `crm`).
+  · **Respuesta:** issue #161 §Respuestas RF-93 · P2
+  · **Verifica:** los tres comandos y su salida
 
 ## 6. Riesgos y supuestos
 - **Riesgo de datos:** este bloque no escribe en ninguna base ni en el CRM. El SQL no lo corre la fábrica y la función
-  no se despliega aquí (TBD-22, última tanda). Después, el espejo escribe solo donde apunte `CRM_ESPEJO_URL`, que se
-  define solo en `dev`. En `production` no cambia nada mientras `CRM_PROVEEDOR` no exista (C5).
-- **Riesgo de seguridad:** la función acepta cualquier token (diseño §9.4) y hay que desplegarla sin verificación de
-  JWT (S7). Quien conozca su dirección puede agregar filas en `hubspot_espejo` del Supabase de **pruebas**: no lee
-  otras tablas ni devuelve datos guardados. El token real de HubSpot nunca viaja al espejo (C7).
+  no se despliega aquí (TBD-22, última tanda; Respuesta RF-93 · P1). Después, el espejo escribe solo donde apunte
+  `CRM_ESPEJO_URL`, que se define solo en `dev`. En `production` no cambia nada mientras `CRM_PROVEEDOR` no exista (C5).
+- **Riesgo de seguridad:** la función acepta cualquier `Bearer` y hay que desplegarla sin verificación de JWT (S7).
+  Quien conozca su dirección puede agregar filas en `hubspot_espejo` del Supabase de **pruebas**: no lee otras tablas
+  ni devuelve datos guardados. El token real de HubSpot nunca viaja al espejo (C7). El README no publica la dirección
+  real (C20).
 - **Nivel esperado: alto** para la tanda (RF-95 y RF-94 por juicio, recepción). En este bloque: `elegir.ts` es
   **medio** por juicio (cambia a qué CRM llega la escritura, skill `plataforma-datos`). El SQL de `supabase/replica/`
   no lo alcanza la regla `supabase/migrations/**` de `riesgo.reglas_proyecto`, y la función de borde no la prueba el
   gate contra el runtime de Supabase: el revisor-riesgo los sube a **alto** por juicio (skills `plataforma-datos`
-  §Supabase y `plataforma-automatizacion` §revisor-riesgo).
-- **S1** · El SQL de la réplica va en `supabase/replica/`, no en `supabase/migrations/`. El issue dice que **no** se
-  aplica en producción, y RO-02 no deja pasar `dev` a `main` mientras un archivo de `supabase/migrations/` siga
-  `pendiente` (no se aplicaría nunca). `04-sesiones-y-ultima-tanda.md` §2, paso 3, los separa: «las de
-  `supabase/migrations/`, en orden, más las tablas de la réplica». Por eso no lleva fila en `migraciones-aplicadas.md`.
+  §Supabase y `plataforma-automatizacion` §revisor-riesgo). `README.md` y el diseño son **bajo**.
+- **S1** · El SQL de la réplica va en `supabase/replica/`, sin fila en `migraciones-aplicadas.md`: lo confirmó Sergio
+  (Respuesta RF-93 · P1) y lo separa `04-sesiones-y-ultima-tanda.md` §2, paso 3 («las de `supabase/migrations/`, en
+  orden, más las tablas de la réplica»).
 - **S2** · La función vive en `supabase/functions/hubspot-espejo/index.ts` (convención del CLI de Supabase; recepción,
   duda 2). Sin `import` y con `Deno` declarado en el mismo archivo, así la toman el `typecheck` (que incluye `**/*.ts`)
   y vitest.
 - **S3** · Si `CRM_ESPEJO_URL` falta, está vacía o no empieza por `https://`, el espejo queda apagado (`null`) y **no**
-  se vuelve a HubSpot: volver mandaría datos de prueba al portal (RN-28). El log no trae el valor (RNF-07).
+  se vuelve a HubSpot: volver mandaría datos de prueba al portal (RN-28). El log no trae el valor (RNF-07). Con `null`,
+  la salida `crm` espera `pendiente` como con `ninguno` (skill `plataforma-datos`, issue #79).
 - **S4** · La función responde en las rutas que usa hoy el adaptador de HubSpot (diseño §2): upsert y lectura por email
   del contacto, pipelines, crear, mover y buscar negocios. La búsqueda responde vacía porque en el espejo nadie mueve
   negocios a mano (RF-52 es del CRM real). Da el mismo id a cada email sin guardar estado.
@@ -220,25 +269,25 @@ sin comentarios, en minúsculas y con los espacios juntados):
   `Bearer` si es un JWT). Si el proyecto de pruebas no tiene esa clave, la sesión de la última tanda le pone un secreto
   a la función. Nada de eso pasa por el repo.
 - **S7** · El espejo manda un `Bearer` fijo que no es secreto, nunca `HUBSPOT_TOKEN` (RNF-11). La función no lo revisa
-  (diseño §9.4). Se despliega con `--no-verify-jwt`: es un paso de la última tanda (`04-sesiones…` §2, paso 4).
+  (diseño §2: «guarda cada llamada tal cual llegó»). Se despliega con `--no-verify-jwt`: es un paso de la última tanda
+  (`04-sesiones…` §2, paso 4).
 - **S8** · Las columnas de `replica_corridas` y `replica_configuracion` son las mínimas que nombran RF-72, RF-84, RF-90
   y el diseño §8.1. Si las tandas del runner necesitan más, las suman con su propio SQL.
+- **S9** · En `dev`, el contacto llega al espejo solo por la cola `crm` (`leads_crm_alta` → `POST /api/salidas/pendientes`,
+  que en `dev` llama el runner porque no hay n8n de pruebas, D14), y `POST /api/lead` responde `guardadoEnHubSpot: false`
+  con 202 (RF-30): lo fija la Respuesta RF-93 · P2 y lo deja escrito la fila §9.4 corregida (C21).
+- **S10** · `README.md` lo modifican dos bloques de la tanda (este, con dos filas nuevas; RF-95, con la fila de
+  `CALENDLY_TOKEN` y el paso 5): son líneas distintas y van en el mismo PR.
 
 ## 7. Preguntas abiertas
-- P1 · ¿Las tablas de la réplica quedan fuera de `supabase/migrations/`, para que nunca se apliquen en producción y
-  RO-02 no frene el paso de `dev` a `main`? · **Bloquea:** no · **Se resuelve con:** issue #161 (notas),
-  `04-sesiones-y-ultima-tanda.md` §2, paso 3, y RO-02 (S1).
-- P2 · Las escrituras directas a HubSpot que no pasan por el adaptador (`processLead` de RF-15, el webhook de Calendly,
-  los recordatorios y las rutas de correo) no llegan al espejo. En `dev`, sin `HUBSPOT_TOKEN`, el contacto llega al
-  espejo solo por la cola de salida (`leads_crm_alta` → `POST /api/salidas/pendientes`). Esa pasada no corre sola en
-  `dev` porque no hay n8n de pruebas (D14): la llama el runner (RF-80). El diseño §9.4 da por hecho que
-  `guardadoEnHubSpot: true` apunta al espejo, y no es así. · **Bloquea:** no (RF-93 solo pide el adaptador) ·
-  **Se resuelve con:** Spec RF-15 y RF-93; decidirlo cuando se construya la relectura del espejo (RF-70, RF-76, RF-78).
-- P3 · `CRM_ESPEJO_URL` no figura en la skill `plataforma-datos` ni en el README. La skill vive en `.claude/` (candado),
-  así que la actualiza Sergio · **Bloquea:** no · **Se resuelve con:** recepción, duda 6.
+- Ninguna. P1, P2 y P3 de la versión anterior las respondió Sergio (issue #161 §Respuestas) y quedaron aplicadas en
+  §3, C9, C19, C20, C21, S1 y S9.
 
 ## 8. Fuera de la Spec
 - Crear el proyecto `embudo-iapro-pruebas`, correr el SQL, desplegar la función y definir `CRM_PROVEEDOR=espejo` y
   `CRM_ESPEJO_URL` en `dev`: son de TBD-22 y de la última tanda (`04-sesiones-y-ultima-tanda.md` §2), no de la fábrica.
+- Documentar `CRM_ESPEJO_URL` en la skill `plataforma-datos`: lo hace Sergio al mezclar (Respuesta RF-93 · P3).
 - Sumar `supabase/replica/**` y `supabase/functions/**` a `riesgo.reglas_proyecto` de `factory.config.json` (archivo
   de riesgo alto, lo decide Sergio): hoy solo los sube el juicio del revisor-riesgo.
+- La fila §9.4 corregida deja ver que, en el paso `contacto` (diseño §6, RF-76), el espejo tiene el contacto solo
+  después de una pasada de la cola: cómo lo espera el runner es de las tandas del runner, no de este bloque.

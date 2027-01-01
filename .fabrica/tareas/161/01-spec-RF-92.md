@@ -3,6 +3,9 @@
 Estado: LISTA
 
 - **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #161 (tanda A, bloque 2 de 5)
+- **Vuelta de specs con respuestas** (`issue.md` §Respuestas): ninguna de las nueve respuestas es de RF-92 ni cambia
+  un supuesto o un criterio de esta spec (ver §2, «Respuestas»). La spec se reescribió entera y queda igual en
+  comportamiento; la numeración C1..C6 se mantiene porque `01-spec-INT-1.md` cita RF-92 · C1, C2, C3 y C5.
 
 ## 1. Objetivo
 El cuerpo de `GET /api/salud` suma el campo `commit`: el commit que corre en el hosting, o `desconocido` si la
@@ -14,7 +17,8 @@ de estado y los campos `ok` y `supabase` no cambian (RF-33).
   `desconocido`; es un dato público. Su criterio nombra dos casos de `src/lib/supabase.test.ts`: «salud trae el
   commit cuando la variable está» y «sin la variable dice desconocido y el resto no cambia».
 - Spec RF-33 (§2.5): `GET /api/salud` responde `ok` / `error` / `sin_configurar` sin datos. Desde la tarea 119,
-  todo lo que no es `ok` responde 503 (`estadoSalud` en `src/lib/supabase.ts`). Este contrato no cambia.
+  todo lo que no es `ok` responde 503 (`estadoSalud` en `src/lib/supabase.ts`). Este contrato no cambia; el issue
+  #161 lo repite en sus notas («mantiene su contrato actual … y solo SUMA campos»).
 - Skill `stack-app` §Railway · Ambientes: «`RAILWAY_GIT_COMMIT_SHA` dice qué commit corre: sirve para el chequeo de
   salud». Es la variable del hosting que nombra RF-92 (el hosting es Railway: `CLAUDE.md` §Contexto).
 - Diseño de la réplica (no normativo, manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §8.1 (el
@@ -22,6 +26,12 @@ de estado y los campos `ok` y `supabase` no cambian (RF-33).
   `desconocido` o `supabase` no es `ok` → `esperar`»).
 - Skill `plataforma-datos`: `src/lib/supabase.ts` es riesgo medio por `riesgo.reglas_proyecto`.
 - En el mapa no hay ⚠ para RF-92 ni para RF-33.
+- **Respuestas** (`issue.md` §Respuestas): RF-93 · P1 a P3 tratan del SQL de la réplica, del espejo y del README
+  (bloque 1); RF-94 · P1 y P2, de `configuracion.crm_propiedades` y su caché (bloque 3); RF-95 · P1 a P3, de la
+  suscripción de Calendly (bloque 4); INT-1 · P1, de la caché de la salud frente al arranque (bloque 5). Ninguna
+  nombra `commit` ni `estadoSalud`: RF-92 no cambia.
+- Bloque vecino: `01-spec-RF-94.md` (bloque 3) cambia `src/app/api/salud/route.ts` para responder con
+  `respuestaSalud`, deja `estadoSalud` sin tocar y pasa `commit` tal cual si ya está en su cuerpo (su §3 NO).
 
 ## 3. Alcance
 **SÍ**
@@ -34,9 +44,11 @@ de estado y los campos `ok` y `supabase` no cambian (RF-33).
   forma nueva del cuerpo (`commit: "desconocido"`, porque su `env` no trae la variable), sin cambiar el estado que esperan.
 
 **NO**
-- El objeto `configuracion` de `GET /api/salud` (RF-94: bloque 3 de esta misma tanda #161, `01-spec-RF-94.md`).
-- Cambiar `src/app/api/salud/route.ts`: ya pasa `process.env` a `estadoSalud` después de `await connection()`, así que
-  la variable se lee en cada petición. Si el bloque 3 (RF-94) lo toca, es cosa de ese bloque.
+- El objeto `configuracion` de `GET /api/salud` (→ #161 bloque 3 · RF-94 · Spec §7.8; está en el SÍ de
+  `01-spec-RF-94.md`).
+- Cambiar `src/app/api/salud/route.ts`: hoy ya pasa `process.env` a `estadoSalud` después de `await connection()`,
+  así que la variable se lee en cada petición. El cambio de esa ruta es del bloque 3 (→ #161 bloque 3 · RF-94 ·
+  Spec §7.8, su §4).
 - Acortar, validar o transformar el hash (se devuelve tal como lo trae la variable). Leer otra variable distinta de
   `RAILWAY_GIT_COMMIT_SHA` o sacar el commit desde git.
 - Tocar la consulta a `leads` (`supabaseResponde`), su URL, su tiempo de espera o la lógica de 503.
@@ -97,9 +109,13 @@ CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producció
 - **Riesgo de contrato:** el flujo `supabase-despierto` y el cron del hosting deciden por el código de estado, no por
   el cuerpo (`n8n/workflows/pruebas/supabase-despierto.json`, aviso por la salida de error). C2 y C3 fijan que el
   estado no cambia.
+- **Riesgo de choque entre bloques:** `src/lib/supabase.ts` solo lo toca este bloque; el bloque 3 (RF-94) envuelve a
+  `estadoSalud` desde `src/lib/salud.ts` sin cambiarla. Si el bloque 3 se construye después, recibe el cuerpo con
+  `commit` y lo pasa tal cual (su §3 NO).
 - **Nivel esperado: medio.** Lo sube `src/lib/supabase.ts` (`riesgo.reglas_proyecto` de `factory.config.json`). Lo
   subiría a alto tocar `next.config.ts`, la configuración del despliegue, `docs/brain/INDICE.md` o `docs/_md/**`.
-  `src/app/api/salud/route.ts` también es medio (capa de servidor), pero queda fuera de §4.
+  `src/app/api/salud/route.ts` también es medio (capa de servidor), pero queda fuera de §4. La tanda entera sale
+  alta por otros bloques (la migración y la escritura en Calendly), no por este.
 - **S1** · La variable del hosting es `RAILWAY_GIT_COMMIT_SHA` · fuente: skill `stack-app` §Railway («sirve para el
   chequeo de salud») y `CLAUDE.md` §Contexto (producción en Railway).
 - **S2** · `commit` va en las tres respuestas, también en las 503 · fuente: RF-92 dice «agrega» sin condición, y el
@@ -114,7 +130,7 @@ CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producció
   0b078a2») · fuente: RF-92 («con el valor de la variable»); acortarlo es cosa de quien lo muestra.
 
 ## 7. Preguntas abiertas
-- Ninguna.
+- Ninguna. Las respuestas del issue no dejan nada abierto para RF-92.
 
 ## 8. Fuera de la Spec
 - Nada: el issue pide RF-92 tal como lo trae la Spec.

@@ -3,6 +3,7 @@
 Estado: LISTA
 
 - **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #161 · **Bloque:** 3/5 (RF-94)
+- **Versión:** reescrita con las Respuestas del issue (issue.md §Respuestas: RF-94 · P1, RF-94 · P2, RF-95 · P2 e INT-1 · P1).
 
 ## 1. Objetivo
 `GET /api/salud` suma el objeto `configuracion`: un booleano por cada variable del servidor que el verificador de la
@@ -22,11 +23,18 @@ La respuesta nunca trae un valor de variable, y el contrato actual de la ruta (R
 - **Spec RF-95** (§7.8): la suscripción buena es la que apunta a `POST /api/calendly` «del propio dominio», con los
   eventos del script `scripts/calendly-suscribir.mjs` (`scope: "user"`).
 - **Spec RNF-08** (§4): el CRM se usa solo por su adaptador de `src/lib/proveedores/`; `api.hubapi.com` solo en
-  `hubspot.ts` y `hubspot-crm.ts`. Guardia `src/lib/n8n-sin-negocio.test.ts` C7 y C9 (skill `plataforma-automatizacion`).
+  `hubspot.ts` y `proveedores/`. Guardia `src/lib/n8n-sin-negocio.test.ts` C7 y C9 (skill `plataforma-automatizacion`).
 - **Spec RN-28** (§7.9): nada de prueba toca `production`; el verificador lee `production` solo por `GET /api/salud`
   (diseño §10.1, final).
 - **RO-05** (`docs/brain/reglas/hubspot.md`): un uso nuevo de HubSpot nombra su alcance y lo compara con
   `docs/guias/tus-pasos.md` §2a y la skill `plataforma-datos` §Token.
+- **Respuestas** (issue.md §Respuestas):
+  - RF-94 · P1: sin `HUBSPOT_TOKEN`, `crm_propiedades` dice `sin_token` y no llama al CRM; `no_verificable` es solo
+    cuando HubSpot no responde (C2, C14).
+  - RF-94 · P2: `no_verificable` se guarda las mismas 24 h que los demás resultados, sin relectura anticipada (C13).
+  - RF-95 · P2: `calendly_webhook` da `suscrito` solo con `state: active`; una suscripción `disabled` da `no_suscrito`
+    (C8, C9). El hallazgo que eso abre es del verificador (RF-90), no de este bloque.
+  - INT-1 · P1: el arranque (RF-95) no toca la caché de la salud; la ventana se corrige a las 24 h (§3 NO, §6).
 - Diseño (no normativo, manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §10.1 (H-01, H-03, H-04,
   H-05) y §14 (L-13: «solo booleanos y estados cerrados; la prueba busca cada secreto ficticio en la respuesta»).
 - Sin ⚠ en el mapa para RF-94, RF-33 ni RNF-08.
@@ -41,22 +49,24 @@ La respuesta nunca trae un valor de variable, y el contrato actual de la ruta (R
   Leer una variable nunca manda su valor a ningún lado.
 - **`calendly_webhook`, por lectura:** sin `CALENDLY_TOKEN` → `sin_token` y no se llama a Calendly. Con token:
   `GET https://api.calendly.com/users/me` y después `GET https://api.calendly.com/webhook_subscriptions` con
-  `organization`, `user` (del usuario leído) y `scope=user`, los dos con `Authorization: Bearer <token>`; `suscrito`
-  si alguna suscripción tiene `callback_url` igual a `urlSitio(env)` + `/api/calendly` (`src/config/publico.ts`),
-  `no_suscrito` si ninguna; `no_verificable` si Calendly responde algo que no es 2xx, no hay red, o no hay dirección
-  propia (`urlSitio` da `undefined`). Nunca un `POST`, `PATCH` ni `DELETE` a Calendly.
-- **`crm_propiedades`, por lectura y por el adaptador:** sin `HUBSPOT_TOKEN` → `sin_token` y no se llama al CRM.
-  Con token, la app toma el CRM con `crearProveedorCrm(env)` de `src/lib/proveedores/elegir.ts` y llama su método
-  opcional nuevo `propiedadesFaltantes(nombres)`; si el proveedor es `null` o no lo ofrece → `no_verificable`. En el
-  adaptador de HubSpot el método hace `GET https://api.hubapi.com/crm/v3/properties/contacts` con
-  `Authorization: Bearer <token>` y devuelve las de `nombres` que no vienen en `results[].name`, en el orden recibido;
-  ante algo que no es 2xx o sin red, rechaza con un error que no trae el token. Salud da `completas` si la lista sale
-  vacía, la lista si no, y `no_verificable` si el método rechaza.
+  `organization`, `user` (del usuario leído) y `scope=user`, los dos con `Authorization: Bearer <token>`. `suscrito`
+  si alguna suscripción tiene `callback_url` igual a `urlSitio(env)` + `/api/calendly` (`src/config/publico.ts`) **y**
+  `state` igual a `"active"`; `no_suscrito` si ninguna cumple las dos cosas (también cuando la única hacia esa dirección
+  tiene `state: "disabled"` o no trae `state`) (Respuesta RF-95 · P2); `no_verificable` si Calendly responde algo que
+  no es 2xx, no hay red, o no hay dirección propia (`urlSitio` da `undefined`). Nunca un `POST`, `PATCH` ni `DELETE` a Calendly.
+- **`crm_propiedades`, por lectura y por el adaptador:** sin `HUBSPOT_TOKEN` → `sin_token` y no se llama al CRM
+  (Respuesta RF-94 · P1). Con token, la app toma el CRM con `crearProveedorCrm(env)` de `src/lib/proveedores/elegir.ts`
+  y llama su método opcional nuevo `propiedadesFaltantes(nombres)`; si el proveedor es `null` o no lo ofrece →
+  `no_verificable`. En el adaptador de HubSpot el método hace `GET https://api.hubapi.com/crm/v3/properties/contacts`
+  con `Authorization: Bearer <token>` y devuelve las de `nombres` que no vienen en `results[].name`, en el orden
+  recibido; ante algo que no es 2xx o sin red, rechaza con un error que no trae el token. Salud da `completas` si la
+  lista sale vacía, la lista si no, y `no_verificable` si el método rechaza.
 - **Lista de propiedades:** `PROPIEDADES_CRM`, exportada de `src/lib/salud.ts`: las 28 `iapro_*` de Spec §2.1.1 en
   su orden. Lo que devuelve `crm_propiedades` son solo nombres de esa lista, aunque el CRM mande otros.
-- **Caché de un día** para `calendly_webhook` y `crm_propiedades`: una lectura sirve hasta 24 h después de hecha
-  (también cuando dio `no_verificable`, S5); a las 24 h se vuelve a leer. `sin_token` se calcula en cada llamada,
-  antes de mirar la caché, y no llama a nada. La caché vive en el proceso y se puede inyectar para las pruebas.
+- **Caché de un día** para `calendly_webhook` y `crm_propiedades`: una lectura sirve hasta 24 h después de hecha,
+  también cuando dio `no_verificable` y sin relectura anticipada (Respuesta RF-94 · P2); a las 24 h se vuelve a leer.
+  `sin_token` se calcula en cada llamada, antes de mirar la caché, y no llama a nada. La caché vive en el proceso y se
+  puede inyectar para las pruebas.
 - **Espera acotada:** cada `fetch` a Calendly y al CRM lleva `signal` (`AbortSignal.timeout(8_000)`, como
   `supabaseResponde`).
 - **Respuesta completa:** `respuestaSalud(env, deps)` de `src/lib/salud.ts` devuelve el `status` y el `cuerpo` de
@@ -71,10 +81,16 @@ La respuesta nunca trae un valor de variable, y el contrato actual de la ruta (R
   contactos, RF-94) y deja el paso de Sergio para sumarlo a la clave `Embudo iapro`.
 
 **NO**
-- `commit` en `GET /api/salud` (→ bloque 2 de esta tanda · RF-92 · Spec §7.8): este bloque no lo agrega ni lo quita;
-  si ya está en el cuerpo de `estadoSalud`, pasa tal cual.
-- Crear la suscripción de Calendly al arrancar (→ bloque 4 de esta tanda · RF-95 · Spec §7.8). Salud solo lee.
-- El adaptador `espejo` (→ bloque 1 de esta tanda · RF-93): no tiene que ofrecer `propiedadesFaltantes`; sin él, salud da `no_verificable`.
+- `commit` en `GET /api/salud` (→ #161 bloque 2 · RF-92 · Spec §7.8; está en el SÍ de `01-spec-RF-92.md`): este
+  bloque no lo agrega ni lo quita; si ya está en el cuerpo de `estadoSalud`, pasa tal cual.
+- Crear la suscripción de Calendly al arrancar (→ #161 bloque 4 · RF-95 · Spec §7.8; SÍ de `01-spec-RF-95.md`). Salud
+  solo lee.
+- Refrescar o vaciar la caché de la salud desde el arranque de RF-95, o exponer una forma de hacerlo: el arranque no
+  toca la caché (Respuesta INT-1 · P1).
+- Abrir el hallazgo por una suscripción `disabled`: lo hace el verificador (RF-90, otra tanda); aquí solo se informa
+  `no_suscrito` (Respuesta RF-95 · P2).
+- El adaptador `espejo` (→ #161 bloque 1 · RF-93 · Spec §7.8): no tiene que ofrecer `propiedadesFaltantes`; sin él,
+  salud da `no_verificable` si hay `HUBSPOT_TOKEN` y `sin_token` si no.
 - Cambiar `estadoSalud`, `supabaseResponde`, los códigos 200/503 o los valores de `ok` y `supabase` (RF-33).
 - Crear propiedades o escribir en HubSpot, o sumar alcances a la clave: la lectura no escribe nada (skill `plataforma-datos`).
 - Actualizar la skill `plataforma-datos` §Token (vive en `.claude/`, candado): paso de Sergio (§6).
@@ -96,7 +112,7 @@ La respuesta nunca trae un valor de variable, y el contrato actual de la ruta (R
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 161`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de `.fabrica/tareas/161/` · CE2 ninguna línea agregada con un
+CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un
 secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
 
 **Valores ficticios de las pruebas** (los mismos de la spec de integración de esta tanda): cada secreto es de baja
@@ -116,6 +132,7 @@ que el job `secretos` (gitleaks, regla `generic-api-key`) no los confunda con un
 - **C2** · Dado un `env` vacío, y otro con las mismas seis variables en `"   "` y `SUPABASE_URL` = `http://abcdefghijklmnopqrst.supabase.co`
   · Cuando se llama `estadoConfiguracion` con cada uno · Entonces los seis booleanos son `false`, `calendly_webhook` y
   `crm_propiedades` son `"sin_token"` y `fetchImpl` no se llamó ninguna vez
+  · **Respuesta:** issue.md §Respuestas RF-94 · P1
   · **Verifica:** `src/lib/salud.test.ts` › «C2 · sin valor o solo espacios es false y sin token no llama a nada»
 - **C3** · Dado el `env` de C1 y tres escenarios de `fetch` simulado: (a) Supabase, Calendly y el CRM responden bien;
   (b) Calendly y el CRM responden 500 con un cuerpo que repite cada valor ficticio; (c) sin red para Calendly y el CRM
@@ -147,15 +164,20 @@ que el job `secretos` (gitleaks, regla `generic-api-key`) no los confunda con un
 - **C8** · Dado `CALENDLY_TOKEN` ficticio, `SITIO_URL` = `https://embudo-prueba.example`, `GET https://api.calendly.com/users/me`
   que responde 200 con `resource.uri` = `https://api.calendly.com/users/USR1` y `resource.current_organization` =
   `https://api.calendly.com/organizations/ORG1`, y `GET https://api.calendly.com/webhook_subscriptions…` que responde
-  200 con `collection` = `[{ "callback_url": "https://embudo-prueba.example/api/calendly" }]` · Cuando se llama
-  `estadoConfiguracion` · Entonces `calendly_webhook` es `"suscrito"`; hubo exactamente dos llamadas a Calendly, las dos
-  `GET` con `Authorization: Bearer <token ficticio>` y `signal`; la segunda tiene en `searchParams` `organization` =
-  ORG1, `user` = USR1 y `scope` = `user`
-  · **Verifica:** `src/lib/salud.test.ts` › «C8 · con la suscripción del propio dominio dice suscrito»
-- **C9** · Dado lo de C8 pero `collection` vacía, y otro caso con solo `{ "callback_url": "https://otro.example/api/calendly" }`
-  · Cuando se llama `estadoConfiguracion` · Entonces `calendly_webhook` es `"no_suscrito"` y ninguna llamada a
-  `api.calendly.com` usa un método distinto de `GET`
-  · **Verifica:** `src/lib/salud.test.ts` › «C9 · sin la suscripción del propio dominio dice no_suscrito y no crea nada»
+  200 con `collection` = `[{ "callback_url": "https://embudo-prueba.example/api/calendly", "state": "active" }]` ·
+  Cuando se llama `estadoConfiguracion` · Entonces `calendly_webhook` es `"suscrito"`; hubo exactamente dos llamadas a
+  Calendly, las dos `GET` con `Authorization: Bearer <token ficticio>` y `signal`; la segunda tiene en `searchParams`
+  `organization` = ORG1, `user` = USR1 y `scope` = `user`
+  · **Respuesta:** issue.md §Respuestas RF-95 · P2
+  · **Verifica:** `src/lib/salud.test.ts` › «C8 · con la suscripción activa del propio dominio dice suscrito»
+- **C9** · Dado lo de C8 pero con, en casos separados, (a) `collection` vacía; (b) solo
+  `{ "callback_url": "https://otro.example/api/calendly", "state": "active" }`; (c) solo
+  `{ "callback_url": "https://embudo-prueba.example/api/calendly", "state": "disabled" }`; (d) solo
+  `{ "callback_url": "https://embudo-prueba.example/api/calendly" }` sin `state` · Cuando se llama
+  `estadoConfiguracion` en cada caso · Entonces `calendly_webhook` es `"no_suscrito"` en los cuatro y ninguna llamada
+  a `api.calendly.com` usa un método distinto de `GET`
+  · **Respuesta:** issue.md §Respuestas RF-95 · P2 (casos c y d)
+  · **Verifica:** `src/lib/salud.test.ts` › «C9 · sin una suscripción activa del propio dominio dice no_suscrito y no crea nada»
 - **C10** · Dado `CALENDLY_TOKEN` ausente y `CALENDLY_WEBHOOK_SECRET` ficticio · Cuando se llama `estadoConfiguracion`
   · Entonces `calendly_webhook` es `"sin_token"`, `calendly_webhook_secret` es `true` y ninguna llamada va a
   `https://api.calendly.com`
@@ -172,11 +194,14 @@ que el job `secretos` (gitleaks, regla `generic-api-key`) no los confunda con un
   · Cuando se llama `estadoConfiguracion` tres veces: a esa hora, a `2027-01-03T11:59:00Z` y a `2027-01-03T12:00:00Z`
   · Entonces la segunda llamada no hace ningún `fetch` a Calendly ni al CRM y devuelve los mismos `calendly_webhook` y
   `crm_propiedades` que la primera, y la tercera vuelve a leer los dos (el recuento de llamadas a cada uno sube); lo
-  mismo pasa cuando la primera lectura dio `no_verificable`
+  mismo pasa cuando la primera lectura de los dos dio `"no_verificable"` (Calendly y el CRM respondiendo 500): la
+  segunda devuelve `"no_verificable"` sin ningún `fetch` aunque ya respondan 200, y la tercera los vuelve a leer
+  · **Respuesta:** issue.md §Respuestas RF-94 · P2
   · **Verifica:** `src/lib/salud.test.ts` › «C13 · la lectura se guarda un día y a las 24 horas se repite»
 - **C14** · Dado el `env` de C1 con la `cache` de C13 ya llena con `suscrito` y `completas` · Cuando se llama otra vez
   con `CALENDLY_TOKEN` y `HUBSPOT_TOKEN` vacíos antes de las 24 h · Entonces los dos campos son `"sin_token"` y no hay
   ningún `fetch` nuevo
+  · **Respuesta:** issue.md §Respuestas RF-94 · P1
   · **Verifica:** `src/lib/salud.test.ts` › «C14 · sin token dice sin_token aunque haya una lectura guardada»
 - **C15** · Dado el `env` de C1 y tres estados de Supabase: responde 200, responde 503 y sin `SUPABASE_URL` · Cuando se
   llama `respuestaSalud` y, con las mismas variables puestas con `vi.stubEnv` y `fetch` global simulado, `GET()` de
@@ -206,7 +231,7 @@ que el job `secretos` (gitleaks, regla `generic-api-key`) no los confunda con un
   Entonces aparece dentro de «### 2a. Crear el token en HubSpot» (antes de «### 2b.»), en la lista de permisos o en
   una línea que diga que sirve para que `GET /api/salud` lea las propiedades (RF-94)
   · **Verifica:** Grep `crm\.schemas\.contacts\.read` en `docs/guias/tus-pasos.md` con `-n`: al menos una línea, con
-  número menor que la de `### 2b.`
+  número menor que la de `### 2b.` (hoy la línea 31)
 
 ## 6. Riesgos y supuestos
 - **Riesgo de datos:** ninguna escritura. Con el cambio en `production`, la app hace lecturas (`GET`) al portal
@@ -218,41 +243,48 @@ que el job `secretos` (gitleaks, regla `generic-api-key`) no los confunda con un
   llame a HubSpot o a Calendly.
 - **Nivel esperado:** `medio` por regla (`src/app/api/**` y `src/lib/**/*hubspot*`); `alto` por juicio del
   revisor-seguridad según la recepción (L-13). Lo subiría sin discusión: un valor o un tramo de un valor en la
-  respuesta o en un log, o cualquier `POST`/`PATCH`/`DELETE` hacia HubSpot o Calendly desde salud. La tanda entera ya
-  sale `alta` por la migración del bloque 1.
+  respuesta o en un log, o cualquier `POST`/`PATCH`/`DELETE` hacia HubSpot o Calendly desde salud. **Corrección
+  respecto de la versión anterior:** la tanda ya no sale alta por una migración, porque el SQL de la réplica va en
+  `supabase/replica/`, fuera de `supabase/migrations/` (Respuesta RF-93 · P1); el alto de la tanda viene del juicio
+  (RF-95 escribe en Calendly de `production`, y este bloque por L-13), como dice `01-spec-INT-1.md` §6.
 - **Paso de Sergio (RO-05):** para que `crm_propiedades` deje de decir `no_verificable` en `production`, la clave de
   servicio `Embudo iapro` necesita el permiso `crm.schemas.contacts.read`: en `https://app.hubspot.com/service-keys/52065410`
   → abrir `Embudo iapro` → **Editar** → marcar `crm.schemas.contacts.read` → **Guardar**. Sin él, HubSpot responde 403,
   el campo dice `no_verificable` y nada se rompe. La skill `plataforma-datos` §Token tiene que sumar el mismo alcance:
   vive en `.claude/` y la cambia Sergio (candado).
-- **Aviso al verificador (RF-90):** un `no_verificable` queda guardado un día (S5): si Calendly o HubSpot fallan justo
-  cuando se lee, el campo lo dirá hasta la lectura siguiente o hasta que la app se reinicie.
+- **Aviso al verificador (RF-90):** un `no_verificable` queda guardado 24 h, sin relectura anticipada (Respuesta
+  RF-94 · P2): si Calendly o HubSpot fallan justo cuando se lee, el campo lo dirá hasta la lectura siguiente o hasta
+  que la app se reinicie. Igual con un `no_suscrito` leído justo después de un despliegue y antes de que el arranque
+  (RF-95) cree la suscripción: el arranque no toca la caché y se corrige a las 24 h (Respuesta INT-1 · P1).
 - **S1** · Un booleano es «la variable tiene valor»; para `supabase` es el criterio de `leerConfigSupabase` (dos
   variables y URL https). Fuente: RF-94 («un booleano por variable del servidor»), `src/lib/supabase.ts`.
-- **S2** · Sin `HUBSPOT_TOKEN`, `crm_propiedades` dice `sin_token`. Fuente: criterio de RF-94 «sin token dice
-  sin_token», que no nombra el campo; la enumeración de §7.8 pone `sin_token` solo en `calendly_webhook` (P1).
+- **S2** · Retirado: lo resolvió la Respuesta RF-94 · P1 (C2, C14).
 - **S3** · La lectura de propiedades va por el CRM elegido, como método opcional del adaptador (igual que
   `estadoCorreoS1`): así `api.hubapi.com` sigue solo en `hubspot.ts` y `proveedores/`, y `salud.ts` no lee
   `CRM_PROVEEDOR`. Fuente: RNF-08; guardia `n8n-sin-negocio.test.ts` C7 y C9.
 - **S4** · «Propio dominio» = `urlSitio(env)` + `/api/calendly` (`SITIO_URL`, `publico.sitioUrl` o
-  `RAILWAY_PUBLIC_DOMAIN`). Sin dirección no se puede comparar → `no_verificable`. Fuente: RF-95; `src/config/publico.ts`.
-- **S5** · La caché de un día guarda cualquier resultado leído, también `no_verificable`. Fuente: RF-94 («con caché de
-  un día … ambos por lectura», sin excepción) (P2).
+  `RAILWAY_PUBLIC_DOMAIN`; `urlSitio` ya quita la `/` final). Sin dirección no se puede comparar → `no_verificable`.
+  Fuente: RF-95; `src/config/publico.ts` líneas 51 a 56.
+- **S5** · Retirado: lo resolvió la Respuesta RF-94 · P2 (C13).
 - **S6** · `GET /crm/v3/properties/contacts` pide el alcance `crm.schemas.contacts.read`, que la clave de hoy no
-  tiene (`docs/guias/tus-pasos.md` §2a; recepción, duda 5). Si HubSpot también lo acepta con `crm.objects.contacts.read`, el paso de Sergio sobra y nada más cambia.
+  tiene (`docs/guias/tus-pasos.md` §2a, línea 25; recepción, duda 5). Si HubSpot también lo acepta con
+  `crm.objects.contacts.read`, el paso de Sergio sobra y nada más cambia.
 - **S7** · Se mira la primera página de `webhook_subscriptions` (el constructor puede pedir `count=100`): la cuenta
   tiene pocas suscripciones (una sola hoy, `scripts/calendly-suscribir.mjs`).
 - **S8** · Espera máxima de 8 s por llamada, la misma de `supabaseResponde` (`src/lib/supabase.ts`).
 - **S9** · La lectura de Calendly vive en `src/lib/salud.ts`: `ProveedorAgenda` (`src/lib/proveedores/agenda.ts`) no
   lee suscripciones, no hay adaptador concreto de Calendly, y RF-95 pide reutilizar la lógica del script, no un
-  adaptador. RF-95 (bloque 4) puede importar esta lectura para su «comprueba antes de crear».
+  adaptador. RF-95 (bloque 4) puede importar esta lectura para su «comprueba antes de crear»; si lo hace, tiene en
+  cuenta que aquí `suscrito` exige `state: "active"` y RF-95 no cambia su regla de creación (Respuesta RF-95 · P2:
+  «RF-95 no la toca»).
+- **S10** · `state` ausente cuenta como no activo (C9 d): la Respuesta RF-95 · P2 da `suscrito` «solo con
+  `state: active`». Fuente: issue.md §Respuestas RF-95 · P2.
 
 ## 7. Preguntas abiertas
-- P1 · Sin `HUBSPOT_TOKEN`, ¿`crm_propiedades` dice `sin_token` (supuesto S2) o `no_verificable`? · **Bloquea:** no ·
-  **Se resuelve con:** Spec RF-94, criterio «sin token dice sin_token»; el verificador igual ve `hubspot_token: false`.
-- P2 · ¿Un `no_verificable` se guarda un día como los demás resultados (supuesto S5) o se vuelve a leer antes? ·
-  **Bloquea:** no · **Se resuelve con:** Spec RF-94 («con caché de un día», sin excepción).
+- Ninguna. Las dos de la versión anterior (P1, `crm_propiedades` sin token; P2, caché de un `no_verificable`) las
+  contestó Sergio (issue.md §Respuestas RF-94 · P1 y P2) y están aplicadas en C2, C13 y C14.
 
 ## 8. Fuera de la Spec
 - Nada: el issue pide para este bloque solo lo que dice RF-94. Sumar el alcance a la skill `plataforma-datos` es un
-  paso de Sergio (§6), no un requisito de la Spec.
+  paso de Sergio (§6), no un requisito de la Spec. Que `suscrito` exija `state: "active"` no está en la Spec: lo fija
+  la Respuesta RF-95 · P2 y cabe dentro de RF-94 (la Spec no define qué suscripción cuenta).

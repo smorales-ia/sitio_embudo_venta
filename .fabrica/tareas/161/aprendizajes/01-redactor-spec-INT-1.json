@@ -2,67 +2,65 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2027-01-01T17:00:00Z",
+  "fecha": "2027-01-01T19:30:00Z",
   "paso": "spec",
   "issue": 161,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/issue.md", "seccion": "§Respuestas", "util": "si" },
       { "ruta": ".fabrica/tareas/161/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/contexto.md", "util": "si" },
       { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "util": "si" },
       { "ruta": ".fabrica/tareas/161/01-spec-RF-92.md", "util": "si" },
       { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "util": "si" },
       { "ruta": ".fabrica/tareas/161/01-spec-RF-95.md", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 y §7.9 (líneas 491-508)", "util": "si" },
-      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
       { "ruta": "src/app/api/salud/route.ts", "util": "si" },
       { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
-      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "util": "parcial" }
+      { "ruta": "README.md", "seccion": "fila CALENDLY_TOKEN (línea 64)", "util": "si" }
     ],
     "no_encontrado": []
   },
   "items": [
     {
       "id": "redactor-spec-01",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "La caché de un día de calendly_webhook (RF-94) puede guardar no_suscrito si la salud se lee antes de que RF-95 termine de suscribir al arrancar.",
-      "sintoma": "Juntas, RF-94 y RF-95 dejan una ventana tras cada despliegue en que la salud diría no_suscrito por 24 h aunque la suscripción ya exista.",
-      "causa_raiz": "RF-94 fija la caché de un día sin excepción y RF-95 lanza la suscripción sin esperar; ninguna de las dos habla de la otra.",
-      "solucion": "P1 de 01-spec-INT-1.md, sin bloquear; las pruebas de integración usan una caché nueva para cada lectura.",
-      "prevencion": "Cuando una RF cachea un estado que otra RF cambia, preguntar quién invalida la caché.",
+      "tipo": "decision_tomada",
+      "resumen": "Sergio respondió INT-1 · P1: el arranque (RF-95) no toca la caché de la salud (RF-94); basta el verificador diario. Queda fijado como C4 de la spec de integración.",
+      "sintoma": "La versión anterior dejaba la ventana caché-vs-arranque como pregunta abierta sin criterio que la fijara.",
+      "causa_raiz": "RF-94 cachea un día un estado que RF-95 cambia al arrancar y ninguna de las dos RF dice quién invalida la caché.",
+      "solucion": "C4 de 01-spec-INT-1.md: con una caché compartida, la lectura posterior al arranque sigue en no_suscrito sin pedir a Calendly y a las 24 h da suscrito.",
+      "prevencion": "Cuando una RF cachea un estado que otra RF cambia, la spec de integración fija con un criterio quién invalida la caché (o que nadie lo hace).",
       "firma": "spec/cache-salud-vs-suscripcion-al-arrancar",
       "alcance": "proyecto",
       "reglas_relacionadas": ["RF-94", "RF-95", "RF-90"],
       "fuga": false,
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 500, "extracto": "con caché de un día, `calendly_webhook` (`suscrito`, `no_suscrito` o `sin_token`)" },
-        { "ruta": ".fabrica/tareas/161/01-spec-RF-95.md", "extracto": "lanza `asegurarSuscripcionCalendly()` **sin esperar** su respuesta (S6)" }
+        { "ruta": ".fabrica/tareas/161/issue.md", "extracto": "INT-1 · P1: Basta el verificador diario: el arranque no toca la caché de la salud" }
       ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-replica-a.test.ts › «C4 · el arranque no toca la caché de la salud y se ve a las 24 horas»",
       "severidad": "baja",
-      "confianza": "inferida"
+      "confianza": "medida"
     },
     {
       "id": "redactor-spec-02",
-      "tipo": "regla_contradictoria",
-      "resumen": "Las specs de RF-94 y RF-95 dan la tanda por alta «por la migración del bloque 1», pero RF-93 S1 sacó el SQL de supabase/migrations: el alto queda solo por juicio.",
-      "sintoma": "01-spec-RF-94.md §6 y 01-spec-RF-95.md §6 citan supuesto de la recepción (migración en supabase/migrations) que la spec del bloque 1 descartó.",
-      "causa_raiz": "Las specs de una tanda se redactan en paralelo y heredan el riesgo previsible de la recepción sin releer la spec base.",
-      "solucion": "01-spec-INT-1.md §6 lo avisa y C9 comprueba que no hay archivo en supabase/migrations; el revisor-riesgo debe subir a alto por juicio (RF-95 Calendly en production).",
-      "prevencion": "En la spec de integración, contrastar el «Nivel esperado» de cada spec hermana con la tabla §4 de la spec base.",
-      "firma": "spec/riesgo-tanda-heredado-de-recepcion",
+      "tipo": "leccion",
+      "resumen": "Al rehacer las specs de una tanda con respuestas, los números de criterio de las hermanas cambian (RF-95: el sin_token pasó de C5 a C6, el build de C10 a C12, el script de C12 a C14) y la spec de integración los cita: hay que releerlas después de rehechas.",
+      "sintoma": "La versión anterior de 01-spec-INT-1.md citaba RF-95 · C5 (b), C10 y C12, que en la versión rehecha son otros criterios.",
+      "causa_raiz": "La respuesta RF-95 · P2 sumó un criterio (C5, suscripción disabled) y corrió la numeración de los siguientes.",
+      "solucion": "01-spec-INT-1.md reescrita contra las specs hermanas rehechas; cada «une» apunta al número vigente.",
+      "prevencion": "El redactor de INT-1 con · respuestas corre después de las hermanas rehechas y contrasta cada «une RF-xx · Cn» con su número actual.",
+      "firma": "spec/int1-cita-numeros-viejos-de-hermanas",
       "alcance": "factory",
       "candidata_fabrica": true,
       "fuga": false,
       "evidencia": [
-        { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "extracto": "La tanda entera ya sale `alta` por la migración del bloque 1." },
-        { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "extracto": "S1 · El SQL de la réplica va en `supabase/replica/`, no en `supabase/migrations/`." }
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-95.md", "extracto": "C6 · sin token no llama a Calendly" }
       ],
       "destino_sugerido": "bitacora",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "git diff origin/dev...HEAD --name-only -- supabase/migrations ':(exclude).fabrica' vacío (C9 de 01-spec-INT-1.md)",
-      "severidad": "media",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
       "confianza": "medida"
     },
     {

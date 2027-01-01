@@ -2,33 +2,41 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2027-01-01T15:10:00Z",
+  "fecha": "2027-01-01T19:20:00Z",
   "paso": "spec",
   "issue": 161,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-92, RF-33, §7.8, §2.5", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.5 (125-135), §7.8 (491-502)", "util": "si" },
-      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§8.1, §8.2, §16.1", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-92, RF-33, §7.8", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 (491-502)", "util": "si" },
       { "ruta": "src/app/api/salud/route.ts", "util": "si" },
       { "ruta": "src/lib/supabase.ts", "seccion": "estadoSalud, EstadoSalud", "util": "si" },
       { "ruta": "src/lib/supabase.test.ts", "seccion": "describe estadoSalud (tarea 119)", "util": "si" },
-      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Railway · Ambientes", "util": "si" },
-      { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "util": "parcial" },
-      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "§3", "util": "parcial" }
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "seccion": "§3 NO, §4", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "seccion": "citas de RF-92", "util": "si" }
     ],
-    "no_encontrado": [
-      {
-        "pregunta": "¿Qué variable del hosting trae el commit desplegado que nombra RF-92?",
-        "donde_busco": ["docs/_md Spec §7.8", "docs/replica-autonoma/01-diseno-construccion.md", "docs/brain/infra-y-cuentas.md"],
-        "respuesta_hallada_en": ".claude/skills/stack-app/SKILL.md §Railway (RAILWAY_GIT_COMMIT_SHA)"
-      }
-    ]
+    "no_encontrado": []
   },
   "items": [
     {
       "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "En una vuelta con respuestas, una RF sin respuestas propias conserva su numeración C1..Cn: la spec de integración ya cita esos números.",
+      "sintoma": "01-spec-INT-1.md cita RF-92 · C1, C2, C3 y C5; renumerar al reescribir rompería las citas del bloque de integración.",
+      "solucion": "Reescribir la spec entera con una línea que dice qué respuestas se revisaron y por qué no la tocan, sin mover la numeración.",
+      "firma": "spec/respuestas-sin-efecto-mantener-numeracion",
+      "alcance": "factory",
+      "evidencia": [{ "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "linea": 101, "extracto": "une RF-92 · C1, C2 y C3 con RF-94 · C1, C4, C8 y C15" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
       "tipo": "leccion",
       "resumen": "Sumar un campo a estadoSalud rompe los tres casos toStrictEqual de la tarea 119: la spec los pone en el SÍ para que el probador los ajuste.",
       "sintoma": "src/lib/supabase.test.ts compara el cuerpo entero con toStrictEqual; agregar commit los deja en rojo aunque el comportamiento sea el pedido.",
@@ -43,7 +51,7 @@
       "confianza": "medida"
     },
     {
-      "id": "redactor-spec-02",
+      "id": "redactor-spec-03",
       "tipo": "dato_brain_falso",
       "resumen": "docs/brain/infra-y-cuentas.md §3 cita el cuerpo literal de /api/salud ({\"ok\":true,\"supabase\":\"sin_configurar\"}); tras RF-92 trae además commit.",
       "firma": "brain/salud-cuerpo-literal",
@@ -57,7 +65,7 @@
       "confianza": "medida"
     },
     {
-      "id": "redactor-spec-03",
+      "id": "redactor-spec-04",
       "tipo": "decision_tomada",
       "resumen": "RF-92 no dice qué pasa con la variable vacía: se toma como «no está» (desconocido), porque el decisor del diseño §8.2 solo espera con desconocido.",
       "firma": "spec/commit-vacio-desconocido",
