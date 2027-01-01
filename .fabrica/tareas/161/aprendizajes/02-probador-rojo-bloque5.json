@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T20:11:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué hace el probador-rojo en el bloque de integración cuando las pruebas nacen en verde porque los bloques ya están construidos",
+        "donde_busco": [".claude/skills/fabrica/referencia.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "En el bloque de integración las pruebas nacen en verde: la regla de fallar en rojo no lo contempla",
+      "firma": "factory/integracion-nace-en-verde",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/integracion-replica-a.test.ts",
+          "extracto": "Test Files 1 passed (1) · Tests 8 passed (8)"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "El candado del probador-rojo rechaza copiar la carpeta src a un temporal, así que no validó las pruebas por mutación",
+      "firma": "factory/candado-copia-desechable",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "cp -r de las carpetas de la app al scratchpad",
+          "extracto": "Bloqueado por el candado de probador-rojo: «src» es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos."
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
