@@ -1,0 +1,53 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T19:40:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una implementación de referencia en una copia fuera del repo (escrita con Write y Edit) comprueba que las pruebas de un módulo nuevo se pueden poner en verde",
+      "firma": "tests/validar-rojo-con-copia-desechable",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "vitest run src/lib/salud.test.ts src/lib/proveedores/hubspot-crm.test.ts src/lib/supabase.test.ts (en la copia)",
+          "extracto": "Tests 64 passed (64); en el repo, los mismos casos nuevos: 17 failed"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "El guardia de comandos bloquea un heredoc que agrega a un test cuyo texto nombra una variable secreta; con Edit pasa",
+      "firma": "comandos/heredoc-con-nombre-de-secreto",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": true,
+      "evidencia": [
+        {
+          "comando": "cat >> src/lib/proveedores/hubspot-crm.test.ts con heredoc",
+          "extracto": "Bloqueado por el guardia de comandos: nombrar una variable secreta en un comando la expone (FA-135 ya pide Write o Edit)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

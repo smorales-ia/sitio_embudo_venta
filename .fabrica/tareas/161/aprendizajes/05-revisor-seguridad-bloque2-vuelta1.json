@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T20:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3 NO · C5 · §6 riesgo de datos", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/161/bloques/1/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RF-33 (línea 134) · §7.8 RF-92 (línea 498)", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "estadoSalud · commitDesplegado", "util": "si" },
+      { "ruta": "src/lib/supabase.test.ts", "seccion": "estadoSalud · commit (RF-92)", "util": "si" },
+      { "ruta": "src/app/api/salud/route.ts", "util": "si" },
+      { "ruta": "n8n/workflows/pruebas/supabase-despierto.json", "seccion": "nodo HTTP y nodo de aviso", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una función que recibe `process.env` entero y arma una respuesta pública lleva un test que fija las llaves del cuerpo y que ningún secreto ficticio aparece en el JSON (C5).",
+      "causa_raiz": "`estadoSalud(process.env)` recibe todas las variables del servidor; un campo nuevo que copiara otra variable saldría por una ruta sin sesión.",
+      "prevencion": "En toda ruta pública que reciba el `env` entero, un caso con `Object.keys(cuerpo).sort()` exacto y secretos ficticios (`valor-ficticio-*`) que no deben aparecer en `JSON.stringify(cuerpo)`.",
+      "firma": "api/env-entero-cuerpo-publico",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-33", "RF-92"],
+      "evidencia": [
+        { "ruta": "src/lib/supabase.test.ts", "linea": 251, "extracto": "C5 · el cuerpo solo trae ok, supabase y commit — Object.keys(cuerpo).sort() es [\"commit\",\"ok\",\"supabase\"] y el texto no contiene los valores ficticios" },
+        { "ruta": "src/app/api/salud/route.ts", "linea": 14, "extracto": "const { status, cuerpo } = await estadoSalud(process.env);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'Object.keys(cuerpo).sort()' src/lib/supabase.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El chequeo de salud publica `RAILWAY_GIT_COMMIT_SHA` tal cual; quien lo consuma como señal (el decisor de la réplica) debe validar su forma antes de confiar en él.",
+      "sintoma": "`commitDesplegado` devuelve el valor sin acotar largo ni alfabeto; la spec del bloque prohíbe validarlo (S5, §3 NO).",
+      "prevencion": "Que el consumidor acepte `^[0-9a-f]{7,40}$` o `desconocido` y trate lo demás como `desconocido`; la variable la pone la integración de GitHub de Railway, nunca a mano.",
+      "firma": "api/valor-de-hosting-reflejado",
+      "alcance": "plataforma:railway",
+      "reglas_relacionadas": ["RF-92"],
+      "evidencia": [
+        { "ruta": "src/lib/supabase.ts", "linea": 241, "extracto": "return sha && sha.trim() !== \"\" ? sha : \"desconocido\";" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En el bloque INT-1: test del decisor con commit_dev = \"no-es-un-sha\" → esperar",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

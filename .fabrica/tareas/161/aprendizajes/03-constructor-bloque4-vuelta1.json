@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T20:05:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3, §5 y §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "seccion": "Notas para el constructor", "util": "si" },
+      { "ruta": "scripts/calendly-suscribir.mjs", "util": "si" },
+      { "ruta": "src/lib/salud.ts", "seccion": "leerWebhookCalendly", "util": "parcial" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "src/app/api/calendly/route.ts", "seccion": "lectura del secreto", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: antes de reusar la función del script y la lectura de la salud, las leí: el script lanza con el cuerpo en el mensaje y sin status, y la de la salud devuelve null sin código, así que ninguna daba el paso y el status que pide C8; reutilicé solo urlSitio y RUTA_CALENDLY",
+      "firma": "metodo/medir-si-lo-existente-da-lo-que-pide-el-criterio-antes-de-reusarlo",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-125"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/calendly-suscripcion.test.ts src/instrumentation.test.ts src/lib/calendly-suscribir.test.ts", "extracto": "Test Files  3 passed (3)\n      Tests  14 passed (14)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "La clave de firma se valida con trim pero se envía tal cual a Calendly, porque la ruta del webhook la verifica sin recortar: recortarla habría dejado firmas que no calzan",
+      "firma": "datos/el-secreto-compartido-viaja-igual-que-lo-lee-quien-verifica",
+      "alcance": "proyecto",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "grep -n CALENDLY_WEBHOOK_SECRET src/app/api/calendly/route.ts", "extracto": "16:    secreto: process.env.CALENDLY_WEBHOOK_SECRET," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Innegociable 3: no arranqué el servidor para ver el registro porque el guardia no deja comprobar si las variables de Calendly están en el entorno sin nombrarlas; sin esa comprobación, arrancar podía llamar a Calendly real. Bastó el build y C11 con fetch simulado",
+      "firma": "seguridad/no-arrancar-lo-que-llama-a-un-servicio-real-sin-saber-si-hay-token",
+      "alcance": "plataforma:nextjs",
+      "reglas_relacionadas": ["FA-141"],
+      "evidencia": [
+        { "comando": "pnpm build", "extracto": "compila; .next/server/instrumentation.js y el chunk src_lib_calendly-suscripcion_ts solo en .next/server" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

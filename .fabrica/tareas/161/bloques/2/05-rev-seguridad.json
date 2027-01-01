@@ -1,0 +1,13 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/supabase.ts",
+      "linea": 241,
+      "detalle": "`commitDesplegado` devuelve el valor de `RAILWAY_GIT_COMMIT_SHA` tal cual (sin recortar, sin acotar el largo ni el alfabeto) y `GET /api/salud` (`src/app/api/salud/route.ts:14-15`) lo publica en una ruta sin sesión y con `Cache-Control: no-store`. El valor lo pone el hosting, no el usuario, y `Response.json` lo escapa, así que hoy no hay inyección ni fuga: C5 (`src/lib/supabase.test.ts:251-268`) fija que el cuerpo solo trae `ok`, `supabase` y `commit` y que ninguna otra variable del `env` entra. Queda escrito porque la spec (§3 NO) prohíbe validar el hash en este bloque y quien lo consume es el decisor de la réplica (bloque 5 / INT-1): si alguien escribe a mano esa variable en el panel de Railway, lo que ponga ahí sale publicado y el decisor lo leería como un commit real.",
+      "sugerencia": "Nada que cambiar en este bloque (la spec lo excluye a propósito, S5). Para el bloque de integración: que el decisor de la réplica acepte `commit` solo si calza con `^[0-9a-f]{7,40}$` o es `desconocido`, y trate cualquier otra cosa como `desconocido` → `esperar` (diseño §8.2 fila 3). El responsable no debe escribir `RAILWAY_GIT_COMMIT_SHA` a mano en Railway: la pone la integración de GitHub."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "version": 3,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T20:10:00Z",
+  "paso": "revision",
+  "issue": 161,
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Escala de severidad, diff contra origin/dev", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3, §5 C6/C7/C14/C19, §6 S3/S6/S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/datos.md", "seccion": "RO-07", "util": "no" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "no" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad; Supabase fuente principal (RLS, apikey)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué mira el revisor de seguridad en una función de borde de Supabase (Edge Function) que se despliega sin verificación de JWT?",
+        "donde_busco": [".claude/skills/plataforma-datos/SKILL.md", ".claude/skills/stack-app/SKILL.md", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": ".fabrica/tareas/161/01-spec.md §6 S7 (riesgo aceptado por la spec) y supabase/functions/hubspot-espejo/index.ts"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El log de configuración rota del espejo (`crm_espejo_invalido`) nombra solo el evento y el proveedor: ni la dirección ni el token (RNF-07).",
+      "firma": "secretos/log-sin-valores",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-93"],
+      "evidencia": [
+        { "ruta": "src/lib/proveedores/elegir.ts", "linea": 70, "extracto": "deps.logger?.error(JSON.stringify({ evento: \"crm_espejo_invalido\", proveedor: nombre }));" },
+        { "ruta": "src/lib/proveedores/espejo.test.ts", "linea": 180, "extracto": "expect(logger.error.mock.calls …).toEqual([['{\"evento\":\"crm_espejo_invalido\",\"proveedor\":\"espejo\"}']])" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm exec vitest run src/lib/proveedores/espejo.test.ts -t 'C6'",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Una función de borde de Supabase desplegada con --no-verify-jwt es una puerta abierta de inserción: el revisor la registra como riesgo aceptado solo si vive en un proyecto de pruebas y no devuelve datos.",
+      "sintoma": "La función `hubspot-espejo` acepta cualquier `Bearer`, no lo compara y solo inserta en `hubspot_espejo`; la spec lo acepta en S7 porque es el Supabase de pruebas.",
+      "causa_raiz": "El adaptador de HubSpot manda `Authorization: Bearer <token>` y el espejo no tiene token real que validar; el diseño §2 pide «guardar cada llamada tal cual llegó».",
+      "prevencion": "Si alguna vez una función así apunta a un proyecto con datos reales, exigir una cabecera fija comparada en tiempo constante antes de leer el cuerpo (misma regla que los webhooks de la app).",
+      "firma": "secretos/funcion-borde-sin-jwt",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-93"],
+      "evidencia": [
+        { "ruta": "supabase/functions/hubspot-espejo/index.ts", "linea": 9, "extracto": "Acepta cualquier `Bearer` y no lo revisa (se despliega sin verificación de JWT, en la última tanda)" },
+        { "ruta": ".fabrica/tareas/161/01-spec.md", "linea": 255, "extracto": "Riesgo de seguridad: la función acepta cualquier `Bearer` y hay que desplegarla sin verificación de JWT (S7)." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "El espejo hereda de la API de HubSpot el email en la ruta de la lectura del contacto: esa URL la recibe y puede registrar el runtime de la función de borde.",
+      "sintoma": "`leerContactoPorEmail` arma `/crm/v3/objects/contacts/<email>?idProperty=email` y el espejo reenvía la ruta tal cual.",
+      "causa_raiz": "RF-93 exige la misma ruta que HubSpot; el email en la ruta es forma de la API del CRM, no decisión de la app.",
+      "prevencion": "En la última tanda, dejar anotado que los logs de invocación de la función de pruebas pueden traer emails de leads de réplica.",
+      "firma": "secretos/email-en-ruta-espejo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-93"],
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 222, "extracto": "const url = `${HUBSPOT_CONTACTS_URL}/${encodeURIComponent(email)}?${params.toString()}`;" },
+        { "ruta": "src/lib/proveedores/espejo.ts", "linea": 40, "extracto": "return fetchReal(`${base}${url.slice(desde)}`, init);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Barrido de secretos y de referencias de producción sobre el diff completo: sin secretos, sin .env, sin NEXT_PUBLIC_, sin ref del proyecto ni del portal, sin cambios en .claude/.github.",
+      "firma": "secretos/barrido-diff",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD | grep '^+' | grep -i -E 'sb_secret_[a-z0-9]|eyJ[A-Za-z0-9_-]{10,}|pat-(na|eu)1-|x-api-key|AKIA|ghp_|-----BEGIN'", "extracto": "2 líneas, ambas en .fabrica/tareas/161/01-spec-RF-92.md con el valor inventado `sb_secret_x` (spec, baja entropía)" },
+        { "comando": "git diff origin/dev...HEAD -- . ':(exclude).fabrica' | grep '^+' | grep -E 'ymoppdobhtffxoojkskt|supabase\\.co|52065410|NEXT_PUBLIC'", "extracto": "(sin resultados)" },
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -E '^\\.claude|^\\.github|hooks|\\.env'", "extracto": "(sin resultados)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "los tres comandos de la evidencia",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

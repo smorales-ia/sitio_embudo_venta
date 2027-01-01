@@ -231,22 +231,31 @@ export async function supabaseResponde(
 
 export interface EstadoSalud {
   status: 200 | 503;
-  cuerpo: { ok: boolean; supabase: "ok" | "error" | "sin_configurar" };
+  /** `commit`: el commit que corre en el hosting o `desconocido` (Spec RF-92; es un dato público). */
+  cuerpo: { ok: boolean; supabase: "ok" | "error" | "sin_configurar"; commit: string };
+}
+
+/** El commit desplegado según Railway; vacío o solo espacios cuenta como «no está» (Spec RF-92). */
+function commitDesplegado(env: Record<string, string | undefined>): string {
+  const sha = env.RAILWAY_GIT_COMMIT_SHA;
+  return sha && sha.trim() !== "" ? sha : "desconocido";
 }
 
 /**
  * Respuesta de GET /api/salud. Todo lo que no es `ok` responde 503 (también sin configuración), así el flujo
- * `supabase-despierto` de n8n avisa por la salida de error de su nodo HTTP, sin decidir nada (RN-15).
+ * `supabase-despierto` de n8n avisa por la salida de error de su nodo HTTP, sin decidir nada (RN-15). Las tres
+ * respuestas llevan `commit` (Spec RF-92); ninguna otra variable del `env` entra al cuerpo (RF-33).
  */
 export async function estadoSalud(
   env: Record<string, string | undefined>,
   fetchImpl: typeof fetch = fetch,
 ): Promise<EstadoSalud> {
+  const commit = commitDesplegado(env);
   const config = leerConfigSupabase(env);
-  if (!config) return { status: 503, cuerpo: { ok: true, supabase: "sin_configurar" } };
+  if (!config) return { status: 503, cuerpo: { ok: true, supabase: "sin_configurar", commit } };
 
   const responde = await supabaseResponde(config, fetchImpl);
   return responde
-    ? { status: 200, cuerpo: { ok: true, supabase: "ok" } }
-    : { status: 503, cuerpo: { ok: false, supabase: "error" } };
+    ? { status: 200, cuerpo: { ok: true, supabase: "ok", commit } }
+    : { status: 503, cuerpo: { ok: false, supabase: "error", commit } };
 }

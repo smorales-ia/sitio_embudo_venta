@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T19:29:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "util": "si" },
+      { "ruta": "src/lib/supabase.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

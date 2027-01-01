@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:35:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "issue": 161,
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§5 C9, C16, C19, C20, C21", "util": "si" },
+      { "ruta": "src/lib/proveedores/espejo.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El pendiente [probador-rojo] de la vuelta 1 (normalizar el fin de línea en dos tests, guardián #148) cerró el gate en una sola vuelta sin tocar código.",
+      "sintoma": "Vuelta 1: gate rojo 885/886 por fin-de-linea.test.ts. Vuelta 2: gate verde 886/886 con sha dfc9ba2; después de ese sha solo cambió .fabrica/.",
+      "causa_raiz": "El prefijo [probador-rojo] llevó el arreglo al dueño del test y el candado del constructor quedó intacto.",
+      "solucion": "Bloque 1 listo: gate ok, seguridad y código aprobados con solo bajas (quedan como deuda), C9, C16, C19, C20 y C21 medidos con sus comandos.",
+      "prevencion": "Mantener el prefijo [probador-rojo] para rojos del gate que nacen en un test de la etapa 2.",
+      "firma": "aprobador/probador-rojo-prefijo",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/04-gate.json", "extracto": "\"ok\": true, \"sha\": \"dfc9ba2075c9e05b1c900be678d243994900ccbb\"" },
+        { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "extracto": "\"veredicto\": \"aprobado\"" },
+        { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "extracto": "\"veredicto\": \"aprobado\"" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git diff --stat dfc9ba2..HEAD solo lista .fabrica/; 04-gate.json ok: true",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

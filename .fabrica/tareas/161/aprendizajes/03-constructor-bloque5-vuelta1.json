@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T20:20:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3, §4 y §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/contexto.md", "util": "parcial" },
+      { "ruta": "src/lib/integracion-replica-a.test.ts", "seccion": "casos y aserciones", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: medí la premisa antes de construir. Las pruebas de integración ya nacían en verde y la spec prohíbe tocar los bloques, así que no escribí código: solo corrí los comandos de C9 a C12 y dejé la salida literal en el informe",
+      "firma": "metodo/bloque-de-integracion-en-verde-no-se-construye-se-verifica",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-48", "FA-02"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-replica-a.test.ts src/lib/n8n-sin-negocio.test.ts", "extracto": "Test Files  2 passed (2)\n      Tests  19 passed (19)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "C10 pide el build sin variables del proyecto: en vez de suponer el entorno de la sesión, las quité del comando con env -u (solo los nombres, nunca los valores), así el build probado es el que pide el criterio",
+      "firma": "seguridad/build-sin-variables-se-fuerza-quitandolas-no-se-supone",
+      "alcance": "plataforma:nextjs",
+      "reglas_relacionadas": ["FA-04"],
+      "evidencia": [
+        { "comando": "env -u CALENDLY_TOKEN … pnpm build; grep -c calendly_webhook_", "extracto": "codigo 0\n0" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: el aviso de tamaño de .claude/agents/revisor-ux.md que saca alcance.mjs lo comprobé con git diff contra la integración (la rama no lo toca) y lo dejé como nota, sin tocar la ruta fija",
+      "firma": "alcance/aviso-ajeno-se-mide-contra-la-integracion-y-se-anota",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128", "FA-111"],
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD --name-only -- .claude/agents/revisor-ux.md ':(exclude).fabrica'", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

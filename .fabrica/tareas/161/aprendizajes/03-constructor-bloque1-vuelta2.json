@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:25:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y §Vueltas", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "seccion": "Vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111: contrastar los pendientes del aprobador con el disco (git diff 08f758f..HEAD y el guardián de fin de línea en verde) mostró que ninguno pedía cambiar código, así que la vuelta 2 del constructor fue solo verificar y no se tocó nada fuera de alcance",
+      "firma": "metodo/pendientes-de-otro-agente-no-se-rehacen",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-111", "FA-128"],
+      "evidencia": [
+        { "comando": "git diff 08f758f..HEAD --stat -- ':(exclude).fabrica'", "extracto": "src/lib/proveedores/espejo-funcion.test.ts | 2 +-\nsrc/lib/replica-migracion.test.ts | 2 +-" },
+        { "comando": "pnpm exec vitest run src/lib/fin-de-linea.test.ts src/lib/proveedores/ src/lib/replica-migracion.test.ts src/lib/n8n-sin-negocio.test.ts", "extracto": "Test Files  8 passed (8)\n      Tests  67 passed (67)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

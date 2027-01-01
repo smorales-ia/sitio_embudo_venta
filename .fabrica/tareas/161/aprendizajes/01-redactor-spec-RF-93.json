@@ -1,0 +1,92 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T20:10:00Z",
+  "paso": "spec",
+  "issue": 161,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/issue.md", "seccion": "Respuestas RF-93 · P1, P2, P3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "seccion": "versión anterior", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/tanda.md", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 (491-502)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§9.4 (381-393), índice de secciones, menciones de espejo", "util": "si" },
+      { "ruta": "README.md", "seccion": "Variables de entorno (53-70)", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": ".fabrica/plantillas/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Las tres respuestas de RF-93 se aplicaron como criterios: C19 (nada de replica en supabase/migrations/), C20 (filas del README) y C21 (fila §9.4 del diseño, con la lista cerrada en 7 filas); C9 suma que hubspot.ts y registroLead.ts no cambian.",
+      "firma": "spec/respuestas-a-criterios",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-93", "RF-44", "RO-02"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/issue.md", "linea": 19 },
+        { "ruta": ".fabrica/tareas/161/issue.md", "linea": 20 },
+        { "ruta": ".fabrica/tareas/161/issue.md", "linea": 21 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'Respuesta:' .fabrica/tareas/161/01-spec-RF-93.md da 4",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El diseño de la réplica §9.4 dice «guardadoEnHubSpot: true apunta al espejo»; Sergio confirmó que en dev es false y que el espejo se alimenta por la cola crm (RF-44). Lo corrige este bloque (C21).",
+      "sintoma": "processLead (RF-15) llama a HubSpot con HUBSPOT_TOKEN, no pasa por crearProveedorCrm; en dev no hay token.",
+      "causa_raiz": "El diseño supuso que el espejo reemplazaba la URL de HubSpot para toda la app (la variable de dirección que D4 descartó).",
+      "firma": "spec/espejo-camino-directo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-93", "RF-15", "RF-30", "RF-44"],
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 387 },
+        { "ruta": ".fabrica/tareas/161/issue.md", "linea": 20 }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/replica-autonoma/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c 'guardadoEnHubSpot: true' docs/replica-autonoma/01-diseno-construccion.md da 0",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Con el espejo alimentado solo por la cola crm, RF-76 (etapa contacto: relee el lead y el espejo) necesita que alguien corra la pasada de POST /api/salidas/pendientes antes de releer; en dev no hay n8n de pruebas (D14). Lo decide la tanda del runner.",
+      "firma": "spec/espejo-espera-cola",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-76", "RF-80", "RF-44"],
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 258 }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Un patrón de grep con comillas invertidas dentro de un `code span` de markdown rompe la spec; se usa `.` en su lugar (calza con la comilla invertida) y se dice en el texto.",
+      "firma": "spec/grep-con-backticks",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "linea": 222 }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

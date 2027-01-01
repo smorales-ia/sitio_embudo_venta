@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T12:00:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado · §Dónde se compila", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "seccion": "clases de integración y formato", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion, gate, riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "salud, adaptadores, RO-05", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-92..95, RNF-08, RNF-11, RN-28", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 (l. 491-502), RNF-08 (l. 246), RN-28 (l. 507)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "adaptadores, Calendly, secretos", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Token y ambientes, ambiente dev y réplica", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor, Railway", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué archivo prevalece cuando dos specs de una misma tanda se contradicen sobre si un archivo puede tocarse (RF-93 §3 NO vs RF-94 §4)?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".claude/skills/fabrica/auditor-tanda.md"],
+        "respuesta_hallada_en": "No hay regla: se marca FAIL literal y decide el responsable (DF-003)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "RF-93 · C9 exige hubspot-crm.ts intacto y RF-94 §4 de la misma tanda ordena modificarlo: el criterio falla de forma literal sin defecto de código.",
+      "sintoma": "git diff origin/dev...HEAD --stat -- src/lib/hubspot.ts src/lib/proveedores/hubspot-crm.ts src/lib/registroLead.ts imprime hubspot-crm.ts (35+/2-) cuando RF-93 · C9 pide salida vacía.",
+      "causa_raiz": "La spec RF-93 (bloque 1) fijó como NO un archivo que la spec RF-94 (bloque 3) tiene en su §4 para propiedadesFaltantes; su §2 afirmó «ninguna spec deja nada a esta» sin cruzar las tablas §4 de las hermanas. INT-1 C11 sí lo previó y omitió hubspot-crm.ts.",
+      "solucion": "Decisión del responsable: aceptar que RF-94 §4 manda (la intención de C9, hubspot.ts sin cambios, se cumple) o corregir RF-93 C9 y su §3 NO.",
+      "prevencion": "En una tanda, cada spec que declare un archivo como NO o lo vigile con un git diff debe cruzarlo con las tablas §4 de las demás specs; el redactor de INT-1 o el estado podrían detectar un archivo que una spec prohíbe y otra toca.",
+      "firma": "spec/tanda-archivo-no-vs-si",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-93", "RF-94"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "linea": 148, "extracto": "C9 … la segunda sale vacía (el espejo se alimenta por la cola crm y hubspot.ts no cambia)" },
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "linea": 109, "extracto": "src/lib/proveedores/hubspot-crm.ts | modificar | implementa propiedadesFaltantes" },
+        { "comando": "git diff origin/dev...HEAD --stat -- src/lib/hubspot.ts src/lib/proveedores/hubspot-crm.ts src/lib/registroLead.ts ':(exclude).fabrica'", "extracto": "src/lib/proveedores/hubspot-crm.ts | 37 +++++++++++++++++++++++++++++++++++--" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En modo tanda, alcance.mjs (o el redactor de INT-1) compara cada ruta citada en «Alcance NO» o en un `git diff … --stat` de una spec con las filas §4 de las demás specs de la tanda y avisa del cruce.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "La skill plataforma-automatizacion dice que CALENDLY_TOKEN se usa una sola vez y que toda herramienta va por adaptador; la Spec RF-94/RF-95 hace que src/lib llame a api.calendly.com directo.",
+      "sintoma": "Desde esta tanda src/lib/salud.ts y src/lib/calendly-suscripcion.ts nombran api.calendly.com; en origin/dev ningún archivo de src/ sin test lo hacía.",
+      "causa_raiz": "La Spec 0.4.0 §7.8 (RF-95) fija el módulo en src/lib y reutiliza la lógica del script; la skill quedó escrita antes de §7.8 y vive en .claude/ (candado).",
+      "solucion": "Sergio actualiza la skill: la app lee y crea la suscripción al arrancar (RF-95) y la salud lee Calendly sin pasar por ProveedorAgenda (RF-94); y suma crm.schemas.contacts.read en plataforma-datos §Token (RO-05).",
+      "firma": "spec/skill-desactualizada-calendly",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-94", "RF-95", "RO-05"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "git grep -l \"api.calendly.com\" origin/dev -- 'src/*.ts' ':(exclude)src/**/*.test.ts'", "extracto": "(sin salida)" },
+        { "comando": "grep -rl \"api.calendly.com\" src --include=*.ts --exclude=*.test.ts", "extracto": "src/lib/calendly-suscripcion.ts\nsrc/lib/salud.ts" },
+        { "ruta": "docs/guias/tus-pasos.md", "linea": 27, "extracto": "crm.schemas.contacts.read solo lee la lista de propiedades de contactos … (Spec RF-94)" }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-03",
+      "tipo": "leccion",
+      "resumen": "Una escritura externa irreversible que el gate no puede ver (suscripción de Calendly en production al arrancar) exige un paso del responsable tras el primer despliegue.",
+      "sintoma": "RF-95 crea una suscripción si ninguna apunta exactamente a urlSitio()+/api/calendly; si la existente difiere (dominio, barra final) habrá dos y cada aviso llega dos veces.",
+      "causa_raiz": "La app nunca borra (Respuesta RF-95 · P1) y la cuenta real no se mide desde la fábrica.",
+      "solucion": "Tras el primer despliegue de main, Sergio mira en Calendly las suscripciones del usuario y borra la vieja si hay dos; el README l. 80 ya lo dice.",
+      "firma": "api/calendly-suscripcion-duplicada",
+      "alcance": "plataforma:calendly",
+      "reglas_relacionadas": ["RF-95"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/calendly-suscripcion.ts", "linea": 119, "extracto": "if (sub?.callback_url === destino) return { estado: … }" },
+        { "ruta": "README.md", "linea": 80, "extracto": "La app nunca borra una suscripción: si cambia el dominio, la vieja se borra a mano en Calendly." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

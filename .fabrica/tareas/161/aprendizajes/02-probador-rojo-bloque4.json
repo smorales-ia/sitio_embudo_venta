@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T19:58:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una implementación de referencia en una copia fuera del repo confirmó que los 12 casos en rojo se pueden poner en verde",
+      "firma": "tests/validar-rojo-con-copia-desechable",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/calendly-suscripcion.test.ts src/instrumentation.test.ts src/lib/calendly-suscribir.test.ts",
+          "extracto": "Tests 12 failed | 2 passed (14); en la copia con la implementación de referencia: Tests 12 passed (12)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

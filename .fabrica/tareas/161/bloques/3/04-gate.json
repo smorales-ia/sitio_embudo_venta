@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "ac3819111b9c895392bb9d7b520b376c04f3a31e",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "tsc sin errores; next typegen generó los tipos" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida: no-unused-vars de _prefijos)" },
+    { "nombre": "test", "ok": true, "resumen": "908/908 tests en 70 archivos (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail (tests 1055 de node --test)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES 0; AVISOS 42 (no cuentan para el gate)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "118 archivos revisados · 0 errores · 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build: Compiled successfully (sin variables de gate.entorno salvo TZ=UTC en test)" }
+  ],
+  "fecha": "2027-01-01T19:46:00Z"
+}

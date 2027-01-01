@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/calendly-suscripcion.ts",
+      "linea": 25,
+      "detalle": "La lista de eventos (y el cuerpo del POST) queda en dos fuentes: este módulo y scripts/calendly-suscribir.mjs:12 (FA-55). Ninguna prueba compara una con otra: C2 fija la del módulo y C27/C28 la del script, por separado. El desvío está explicado en 03-construccion.md (la función del script no entrega el status ni distingue el 409) y meter el script de consola, con su await de nivel superior, en el bundle del servidor tampoco conviene.",
+      "sugerencia": "No bloquea. Si se toca el módulo otra vez, agregar en su comentario que los eventos se cambian en los dos archivos, o sacar la constante a un .mjs sin efectos que importen ambos."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salud.ts",
+      "linea": 169,
+      "detalle": "La salud (bloque 3) arma la dirección destino con el literal \"/api/calendly\" y este bloque la arma con RUTA_CALENDLY (src/lib/calendly-webhook.ts). Hoy dan lo mismo; si divergen, la salud diría no_suscrito sobre una suscripción recién creada. La spec de este bloque prohíbe tocar salud.ts (Alcance NO).",
+      "sugerencia": "Dejarlo para el bloque de integración: en salud.ts usar `${sitio}${RUTA_CALENDLY}`."
+    }
+  ]
+}
