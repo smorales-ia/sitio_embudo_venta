@@ -142,7 +142,7 @@ valor de ninguno de los cuatro secretos. Fuente: RF-96 · C8 e issue #181 («nun
   · **Verifica:** `src/lib/integracion-aviso-importacion.test.ts` › «INT-1 · C1 · la copia se rinde, S1 calla y sale un solo aviso»
 - **C2** · Dado el aviso que devolvió P(6) en C1 · Cuando se pasa por `mensajeBrevoSalida(salida, "marketing@ejemplo.cl",
   "respuestas@ejemplo.cl")` · Entonces:
-  - `to` es exactamente `[{ email: "dueno@ejemplo.cl" }]`, `subject` es «Los correos de la S1 están detenidos»,
+  - `to` es exactamente `[{ email: "dueno@ejemplo.cl" }]`, `subject` es «Los correos de seguimiento del Diagnóstico están detenidos»,
     `headers` es `{}` y `tags` es `["aviso_importacion_s1"]`;
   - `textContent` contiene «Motivo del último intento: » seguido de MOTIVO, «Para reintentarla:», la línea `update
     public.salidas set estado = 'pendiente', intentos = 0 where clave = 'crm:importar_estado_s1';` y el cierre de la tabla
@@ -183,7 +183,9 @@ valor de ninguno de los cuatro secretos. Fuente: RF-96 · C8 e issue #181 («nun
   - al final van 10 búsquedas, pero sigue habiendo 1 alta del aviso y 1 aviso, en estado `hecha`;
   - ninguna respuesta de P(9) a P(14) trae una salida con `tipo = aviso_importacion_s1`.
 
-  Así se cumple el cierre del correo: «Este aviso llega una sola vez».
+  Así se cumple el cierre del correo: «Este aviso llega una sola vez». En cada pasada siguiente, mientras la salida
+  siga `fallida`, el código deja la línea `aviso_importacion_s1_ya_avisado` con el motivo: es la que hace verdadera
+  la segunda mitad del cierre («el motivo queda en los logs»). No contradice C4 ni C5.
 
   · **Integración:** estados (une RF-96 · C4 y S2 con el reintento a mano de C4)
   · **Verifica:** `src/lib/integracion-aviso-importacion.test.ts` › «INT-1 · C5 · si vuelve a fallar no llega un segundo aviso»

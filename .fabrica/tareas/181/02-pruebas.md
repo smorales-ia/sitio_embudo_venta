@@ -46,3 +46,42 @@ pone en rojo con la construcción. El resto de C12 queda igual.
 - `src/content/email-campana.test.ts`
 - `src/lib/avisos.test.ts`
 - `src/lib/salidas.test.ts`
+
+---
+
+# Integración de la tanda · tarea 181 · bloque 2 · INT-1
+
+Estado: en verde. El bloque 1 ya está en `dev`, así que aquí no se espera rojo.
+
+## Cn -> prueba (todas en `src/lib/integracion-aviso-importacion.test.ts`, caso «INT-1 · Cn · ...»)
+| Cn | Qué recorre | Resultado |
+|---|---|---|
+| C1 | 8 pasadas con HubSpot en 401: la copia queda fallida, S1 calla, un solo aviso | pasa |
+| C2 | el aviso armado para Brevo, sin baja ni secretos | pasa |
+| C3 | eventos de Brevo del aviso no tocan leads (con gemelo: `s1-e1` sí mide) | pasa |
+| C4 | la línea SQL leída del correo reabre la copia y S1 vuelve a mandar | pasa |
+| C5 | segunda caída sin segundo aviso | pasa |
+| C6 | sin destinatario queda en los logs y avisa cuando llega | pasa |
+| C7 | alta con 503, Supabase en 500 y recuperación | pasa |
+| C8 | sin firma o con otra clave: 401 y ninguna llamada | pasa |
+| C9 | copia que espera (CRM sin token) no avisa | pasa |
+
+C10 no es una prueba: son los dos comandos de la spec.
+
+## Fallas durante la escritura
+C4 y C7 fallaron en la primera corrida por la prueba, no por el código: al doble de HubSpot le faltaba
+`GET /crm/v3/objects/contacts/<email>` (C7 solo heredaba la llamada tardía de C4, que había agotado su tiempo).
+Ningún defecto del bloque 1.
+
+## Comandos
+- `pnpm vitest run src/lib/integracion-aviso-importacion.test.ts` -> 9 pasan.
+- `pnpm vitest run` con `integracion-campana`, `-campana-c`, `-asistencia` y `n8n-sin-negocio` -> 46 pasan.
+- Primer comando de C10 -> 22 archivos, 375 pasan.
+- Segundo comando de C10 (`git diff --name-only origin/dev...HEAD -- ...`) -> no imprime nada.
+- `pnpm typecheck` y `eslint` del archivo nuevo -> en verde.
+
+## Sin medir
+No se comprobó que la suite se ponga roja con el bloque 1 roto a propósito: el candado del rol no deja copiar `src`.
+
+## Candado
+- `src/lib/integracion-aviso-importacion.test.ts`

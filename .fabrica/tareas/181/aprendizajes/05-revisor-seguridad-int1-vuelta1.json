@@ -1,0 +1,118 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T06:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas, §Escala de severidad, §Candado por agente, FA-135, FA-141, FA-147", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/01-spec-INT-1.md", "seccion": "§3 SÍ/NO, §5 «Datos de las pruebas», regla común C1-C9, C2, C3, C8", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/03-construccion.md", "seccion": "Desvíos del bloque 1 (encolar adaptada)", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/181/04-gate.json", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/181/02-pruebas.md", "seccion": "sección INT-1 (Candado, Sin medir)", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "parcial" },
+      { "ruta": "src/lib/firma.ts", "seccion": "verificarFirma: tolerancia 180 s, timingSafeEqual, largo comparado", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "verificarEntrada (:587-592): secreto → firma → Supabase, antes de cualquier fetch; manejarPendientesSalidas y manejarHechaSalida", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "bearerValido (:90-96) con hash y timingSafeEqual; manejarEventoBrevo acusa sin escribir si la etiqueta no es de una secuencia", "util": "si" },
+      { "ruta": "src/lib/avisos.ts", "seccion": "pasadaAvisoImportacionS1: destinatario solo desde emailDueno; logs sin destinatario ni clave", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "avisoImportacionS1 y armarAvisoImportacionS1 (motivo escapado, sin pie ni baja)", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "firmar y mensajeBrevoSalida", "util": "si" },
+      { "ruta": "src/app/api/salidas/pendientes/route.ts", "util": "si" },
+      { "ruta": "src/app/api/salidas/hecha/route.ts", "util": "si" },
+      { "ruta": "src/app/api/email/brevo/route.ts", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase; apikey solo en cabecera (:75)", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "seccion": "crearProveedorCrm: sin token devuelve null (C9)", "util": "si" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "patrones de CE2 (:164-171): no hay patrón sb_secret_", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/05-rev-seguridad.json", "seccion": "informe del bloque 1, para no repetir hallazgos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un test de integración que stubea fetch global y hace que el doble lance Y anote en una lista cualquier host no simulado, con un afterEach que exige la lista vacía, no puede escaparse a la red aunque un reintento intermedio se trague el error.",
+      "sintoma": "Había que probar que ningún camino de las tres rutas reales (pendientes, hecha, brevo) ni del adaptador de HubSpot llega a Supabase, HubSpot, Brevo o n8n reales.",
+      "solucion": "fetchSimulado (:317-331) registra la llamada, atiende solo `SB_URL/rest/v1/` y `HS_URL/`, y para cualquier otro host lanza y empuja el mensaje a `fallosDelModelo`; `afterEach` (:353-355) afirma `fallosDelModelo` vacío. Así un throw que `pedirSupabase` o `pedirConReintentos` conviertan en `ok:false` igual pone rojo el caso. El stub se instala en `beforeAll` (:344) antes de que las rutas se importen (import dinámico en `rutas()`, :450-456) y ningún módulo captura `fetch` al importarse.",
+      "firma": "tests/fetch-stub-con-lista-de-fugas",
+      "alcance": "plataforma:vitest",
+      "reglas_relacionadas": ["RF-44", "RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 326, "extracto": "throw new Error(`llamada a un host no simulado: ${url}`);" },
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 354, "extracto": "expect(fallosDelModelo).toEqual([]);" },
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 344, "extracto": "vi.stubGlobal(\"fetch\", vi.fn(fetchSimulado));" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'fallosDelModelo' src/lib/integracion-*.test.ts: cada integración nueva debería traer la lista y su afterEach.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Los cuatro secretos del test nacen de randomBytes en cada corrida (el de Supabase con el prefijo real como plantilla) y se usan como lista negra sobre logs, mensaje y carga: ningún valor con forma de secreto queda escrito en el archivo y CE2 pasa.",
+      "sintoma": "La spec §5 exige que HUBSPOT_TOKEN, N8N_HMAC_SECRET, BREVO_WEBHOOK_TOKEN y SUPABASE_SECRET_KEY «se generen en el test con randomBytes, nunca escritos en el archivo»; había que comprobarlo y que los nombres de las variables fueran los reales, sin ofuscar, tras el bloqueo del guardia que informó el probador.",
+      "solucion": "`secreto = () => crypto.randomBytes(24).toString(\"base64url\")` (:22) y `sb_secret_${secreto()}` (:26); `vi.stubEnv` con los nombres tal cual (:387-394). Grep por patrones de secretos (sb_secret_ con 8+ caracteres fijos, pat-, xkeysib-, eyJ…, Bearer + token, hooks.slack, x-api-key): solo la lista negra de C2 (:614) nombra «Bearer» y «apikey» como palabras prohibidas. Ningún host real (ref de producción, portal 52065410, n8n iapro, api.brevo.com, graph.facebook.com) aparece en el archivo.",
+      "firma": "secretos/test-genera-secretos-con-randombytes",
+      "alcance": "plataforma:vitest",
+      "reglas_relacionadas": ["RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 22, "extracto": "const secreto = () => crypto.randomBytes(24).toString(\"base64url\");" },
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 537, "extracto": "const SECRETOS = [HUBSPOT_TOKEN, N8N_SECRETO, BREVO_TOKEN, SUPABASE_KEY];" },
+        { "comando": "grep -nEi 'sb_secret_[A-Za-z0-9]{8,}|pat-[a-z0-9-]{20,}|xkeysib-|Bearer [A-Za-z0-9]{10,}|eyJ[A-Za-z0-9_-]{20,}|x-api-key|apikey' src/lib/integracion-aviso-importacion.test.ts", "extracto": "614:    for (const prohibido of [\"ana@ejemplo.cl\", ...DATOS_DE_ANA, \"Bearer\", \"apikey\", ...SECRETOS]) {" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El grep de arriba sobre el archivo debe devolver solo líneas que usen las palabras como lista negra, nunca como valor.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El doble de fetch guarda URL y cuerpo de cada llamada, pero ningún expect recorre esas llamadas buscando el valor de un secreto: la prueba fija que el secreto no va a logs ni al correo, no que viaje solo en cabeceras.",
+      "sintoma": "`llamadas` (:322) tiene método, URL y cuerpo; `logsSinDatosPersonales` (:541-545) mira solo los espías de consola y C2 (:612-616) solo el mensaje y la carga del aviso.",
+      "causa_raiz": "La spec (regla común C1-C9 y C2) pide la lista negra sobre logs, mensaje y carga; no sobre las peticiones salientes. El test siguió la spec al pie.",
+      "prevencion": "En una integración por las rutas reales, una línea más sobre `llamadas` fija que `apikey` y `Authorization` siguen siendo el único canal del secreto (src/lib/supabase.ts:75, src/lib/hubspot.ts:103).",
+      "firma": "secretos/afirmar-secreto-solo-en-cabeceras",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-44"],
+      "evidencia": [
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 320, "extracto": "const headers = { ...(init?.headers as Record<string, string> | undefined) };" },
+        { "ruta": "src/lib/integracion-aviso-importacion.test.ts", "linea": 544, "extracto": "expect(lineas().filter((linea) => prohibidos.some((v) => linea.includes(v)))).toEqual([]);" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "src/lib/integracion-aviso-importacion.test.ts",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "expect(llamadas.filter((l) => SECRETOS.some((s) => l.url.includes(s) || JSON.stringify(l.cuerpo ?? \"\").includes(s)))).toEqual([])",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Cuando el guardia de comandos bloquea un Bash que solo nombra variables secretas (sin valores), el camino correcto es escribir el archivo con Write y dejar los nombres tal cual: el archivo final no los disfraza y la revisión puede verificarlos por grep.",
+      "sintoma": "El director informó que el guardia rechazó al probador un comando de creación del archivo porque nombraba SUPABASE_SECRET_KEY, N8N_HMAC_SECRET, BREVO_WEBHOOK_TOKEN y HUBSPOT_TOKEN; el probador lo creó con Write.",
+      "solucion": "FA-135 / referencia §Candado: «todo archivo se escribe con Write o Edit, nunca con un heredoc de Bash». Verificado: `grep -noE 'stubEnv\\(\"[A-Z_]+\"'` devuelve los siete nombres reales (:387-394, :701, :717, :783), ninguno partido ni concatenado.",
+      "firma": "factory/guardia-nombres-de-secretos-en-bash",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "grep -noE 'stubEnv\\(\"[A-Z_]+\"' src/lib/integracion-aviso-importacion.test.ts", "extracto": "387:stubEnv(\"SUPABASE_URL\" 388:stubEnv(\"SUPABASE_SECRET_KEY\" 390:stubEnv(\"BREVO_WEBHOOK_TOKEN\" 391:stubEnv(\"HUBSPOT_TOKEN\" 392:stubEnv(\"CRM_PROVEEDOR\" 393:stubEnv(\"SITIO_URL\" 394:stubEnv(\"EMAIL_AVISOS_DUENO\"" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El grep de arriba en cualquier test nuevo: cada nombre de variable entero, entre comillas.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
