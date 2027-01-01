@@ -10,6 +10,7 @@
  * Sin dependencias de Next.js ni de una herramienta concreta, para probarla con fetch, reloj y logger simulados.
  */
 import { z } from "zod";
+import { pasadaAvisoImportacionS1 } from "@/lib/avisos";
 import { pasadaAvisoAsistencia } from "@/lib/correos/asistencia";
 import { pasadaSegmentos } from "@/lib/correos/segmentos";
 import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
@@ -69,7 +70,7 @@ const COLUMNAS_LEAD_CRM = [
 ].join(",");
 
 /** La salida única que copia el estado de S1 desde el CRM (la crea la migración de RF-61). */
-const TIPO_IMPORTAR_S1 = "importar_estado_s1";
+export const TIPO_IMPORTAR_S1 = "importar_estado_s1";
 const CLAVE_IMPORTAR_S1 = "crm:importar_estado_s1";
 
 /** Tipos de salida `crm` que la app entrega en su pasada (Spec RF-44, RF-51 y RF-61). */
@@ -569,7 +570,8 @@ export interface PendientesSalidasDeps extends RutaSalidasDeps {
    */
   sitio?: string;
   /**
-   * `EMAIL_AVISOS_DUENO`, destinatario del aviso de asistencia (Spec RF-63). Sin él la pasada del aviso no lee nada y
+   * `EMAIL_AVISOS_DUENO`, destinatario de los avisos al dueño: el de asistencia (Spec RF-63) y el de la importación
+   * de S1 detenida (RF-96), que sí lee aunque falte. Sin él la pasada del aviso de asistencia no lee nada y
    * lo deja en los logs. Su valor nunca va a un log.
    */
   emailDueno?: string;
@@ -643,6 +645,17 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
   }
 
   await pasadaCrm(config, deps.crm, ahora, op, logger);
+
+  // El aviso al dueño si la copia del estado de S1 se rindió (Spec RF-96): va justo después de la pasada `crm`, que es
+  // la que pudo dejarla `fallida` en esta misma pasada. No necesita `sitio`: el aviso no lleva enlaces. Falle o no, la
+  // respuesta de la ruta no cambia.
+  await pasadaAvisoImportacionS1({
+    supabase: config,
+    emailDueno: deps.emailDueno,
+    fetchImpl: deps.fetchImpl,
+    sleep: deps.sleep,
+    logger,
+  });
 
   // Se mira después de la pasada `crm`, que pudo hacer ahora la copia del estado de S1 (RF-61). Sin esa copia, ni el
   // segmento ni la S1 deciden nada: nadie pierde su paso en la secuencia.

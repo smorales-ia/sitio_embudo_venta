@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "constructor",
+  "modelo": "claude-opus-5",
+  "fecha": "2027-01-01T04:20:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/02-pruebas.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Candado por agente", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.ts", "seccion": "pasadaAvisoAsistencia", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "seccion": "armarAvisoAsistencia", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.7 y §6.8", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "decision_tomada",
+      "resumen": "El aviso sin lead reusa `encolar` de avisos.ts con `tipo?` y `leadId?` opcionales, en vez de llamar a encolarSalida directo: cero duplicación y RF-48 y RF-63 siguen verdes.",
+      "solucion": "encolarSalida ya omite `lead_id` cuando `leadId` viene undefined, así que bastó pasar el campo tal cual y dejar el tipo por defecto en TIPO_AVISO_CITA.",
+      "firma": "metodo/reusar-la-canerias-de-avisos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-48", "RF-63"],
+      "evidencia": [
+        {
+          "ruta": "src/lib/avisos.ts",
+          "comando": "pnpm exec vitest run src/content/email-campana.test.ts src/lib/avisos.test.ts src/lib/salidas.test.ts",
+          "extracto": "Test Files 3 passed (3) · Tests 74 passed (74)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: antes de escribir, leer el aviso de asistencia y reusar su marco HTML (ABRE_HTML, CUERPO_HTML, ESTILO_P, escapar) en vez de inventar otro.",
+      "prevencion": "El correo nuevo quedó idéntico en forma al de RF-63 y el motivo sale escapado sin código nuevo de escape.",
+      "firma": "metodo/reusar-el-marco-html-del-correo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96"],
+      "evidencia": [
+        {
+          "ruta": "src/content/email-campana.ts",
+          "extracto": "armarAvisoImportacionS1 arma el html con ABRE_HTML + CUERPO_HTML + <p style=\"${ESTILO_P}\">, igual que armarAvisoAsistencia"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de ABRE_HTML en src/content/email-campana.ts: todo aviso de servicio lo usa",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: todo archivo se escribió con Write o Edit; el candado bloquea sed, heredoc o script para editar código o informes.",
+      "prevencion": "Ninguna escritura por terminal, ni siquiera para el informe de la tarea.",
+      "firma": "comandos/escribir-solo-con-write-o-edit",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".claude/skills/fabrica/referencia.md", "extracto": "Todo archivo (test, código, informe) se escribe con Write o Edit, nunca con un heredoc de Bash" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "leccion",
+      "resumen": "Un literal de tipo de salida que ya existe en salidas.ts (importar_estado_s1) se exporta en vez de copiarse: una palabra en vez de un literal repetido que se puede desincronizar.",
+      "causa_raiz": "TIPO_IMPORTAR_S1 era const privada y la pasada nueva necesitaba el mismo valor para su filtro `tipo=eq.`.",
+      "firma": "metodo/exportar-en-vez-de-copiar-el-literal",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-61", "RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 72, "extracto": "export const TIPO_IMPORTAR_S1 = \"importar_estado_s1\";" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
