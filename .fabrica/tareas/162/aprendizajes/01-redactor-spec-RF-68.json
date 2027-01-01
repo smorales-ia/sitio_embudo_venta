@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T22:00:00-03:00",
+  "paso": "spec",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§7 y RF-67 a RF-82", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7 (líneas 406-518)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§2, §4, §5, §6, §11, §12, §13", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 Tandas A a E", "util": "si" },
+      { "ruta": "docs/replica-autonoma/04-sesiones-y-ultima-tanda.md", "seccion": "§1 y §2 (variables del servicio replica)", "util": "parcial" },
+      { "ruta": "supabase/replica/20270101120000_replica.sql", "seccion": "bucket replica", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "cabecerasSupabase", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "seccion": "C19 bucket", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde están las specs o issues de #163 y #164, a los que esta spec deja las seis etapas?",
+        "donde_busco": [".fabrica/tareas/163/", ".fabrica/tareas/164/"],
+        "respuesta_hallada_en": "solo en el plan docs/replica-autonoma/02-plan-construccion-tandas.md §4 y en la recepción «Pedidos hermanos»; sin Bash no se puede leer origin/dev"
+      },
+      {
+        "pregunta": "¿Cómo distingue la cadena de etapas DETENIDO de NO CORRIÓ cuando una etapa lanza un error?",
+        "donde_busco": ["Spec §7.2 RF-67 y RF-68", "docs/replica-autonoma/01-diseno-construccion.md §5.3 y §6"],
+        "respuesta_hallada_en": "el diseño solo dice «antes/después del primer POST /api/lead»; la spec lo resuelve con el aviso antesDeEscribir() (supuesto S1)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "La cadena de etapas decide DETENIDO o NO CORRIÓ por un aviso antesDeEscribir() que cada etapa llama antes de su primera escritura (falla cerrada).",
+      "firma": "spec/replica-detenido-no-corrio",
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 230, "extracto": "Una barrera que falla antes del primer POST /api/lead da NO CORRIÓ; la misma barrera después da DETENIDO." },
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "extracto": "S1 y criterios C5 a C8" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/etapas.test.mjs › C6 y C7",
+      "severidad": "media",
+      "confianza": "inferida",
+      "reglas_relacionadas": ["RF-67", "RF-68", "RF-74"],
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "El SQL de la réplica de la tanda A vive en supabase/replica/, no en supabase/migrations/: buscar ahí antes de dudar si la tanda A llegó.",
+      "firma": "spec/replica-sql-ruta",
+      "evidencia": [
+        { "ruta": "supabase/replica/20270101120000_replica.sql", "linea": 49, "extracto": "insert into storage.buckets (id, name, public) values ('replica', 'replica', false) on conflict (id) do nothing;" },
+        { "ruta": ".fabrica/tareas/162/00-recepcion.md", "linea": 70, "extracto": "no encuentro replica_corridas ni hubspot_espejo en supabase/migrations/" }
+      ],
+      "destino_sugerido": "indice",
+      "destino_ruta": "docs/brain/INDICE.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de «supabase/replica» en docs/brain/INDICE.md",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En una serie de tandas, el redactor sin Bash no ve las specs de los hermanos que aún no están en el checkout: el NO se apoya en el plan y queda como pregunta que no bloquea.",
+      "firma": "factory/hermanos-sin-spec-local",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "extracto": "§7 P2: #163 y #164 aún no tienen spec ni carpeta en este checkout" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

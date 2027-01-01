@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T22:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-73, §7.2, §4", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2 a §7.9 y §4 (RNF-02, RNF-07, RNF-10, RNF-11)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§2, §4.3, §11, §13", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 Tanda B y cuerpo del issue de la tanda C", "util": "si" },
+      { "ruta": "docs/replica-autonoma/04-sesiones-y-ultima-tanda.md", "seccion": "línea 51 (nombre de la clave del Supabase de pruebas)", "util": "si" },
+      { "ruta": "src/lib/firma.ts", "util": "si" },
+      { "ruta": "vitest.config.mts", "util": "si" },
+      { "ruta": ".github/gitleaks.toml", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "seccion": "valores ficticios de baja entropía", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué nombre tiene la variable de la clave del Supabase de pruebas en el servicio replica?",
+        "donde_busco": ["Spec §7.2 RF-73", "docs/replica-autonoma/01-diseno-construccion.md §4.3"],
+        "respuesta_hallada_en": "docs/replica-autonoma/04-sesiones-y-ultima-tanda.md línea 51 (SUPABASE_SECRET_KEY)"
+      },
+      {
+        "pregunta": "¿Con qué corre una prueba replica/*.test.mjs, si vitest solo incluye src/**/*.test.ts?",
+        "donde_busco": ["Spec RF-67", "Spec RNF-10", "docs/replica-autonoma/01-diseno-construccion.md §13"],
+        "respuesta_hallada_en": "vitest.config.mts línea 10; se supuso node --test (S1), el paso replica:check lo fija el bloque 5"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "En la fase solo specs de una tanda, la spec de un bloque que usa piezas de otro fija su propia interfaz inyectable y deja la unión al bloque de integración.",
+      "sintoma": "RF-73 debe cubrir las imágenes de RF-68 y la fila de RF-72, pero las specs de esos bloques no existen todavía y no se conoce el archivo que sube la imagen.",
+      "solucion": "capturaLimpia recibe ocultar y capturar inyectados; la red y la consola se protegen en el arranque del runner; la unión con la subida de imágenes va al NO con → #162 INT-1 y a P1.",
+      "firma": "spec/tanda-interfaz-entre-bloques",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "extracto": "NO: Usar capturaLimpia en la escritura de la imagen de cada paso ... lo une el bloque de integración (→ #162 · bloque 6 · INT-1)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño §4.3 trata la URL del Supabase de pruebas como secreto junto con la clave, pero RF-73 solo nombra la clave; la spec no oculta la URL.",
+      "sintoma": "Dos fuentes dicen cosas distintas sobre si SUPABASE_URL de pruebas es secreto; manda la Spec (RF-73).",
+      "solucion": "Queda en §8 Fuera de la Spec; si Sergio quiere ocultarla, basta sumar el nombre a SECRETOS_CONOCIDOS.",
+      "firma": "spec/replica-url-supabase-secreta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-73"],
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 164, "extracto": "| URL y clave del Supabase de pruebas | dev: servicio del sitio y servicio replica |" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 446, "extracto": "por cada secreto conocido (N8N_HMAC_SECRET, CALENDLY_WEBHOOK_SECRET, la clave del Supabase de pruebas)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Un Write de relleno sobre una spec recién escrita la borra entera: para ajustar una fila se usa Edit, nunca Write.",
+      "sintoma": "La spec quedó con el texto PLACEHOLDER y hubo que reescribirla completa.",
+      "prevencion": "Ajustes puntuales con Edit; Write solo para el archivo completo.",
+      "firma": "metodo/write-pisa-archivo",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "extracto": "reescrita completa tras un Write de relleno" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
