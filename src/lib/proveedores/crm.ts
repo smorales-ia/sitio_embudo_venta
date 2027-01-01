@@ -79,4 +79,10 @@ export interface ProveedorCrm {
    * `importar_estado_s1` espera `pendiente` sin gastar intentos.
    */
   estadoCorreoS1?(): Promise<EstadoCorreoS1[]>;
+  /**
+   * Opcional: las de `nombres` que no existen como propiedad de contacto en el CRM, en el orden recibido (RF-94). Solo
+   * lee. Rechaza si el CRM no responde, con un error que no trae el token. Un CRM que no lo ofrece deja la salud en
+   * `no_verificable`.
+   */
+  propiedadesFaltantes?(nombres: readonly string[]): Promise<string[]>;
 }

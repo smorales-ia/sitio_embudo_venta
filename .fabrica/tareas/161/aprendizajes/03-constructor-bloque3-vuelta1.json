@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:45:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3 y §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": "src/lib/salud.test.ts", "util": "si" },
+      { "ruta": "src/lib/n8n-sin-negocio.test.ts", "seccion": "C7 a C9", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "pedir", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Guardia RN-15 C7 y C9: antes de escribir salud.ts leí sus patrones (buscan el texto literal, también en comentarios). Por eso el archivo nuevo no nombra la variable que elige el CRM ni el host de HubSpot ni siquiera en un comentario, e importa solo elegir.ts",
+      "firma": "metodo/leer-la-guardia-de-texto-antes-de-escribir-comentarios",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["FA-125"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/salud.test.ts src/lib/proveedores/hubspot-crm.test.ts src/lib/n8n-sin-negocio.test.ts src/lib/supabase.test.ts", "extracto": "Test Files  4 passed (4)\n      Tests  75 passed (75)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la lectura de propiedades reutiliza el pedir() del adaptador de HubSpot, cuyos errores ya nombran solo el estado y nunca el token (C16); se le sumó solo un parámetro opcional de espera en vez de escribir otro fetch",
+      "firma": "metodo/reutilizar-el-cliente-del-adaptador",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-125"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files  70 passed (70)\n      Tests  908 passed (908)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

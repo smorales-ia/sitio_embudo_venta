@@ -30,6 +30,12 @@ import {
 const HUBSPOT_API = "https://api.hubapi.com";
 const URL_PIPELINES = `${HUBSPOT_API}/crm/v3/pipelines/deals`;
 const URL_NEGOCIOS = `${HUBSPOT_API}/crm/v3/objects/deals`;
+/** Lectura de las propiedades de contactos (RF-94): pide el alcance `crm.schemas.contacts.read`. */
+const URL_PROPIEDADES_CONTACTOS = `${HUBSPOT_API}/crm/v3/properties/contacts`;
+
+/** Espera de las llamadas; la lectura de propiedades de la salud usa la de `supabaseResponde` (RF-94). */
+const ESPERA_MS = 10_000;
+const ESPERA_SALUD_MS = 8_000;
 
 /** Nombre del negocio (Respuesta RF-43 · P2): «<empresa o nombre> · Escritura en un clic». */
 const SUFIJO_NEGOCIO = ` · ${PIPELINE_ESCRITURA}`;
@@ -212,7 +218,13 @@ export function crearProveedorCrmHubspot(opciones: OpcionesHubspotCrm): Proveedo
     if (!token) throw new Error("Falta el token de HubSpot: no se llama al CRM");
   };
 
-  async function pedir(url: string, method: "GET" | "POST" | "PATCH", que: string, body?: unknown) {
+  async function pedir(
+    url: string,
+    method: "GET" | "POST" | "PATCH",
+    que: string,
+    body?: unknown,
+    esperaMs: number = ESPERA_MS,
+  ) {
     const fetchImpl = opciones.fetchImpl ?? fetch;
     let res: Response;
     try {
@@ -220,7 +232,7 @@ export function crearProveedorCrmHubspot(opciones: OpcionesHubspotCrm): Proveedo
         method,
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(esperaMs),
       });
     } catch {
       throw new Error(`Error de red con HubSpot al ${que}`);
@@ -409,6 +421,27 @@ export function crearProveedorCrmHubspot(opciones: OpcionesHubspotCrm): Proveedo
         if (estado) estados.push(estado);
       }
       return estados;
+    },
+
+    /**
+     * RF-94: las de `nombres` que no vienen en las propiedades de contactos del portal, en el orden recibido. Solo
+     * lee (nunca crea una propiedad); los errores de `pedir` nombran el estado, nunca el token.
+     */
+    async propiedadesFaltantes(nombres) {
+      exigirToken();
+      const datos = (await pedir(
+        URL_PROPIEDADES_CONTACTOS,
+        "GET",
+        "leer las propiedades de contactos",
+        undefined,
+        ESPERA_SALUD_MS,
+      )) as { results?: unknown } | null;
+      if (!Array.isArray(datos?.results)) throw new Error("HubSpot devolvió una lista de propiedades ilegible");
+      const existentes = new Set<string>();
+      for (const p of datos.results as Array<{ name?: unknown } | null>) {
+        if (typeof p?.name === "string") existentes.add(p.name);
+      }
+      return nombres.filter((n) => !existentes.has(n));
     },
   };
 }
