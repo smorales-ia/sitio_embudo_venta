@@ -310,3 +310,272 @@ describe("RF-48 · avisos de la demo", () => {
     for (const t of [pro, due]) expect(t).not.toMatch(/undefined|null|[{}]/);
   });
 });
+
+// RF-96 · aviso al dueño cuando la salida `crm:importar_estado_s1` queda `fallida`. Misma cañería, mismo `fetch`
+// simulado. La pasada se importa así porque la crea la construcción: la prueba falla por su ausencia y no por los tipos.
+
+type PasadaImportacion = (deps: Record<string, unknown>) => Promise<void>;
+
+async function pasadaImportacion(deps: Record<string, unknown>) {
+  const m = (await import("@/lib/avisos")) as unknown as { pasadaAvisoImportacionS1?: PasadaImportacion };
+  expect(typeof m.pasadaAvisoImportacionS1, "falta pasadaAvisoImportacionS1 en avisos.ts").toBe("function");
+  return m.pasadaAvisoImportacionS1!(deps);
+}
+
+const SUPA_96 = { url: SUPA.url, key: "sb_secret_prueba181" };
+const ID_FALLIDA = "00000000-0000-4000-8000-000000000008";
+const ID_OTRA = "00000000-0000-4000-8000-000000000009";
+const CLAVE_AVISO = `aviso_importacion_s1:${ID_FALLIDA}`;
+const ASUNTO_96 = "Los correos del Diagnóstico están detenidos";
+const fallida = (id = ID_FALLIDA, error: string | null = "HubSpot respondió 503") => ({ id, error });
+
+/** `salidas` en memoria: las filas fallidas de la importación y los avisos, con la `clave` única. */
+function mundo96(o: { fallidas?: ReturnType<typeof fallida>[]; emailDueno?: string; supabase?: unknown } = {}) {
+  const estado = {
+    fallidas: o.fallidas ?? [fallida()],
+    /** Estado HTTP de la lectura de fallidas, de la lectura por clave y del alta. */
+    lectura: 200,
+    busqueda: 200,
+    alta: 201,
+    claves: new Set<string>(),
+  };
+  const fetchImpl = vi.fn<typeof fetch>(async (url, init) => {
+    const u = new URL(String(url));
+    if (init?.method === "POST") {
+      if (estado.alta >= 300) return new Response("{}", { status: estado.alta });
+      estado.claves.add((JSON.parse(String(init.body)) as { clave: string }).clave);
+      return new Response(null, { status: estado.alta });
+    }
+    if (u.searchParams.get("tipo") === "eq.importar_estado_s1") {
+      return new Response(JSON.stringify(estado.fallidas), { status: estado.lectura });
+    }
+    const clave = u.searchParams.get("clave")?.replace(/^eq\./, "") ?? "";
+    const filas = estado.claves.has(clave) ? [{ id: "fila-aviso" }] : [];
+    return new Response(JSON.stringify(filas), { status: estado.busqueda });
+  });
+  const logger = { log: vi.fn(), error: vi.fn() };
+  const deps: Record<string, unknown> = {
+    supabase: "supabase" in o ? o.supabase : SUPA_96,
+    emailDueno: "emailDueno" in o ? o.emailDueno : DUENO,
+    fetchImpl,
+    sleep: vi.fn(async () => {}),
+    logger,
+  };
+  return { estado, fetchImpl, logger, deps };
+}
+
+const lecturasDe = (f: ReturnType<typeof mundo96>["fetchImpl"]) =>
+  f.mock.calls.filter(([, init]) => (init?.method ?? "GET") === "GET").map(([url]) => new URL(String(url)));
+const altasDe = (f: ReturnType<typeof mundo96>["fetchImpl"]) => f.mock.calls.filter(([, init]) => init?.method === "POST");
+const json = (llamadas: unknown[][]) => llamadas.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>);
+const conEvento = (llamadas: unknown[][], evento: string) => json(llamadas).filter((l) => l.evento === evento);
+
+describe("RF-96 · aviso de la importación de S1 fallida", () => {
+  it("RF-96 · C3 · avisa cuando la importación de S1 queda fallida", async () => {
+    const m = mundo96();
+    await pasadaImportacion(m.deps);
+
+    const [primeraUrl, primerInit] = m.fetchImpl.mock.calls[0];
+    expect(primerInit?.method ?? "GET").toBe("GET");
+    const primera = new URL(String(primeraUrl));
+    expect(primera.pathname).toBe("/rest/v1/salidas");
+    expect(primera.searchParams.get("tipo")).toBe("eq.importar_estado_s1");
+    expect(primera.searchParams.get("estado")).toBe("eq.fallida");
+    expect(primera.searchParams.get("select")?.split(",").sort()).toEqual(["error", "id"]);
+
+    const busqueda = lecturasDe(m.fetchImpl).find((u) => u.searchParams.has("clave"));
+    expect(busqueda?.pathname).toBe("/rest/v1/salidas");
+    expect(busqueda?.searchParams.get("clave")).toBe(`eq.${CLAVE_AVISO}`);
+    expect(busqueda?.searchParams.get("select")).toBe("id");
+    expect(busqueda?.searchParams.get("limit")).toBe("1");
+    // Solo filtros `eq.` (spec S4: los modelos de integración no conocen otros).
+    for (const u of lecturasDe(m.fetchImpl)) {
+      for (const [campo, valor] of u.searchParams) {
+        if (!["select", "order", "limit"].includes(campo)) expect(valor, campo).toMatch(/^eq\./);
+      }
+    }
+
+    expect(altasDe(m.fetchImpl)).toHaveLength(1);
+    const [alta] = posts(m.fetchImpl);
+    expect(alta.url).toBe(URL_SALIDAS);
+    expect(alta.headers.Prefer).toBe("resolution=ignore-duplicates,return=minimal");
+    expect(alta.fila).toEqual({
+      destino: "correo",
+      tipo: "aviso_importacion_s1",
+      clave: CLAVE_AVISO,
+      carga: expect.any(Object),
+    });
+    expect(alta.fila).not.toHaveProperty("lead_id");
+    expect(Object.keys(alta.fila.carga).sort()).toEqual(["asunto", "destinatario", "html", "texto"]);
+    expect(alta.fila.carga.destinatario).toBe(DUENO);
+    expect(alta.fila.carga.asunto).toBe(ASUNTO_96);
+    expect(alta.fila.carga.texto).toContain("Motivo del último intento: HubSpot respondió 503");
+    for (const [url] of m.fetchImpl.mock.calls) expect(String(url)).not.toContain("/rest/v1/leads");
+
+    // Sin motivo guardado, el aviso sale igual.
+    for (const error of [null, ""]) {
+      const sin = mundo96({ fallidas: [fallida(ID_FALLIDA, error)] });
+      await pasadaImportacion(sin.deps);
+      expect(posts(sin.fetchImpl)[0]?.fila.carga.texto).toContain("Motivo del último intento: sin detalle");
+    }
+  });
+
+  it("RF-96 · C4 · no avisa dos veces por la misma salida", async () => {
+    const m = mundo96();
+    await pasadaImportacion(m.deps);
+    expect(altasDe(m.fetchImpl)).toHaveLength(1);
+
+    m.fetchImpl.mockClear();
+    await pasadaImportacion(m.deps);
+    expect(altasDe(m.fetchImpl)).toHaveLength(0);
+    expect(lecturasDe(m.fetchImpl).map((u) => u.searchParams.get("clave"))).toContain(`eq.${CLAVE_AVISO}`);
+    expect([...m.estado.claves]).toEqual([CLAVE_AVISO]);
+    // El cierre del correo promete que, si vuelve a fallar, el motivo queda en los logs: esta es esa línea.
+    const yaAvisado = conEvento(m.logger.log.mock.calls, "aviso_importacion_s1_ya_avisado");
+    expect(yaAvisado).toHaveLength(1);
+    expect(yaAvisado[0]).toMatchObject({ salida: ID_FALLIDA, motivo: "HubSpot respondió 503" });
+
+    // Gemelo: otra salida fallida en la segunda pasada sí se avisa, con su propia clave.
+    const g = mundo96();
+    await pasadaImportacion(g.deps);
+    g.fetchImpl.mockClear();
+    g.estado.fallidas = [fallida(), fallida(ID_OTRA)];
+    await pasadaImportacion(g.deps);
+    expect(posts(g.fetchImpl).map((p) => p.fila.clave)).toEqual([`aviso_importacion_s1:${ID_OTRA}`]);
+  });
+
+  it("RF-96 · C5 · sin EMAIL_AVISOS_DUENO queda solo en los logs", async () => {
+    for (const emailDueno of [undefined, "  "]) {
+      const m = mundo96({ emailDueno });
+      await expect(pasadaImportacion(m.deps)).resolves.toBeUndefined();
+      expect(altasDe(m.fetchImpl)).toHaveLength(0);
+      const avisadas = conEvento(m.logger.log.mock.calls, "aviso_importacion_s1_sin_destinatario");
+      expect(avisadas).toHaveLength(1);
+      expect(avisadas[0].salida).toBe(ID_FALLIDA);
+      expect(avisadas[0].asunto).toBe(ASUNTO_96);
+      expect(avisadas[0].texto).toContain("HubSpot respondió 503");
+    }
+  });
+
+  it("RF-96 · C6 · sin salida fallida no avisa nada", async () => {
+    const m = mundo96({ fallidas: [] });
+    await pasadaImportacion(m.deps);
+    expect(m.fetchImpl).toHaveBeenCalledTimes(1);
+    expect(lecturasDe(m.fetchImpl)).toHaveLength(1);
+    expect(altasDe(m.fetchImpl)).toHaveLength(0);
+    for (const l of lineas(m.logger)) expect(l).not.toContain("aviso_importacion_s1");
+  });
+
+  it("RF-96 · C7 · si Supabase o la cola fallan queda en los logs y se reintenta", async () => {
+    // (a) la lectura de fallidas no responde (2 intentos).
+    const a = mundo96();
+    a.estado.lectura = 503;
+    await expect(pasadaImportacion(a.deps)).resolves.toBeUndefined();
+    expect(a.fetchImpl).toHaveBeenCalledTimes(2);
+    expect(altasDe(a.fetchImpl)).toHaveLength(0);
+    expect(conEvento(a.logger.error.mock.calls, "aviso_importacion_s1_supabase_fallido")).toEqual([
+      expect.objectContaining({ status: 503, intentos: 2 }),
+    ]);
+
+    // Igual si falla la lectura que mira si ya se avisó: sin encolar.
+    const a2 = mundo96();
+    a2.estado.busqueda = 503;
+    await expect(pasadaImportacion(a2.deps)).resolves.toBeUndefined();
+    expect(altasDe(a2.fetchImpl)).toHaveLength(0);
+    expect(conEvento(a2.logger.error.mock.calls, "aviso_importacion_s1_supabase_fallido")).toEqual([
+      expect.objectContaining({ status: 503 }),
+    ]);
+
+    // (b) el alta falla (2 intentos) y la pasada siguiente la hace con la misma clave.
+    const b = mundo96();
+    b.estado.alta = 503;
+    await expect(pasadaImportacion(b.deps)).resolves.toBeUndefined();
+    expect(altasDe(b.fetchImpl)).toHaveLength(2);
+    expect(conEvento(b.logger.error.mock.calls, "aviso_no_encolado")).toEqual([
+      expect.objectContaining({ clave: CLAVE_AVISO, asunto: ASUNTO_96, texto: expect.any(String) }),
+    ]);
+    b.fetchImpl.mockClear();
+    b.estado.alta = 201;
+    await pasadaImportacion(b.deps);
+    expect(posts(b.fetchImpl).map((p) => p.fila.clave)).toEqual([CLAVE_AVISO]);
+
+    // (c) sin configuración de Supabase.
+    const c = mundo96({ supabase: null });
+    await expect(pasadaImportacion(c.deps)).resolves.toBeUndefined();
+    expect(c.fetchImpl).not.toHaveBeenCalled();
+    const sinConfig = json(c.logger.log.mock.calls.concat(c.logger.error.mock.calls)).filter(
+      (l) => l.evento === "aviso_no_encolado",
+    );
+    expect(sinConfig).toHaveLength(1);
+    expect(typeof sinConfig[0].motivo).toBe("string");
+  });
+
+  it("RF-96 · C8 · el aviso no lleva secretos y su clave no depende del reloj", async () => {
+    const error = "HubSpot respondió 401";
+    const claves: string[] = [];
+    const registros: string[] = [];
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (const instante of ["2026-12-15T13:00:00.000Z", "2027-01-20T09:30:00.000Z"]) {
+        vi.setSystemTime(new Date(instante));
+        const m = mundo96({ fallidas: [fallida(ID_FALLIDA, error)] });
+        await pasadaImportacion({ ...m.deps, ahora: new Date(instante) });
+        expect(altasDe(m.fetchImpl)).toHaveLength(1);
+        const cuerpo = String(altasDe(m.fetchImpl)[0][1]?.body);
+        for (const prohibido of ["sb_secret_prueba181", "Bearer", "apikey"]) expect(cuerpo).not.toContain(prohibido);
+        const fila = JSON.parse(cuerpo) as { clave: string; carga: Record<string, unknown> };
+        expect(fila.carga.destinatario).toBe(DUENO);
+        delete fila.carga.destinatario;
+        expect(JSON.stringify(fila)).not.toContain(DUENO);
+        claves.push(fila.clave);
+        registros.push(...lineas(m.logger));
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(claves).toEqual([CLAVE_AVISO, CLAVE_AVISO]);
+
+    // En los logs: sin destinatario, y con destinatario pero con el alta caída.
+    const sin = mundo96({ fallidas: [fallida(ID_FALLIDA, error)], emailDueno: undefined });
+    await pasadaImportacion(sin.deps);
+    const caida = mundo96({ fallidas: [fallida(ID_FALLIDA, error)] });
+    caida.estado.alta = 503;
+    await pasadaImportacion(caida.deps);
+    for (const m of [sin, caida]) {
+      expect(lineas(m.logger).length).toBeGreaterThan(0);
+      registros.push(...lineas(m.logger));
+    }
+
+    // Y el camino de la red caída (que `pedirSupabase` se traga y registra como `supabaseFallido`).
+    const roto = mundo96({ fallidas: [fallida(ID_FALLIDA, error)] });
+    const reventado = {
+      ...roto.deps,
+      fetchImpl: vi.fn<typeof fetch>(() => {
+        throw new Error("red caída");
+      }),
+    };
+    await expect(pasadaImportacion(reventado)).resolves.toBeUndefined();
+    expect(lineas(roto.logger).length).toBeGreaterThan(0);
+    registros.push(...lineas(roto.logger));
+
+    // Y el `catch` general de la pasada, el único punto donde una edición futura podría colar el mensaje de un error:
+    // revienta dentro del `try` con un centinela con forma de secreto y se afirma que la línea no lo lleva.
+    const inesperado = mundo96({ fallidas: [fallida(ID_FALLIDA, error)] });
+    const conTrimRoto = {
+      ...inesperado.deps,
+      emailDueno: {
+        trim() {
+          throw new Error("sb_secret_prueba181");
+        },
+      },
+    };
+    await expect(pasadaImportacion(conTrimRoto)).resolves.toBeUndefined();
+    const general = conEvento(inesperado.logger.error.mock.calls, "aviso_importacion_s1_supabase_fallido");
+    expect(general).toContainEqual({ evento: "aviso_importacion_s1_supabase_fallido", motivo: "inesperado" });
+    expect(lineas(inesperado.logger).length).toBeGreaterThan(0);
+    registros.push(...lineas(inesperado.logger));
+    for (const l of registros) {
+      for (const prohibido of ["sb_secret_prueba181", "Bearer", "apikey", DUENO]) expect(l).not.toContain(prohibido);
+    }
+  });
+});
