@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T19:26:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda y escala de severidad", "util": "si" },
+      { "ruta": "docs/brain/reglas/migraciones.md", "seccion": "RO-02", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "parcial" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-02 respetada: el SQL solo de pruebas quedó en supabase/replica/, fuera de migrations/, y un test vigila que no aparezca ahí",
+      "firma": "spec/sql-de-pruebas-fuera-de-migraciones",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-02"],
+      "evidencia": [
+        { "ruta": "src/lib/replica-migracion.test.ts", "extracto": "expect(migraciones.filter((archivo) => archivo.includes(\"replica\"))).toEqual([]);" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
