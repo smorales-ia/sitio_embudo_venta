@@ -1,0 +1,8 @@
+# Falsas alarmas de gitleaks en la tanda #161 (PR #211): valores INVENTADOS de prueba que la fábrica escribió como
+# literales en las specs de la tarea (commit 8e3bc71, «valores inventados de baja entropía»). No son secretos: ningún
+# proveedor emitió esos valores. La huella es por commit, así que solo exime esas seis líneas de ese commit.
+# Lección para la fábrica: una spec nunca escribe un valor con forma de secreto; usa `secreto()` o un marcador.
+8e3bc7134d1892fa9df05a31215beff3f03ae0a3:.fabrica/tareas/161/01-spec-RF-92.md:generic-api-key:84
+8e3bc7134d1892fa9df05a31215beff3f03ae0a3:.fabrica/tareas/161/01-spec-INT-1.md:generic-api-key:77
+8e3bc7134d1892fa9df05a31215beff3f03ae0a3:.fabrica/tareas/161/01-spec-INT-1.md:generic-api-key:78
+8e3bc7134d1892fa9df05a31215beff3f03ae0a3:.fabrica/tareas/161/01-spec-INT-1.md:generic-api-key:79
