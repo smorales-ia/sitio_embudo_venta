@@ -724,7 +724,7 @@ const moduloImportacion = async () =>
 
 /** Tabla «Textos del aviso» de la spec de RF-96, en su orden. */
 const TEXTOS_RF96 = {
-  asunto: "Los correos del Diagnóstico están detenidos",
+  asunto: "Los correos de seguimiento del Diagnóstico están detenidos",
   introduccion:
     "La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín.",
   rotulo: "Motivo del último intento",

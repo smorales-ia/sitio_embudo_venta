@@ -436,7 +436,7 @@ S1 queda `fallida` tras sus 5 intentos (RF-96). Vive en `src/content/email-campa
 
 | Elemento | Texto |
 |---|---|
-| Asunto | Los correos del Diagnóstico están detenidos |
+| Asunto | Los correos de seguimiento del Diagnóstico están detenidos |
 | Introducción | La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín. |
 | Rótulo del motivo | Motivo del último intento |
 | Sin motivo guardado | sin detalle |

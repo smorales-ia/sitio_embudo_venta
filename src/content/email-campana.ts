@@ -692,7 +692,7 @@ export function armarAvisoAsistencia(d: DatosAvisoAsistencia): AvisoArmado {
  * `EMAIL_AVISOS_DUENO`, sin pie y sin baja. El motivo es la columna `error` de la salida fallida; sin ella, `sinMotivo`.
  */
 export const avisoImportacionS1 = {
-  asunto: "Los correos del Diagnóstico están detenidos",
+  asunto: "Los correos de seguimiento del Diagnóstico están detenidos",
   introduccion:
     "La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín.",
   rotulo: "Motivo del último intento",

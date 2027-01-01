@@ -326,7 +326,7 @@ const SUPA_96 = { url: SUPA.url, key: "sb_secret_prueba181" };
 const ID_FALLIDA = "00000000-0000-4000-8000-000000000008";
 const ID_OTRA = "00000000-0000-4000-8000-000000000009";
 const CLAVE_AVISO = `aviso_importacion_s1:${ID_FALLIDA}`;
-const ASUNTO_96 = "Los correos del Diagnóstico están detenidos";
+const ASUNTO_96 = "Los correos de seguimiento del Diagnóstico están detenidos";
 const fallida = (id = ID_FALLIDA, error: string | null = "HubSpot respondió 503") => ({ id, error });
 
 /** `salidas` en memoria: las filas fallidas de la importación y los avisos, con la `clave` única. */
