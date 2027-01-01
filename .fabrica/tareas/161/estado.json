@@ -1,0 +1,24 @@
+{
+  "id": "161",
+  "titulo": "Tanda: réplica A · la app lista para la réplica y el espejo del CRM",
+  "rama": "fabrica/161-replica-app-espejo-crm",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2027-01-01T14:41:13.822Z",
+      "sesion": "cse_019NUuk97qLAZXvzCrPLR17F"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
