@@ -1,0 +1,115 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T20:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Candado por agente", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3 SÍ/NO · C3 · C16 · §6 riesgo de seguridad (L-13)", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/161/bloques/2/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila «Capa de servidor … no tiene RO propia»", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "si" },
+      { "ruta": "docs/brain/reglas/datos.md", "seccion": "RO-07", "util": "no" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RF-94 (línea 500) · RN-28 (507) · RNF-08 (246)", "util": "si" },
+      { "ruta": "src/lib/salud.ts", "util": "si" },
+      { "ruta": "src/lib/salud.test.ts", "seccion": "C3 · C15", "util": "si" },
+      { "ruta": "src/app/api/salud/route.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "pedir · propiedadesFaltantes", "util": "si" },
+      { "ruta": "src/lib/proveedores/crm.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/elegir.ts", "seccion": "crearProveedorCrm (espejo nunca cae a hubspot)", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "leerConfigSupabase · estadoSalud", "util": "si" },
+      { "ruta": "docs/guias/tus-pasos.md", "seccion": "§2a", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Una ruta pública que recibe `process.env` entero y llama a servicios externos lleva una prueba negativa por tramos: cada secreto ficticio y sus ventanas de 6 caracteres no aparecen en el JSON, con lista blanca de nombres del contrato.",
+      "causa_raiz": "Un campo nuevo de `configuracion` o un error externo copiado al cuerpo sacaría un valor por una ruta sin sesión; buscar solo el valor completo no detecta un recorte.",
+      "prevencion": "En toda ruta pública que lea el `env` entero o reenvíe respuestas de terceros: escenarios «todo bien», «5xx que repite los valores» y «sin red», y por cada secreto ficticio buscar el valor y sus tramos de 6, descartando solo los tramos que forman parte de un nombre fijo del contrato (la prueba fija esa lista para que no crezca sin querer).",
+      "firma": "api/env-entero-cuerpo-publico",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-94", "RF-33"],
+      "evidencia": [
+        { "ruta": "src/lib/salud.test.ts", "linea": 224, "extracto": "for (const [variable, valor] of Object.entries(SECRETOS)) { prohibidos.push({ variable, tramo: valor }); for (let i = 0; i + 6 <= valor.length; i++) { const tramo = valor.slice(i, i + 6); if (fijos.some((nombre) => nombre.includes(tramo))) descartados.add(tramo); else prohibidos.push({ variable, tramo }); } }" },
+        { "ruta": "src/lib/salud.test.ts", "linea": 232, "extracto": "expect([...descartados].sort()).toEqual([\"alendl\", \"calend\", \"ebhook\", \"hubspo\", \"lendly\", \"secret\", \"ubspot\", \"webhoo\"].sort());" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'valor.slice(i, i + 6)' src/lib/salud.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Salud publica sin sesión qué secretos están configurados y el estado de la suscripción y del CRM; lo permite la Spec RF-94, pero es superficie de información nueva que el gate no mide: riesgo `alto` por juicio (L-13).",
+      "sintoma": "`estadoConfiguracion` devuelve seis booleanos de presencia de secretos y dos estados de configuración externa en `GET /api/salud`, ruta pública con `no-store`.",
+      "prevencion": "Que el revisor-riesgo suba a `alto` por juicio, como anticipa la spec §6; si `configuracion` crece, exigir la firma HMAC de §2.4 y dejar la respuesta sin firma en `ok`, `supabase` y `commit`.",
+      "firma": "api/ruta-publica-revela-configuracion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-94", "RN-28"],
+      "evidencia": [
+        { "ruta": "src/lib/salud.ts", "linea": 226, "extracto": "return { hubspot_token: tieneValor(env, \"HUBSPOT_TOKEN\"), calendly_token: tieneValor(env, \"CALENDLY_TOKEN\"), … supabase: leerConfigSupabase(env) !== null, calendly_webhook, crm_propiedades };" },
+        { "ruta": "src/app/api/salud/route.ts", "linea": 14, "extracto": "const { status, cuerpo } = await respuestaSalud(process.env); return Response.json(cuerpo, { status, headers: { \"Cache-Control\": \"no-store\" } });" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "RO-05 se cumplió: el uso nuevo de HubSpot (leer el esquema de propiedades) nombra su alcance `crm.schemas.contacts.read`, lo suma a tus-pasos §2a y deja el paso de Sergio; la skill `plataforma-datos` §Token sigue sin ese alcance porque vive en `.claude/` (candado).",
+      "prevencion": "Cuando la tarea cierre, el responsable suma `crm.schemas.contacts.read` a la skill `plataforma-datos` §Token y ambientes y marca el permiso en la clave `Embudo iapro`; hasta entonces `crm_propiedades` dirá `no_verificable` en `production` (HubSpot responde 403) y nada se rompe.",
+      "firma": "secretos/alcance-token-hubspot",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RO-05", "RF-94"],
+      "evidencia": [
+        { "ruta": "docs/guias/tus-pasos.md", "linea": 25, "extracto": "marca `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read`, `crm.objects.deals.write` y `crm.schemas.contacts.read`. Nada más." },
+        { "ruta": "src/lib/proveedores/hubspot-crm.ts", "linea": 34, "extracto": "const URL_PROPIEDADES_CONTACTOS = `${HUBSPOT_API}/crm/v3/properties/contacts`;" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'crm.schemas.contacts.read' .claude/skills/plataforma-datos/SKILL.md docs/guias/tus-pasos.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea un comando de Bash de solo lectura si nombra una carpeta con archivos que no puede escribir (`src`): las búsquedas van con la herramienta Grep, y Bash queda solo para `git` sin rutas.",
+      "sintoma": "Un `grep -rl … src | xargs grep …` de solo lectura fue bloqueado: «“src” es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos».",
+      "solucion": "Repetir las mismas búsquedas con Grep (glob por archivo) y dejar en Bash solo `git diff`/`git log` sin nombrar carpetas.",
+      "prevencion": "En los agentes revisores, usar Grep y Read para todo lo que toque el árbol del proyecto y reservar Bash para `git`; un permiso negado no se reintenta (FA-141).",
+      "firma": "factory/candado-carpeta-en-comando",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "grep -rl '\"use client\"' src | xargs grep -ln \"lib/salud\\|lib/hubspot…\"", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
