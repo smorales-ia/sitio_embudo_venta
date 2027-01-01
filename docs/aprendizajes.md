@@ -498,3 +498,17 @@ y el aprobador pidió otra vuelta 4 veces (bloques 1, 2 y 3). Duró ~4,9 h, de l
 - Decisiones para Sergio: los códigos de S3 y del boletín (Spec y diseño no coinciden), los textos de los casos, la
   pausa sin enlace y volver a suscribir sin confirmar por correo (`spec/decisiones-campana-correo-c` y
   `spec/bolet-sin-doble-optin`, issues pedidos). Riesgo: `proyecto/riesgo-correo-marketing-sin-regla` (issue pedido).
+
+### 2027-01-01 — Tarea #181 · Tanda D de la campaña de correo: el aviso cuando la copia de S1 se rinde (RF-96), a mitad de camino
+**Contexto:** tanda de 2 bloques (RF-96 e INT-1), en pruebas al barrer; solo trae las capturas de recepción y specs
+(~21 min hasta ahí, 0 vueltas, 0 gates). Lo que aprendan la construcción y la revisión no entra en este barrido.
+- **La Spec nombra mal la cañería de avisos:** RF-96 dice que el aviso va en `src/lib/avisos.ts` «como RF-63», pero
+  ese archivo es de la demo de escritura (RF-48) y el aviso de asistencia vive en `src/lib/correos/asistencia.ts`. La
+  spec siguió a la Spec (supuesto S3); el índice apunta al archivo real (`spec/caneria-avisos`).
+- **El texto del aviso no está en ningún documento** y «una sola vez por salida» se aparta de RO-08 (clave por
+  evento). Manda la Spec; las dos van a Sergio (`spec/decisiones-campana-correo-d`, issue pedido).
+- Para simular la caída del CRM en una integración, un 401 y no un 503: `hubspot.ts` reintenta el 503 con esperas
+  reales y cambia el conteo (`tests/caida-crm-sin-reintento`). Los modelos en memoria de PostgREST obligaron a leer
+  solo con filtros `eq.` (suma a `tests/modelo-supabase-en-memoria-copiado-por-tanda`).
+- La skill `plataforma-automatizacion` no nombra los tipos de aviso de la cola (suma a `spec/skills-atrasadas`, duda
+  para Sergio). La captura de la recepción quedó inválida por una firma con «ñ».

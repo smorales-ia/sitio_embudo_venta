@@ -25,17 +25,18 @@
     152,
     173,
     148,
-    153
+    153,
+    181
   ],
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.19",
     "ultimo": "2027-01-01",
     "ultimo_completo": "2027-01-01",
-    "tipo": "completo",
+    "tipo": "ligero",
     "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (2027-01-01); bateria.mjs preguntas sale con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ · sigue esperando la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada el 2026-12-29)",
     "nota_completo": "2027-01-01: barrido completo sin batería · 0 tareas y 0 sesiones pendientes · brain:check 0 errores, 42 avisos (los mismos: tamaño de agentes de la fábrica y citas ADR del núcleo) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.19) · sin duplicados, contradicciones, datos vencidos ni olvido (máxima RO-8, la más vieja del 2026-12-07) · bitácora 500 líneas · sin propuestas de reglas",
-    "nota_ligero": "2026-12-31: barrido ligero · tarea #153 procesada (119 ítems en 55 firmas: 22 nuevas, 5 fugas de FA-135, 5 pedidos al buzón, 3 issues pedidos, 0 propuestas de reglas) · respuestas-fabrica sin cambio de versión (1.1.19)"
+    "nota_ligero": "2027-01-01: barrido ligero · tarea #181 procesada a mitad de camino (va en pruebas; solo trae las capturas de recepción y specs): 7 ítems válidos en 6 firmas (3 nuevas, 3 alias de firmas existentes), 0 fugas, 1 captura inválida (00-recepcion.json: firma con «ñ»), 1 issue pedido, 0 pedidos al buzón (todo es de alcance proyecto), 2 propuestas de índice · respuestas-fabrica sin cambio de versión"
   },
   "firmas": {
     "migraciones/ro-02": {
@@ -2369,7 +2370,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "regla",
-      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio · fuga 2026-12-16 (#66: plataforma-datos y stack-app atrás de RNF-08; su corrección espera una sesión con permiso sobre .claude/skills) · #87 (17-dic): las skills ya se corrigieron en 75e83b2; queda CLAUDE.md:11 («§6, pendiente de construir»), propuesta en el PR «Aprendizajes · reglas» · fuga en #142 (2026-12-30): la tanda E cambió el dominio de los enlaces (R1) y el trabajo de embudo-salidas (RN-23) sin revisar reglas-proyecto ni plataforma-automatizacion; el cambio de .claude/skills quedó negado en la nube (AM9): va como duda para Sergio en el PR «Aprendizajes · reglas»; el índice sí entró como propuesta · fuga en #151 (2026-12-31): la tanda movió el estado de S1 a Supabase y la skill plataforma-datos (SKILL.md:79) sigue diciendo que solo src/lib/email/rutas.ts escribe iapro_email_*; hoy solo lo nombra src/lib/proveedores/hubspot-crm.ts. El PR #155 lo deja como paso 4 de una sesión local; como .claude/skills está negado en la nube (AM9), va como duda para Sergio",
+      "destino_actual": "regla RO-01 (docs/brain/reglas/spec.md), vigente en dev desde el PR #44 · issue pedido (AA7) #52, espera el clic de Sergio · fuga 2026-12-16 (#66: plataforma-datos y stack-app atrás de RNF-08; su corrección espera una sesión con permiso sobre .claude/skills) · #87 (17-dic): las skills ya se corrigieron en 75e83b2; queda CLAUDE.md:11 («§6, pendiente de construir»), propuesta en el PR «Aprendizajes · reglas» · fuga en #142 (2026-12-30): la tanda E cambió el dominio de los enlaces (R1) y el trabajo de embudo-salidas (RN-23) sin revisar reglas-proyecto ni plataforma-automatizacion; el cambio de .claude/skills quedó negado en la nube (AM9): va como duda para Sergio en el PR «Aprendizajes · reglas»; el índice sí entró como propuesta · fuga en #151 (2026-12-31): la tanda movió el estado de S1 a Supabase y la skill plataforma-datos (SKILL.md:79) sigue diciendo que solo src/lib/email/rutas.ts escribe iapro_email_*; hoy solo lo nombra src/lib/proveedores/hubspot-crm.ts. El PR #155 lo deja como paso 4 de una sesión local; como .claude/skills está negado en la nube (AM9), va como duda para Sergio · #181 (2027-01-01): la skill plataforma-automatizacion describe la cola salidas sin los tipos de aviso al dueño (aviso_asistencia de la tanda B y aviso_importacion_s1 de la tanda D); .claude/skills está negado en la nube: duda para Sergio en el PR «Aprendizajes · reglas»",
       "origen": "barrido",
       "alias": [
         "spec/llamadas-hubspot-por-lead",
@@ -2395,7 +2396,8 @@
         "brain/skill-datos-s1-en-hubspot",
         "brain/skill-plataforma-datos-escritor-correo",
         "brain/skill-desactualizada-tras-mover-escritor",
-        "brain/skill-proyecto-atrasada-tras-tanda"
+        "brain/skill-proyecto-atrasada-tras-tanda",
+        "brain/cola-sin-tipos-de-aviso"
       ],
       "ocurrencias": [
         {
@@ -2621,10 +2623,18 @@
           "tipo": "leccion",
           "fuga": true,
           "captura": ".fabrica/tareas/151/aprendizajes/08-auditor-ciego.json:87"
+        },
+        {
+          "issue": 181,
+          "fecha": "2027-01-01",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/181/aprendizajes/01-redactor-spec-INT-1.json:45"
         }
       ],
       "fugas": 3,
-      "ultima_cita": "2026-12-31",
+      "ultima_cita": "2027-01-01",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -9451,7 +9461,7 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "captura",
-      "destino_actual": "bitácora (2026-12-22) · deuda: el modelo en memoria de PostgREST va copiado por tercera vez; candidata a código si otra tanda lo copia de nuevo · 4.ª copia (#125, src/lib/integracion-conversion.test.ts:66) y el auditor tuvo que mirar las migraciones a mano porque el modelo no exige columnas ni not null: issue pedido (AA7) aprendizaje-a-codigo (2026-12-29) · #142 sembró el modelo leyendo la migración del bloque: patrón para el check pedido · #151: los modelos en memoria no entienden un filtro de embebido con alias y 12 pruebas de integración fallaron al cambiar una URL · #152: el modelo en memoria de integracion-campana.test.ts no filtraba incrustados con punto; arreglarlo chocó con INT-1 · C12 (Sergio aceptó la línea, DF-003)",
+      "destino_actual": "bitácora (2026-12-22) · deuda: el modelo en memoria de PostgREST va copiado por tercera vez; candidata a código si otra tanda lo copia de nuevo · 4.ª copia (#125, src/lib/integracion-conversion.test.ts:66) y el auditor tuvo que mirar las migraciones a mano porque el modelo no exige columnas ni not null: issue pedido (AA7) aprendizaje-a-codigo (2026-12-29) · #142 sembró el modelo leyendo la migración del bloque: patrón para el check pedido · #151: los modelos en memoria no entienden un filtro de embebido con alias y 12 pruebas de integración fallaron al cambiar una URL · #152: el modelo en memoria de integracion-campana.test.ts no filtraba incrustados con punto; arreglarlo chocó con INT-1 · C12 (Sergio aceptó la línea, DF-003) · #181 (2027-01-01): la spec limitó la lectura nueva de la pasada a filtros eq. porque los modelos en memoria lanzan «filtro no modelado» (src/lib/integracion-cerebro.test.ts:94); el pedido a código sigue sin crear",
       "origen": "barrido",
       "alias": [
         "pruebas/modelo-postgrest-filtros-anidados",
@@ -9460,7 +9470,8 @@
         "tests/integracion-siembra-desde-migracion",
         "tests/integracion-sembrada-desde-migracion",
         "tests/simulador-postgrest-sin-embebido-con-alias",
-        "tests/modelo-postgrest-compartido-en-test"
+        "tests/modelo-postgrest-compartido-en-test",
+        "tests/modelo-postgrest-filtros"
       ],
       "ocurrencias": [
         {
@@ -9526,10 +9537,18 @@
           "tipo": "hallazgo_auditor",
           "fuga": false,
           "captura": ".fabrica/tareas/152/aprendizajes/08-auditor-ciego.json:24"
+        },
+        {
+          "issue": 181,
+          "fecha": "2027-01-01",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/181/aprendizajes/01-redactor-spec-RF-96.json:103"
         }
       ],
       "fugas": 0,
-      "ultima_cita": "2026-12-31",
+      "ultima_cita": "2027-01-01",
       "guarda": null
     },
     "tests/zod-unknown-opcional": {
@@ -15068,11 +15087,12 @@
       "alcance": "proyecto",
       "critica": false,
       "escalon": "bitacora",
-      "destino_actual": "bitácora (2026-12-31, #152) · issue pedido (AA7): prueba guardiana para que toda etiqueta de correo que arma una secuencia la reconozca codigoCorreoDelEvento · el arreglo de s2/s3/s4 es RF-97 (tanda C, #153)",
+      "destino_actual": "bitácora (2026-12-31, #152) · issue pedido (AA7): prueba guardiana para que toda etiqueta de correo que arma una secuencia la reconozca codigoCorreoDelEvento · el arreglo de s2/s3/s4 es RF-97 (tanda C, #153) · #181 (2027-01-01): regla aplicada: un correo de servicio sin etiqueta sale con el tipo de la salida como etiqueta y su vuelta por el webhook de Brevo se acusa sin escribir (RF-36); la spec lo fija en su C2 y C3",
       "origen": "barrido",
       "alias": [
         "spec/codigo-de-correo-sin-consumidor",
-        "spec/etiqueta-nueva-sin-webhook"
+        "spec/etiqueta-nueva-sin-webhook",
+        "spec/aviso-servicio-vuelta-brevo"
       ],
       "ocurrencias": [
         {
@@ -15098,10 +15118,18 @@
           "tipo": "hallazgo_revisor",
           "fuga": false,
           "captura": ".fabrica/tareas/152/aprendizajes/07-revisor-riesgo.json:47"
+        },
+        {
+          "issue": 181,
+          "fecha": "2027-01-01",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/181/aprendizajes/01-redactor-spec-INT-1.json:65"
         }
       ],
       "fugas": 1,
-      "ultima_cita": "2026-12-31",
+      "ultima_cita": "2027-01-01",
       "guarda": null,
       "verificable_con_codigo": true
     },
@@ -16432,18 +16460,95 @@
       "ultima_cita": "2026-12-31",
       "guarda": null,
       "verificable_con_codigo": true
+    },
+    "spec/caneria-avisos": {
+      "alcance": "proyecto",
+      "critica": false,
+      "origen": "barrido",
+      "alias": [],
+      "fugas": 0,
+      "ultima_cita": "2027-01-01",
+      "guarda": null,
+      "escalon": "bitacora",
+      "verificable_con_codigo": true,
+      "destino_actual": "bitácora (2027-01-01, #181) · propuesta de índice en el PR «Aprendizajes · reglas»: el aviso de asistencia (RF-63) vive en src/lib/correos/asistencia.ts (pasadaAvisoAsistencia, guarda asistio_aviso_en) y src/lib/avisos.ts es de la demo de escritura (RF-48); la Spec RF-96 nombra avisos.ts como «la cañería de RF-63» y la spec de la tarea la siguió (supuesto S3): lo corrige la sesión que pone al día la Spec · la recepción vio lo mismo, pero su captura quedó inválida (firma con «ñ»)",
+      "ocurrencias": [
+        {
+          "issue": 181,
+          "fecha": "2027-01-01",
+          "agente": "redactor-spec",
+          "tipo": "dato_brain_falso",
+          "fuga": false,
+          "captura": ".fabrica/tareas/181/aprendizajes/01-redactor-spec-RF-96.json:81"
+        }
+      ]
+    },
+    "spec/decisiones-campana-correo-d": {
+      "alcance": "proyecto",
+      "critica": false,
+      "origen": "barrido",
+      "alias": [
+        "spec/texto-sin-documento",
+        "spec/aviso-una-vez-por-salida"
+      ],
+      "fugas": 0,
+      "ultima_cita": "2027-01-01",
+      "guarda": null,
+      "escalon": "captura",
+      "verificable_con_codigo": false,
+      "destino_actual": "issue pedido (AA7) · decisión de producto: lo que la tanda D de la campaña dejó con supuesto (P1 y P2 de .fabrica/tareas/181/01-spec-RF-96.md §7): el texto del aviso no está en ningún documento (RO-03 pide uno) y «una sola vez por salida» (Spec RF-96) se aparta de RO-08; manda la Spec (mayor autoridad) y la duda va a Sergio",
+      "ocurrencias": [
+        {
+          "issue": 181,
+          "fecha": "2027-01-01",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/181/aprendizajes/01-redactor-spec-RF-96.json:39"
+        },
+        {
+          "issue": 181,
+          "fecha": "2027-01-01",
+          "agente": "redactor-spec",
+          "tipo": "decision_de_producto_pendiente",
+          "fuga": false,
+          "captura": ".fabrica/tareas/181/aprendizajes/01-redactor-spec-RF-96.json:61"
+        }
+      ]
+    },
+    "tests/caida-crm-sin-reintento": {
+      "alcance": "proyecto",
+      "critica": false,
+      "origen": "barrido",
+      "alias": [],
+      "fugas": 0,
+      "ultima_cita": "2027-01-01",
+      "guarda": null,
+      "escalon": "bitacora",
+      "verificable_con_codigo": true,
+      "destino_actual": "bitácora (2027-01-01, #181) · para simular la caída del CRM en una prueba de integración se usa un 401 (hubspot.ts no lo reintenta, esReintentable) y no un 503, que reintenta con esperas reales y cambia el conteo de llamadas; si se repite en otra tarea, propuesta RO (tests)",
+      "ocurrencias": [
+        {
+          "issue": 181,
+          "fecha": "2027-01-01",
+          "agente": "redactor-spec",
+          "tipo": "regla_aplicada",
+          "fuga": false,
+          "captura": ".fabrica/tareas/181/aprendizajes/01-redactor-spec-INT-1.json:26"
+        }
+      ]
     }
   },
   "lapidas": {},
   "salud": {
     "fecha": "2027-01-01",
     "ventana_tareas": 10,
-    "vueltas_promedio_aprobador": 1.3,
-    "vueltas_extra_promedio": 0.3,
+    "vueltas_promedio_aprobador": 1.1,
+    "vueltas_extra_promedio": 0.2,
     "gates_rojos_por_tarea": 0.4,
     "auditorias_falla": 1,
-    "fugas_30d": 7,
-    "no_encontrado_por_tarea": 6.6,
+    "fugas_30d": 6,
+    "no_encontrado_por_tarea": 6.2,
     "firmas_sin_canonizar": 0,
     "bateria_ciega": null,
     "fugas": 33,
@@ -16471,10 +16576,10 @@
       }
     },
     "flechas": {
-      "vueltas_extra_promedio": "=",
+      "vueltas_extra_promedio": "↓ mejor",
       "gates_rojos_por_tarea": "=",
-      "fugas_30d": "=",
-      "no_encontrado_por_tarea": "=",
+      "fugas_30d": "↓ mejor",
+      "no_encontrado_por_tarea": "↓ mejor",
       "bateria_ciega": "·"
     },
     "historial": [
@@ -16994,6 +17099,14 @@
       "titulo": "Riesgo medio para el código que decide a quién se le manda un correo de marketing",
       "cuerpo": "Qué pasó: en la tarea #153 el revisor de riesgo subió a mano a «alto» los correos de marketing nuevos (src/lib/correos/**) y la salida de la baja (src/lib/correos/segmentos.ts), porque ninguna regla de riesgo los cubre: solo subieron por la cantidad de líneas (.fabrica/tareas/153/aprendizajes/07-revisor-riesgo.json:53). Una tarea suelta sobre esos archivos saldría «bajo».\n\nQué check y en qué archivo: sumar a riesgo.reglas_proyecto de factory.config.json dos reglas de nivel medio con excepto_tests: src/lib/correos/** («decide a quién se le manda un correo de marketing real») y src/lib/email/rutas.ts («eventos de Brevo que sacan o miden marketing»). Lo comprueba node scripts/fabrica/riesgo.mjs. Cambiar la config es riesgo alto: lo aprueba Sergio.",
       "pedido": "2026-12-31"
+    },
+    {
+      "clave": "spec/decisiones-campana-correo-d",
+      "tipo": "decision-de-producto",
+      "firma": "spec/decisiones-campana-correo-d",
+      "titulo": "Campaña de correo D: dos decisiones sobre el aviso de cuando los correos de la S1 se detienen",
+      "cuerpo": "Qué pasó: la tanda D de la campaña de correo (#181) agrega un correo para ti cuando la copia del estado de la S1 falla 5 veces y la S1 queda detenida (Spec RF-96). Se está construyendo con supuestos escritos en su spec (.fabrica/tareas/181/01-spec-RF-96.md §7); quedan dos decisiones que solo tú puedes tomar:\n1. El texto de ese correo no está escrito en ningún documento (ni en la Spec ni en el diseño de la campaña §6). La spec propone uno: asunto «Los correos de la S1 están detenidos», el motivo del último intento y 3 pasos para reintentar. ¿Te sirve o prefieres otras palabras? (.fabrica/tareas/181/aprendizajes/01-redactor-spec-RF-96.json:39)\n2. El aviso sale una sola vez por esa importación, como dice la Spec. Si la reintentas y vuelve a fallar, no te llega un segundo aviso. ¿Basta así o quieres un aviso por cada caída? (.fabrica/tareas/181/aprendizajes/01-redactor-spec-RF-96.json:61)\n\nQué decides: cada punto en una línea.",
+      "pedido": "2027-01-01"
     }
   ]
 }
