@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "docs/guias/tus-pasos.md",
+      "linea": 97,
+      "detalle": "La guía dice que GET /api/salud de production responde {\"ok\":true,\"supabase\":\"ok\"}. Con RF-92 la respuesta trae además «commit». El archivo no está en §4 de la spec, así que no es un error de esta construcción.",
+      "sugerencia": "No tocarlo en este bloque. Dejarlo anotado para el bibliotecario junto con el ejemplo de docs/brain/infra-y-cuentas.md §3: la respuesta ahora incluye también «commit»."
+    }
+  ]
+}
