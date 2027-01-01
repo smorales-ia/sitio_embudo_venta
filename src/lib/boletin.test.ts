@@ -99,7 +99,7 @@ describe("RF-66 · boletín del pie", () => {
   it("RF-66 · C9 · el formulario del pie con los textos de /empezar", () => {
     const html = renderToStaticMarkup(createElement(BoletinPie as never));
     for (const texto of [
-      "Un caso real de IA aplicada a PyMEs, cada mes en tu correo.",
+      "Una idea de automatización para tu pyme, cada mes en tu correo.",
       "Email de trabajo",
       'placeholder="nombre@tuempresa.cl"',
       'type="email"',

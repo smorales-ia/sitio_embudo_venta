@@ -319,9 +319,11 @@ Qué forma lleva cada una, según su pilar (§6.3 y `docs/contenido/pilares.md`)
   un cliente que no existe. No necesita confirmación, porque no hay cliente que proteger.
 - Un guion del **pilar 2** describe a un cliente real: entra con `confirmado: false` y no sale hasta que Sergio lo
   confirma. Las cifras van como `[DATO REAL: …]` si las hay; si no, el caso va sin cifra.
-- **El boletín mensual (§6.6) usa solo casos del pilar 2 confirmados**, nunca una demostración: su asunto promete «Un
-  caso real de IA aplicada a PyMEs» y el pie del sitio promete lo mismo. Sin ningún caso real confirmado, el boletín
-  sale con el bloque genérico. El quincenal de S3 sí usa las demostraciones, porque su asunto no promete un caso real.
+- **El boletín mensual (§6.6) usa el mismo banco**, demostraciones incluidas. Hasta el 31-dic-2026 su asunto y el pie
+  del sitio prometían «Un caso real de IA aplicada a PyMEs»: anunciada así, una demostración afirma un cliente que no
+  existe. Sergio decidió ese día **cambiar la promesa** en vez de dejar el boletín esperando casos reales, así que
+  ahora promete «Una idea de automatización para tu pyme» en el asunto, en la vista previa, en el pie del sitio
+  (`docs/contenido/sitio-iapro-v3.md` §2.10) y en el cierre del correo.
 
 **Supuesto S7 (31-dic-2026).** El banco de guiones quedó casi agotado entre la S1 y la S2: del pilar 2 queda libre un
 solo caso de cliente, v11 (v20 también es del pilar 2, pero habla de la oferta, no de un cliente), y del pilar 1 quedan
@@ -365,20 +367,21 @@ esos procesos. Sus quincenales salen con el bloque genérico (§2.7.1) hasta que
 
 El mismo correo para los dos: quien quedó «no es para ti» y quien se suscribió desde el pie del sitio.
 
-- **Asunto:** Un caso real de IA aplicada a PyMEs · <mes>
-- **Vista previa:** Qué se automatizó, qué cambió y qué puedes copiar.
+- **Asunto:** Una idea de automatización para tu pyme · <mes>
+- **Vista previa:** Qué se puede automatizar y qué puedes probar esta semana.
 - **Cuerpo:**
 
   > Hola {nombre}:
   >
-  > **[El caso del mes]** — una empresa, qué hacía a mano, qué se automatizó y qué se midió. Sin nombre del cliente y
-  > sin cifra que no esté validada.
+  > **[La idea del mes]** — el caso o la demostración que toca del banco de §6.4, con la forma de su pilar: un caso de
+  > cliente va en pasado y solo confirmado; una demostración va como posibilidad. Sin nombre del cliente y sin cifra
+  > que no esté validada.
   >
   > **[Para copiar]** — una cosa que cualquiera puede probar esta semana, con herramientas que ya tiene.
   >
   > Equipo iapro
   >
-  > *Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.*
+  > *Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.*
 
 - **utm_content:** `boletin-<aaaa-mm>`
 - **Nunca lleva botón de agenda ni oferta.** Es lo que se prometió al marcar la casilla.

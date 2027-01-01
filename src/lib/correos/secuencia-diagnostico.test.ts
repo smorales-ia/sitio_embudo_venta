@@ -1564,7 +1564,7 @@ describe("RF-66 · S4: el boletín mensual", () => {
     const carga = cargaDe(f);
     expect(carga.etiqueta).toBe("boletin-2027-02");
     expect(carga.destinatario).toBe(EMAIL_B);
-    expect(carga.asunto).toBe("Un caso real de IA aplicada a PyMEs · febrero");
+    expect(carga.asunto).toBe("Una idea de automatización para tu pyme · febrero");
     expect(Object.keys(carga).sort()).toEqual([
       "asunto",
       "cabeceras",
@@ -1617,7 +1617,7 @@ describe("RF-66 · S4: el boletín mensual", () => {
 
     const marzo = await correr(enviado, new Date("2027-03-01T13:00:00.000Z"));
     unBoletin(marzo.f, "2027-03");
-    expect(cargaDe(marzo.f).asunto).toBe("Un caso real de IA aplicada a PyMEs · marzo");
+    expect(cargaDe(marzo.f).asunto).toBe("Una idea de automatización para tu pyme · marzo");
 
     const primero = await correr({ boletin_ultimo_envio: null });
     unBoletin(primero.f, "2027-02", "sin boletín previo");

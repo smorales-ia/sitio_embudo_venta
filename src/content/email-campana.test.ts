@@ -572,9 +572,9 @@ describe("RN-27 · textos de S3 y banco de casos", () => {
 });
 
 describe("RF-66 · textos del boletín mensual", () => {
-  const VISTA_PREVIA = "Qué se automatizó, qué cambió y qué puedes copiar.";
-  const LINEA_FINAL = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
-  const COMIENZO_ASUNTO = "Un caso real de IA aplicada a PyMEs · ";
+  const VISTA_PREVIA = "Qué se puede automatizar y qué puedes probar esta semana.";
+  const LINEA_FINAL = "Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.";
+  const COMIENZO_ASUNTO = "Una idea de automatización para tu pyme · ";
   const FEBRERO = new Date("2027-02-01T13:00:00.000Z");
 
   const caso = (id: string, confirmado = true, pilar: 1 | 2 = 1): CasoS3 => ({
@@ -612,7 +612,7 @@ describe("RF-66 · textos del boletín mensual", () => {
     });
     const c = armarCorreoBoletin(FEBRERO, DATOS, prueba);
 
-    expect(c.asunto).toBe("Un caso real de IA aplicada a PyMEs · febrero");
+    expect(c.asunto).toBe("Una idea de automatización para tu pyme · febrero");
     expect(c.vistaPrevia).toBe(VISTA_PREVIA);
     const posiciones = [
       "Hola Ana:",
@@ -634,12 +634,14 @@ describe("RF-66 · textos del boletín mensual", () => {
     expect(armarCorreoBoletin(FEBRERO, { ...DATOS, nombre: "" }, prueba).texto.startsWith("Hola:")).toBe(true);
   });
 
-  it("RF-66 · C15 · la rotación general de casos reales, igual para todos", () => {
-    // El boletín rota solo sobre los casos REALES confirmados (pilar 2): su asunto promete «Un caso real» y el pie
-    // del sitio también, así que una demostración del pilar 1 no entra aquí, aunque esté confirmada (§6.4).
+  it("RF-66 · C15 · la rotación general, igual para todos", () => {
+    // El boletín usa el MISMO banco que el quincenal, demostraciones incluidas. Hasta el 31-dic-2026 su asunto
+    // prometía «Un caso real de IA aplicada a PyMEs», y anunciada así una demostración afirma un cliente que no
+    // existe; Sergio decidió cambiar la promesa a «Una idea de automatización para tu pyme» (§6.4 y §6.6), así que
+    // ahora una demostración cabe. Lo que no cabe, nunca, es una entrada sin confirmar.
     const prueba = catalogo({
-      atencion: [caso("A1", true, 2), caso("A2", false, 2)],
-      documentos: [caso("D1", true, 2)],
+      atencion: [caso("A1"), caso("A2", false)],
+      documentos: [caso("D1")],
       ventas: [caso("V1", true, 2)],
     });
     for (const [mes, id] of ["A1", "D1", "V1", "A1"].entries()) {
@@ -653,23 +655,23 @@ describe("RF-66 · textos del boletín mensual", () => {
     }
 
     const generico = contenidoS3(0, undefined, catalogo({}));
-    const sinConfirmados = catalogo({ atencion: [caso("A1", false, 2)], ventas: [caso("V1", false, 2)] });
+    const sinConfirmados = catalogo({ atencion: [caso("A1", false)], ventas: [caso("V1", false, 2)] });
     const c = armarCorreoBoletin(FEBRERO, DATOS, sinConfirmados);
     expect(c.texto).toContain(generico.caso);
     expect(c.texto).toContain(generico.idea);
     expect(c.texto).not.toContain("Caso A1.");
 
-    // Demostraciones confirmadas: el boletín las ignora y manda el genérico. Es lo que pasa hoy con el catálogo de
-    // verdad, donde v11 es el único caso real y espera confirmación.
-    const soloDemos = catalogo({ atencion: [caso("A1", true, 1)], ventas: [caso("V1", true, 1)] });
-    const d = armarCorreoBoletin(FEBRERO, DATOS, soloDemos);
-    expect(d.texto).not.toContain("Caso A1.");
-    expect(d.texto).toContain(generico.caso);
+    // Con el catálogo de verdad el boletín ya lleva contenido del banco, no el genérico, y promete una idea.
     const real = armarCorreoBoletin(FEBRERO, DATOS);
-    for (const e of PROCESOS.flatMap((proceso) => CATALOGO_S3[proceso])) {
-      if (e.pilar === 1) expect(real.texto, e.asunto).not.toContain(e.caso);
+    expect(real.asunto).toBe("Una idea de automatización para tu pyme · febrero");
+    expect(real.texto).not.toContain(generico.caso);
+    // v11 es el único caso de cliente y espera el «sí» de Sergio: no sale en ningún mes.
+    const v11 = CATALOGO_S3.documentos.find((e) => e.pilar === 2);
+    expect(v11?.confirmado).toBe(false);
+    for (let mes = 0; mes < 12; mes += 1) {
+      const ahora = new Date(Date.UTC(2027, mes, 15, 13));
+      expect(armarCorreoBoletin(ahora, DATOS).texto, `mes ${mes + 1}`).not.toContain(v11?.caso ?? "");
     }
-    expect(real.texto).toContain(generico.caso);
   });
 
   it("RF-66 · C16 · el mes en hora de Chile y el escape", () => {

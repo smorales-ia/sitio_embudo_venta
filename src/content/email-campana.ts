@@ -488,24 +488,9 @@ export function codigoBoletin(ahora: Date): string {
 }
 
 /** Comienzo del asunto (el mes va al final), vista previa y línea final del boletín (diseño §6.6, literal). */
-const ASUNTO_BOLETIN = "Un caso real de IA aplicada a PyMEs · ";
-const VISTA_PREVIA_BOLETIN = "Qué se automatizó, qué cambió y qué puedes copiar.";
-const CIERRE_BOLETIN = "Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.";
-
-/**
- * El caso del boletín mensual (RF-66): solo un caso REAL, o sea una entrada del pilar 2 ya confirmada. El asunto
- * promete «Un caso real de IA aplicada a PyMEs» y el pie del sitio promete lo mismo (`src/content/sitio.ts`), así que
- * una demostración del pilar 1 no sirve acá: anunciada como caso real afirma un cliente que no existe, que es el
- * defecto que los revisores encontraron en el PR #190. Sin ningún caso real confirmado va el bloque genérico, igual
- * que antes de que el banco tuviera entradas. El quincenal de S3 sí usa las demostraciones: su asunto no promete un
- * caso real (diseño §6.4, supuesto S7).
- */
-function casoRealDelBoletin(n: number, catalogo: CatalogoS3): ContenidoS3 {
-  const reales = PROCESOS.flatMap((p) => catalogo[p]).filter((e) => e.pilar === 2 && e.confirmado);
-  const elegido = enRonda(reales, n);
-  if (!elegido) return genericoS3();
-  return { asunto: elegido.asunto, caso: elegido.caso, idea: elegido.idea };
-}
+const ASUNTO_BOLETIN = "Una idea de automatización para tu pyme · ";
+const VISTA_PREVIA_BOLETIN = "Qué se puede automatizar y qué puedes probar esta semana.";
+const CIERRE_BOLETIN = "Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.";
 
 /**
  * Arma el boletín del mes (diseño §6.6): el caso del mes y la idea para copiar, sin botón de agenda ni oferta. El
@@ -515,7 +500,7 @@ function casoRealDelBoletin(n: number, catalogo: CatalogoS3): ContenidoS3 {
  */
 export function armarCorreoBoletin(ahora: Date, d: DatosCorreo, catalogo: CatalogoS3 = CATALOGO_S3): CorreoArmado {
   const { anio, mes } = mesEnChile(ahora);
-  const contenido = casoRealDelBoletin(anio * 12 + mes - 1, catalogo);
+  const contenido = contenidoS3(anio * 12 + mes - 1, undefined, catalogo);
   const idea: Bloque = contenido.negrita ? { negrita: contenido.negrita, p: contenido.idea } : { p: contenido.idea };
   return armarMarketing(
     `${ASUNTO_BOLETIN}${MESES[mes - 1]}`,

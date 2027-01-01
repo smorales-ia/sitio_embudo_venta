@@ -53,7 +53,7 @@ export const pieSitio = {
  * (`pasoContacto` de `landing.ts`), que el formulario importa de allá.
  */
 export const boletinPie = {
-  titulo: "Un caso real de IA aplicada a PyMEs, cada mes en tu correo.",
+  titulo: "Una idea de automatización para tu pyme, cada mes en tu correo.",
   boton: "Suscribirme",
   enviando: "Suscribiendo…",
   listo: "Listo, te llega el próximo caso del mes.",
