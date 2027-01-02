@@ -2,7 +2,7 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "construccion",
+  "etapa": "gate",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -421,6 +421,12 @@
       "resultado": "rojo",
       "fecha": "2027-01-02T14:45:12.251Z",
       "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T14:46:54.997Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
     }
   ],
   "tanda": {
@@ -520,7 +526,7 @@
           "RF-82"
         ],
         "base": false,
-        "etapa": "construccion",
+        "etapa": "gate",
         "resultado": null,
         "vueltas": 1,
         "causa": null,
