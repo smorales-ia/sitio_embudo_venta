@@ -6,7 +6,11 @@
   "vueltas": 2,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue la integración",
+    "desde": "2027-01-02T02:54:57.648Z",
+    "ultima": "2027-01-02T02:54:57.648Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -367,6 +371,12 @@
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2027-01-02T02:54:45.784Z",
       "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "en espera: relevo de sesión: sigue la integración",
+      "fecha": "2027-01-02T02:54:57.648Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
     }
   ],
   "tanda": {
@@ -495,7 +505,7 @@
         "resultado": "listo",
         "vueltas": 2,
         "causa": null,
-        "commit": null,
+        "commit": "a253de4cb53486946aa452b8abc1ab68b9d143a9",
         "archivos": [
           "replica/etapas.mjs",
           "replica/evidencia.mjs",
