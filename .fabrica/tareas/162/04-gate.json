@@ -1,14 +1,15 @@
 {
   "ok": true,
-  "sha": "8c8305ee8cb3a3e5aa0eb237aefa32334add27d9",
+  "sha": "8f3f31cc137c08cb3114e24be54a4e0adb9cc31b",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "tsc sin errores tras next typegen (Generating route types… sin fallos)." },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida: no cuentan). Ej.: '_ms' is defined but never used." },
+    { "nombre": "install", "ok": true, "resumen": "pnpm install --frozen-lockfile (package.json cambió vs dev: replica:check). Sin error." },
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc sin errores (Types generated successfully)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida: no cuentan)." },
     { "nombre": "test", "ok": true, "resumen": "928/928 tests en 73 archivos (TZ=UTC)." },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pasan, 0 fallan (1055 tests node --test; el resto, omitidos)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pasan, 0 fallan (1055 tests node --test; 28 omitidos)." },
     { "nombre": "brain:check", "ok": true, "resumen": "0 errores, 42 avisos (tamaño de reglas y bitácora; no bloquean)." },
     { "nombre": "spec:check", "ok": true, "resumen": "118 archivos revisados · 0 errores · 0 avisos." },
-    { "nombre": "build", "ok": true, "resumen": "next build compiló y generó 32 páginas estáticas (exit 0)." }
+    { "nombre": "build", "ok": true, "resumen": "next build compiló sin errores (exit 0)." }
   ],
-  "fecha": "2027-01-02T02:32:32Z"
+  "fecha": "2027-01-02T02:48:38Z"
 }
