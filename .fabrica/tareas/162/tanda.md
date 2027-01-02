@@ -2,13 +2,13 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** construccion · **Bloque en curso:** 1/6 «esqueleto, comandos y registro de etapas»
+- **Fase:** construccion · **Etapa:** gate · **Bloque en curso:** 1/6 «esqueleto, comandos y registro de etapas»
 - **Bloques:** 6 · listos 0 · parciales 0 · bloqueados 0 · por hacer 6
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
 |---|---|---|---|---|---|---|---|
-| 1 | esqueleto, comandos y registro de etapas | RF-67, RF-68 | sí | construccion | — | 2 | — |
+| 1 | esqueleto, comandos y registro de etapas | RF-67, RF-68 | sí | gate | — | 2 | — |
 | 2 | barreras | RF-74 | no | spec | — | 0 | — |
 | 3 | navegador a 375 px y filtro de red | RF-69 | no | spec | — | 0 | — |
 | 4 | limpiador de secretos | RF-73 | no | spec | — | 0 | — |

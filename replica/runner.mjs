@@ -57,7 +57,11 @@ export function leerArgumentos(argv, etapas = ETAPAS) {
   return { ok: true, caso, etapa, ambiente, email: valores["--email"] };
 }
 
-/** Envuelve el cargador: el `correr` de cada módulo queda cortado por la cota de su etapa. */
+/**
+ * Envuelve el cargador: el `correr` de cada módulo queda cortado por la cota de su etapa. Una etapa cortada queda
+ * cerrada: desde el corte, `paso` y `antesDeEscribir` lanzan sin ejecutar nada ni encender la marca, así que no
+ * puede escribir después de que el resumen ya salió (Spec RF-67: NO CORRIÓ es «no escribió nada»).
+ */
 function cargadorConCota(cargar, etapas) {
   return async (nombre) => {
     const mod = await cargar(nombre);
@@ -67,12 +71,31 @@ function cargadorConCota(cargar, etapas) {
     const correrOriginal = mod.correr;
     return {
       ...mod,
-      correr: (contexto) =>
-        conTope(
-          new Promise((r) => r(correrOriginal(contexto))),
+      correr: (contexto) => {
+        let cortada = false;
+        const sigueViva = () => {
+          if (cortada) throw new Error(`la etapa ${nombre} ya se cortó`);
+        };
+        const vivo = {
+          ...contexto,
+          antesDeEscribir: async (escritura) => {
+            sigueViva();
+            return contexto.antesDeEscribir(escritura);
+          },
+          paso: async (paso, fn) => {
+            sigueViva();
+            return contexto.paso(paso, fn);
+          },
+        };
+        return conTope(
+          new Promise((r) => r(correrOriginal(vivo))),
           cota * MS_POR_MINUTO,
           `la etapa ${nombre}, que pasó su cota de ${minutos(cota)}`,
-        ),
+        ).catch((error) => {
+          cortada = true;
+          throw error;
+        });
+      },
     };
   };
 }

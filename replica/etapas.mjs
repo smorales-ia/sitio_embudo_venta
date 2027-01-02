@@ -142,7 +142,7 @@ export async function correrCadena({
         try {
           return await fn();
         } catch (error) {
-          pasoFallido ??= { paso, error };
+          pasoFallido = { paso, error };
           throw error;
         } finally {
           enCurso = undefined;
@@ -169,7 +169,8 @@ export async function correrCadena({
     }
 
     if (lanzo) {
-      const paso = pasoFallido?.paso ?? enCurso ?? "correr";
+      // El último paso que falló, solo si su error es el que salió de la etapa (uno atrapado por la etapa no cuenta).
+      const paso = (pasoFallido?.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? "correr";
       const causa = `la etapa ${nombre} se detuvo en el paso ${paso}: ${mensaje(lanzado)}`;
       const fin = detener({ nombre, paso, causa });
       porEtapa.push({ etapa: nombre, resultado: fin.resultado, paso, causa });
