@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T00:00:00-03:00",
+  "paso": "pruebas",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "ZONAS y ES_TEST", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Las pruebas .test.mjs con node:test no las corre pnpm test: hasta que exista replica:check el gate sale verde sin probarlas.",
+      "firma": "tests/replica-mjs-fuera-del-gate",
+      "prevencion": "Correr node --test sobre los archivos de replica/ en construcción, gate y auditoría hasta que el bloque 5 agregue el paso.",
+      "evidencia": [
+        { "ruta": "vitest.config.mts", "extracto": "include: [\"src/**/*.test.ts\"]" },
+        {
+          "comando": "node --test replica/runner.test.mjs replica/etapas.test.mjs",
+          "extracto": "# tests 36 / # pass 0 / # fail 36"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Correr las pruebas nuevas contra una implementación desechable en el scratchpad comprueba que no traen errores de armado antes de cerrarlas con candado.",
+      "firma": "tests/validar-rojo-con-referencia-desechable",
+      "evidencia": [
+        {
+          "comando": "node --test runner.test.mjs etapas.test.mjs (copia en el scratchpad)",
+          "extracto": "# pass 36 / # fail 0"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "probador-rojo-03",
+      "tipo": "regla_aplicada",
+      "resumen": "El candado rechazó un cp con comodín sobre replica/; hay que nombrar los archivos exactos.",
+      "firma": "comandos/candado-rechaza-comodin",
+      "evidencia": [
+        {
+          "comando": "cp replica/*.test.mjs <scratchpad> (dentro de un comando compuesto)",
+          "extracto": "el comodín alcanza archivos fuera de lo que probador-rojo puede escribir: nombra los archivos exactos"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}
