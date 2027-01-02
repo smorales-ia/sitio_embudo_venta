@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T15:10:00Z",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3, §4 y §5 (C1..C15)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Premisa medida y Cn sin test", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/bloques/5/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/plantillas/03-construccion.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué escribe el constructor cuando un bloque reabierto ya cumple todos sus criterios y no hay código por construir?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md", ".fabrica/plantillas/03-construccion.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48 y FA-172: antes de construir se midieron C1 a C15 en la rama; todos cumplen (C15 ya entró en 36c5eb9), así que la vuelta no toca código y el BLOQUEADO del informe anterior ya no rige.",
+      "firma": "factory/bloque-reabierto-sin-rojo",
+      "evidencia": [
+        { "comando": "pnpm replica:check", "extracto": "# tests 119 / # pass 119 / # fail 0 (código 0)" },
+        { "comando": "node scripts/fabrica/config.mjs ver --clave gate.completo", "extracto": "[\"typecheck\",\"lint\",\"test\",\"replica:check\",\"test:hooks\",\"brain:check\",\"spec:check\",\"build\"]" },
+        { "comando": "node scripts/fabrica/config.mjs ver --clave riesgo.reglas_proyecto", "extracto": "16 reglas; la última {\"nivel\":\"medio\",\"patron\":\"replica/**\",\"excepto_tests\":true}" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "La captura de un bloque reabierto choca de nombre con la de su primera vuelta (03-constructor-bloque5-vuelta1.json): se usó el sufijo -reapertura, como hizo el probador, pero el flujo no lo fija.",
+      "firma": "factory/captura-de-bloque-reabierto",
+      "prevencion": "Que referencia.md §Tanda nombre el sufijo de las capturas de un bloque reabierto (p. ej. -reapertura) para no pisar la de la vuelta original.",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/aprendizajes/02-probador-rojo-bloque5-reapertura.json" },
+        { "ruta": ".fabrica/tareas/162/aprendizajes/03-constructor-bloque5-vuelta1.json" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

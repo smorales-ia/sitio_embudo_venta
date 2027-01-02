@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:35:00Z",
+  "paso": "aprobacion-bloque3-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[2] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "comando node --test · tabla Cn", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "§Criterios · §Desvíos · §Notas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-67 tope · S5 (300-301)", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "enviar/sinFallar (142-148) · filtrar (154-180) · preparación (214-235)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "La limpieza de un camino de error usó la llamada cruda (cdp.send) en vez del envoltorio con tope (enviar): el tope de cada espera se cumplía en el camino feliz y se perdía justo cuando el otro lado no responde.",
+      "sintoma": "rev-codigo (media) en replica/navegador.mjs:233: el catch de la preparación espera `cdp.send(\"Target.closeTarget\")` sin tope; con Chromium mudo crearPestana no rechaza nunca. Lo mismo en la línea 171 con `await alEscribir(...)`.",
+      "causa_raiz": "El archivo define `enviar` (con tope) y `sinFallar`, pero algunos sitios llaman `cdp.send` directo; C9 prueba la preparación con un CDP que responde error, no con uno que se queda callado, así que ninguna prueba mide la espera del camino de limpieza.",
+      "solucion": "Pendiente: usar `sinFallar(enviar(...))` en la limpieza (como ya hace cerrar()) y envolver alEscribir con conTope.",
+      "prevencion": "Cuando una spec pida «cada espera corta», el criterio de fallo debe incluir un doble que nunca responde (no solo uno que responde error) y el revisor busca cada await sobre la llamada cruda.",
+      "firma": "metodo/tope-perdido-en-camino-de-limpieza",
+      "alcance": "plataforma:node",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-67", "RF-69"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 233, "extracto": "if (esTexto(targetId)) await sinFallar(cdp.send(\"Target.closeTarget\", { targetId }));" },
+        { "ruta": "replica/navegador.mjs", "linea": 299, "extracto": "await sinFallar(enviar(\"Target.closeTarget\", { targetId }));" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "CDP simulado que responde createTarget y attachToTarget y deja colgadas Fetch.enable y Target.closeTarget → crearPestana({ topeMs: 50 }) rechaza en menos de 1 s",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Tercer bloque seguido con pruebas node:test fuera de src/: el gate verde no las corre y el aprobador tuvo que correrlas él (17/17).",
+      "sintoma": "04-gate.json no trae un paso con `node --test replica/navegador.test.mjs`; 02-pruebas.md dice que pnpm test no las corre.",
+      "causa_raiz": "replica:check entra recién en el bloque 5; mientras tanto ningún paso del gate cubre los Cn de replica/.",
+      "solucion": "Se corrió `node --test replica/navegador.test.mjs` en HEAD (sin cambios de código desde el sha del gate): 17/17.",
+      "prevencion": "Si 02-pruebas.md declara un comando fuera de pnpm test, el probador-gate lo agrega como paso de 04-gate.json.",
+      "firma": "factory/gate-no-cubre-pruebas-fuera-de-src",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node --test replica/navegador.test.mjs", "extracto": "# tests 17 # pass 17 # fail 0" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-gate.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "si 02-pruebas.md declara un comando fuera de pnpm test, 04-gate.json trae un paso con ese comando",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

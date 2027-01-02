@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2027-01-01T21:30:00-03:00",
+  "paso": "recepcion",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/issue.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de réplica, salud y Spec", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§7.2, RF-67 a RF-89", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§2, §11.1", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 Tanda B y tandas C a F", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate.completo y riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde está en el INDICE la ruta de código de la réplica (replica/)?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/replica-autonoma/README.md"],
+        "respuesta_hallada_en": "docs/replica-autonoma/02-plan-construccion-tandas.md y 01-diseno-construccion.md §2"
+      },
+      {
+        "pregunta": "¿La migración de la tanda A (replica_corridas, hubspot_espejo) está en supabase/migrations de este checkout?",
+        "donde_busco": ["supabase/migrations/"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "puntero_roto",
+      "resumen": "El INDICE no tiene fila con la ruta de código de la réplica (replica/); solo apunta al README de docs.",
+      "firma": "brain/indice",
+      "evidencia": [
+        { "ruta": "docs/brain/INDICE.md", "linea": 36, "extracto": "Réplica autónoma… → ../replica-autonoma/README.md (sin ruta replica/)" }
+      ],
+      "destino_sugerido": "indice",
+      "destino_ruta": "docs/brain/INDICE.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de «replica/» en docs/brain/INDICE.md",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

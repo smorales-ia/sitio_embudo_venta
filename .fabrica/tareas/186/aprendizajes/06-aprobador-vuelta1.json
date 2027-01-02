@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T05:00:00Z",
+  "paso": "aprobacion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/186/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/05-rev-codigo.json", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "líneas 9, 323-351 (solo Grep)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "En la nube, un grep -cF en Bash con texto de la Spec que lleva «**» lo bloquea el candado (lo lee como comodín); la herramienta Grep con los * escapados mide lo mismo.",
+      "sintoma": "PreToolUse:Bash hook error: el comodín «**solo» alcanza archivos fuera de lo que aprobador puede escribir",
+      "causa_raiz": "candado.mjs trata cualquier token con ** del comando como un glob de ruta, aunque sea parte de un texto buscado",
+      "solucion": "usar Grep (output_mode count o content con -o) con \\*\\* escapados, como ya hicieron probador-rojo y constructor",
+      "prevencion": "las specs de la fábrica que verifican texto con negritas podrían indicar la variante con Grep en vez de grep -cF en Bash",
+      "firma": "comandos/candado-comodin-en-texto",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "grep -cF -- '<frase con **>' docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "extracto": "Bloqueado por el candado de aprobador (.claude/hooks/candado.mjs): el comodín «**solo» alcanza archivos fuera de lo que aprobador puede escribir"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "caso en candado.check.mjs: un comando de solo lectura con '**texto**' entre comillas no se bloquea",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48 y FA-111: la premisa «ya hecho» se midió de nuevo en el disco (C1 a C8) antes de aprobar; el gate sigue vigente porque tras su sha solo cambió la carpeta de la tarea.",
+      "firma": "factory/premisa-ya-hecha",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "git diff --name-only 620eb758295ccc2bc2ed819663c3bf7eeb4bef85 HEAD",
+          "extracto": "solo .fabrica/tareas/186/* (04-gate.json, 05-rev-*.json, aprendizajes, estado.json)"
+        },
+        {
+          "comando": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'",
+          "extracto": "salida vacía"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

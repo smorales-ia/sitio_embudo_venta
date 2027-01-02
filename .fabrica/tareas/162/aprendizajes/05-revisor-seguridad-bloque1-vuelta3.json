@@ -1,0 +1,87 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T01:10:00Z",
+  "paso": "revision",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea (Vueltas)", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-67 §3 y §6; RF-68 §3 SÍ y §6 «Riesgo de seguridad»", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Archivos, Pendientes del aprobador, Notas para los bloques siguientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "pendiente de la vuelta 2 (rev-codigo, etapas.mjs:173)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "seccion": "hallazgos de la vuelta 2, para contrastar con el disco (FA-111)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica autónoma · Railway", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un arreglo de una línea pedido por el aprobador se revisa igual entero: aquí la guardia `pasoFallido &&` cierra un TypeError y no abre red, marca ni clave.",
+      "firma": "tests/guardia-de-undefined-en-cadena-no-abre-puertas",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "replica/etapas.mjs", "linea": 174, "extracto": "const paso = (pasoFallido && pasoFallido.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? \"correr\";" },
+        { "comando": "git show 515d8d6 --stat -- replica/", "extracto": "replica/etapas.mjs | 3 +- · 1 file changed" },
+        { "comando": "git diff 515d8d689cedf108f38e2263a45c51bd76392334 HEAD --name-only", "extracto": ".fabrica/tareas/162/04-gate.json · aprendizajes/04-probador-gate-bloque1-vuelta3.json · estado.json · tanda.md" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node --test replica/etapas.test.mjs en verde (18/18) y, con un módulo `{ pasos: [\"a\"], correr: async () => { throw undefined; } }`, `correrCadena` resuelve con `resultado === \"NO CORRIÓ\"` y `paso === \"correr\"` sin lanzar.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-68"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "En una vuelta 3 sin hallazgos nuevos, el informe repite los bajos heredados con su línea actual (se mueven cuando la vuelta agrega comentarios) y la captura prueba que el revisor corrió.",
+      "firma": "factory/hallazgos-heredados-con-linea-al-dia",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "solucion": "Antes de copiar un hallazgo de la vuelta anterior, releer la línea en el disco: el comentario nuevo de la vuelta 3 movió `mensaje(lanzado)` de etapas.mjs:174 a :175. Un hallazgo con línea vieja no es «evidencia verificable».",
+      "evidencia": [
+        { "ruta": "replica/etapas.mjs", "linea": 175, "extracto": "const causa = `la etapa ${nombre} se detuvo en el paso ${paso}: ${mensaje(lanzado)}`;" },
+        { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "linea": 34, "extracto": "vuelta 2 citaba la línea 174 para la misma causa cruda" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": []
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "La batería de grep de secretos, hosts reales, datos personales y accesos a entorno/red sobre el diff completo vuelve a dar vacío en la vuelta 3; C20 sigue en 0 y 0.",
+      "firma": "secretos/bateria-grep-del-diff-por-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -U0 | grep '^+' | grep -iE 'sb_secret_|eyJ…|Bearer …|x-api-key: …|hooks.slack|api_key=|password=|pat-|xox[bp]-|AKIA|ghp_|BEGIN'", "extracto": "(vacío)" },
+        { "comando": "grep -cE 'railway\\.app|supabase\\.co|iapro\\.cl' replica/runner.test.mjs replica/etapas.test.mjs", "extracto": "replica/runner.test.mjs:0 · replica/etapas.test.mjs:0" },
+        { "comando": "grep -nE 'process\\.env|globalThis\\.fetch|console\\.|process\\.stdout|child_process|eval\\(|spawn' replica/{runner,etapas,evidencia,resultado,topes}.mjs", "extracto": "replica/runner.mjs:193: escribir = (texto) => process.stdout.write(…) (inyectable)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los mismos comandos sobre el diff de cada vuelta siguiente del bloque deben seguir dando vacío y 0/0.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RN-28", "RN-32"]
+    }
+  ]
+}

@@ -233,6 +233,12 @@
         "patron": "src/lib/salidas.ts",
         "motivo": "cola de salida: decide qué se le manda al CRM, al correo y a las redes de producción",
         "excepto_tests": true
+      },
+      {
+        "nivel": "medio",
+        "patron": "replica/**",
+        "motivo": "réplica autónoma del embudo: el runner escribe en el ambiente dev y manda el navegador (Spec §7)",
+        "excepto_tests": true
       }
     ]
   },
@@ -241,6 +247,7 @@
       "typecheck",
       "lint",
       "test",
+      "replica:check",
       "test:hooks",
       "brain:check",
       "spec:check",

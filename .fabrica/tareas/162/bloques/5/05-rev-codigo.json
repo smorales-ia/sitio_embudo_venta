@@ -1,0 +1,13 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/kit.mjs",
+      "linea": 135,
+      "detalle": "De `recordatorios` solo se revisa que sea una lista. Un kit nuevo con un recordatorio sin `asunto_clave`, o con una clave fuera de src/content, se acepta, aunque RN-34 pide que cada texto de la ficha cite su clave. La spec §3 solo exige revisar textos y botones, así que ningún criterio falla y el primer kit trae las dos claves.",
+      "sugerencia": "En la tanda que compare el asunto (etapa de recordatorios), revisar en `revisarFicha` que cada `recordatorios[i].asunto_clave` empiece con PREFIJO_CLAVE y nombrarlo en `faltantes`, con su caso en kit.test.mjs escrito en la etapa de pruebas."
+    }
+  ]
+}

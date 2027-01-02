@@ -1,0 +1,80 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T21:10:00-03:00",
+  "paso": "spec",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "versión anterior", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "§3 NO línea 74", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "seccion": "§3", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-69, RF-90, RN-28, RN-29, RN-32, RNF-06, RNF-09, RNF-10", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2, §7.7, §7.9", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§6.1", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 tandas B a F", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Existen specs de #163, #164 o #166 para confirmar las líneas del NO que les dejan el resto del contrato de la pestaña y la lectura diaria de production?",
+        "donde_busco": [".fabrica/tareas/163/", ".fabrica/tareas/164/", ".fabrica/tareas/166/"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "La respuesta RF-69 · P2 fija la foto base sin argumento, distinto del diseño §6.1 (foto(nombre)); el rótulo lo pone INT-1 al envolverla con capturaLimpia.",
+      "firma": "spec/foto-sin-argumento",
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 271, "extracto": "pedir({ metodo, ruta, cuerpo, cabeceras }) ... · foto(nombre)" },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 29, "extracto": "La `foto` base no lleva argumento." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/navegador.test.mjs › C13 (foto.length === 0)",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-69", "RF-73"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "regla_aplicada",
+      "resumen": "DF-063: RF-67 deja a RF-69 «quién enciende la marca ya escribió»; la spec anterior no lo tenía en su SÍ e INT-1 lo tomó como sin dueño. Ahora el aviso alEscribir entra al SÍ de RF-69 (C16).",
+      "firma": "spec/tanda-lo-que-te-dejan-en-el-si",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "linea": 74, "extracto": "quién enciende la marca «ya escribió» al ver el primer `POST /api/lead` (→ #162 · RF-69 · Spec §7.2)" },
+        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "linea": 29, "extracto": "el SÍ de RF-69 no lo trae: sin dueño en la tanda, lo toma INT-1 (DF-063)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RN-28 pide que el runner lea production (GET / y GET /api/salud) una vez al día, pero RF-90 (§7.7), al que la respuesta RF-74 · P1 lo asigna, nombra GET /api/salud de los dos ambientes y no GET /; la Spec no dice quién hace GET / en production.",
+      "firma": "spec/rn28-lectura-production-get-raiz",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 507, "extracto": "en `production` solo hace `GET /` y `GET /api/salud` una vez al día" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 488, "extracto": "Lee `GET /api/salud` de los dos ambientes" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-28", "RF-90"]
+    }
+  ]
+}

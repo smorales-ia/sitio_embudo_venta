@@ -1,0 +1,80 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T23:59:00-03:00",
+  "paso": "spec",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "seccion": "§3 y §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "seccion": "capturaLimpia", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "foto y C13", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.1 y §7.2 (líneas 423-448)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§5.3, §6 y §6.1", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 issues de las tandas C, D y E (líneas 222-265)", "util": "si" },
+      { "ruta": "supabase/replica/20270101120000_replica.sql", "seccion": "bucket replica", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué forma tiene el parámetro marca de correrCadena que fija la Respuesta RF-68 · P1?",
+        "donde_busco": [".fabrica/tareas/162/issue.md §Respuestas", ".fabrica/tareas/162/01-spec-RF-67.md §3"],
+        "respuesta_hallada_en": "la respuesta solo nombra el parámetro; RF-67 habla de una marca «ya escribió» sin forma. La spec supone { encender() } (S2) y deja a INT-1 unir otra forma"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Con la Respuesta de RF-74, antesDeEscribir cuenta como escritura del lead solo si no trae descripción, no trae desde o desde no es supabase; la subida de imágenes no enciende la marca.",
+      "firma": "spec/replica-desde-supabase-no-cuenta",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 27, "extracto": "Cuenta como escritura del lead solo un antesDeEscribir con desde distinto de supabase o sin desde (falla cerrada)" },
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "extracto": "C8 y S1" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/etapas.test.mjs › C8",
+      "severidad": "media",
+      "confianza": "medida",
+      "reglas_relacionadas": ["RF-67", "RF-68", "RF-74"],
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Una respuesta que fija una firma nombrando un parámetro sin su forma (marca) deja un supuesto entre bloques: conviene pedir la forma junto con el nombre.",
+      "firma": "factory/respuesta-firma-sin-forma",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 22, "extracto": "RF-67 fija correrCadena({ etapa, etapas, pestana, email, corrida, supabase, cargarEtapa, fetchImpl, marca })" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "En la spec de la cadena, el cargador de prueba da por omisión un módulo de un paso para cada etapa: sin eso, los casos que nombran solo contacto o preguntas se cortan en entrada.",
+      "firma": "spec/replica-cargador-prueba-por-omision",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "extracto": "«Cargador de prueba» = da, para cada etapa, un módulo simulado congelado { pasos: [\"revisar\"], correr(contexto) }" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/etapas.test.mjs › C5 y C6",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

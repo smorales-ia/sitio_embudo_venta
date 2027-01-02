@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 162,
+  "fecha": "2027-01-02T12:00:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo y entorno de build", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos (FA-131, FA-138, FA-141)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 4", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "En el bloque 4, vuelta 1, los siete pasos del gate completo quedaron en verde sin reinstalar: node_modules existía y package.json y pnpm-lock.yaml no cambian frente a origin/dev, así que install no corrió.",
+      "firma": "gate-bloque4-sin-install",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "package.json", "seccion": "sin cambios frente a origin/dev" }
+      ]
+    }
+  ]
+}

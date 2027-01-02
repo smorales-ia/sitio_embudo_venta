@@ -1,0 +1,55 @@
+{
+  "version": 3,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T14:45:00Z",
+  "paso": "pruebas",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/5/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/08-auditoria.md", "util": "si" },
+      { "ruta": "replica/kit.test.mjs", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué hace el probador en rojo cuando un bloque reabierto ya está construido y no puede haber rojo?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Bloque 5 de #162 reabierto: C1 a C15 ya cumplen, no hay rojo posible; el flujo no dice qué hace el probador en ese caso.",
+      "firma": "factory/bloque-reabierto-sin-rojo",
+      "evidencia": [
+        { "comando": "pnpm replica:check", "extracto": "# tests 119 / # pass 119 / # fail 0 (código 0)" },
+        { "comando": "node scripts/fabrica/config.mjs ver --clave gate.completo", "extracto": "[\"typecheck\",\"lint\",\"test\",\"replica:check\",\"test:hooks\",\"brain:check\",\"spec:check\",\"build\"]" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "El candado del probador-rojo toma el «?» de una expresión ternaria en node -e como comodín y rechaza el comando de verificación que trae la spec (C14).",
+      "firma": "factory/candado-ternario-como-comodin",
+      "evidencia": [
+        { "comando": "node -e \"... process.exit(<condicion> ? 0 : 1)\"", "extracto": "Bloqueado por el candado de probador-rojo: el comodín «?» alcanza archivos fuera de lo que probador-rojo puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "caso en el test del candado: node -e con un operador ternario no cuenta como comodín de ruta",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T04:10:00Z",
+  "paso": "spec",
+  "issue": 186,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Carril de la tarea, Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-42, RF-43, RF-44, RF-50, RF-51, RN-15", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "línea 9 y §6.3 a §6.5 (líneas 320-352)", "util": "si" },
+      { "ruta": "docs/embudo-escritura/01-diseno-construccion.md", "seccion": "Grep n8n + CRM", "util": "parcial" },
+      { "ruta": "scripts/fabrica/alcance.mjs", "seccion": "leerTabla, clasificar", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos, revisarGit", "util": "si" },
+      { "ruta": ".fabrica/plantillas/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo se escribe la tabla «Archivos a tocar» de una tarea cuya premisa ya está cumplida y no cambia ningún archivo?",
+        "donde_busco": [".claude/skills/spec-factory/SKILL.md", ".claude/skills/fabrica/referencia.md", ".fabrica/brain/reglas.md (FA-48)", "scripts/fabrica/alcance.mjs", ".fabrica/tareas/*/01-spec*.md"],
+        "respuesta_hallada_en": "No hay regla: alcance.mjs clasificar() pone el carril «completo» cuando no hay archivos («no hay archivos que clasificar»)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "leccion",
+      "resumen": "Una tarea ya hecha (FA-48) deja la tabla §4 vacía y alcance.mjs la manda al carril completo, con probador-rojo y 4 revisores para un diff sin archivos.",
+      "firma": "factory/spec-sin-archivos-carril-completo",
+      "sintoma": "La spec de #186 no tiene filas en §4 porque la decisión ya entró a la Spec con el PR #214; el carril calculado sería «completo».",
+      "causa_raiz": "clasificar() trata «sin archivos» igual que «no se sabe qué tocará» y no hay un camino para cerrar una tarea cuya premisa ya está cumplida.",
+      "solucion": "La spec deja §4 vacía, criterios de solo comando (grep y git diff vacío) y un aviso al director en Riesgos.",
+      "prevencion": "Que la fábrica tenga un cierre «premisa cumplida» (o que §4 vacía con criterios de comando dé el carril sin-codigo) en vez de pasar por las 9 etapas.",
+      "evidencia": [
+        { "ruta": "scripts/fabrica/alcance.mjs", "linea": 108, "extracto": "if (!propias.length) { completo = true; motivos.push('no hay archivos que clasificar') }" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en alcance.check.mjs: una spec con §4 sin filas y todos los Cn con Verifica de comando da carril sin-codigo (o un resultado «premisa cumplida»).",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory",
+      "candidata_fabrica": true
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "regla_aplicada",
+      "resumen": "La premisa se midió antes de escribir (FA-48): los seis requisitos y los cinco supuestos ya están en la Spec; la spec solo los comprueba con grep.",
+      "firma": "metodo/premisa-medida",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 9, "extracto": "con su confirmación en el issue #186" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 325, "extracto": "las manda la propia app** en esa misma pasada" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los grep -cF de C1 a C7 de 01-spec.md devuelven 1.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-42", "RF-43", "RF-44", "RF-50", "RF-51", "RN-15"]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "La respuesta del responsable vino al final del cuerpo sin el título «Respuestas»; se aplicó igual como respuesta (spec-factory §Respuestas).",
+      "firma": "spec/respuestas-sin-titulo",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/186/issue.md", "linea": 32, "extracto": "Sí: pasa todo esto a la Spec. Los 5 supuestos quedan confirmados tal cual, sin cambios." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

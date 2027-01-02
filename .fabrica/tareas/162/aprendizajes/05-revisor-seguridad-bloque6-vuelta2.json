@@ -1,0 +1,122 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T03:05:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea (vueltas: informe igual + captura nueva)", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "INT-1 §3 (tomarFoto, enviar, autorizar), §5 C1–C16", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Vuelta 2: pendientes atendidos y «Notas fuera de alcance»", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha y pasos (sin replica:check)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "seccion": "vuelta 1: hallazgos a contrastar con el disco (FA-111)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "pendientes, descartes[0] y deuda[] de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/tanda.md", "seccion": "bloque 5 PARCIAL: replica:check no está en gate.completo", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "§Respuestas INT-1 · P1 y P2, RF-73 · P1, RF-74 · nota", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json", "seccion": "batería de grep para repetirla", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": "factory.config.json", "seccion": "gate.completo, riesgo.reglas_proyecto, plataformas", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica fuera de src/ · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica (RN-28, RNF-11); clave solo en apikey", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Qué mira cada agente (log por nombre, no valor)", "util": "parcial" },
+      { "ruta": "replica/runner.mjs", "seccion": "entero (477 líneas)", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "entero (525)", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "entero (254)", "util": "si" },
+      { "ruta": "replica/evidencia.mjs", "seccion": "entero (46)", "util": "si" },
+      { "ruta": "replica/integracion.test.mjs", "seccion": "entero (711)", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "entero (416): orden de barreras en arrancar y antesDeEscribir", "util": "si" },
+      { "ruta": "replica/limpiador.mjs", "seccion": "entero (247): ocultarPorCdp, protegerFetch, capturaLimpia", "util": "si" },
+      { "ruta": "replica/ambientes.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Quién corre la suite de pruebas de una carpeta nueva (replica/**/*.test.mjs) mientras su paso todavía no entra a gate.completo porque factory.config.json está bajo candado?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md §Carril y §Contrato de riesgo", ".fabrica/tareas/162/04-gate.json", "factory.config.json → gate.completo"],
+        "respuesta_hallada_en": "En ningún lado: 04-gate.json no la corrió (sus 7 pasos son los de gate.completo) y tanda.md deja el paso como reparación pendiente del bloque 5. La corrí yo (pnpm replica:check → 119/119) para tener evidencia; el auditor debería hacer lo mismo sobre la tanda."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El hallazgo de la vuelta 1 (pestana.enviar sin lista blanca) se cerró con una lista de una sola orden CDP y falla cerrada; verificado en el código y con la suite en verde.",
+      "sintoma": "navegador.mjs:19 `ORDENES_DE_LA_PESTANA = Object.freeze([\"Runtime.evaluate\"])` y :304 rechaza con «la pestaña no admite esa orden» antes de `enviar(metodo, params, sesion)`; los callers internos (Fetch.enable, Target.*, Emulation.*, Page.captureScreenshot) siguen por el `enviar` local de la línea 144.",
+      "solucion": "Queda sin prueba propia porque los tests del bloque estaban bajo candado en la vuelta 2: la deuda[1] del aprobador la lleva al probador de la tanda C.",
+      "prevencion": "Cuando un revisor pide un control nuevo en una vuelta sin probador-rojo, el aprobador anota en la misma vuelta la prueba que falta y a quién le toca; si no, el control nace sin guardia que lo proteja de una regresión.",
+      "firma": "secretos/cdp-enviar-sin-lista-blanca",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 304, "extracto": "if (!ORDENES_DE_LA_PESTANA.includes(metodo)) return Promise.reject(new Error(\"la pestaña no admite esa orden\"));" },
+        { "comando": "grep -n 'enviar(' replica/*.mjs | grep -v '\\.test\\.mjs' | grep -v '^replica/navegador.mjs'", "extracto": "replica/limpiador.mjs:241:      respuesta = await enviar(\"Runtime.evaluate\", { expression });" },
+        { "comando": "grep -n 'no admite\\|Fetch.disable' replica/navegador.test.mjs replica/integracion.test.mjs", "extracto": "(vacío: el control no tiene prueba propia)" },
+        { "comando": "pnpm replica:check", "extracto": "# tests 119 · # pass 119 · # fail 0" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/navegador.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: `pestana.enviar(\"Fetch.disable\")` rechaza y el CDP simulado no recibe esa orden; `pestana.enviar(\"Runtime.evaluate\", …)` pasa con el sessionId de la pestaña.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-69", "RN-29"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Sigue abierta la decisión de Sergio sobre la foto limpia: hoy los valores de los secretos de dev viajan como literales a la página en cada paso; el código no cambió y el descarte con razón de la vuelta 1 se mantiene.",
+      "sintoma": "runner.mjs:378-379 `capturaLimpia({ limpiador, ocultar: ocultarPorCdp(deLaEtapa?.enviar) })` con el limpiador de `env` (línea 322); limpiador.mjs:221 inserta `limpiador.valores()` en la `expression` del Runtime.evaluate; navegador.mjs:74 deja pasar toda lectura a cualquier host (terceros en el mismo mundo).",
+      "causa_raiz": "INT-1 §3 fija el enganche literal de la Respuesta RF-73 · P1 y RF-73 C12/C14 exigen la lista vigente completa en una sola llamada: cambiarlo es cambiar la Spec, no el código.",
+      "solucion": "Pregunta a Sergio en «Pendientes» del PR, antes de activar la réplica en dev: (a) mundo aislado (`Page.createIsolatedWorld`), (b) limpiador de pantalla sin la clave de Supabase ni tokens, (c) aceptar el riesgo mientras corra solo en dev. (a) o (b) en la tanda C con su spec.",
+      "prevencion": "Un hallazgo `media` descartado por alcance se vuelve a informar en cada vuelta mientras el código no cambie, para que el PR lo herede como pregunta y no se pierda entre bloques.",
+      "firma": "secretos/runtime-evaluate-mundo-principal-con-terceros",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 379, "extracto": "capturaLimpia({ limpiador, ocultar: ocultarPorCdp(deLaEtapa?.enviar), capturar: () => deLaEtapa.foto() })" },
+        { "ruta": "replica/limpiador.mjs", "linea": 221, "extracto": "const valores = ${JSON.stringify(lista)};" },
+        { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "linea": 14, "extracto": "razon: Fuera del alcance SÍ: la spec de la tarea fija el mecanismo y cambiarlo es cambiar la Spec … Va OBLIGATORIO en «Pendientes» del PR como pregunta a Sergio" },
+        { "comando": "git diff 8c8305e HEAD -- replica/runner.mjs | grep -n 'tomarFoto\\|ocultarPorCdp'", "extracto": "(vacío: la vuelta 2 no tocó ese enganche)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'createIsolatedWorld\\|contextId' replica/*.mjs → hoy vacío; la decisión (a) lo haría aparecer en limpiador.mjs o navegador.mjs.",
+      "severidad": "media",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-73", "RF-69", "RN-32"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Cuando el paso de pruebas de una carpeta nueva todavía no entra a gate.completo (config bajo candado), el gate en verde no prueba esa carpeta: el revisor corre la suite él mismo y lo deja escrito.",
+      "sintoma": "04-gate.json → 7 pasos (typecheck, lint, test, test:hooks, brain:check, spec:check, build); `pnpm test` es vitest sobre src/**/*.test.ts y no toca replica/**/*.test.mjs; factory.config.json → gate.completo sin replica:check (tanda.md: reparación pendiente del bloque 5).",
+      "causa_raiz": "La spec del bloque 5 pide cambiar factory.config.json, ruta fija del candado sin llave de tanda; el bloque quedó PARCIAL y el paso nuevo del gate no existe mientras Sergio no lo agregue.",
+      "solucion": "Correr `pnpm replica:check` en la revisión (119/119 en esta vuelta) y nombrarlo en el informe; el auditor debería repetirlo sobre la tanda completa.",
+      "prevencion": "Si una tanda agrega un paso al gate que la fábrica no puede escribir sola, el probador-gate corre ese paso a mano desde el primer bloque que lo necesite y lo anota en 04-gate.json como paso extra, aunque no esté en gate.completo.",
+      "firma": "tests/suite-fuera-del-gate-la-corre-el-revisor",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/04-gate.json", "linea": 8, "extracto": "{ \"nombre\": \"test\", \"ok\": true, \"resumen\": \"928/928 tests en 73 archivos (TZ=UTC).\" }" },
+        { "comando": "grep -n 'replica:check' package.json factory.config.json", "extracto": "package.json:12:    \"replica:check\": \"node --test \\\"replica/**/*.test.mjs\\\"\"  (factory.config.json: sin coincidencias)" },
+        { "comando": "pnpm replica:check", "extracto": "# tests 119 · # pass 119 · # fail 0" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-gate.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs avisa si la spec del bloque nombra un script de package.json que no está en gate.completo y 04-gate.json no lo lista como paso extra.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-82"]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T03:05:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "pendientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3 SÍ (enviar en la pestaña, tomarFoto)", "util": "si" },
+      { "ruta": "replica/integracion.test.mjs", "seccion": "C12 (uso de pestana.enviar)", "util": "si" },
+      { "ruta": "replica/limpiador.mjs", "seccion": "ocultarPorCdp", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "antesDeEscribir con autorizar", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: antes de cerrar pestana.enviar a una lista blanca se buscó quién la llama (ocultarPorCdp con Runtime.evaluate y C12 del test de integración); por eso la lista es solo Runtime.evaluate y la suite siguió en 119/119.",
+      "firma": "codigo/lista-blanca-medida-por-sus-usos",
+      "evidencia": [{ "ruta": "replica/navegador.mjs", "extracto": "const ORDENES_DE_LA_PESTANA = Object.freeze([\"Runtime.evaluate\"]);" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Un corte por tiempo que envuelve una función async tiene que volver a mirar si sigue viva después de cada await que espera a otro (aquí, el permiso de la guardia): mirar solo al entrar deja que la función siga a su escritura cuando el corte llegó durante la espera.",
+      "firma": "codigo/corte-por-tope-tras-await",
+      "prevencion": "En todo enganche envuelto por un tope: comprobar la marca de corte antes y después de cada await que no controla el envoltorio.",
+      "evidencia": [{ "ruta": "replica/runner.mjs", "extracto": "const permiso = await contexto.antesDeEscribir(escritura);" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado: eslint sobre la carpeta replica/ lo bloqueó por contener un test bajo candado; se nombraron los archivos exactos tocados (runner.mjs y navegador.mjs) y las comprobaciones extra fueron scripts en el directorio temporal, sin tocar integracion.test.mjs.",
+      "firma": "factory/candado-nombrar-archivos-exactos",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/03-construccion.md", "extracto": "`pnpm exec eslint replica/runner.mjs replica/navegador.mjs` → 0" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

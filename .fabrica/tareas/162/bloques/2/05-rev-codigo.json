@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/barreras.mjs",
+      "linea": 26,
+      "detalle": "NO_CORRIO, DETENIDO y sus códigos 1 y 3 quedan con dos fuentes: aquí y en replica/resultado.mjs (FA-05). Hoy calzan. No se puede importar porque la spec (§3 SÍ y C19) exige que todo import empiece con «node:».",
+      "sugerencia": "Sin cambio en este bloque. En INT-1, una prueba que compare resultado y codigo de la guardia con NO_CORRIO, DETENIDO y codigoDe de replica/resultado.mjs."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/barreras.mjs",
+      "linea": 126,
+      "detalle": "esEscrituraDelLead repite la función privada de replica/etapas.mjs línea 54 (misma semántica). La spec deja la unión fuera de este bloque (§3 NO).",
+      "sugerencia": "Sin cambio en este bloque. En INT-1, replica/etapas.mjs importa esEscrituraDelLead desde ./barreras.mjs y borra su copia."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/barreras.mjs",
+      "linea": 176,
+      "detalle": "Los dos GET de B-03 siguen redirecciones. Una redirección de /api/salud haría valer la salud de otro origen, y en la consulta de leads el header apikey (no es Authorization) puede viajar al destino de la redirección.",
+      "sugerencia": "Agregar redirect: \"error\" a las opciones de los dos fetchImpl (líneas 176 y 191). Cae en el catch y la barrera falla cerrada; las pruebas no cambian."
+    }
+  ]
+}

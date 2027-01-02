@@ -1,0 +1,49 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "cambios",
+  "bloque": "6/6",
+  "vuelta": 2,
+  "sha_revisado": "8f3f31cc137c08cb3114e24be54a4e0adb9cc31b",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "replica/runner.mjs",
+      "linea": 379,
+      "detalle": "Persiste de la vuelta 1 (la vuelta 2 no lo tocó: el aprobador lo descartó con razón, `06-aprobacion.json` → `descartes[0]` y `deuda[0]`). `tomarFoto` conecta `capturaLimpia({ limpiador, ocultar: ocultarPorCdp(deLaEtapa?.enviar) })` con el limpiador completo creado con `env` (línea 322). En cada paso de cada etapa, `ocultarPorCdp` (replica/limpiador.mjs:221) inserta `limpiador.valores()` —los valores crudos y codificados de `SUPABASE_SECRET_KEY`, `N8N_HMAC_SECRET` y `CALENDLY_WEBHOOK_SECRET` de `dev`— en la `expression` de un `Runtime.evaluate` que corre en el mundo principal de la página, donde también corre el JavaScript de terceros que el filtro deja leer (replica/navegador.mjs:74 deja pasar toda lectura a cualquier host). No es una fuga hoy: solo secretos de `dev`, la réplica no corre hasta que Sergio la active y esta tanda no trae etapas reales. Choca con el innegociable 2 de CLAUDE.md (un secreto nunca va al cliente) y no se puede cerrar en este bloque sin cambiar RF-73 C12/C14 e INT-1 §3.",
+      "sugerencia": "Mantener el descarte con su razón escrita y llevarlo OBLIGATORIO a «Pendientes» del PR como pregunta a Sergio antes de la primera corrida real en `dev`, con las tres opciones ya medidas: (a) evaluar la `expression` en un mundo aislado (`Page.createIsolatedWorld` → `contextId`, una llamada más antes de la primera foto); (b) un limpiador de pantalla con `env` sin `SUPABASE_SECRET_KEY` ni tokens de API; (c) aceptar el riesgo por escrito mientras la réplica corra solo en `dev`. (a) o (b) van a la tanda C con su spec."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 304,
+      "detalle": "La lista blanca de `pestana.enviar` (`ORDENES_DE_LA_PESTANA`, solo `Runtime.evaluate`; una orden distinta rechaza con «la pestaña no admite esa orden» sin mandar nada) cierra el hallazgo `media` de la vuelta 1 y queda bien: comparación exacta de texto, falla cerrada también con un `metodo` que no es texto, y las órdenes internas (`Fetch.enable`, `Target.*`, `Emulation.*`, `Page.captureScreenshot`) siguen por el `enviar` local de la línea 144. Pero es un control de seguridad sin prueba propia: `grep -n 'no admite\\|Fetch.disable' replica/navegador.test.mjs replica/integracion.test.mjs` → vacío (los tests del bloque estaban bajo candado en esta vuelta). Ya está en `deuda[1]` del aprobador.",
+      "sugerencia": "Que la deuda siga nombrada en «Pendientes» del PR para el probador de la tanda C: un caso en la prueba de RF-69 donde `pestana.enviar(\"Fetch.disable\")` rechaza y el CDP simulado no recibe esa orden, y `enviar(\"Runtime.evaluate\", …)` sigue pasando con el `sessionId` de la pestaña."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 347,
+      "detalle": "Sin cambios desde la vuelta 1 (`deuda[3]` del aprobador): `crearGuardia({ …, fetchImpl })` recibe el `fetchImpl` crudo y el envuelto con `protegerFetch` (`protegido`, línea 383) solo llega a la cadena. Por la línea de comandos no importa (`principal` envuelve `globalThis.fetch` en la línea 434 antes de que `correrReplica` tome su valor por omisión) y las dos URL de B-03 (replica/barreras.mjs:176 y 191) llevan solo la dirección del ambiente, `select=id` y el email centinela (`centinela@replica.invalid`, valor de prueba). Sin fuga; es coherencia: una sola puerta de red limpia para toda la corrida.",
+      "sugerencia": "Crear `protegido` antes de la guardia y pasárselo también a `crearGuardia`; con ello toda salida de red de `correrReplica` pasa por el mismo limpiador aunque alguien la llame sin `principal`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/limpiador.mjs",
+      "linea": 184,
+      "detalle": "Deuda heredada del bloque 4, no cerrada en INT-1 (`deuda[4]` del aprobador): `protegerFetch` deja pasar sin limpiar una entrada `Request` y cuerpos `URLSearchParams`, `FormData` o `ReadableStream`. En esta tanda no hay hueco: los únicos `fetch` de la corrida son los dos GET sin cuerpo de B-03 y el POST de la imagen con `Uint8Array` (replica/evidencia.mjs:36-40, que debe pasar binario tal cual).",
+      "sugerencia": "Para #163 (las etapas empiezan a llamar `fetchImpl` con cuerpos): rechazar en `protegerFetch` lo que no sea `string`/`URL` y cuerpo `string`/`Uint8Array`/`null` (falla cerrada, RNF-09), con su caso en C11 de RF-73."
+    }
+  ],
+  "revisado": {
+    "diff_vuelta_2": "git diff 8c8305e HEAD ':(exclude).fabrica' → replica/navegador.mjs (+9/−1: ORDENES_DE_LA_PESTANA y la comprobación en pestana.enviar) y replica/runner.mjs (+50/−35: sigueViva() antes y después del await de la guardia en cargadorConCota; revisarAntesDeAbrir(args, etapas) única para correr y correrReplica). Ningún test tocado en la vuelta (los de los bloques 1 a 5 siguen intactos, referencia.md §Tanda). Los cinco archivos del bloque 6 leídos enteros otra vez (runner 477, navegador 525, etapas 254, evidencia 46, integracion.test 711) más barreras.mjs, limpiador.mjs y ambientes.json.",
+    "gate": "git diff 8f3f31c HEAD --name-only ':(exclude).fabrica' → vacío: el sha de 04-gate.json es el código revisado. El gate no corre la suite de la réplica (factory.config.json → gate.completo sin replica:check: bloque 5 PARCIAL, ruta fija del candado), así que la corrí: pnpm replica:check → # tests 119 · # pass 119 · # fail 0. grep -cE 'railway\\.app|supabase\\.co|iapro\\.cl|node:net|node:http' replica/integracion.test.mjs → 0 (C13).",
+    "resueltos_de_la_vuelta_1": "navegador.mjs:296 (enviar sin lista blanca, media) → resuelto en navegador.mjs:19 y 304; los callers internos siguen por el enviar local (grep 'enviar(' replica/*.mjs sin tests: limpiador.mjs:241 es el único externo, con Runtime.evaluate). runner.mjs:92 (sigueViva tras la guardia, de rev-codigo) no cambia la seguridad: si la cota vence mientras la guardia responde ok, etapas.mjs:127-129 ya encendió la marca antes del corte, así que la corrida dice DETENIDO y no NO CORRIÓ (falla hacia el lado seguro: «tocado» aunque no se escribió); el constructor lo dejó anotado para la tanda C.",
+    "secretos": "Líneas agregadas del bloque 6 (3750701..HEAD, sin .fabrica) filtradas por sb_secret_, eyJ…, pat-, ghp_, Bearer, x-api-key, hooks.slack, supabase.co, railway.app, iapro.cl, hubapi, NEXT_PUBLIC_, api_key, apikey, token, secret, password → solo nombres de variables, los ficticios de baja entropía que fija la spec §5 (base-secreta-ejemplo, hmac-del-transporte, webhook-agenda-falso, valor-ficticio-hubspot) y el texto fijo de RF-73. La clave viaja solo en el encabezado apikey (evidencia.mjs:38, barreras.mjs:193; C9 y C11). Los mensajes de barrera nombran variables, nunca valores (barreras.mjs:315 y 319; C4 (c)). Resumen y cadena pasan por limpiar/limpiarValor en todas las salidas de correrReplica (runner.mjs:323-330, 410, 412). Ningún .env* agregado en la tanda.",
+    "ambientes_y_produccion": "production corta en antesDelNavegador(\"ambiente\") (runner.mjs:351-355) tras arrancar, que en production no llama a la red (barreras.mjs:392-393: sin barreraBase) → C4 y C16 (a): 0 pedidos, 0 aperturas, 0 cargas de etapa. PERFIL_PRODUCTION codificado (barreras.mjs:22) y B-04 rechaza production.perfil = \"escribe\" (C4 (b)). https://iapro.cl solo en ambientes.json (grep -rlF de C15 (b) → replica/ambientes.json). dev escribe solo con marca (B-05 sobre --email o el email generado <caso>-<AAAAMMDD>-<HHMM>@<marca>, runner.mjs:343-345) y tras B-03 antes de cada escritura, incluida cada subida de imagen (C9: GET salud + GET leads antes de cada POST). Nunca DELETE (B-10). El nombre del caso pasa por NOMBRE_CASO antes de cargarKit (runner.mjs:67, 160): sin recorrido de rutas.",
+    "red_real_en_pruebas": "integracion.test.mjs:18 reemplaza globalThis.fetch por un espía que lanza (0 llamadas al cierre, C13); todos los pedidos van a new URL(D).host o pruebas.ejemplo.test; C16 lanza replica/runner.mjs con env: { PATH } y corta antes de la red (production → «ambiente»; dev con email ajeno → B-05 va antes de B-03, barreras.mjs:392). El abridor por omisión (crearAbridor(), /usr/bin/chromium) no se ejecuta en ninguna prueba: crearlo no lanza nada (runner.mjs:235) y las pruebas inyectan el suyo.",
+    "permisos_fabrica": "git diff origin/dev...HEAD --name-only | grep -Ei '^(.claude|.github|scripts/fabrica|scripts/brain)|\\.env|hooks' → vacío. Los archivos de riesgo alto de la tanda (package.json raíz, replica/Dockerfile, replica/package.json) son de bloques anteriores; el bloque 6 no los toca.",
+    "datos_personales": "RUT, +56 9, correos de gmail/hotmail/outlook/iapro/yahoo y «sergio» en las líneas agregadas del bloque 6 → vacío. El kit del caso (bloque 5) trae centinela@replica.invalid y un celular ficticio: valores de prueba obvios. Los 2 datos personales que filtró el issue no reaparecen en el diff.",
+    "adjuntos": "El pedido no trae adjuntos: no existe .fabrica/tareas/162/adjuntos/ ni 00-adjuntos.md (FA-147 no aplica).",
+    "chromium": "lanzarChromium (navegador.mjs:444-525): --remote-debugging-port=0 (solo loopback), perfil temporal en mkdtemp que se borra al cerrar, sin --no-sandbox ni --disable-web-security. crearAbridor cierra CDP y mata Chromium si la pestaña no se prepara (runner.mjs:243-247; C12) y la pestaña devuelta cierra también el proceso (250-256)."
+  }
+}
