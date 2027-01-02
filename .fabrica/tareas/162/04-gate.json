@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "a88adf25f42e13af150add5e7fdb8d808177cbc6",
+  "sha": "83a623ae23e38f97427966c9f31fb4be237dd805",
   "pasos": [
     { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)" },
     { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida, no cuentan)" },
-    { "nombre": "test", "ok": true, "resumen": "928/928 pruebas en 73 archivos (TZ=UTC)" },
+    { "nombre": "test", "ok": true, "resumen": "928/928 pruebas en 73 archivos (TZ=UTC, exit 0)" },
     { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped de 1055 (node --test, exit 0)" },
-    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); avisos de tamaño y de ADR citados en el núcleo exceptuado, no cuentan" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); AVISOS (42) de tamaño y de ADR citados en el núcleo exceptuado, no cuentan" },
     { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha eedc3b16e6c8d202); 118 archivos, 0 errores, 0 avisos" },
     { "nombre": "build", "ok": true, "resumen": "next build sin errores (exit 0), rutas compiladas" }
   ],
-  "fecha": "2027-01-02T01:21:04Z"
+  "fecha": "2027-01-02T01:34:00Z"
 }
