@@ -6,11 +6,7 @@
   "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · corte: límite de uso · reset 2027-01-02T04:50:00.000Z",
-    "desde": "2027-01-02T04:04:32.197Z",
-    "ultima": "2027-01-02T04:04:32.197Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -71,6 +67,12 @@
       "resultado": "en espera: relevo de sesión · corte: límite de uso · reset 2027-01-02T04:50:00.000Z",
       "fecha": "2027-01-02T04:04:32.197Z",
       "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T04:53:00.721Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
     }
   ],
   "desbloqueos": [
