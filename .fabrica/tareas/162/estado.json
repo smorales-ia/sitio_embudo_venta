@@ -2,8 +2,8 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -277,6 +277,18 @@
       "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
       "fecha": "2027-01-02T02:08:48.897Z",
       "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T02:10:03.204Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/6 «kit, ambientes y replica:check en el gate»: empieza",
+      "fecha": "2027-01-02T02:10:03.223Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
     }
   ],
   "tanda": {
@@ -290,7 +302,7 @@
       "RF-82",
       "INT-1"
     ],
-    "bloque_actual": 4,
+    "bloque_actual": 5,
     "bloques": [
       {
         "k": 1,
@@ -358,8 +370,8 @@
           "RF-73"
         ],
         "base": false,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 1,
         "causa": null,
         "commit": null,
@@ -376,12 +388,23 @@
           "RF-82"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "factory.config.json",
+          "package.json",
+          "replica/ambientes.json",
+          "replica/casos/diagnostico-califica-agenda/kit/README.md",
+          "replica/casos/diagnostico-califica-agenda/kit/ficha.json",
+          "replica/casos/diagnostico-califica-agenda/kit/recorrido.json",
+          "replica/casos/vigente.json",
+          "replica/kit.mjs",
+          "replica/kit.test.mjs",
+          "replica/runner.mjs"
+        ]
       },
       {
         "k": 6,
