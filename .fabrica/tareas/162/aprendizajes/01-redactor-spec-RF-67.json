@@ -2,28 +2,26 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2027-01-01T22:00:00Z",
+  "fecha": "2027-01-02T00:30:00Z",
   "paso": "spec",
   "issue": 162,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas", "util": "si" },
       { "ruta": ".fabrica/tareas/162/00-recepcion.md", "seccion": "Bloques, Pedidos hermanos, Dudas", "util": "si" },
-      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Cuerpo (notas)", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-67, RNF-06, RNF-10, RN-28, §7.2", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7 (406-518), §4 (235-251)", "util": "si" },
-      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§0, §2, §4, §5.3, §6, §11, §12, §13, §16", "util": "si" },
-      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 Tanda B", "util": "parcial" },
-      { "ruta": "scripts/fabrica/riesgo.mjs", "seccion": "tabla de despliegue (línea 121)", "util": "si" },
-      { "ruta": "vitest.config.mts", "util": "si" },
-      { "ruta": "eslint.config.mjs", "util": "si" },
-      { "ruta": "infra/n8n/pruebas/Dockerfile", "util": "si" },
-      { "ruta": ".fabrica/tareas/161/01-spec-RF-92.md", "seccion": "forma de una spec de tanda", "util": "si" }
+      { "ruta": ".fabrica/tareas/162/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 SÍ y NO, C4", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "seccion": "§3, C3", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "seccion": "C15, C16", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-67, RF-68, RNF-10, §7.2", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2 (436-448), §4 RNF-09 y RNF-10 (247-248)", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Quién corta el proceso del servicio replica a los 20 minutos (el hosting o el runner)?",
-        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §7.2", "docs/replica-autonoma/01-diseno-construccion.md §6 y §13", "docs/brain/infra-y-cuentas.md"]
+        "pregunta": "¿Qué forma tiene la clave «marca» que la Respuesta RF-68 · P1 pone en correrCadena?",
+        "donde_busco": [".fabrica/tareas/162/issue.md §Respuestas", ".fabrica/tareas/162/01-spec-RF-68.md", ".fabrica/tareas/162/01-spec-INT-1.md §3"]
       }
     ]
   },
@@ -49,40 +47,57 @@
     {
       "id": "redactor-spec-02",
       "tipo": "decision_tomada",
-      "resumen": "RF-67 fija un tope de servicio de 20 min sin decir quién lo aplica: la spec lo pone en la entrada del runner como último recurso.",
+      "resumen": "RF-67 fija un tope de servicio de 20 min sin decir quién lo aplica: la spec lo pone en principal() del runner, con salir(codigo) inyectable, como último recurso.",
       "firma": "spec/replica-tope-servicio-en-runner",
       "alcance": "proyecto",
       "reglas_relacionadas": ["RF-67"],
       "evidencia": [{ "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 440, "extracto": "Cada espera y cada etapa tienen tope: 12 minutos de cota para la corrida completa, 20 de tope del servicio" }],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "replica/runner.test.mjs › «C13 · el tope del servicio termina una corrida colgada»",
+      "propuesta_verificacion": "replica/runner.test.mjs › «C16 · el tope del servicio termina una corrida colgada»",
       "severidad": "baja",
       "confianza": "inferida"
     },
     {
       "id": "redactor-spec-03",
       "tipo": "decision_tomada",
-      "resumen": "DETENIDO frente a NO CORRIÓ se decide por lo escrito en esta corrida; qué pasa al retomar un lead con --email queda para RF-71.",
-      "firma": "spec/replica-detenido-por-corrida",
+      "resumen": "La Respuesta RF-68 · P1 nombra la clave «marca» sin su forma: la spec la fija como { encendida, encender() }, creada por principal y encendida por alEscribir o por la cadena; supabase y origen van null en el bloque 1 hasta INT-1.",
+      "firma": "spec/replica-marca-ya-escribio",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-67", "RF-71"],
-      "evidencia": [{ "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 230, "extracto": "La distinción entre `DETENIDO` y `NO CORRIÓ` es el centro del diseño: dice si el ambiente quedó tocado." }],
+      "reglas_relacionadas": ["RF-67", "RF-68"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 22, "extracto": "RF-67 fija `correrCadena({ etapa, etapas, pestana, email, corrida, supabase, cargarEtapa, fetchImpl, marca })`" },
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "linea": 83, "extracto": "La marca «ya escribió» (`{ encendida, encender() }`) la enciende quien escribe" }
+      ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "replica/runner.test.mjs › C5 y C6",
+      "propuesta_verificacion": "replica/runner.test.mjs › C7, C9 y C16",
       "severidad": "baja",
       "confianza": "inferida"
     },
     {
       "id": "redactor-spec-04",
       "tipo": "leccion",
+      "resumen": "En una tanda, las specs de un mismo bloque y de la integración se escriben sin poder leerse y se dejan la forma de la llamada entre ellas (RF-68 P1, RF-69 P2): la fija el responsable en Respuestas. Un criterio que prueba un valor por omisión que otro bloque reemplaza (el abridor de INT-1) se rompe al integrar: se prueba solo lo que no cambia.",
+      "firma": "tanda/interfaz-entre-specs-del-bloque",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041", "DF-047"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 29, "extracto": "RF-69 · P2: Sí: RF-67 deja `correr({ argv, abrirNavegador, fetchImpl, reloj, cargarEtapa })` con `abrirNavegador({ origen, alEscribir })`; INT-1 pone el valor por omisión con `crearAbridor`." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
       "resumen": "Las pruebas replica/*.test.mjs no entran en pnpm test (vitest solo incluye src/**/*.test.ts) pero los .mjs sí entran en pnpm lint: la spec lo dice para que nadie los crea cubiertos.",
       "firma": "tests/replica-fuera-de-vitest",
       "alcance": "proyecto",
       "evidencia": [
-        { "ruta": "vitest.config.mts", "linea": 10, "extracto": "include: [\"src/**/*.test.ts\"]," },
-        { "ruta": "eslint.config.mjs", "linea": 16, "extracto": "\"docs/**\"," }
+        { "ruta": "vitest.config.mts", "linea": 10, "extracto": "include: [\"src/**/*.test.ts\"]," }
       ],
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": true,

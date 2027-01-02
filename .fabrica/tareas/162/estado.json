@@ -43,10 +43,28 @@
       "resultado": "reanudada",
       "fecha": "2027-01-01T23:53:11.197Z",
       "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2027-01-01T23:53:33.205Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (6 bloques)",
+      "fecha": "2027-01-02T00:10:38.060Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/6 «esqueleto, comandos y registro de etapas»: empieza",
+      "fecha": "2027-01-02T00:10:38.062Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
     }
   ],
   "tanda": {
-    "fase": "specs",
+    "fase": "construccion",
     "rfs": [
       "RF-67",
       "RF-68",
@@ -66,12 +84,22 @@
           "RF-68"
         ],
         "base": true,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "replica/Dockerfile",
+          "replica/etapas.mjs",
+          "replica/etapas.test.mjs",
+          "replica/evidencia.mjs",
+          "replica/package.json",
+          "replica/resultado.mjs",
+          "replica/runner.mjs",
+          "replica/runner.test.mjs",
+          "replica/topes.mjs"
+        ]
       },
       {
         "k": 2,
@@ -143,11 +171,7 @@
         "commit": null,
         "archivos": []
       }
-    ],
-    "respec": {
-      "huella": "405431dfd0ac50e3",
-      "desde": "2027-01-01T22:23:16.175Z"
-    }
+    ]
   },
-  "issue_huella": "534773b9948181b7"
+  "issue_huella": "405431dfd0ac50e3"
 }

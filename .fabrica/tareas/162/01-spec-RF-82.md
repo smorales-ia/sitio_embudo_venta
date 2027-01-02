@@ -3,12 +3,15 @@
 Estado: LISTA
 
 - **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 (tanda B, bloque 5 de 6)
+- **Rehecha con las respuestas del issue** (`issue.md` §Respuestas, RF-82 · P1 y P2; además RF-67 · P2, RF-68 · P2 y
+  RF-69 · P2, que tocan a este bloque).
 
 ## 1. Objetivo
 El runner de la réplica lee el caso a recorrer desde una carpeta de datos (`replica/casos/<caso>/kit/`) y lo valida
 antes de abrir el navegador: si falta un archivo o un campo, termina en `NO CORRIÓ` y lo nombra. Se deja el primer kit
-(`diagnostico-califica-agenda`), el caso vigente, el perfil de los dos ambientes y el paso `replica:check` del gate,
-para que las pruebas de `replica/` corran en cada PR. Un caso nuevo se agrega solo con datos.
+(`diagnostico-califica-agenda`, con un celular ficticio para que llegue a la agenda), el caso vigente, el perfil de los
+dos ambientes y el paso `replica:check` del gate, para que las pruebas de `replica/` corran en cada PR. Un caso nuevo se
+agrega solo con datos.
 
 ## 2. Contexto (fuentes)
 - Spec RF-82 (§7.4): kit en `replica/casos/<caso>/kit/` con `ficha.json` (lo que debe verse y quedar guardado, con la
@@ -26,29 +29,46 @@ para que las pruebas de `replica/` corran en cada PR. Un caso nuevo se agrega so
 - Spec RN-34 (§7.9): «cada texto de la ficha cita su clave de `src/content` (RF-82)». RN-35: la lista de diferencias
   esperadas es cerrada y vive en el README del kit. RN-30: marca del runner (email del dominio de réplica, sin buzón).
   RN-28 y §7.1 («`production` es de solo lectura, sin excepción»).
+- Spec RF-24 (§1.2): quien califica deja su celular antes de ver la agenda. Validación del celular en la app:
+  `telefonoSchema` de `src/lib/lead.ts` (línea 61; normaliza y exige `^\+\d{8,15}$`, línea 64).
 - Spec RNF-09 (§4): ante cualquier duda, el runner no escribe. RNF-10: sin dependencias, solo Node 22.
 - Valores de la ficha del primer kit: RF-76 (tras `contacto`: `paso_embudo = contacto`, `calificacion = pendiente`,
   `consentimiento_marketing` igual al caso; en el espejo `iapro_paso_embudo = contacto` y `lifecyclestage = lead`),
   RF-77 («califica llega a la agenda con `calificacion = califica`»), RF-19 (§2.3: `PageView`, `Lead`, `Schedule`),
   RF-18 (el Pixel solo con cookies aceptadas), RF-79 («a 23 horas reservada hace 4 toca el de 24h con su asunto», «a 30
   minutos toca el de 1h»), RF-80 y RF-62 («sin la casilla de marketing … el segmento queda en ninguna»).
+- **Respuestas del responsable** (`issue.md` §Respuestas):
+  - RF-82 · P1: el dominio de réplica es `replica.invalid` y la fila centinela usa el email propuesto en la pregunta
+    (`centinela@replica.invalid`; el filtro de datos del issue lo muestra como `[EMAIL]`). Nunca tiene buzón, el
+    validador de email de la app lo acepta y en `dev` no llega ni a HubSpot ni a Brevo.
+  - RF-82 · P2: esta tanda agrega `contacto.celular` ficticio al primer kit, porque la app lo exige para ver la agenda
+    (RF-24); la tanda C lo usa en la etapa `preguntas`. El valor concreto de la respuesta quedó filtrado como
+    `[TELÉFONO]`: esta spec fija un valor inventado y obvio, `+56900000000`.
+  - RF-67 · P2: la tanda A está en `dev` desde el 1-ene (PR #211, commit `fbab216`).
+  - RF-68 · P2: RF-81 es de #163 (manda el plan); `replica/etapas/` no se crea en esta tanda.
+  - RF-69 · P2: RF-67 deja `correr({ argv, abrirNavegador, fetchImpl, reloj, cargarEtapa })`.
+  - INT-1 · P2: el email de cada corrida es `<caso>-<AAAAMMDD>-<HHMM>@<marca>`; `marca` sale de `ambientes.json` (C13).
 - Diseño (no normativo; manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §4 y §4.1 (atributos de
   `ambientes.json`), §4.3 (la URL y la clave del Supabase de pruebas son secretos del hosting), §7.1 (campos de la
   ficha), §7.2 (campos del recorrido), §7.3 y D8 (caso vigente inicial `diagnostico-califica-agenda`), §9.4 (la lista
   cerrada de diferencias esperadas), §13 (el lector de kit se prueba en el gate, paso `replica:check`) y §16.3 (kit
   mínimo y `recorrido.json` mínimo). `docs/replica-autonoma/02-plan-construccion-tandas.md` §4 Tanda B y línea 41
   (el módulo del lector se llama `replica/kit.mjs`).
-- Pedido: `issue.md:15` (orden 5 «lector y validador de kit, ambientes.json y el primer kit» y 6 «pnpm replica:check y
-  su paso en gate.completo») e `issue.md:16` («factory.config.json … agregar el paso replica:check a gate.completo y
+- Pedido: `issue.md:16` (orden 5 «lector y validador de kit, ambientes.json y el primer kit» y 6 «pnpm replica:check y
+  su paso en gate.completo») e `issue.md:17` («factory.config.json … agregar el paso replica:check a gate.completo y
   las reglas de riesgo de replica/** (medio, excepto_tests: true); validar con node scripts/fabrica/config.mjs
   validar»). La recepción pone todo esto en el bloque 5 (`00-recepcion.md` §Bloques).
 - `docs/brain/infra-y-cuentas.md` §1: dirección de `dev` (`https://sitioembudoventa-dev.up.railway.app`) y de
   `production` (`iapro.cl`). `src/config/publico.ts`: `calendlyUrl` y `calendlyUrlEscritura`.
-- En el mapa no hay ⚠ para RF-82, RN-34 ni RN-35. No hay `CLAUDE.md` en `replica/` (aún no existe la carpeta) ni RO
-  del tema (`contexto.md`).
-- Bloques vecinos de la tanda (sus specs se escriben en esta misma fase): el bloque 1 (RF-67, RF-68) crea
-  `replica/runner.mjs`, su entrada programática con navegador simulado y `replica/package.json`; el bloque 2 (RF-74)
-  las barreras, entre ellas la que rechaza en `production` cualquier perfil que no sea `solo_lectura`.
+- En el mapa no hay ⚠ para RF-24, RF-82, RN-34 ni RN-35. No hay `CLAUDE.md` en `replica/` ni RO del tema
+  (`contexto.md`). **Premisa medida** (FA-48, 1-ene-2027): `replica/` no existe (Glob `replica/**` vacío);
+  `factory.config.json` tiene hoy 15 reglas en `riesgo.reglas_proyecto` y `gate.completo` sin `replica:check`; el
+  `package.json` de la raíz no tiene `replica:check`.
+- Bloques vecinos: el bloque 1 (RF-67, RF-68) crea `replica/runner.mjs` con `correr(...)`, `replica/package.json` y
+  `replica/Dockerfile`; el bloque 2 (RF-74) las barreras y deja `ambientes.json` a este bloque (`01-spec-RF-74.md`
+  línea 121, «→ #162 bloque 5 · RF-82»); RF-69 deja a este bloque leer el origen desde `ambientes.json`
+  (`01-spec-RF-69.md` línea 78); INT-1 une el orden argumentos → `cargarKit` → guardia (`01-spec-INT-1.md` línea 56) y
+  usa `kit.recorrido.contacto.nombre` (línea 61).
 
 ## 3. Alcance
 **SÍ**
@@ -69,49 +89,58 @@ para que las pruebas de `replica/` corran en cada PR. Un caso nuevo se agrega so
   faltante dentro de `supabase` ni de `hubspot`.
 - `replica/kit.mjs` exporta `leerVigente({ raiz })`: lee `vigente.json` y devuelve `{ ok: true, caso }` si el caso
   declarado tiene un kit que `cargarKit` acepta, o `{ ok: false, motivo }` con el archivo o el caso que falta.
-- `replica/runner.mjs` llama a `cargarKit` con el `--caso` recibido antes de abrir el navegador; si da `ok: false`,
-  termina en `NO CORRIÓ` (código 1) con los faltantes en la causa.
-- El primer kit `replica/casos/diagnostico-califica-agenda/kit/` (ficha, recorrido y README) y
-  `replica/casos/vigente.json` con ese caso.
-- `replica/ambientes.json` con los perfiles `dev` y `production` (diseño §4.1), sin ningún secreto ni la dirección del
-  Supabase de pruebas.
+- `replica/runner.mjs` llama a `cargarKit` con el `--caso` recibido, después de leer los argumentos y antes de abrir el
+  navegador o llamar a la red; si da `ok: false`, termina en `NO CORRIÓ` (código 1) con los faltantes en la causa.
+- El primer kit `replica/casos/diagnostico-califica-agenda/kit/` (ficha, recorrido y README), con
+  `contacto.celular` ficticio `+56900000000` en el recorrido (Respuesta RF-82 · P2), y `replica/casos/vigente.json` con
+  ese caso.
+- `replica/ambientes.json` con los perfiles `dev` y `production` (diseño §4.1), con la marca `replica.invalid` y la
+  fila centinela `centinela@replica.invalid` (Respuesta RF-82 · P1), sin ningún secreto ni la dirección del Supabase de
+  pruebas.
 - Script `replica:check` en el `package.json` de la raíz, que corre con `node --test` todas las pruebas
   `replica/**/*.test.mjs`, sin dependencias nuevas.
 - `factory.config.json`: `replica:check` entra en `gate.completo` justo después de `test`, y `riesgo.reglas_proyecto`
   suma una regla `replica/**` de nivel `medio` con `excepto_tests: true`.
 
 **NO**
+- Exigir `contacto.celular` en el validador del kit o usarlo para llenar el paso del celular en la pantalla (→ #163 ·
+  Spec §7.3 RF-77; lo pide con palabras la respuesta del responsable: `issue.md:31`, «La tanda C lo usa en la etapa
+  preguntas»). RF-82 no lo nombra en la lista del recorrido; aquí solo viaja en el primer kit. `#163` aún no tiene spec.
 - Comprobar que cada respuesta del recorrido esté en el catálogo de su oferta (`src/lib/lead.ts`,
-  `src/lib/ofertas/`) e importar esos catálogos desde `replica/` (→ #163 · Spec RF-81 §7.3; el issue de la tanda C lo
-  pide con palabras: `docs/replica-autonoma/02-plan-construccion-tandas.md:230`, «Requisitos: … RF-81»). `#163` aún no
-  tiene spec.
+  `src/lib/ofertas/`) e importar esos catálogos desde `replica/` (→ #163 · Spec RF-81 §7.3; `issue.md:23`, Respuesta
+  RF-68 · P2 «RF-81 es de #163», y el plan `docs/replica-autonoma/02-plan-construccion-tandas.md:230`, «Requisitos: …
+  RF-81»).
 - Comparar los textos de la pantalla con los literales de `src/content` o la fila releída con la ficha (→ #163 · Spec
-  RF-70 §7.2, mismo `02-plan-construccion-tandas.md:230`) y la comparación por controles con excepciones del kit (→ #165
-  · Spec RF-86 §7.6, `02-plan-construccion-tandas.md:260`).
+  RF-70 §7.2, `02-plan-construccion-tandas.md:230`) y la comparación por controles con excepciones del kit (→ #165 ·
+  Spec RF-86 §7.6, `02-plan-construccion-tandas.md:260`).
 - Los ocho kits restantes de diseño §7.3 (→ #164 · Spec RF-83 §7.4; `02-plan-construccion-tandas.md:246`, «5 los ocho
   kits restantes») y la vía por fixture `src/lib/replica/via-fixture.test.ts` con `pnpm replica:referencia` (→ #164 ·
   Spec RF-83).
-- Que el decisor use `leerVigente` para decidir si corre (→ #165 · Spec RF-84 §7.5; `02-plan-construccion-tandas.md:260`,
-  «Requisitos: RF-84 …»). Aquí solo existe la función y su prueba.
-- Las barreras que leen `ambientes.json` (B-01, B-03, B-04, B-05, B-09): las construye el bloque 2 de esta tanda
-  (RF-74 · Spec §7.2). Este bloque no cambia `replica/barreras.mjs` ni sus pruebas.
+- Que el decisor use `leerVigente` para decidir si corre (→ #165 · Spec RF-84 §7.5; `issue.md:20`, Respuesta RF-67 ·
+  P1, y `02-plan-construccion-tandas.md:260`). Aquí solo existe la función y su prueba.
+- Las barreras que leen `ambientes.json` (B-01, B-03, B-04, B-05, B-09) y la guardia: las construye el bloque 2 de esta
+  tanda (RF-74 · Spec §7.2) y las engancha INT-1. Este bloque no cambia `replica/barreras.mjs` ni sus pruebas.
+- Armar el email de la corrida `<caso>-<AAAAMMDD>-<HHMM>@<marca>` (INT-1 de esta tanda, `issue.md:33`): aquí solo se
+  deja `marca` en `ambientes.json`.
 - Crear `replica/runner.mjs`, `replica/package.json` o `replica/Dockerfile` (bloque 1, RF-67). Aquí solo se agrega la
   llamada a `cargarKit` en el runner.
 - Comprobar la marca del lead (nombre «Réplica…», dominio de réplica) dentro del validador del kit: es la barrera B-05
   del bloque 2 (RF-74, RN-30).
+- Crear la fila centinela en el Supabase de pruebas: es un paso de la última tanda
+  (`docs/replica-autonoma/04-sesiones-y-ultima-tanda.md`, paso 5), fuera del repo.
 - Cambiar `gate.liviano`, `gate.entorno`, otra clave de `factory.config.json` o cualquiera de las 15 reglas que ya
   existen; tocar `vitest.config.mts`, `tsconfig.json` o `eslint.config.mjs`.
 - Crear `replica/casos/<caso>/replica/comparacion.md` (lo deja la comparación, → #165 · RF-86).
-- Cambiar `docs/replica-autonoma/`, `docs/brain/` o la Spec (`docs/_md/`).
+- Cambiar `src/`, `supabase/`, `docs/replica-autonoma/`, `docs/brain/` o la Spec (`docs/_md/`).
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
 | `replica/kit.mjs` | crear | `cargarKit` y `leerVigente` (§3 SÍ), sin dependencias: solo `node:fs`, `node:path` y `node:url` |
-| `replica/kit.test.mjs` | crear | pruebas de C1 a C11 y C13 con `node:test`, con carpetas temporales para los kits de prueba |
+| `replica/kit.test.mjs` | crear | pruebas de C1 a C13 con `node:test` y `node:assert/strict`, con carpetas temporales para los kits de prueba |
 | `replica/runner.mjs` | modificar | lo crea el bloque 1 (RF-67): llamar a `cargarKit` antes de abrir el navegador y terminar en `NO CORRIÓ` con los faltantes |
 | `replica/casos/diagnostico-califica-agenda/kit/ficha.json` | crear | ficha del primer caso (C11, C12) |
-| `replica/casos/diagnostico-califica-agenda/kit/recorrido.json` | crear | recorrido de diseño §16.3, tal cual (C1) |
+| `replica/casos/diagnostico-califica-agenda/kit/recorrido.json` | crear | recorrido de diseño §16.3 más `contacto.celular` (C1) |
 | `replica/casos/diagnostico-califica-agenda/kit/README.md` | crear | `## Pistas` y `## Diferencias esperadas` (C12) |
 | `replica/casos/vigente.json` | crear | `{ "caso": "diagnostico-califica-agenda" }` (C10) |
 | `replica/ambientes.json` | crear | perfiles `dev` y `production` (C13) |
@@ -123,23 +152,30 @@ para que las pruebas de `replica/` corran en cada PR. Un caso nuevo se agrega so
 CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto ·
 CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producción).
 
+Todas las pruebas de este bloque corren con `node --test replica/kit.test.mjs` (Node 22, sin instalar nada), sin red y
+con los kits de prueba en carpetas temporales (`fs.mkdtemp` bajo `os.tmpdir()`).
+
 **Del cambio:**
 - **C1** · Dado el kit `replica/casos/diagnostico-califica-agenda/kit/` del repo · Cuando se llama
-  `cargarKit("diagnostico-califica-agenda")` con la raíz por defecto · Entonces devuelve `ok: true`, sin `faltantes`, y
+  `cargarKit("diagnostico-califica-agenda")` con la raíz por defecto · Entonces devuelve `ok: true`, sin `faltantes`;
   `kit.recorrido` es igual en profundidad (`deepStrictEqual`) a
-  `{ "oferta": "diagnostico", "contacto": { "nombre": "Réplica califica-agenda", "empresa": "Réplica SpA", "consentimientoMarketing": false }, "utm": { "source": "ig_bio", "medium": "social" }, "cookies": "aceptar", "respuestas": { "rol": "dueno", "tamano": "11-50", "proceso": "documentos", "plazo": "este_mes" }, "cita": { "inicio_en_horas": 48, "reservada_hace_horas": 0, "cancelar": false }, "recordatorios": [{ "inicio_en_horas": 23, "reservada_hace_horas": 4 }, { "inicio_en_minutos": 30 }], "bot": false }`
-  (diseño §16.3).
+  `{ "oferta": "diagnostico", "contacto": { "nombre": "Réplica califica-agenda", "empresa": "Réplica SpA", "celular": "+56900000000", "consentimientoMarketing": false }, "utm": { "source": "ig_bio", "medium": "social" }, "cookies": "aceptar", "respuestas": { "rol": "dueno", "tamano": "11-50", "proceso": "documentos", "plazo": "este_mes" }, "cita": { "inicio_en_horas": 48, "reservada_hace_horas": 0, "cancelar": false }, "recordatorios": [{ "inicio_en_horas": 23, "reservada_hace_horas": 4 }, { "inicio_en_minutos": 30 }], "bot": false }`
+  (diseño §16.3 más el celular); y `kit.recorrido.contacto.celular` cumple `/^\+\d{8,15}$/` (la forma que exige
+  `telefonoSchema`, `src/lib/lead.ts` línea 64)
+  · **Respuesta:** issue.md §Respuestas RF-82 · P2
   · **Verifica:** `replica/kit.test.mjs` › «C1 · el primer kit se carga completo»
 - **C2** · Dado una raíz temporal con `caso-sin-ficha/kit/recorrido.json` y `caso-sin-ficha/kit/README.md` copiados del
   primer kit y sin `ficha.json` · Cuando se llama `cargarKit("caso-sin-ficha", { raiz })` · Entonces devuelve
   `ok: false`, una entrada de `faltantes` contiene el texto `caso-sin-ficha/kit/ficha.json` y ninguna nombra
   `recorrido.json` ni `README.md`.
   · **Verifica:** `replica/kit.test.mjs` › «C2 · sin ficha nombra el archivo»
-- **C3** · Dado que no existe `replica/casos/caso-que-no-existe/` · Cuando se corre el runner con
-  `--caso caso-que-no-existe --etapa todo --ambiente dev` por su entrada programática (bloque 1, RF-67) con el navegador
-  y el `fetch` simulados · Entonces termina con código 1, la primera línea del resumen empieza con
-  `RESULTADO: NO CORRIÓ`, la causa contiene `caso-que-no-existe/kit/ficha.json`, el navegador simulado no recibió
-  ninguna llamada y el `fetch` simulado no recibió ningún `POST`.
+- **C3** · Dado que no existe `replica/casos/caso-que-no-existe/`, un `abrirNavegador` espía que cuenta sus llamadas y
+  un `fetchImpl` espía que cuenta sus llamadas y rechaza · Cuando se llama `correr({ argv: ["--caso",
+  "caso-que-no-existe", "--etapa", "todo", "--ambiente", "dev"], abrirNavegador, fetchImpl })` de `replica/runner.mjs`
+  (la entrada programática de RF-67) · Entonces devuelve `resultado: "NO CORRIÓ"` y `codigo: 1`, la primera línea del
+  resumen empieza con `RESULTADO: NO CORRIÓ`, el resumen contiene `caso-que-no-existe/kit/ficha.json`, y
+  `abrirNavegador` y `fetchImpl` tienen 0 llamadas.
+  · **Respuesta:** issue.md §Respuestas RF-69 · P2 (firma de `correr`)
   · **Verifica:** `replica/kit.test.mjs` › «C3 · sin ficha termina en NO CORRIÓ nombrando el archivo»
 - **C4** · Dado una raíz temporal con una copia del primer kit en `caso-recorrido` a la que se le quita, en cada
   intento, uno de los ocho campos `oferta`, `contacto`, `utm`, `cookies`, `respuestas`, `cita`, `recordatorios` y `bot`
@@ -156,13 +192,14 @@ CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producció
   · **Verifica:** `replica/kit.test.mjs` › «C5 · una sección de la ficha o del README que falta se nombra»
 - **C6** · Dado una copia del primer kit en `caso-clave` donde (a) el segundo texto de la primera pantalla no trae
   `clave` y (b) en otro intento su `clave` vale `landing.pasoContacto.titulo` (sin `src/content/`) · Cuando se llama
-  `cargarKit("caso-clave", { raiz })` · Entonces devuelve `ok: false` y una entrada de `faltantes` contiene
-  `ficha.json` y `pantallas[0].textos[1].clave`.
+  `cargarKit("caso-clave", { raiz })` en cada intento · Entonces cada uno devuelve `ok: false` y una entrada de
+  `faltantes` contiene `ficha.json` y `pantallas[0].textos[1].clave`.
   · **Verifica:** `replica/kit.test.mjs` › «C6 · un texto de la ficha sin su clave de src/content se nombra»
-- **C7** · Dado una copia del primer kit en `caso-nulos` cuya ficha trae `"supabase": { "contacto": { "telefono": null, "utm_campaign": "" } }`
-  (con el resto del kit igual) · Cuando se llama `cargarKit("caso-nulos", { raiz })` · Entonces devuelve `ok: true`,
-  `kit.ficha.supabase.contacto.telefono` es `null` (`strictEqual`), `kit.ficha.supabase.contacto.utm_campaign` es `""`
-  (`strictEqual`) y `JSON.stringify(kit.ficha)` contiene `"telefono":null` y `"utm_campaign":""`.
+- **C7** · Dado una copia del primer kit en `caso-nulos` cuya ficha trae en `supabase.contacto` además
+  `"telefono": null` y `"utm_campaign": ""` (con el resto del kit igual) · Cuando se llama
+  `cargarKit("caso-nulos", { raiz })` · Entonces devuelve `ok: true`, `kit.ficha.supabase.contacto.telefono` es `null`
+  (`strictEqual`), `kit.ficha.supabase.contacto.utm_campaign` es `""` (`strictEqual`) y `JSON.stringify(kit.ficha)`
+  contiene `"telefono":null` y `"utm_campaign":""`.
   · **Verifica:** `replica/kit.test.mjs` › «C7 · null no es lo mismo que vacío»
 - **C8** · Dado una raíz temporal con una copia byte a byte del primer kit bajo el nombre `caso-nuevo-prueba` ·
   Cuando se llama `cargarKit("caso-nuevo-prueba", { raiz })` · Entonces devuelve `ok: true` y su `kit` es igual en
@@ -173,12 +210,13 @@ CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producció
   comando `grep` de arriba (salida vacía).
 - **C9** · Dado los nombres de caso `../ambientes`, `Caso Con Espacios` y `""` · Cuando se llama `cargarKit(<nombre>)`
   con cada uno · Entonces cada uno devuelve `ok: false` con una entrada de `faltantes` que nombra el valor recibido
-  (`""` se nombra como «vacío») y ninguno devuelve contenido de un archivo.
+  (`""` se nombra como «vacío») y ninguno devuelve la propiedad `kit`.
   · **Verifica:** `replica/kit.test.mjs` › «C9 · un nombre de caso inválido no lee ningún archivo»
 - **C10** · Dado (a) la raíz por defecto del repo; (b) una raíz temporal con `vigente.json` = `{ "caso": "caso-sin-kit" }`
   y sin la carpeta `caso-sin-kit/`; (c) una raíz temporal sin `vigente.json` · Cuando se llama `leerVigente({ raiz })`
-  en cada una · Entonces (a) devuelve `{ ok: true, caso: "diagnostico-califica-agenda" }`; (b) `ok: false` con un
-  `motivo` que contiene `caso-sin-kit` y `ficha.json`; (c) `ok: false` con un `motivo` que contiene `vigente.json`.
+  en cada una (sin `raiz` en (a)) · Entonces (a) devuelve `{ ok: true, caso: "diagnostico-califica-agenda" }`; (b)
+  `ok: false` con un `motivo` que contiene `caso-sin-kit` y `ficha.json`; (c) `ok: false` con un `motivo` que contiene
+  `vigente.json`.
   · **Verifica:** `replica/kit.test.mjs` › «C10 · un caso vigente sin kit no lanza la corrida y lo dice en el motivo»
 - **C11** · Dado la ficha del primer kit · Cuando se lee con `cargarKit("diagnostico-califica-agenda")` · Entonces:
   `supabase.contacto` trae `paso_embudo: "contacto"`, `calificacion: "pendiente"` y `consentimiento_marketing: false`
@@ -204,9 +242,11 @@ CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producció
   "https://sitioembudoventa-dev.up.railway.app"`, `perfil: "escribe"`, `centinela: { email: "centinela@replica.invalid",
   supabase: "ok" }`, `marca: "replica.invalid"`, `topes: { corridas_por_dia: 6 }`, `freno: "REPLICA_PAUSA"`,
   `calendly_url` con `diagnostico` y `escritura` iguales a `calendlyUrl` y `calendlyUrlEscritura` de
-  `src/config/publico.ts`, y `correos: false`; `production` trae `nombre: "production"`, `direccion: "https://iapro.cl"`
-  y `perfil: "solo_lectura"`; y el texto del archivo no contiene `supabase.co`, `sb_secret_`, `sb_publishable_` ni
-  ninguna clave cuyo nombre termine en `_TOKEN`, `_SECRET` o `_KEY`.
+  `src/config/publico.ts` (leídos como texto del archivo, sin importarlo), y `correos: false`; `production` trae
+  `nombre: "production"`, `direccion: "https://iapro.cl"` y `perfil: "solo_lectura"`; y el texto del archivo no
+  contiene `supabase.co`, `sb_secret_`, `sb_publishable_` ni ninguna clave cuyo nombre termine en `_TOKEN`, `_SECRET` o
+  `_KEY`.
+  · **Respuesta:** issue.md §Respuestas RF-82 · P1 (dominio y centinela)
   · **Verifica:** `replica/kit.test.mjs` › «C13 · ambientes.json trae los dos perfiles y ningún secreto»
 - **C14** · Dado el cambio aplicado · Cuando se corre `pnpm replica:check` en la raíz · Entonces termina con código 0,
   su salida incluye los nombres «C1 · el primer kit se carga completo» y «C13 · ambientes.json trae los dos perfiles y
@@ -226,53 +266,49 @@ CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producció
 ## 6. Riesgos y supuestos
 - **Riesgo de datos:** ninguno. Este bloque no escribe en ninguna base, no llama al orquestador ni a un servicio y sus
   pruebas corren sin red (RN-32: navegador y `fetch` simulados en C3). Lo delicado es `ambientes.json`: si alguien
-  pusiera ahí la URL o la clave del Supabase de pruebas, quedarían en un repo público (diseño §4.3); C13 lo vigila.
+  pusiera ahí la URL o la clave del Supabase de pruebas, quedarían en el repo (diseño §4.3); C13 lo vigila. El celular
+  del kit es inventado (`+56900000000`) y solo llegará al proyecto de pruebas de `dev` cuando la tanda C construya la
+  etapa que lo usa; nunca a `production` (RN-28).
 - **Riesgo de seguridad:** el nombre del caso llega por la línea de comandos y arma una ruta de archivo; C9 impide leer
-  fuera de `replica/casos`.
+  fuera de `replica/casos` (RF-67 también rechaza ese nombre antes, en la lectura de argumentos).
 - **Nivel esperado: alto.** Lo suben `factory.config.json` y `package.json` (contrato de riesgo, `referencia.md`; los
   aprueba `<responsable>`). El resto de `replica/**` queda medio por la regla nueva de C15 (los `*.test.mjs` no, por
-  `excepto_tests`). Dato medido para la recepción (su duda 3): `replica/Dockerfile`, del bloque 1, ya es alto por la
-  regla `**/Dockerfile` de `scripts/fabrica/riesgo.mjs` línea 121. Consecuencia que conviene saber: con la regla
-  `replica/**` en medio, un PR que solo agregue un kit también sale medio, no bajo como dice diseño §5.1 «Fase 1».
-- **Riesgo de choque entre bloques:** `replica/runner.mjs` lo crea el bloque 1 y lo tocan también otros bloques; aquí
-  solo se agrega la llamada a `cargarKit` antes de abrir el navegador. Si la spec del bloque 2 (RF-74) también crea
-  `replica/ambientes.json`, el bloque de integración (INT-1) decide una sola forma; esta spec lo crea porque la tabla
-  de bloques de la recepción se lo asigna al bloque 5.
-- **Tanda A:** la recepción no pudo confirmar que #161 esté en `dev` (su duda 1). Este bloque no depende de la tanda A:
-  no lee `replica_corridas`, `hubspot_espejo` ni el bucket.
-- **S1** · El dominio de réplica es `replica.invalid` y el email de la fila centinela `centinela@replica.invalid` ·
-  fuente: RN-30 pide un dominio «sin buzón» y ninguna fuente lo nombra (diseño §4.1 y §7.2 dicen «el dominio de
-  réplica» sin valor); `.invalid` es un dominio reservado que nunca tiene buzón (RFC 2606) y la validación de email de
-  la app (`emailSchema`, `src/lib/lead.ts` línea 59) lo acepta. La sesión de la última tanda debe crear la fila centinela
-  con ese email (`docs/replica-autonoma/04-sesiones-y-ultima-tanda.md`, paso 5). Sergio lo corrige en la revisión si
-  prefiere otro.
-- **S2** · `dev.correos` vale `false` · fuente: diseño D10 y §9.4 («la etapa de correos se omite: §2.7 todavía no
+  `excepto_tests`). `replica/Dockerfile`, del bloque 1, ya es alto por la regla `**/Dockerfile` de
+  `scripts/fabrica/riesgo.mjs` (duda 3 de la recepción). Consecuencia que conviene saber: con la regla `replica/**` en
+  medio, un PR que solo agregue un kit también sale medio, no bajo como dice diseño §5.1 «Fase 1».
+- **Riesgo de choque entre bloques:** `replica/runner.mjs` lo crea el bloque 1 y lo tocan también otros bloques e INT-1;
+  aquí solo se agrega la llamada a `cargarKit` después de los argumentos y antes de abrir el navegador, el orden que
+  fija `01-spec-INT-1.md` línea 56.
+- **Tanda A:** ya está en `dev` (Respuesta RF-67 · P2). Este bloque no depende de ella: no lee `replica_corridas`,
+  `hubspot_espejo` ni el bucket.
+- **S1** · `dev.correos` vale `false` · fuente: diseño D10 y §9.4 («la etapa de correos se omite: §2.7 todavía no
   está en dev»); en la Spec, RF-65 y RF-66 de §2.7 siguen `pendiente`. La tanda D (#164, RF-80) puede encenderla.
-- **S3** · La lista cerrada de diferencias esperadas vive solo en el README, no en la ficha · fuente: RN-35 (la Spec
+- **S2** · La lista cerrada de diferencias esperadas vive solo en el README, no en la ficha · fuente: RN-35 (la Spec
   manda) y RF-82 (el README la trae); diseño §7.1 pone además un campo `esperadas` en la ficha, y no se exige.
-- **S4** · Forma de la ficha: `pantallas` es una lista de `{ pantalla, textos: [{ clave }], botones: [{ clave }] }`;
+- **S3** · Forma de la ficha: `pantallas` es una lista de `{ pantalla, textos: [{ clave }], botones: [{ clave }] }`;
   `supabase` y `hubspot` van por etapa de RF-68 con la columna o la propiedad como clave; `pixel` es una lista de
   `{ evento, intentado }`; `recordatorios` es una lista de `{ …horas de prueba, tipo, asunto_clave }`; `correos` es
   `{ segmento, en_cola }` · fuente: diseño §6 (contrato de etapa: `pixel: [{ evento, intentado }]`) y §7.1. La ficha
   del primer kit trae como mínimo las etapas `contacto` y `preguntas` en `supabase` y `contacto` en `hubspot`; las de
   `cita`, `recordatorios` y `correos` las completa la tanda D cuando construya esas etapas.
-- **S5** · La causa de `NO CORRIÓ` del runner incluye la ruta del archivo que falta relativa a la raíz de casos (C3) ·
+- **S4** · La causa de `NO CORRIÓ` del runner incluye la ruta del archivo que falta relativa a la raíz de casos (C3) ·
   fuente: RF-82 («lo que falte se nombra») y RF-74 («toda causa en español simple y sin el valor de ningún secreto»):
   el kit no tiene secretos.
-- **S6** · `replica:check` corre `node --test "replica/**/*.test.mjs"` (Node 22 acepta patrones en `--test`, igual que
-  `test:hooks` del mismo `package.json`) · fuente: RNF-10 (sin dependencias) y Spec §7.2, cuyas pruebas son
+- **S5** · `replica:check` corre `node --test "replica/**/*.test.mjs"` (Node 22 acepta patrones en `--test`, igual que
+  `test:hooks` del mismo `package.json`, línea 12) · fuente: RNF-10 (sin dependencias) y Spec §7.2, cuyas pruebas son
   `replica/*.test.mjs`, que `vitest.config.mts` no incluye (solo `src/**/*.test.ts`).
+- **S6** · El valor del celular del primer kit es `+56900000000` · fuente: Respuesta RF-82 · P2 (pide un celular
+  ficticio; su valor quedó filtrado como `[TELÉFONO]` en `issue.md`) y `telefonoSchema` (`src/lib/lead.ts` líneas 48 a
+  64: `900000000` se normaliza a `+56900000000`, que cumple `^\+\d{8,15}$`). Si Sergio quiere el valor exacto que
+  escribió, basta cambiar `recorrido.json` y C1.
 
 ## 7. Preguntas abiertas
-- P1 · ¿El dominio de réplica es `replica.invalid` (S1) u otro que elijas, y la fila centinela usa
-  `centinela@replica.invalid`? · **Bloquea:** no · **Se resuelve con:** Spec RN-30 y diseño §4.1 (no lo nombran).
-- P2 · El recorrido mínimo de diseño §16.3 no trae celular, y RF-24 lo exige para ver la agenda a quien califica.
-  Esta spec no agrega el campo (el validador no lo pide) y lo deja como pista en el README del primer kit. ¿Lo agrega
-  la tanda C o D al recorrido cuando construya esa etapa? · **Bloquea:** no · **Se resuelve con:** Spec RF-24 (§1.2) y
-  RF-82 (lista del recorrido sin celular).
+Ninguna: RF-82 · P1 y P2 quedaron respondidas en el issue y aplicadas en C1, C13 y §3.
 
 ## 8. Fuera de la Spec
 - La regla de riesgo `replica/**` (medio, `excepto_tests: true`) de `factory.config.json`: la Spec no la pide; la
-  ordena el pedido (`issue.md:16`) y es configuración de la fábrica, no un comportamiento del producto. Entra al SÍ
+  ordena el pedido (`issue.md:17`) y es configuración de la fábrica, no un comportamiento del producto. Entra al SÍ
   porque el pedido la trae con su forma exacta y porque `factory.config.json` se toca igual por el paso del gate
   (diseño §13).
+- `contacto.celular` en el recorrido: RF-82 no lo lista entre los campos del recorrido; entra al primer kit por la
+  Respuesta RF-82 · P2 y por RF-24, sin que el validador lo exija (§3 NO).

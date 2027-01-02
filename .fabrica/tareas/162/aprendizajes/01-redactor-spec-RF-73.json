@@ -3,30 +3,22 @@
   "issue": 162,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2027-01-01T22:00:00Z",
+  "fecha": "2027-01-02T00:10:00Z",
   "paso": "spec",
   "lecturas": {
     "archivos": [
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-73, §7.2, §4", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2 a §7.9 y §4 (RNF-02, RNF-07, RNF-10, RNF-11)", "util": "si" },
-      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§2, §4.3, §11, §13", "util": "si" },
-      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 Tanda B y cuerpo del issue de la tanda C", "util": "si" },
-      { "ruta": "docs/replica-autonoma/04-sesiones-y-ultima-tanda.md", "seccion": "línea 51 (nombre de la clave del Supabase de pruebas)", "util": "si" },
-      { "ruta": "src/lib/firma.ts", "util": "si" },
-      { "ruta": "vitest.config.mts", "util": "si" },
-      { "ruta": ".github/gitleaks.toml", "util": "si" },
-      { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "seccion": "valores ficticios de baja entropía", "util": "si" }
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas (líneas 20 a 33)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "§3, §4 (principal) y C8, C13", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "§3 SÍ (foto, evidencia.mjs)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 SÍ y C9 a C11", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-73, RN-32, RNF-09 a RNF-11", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2 RF-73, §7.9 RN-32, §4 RNF-09 a RNF-11", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Qué nombre tiene la variable de la clave del Supabase de pruebas en el servicio replica?",
-        "donde_busco": ["Spec §7.2 RF-73", "docs/replica-autonoma/01-diseno-construccion.md §4.3"],
-        "respuesta_hallada_en": "docs/replica-autonoma/04-sesiones-y-ultima-tanda.md línea 51 (SUPABASE_SECRET_KEY)"
-      },
-      {
-        "pregunta": "¿Con qué corre una prueba replica/*.test.mjs, si vitest solo incluye src/**/*.test.ts?",
-        "donde_busco": ["Spec RF-67", "Spec RNF-10", "docs/replica-autonoma/01-diseno-construccion.md §13"],
-        "respuesta_hallada_en": "vitest.config.mts línea 10; se supuso node --test (S1), el paso replica:check lo fija el bloque 5"
+        "pregunta": "¿Con qué opciones se llama principal() de replica/runner.mjs (cómo se inyectan la consola, el proceso y el env)?",
+        "donde_busco": [".fabrica/tareas/162/01-spec-RF-67.md §4 y C13", "issue.md §Respuestas"],
+        "respuesta_hallada_en": "No está fijado: RF-67 solo dice «principal(…) con dependencias inyectadas»; esta spec suma env, consola y proceso (S6)."
       }
     ]
   },
@@ -34,13 +26,13 @@
     {
       "id": "redactor-spec-01",
       "tipo": "decision_tomada",
-      "resumen": "En la fase solo specs de una tanda, la spec de un bloque que usa piezas de otro fija su propia interfaz inyectable y deja la unión al bloque de integración.",
-      "sintoma": "RF-73 debe cubrir las imágenes de RF-68 y la fila de RF-72, pero las specs de esos bloques no existen todavía y no se conoce el archivo que sube la imagen.",
-      "solucion": "capturaLimpia recibe ocultar y capturar inyectados; la red y la consola se protegen en el arranque del runner; la unión con la subida de imágenes va al NO con → #162 INT-1 y a P1.",
-      "firma": "spec/tanda-interfaz-entre-bloques",
+      "resumen": "Con la protección dentro de principal() (Respuesta RF-73 · nota), la spec le suma env, consola y proceso inyectables para probarla sin tocar el proceso de la prueba.",
+      "sintoma": "Instalar la protección al importar rompía RF-67 · C8; instalarla dentro de principal sin inyección registraría manejadores de uncaughtException en el proceso de node:test.",
+      "solucion": "principal protege la consola y el proceso por los que escribe el resumen (por omisión console y process); C16 prueba que importar no instala nada y C17 prueba principal con consola y proceso simulados.",
+      "firma": "spec/tanda-proteccion-en-entrada",
       "alcance": "factory",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "extracto": "NO: Usar capturaLimpia en la escritura de la imagen de cada paso ... lo une el bloque de integración (→ #162 · bloque 6 · INT-1)" }
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 25, "extracto": "La protección de consola y de globalThis.fetch va dentro de principal(), nunca al importar runner.mjs" }
       ],
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,
@@ -68,17 +60,18 @@
     {
       "id": "redactor-spec-03",
       "tipo": "leccion",
-      "resumen": "Un Write de relleno sobre una spec recién escrita la borra entera: para ajustar una fila se usa Edit, nunca Write.",
-      "sintoma": "La spec quedó con el texto PLACEHOLDER y hubo que reescribirla completa.",
-      "prevencion": "Ajustes puntuales con Edit; Write solo para el archivo completo.",
-      "firma": "metodo/write-pisa-archivo",
+      "resumen": "Una respuesta que cambia el contrato de una función compartida (capturaLimpia: de objeto con bytes nulos a bytes o excepción) obliga a rehacer también las specs que la usan.",
+      "sintoma": "01-spec-INT-1.md C10 y §3 siguen esperando «Sin bytes» y un objeto con nombre y rótulo; la Respuesta RF-73 · P1 fija que capturaLimpia devuelve los bytes o lanza.",
+      "prevencion": "Al rehacer la spec de un bloque con respuestas, listar en el informe qué specs hermanas citan la interfaz cambiada para que se rehagan con ella.",
+      "firma": "spec/tanda-contrato-compartido",
       "alcance": "factory",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "extracto": "reescrita completa tras un Write de relleno" }
+        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "linea": 72, "extracto": "capturar: () => pestana.foto(), nombre, rotulo })` (RF-73). Sin `bytes`, ese paso no" },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 24, "extracto": "INT-1 envuelve foto(rotulo) con capturaLimpia, que devuelve los bytes o lanza" }
       ],
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": false,
-      "severidad": "baja",
+      "severidad": "media",
       "confianza": "medida"
     }
   ]

@@ -2,98 +2,69 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2027-01-01T22:10:00-03:00",
+  "fecha": "2027-01-01T21:10:00-03:00",
   "paso": "spec",
   "issue": 162,
   "lecturas": {
     "archivos": [
       { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo", "util": "si" },
-      { "ruta": "CLAUDE.md", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-74, RN-28, §7.x", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§4 (RNF-09, RNF-10) y §7.1 a §7.9", "util": "si" },
-      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§0, §2, §4, §5.2, §5.3, §6, §11, §13", "util": "si" },
-      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "§4 Tanda B y cuerpos de issues C a F", "util": "si" },
-      { "ruta": "src/lib/salud.ts", "seccion": "respuestaSalud", "util": "si" },
-      { "ruta": "src/lib/firma.ts", "util": "parcial" },
-      { "ruta": "src/lib/lead.ts", "seccion": "PASOS, CALIFICACIONES", "util": "si" },
-      { "ruta": ".fabrica/tareas/161/01-spec-RF-92.md", "seccion": "forma de una spec de tanda", "util": "si" }
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "SÍ, C5 a C8, S1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "NO, línea 75", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "SÍ (marca ya escribió) y C6", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-74, RF-90, RN-28", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RF-74 (línea 447), RF-90 (488), RN-28 (507)", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos", "util": "si" }
     ],
-    "no_encontrado": [
-      {
-        "pregunta": "¿Cómo se llaman las variables del Supabase de pruebas en el servicio replica?",
-        "donde_busco": ["docs/replica-autonoma/01-diseno-construccion.md §4.3", "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §4 y §7"],
-        "respuesta_hallada_en": "No está escrito: supuesto S2 de la spec (los mismos nombres de la app, SUPABASE_URL y SUPABASE_SECRET_KEY)"
-      },
-      {
-        "pregunta": "¿Qué forma tiene replica/ambientes.json (lista u objeto por ambiente)?",
-        "donde_busco": ["docs/replica-autonoma/01-diseno-construccion.md §4.1"],
-        "respuesta_hallada_en": "Solo la lista de atributos; supuesto S1 (lista de entradas con nombre)"
-      }
-    ]
+    "no_encontrado": []
   },
   "items": [
     {
       "id": "redactor-spec-01",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "RN-28 limita las lecturas del runner en production a GET / y GET /api/salud, pero ninguna RF de §7 construye ese recorrido de solo lectura.",
-      "firma": "spec/replica-production-lectura-sin-rf",
-      "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 507, "extracto": "en production solo hace GET / y GET /api/salud una vez al día" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 447, "extracto": "RF-74: barreras antes de cada escritura (no de cada lectura)" }
-      ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep de RN-28 en las specs de INT-1 de #162 y de las tandas C a E",
-      "severidad": "media",
-      "confianza": "medida",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-28", "RF-74"]
-    },
-    {
-      "id": "redactor-spec-02",
       "tipo": "decision_tomada",
-      "resumen": "Conectar la guardia de barreras a replica/runner.mjs y a las etapas queda para INT-1 de #162: su spec debe traerlo en el SÍ.",
-      "firma": "spec/tanda-cableado-a-integracion",
+      "resumen": "La respuesta RF-74 · nota (sin desde cuenta como escritura del lead) se aplicó como una función exportada esEscrituraDelLead, probada sola (C20), para que RF-68 e INT-1 usen la misma regla en vez de repetirla.",
+      "firma": "spec/replica-escritura-del-lead-una-regla",
       "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "extracto": "§3 NO: llamar a la guardia desde replica/runner.mjs y las etapas (→ #162 bloque 6 · INT-1)" }
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 27, "extracto": "Cuenta como escritura del lead solo un antesDeEscribir con desde distinto de supabase o sin desde (falla cerrada)" },
+        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "linea": 81, "extracto": "la encienden una escritura hacia la app que la guardia autorizó (desde pantalla o fuera_de_pantalla)" }
       ],
       "destino_sugerido": "ninguno",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep «crearGuardia» en .fabrica/tareas/162/01-spec-INT-1.md",
+      "propuesta_verificacion": "Grep esEscrituraDelLead en 01-spec-RF-68.md y 01-spec-INT-1.md reescritas",
       "severidad": "media",
       "confianza": "medida",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-74", "RF-67"]
+      "reglas_relacionadas": ["RF-74", "RF-68", "RF-67"]
     },
     {
-      "id": "redactor-spec-03",
-      "tipo": "decision_tomada",
-      "resumen": "La Spec y el diseño no fijan los nombres de variables del servicio replica ni la forma de ambientes.json: la spec de RF-74 los supone (S1, S2) y el bloque 5 debe respetarlos.",
-      "firma": "spec/replica-variables-y-perfiles",
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La spec de RF-69 (NO, línea 75) asigna a RF-74 que en production solo haya GET / y GET /api/salud; según la respuesta RF-74 · P1 eso es de RF-90 (#166). RF-74 lo deja en su NO con → #166 · RF-90 · §7.7.",
+      "firma": "spec/replica-lectura-production-es-rf90",
       "evidencia": [
-        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 134, "extracto": "§4.1 Perfil de ambiente: solo la lista de atributos" },
-        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 164, "extracto": "URL y clave del Supabase de pruebas, sin nombre de variable" }
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "linea": 75, "extracto": "y que en production solo haya GET / y GET /api/salud: RF-74" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 488, "extracto": "RF-90 · Verificación diaria de la configuración … Lee GET /api/salud de los dos ambientes" }
       ],
-      "destino_sugerido": "dato_brain",
-      "destino_ruta": "docs/replica-autonoma/01-diseno-construccion.md",
-      "verificable_con_codigo": false,
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep «GET /api/salud» en 01-spec-RF-69.md reescrita: no debe asignarlo a RF-74",
       "severidad": "baja",
       "confianza": "medida",
       "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-74", "RF-82"]
+      "reglas_relacionadas": ["RN-28", "RF-74", "RF-90"]
     },
     {
-      "id": "redactor-spec-04",
+      "id": "redactor-spec-03",
       "tipo": "leccion",
-      "resumen": "La recepción dio por ausente la migración de la tanda A por buscar solo en supabase/migrations; estaba en supabase/replica/. Buscar por nombre de tabla en todo el repo.",
-      "firma": "metodo/premisa-buscar-en-todo-el-repo",
+      "resumen": "El hook de ceguera (FA-137) solo marca en un criterio los tokens que contienen .fabrica; la cita «issue.md §Respuestas …» que pide spec-factory §Respuestas no lo dispara.",
+      "firma": "metodo/cita-respuesta-sin-ruta-fabrica",
       "evidencia": [
-        { "ruta": "supabase/replica/20270101120000_replica.sql", "extracto": "contiene replica_corridas y hubspot_espejo" },
-        { "ruta": ".fabrica/tareas/162/00-recepcion.md", "linea": 70, "extracto": "no encuentro replica_corridas ni hubspot_espejo en supabase/migrations/" }
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 233, "extracto": "tokens(...).filter((t) => /\\.fabrica/i.test(t))" }
       ],
       "destino_sugerido": "bitacora",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep del nombre de la tabla sin filtro de carpeta antes de declarar una dependencia ausente",
+      "propuesta_verificacion": "criteriosCiegos sobre un criterio con «issue.md §Respuestas RF-74 · nota» devuelve []",
       "severidad": "baja",
       "confianza": "medida",
       "alcance": "factory",

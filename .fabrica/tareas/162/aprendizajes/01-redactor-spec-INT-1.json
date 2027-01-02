@@ -2,150 +2,99 @@
   "version": 3,
   "agente": "redactor-spec",
   "modelo": "claude-opus-5-5",
-  "fecha": "2027-01-01T23:45:00-03:00",
+  "fecha": "2027-01-02T10:30:00-03:00",
   "paso": "spec",
   "issue": 162,
   "lecturas": {
     "archivos": [
-      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo, Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas", "util": "si" },
       { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "util": "si" },
       { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "util": "si" },
       { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "util": "si" },
       { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "util": "si" },
       { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "util": "si" },
       { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "util": "si" },
-      { "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "seccion": "forma de una spec de integración", "util": "si" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.1, §7.2, §7.4, §7.5, §7.9", "util": "si" },
-      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§5.3, §6, §7.2, D12", "util": "si" },
-      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "cuerpos de los issues C a E", "util": "si" }
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2, §7.7 RF-90, §7.9", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "cuerpos de los issues C a F (líneas 230, 245, 260, 275)", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos", "util": "si" }
     ],
-    "no_encontrado": [
-      {
-        "pregunta": "¿Quién genera el email del lead de una corrida nueva (sin --email) que la barrera B-05 exige en arrancar?",
-        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §7.2 y §7.9", ".fabrica/tareas/162/01-spec-RF-67.md", ".fabrica/tareas/162/01-spec-RF-74.md"],
-        "respuesta_hallada_en": "Solo en el diseño §7.2 («se genera: <caso>-<fecha>@ del dominio de réplica») y el ejemplo de §16.1; la spec de INT-1 lo toma como S1 y P2"
-      }
-    ]
+    "no_encontrado": []
   },
   "items": [
     {
       "id": "redactor-spec-01",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "RN-28 y el diseño D12 piden una lectura diaria de production (GET / y GET /api/salud), pero ninguna RF de §7.2 a §7.5 la construye; INT-1 deja production con toda escritura en NO CORRIÓ y pregunta en qué tanda entra (P1).",
-      "firma": "spec/replica-production-lectura-sin-rf",
+      "tipo": "leccion",
+      "resumen": "Las pruebas del bloque base llaman a correr sin env ni red y esperan ETAPA LISTA; la guardia dentro de correr las rompería. INT-1 usa una entrada nueva (correrReplica) y deja correr intacto.",
+      "causa_raiz": "Las specs de una tanda fijan pruebas de cada bloque aislado; la integración agrega precondiciones (barreras B-09 y B-03) que esas pruebas no cumplen y que no se pueden tocar.",
+      "prevencion": "En la spec de INT-1, revisar cada prueba de los bloques que llama a la función que se va a integrar y, si no cumple las precondiciones nuevas, integrar en una función nueva.",
+      "firma": "metodo/tanda-int1-no-romper-pruebas-de-bloques",
       "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 507, "extracto": "en production solo hace GET / y GET /api/salud una vez al día" },
-        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 32, "extracto": "D12 · El runner mira production una vez al día, en solo lectura" }
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "linea": 159, "extracto": "C4 · Dado BASE, el abridor espía y etapas = [{ nombre: \"prueba-lista\", cota: 1 }] … Entonces devuelve resultado: \"ETAPA LISTA\"" },
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "linea": 268, "extracto": "cada uno agrega, ninguno debe romper C1..C18" }
       ],
-      "destino_sugerido": "issue_producto",
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep de RN-28 y D12 en los requisitos de las tandas C a F",
+      "propuesta_verificacion": "pnpm replica:check en verde con las pruebas de los bloques 1 a 5 sin cambios (INT-1 · C14)",
       "severidad": "media",
       "confianza": "medida",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RN-28", "RF-74"]
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-67", "RF-74"]
     },
     {
       "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Al rehacer las specs con respuestas la numeración cambia y una hermana cita un criterio viejo: RF-73 C17 cita «RF-67 · C13» para la corrida simulada de principal, hoy RF-67 C16.",
+      "firma": "spec/tanda-citas-de-criterios-desfasadas",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "linea": 242, "extracto": "la corrida simulada que principal admite por RF-67 · C13" },
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "linea": 228, "extracto": "C16 · Dado el reloj simulado y principal con escribir y salir espías y un correrImpl" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Al cerrar la fase de specs, cruzar cada «RF-x · Cn» citado con el nombre del Cn en 01-spec-RF-x.md",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory",
+      "candidata_fabrica": true
+    },
+    {
+      "id": "redactor-spec-03",
       "tipo": "decision_de_producto_pendiente",
-      "resumen": "La Spec no dice cómo se genera el email de un lead nuevo del runner; sin él la barrera B-05 falla siempre en dev. INT-1 usa el formato del diseño (<caso>-<AAAAMMDD>@<marca>), que hace que dos corridas del mismo día compartan lead (P2).",
-      "firma": "spec/replica-email-del-lead-nuevo",
+      "resumen": "RN-28 dice que «el runner» lee production una vez al día; el responsable dijo que esa lectura es de RF-90 (#166). El texto de RN-28 podría nombrar a RF-90.",
+      "firma": "spec/rn28-lectura-production-es-rf90",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 507, "extracto": "el runner escribe solo en el ambiente dev … y en production solo hace GET / y GET /api/salud una vez al día" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 488, "extracto": "RF-90 · Lee GET /api/salud de los dos ambientes … nunca escribe en production" },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 32, "extracto": "INT-1 · P1: No hace falta una RF nueva: la lectura es de RF-90 (#166)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-28", "RF-90"]
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "dato_brain_falso",
+      "resumen": "El diseño dice que el email de una corrida nueva es <caso>-<fecha>@; el responsable fijó <caso>-<AAAAMMDD>-<HHMM>@<marca> en hora de Chile. El diseño §7.2 y §16.1 quedan atrasados.",
+      "firma": "spec/replica-email-con-hora",
       "evidencia": [
         { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 304, "extracto": "email (se genera: <caso>-<fecha>@ del dominio de réplica)" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 440, "extracto": "RF-67: [--email <lead>] opcional, sin decir qué email usa una corrida nueva" }
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 33, "extracto": "el email lleva fecha y hora de Chile, <caso>-<AAAAMMDD>-<HHMM>@<marca>" }
       ],
       "destino_sugerido": "dato_brain",
       "destino_ruta": "docs/replica-autonoma/01-diseno-construccion.md",
       "verificable_con_codigo": true,
-      "propuesta_verificacion": "replica/integracion.test.mjs › INT-1 · C3 (c)",
+      "propuesta_verificacion": "replica/integracion.test.mjs › INT-1 · C3 (c) y (d)",
       "severidad": "baja",
       "confianza": "medida",
       "alcance": "proyecto",
       "reglas_relacionadas": ["RN-30", "RF-67", "RF-71"]
-    },
-    {
-      "id": "redactor-spec-03",
-      "tipo": "regla_contradictoria",
-      "resumen": "Las specs hermanas chocan al retomar con --email: RF-68 da DETENIDO por retomar y RF-74 S4 da NO CORRIÓ si la barrera falla antes de escribir. INT-1 resuelve con el texto de la Spec RF-74 (barrera antes del primer POST = NO CORRIÓ) y deja la regla de RF-68 para paradas sin barrera.",
-      "firma": "spec/replica-retomar-detenido-o-no-corrio",
-      "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "linea": 49, "extracto": "DETENIDO si ... la corrida retoma un lead existente (se le pasó email)" },
-        { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "linea": 353, "extracto": "Una reanudación con --email que falla antes de su primera escritura da NO CORRIÓ" }
-      ],
-      "destino_sugerido": "ninguno",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "replica/integracion.test.mjs › INT-1 · C6 (c)",
-      "severidad": "media",
-      "confianza": "medida",
-      "alcance": "proyecto",
-      "reglas_relacionadas": ["RF-67", "RF-68", "RF-74"]
-    },
-    {
-      "id": "redactor-spec-04",
-      "tipo": "leccion",
-      "resumen": "En la fase de specs de una tanda, una spec de RF puede mandar algo a otra RF de la misma tanda que no lo toma (RF-67 mandó a RF-69 «quién enciende la marca ya escribió»), porque las escriben en paralelo. La spec de INT-1 tiene que cruzar cada «→ #<T>» de las hermanas con el SÍ de la nombrada y tomar lo huérfano.",
-      "firma": "metodo/tanda-int1-recoge-huerfanos",
-      "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "linea": 74, "extracto": "quién enciende la marca «ya escribió» al ver el primer POST /api/lead (→ #162 · RF-69)" },
-        { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "linea": 43, "extracto": "SÍ de RF-69 sin la marca «ya escribió»" }
-      ],
-      "destino_sugerido": "ampliar_regla",
-      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "Un chequeo que, al cerrar la fase de specs, liste cada «→ #<T> · RF-x» sin eco en el SÍ de 01-spec-RF-x.md",
-      "severidad": "media",
-      "confianza": "medida",
-      "alcance": "factory",
-      "candidata_fabrica": true
-    },
-    {
-      "id": "redactor-spec-05",
-      "tipo": "leccion",
-      "resumen": "El redactor-spec no tiene la herramienta Edit: cada corrección de su spec obliga a reescribir el archivo entero con Write, lo que gasta turnos en specs largas de integración.",
-      "firma": "herramientas/redactor-sin-edit",
-      "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "extracto": "reescrita entera con Write dos veces para correcciones de una línea (Edit no está disponible)" }
-      ],
-      "destino_sugerido": "bitacora",
-      "verificable_con_codigo": false,
-      "severidad": "baja",
-      "confianza": "medida",
-      "alcance": "factory",
-      "candidata_fabrica": true
-    },
-    {
-      "id": "redactor-spec-06",
-      "tipo": "leccion",
-      "resumen": "Un grep -r en un «Verifica» se rechaza (FA-137) aunque su raíz sea una carpeta de código como replica/: el chequeo de avanzar exige que la búsqueda recursiva lleve --exclude-dir=.fabrica (o -g '!.fabrica'). Conviene escribirla así desde el borrador.",
-      "firma": "spec/grep-recursivo-sin-exclude-fabrica",
-      "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "extracto": "C15 (a) y (b): grep -rlE … replica y grep -rlF … replica, rechazados; reescritos con --exclude-dir=.fabrica y replica/" }
-      ],
-      "destino_sugerido": "ampliar_regla",
-      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep de 'grep -r' sin '--exclude-dir=.fabrica' en las 01-spec*.md antes de avanzar",
-      "severidad": "baja",
-      "confianza": "medida",
-      "alcance": "factory",
-      "candidata_fabrica": true
-    },
-    {
-      "id": "redactor-spec-07",
-      "tipo": "leccion",
-      "resumen": "Tras agregar --exclude-dir=.fabrica al comando, explicar en la prosa del mismo criterio que la búsqueda «excluye .fabrica» también se rechaza (C15 de FA-137): la carpeta solo puede aparecer dentro del comando, nunca en el texto del criterio. La regla del prompt lo dice, pero el arreglo de la vuelta anterior la rompió al documentar la exclusión.",
-      "firma": "spec/carpeta-fabrica-solo-dentro-del-comando",
-      "evidencia": [
-        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "extracto": "C15 · Verifica: «(las búsquedas (a) y (b) quedan acotadas a la carpeta replica/ y excluyen .fabrica)», rechazado; reescrito sin nombrar la carpeta" }
-      ],
-      "destino_sugerido": "ampliar_regla",
-      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
-      "verificable_con_codigo": true,
-      "propuesta_verificacion": "Grep de '\\.fabrica' fuera de backticks de comando en las 01-spec*.md antes de avanzar",
-      "severidad": "baja",
-      "confianza": "medida",
-      "alcance": "factory",
-      "candidata_fabrica": true
     }
   ]
 }
