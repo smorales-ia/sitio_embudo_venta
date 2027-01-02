@@ -2,7 +2,7 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -463,10 +463,16 @@
       "resultado": "PASA",
       "fecha": "2027-01-02T15:07:53.665Z",
       "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/213",
+      "fecha": "2027-01-02T15:09:58.456Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
     }
   ],
   "tanda": {
-    "fase": "integracion",
+    "fase": "cerrada",
     "rfs": [
       "RF-67",
       "RF-68",
