@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T00:50:00Z",
+  "paso": "aprobacion-bloque1-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[1] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "pendientes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "§Pendientes · §Notas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "correrCadena (55-195)", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "cargadorConCota (60-100)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Una sugerencia de arreglo copiada tal cual del pendiente metió una regresión: `a?.x === b` es verdadero cuando `a` y `b` son ambos undefined, y la rama siguiente lee `a.x`.",
+      "sintoma": "rev-codigo (media) en replica/etapas.mjs:173: con `throw undefined` y sin paso fallido, `pasoFallido?.error === lanzado` da true y `pasoFallido.paso` lanza TypeError; correrCadena lanza aunque su contrato dice que no.",
+      "causa_raiz": "El pendiente de la vuelta 1 (escrito por el aprobador) traía el código exacto con el encadenamiento opcional en la comparación; nadie probó el valor lanzado undefined. La comparación por identidad necesita primero que el objeto exista.",
+      "solucion": "Pendiente: comprobar `pasoFallido &&` antes de comparar su error con el lanzado.",
+      "prevencion": "Cuando un pendiente del aprobador dicte código, revisar el caso en que ambos lados de una comparación con `?.` son undefined; y la verificación del pendiente debe incluir el valor lanzado undefined.",
+      "firma": "metodo/encadenamiento-opcional-en-comparacion-de-identidad",
+      "alcance": "plataforma:node",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-68"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "replica/etapas.mjs", "linea": 173, "extracto": "const paso = (pasoFallido?.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? \"correr\";" },
+        { "comando": "node prueba-undef.mjs (scratchpad, módulo con correr que lanza undefined)", "extracto": "LANZO TypeError Cannot read properties of undefined (reading 'paso')" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "correrCadena con una etapa que lanza undefined devuelve NO CORRIÓ con paso «correr» y no lanza",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}
