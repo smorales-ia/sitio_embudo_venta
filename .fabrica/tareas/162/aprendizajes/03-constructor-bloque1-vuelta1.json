@@ -1,0 +1,63 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T00:40:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Formas que las pruebas fijan", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" },
+      { "ruta": "infra/n8n/pruebas/Dockerfile", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Leer la tabla FIJAS del candado antes de crear replica/ confirmó que la carpeta y su Dockerfile no son rutas fijas y se podían escribir.",
+      "firma": "factory/candado-fijas-antes-de-crear",
+      "evidencia": [{ "ruta": ".claude/hooks/candado.mjs", "linea": 103, "extracto": "export const FIJAS = [" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Un tope con setTimeout dentro de Promise.race debe limpiarse al terminar: si no, cada prueba espera el tope real y el proceso queda vivo.",
+      "firma": "tests/tope-limpia-temporizador",
+      "prevencion": "conTope usa finally(() => clearTimeout(...)); principal limpia su tope de 20 minutos al terminar la corrida.",
+      "evidencia": [
+        { "ruta": "replica/topes.mjs", "extracto": "Promise.race([Promise.resolve(promesa), tope]).finally(() => clearTimeout(temporizador))" },
+        { "comando": "node --test replica/runner.test.mjs replica/etapas.test.mjs", "extracto": "# tests 36 / # pass 36 / # duration_ms 219" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "La prueba de importaciones de replica/ solo reconoce especificadores entre comillas: el cargador de etapas usa import(url.href), que no cuenta como importación de la app.",
+      "firma": "tests/import-dinamico-por-url",
+      "evidencia": [{ "ruta": "replica/etapas.mjs", "extracto": "return import(url.href);" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}
