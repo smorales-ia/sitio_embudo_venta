@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "bd6f268670c8a07f4c6efaba6c53bd92a3802839",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida de stack-app; no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "928/928 pruebas en 73 archivos (TZ=UTC, gate.entorno). Solo corre src/**/*.test.ts: replica/ no entra." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1055 pruebas: 1027 pasan, 0 fallan, 28 omitidas. Cierra en código 0." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0). Hay 42 avisos de tamaño y enlaces del núcleo de la llave; no cuentan para el gate." },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha eedc3b16e6c8d202). 118 archivos revisados, 0 errores, 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build compila sin errores; rutas de app y API generadas." }
+  ],
+  "fecha": "2027-01-02T00:45:00Z"
+}
