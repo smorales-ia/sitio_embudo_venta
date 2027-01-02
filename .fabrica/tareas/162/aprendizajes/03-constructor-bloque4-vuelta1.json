@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T02:20:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3, §5 (C1..C19) y §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Formas que las pruebas fijan · Aviso", "util": "si" },
+      { "ruta": "replica/limpiador.test.mjs", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "principal", "util": "si" },
+      { "ruta": "replica/runner.test.mjs", "seccion": "C16 · principal sobre el proceso real", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125 y el aviso de 02-pruebas.md: se leyó runner.test.mjs · C16 antes de envolver stdout.write, porque principal corre ahí sobre el proceso real de node --test; el envoltorio deja pasar el mismo trozo cuando no hay valor que ocultar, y la suite completa siguió en 92/92.",
+      "firma": "codigo/envolver-stdout-sin-recodificar",
+      "evidencia": [{ "ruta": "replica/limpiador.mjs", "extracto": "return original.call(flujo, trozo, ...resto);" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Con valores por omisión que dependen de otros en una desestructuración (escribir usa proceso), el orden del patrón importa: los inyectables van antes de quien los usa.",
+      "firma": "codigo/orden-de-defaults-en-desestructuracion",
+      "prevencion": "Declarar env, consola y proceso antes de escribir y salir en el patrón de opciones.",
+      "evidencia": [{ "ruta": "replica/runner.mjs", "extracto": "proceso = process,\n  escribir = (texto) => proceso.stdout.write(`${texto}\\n`)," }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: que protegerFetch no limpie un Request ni un cuerpo URLSearchParams/FormData/stream quedó como nota para INT-1 y #163 en 03-construccion.md, sin sumarlo al alcance.",
+      "firma": "factory/nota-fuera-de-alcance",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/03-construccion.md", "extracto": "un `Request` como entrada o un cuerpo `URLSearchParams`" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "factory"
+    }
+  ]
+}

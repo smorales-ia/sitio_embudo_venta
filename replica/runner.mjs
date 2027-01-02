@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ETAPAS, cargarEtapa as cargarEtapaPorOmision, correrCadena, resolverEtapas } from "./etapas.mjs";
+import { crearLimpiador, protegerConsola, protegerFetch } from "./limpiador.mjs";
 import { DETENIDO, ETAPA_LISTA, NO_CORRIO, salidaDe } from "./resultado.mjs";
 import { COTA_CORRIDA_MIN, MS_POR_MINUTO, TOPE_SERVICIO_MIN, conTope, cubreCota, minutos, sumaCotas } from "./topes.mjs";
 
@@ -185,15 +186,24 @@ export async function correr({
 }
 
 /**
- * Entrada de la línea de comandos: crea la marca, corre, escribe el resumen y fija `process.exitCode`. A los 20
- * minutos escribe el resumen del tope y llama a `salir`, aunque la corrida siga colgada.
+ * Entrada de la línea de comandos: instala el limpiador de secretos (RF-73), crea la marca, corre, escribe el resumen
+ * y fija el código de salida del proceso. A los 20 minutos escribe el resumen del tope y llama a `salir`, aunque la
+ * corrida siga colgada. `env`, `consola` y `proceso` son inyectables para las pruebas.
  */
 export function principal({
   argv = process.argv.slice(2),
-  escribir = (texto) => process.stdout.write(`${texto}\n`),
-  salir = (codigo) => process.exit(codigo),
+  env = process.env,
+  consola = console,
+  proceso = process,
+  escribir = (texto) => proceso.stdout.write(`${texto}\n`),
+  salir = (codigo) => proceso.exit(codigo),
   correrImpl = correr,
 } = {}) {
+  // Antes de leer los argumentos: desde aquí todo lo que sale por la consola, el proceso o la red va limpio.
+  const limpiador = crearLimpiador({ env });
+  protegerConsola(limpiador, { consola, proceso });
+  if (typeof globalThis.fetch === "function") globalThis.fetch = protegerFetch(limpiador, globalThis.fetch);
+
   const marca = crearMarca();
   let terminado = false;
   let temporizador;
@@ -203,7 +213,7 @@ export function principal({
     terminado = true;
     clearTimeout(temporizador);
     escribir(salida.resumen);
-    process.exitCode = salida.codigo;
+    proceso.exitCode = salida.codigo;
     return salida.codigo;
   };
 
