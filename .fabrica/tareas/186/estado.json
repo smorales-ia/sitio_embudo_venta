@@ -6,11 +6,7 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · desbloqueada: Sergio confirmó el sí en el chat y la decisión YA ENTRÓ a la Spec 0.4.0 con el PR #214 (mergeado a dev el 1-ene 20:46): RF-42 (conserva la oferta al volver a /empezar), RF-43 (rol solo en Supabase; correo y redes solo arman), RF-44 (las salidas crm las manda la app con su HUBSPOT_TOKEN y el horario hábil lo aplica la app), RF-50 (cuenta en el mes en que llegó), RF-51 (nombre del negocio y el caso sin empresa ni nombre) y RN-15 (se lee «en la app»). Los 5 supuestos quedaron confirmados sin cambios. La propia recepción lo verificó: los cuatro requisitos ya dicen lo que el issue pedía. NO QUEDA TEXTO QUE ESCRIBIR ni código que construir: la tarea se cierra como decisión resuelta. Nota: el issue no trae la sección «## Respuestas» (la respuesta quedó como texto suelto al final del cuerpo), por eso la recepción no la reconoció.",
-    "desde": "2027-01-02T03:46:32.776Z",
-    "ultima": "2027-01-02T03:46:32.776Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -29,6 +25,12 @@
       "resultado": "desbloqueada: Sergio confirmó el sí en el chat y la decisión YA ENTRÓ a la Spec 0.4.0 con el PR #214 (mergeado a dev el 1-ene 20:46): RF-42 (conserva la oferta al volver a /empezar), RF-43 (rol solo en Supabase; correo y redes solo arman), RF-44 (las salidas crm las manda la app con su HUBSPOT_TOKEN y el horario hábil lo aplica la app), RF-50 (cuenta en el mes en que llegó), RF-51 (nombre del negocio y el caso sin empresa ni nombre) y RN-15 (se lee «en la app»). Los 5 supuestos quedaron confirmados sin cambios. La propia recepción lo verificó: los cuatro requisitos ya dicen lo que el issue pedía. NO QUEDA TEXTO QUE ESCRIBIR ni código que construir: la tarea se cierra como decisión resuelta. Nota: el issue no trae la sección «## Respuestas» (la respuesta quedó como texto suelto al final del cuerpo), por eso la recepción no la reconoció.",
       "fecha": "2027-01-02T03:46:32.776Z",
       "sesion": "cse_019NUuk9MDk9KHo5Y3imJepj"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T03:52:56.415Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
     }
   ],
   "desbloqueos": [
