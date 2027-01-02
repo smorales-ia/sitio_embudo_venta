@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:10:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Candado", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "correrCadena", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "leccion",
+      "resumen": "Comparar `obj?.campo === valor` cuando `valor` puede ser `undefined` da verdadero con `obj` ausente: el encadenamiento opcional no protege la lectura que viene después en la misma rama. Hay que preguntar primero por `obj`.",
+      "firma": "codigo/optional-chaining-igualdad-undefined",
+      "prevencion": "Antes de usar `a?.b === c ? a.d : …`, probar el caso `a` ausente con `c === undefined` (throw undefined, reject() sin motivo).",
+      "evidencia": [{ "ruta": "replica/etapas.mjs", "extracto": "(pasoFallido && pasoFallido.error === lanzado ? pasoFallido.paso : undefined)" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: los hallazgos baja de los revisores que no estaban en los pendientes quedaron como nota en 03-construccion.md, sin tocarlos en la vuelta 3, para no abrir otra regresión fuera del pendiente.",
+      "firma": "factory/vuelta-solo-pendientes",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/03-construccion.md", "extracto": "no estaban en los pendientes y quedan sin tocar" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

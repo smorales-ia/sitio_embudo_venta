@@ -170,7 +170,8 @@ export async function correrCadena({
 
     if (lanzo) {
       // El último paso que falló, solo si su error es el que salió de la etapa (uno atrapado por la etapa no cuenta).
-      const paso = (pasoFallido?.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? "correr";
+      // Se pregunta primero si hubo paso fallido: una etapa que lanza `undefined` sin paso fallido no puede romper esto.
+      const paso = (pasoFallido && pasoFallido.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? "correr";
       const causa = `la etapa ${nombre} se detuvo en el paso ${paso}: ${mensaje(lanzado)}`;
       const fin = detener({ nombre, paso, causa });
       porEtapa.push({ etapa: nombre, resultado: fin.resultado, paso, causa });
