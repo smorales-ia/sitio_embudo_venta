@@ -1,436 +1,326 @@
-# Spec · bloque 2/6 · barreras (tarea 162)
+# Spec · bloque 3/6 · navegador a 375 px y filtro de red (tarea 162)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-74 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-69 · C1». -->
 
-- **Bloque:** 2/6 · **RF:** RF-74 · **Base:** no
+- **Bloque:** 3/6 · **RF:** RF-69 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-74.md -->
-# Spec · tarea 162 · bloque 2 · RF-74 · Las diez barreras antes de cada escritura
+<!-- 01-spec-RF-69.md -->
+# Spec · tarea 162 · RF-69 · navegador a 375 px con filtro de red
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 (tanda B, bloque 2 de 6: «barreras»)
-- **Respuestas aplicadas** (issue.md §Respuestas): «RF-74 · P1» (la lectura diaria de `production` es de RF-90, #166;
-  RF-74 queda como está: B-04 rechaza toda escritura en `production`) y «RF-74 · nota» (cuenta como escritura del lead
-  un `antesDeEscribir` con `desde` distinto de `supabase` o sin `desde`, en falla cerrada). También se usan «RF-67 · P2»
-  (la tanda A está en `dev`) e «INT-1 · P1» (el runner en `production`, que es de INT-1). Las demás respuestas son de
-  otros bloques y no cambian esta spec.
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 (tanda B, bloque 3 de 6, no base)
+- **Respuestas aplicadas** (issue.md §Respuestas): RF-69 · P1 (el resto del contrato de la pestaña lo agregan las
+  tandas C y D), RF-69 · P2 (firma `abrirNavegador({ origen, alEscribir })`, abridor por omisión en INT-1, `foto` sin
+  argumento), RF-74 · P1 (la lectura diaria de `production` es de RF-90, #166: se corrige la línea del NO que se la
+  daba a RF-74), RF-73 · P1 (la imagen se toma en `replica/etapas.mjs` y se sube en `replica/evidencia.mjs`) y RF-82 ·
+  P1 (dominio de réplica `replica.invalid`, usado en los datos de prueba).
 
 ## 1. Objetivo
-La réplica tiene un módulo propio, `replica/barreras.mjs`, con las diez barreras de RF-74 y una «guardia» que las
-aplica antes de cada escritura del runner. Si algo falla, no se escribe: falla antes de la primera escritura del lead →
-`NO CORRIÓ` (código 1); falla después → `DETENIDO` (código 3) y no se escribe nada más. En `production` el perfil es
-siempre `solo_lectura`: eso está escrito en el código y ninguna configuración lo cambia (RN-28). Así nada de prueba
-toca el ambiente equivocado ni la base real.
+El runner de la réplica necesita un navegador propio: Chromium manejado por CDP, sin dependencias, que mire la landing
+con el ancho de un teléfono (375 px) y que por construcción no pueda escribir fuera del ambiente, mandarle nada a Meta ni
+reservar en Calendly. Este bloque entrega ese adaptador (`replica/navegador.mjs`) y su prueba con un CDP simulado, y
+avisa al runner de cada escritura que deja pasar, para que sepa si ya escribió. Lo usan el runner (bloque 1, por
+INT-1) y las etapas de las tandas siguientes. Ninguna persona ni lead real lo ve.
 
 ## 2. Contexto (fuentes)
-- Spec RF-74 (§7.2): las diez barreras por su nombre (ambiente, origen efectivo, base correcta con fila centinela y
-  `GET /api/salud` en `supabase: ok`, perfil del ambiente, marca del lead, red fuera del ambiente, sin correos,
-  estado del lead, secretos del ambiente, nada se borra), que fallan cerradas. Antes del primer `POST /api/lead` →
-  `NO CORRIÓ` y nada escrito; después → `DETENIDO` y ninguna escritura más. Causas en español simple y sin el valor de
-  un secreto; `production` solo admite `solo_lectura`, en el código. Su criterio nombra `replica/barreras.test.mjs`
-  («cada barrera con entradas válidas e inválidas», «las causas no traen secretos», «con el ambiente production,
-  cualquier POST termina en NO CORRIÓ»).
-- Spec RF-67 (§7.2): los resultados y sus códigos son `ETAPA LISTA` (0), `DETENIDO` (3, «ya escribió un lead y se
-  cortó») y `NO CORRIÓ` (1, «no escribió nada»).
-- Spec RN-28 (§7.9): nada de prueba toca `production`. Su criterio también está en `replica/barreras.test.mjs`
-  («production solo admite el perfil solo_lectura», «cualquier POST en production termina en NO CORRIÓ»). Spec §7.1,
-  fila «`production` es de solo lectura, sin excepción». La lectura diaria de `production` es de Spec RF-90 (§7.7), no
-  de esta RF (issue.md §Respuestas RF-74 · P1).
-- Spec RN-30 (§7.9): marca del runner, es decir, el email del dominio de réplica y un nombre que empieza con «Réplica».
-  Su criterio está en `replica/barreras.test.mjs` («un email de otro dominio termina en NO CORRIÓ antes de abrir el
-  navegador»).
-- Spec RN-31 (§7.9) y RF-44: las únicas acciones fuera de pantalla son el webhook de la cita, los recordatorios y la
-  cola de salida.
-- Spec RNF-09 (§4): falla cerrada ante cualquier duda, con pruebas en `replica/barreras.test.mjs` y datos fijos.
-  RNF-10 (§4): sin dependencias, solo Node 22. RN-32 (§7.9): las pruebas del runner usan un Supabase simulado.
-- Diseño (no normativo; manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §11.1 (B-01 a B-10 y qué
-  comprueba cada una), §4.1 (atributos del perfil de `replica/ambientes.json`), §4.3 (secretos por ambiente, los
-  «solo `production`»), §5.3 (la diferencia entre `NO CORRIÓ` y `DETENIDO`), §6.2 (las tres acciones fuera de
-  pantalla), §11.3 (superficie de red: en el Supabase de pruebas solo se escribe en `replica_*` y en el bucket),
-  §13 (una prueba unitaria por barrera y la prueba de contrato de `production`).
-- Respuesta «RF-74 · nota» (issue.md §Respuestas): qué cuenta como escritura del lead para pasar de `NO CORRIÓ` a
-  `DETENIDO` (S4, C4, C20). Respuesta «RF-69 · P1»: el `pedir` del navegador pasa por `antesDeEscribir` con
-  `desde: "fuera_de_pantalla"` (ya cubierto por B-02 y B-07).
-- Catálogo de estados: `PASOS` y `CALIFICACIONES` de `src/lib/lead.ts` (solo se leen, para los ejemplos de B-08).
-- Skill `plataforma-datos`: la clave de Supabase va solo en el header `apikey`. Skill `stack-app`: `replica/` vive
-  fuera de `src/`. `CLAUDE.md` innegociables 2 y 3.
-- En el mapa no hay ⚠ para RF-74, RN-28, RN-30 ni RF-90.
-- Premisa medida (FA-48, 1-ene-2027): `replica/` no existe en el checkout (Glob `replica/**` vacío): nada de esto está
-  hecho. La tanda A está en la base (issue.md §Respuestas RF-67 · P2: PR #211, commit fbab216): `GET /api/salud`
-  devuelve `{ ok, supabase, commit, configuracion }` (`src/lib/salud.ts`, `respuestaSalud`), y existen
-  `src/lib/proveedores/espejo.ts` y `supabase/replica/20270101120000_replica.sql`.
-- Specs hermanas: `01-spec-RF-67.md` (NO, línea 71) deja a esta RF las diez barreras, la marca del lead,
-  `production = solo_lectura` y «cualquier POST en production termina en NO CORRIÓ»: están en el SÍ (C7, C8, C9).
-  `01-spec-RF-69.md` (NO, línea 75) le asignaba además «que en `production` solo haya `GET /` y `GET /api/salud`»: la
-  respuesta RF-74 · P1 dice que eso es de RF-90 y que esa línea de RF-69 se corrige; aquí va al NO.
+- **Spec RF-69** (§7.2): el ancho del documento nunca supera los 375 px y, si lo supera, queda como hallazgo con la
+  pantalla y el ancho. Se bloquea toda escritura hacia un origen que no sea el del ambiente, siempre las llamadas a
+  `connect.facebook.net` y `facebook.com` (anotadas como «evento del Pixel intentado») y siempre cualquier `POST` hacia
+  `calendly.com`. Sus tres casos de prueba con nombre van en C6, C7 y C8.
+- **Spec RF-67** (§7.2): `DETENIDO` = «ya escribió un lead y se cortó», `NO CORRIÓ` = «no escribió nada»; cada espera
+  tiene tope. De aquí sale el aviso `alEscribir` (C16).
+- **Spec RNF-06** (§4): pensada primero para el teléfono, 375 px. **RNF-10** (§4): el runner no agrega dependencias,
+  solo Node 22 y un Chromium controlado por CDP. **RNF-09** (§4): ante cualquier duda, el runner no escribe (falla cerrada).
+- **Spec RN-29** (§7.9): el runner nunca reserva una hora en Calendly y nunca llama a Meta; se verifica con
+  `replica/navegador.test.mjs` y con la superficie de red del diseño §11.3. **RN-32** (§7.9): las pruebas del runner nunca
+  llaman al `dev` real, usan un navegador simulado. **RN-28** (§7.9): en `production` no se escribe.
+- **Spec §7.1** («El runner no manda correos ni reserva horas»; «production es de solo lectura»).
+- **CLAUDE.md**, innegociables 3 (las pruebas nunca llaman servicios reales) y 1 (ningún dato personal en la URL ni a
+  Meta): las anotaciones del filtro y el aviso `alEscribir` no llevan la query ni el cuerpo (la dirección del `iframe`
+  de Calendly lleva nombre y email, RF-78).
+- **Respuestas del issue** (issue.md §Respuestas): RF-69 · P1, RF-69 · P2, RF-73 · P1, RF-74 · P1, RF-82 · P1 e
+  INT-1 · P1 (con `--ambiente production` el runner termina en `NO CORRIÓ` sin abrir el navegador).
+- **Diseño (no normativo):** `docs/replica-autonoma/01-diseno-construccion.md` §2 («adaptador de navegador»), §2.1 P2 y
+  P6, §6.1 (contrato de la pestaña: `navegar`, `emular(ancho)`, `anchoDocumento`, `foto`; el diseño dice `foto(nombre)`,
+  pero la respuesta RF-69 · P2 fija la `foto` base **sin argumento**), §11.1 B-02 y B-06, §11.3 (superficie de red), §13
+  (pruebas contra un navegador simulado, en el gate) y §14 L-16 (el `iframe` de Calendly en un navegador sin cabeza).
+  Plan: `docs/replica-autonoma/02-plan-construccion-tandas.md` §4, tanda B (línea 113) y tanda F (línea 158: RF-90).
+- **Issue #162** (notas): sin dependencias de producción, solo Node 22 y un Chromium por CDP; ninguna prueba del runner
+  abre el `dev` real: navegador simulado; el runner no importa nada de la app salvo `src/lib/firma.ts` y los catálogos.
+- El mapa no marca ⚠ en RF-69, RF-90, RNF-06, RNF-09, RNF-10, RN-28, RN-29 ni RN-32. **Premisa medida** (FA-48,
+  1-ene-2027): la carpeta `replica/` no existe (Glob `replica/**`: sin resultados); `src/lib/pixel.ts:56` carga el Pixel
+  desde `https://connect.facebook.net/en_US/fbevents.js`; `esOrigenCalendly` (`src/lib/calendly.ts:24`) acepta
+  `calendly.com` y sus subdominios. No hay `CLAUDE.md` de carpeta ni RO que cubran `replica/` (contexto).
+- **Lo que otras specs dejan a esta** (Grep `→ #162` en `.fabrica/tareas`, 1-ene-2027), en el SÍ de abajo:
+  `01-spec-RF-67.md` línea 74 («quién enciende la marca "ya escribió" al ver el primer `POST /api/lead` → #162 ·
+  RF-69»: el aviso `alEscribir`) y `01-spec-RF-74.md` líneas 118-119 («interceptar las peticiones que hace la propia
+  página … el Pixel "intentado" → #162 bloque 3 · RF-69»). Las carpetas de #163, #164 y #166 no existen en este checkout
+  (Glob sin resultados): sus líneas del NO se apoyan en las respuestas del responsable y en el plan §4.
 
 ## 3. Alcance
 **SÍ**
-- `replica/barreras.mjs` exporta `BARRERAS`: una lista congelada de diez `{ id, nombre }`, de `B-01` a `B-10`, con los
-  nombres de RF-74.
-- Exporta `PERFIL_PRODUCTION = "solo_lectura"`, una constante del código que no se lee de ninguna configuración.
-- Exporta una función por barrera: `barreraAmbiente` (B-01), `barreraOrigen` (B-02), `barreraBase` (B-03, asíncrona),
-  `barreraPerfil` (B-04), `barreraMarca` (B-05), `barreraRed` (B-06), `barreraSinCorreos` (B-07),
-  `barreraEstadoLead` (B-08), `barreraSecretos` (B-09) y `barreraNadaSeBorra` (B-10). Todas reciben un mismo
-  `contexto` (forma abajo) y devuelven `{ ok: true }` o `{ ok: false, barrera, nombre, causa }`. Si al contexto le
-  falta un dato que la barrera necesita, la barrera falla (falla cerrada).
-- Exporta `esEscrituraDelLead(escritura)`, que dice si una escritura cuenta como escritura del lead: devuelve `false`
-  solo si `escritura.desde === "supabase"`; con cualquier otro `desde`, sin `desde` o sin `escritura`, devuelve `true`
-  (falla cerrada; issue.md §Respuestas RF-74 · nota). La guardia la usa para decidir entre `NO CORRIÓ` y `DETENIDO`, y
-  el runner y la cadena pueden reutilizarla.
-- Exporta `crearGuardia({ ambiente, perfiles, env, fetchImpl })`, que devuelve `{ arrancar(lead?), antesDeEscribir(escritura) }`.
-  Las dos son asíncronas y devuelven `{ ok: true }` o `{ ok: false, resultado, codigo, barrera, nombre, causa }`:
-  - `arrancar` evalúa B-01, B-04, B-05 (solo en `dev`) y B-09, en ese orden, y al final B-03 (solo en `dev`).
-    Una falla aquí da siempre `NO CORRIÓ`, código 1.
-  - `antesDeEscribir` evalúa, con el lead de `arrancar`, las barreras que no usan la red, en orden numérico (B-01,
-    B-02, B-04 a B-10; B-05 solo en `dev`), y al final B-03 (solo en `dev`).
-  - La primera falla queda fija. Toda llamada posterior devuelve esa misma falla sin volver a evaluar.
-  - La guardia se queda con una copia del perfil del ambiente al crearse. Cambiar después `perfiles` o
-    `env.REPLICA_DIRECCION` no cambia la dirección que usa. `env` sí se vuelve a leer en cada llamada para B-09.
-  - Si la falla llega después de un `antesDeEscribir` que terminó en `{ ok: true }` y cuya escritura cumple
-    `esEscrituraDelLead`, el resultado es `DETENIDO`, código 3. Si no hubo ninguno así, es `NO CORRIÓ`, código 1. Una
-    escritura autorizada con `desde: "supabase"` (la memoria de la réplica) no cuenta. Una llamada rechazada tampoco
-    cuenta: la escritura no se hizo.
-- La forma del contexto, fijada aquí para que la pruebe el probador:
-  - `ambiente` (texto).
-  - `perfiles`: una lista de entradas `{ nombre, direccion, perfil, marca, centinela: { email } }` (diseño §4.1).
-  - `env`: un objeto de variables.
-  - `lead?`: `{ email, nombre }`.
-  - `fetchImpl?`.
-  - `escritura?`: `{ metodo, url, desde: "pantalla" | "fuera_de_pantalla" | "supabase", urlPagina?, etapa?: { nombre, primera, acepta }, estadoLead? }`.
-    En `acepta`, una lista de `null` (el lead no existe) o `{ paso_embudo, calificacion? }`. `estadoLead` es `null`
-    o `{ paso_embudo, calificacion }`.
-- Qué comprueba cada barrera (diseño §11.1 con los datos de la Spec):
-  - **B-01:** `ambiente` es `dev` o `production`, hay una sola entrada de `perfiles` con ese `nombre`, y su
-    `direccion` es un origen `https://` exacto, sin ruta ni barra final.
-  - **B-02:** el origen de `urlPagina` (en `pantalla`) o de `url` (en `fuera_de_pantalla`) es exactamente la
-    `direccion` del perfil. No se aplica a `supabase`. Sin `escritura`, sin `desde` o con un `desde` que no es uno de
-    los tres, falla (falla cerrada).
-  - **B-03:** `GET <direccion>/api/salud` responde 200 con `supabase: "ok"`, y
-    `GET <SUPABASE_URL>/rest/v1/leads?select=id&email=eq.<centinela codificado>&limit=1`, con `apikey`, devuelve una
-    fila. Si la salud falla, no consulta `leads`.
-  - **B-04:** en `production` el perfil efectivo es siempre `PERFIL_PRODUCTION`. Un `perfil` distinto en la entrada
-    falla, y toda `escritura` falla. En `dev` el perfil es `escribe` o `solo_lectura`, y con `solo_lectura` toda
-    `escritura` falla.
-  - **B-05:** en el email, el dominio (sin distinguir mayúsculas) es igual a `marca`, y el nombre empieza con el
-    literal «Réplica».
-  - **B-06:** Meta (`connect.facebook.net`, `facebook.com` y sus subdominios) falla siempre. Un `POST` a
-    `calendly.com` o a sus subdominios falla siempre. Una escritura (método distinto de `GET`, `HEAD` y `OPTIONS`)
-    fuera del origen de la app falla, salvo en el origen de `SUPABASE_URL` con ruta `/rest/v1/replica_…` o
-    `/storage/v1/object/replica/…`.
-  - **B-07:** `brevo.com` y sus subdominios fallan siempre. Hacia la app, `pantalla` solo admite `POST /api/lead`, y
-    `fuera_de_pantalla` solo `POST /api/calendly`, `POST /api/recordatorios/enviado`, `POST /api/salidas/pendientes` y
-    `POST /api/salidas/hecha`.
-  - **B-08:** si `etapa.primera` es verdadero, `estadoLead` calza con una entrada de `acepta`. Si falta `etapa`, o si
-    `acepta` viene vacío, falla. No se aplica a `supabase`.
-  - **B-09:** en `dev` están, sin venir vacías, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `N8N_HMAC_SECRET` y
-    `CALENDLY_WEBHOOK_SECRET`. En cualquier ambiente, el `env` no trae `HUBSPOT_TOKEN`, `BREVO_API_KEY`,
-    `CONVERSION_HMAC_SECRET` ni ninguna variable que empiece con `META_`. Se vuelve a evaluar en cada llamada.
-  - **B-10:** el método `DELETE` (con cualquier uso de mayúsculas) falla siempre.
-- Las barreras solo leen: la única red que usan es B-03, con dos `GET` sin cuerpo.
-- Toda `causa` es un texto en español no vacío. No trae el valor de ninguna variable de `env` ni el mensaje de una
-  excepción, pero sí puede nombrar una variable (por ejemplo `N8N_HMAC_SECRET`) o una etapa.
-- `replica/barreras.mjs` solo importa módulos `node:` (RNF-10) y nada de `src/`.
-- `replica/barreras.test.mjs` usa `node:test` y `node:assert/strict`, con datos inventados y un `fetchImpl`
-  simulado. Nunca usa la red.
+- Función pura `decidirPeticion({ metodo, url }, origen)` que dice si una petición del navegador pasa o se bloquea y por
+  qué (`pixel`, `calendly_post`, `fuera_del_origen` o `no_reconocida`), sin red ni estado.
+- Lectura = `GET`, `HEAD` u `OPTIONS` (sin distinguir mayúsculas); todo otro método es escritura. Una escritura pasa solo
+  si su origen (`URL.origin`) es exactamente el del ambiente.
+- Meta siempre bloqueado, con cualquier método: el host `connect.facebook.net`, el host `facebook.com` y todo subdominio
+  de `facebook.com`.
+- `POST` a `calendly.com` o a un subdominio suyo siempre bloqueado; la lectura del `iframe` pasa.
+- Falla cerrada: una URL que no se puede leer, una escritura sin `http:`/`https:`, una petición sin método o sin URL, o un
+  error al decidir, se bloquea.
+- `crearPestana({ cdp, origen, topeMs, alEscribir })`: abre una pestaña en el Chromium que ya conecta el `cdp` dado,
+  activa el filtro (dominio `Fetch` de CDP, etapa de la petición) y fija 375 px de ancho en modo móvil **antes** de la
+  primera navegación; si alguno de esos pasos falla, no navega. La firma calza con `abrirNavegador({ origen, alEscribir })`
+  de RF-67 (respuesta RF-69 · P2).
+- El filtro cubre también los `iframe` de otro origen y los workers: cada destino adjunto (auto-adjuntar de CDP, modo
+  plano) recibe el mismo filtro antes de seguir corriendo; el que no se puede filtrar queda detenido y se suelta.
+- Cada petición bloqueada se corta (`Fetch.failRequest`) y queda anotada con motivo, método, origen y ruta, sin query y
+  sin cuerpo. Las de Meta quedan además en la lista del Pixel con estado `intentado` y el evento de su parámetro `ev`, si
+  lo trae.
+- Aviso de escritura (lo que RF-67 deja a RF-69): por cada **escritura** que el filtro deja pasar (en el origen del
+  ambiente), la pestaña llama a `alEscribir({ metodo, origen, ruta })` (sin query ni cuerpo) y espera su promesa antes de
+  `Fetch.continueRequest`. Si `alEscribir` lanza o rechaza, esa petición se corta y se anota con `no_reconocida` (falla
+  cerrada, RNF-09). Las lecturas no avisan. Sin `alEscribir`, la escritura en el origen pasa sin aviso.
+- `revisarAncho(pantalla)`: mide el ancho del documento; si pasa de 375 px deja un hallazgo con la pantalla y el ancho.
+- `navegar(url)` con tope de espera; `foto()` **sin argumento** devuelve la imagen de la pantalla (PNG); `cerrar()`
+  cierra la pestaña (respuesta RF-69 · P2).
+- La pestaña es un objeto al que las tandas C y D suman métodos en este mismo archivo sin cambiar los de este bloque
+  (respuesta RF-69 · P1).
+- `conectarCdp({ url, WebSocketImpl })`: el transporte CDP sobre el `WebSocket` de Node 22 (sin paquete), con ids,
+  sesiones y eventos.
+- `lanzarChromium({ ruta, topeMs, spawnImpl })`: arranca Chromium sin cabeza con su puerto de depuración y una carpeta de
+  perfil temporal, lee la dirección `ws://` de su salida y la entrega; `cerrar()` lo termina.
+- `replica/navegador.test.mjs` con el runner de pruebas de Node, un CDP, un `WebSocket` y un `spawn` simulados.
 
 **NO**
-- Llamar a la guardia desde `replica/runner.mjs` y desde las etapas (que `arrancar` corra antes de abrir el
-  navegador y cada etapa pida `antesDeEscribir`), y que la marca «ya escribió» del runner use `esEscrituraDelLead`,
-  quedan para el bloque de integración (→ #162 bloque 6 · INT-1 · Spec §7.2). Imprimir el resultado y salir con su
-  código queda para el runner (→ #162 bloque 1 · RF-67 · Spec §7.2). Que la cadena cuente sus avisos con la misma regla
-  es de RF-68 (→ #162 bloque 1 · RF-68 · Spec §7.2; issue.md §Respuestas RF-74 · nota: «RF-68 S1 se ajusta a RF-74
-  S4»). Este bloque no toca `replica/runner.mjs` ni `replica/etapas.mjs`.
-- Que con `--ambiente production` el runner termine en `NO CORRIÓ` sin abrir el navegador ni usar la red
-  (→ #162 bloque 6 · INT-1 · Spec RN-28 §7.9; issue.md §Respuestas INT-1 · P1). Aquí `arrancar` en `production` con
-  `solo_lectura` y sin secretos de `production` da `{ ok: true }` (C8), y toda escritura ahí falla en B-04.
-- La lectura diaria de `production` (`GET /` y `GET /api/salud` una vez al día) y su verificación (→ #166 · RF-90 ·
-  Spec §7.7; issue.md §Respuestas RF-74 · P1: «La lectura diaria de production es de RF-90 (tanda F, #166), no de esta
-  tanda»). B-04 rechaza toda escritura en `production` y eso basta para RF-74.
-- Interceptar las peticiones que hace la propia página en el navegador (el filtro de red a 375 px, el Pixel
-  «intentado») (→ #162 bloque 3 · RF-69 · Spec §7.2). B-06 solo juzga la escritura que se le describe.
-- El limpiador de secretos de la consola, el resumen, las filas y las imágenes (→ #162 bloque 4 · RF-73 · Spec §7.2).
-- Crear `replica/ambientes.json` con las direcciones y las marcas reales (→ #162 bloque 5 · RF-82 · Spec §7.4 y
-  diseño §4.1). Aquí los perfiles se reciben como dato.
-- La reanudación por el estado del lead, es decir, qué estados acepta cada etapa y leer el lead con `--email`
-  (→ #163 · RF-71 · Spec §7.2; el cuerpo del issue #163 la pide: «reanudación por estado», en
-  `docs/replica-autonoma/02-plan-construccion-tandas.md:231`). Aquí B-08 recibe `acepta` y `estadoLead` como dato.
-- La limpieza programada, única excepción a B-10, que corre aparte del runner (→ #165 · RF-85 · Spec §7.5; el cuerpo
-  del issue #165 la pide: «limpieza programada a 30 días», en `docs/replica-autonoma/02-plan-construccion-tandas.md:261`).
-- Tocar `src/`, `factory.config.json`, el `package.json` de la raíz, `replica/package.json` o la Spec. No entra
-  ninguna dependencia. No se escriben textos en `src/content/`: las causas son salida del runner, no de la interfaz.
+- La línea de comandos, los tres resultados, `replica/package.json`, el `Dockerfile` con Chromium y el punto inyectable
+  `correr({ argv, abrirNavegador, fetchImpl, reloj, cargarEtapa })`: RF-67, bloque 1 de esta tanda (→ #162 · RF-67 ·
+  Spec §7.2; respuesta RF-69 · P2).
+- El abridor por omisión `crearAbridor` (unir `lanzarChromium` + `conectarCdp` + `crearPestana` con el origen del
+  perfil y pasar la marca del runner como `alEscribir`), la orden `enviar(metodo, params)` de la pestaña y envolver
+  `foto()` con `capturaLimpia` y su rótulo: bloque de integración (→ #162 · INT-1 · Spec §7.2; respuestas RF-69 · P2 y
+  RF-73 · P1).
+- Numerar, rotular y subir cada imagen al bucket `replica` (`replica/etapas.mjs` la toma y `replica/evidencia.mjs` la
+  sube): RF-68, bloque 1 (→ #162 · RF-68 · Spec §7.2; respuesta RF-73 · P1). Aquí solo se captura.
+- Las diez barreras (B-01 a B-10), incluida B-06 sobre la escritura que la etapa describe y B-04, que rechaza toda
+  escritura en `production`: RF-74, bloque 2 (→ #162 · RF-74 · Spec §7.2, RN-28; respuesta RF-74 · P1).
+- La lectura diaria de `production` (`GET /` y `GET /api/salud`, RN-28): es de RF-90 (→ #166 · Spec §7.7 RF-90;
+  respuesta RF-74 · P1; plan §4 tanda F, línea 158). Con `--ambiente production` el runner termina en `NO CORRIÓ` sin
+  abrir este navegador (→ #162 · INT-1 · Spec §7.9 RN-28; respuesta INT-1 · P1).
+- Pasar las anotaciones, errores e imágenes por el limpiador de secretos: RF-73, bloque 4 (→ #162 · RF-73 · Spec §7.2).
+- Leer el origen del ambiente desde `replica/ambientes.json`: RF-82, bloque 5 (→ #162 · RF-82 · Spec §7.4). Aquí el
+  origen llega por parámetro.
+- El resto del contrato de la pestaña del diseño §6.1 (`clic`, `escribir`, `marcar`, `textoDe`, `focoEn`, `iframe`,
+  `bloquear` y `pedir`, este último pasando por `antesDeEscribir` con `desde: "fuera_de_pantalla"`): lo agregan a
+  `crearPestana` en `replica/navegador.mjs` las tandas C (→ #163 · Spec §7.3 RF-75 a RF-77) y D (→ #164 · Spec §7.3
+  RF-78 a RF-80) (respuesta RF-69 · P1).
+- Decidir qué evento del Pixel tocaba según las cookies y compararlo con la ficha (K7), y comparar el ancho y el foco
+  (K9): RF-75 (→ #163 · Spec §7.3) y RF-86 (→ #165 · Spec §7.6).
+- Que el filtro consulte a la guardia de las barreras antes de dejar pasar una escritura de la propia página: aquí solo
+  avisa con `alEscribir` (Fuera de la Spec).
+- Importar `src/lib/calendly.ts` u otro archivo de la app: el runner solo importa `src/lib/firma.ts` y los catálogos
+  (issue #162); la regla de subdominios de Calendly se escribe dentro de `replica/navegador.mjs`.
+- Cortar WebSocket, EventSource o WebRTC de la página (no pasan por el dominio `Fetch`): Fuera de la Spec.
+- Tocar `src/` (incluido `src/lib/pixel.ts`), `package.json`, `factory.config.json`, `replica/runner.mjs` o cualquier
+  archivo fuera de §4.
+- Dependencias nuevas (ni `puppeteer`, ni `playwright`, ni `ws`, ni `chrome-remote-interface`: RNF-10).
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `replica/barreras.mjs` | crear | `BARRERAS`, `PERFIL_PRODUCTION`, las diez funciones `barrera*`, `esEscrituraDelLead` y `crearGuardia` |
-| `replica/barreras.test.mjs` | crear | casos C1..C20 con `node:test`, datos inventados y `fetchImpl` simulado |
+| `replica/navegador.mjs` | crear | `ANCHO_MOVIL`, `decidirPeticion`, `crearPestana` (con `alEscribir`), `conectarCdp`, `lanzarChromium`; solo módulos `node:` |
+| `replica/navegador.test.mjs` | crear | pruebas C1 a C16 con `node:test`, CDP, `WebSocket` y `spawn` simulados |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 162`; no se repiten abajo):
 CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto ·
 CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producción).
 
-**Datos fijos de las pruebas** (inventados, se usan en todos los Cn; cada prueba trabaja sobre una copia):
-- `DEV`: `{ nombre: "dev", direccion: "https://app-dev.ejemplo.test", perfil: "escribe", marca: "replica.ejemplo.test", centinela: { email: "centinela@replica.ejemplo.test" } }`.
-- `PRD`: `{ nombre: "production", direccion: "https://app.ejemplo.test", perfil: "solo_lectura", marca: "replica.ejemplo.test", centinela: { email: "centinela@replica.ejemplo.test" } }`.
-- `PERFILES = [DEV, PRD]`.
-- `ENV_DEV`: `{ SUPABASE_URL: "https://pruebas.ejemplo.test", SUPABASE_SECRET_KEY: "valor-ficticio-supabase", N8N_HMAC_SECRET: "valor-ficticio-hmac", CALENDLY_WEBHOOK_SECRET: "valor-ficticio-calendly" }`.
-- `LEAD`: `{ email: "replica-001@replica.ejemplo.test", nombre: "Réplica Prueba" }`.
-- `fetchOk`: responde a `…/api/salud` con 200 y `{ ok: true, supabase: "ok", commit: "0b078a2" }`, y a `…/rest/v1/leads?…`
-  con 200 y `[{ "id": "00000000-0000-0000-0000-000000000001" }]`.
-- `ESCRIBE_LEAD`: `{ metodo: "POST", url: "https://app-dev.ejemplo.test/api/lead", desde: "pantalla", urlPagina: "https://app-dev.ejemplo.test/empezar", etapa: { nombre: "contacto", primera: true, acepta: [null] }, estadoLead: null }`.
-- `ESCRIBE_CORRIDA`: `{ metodo: "POST", url: "https://pruebas.ejemplo.test/rest/v1/replica_corridas", desde: "supabase" }`.
-- `BORRA_CORRIDA`: `{ metodo: "DELETE", url: "https://pruebas.ejemplo.test/rest/v1/replica_corridas?id=eq.1", desde: "supabase" }`.
+Datos inventados de todos los casos: origen del ambiente `https://dev.ejemplo.test`; lead `Réplica Prueba`,
+`replica-prueba@replica.invalid` (dominio de réplica de la respuesta RF-82 · P1). Ninguna prueba lanza un Chromium, abre
+un socket ni llama a la red (RN-32). Cada prueba se corre con
+`node --test --test-name-pattern="<Cn> ·" replica/navegador.test.mjs` y el nombre de la prueba empieza con su `Cn ·`.
 
-Las pruebas se corren con `node --test replica/barreras.test.mjs` (vitest solo incluye `src/**/*.test.ts`). Entran al
-gate con `pnpm replica:check`, del bloque 5.
+**Decisión pura** (`decidirPeticion(peticion, "https://dev.ejemplo.test")`, que devuelve `{ permitir, motivo }`):
+- **C1** · Dado el origen `https://dev.ejemplo.test` · Cuando se decide cada petición · Entonces
+  `GET https://dev.ejemplo.test/empezar`, `POST https://dev.ejemplo.test/api/lead`,
+  `GET https://calendly.com/iapro/diagnostico?name=Réplica` y `GET https://www.youtube.com/embed/x` dan
+  `{ permitir: true, motivo: null }`; `POST https://otro.ejemplo.test/api/lead`, `post https://otro.ejemplo.test/x`,
+  `PUT https://sub.dev.ejemplo.test/x`, `PATCH http://dev.ejemplo.test/api/lead` (otro esquema),
+  `POST https://dev.ejemplo.test:8443/api/lead` (otro puerto) y `DELETE https://dev.ejemplo.test.otro.test/x` dan
+  `{ permitir: false, motivo: "fuera_del_origen" }`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C1 · solo escribe en el origen exacto del ambiente»
+- **C2** · Dado el mismo origen · Cuando se decide cada petición · Entonces
+  `GET https://connect.facebook.net/en_US/fbevents.js`, `GET https://www.facebook.com/tr/?id=1&ev=PageView`,
+  `GET https://facebook.com/` y `POST https://www.facebook.com/tr/` dan `{ permitir: false, motivo: "pixel" }`, y
+  `GET https://notfacebook.com/` y `GET https://facebook.com.ejemplo.test/` dan `{ permitir: true, motivo: null }`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C2 · Meta se bloquea siempre y solo Meta»
+- **C3** · Dado el mismo origen · Cuando se decide cada petición · Entonces `POST https://calendly.com/api/booking/invitees`
+  y `POST https://api.calendly.com/scheduled_events` dan `{ permitir: false, motivo: "calendly_post" }`, y
+  `GET https://assets.calendly.com/assets/external/widget.js` da `{ permitir: true, motivo: null }`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C3 · todo POST a calendly.com se bloquea»
+- **C4** · Dado el mismo origen · Cuando se decide `{ metodo: "POST", url: "no-es-una-url" }`,
+  `{ metodo: "POST", url: "data:text/plain,hola" }`, `{ url: "https://dev.ejemplo.test/api/lead" }` (sin método) y
+  `{ metodo: "GET" }` (sin URL) · Entonces las cuatro dan `{ permitir: false, motivo: "no_reconocida" }` y ninguna lanza.
+  · **Verifica:** `replica/navegador.test.mjs` › «C4 · lo que no se puede leer se bloquea»
 
-**Del cambio:**
-- **C1** · Dado el módulo `replica/barreras.mjs` · Cuando se importan `BARRERAS` y `PERFIL_PRODUCTION` · Entonces
-  `BARRERAS.map(b => b.id)` es `["B-01", …, "B-10"]` y `BARRERAS.map(b => b.nombre)` es exactamente
-  `["ambiente", "origen efectivo", "base correcta", "perfil del ambiente", "marca del lead", "red fuera del ambiente", "sin correos", "estado del lead", "secretos del ambiente", "nada se borra"]`.
-  Además, `Object.isFrozen(BARRERAS)` es `true` y `PERFIL_PRODUCTION === "solo_lectura"`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C1 · las diez barreras con su nombre»
-- **C2** · Dado `{ ambiente, perfiles: PERFILES }` · Cuando se llama `barreraAmbiente` · Entonces `ambiente: "dev"` y
-  `ambiente: "production"` dan `{ ok: true }`. Cada uno de estos casos da `ok: false` con `barrera: "B-01"`:
-  - `ambiente` igual a `"staging"`, `""` o `"Dev"`;
-  - `perfiles: [PRD]` con `ambiente: "dev"`;
-  - `perfiles: [DEV, DEV, PRD]`;
-  - `DEV.direccion` igual a `"http://app-dev.ejemplo.test"`, `"https://app-dev.ejemplo.test/"` o `"https://app-dev.ejemplo.test/empezar"`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C2 · ambiente válido e inválido»
-- **C3** · Dada una guardia `crearGuardia({ ambiente: "dev", perfiles, env, fetchImpl: fetchOk })`, con copias de
-  `PERFILES` y `ENV_DEV`, y un `arrancar(LEAD)` que terminó en `ok: true` · Cuando después se pone
-  `perfiles[0].direccion = "https://otro.ejemplo.test"` y `env.REPLICA_DIRECCION = "https://otro.ejemplo.test"`, y se
-  llama `antesDeEscribir` primero con `ESCRIBE_LEAD` y luego con la misma escritura cambiada a
-  `url: "https://otro.ejemplo.test/api/lead"` y `urlPagina: "https://otro.ejemplo.test/empezar"` · Entonces la primera
-  da `{ ok: true }` y la segunda da `ok: false`, `barrera: "B-02"` y `resultado: "DETENIDO"`: la dirección es la del
-  perfil al crear la guardia y ninguna opción la cambia.
-  · **Verifica:** `replica/barreras.test.mjs` › «C3 · la dirección no cambia en tiempo de ejecución»
-- **C4** · Dado el contexto de `dev` · Cuando se llama `barreraOrigen` · Entonces dan `{ ok: true }`:
-  - `ESCRIBE_LEAD` con `urlPagina: "https://app-dev.ejemplo.test/empezar?utm_source=instagram"`;
-  - una escritura `fuera_de_pantalla` a `https://app-dev.ejemplo.test/api/calendly`;
-  - `ESCRIBE_CORRIDA`.
+**La pestaña** (`crearPestana({ cdp, origen: "https://dev.ejemplo.test", topeMs: 50 })`, sin `alEscribir` salvo en C16,
+con un CDP simulado `{ send(metodo, params, sessionId), on(evento, fn) }` que guarda cada orden en orden, responde
+`Target.createTarget` con `{ targetId: "T-1" }` y `Target.attachToTarget` con `{ sessionId: "S-pagina" }`, y deja emitir
+eventos con su `sessionId`):
+- **C5** · Dado el CDP simulado respondiendo bien · Cuando se crea la pestaña y se llama `navegar("https://dev.ejemplo.test/empezar")`
+  (con `Page.loadEventFired` emitido después) · Entonces, con `sessionId: "S-pagina"`, antes del primer `Page.navigate`
+  ya se enviaron y respondieron `Fetch.enable` con `patterns: [{ urlPattern: "*", requestStage: "Request" }]`,
+  `Emulation.setDeviceMetricsOverride` con `width: 375` y `mobile: true`, y `Target.setAutoAttach` con
+  `autoAttach: true`, `waitForDebuggerOnStart: true` y `flatten: true`; `ANCHO_MOVIL` vale `375`; y `navegar` resuelve.
+  · **Verifica:** `replica/navegador.test.mjs` › «C5 · el filtro y los 375 px están puestos antes de navegar»
+- **C6** · Dada la pestaña creada · Cuando el CDP emite `Fetch.requestPaused` (sesión `S-pagina`, `requestId: "R-1"`) con
+  `POST https://otro.ejemplo.test/api/lead?utm_source=ig_bio` y `postData` `{"email":"replica-prueba@replica.invalid"}`,
+  y después `R-2` con `POST https://dev.ejemplo.test/api/lead` · Entonces para `R-1` se envía
+  `Fetch.failRequest` con `{ requestId: "R-1", errorReason: "BlockedByClient" }` y nunca `Fetch.continueRequest`; para
+  `R-2` se envía `Fetch.continueRequest` con `{ requestId: "R-2" }`; `anotaciones()` es exactamente
+  `[{ motivo: "fuera_del_origen", metodo: "POST", origen: "https://otro.ejemplo.test", ruta: "/api/lead" }]`; y
+  `JSON.stringify(anotaciones())` no contiene `utm_source` ni `replica-prueba`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C6 · bloquea y anota la escritura fuera del origen»
+- **C7** · Dada la pestaña creada · Cuando el CDP emite `Fetch.requestPaused` con
+  `GET https://connect.facebook.net/en_US/fbevents.js` (`R-3`) y con `GET https://www.facebook.com/tr/?id=1&ev=PageView` (`R-4`)
+  · Entonces `R-3` y `R-4` reciben `Fetch.failRequest` y ninguna orden `Fetch.continueRequest` lleva esos ids; `pixel()` es
+  exactamente `[{ evento: null, estado: "intentado", origen: "https://connect.facebook.net", ruta: "/en_US/fbevents.js" },
+  { evento: "PageView", estado: "intentado", origen: "https://www.facebook.com", ruta: "/tr/" }]`; las dos quedan
+  también en `anotaciones()` con `motivo: "pixel"`; y `JSON.stringify(pixel())` no contiene `enviado`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C7 · el Pixel queda intentado, nunca enviado»
+- **C8** · Dada la pestaña creada · Cuando el CDP emite `Target.attachedToTarget` (sesión `S-pagina`) con
+  `sessionId: "S-iframe"`, `targetInfo: { type: "iframe", url: "https://calendly.com/iapro/diagnostico" }` y
+  `waitingForDebugger: true`, y después `Fetch.requestPaused` en la sesión `S-iframe` con
+  `POST https://calendly.com/api/booking/invitees` (`R-5`) y con `GET https://calendly.com/iapro/diagnostico` (`R-6`) ·
+  Entonces, con `sessionId: "S-iframe"`, se envían `Fetch.enable` (los mismos `patterns` de C5) y `Target.setAutoAttach`
+  antes de `Runtime.runIfWaitingForDebugger`; `R-5` recibe `Fetch.failRequest` con `sessionId: "S-iframe"` y queda en
+  `anotaciones()` con `motivo: "calendly_post"`, `origen: "https://calendly.com"` y `ruta: "/api/booking/invitees"`;
+  `R-6` recibe `Fetch.continueRequest`. Con `targetInfo.type: "worker"` en vez de `"iframe"` el resultado es el mismo.
+  · **Verifica:** `replica/navegador.test.mjs` › «C8 · ningún POST llega a calendly.com»
+- **C9** · Dado, uno por caso, el CDP simulado respondiendo con error a `Fetch.enable`, a
+  `Emulation.setDeviceMetricsOverride` o a `Target.setAutoAttach`, y un `origen` `"no-es-un-origen"` · Cuando se llama
+  `crearPestana` y después `navegar("https://dev.ejemplo.test/empezar")` · Entonces `crearPestana` rechaza con un
+  `Error` y ninguna orden `Page.navigate` se envía; con el origen inválido tampoco se envía `Target.createTarget`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C9 · sin filtro o sin 375 px no navega»
+- **C10** · Dada la pestaña creada · Cuando el CDP emite `Fetch.requestPaused` (`R-7`) sin `request.url`, y después un
+  destino adjunto cuyo `Fetch.enable` responde con error · Entonces `R-7` recibe `Fetch.failRequest` y queda anotada con
+  `motivo: "no_reconocida"`; al destino adjunto no se le envía `Runtime.runIfWaitingForDebugger` (queda detenido) y se
+  envía `Target.detachFromTarget` con su `sessionId`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C10 · una petición o un destino que no se puede filtrar no corre»
+- **C11** · Dada la pestaña creada y el CDP simulado respondiendo `Runtime.evaluate` con `{ result: { value: 412 } }` ·
+  Cuando se llama `revisarAncho("/empezar · contacto")` · Entonces devuelve
+  `{ pantalla: "/empezar · contacto", ancho: 412, maximo: 375 }` y `hallazgos()` trae ese mismo objeto una vez; con
+  `value: 375`, y con `value: 360`, devuelve `null` y `hallazgos()` no suma nada.
+  · **Verifica:** `replica/navegador.test.mjs` › «C11 · más de 375 px queda como hallazgo con la pantalla y el ancho»
+- **C12** · Dada la pestaña creada con `topeMs: 50` y un CDP simulado que nunca emite `Page.loadEventFired` · Cuando se
+  llama `navegar("https://dev.ejemplo.test/empezar?utm_source=ig_bio")` · Entonces rechaza, a más tardar en 1 segundo,
+  con un `Error` cuyo mensaje contiene `/empezar` y no contiene `utm_source`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C12 · una página que no carga corta en su tope»
+- **C13** · Dada la pestaña creada y el CDP simulado respondiendo `Page.captureScreenshot` con
+  `{ data: Buffer.from("png-ficticio").toString("base64") }` · Cuando se llama `foto()` **sin argumento** y después
+  `cerrar()` · Entonces `Page.captureScreenshot` se envió con `format: "png"` en la sesión `S-pagina`, `foto()` resuelve
+  un `Buffer` igual a `Buffer.from("png-ficticio")`, `foto.length` es `0`, y `cerrar()` envía `Target.closeTarget` con
+  `{ targetId: "T-1" }`.
+  · **Respuesta:** issue.md §Respuestas RF-69 · P2 («La `foto` base no lleva argumento»)
+  · **Verifica:** `replica/navegador.test.mjs` › «C13 · la foto es la imagen de la pantalla y cerrar cierra la pestaña»
 
-  Cada uno de estos casos da `ok: false` con `barrera: "B-02"`:
-  - en `pantalla`, `urlPagina` igual a `"http://app-dev.ejemplo.test/empezar"`, `"https://app-dev.ejemplo.test.otro.test/empezar"`,
-    `"https://app-dev.ejemplo.test:8443/empezar"` o `"about:blank"`, o sin `urlPagina`;
-  - en `fuera_de_pantalla`, `url: "https://otro.ejemplo.test/api/calendly"`;
-  - `ESCRIBE_LEAD` sin la propiedad `desde`, y `ESCRIBE_LEAD` con `desde: "consola"`;
-  - un contexto sin `escritura`.
-  · **Respuesta:** issue.md §Respuestas RF-74 · nota (sin `desde`, falla cerrada)
-  · **Verifica:** `replica/barreras.test.mjs` › «C4 · origen efectivo válido e inválido»
-- **C5** · Dado el contexto de `dev` con `fetchOk` · Cuando se llama `await barreraBase(contexto)` · Entonces devuelve
-  `{ ok: true }` y `fetchImpl` se llamó exactamente 2 veces, las dos con método `GET` y sin cuerpo:
-  - la 1.ª a `https://app-dev.ejemplo.test/api/salud`;
-  - la 2.ª a una URL que empieza con `https://pruebas.ejemplo.test/rest/v1/leads?`, contiene
-    `email=eq.centinela%40replica.ejemplo.test` y lleva el header `apikey` igual a `valor-ficticio-supabase`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C5 · base correcta con salud ok y centinela»
-- **C6** · Dado el contexto de `dev` · Cuando se llama `barreraBase` con cada uno de estos `fetchImpl`:
-  - (a) la salud responde 503 con `{ ok: false, supabase: "error" }`;
-  - (b) la salud responde 200 con `{ ok: true, supabase: "sin_configurar" }`;
-  - (c) la salud responde 200 con un cuerpo que no es JSON;
-  - (d) la consulta de `leads` responde 200 con `[]`;
-  - (e) la consulta de `leads` responde 401;
-  - (f) `fetchImpl` rechaza con `new Error("connect ECONNREFUSED valor-ficticio-supabase")`;
+**Transporte y arranque:**
+- **C14** · Dada una clase `WebSocket` simulada (se abre sola, guarda lo enviado y deja emitir mensajes) · Cuando se llama
+  `conectarCdp({ url: "ws://127.0.0.1:9222/devtools/browser/x", WebSocketImpl })` y después
+  `send("Page.navigate", { url: "https://dev.ejemplo.test/" }, "S-pagina")` dos veces · Entonces se envían los JSON
+  `{ id: 1, method: "Page.navigate", params: {…}, sessionId: "S-pagina" }` y `{ id: 2, … }`; el mensaje
+  `{ id: 1, result: { frameId: "F" } }` resuelve el primero con `{ frameId: "F" }`; `{ id: 2, error: { message: "x" } }`
+  rechaza el segundo; un mensaje `{ method: "Fetch.requestPaused", params: { requestId: "R-1" }, sessionId: "S-pagina" }`
+  llega a cada función registrada con `on("Fetch.requestPaused", fn)` como `fn({ requestId: "R-1" }, "S-pagina")`; y un
+  `send` pendiente cuando el socket se cierra rechaza.
+  · **Verifica:** `replica/navegador.test.mjs` › «C14 · el transporte CDP empareja respuestas, errores y eventos»
+- **C15** · Dado un `spawnImpl` simulado que devuelve un proceso con `stderr` emisor y `kill` espía · Cuando se llama
+  `lanzarChromium({ ruta: "/ruta/ficticia/chromium", topeMs: 50, spawnImpl })` y el `stderr` emite
+  `DevTools listening on ws://127.0.0.1:9222/devtools/browser/abc\n` · Entonces `spawnImpl` recibió
+  `"/ruta/ficticia/chromium"` y una lista de argumentos que trae `--headless=new`, `--remote-debugging-port=0` y uno que
+  empieza con `--user-data-dir=`; resuelve `wsUrl` igual a `ws://127.0.0.1:9222/devtools/browser/abc`; y su `cerrar()`
+  llama a `kill`. Con un proceso que termina antes de esa línea, y con uno que no la escribe en 50 ms, rechaza con un
+  `Error`, y en el segundo caso llama a `kill`.
+  · **Verifica:** `replica/navegador.test.mjs` › «C15 · lanzar Chromium entrega su dirección o corta en el tope»
 
-  y además (g) con un `env` sin `SUPABASE_URL` · Entonces los siete casos dan `ok: false` con `barrera: "B-03"`. En
-  (a), (b) y (c), `fetchImpl` se llamó una sola vez (a la salud). En (g) no se llamó. En ningún caso
-  `JSON.stringify(falla)` contiene `ECONNREFUSED` ni `valor-ficticio-supabase`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C6 · base dudosa falla cerrada»
-- **C7** · Dado `barreraPerfil` · Cuando se llama con cada caso · Entonces dan `{ ok: true }`:
-  - `dev` con `perfil: "escribe"` y con `ESCRIBE_LEAD`;
-  - `dev` con `perfil: "solo_lectura"` y sin `escritura`;
-  - `production` con `PRD` sin `escritura`.
-
-  Dan `ok: false` con `barrera: "B-04"`:
-  - `dev` con `perfil: "solo_lectura"` y una `escritura`;
-  - `dev` con `perfil: "lectura"`, con o sin `escritura`;
-  - `production` con `PRD` y una escritura `POST` a `https://app.ejemplo.test/api/lead`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C7 · perfil del ambiente»
-- **C8** · Dado `PERFILES` con `PRD.perfil` cambiado a `"escribe"` y un `env` con `REPLICA_PERFIL: "escribe"` · Cuando
-  se llama `crearGuardia({ ambiente: "production", … }).arrancar()` · Entonces devuelve
-  `{ ok: false, resultado: "NO CORRIÓ", codigo: 1, barrera: "B-04", … }` sin llamar a `fetchImpl`. Con `PRD` en
-  `solo_lectura` y `env: {}`, `arrancar()` da `{ ok: true }`. Después, en guardias nuevas de ese mismo `production`,
-  `antesDeEscribir` con `POST /api/lead`, `POST /api/calendly` y `POST /api/salidas/hecha`, y con un `PATCH`, todos a
-  `https://app.ejemplo.test` y con `urlPagina` en ese origen, devuelven cada uno `resultado: "NO CORRIÓ"`,
-  `codigo: 1` y `barrera: "B-04"`, y en ninguno se llamó a `fetchImpl`.
-  · **Respuesta:** issue.md §Respuestas RF-74 · P1 (B-04 rechaza toda escritura en `production`)
-  · **Verifica:** `replica/barreras.test.mjs` › «C8 · con el ambiente production, cualquier POST termina en NO CORRIÓ»
-  y «C8 · production solo admite el perfil solo_lectura»
-- **C9** · Dado el contexto de `dev` · Cuando se llama `barreraMarca` · Entonces `LEAD` y
-  `{ email: "Replica-001@REPLICA.EJEMPLO.TEST", nombre: "Réplica Prueba" }` dan `{ ok: true }`. Cada uno de estos
-  casos da `ok: false` con `barrera: "B-05"`:
-  - email `"persona@otro.ejemplo.test"`, `"x@sub.replica.ejemplo.test"`, `"x@replica.ejemplo.test.otro.test"` o
-    `"@replica.ejemplo.test"`;
-  - nombre `"Replica Prueba"` (sin tilde), `"réplica prueba"` o `"Prueba Réplica"`, o sin nombre;
-  - un contexto sin `lead`.
-
-  Además, `crearGuardia({ ambiente: "dev", perfiles: PERFILES, env: ENV_DEV, fetchImpl }).arrancar({ email: "persona@otro.ejemplo.test", nombre: "Réplica Prueba" })`
-  devuelve `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-05"` sin llamar a `fetchImpl`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C9 · un email de otro dominio termina en NO CORRIÓ antes de abrir el navegador»
-- **C10** · Dado el contexto de `dev` · Cuando se llama `barreraRed` · Entonces dan `{ ok: true }`:
-  - `POST https://app-dev.ejemplo.test/api/lead`;
-  - `GET https://calendly.com/iapro/diagnostico`;
-  - `ESCRIBE_CORRIDA`;
-  - en `supabase`, `POST https://pruebas.ejemplo.test/storage/v1/object/replica/corrida-1/01-entrada.png`.
-
-  Cada uno de estos casos da `ok: false` con `barrera: "B-06"`:
-  - `POST https://otro.ejemplo.test/x`;
-  - `GET https://connect.facebook.net/es_LA/fbevents.js`;
-  - `POST https://www.facebook.com/tr`;
-  - `POST https://calendly.com/api/booking`;
-  - `POST https://api.calendly.com/scheduled_events`;
-  - en `supabase`, `POST https://pruebas.ejemplo.test/rest/v1/leads`;
-  - en `supabase`, `PATCH https://pruebas.ejemplo.test/rest/v1/salidas?id=eq.1`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C10 · red fuera del ambiente»
-- **C11** · Dado el contexto de `dev` · Cuando se llama `barreraSinCorreos` · Entonces dan `{ ok: true }`:
-  - `ESCRIBE_LEAD`;
-  - en `fuera_de_pantalla`, un `POST` a `/api/calendly`, `/api/recordatorios/enviado`, `/api/salidas/pendientes` y
-    `/api/salidas/hecha` de `https://app-dev.ejemplo.test`.
-
-  Cada uno de estos casos da `ok: false` con `barrera: "B-07"`:
-  - en `fuera_de_pantalla`, un `POST` a `/api/lead`, `/api/email/baja`, `/api/cita/asistencia` o `/api/conversion`;
-  - en `pantalla`, un `POST` a `/api/calendly`;
-  - en `fuera_de_pantalla`, un `POST https://api.brevo.com/v3/smtp/email`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C11 · sin correos ni rutas no declaradas»
-- **C12** · Dado `barreraEstadoLead` · Cuando se llama con cada caso · Entonces dan `{ ok: true }`:
-  - `etapa: { nombre: "contacto", primera: true, acepta: [null] }` con `estadoLead: null`;
-  - `etapa: { nombre: "cita", primera: true, acepta: [{ paso_embudo: "agenda", calificacion: "califica" }] }` con
-    `estadoLead: { paso_embudo: "agenda", calificacion: "califica" }`;
-  - la misma etapa `cita` con `primera: false` y `estadoLead: { paso_embudo: "agendado", calificacion: "califica" }`;
-  - `ESCRIBE_CORRIDA` (sin `etapa`).
-
-  Cada uno de estos casos da `ok: false` con `barrera: "B-08"`:
-  - la etapa `contacto` con `estadoLead: { paso_embudo: "contacto", calificacion: "pendiente" }`;
-  - la etapa `cita` con `{ paso_embudo: "preguntas", calificacion: "no_es_para_ti" }` o con
-    `{ paso_embudo: "agenda", calificacion: "pendiente" }`;
-  - una escritura `pantalla` sin `etapa`;
-  - `acepta: []`.
-
-  La `causa` de la falla de la etapa `cita` contiene `cita`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C12 · estado del lead que la etapa acepta»
-- **C13** · Dado `barreraSecretos` · Cuando se llama con cada caso · Entonces dan `{ ok: true }`: `dev` con `ENV_DEV`,
-  y `production` con `env: {}`. Cada uno de estos casos da `ok: false` con `barrera: "B-09"`:
-  - `dev` sin `N8N_HMAC_SECRET`, con la `causa` que contiene `N8N_HMAC_SECRET`;
-  - `dev` con `CALENDLY_WEBHOOK_SECRET: "   "`;
-  - `ENV_DEV` más `HUBSPOT_TOKEN: "valor-ficticio-hubspot"`, más `HUBSPOT_TOKEN: ""`, más `BREVO_API_KEY: "valor-ficticio-brevo"`,
-    más `CONVERSION_HMAC_SECRET: "valor-ficticio-conversion"` o más `META_PAGE_TOKEN: "valor-ficticio-meta"`;
-  - `production` con `HUBSPOT_TOKEN: "valor-ficticio-hubspot"`.
-
-  Además, en una guardia de `dev` con `arrancar(LEAD)` en `ok: true`, agregar después al mismo objeto `env`
-  `HUBSPOT_TOKEN: "valor-ficticio-hubspot"` hace que el siguiente `antesDeEscribir(ESCRIBE_LEAD)` devuelva
-  `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-09"`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C13 · secretos del ambiente, incluido uno que aparece después del arranque»
-- **C14** · Dado `barreraNadaSeBorra` · Cuando se llama · Entonces `POST https://app-dev.ejemplo.test/api/lead` da
-  `{ ok: true }`. Dan `ok: false` con `barrera: "B-10"`: `DELETE https://app-dev.ejemplo.test/api/lead`, `BORRA_CORRIDA`
-  con `metodo: "delete"` (en minúsculas), y `DELETE` a
-  `https://pruebas.ejemplo.test/storage/v1/object/replica/corrida-1/01-entrada.png`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C14 · nada se borra»
-- **C15** · Dada una guardia de `dev` con `fetchOk` y `arrancar(LEAD)` en `ok: true` · Cuando la primera
-  `antesDeEscribir` es `ESCRIBE_LEAD` con `urlPagina: "https://otro.ejemplo.test/empezar"`, y después se llama
-  `antesDeEscribir(ESCRIBE_LEAD)` válida · Entonces las dos devuelven
-  `{ ok: false, resultado: "NO CORRIÓ", codigo: 1, barrera: "B-02", … }`: la falla queda fija y no se autoriza
-  ninguna escritura. Lo mismo pasa si la primera llamada es `antesDeEscribir()` sin argumento: las dos dan
-  `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-02"`. Además, toda llamada registrada en `fetchImpl` es `GET`.
-  · **Respuesta:** issue.md §Respuestas RF-74 · nota (una llamada rechazada no escribió: sigue `NO CORRIÓ`)
-  · **Verifica:** `replica/barreras.test.mjs` › «C15 · una barrera que falla antes del primer POST deja NO CORRIÓ»
-- **C16** · Dada una guardia de `dev` con `fetchOk`, `arrancar(LEAD)` en `ok: true` y `antesDeEscribir(ESCRIBE_LEAD)`
-  en `{ ok: true }` · Cuando se llama `antesDeEscribir(BORRA_CORRIDA)`, y después una escritura válida
-  `fuera_de_pantalla` de `POST https://app-dev.ejemplo.test/api/calendly` (con `urlPagina` en ese origen y `etapa`
-  válida) · Entonces las dos devuelven `{ ok: false, resultado: "DETENIDO", codigo: 3, barrera: "B-10", … }`. En otra
-  guardia igual, cuya única escritura autorizada antes de la falla fue `ESCRIBE_CORRIDA`, la misma
-  `antesDeEscribir(BORRA_CORRIDA)` da `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-10"`. Y en una tercera,
-  cuya única escritura autorizada fue esa `fuera_de_pantalla` a `/api/calendly`, da `resultado: "DETENIDO"` y `codigo: 3`.
-  · **Respuesta:** issue.md §Respuestas RF-74 · nota (`desde: "supabase"` no cuenta; cualquier otro `desde` sí)
-  · **Verifica:** `replica/barreras.test.mjs` › «C16 · después de escribir el lead, DETENIDO y ninguna escritura más»
-- **C17** · Dada una guardia de `dev`, con `arrancar(LEAD)` y `antesDeEscribir(ESCRIBE_LEAD)` en `ok: true` y un
-  `fetchImpl` que responde como `fetchOk` salvo la tercera llamada a `…/api/salud`, que responde 503 con
-  `{ ok: false, supabase: "error" }` · Cuando se llama otra vez `antesDeEscribir(ESCRIBE_LEAD)` · Entonces devuelve
-  `resultado: "DETENIDO"`, `codigo: 3` y `barrera: "B-03"`. En total, `fetchImpl` se llamó 5 veces (2 en `arrancar`,
-  2 en la primera `antesDeEscribir` y 1, la salud, en la que falla): B-03 se evalúa antes de cada escritura.
-  · **Verifica:** `replica/barreras.test.mjs` › «C17 · la base se comprueba antes de cada escritura»
-- **C18** · Dado un caso que falla por cada barrera (C2, C4, C6 (f), C7, C9, C10, C11, C12, C13 con
-  `HUBSPOT_TOKEN: "valor-ficticio-hubspot"` y C14), con `ENV_DEV` en el contexto · Cuando se toma la falla de cada uno ·
-  Entonces `causa` es un texto no vacío, y `JSON.stringify(falla)` no contiene `valor-ficticio-supabase`,
-  `valor-ficticio-hmac`, `valor-ficticio-calendly` ni `valor-ficticio-hubspot`. La `causa` tampoco contiene
-  `Error`, `undefined`, `[object` ni `    at `, y `nombre` es el de su barrera en `BARRERAS`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C18 · las causas no traen secretos»
-- **C19** · Dado el archivo `replica/barreras.mjs` · Cuando la prueba lee su texto con `node:fs` y toma cada
-  especificador de `import` o `require` · Entonces todos empiezan con `node:`, y ninguno contiene `src/` ni `@/`.
-  · **Verifica:** `replica/barreras.test.mjs` › «C19 · barreras.mjs solo usa módulos de Node»
-- **C20** · Dado `esEscrituraDelLead` · Cuando se llama con cada caso · Entonces devuelve `true` con `ESCRIBE_LEAD`,
-  con `{ metodo: "POST", url: "https://app-dev.ejemplo.test/api/calendly", desde: "fuera_de_pantalla" }`, con
-  `ESCRIBE_LEAD` sin la propiedad `desde`, con `ESCRIBE_LEAD` con `desde: "consola"`, con `{}` y con `undefined`; y
-  devuelve `false` solo con `ESCRIBE_CORRIDA`, con `BORRA_CORRIDA` y con
-  `{ metodo: "POST", url: "https://pruebas.ejemplo.test/storage/v1/object/replica/corrida-1/01-entrada.png", desde: "supabase" }`.
-  · **Respuesta:** issue.md §Respuestas RF-74 · nota («Cuenta como escritura del lead solo un `antesDeEscribir` con
-  `desde` distinto de `supabase` o sin `desde` (falla cerrada)»)
-  · **Verifica:** `replica/barreras.test.mjs` › «C20 · qué cuenta como escritura del lead»
+**El aviso de escritura** (lo que RF-67 deja a RF-69):
+- **C16** · Dada la pestaña creada con `alEscribir` = una función espía que guarda lo recibido y devuelve una promesa que
+  la prueba resuelve a mano · Cuando el CDP emite `Fetch.requestPaused` con (a) `R-8` `POST https://dev.ejemplo.test/api/lead?utm_source=ig_bio`
+  y `postData` `{"email":"replica-prueba@replica.invalid"}`; (b) `R-9` `GET https://dev.ejemplo.test/empezar`; (c) `R-10`
+  `POST https://otro.ejemplo.test/api/lead`; y, en otra pestaña cuyo `alEscribir` rechaza con `new Error("x")`, (d) `R-11`
+  `POST https://dev.ejemplo.test/api/lead` · Entonces (a) `alEscribir` se llamó exactamente una vez, con
+  `{ metodo: "POST", origen: "https://dev.ejemplo.test", ruta: "/api/lead" }`, y mientras su promesa no se resuelve no hay
+  ninguna orden para `R-8`; al resolverla, `R-8` recibe `Fetch.continueRequest` con `{ requestId: "R-8" }`, y
+  `JSON.stringify` de lo recibido por `alEscribir` no contiene `utm_source` ni `replica-prueba`; (b) `R-9` recibe
+  `Fetch.continueRequest` y `alEscribir` no suma llamadas; (c) `R-10` recibe `Fetch.failRequest` y `alEscribir` no suma
+  llamadas; (d) `R-11` recibe `Fetch.failRequest`, ninguna `Fetch.continueRequest` lleva ese id y `anotaciones()` trae
+  `{ motivo: "no_reconocida", metodo: "POST", origen: "https://dev.ejemplo.test", ruta: "/api/lead" }`.
+  · **Respuesta:** issue.md §Respuestas RF-69 · P2 (`abrirNavegador({ origen, alEscribir })`)
+  · **Verifica:** `replica/navegador.test.mjs` › «C16 · cada escritura que pasa avisa antes de seguir»
+- **C17** · Dado el cambio aplicado · Cuando se corren, desde la raíz,
+  `grep -oE "from ['\"][^'\"]+['\"]" replica/navegador.mjs | grep -v "['\"]node:"`,
+  `grep -cE "require\(|import\(" replica/navegador.mjs`,
+  `grep -cE "node:child_process|node:net|node:http|fetch\(|new WebSocket\(" replica/navegador.test.mjs` y
+  `node --test replica/navegador.test.mjs` · Entonces el primero no imprime nada (solo módulos `node:`, RNF-10), el
+  segundo y el tercero imprimen `0` (el módulo no carga nada a mano y la prueba no lanza procesos ni abre red, RN-32) y el
+  cuarto termina con código 0.
+  · **Verifica:** los cuatro comandos y su salida
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** el bloque no escribe en ninguna base ni en el orquestador. Las barreras solo leen: dos `GET`
-  de B-03, a la app de `dev` y al Supabase de pruebas. En las pruebas, `fetchImpl` va simulado y no hay red
-  (`CLAUDE.md` innegociable 3, RN-32). Lo grave sería una barrera que deje pasar una escritura en `production` o fuera
-  de `dev`. Lo cubren C7, C8, C10, C15 y C16. En `production` la guardia no llama a la red (C8).
-- **Riesgo de seguridad:** una causa que copie un valor de `env` o el mensaje de una excepción (C6, C18). La clave del
-  Supabase de pruebas va solo en el header `apikey`, nunca en la URL (skill `plataforma-datos`, C5). En la URL de
-  B-03 va el email de la fila centinela: es una dirección inventada del dominio de réplica, no de una persona (S7).
-- **Riesgo de choque entre bloques:** la forma de `perfiles` y los nombres de las variables (S1, S2) los tienen que
-  respetar el bloque 5 (`replica/ambientes.json`) y el bloque 6 (INT-1), que conecta la guardia al runner. Si el
-  bloque 5 elige otra forma, INT-1 la tiene que unir sin reescribir las barreras. La regla de qué cuenta como
-  escritura del lead (`esEscrituraDelLead`, S4) la tienen que usar igual RF-68 (los avisos de la cadena) e INT-1 (la
-  marca «ya escribió»), según la respuesta RF-74 · nota; hoy `01-spec-INT-1.md` (SÍ, marca «ya escribió») la escribe
-  como «`desde` `pantalla` o `fuera_de_pantalla`», que deja fuera la escritura sin `desde`: se ajusta en su reescritura.
-- **Nivel esperado de este bloque: bajo.** Son dos archivos nuevos en `replica/` y hoy `riesgo.reglas_proyecto` no
-  tiene regla para `replica/**`. Lo subiría a **medio** la regla `replica/**` (medio, `excepto_tests: true`) que agrega
-  el bloque 5, o pasar de `frenos.limite_lineas_riesgo` (400 líneas de código; la prueba no cuenta). La tanda entera
-  sale **alta** por `factory.config.json` y el `package.json` de la raíz (bloques 1 y 5), no por este bloque.
-- **Carril:** `sin-ui`. Es código sin pantalla ni capa de servidor (skill `stack-app`).
-- **S1** · `perfiles` es una lista de entradas `{ nombre, direccion, perfil, marca, centinela: { email } }`, y la
-  guardia elige la del `ambiente` por `nombre` · fuente: diseño §4.1 (atributos `nombre`, `direccion`, `perfil`,
-  `centinela`, `marca`). Los demás atributos (`topes`, `freno`, `calendly_url`, `correos`) no se leen aquí.
-- **S2** · En el servicio `replica`, las variables del Supabase de pruebas se llaman `SUPABASE_URL` y
-  `SUPABASE_SECRET_KEY`, como en la app, y las firmas usan `N8N_HMAC_SECRET` y `CALENDLY_WEBHOOK_SECRET` · fuente:
-  diseño §4.3 (los mismos secretos en el sitio y en `replica` de `dev`) y Spec RNF-02 (nombres).
-- **S3** · B-09 mira los **nombres** de las variables solo de `production` (`HUBSPOT_TOKEN`, `BREVO_API_KEY`,
-  `CONVERSION_HMAC_SECRET` y `META_*`). Basta que la variable exista, aunque venga vacía · fuente: diseño §11.1 B-09
-  («si alguno coincide con el nombre de uno de `production`») y §4.3, fila 4.
-- **S4** · `DETENIDO` cuenta solo las escrituras del lead que la guardia autorizó en esta corrida: un
-  `antesDeEscribir` en `{ ok: true }` cuya escritura no es `desde: "supabase"` (`esEscrituraDelLead`). Sin `desde`, o con
-  un `desde` desconocido, cuenta (falla cerrada), aunque hoy B-02 rechaza esa escritura y por eso nunca llega a
-  autorizarse. La memoria de la réplica (`replica_*` y el bucket, `desde: "supabase"`) no cuenta. Una llamada rechazada
-  no cuenta, porque no se escribió · fuente: issue.md §Respuestas RF-74 · nota; RF-74 («una barrera que falla antes del
-  primer `POST /api/lead` deja `NO CORRIÓ` y nada escrito»); RF-67 («`DETENIDO` … ya escribió un lead»); diseño §5.3.
-  Una reanudación con `--email` que falla antes de su primera escritura da `NO CORRIÓ` aquí; el runner decide el
-  resultado final de una corrida que retoma (INT-1, RF-68).
-- **S5** · B-03 se evalúa en `arrancar` y antes de cada escritura, y no se evalúa en `production`: el runner no tiene
-  ningún secreto de `production` ni escribe ahí · fuente: RF-74 («antes de cada escritura»), diseño §4.3 fila 4 y D12.
-- **S6** · La lista cerrada de B-07 es el `POST /api/lead` de la pantalla más las cuatro escrituras de las acciones
-  fuera de pantalla (`GET /api/recordatorios/pendientes` es lectura) · fuente: diseño §6.2 («Nada más sale de la
-  pantalla») y RN-31. `POST /api/cita/asistencia` (paso H-18 del diseño §10.1) queda fuera por falla cerrada: una
-  tanda que lo necesite lo agrega a esta lista. El `pedir` del navegador de las tandas C y D pasa por aquí con
-  `desde: "fuera_de_pantalla"` (issue.md §Respuestas RF-69 · P1).
-- **S7** · B-03 busca la fila centinela con un filtro en la URL de PostgREST, que no admite el filtro de lectura en el
-  cuerpo, y con la clave en `apikey` · fuente: skill `plataforma-datos` (acceso por PostgREST con `fetch`; el email en
-  el cuerpo es la regla del upsert) y diseño §4.1 (el centinela es un email de prueba).
-- **S8** · En el Supabase de pruebas solo se escribe en rutas `/rest/v1/replica_…` y `/storage/v1/object/replica/…`
-  · fuente: diseño §11.3 («solo `replica_*` y el bucket»), RF-68 (bucket `replica`) y RF-72 (`replica_corridas`).
-- **S9** · «Empieza con "Réplica"» es literal: con tilde, con R mayúscula, con el texto normalizado a NFC · fuente:
-  RN-30 y diseño §11.1 B-05.
-- **S10** · Los datos de prueba usan el dominio inventado `replica.ejemplo.test`. El dominio real de la marca es
-  `replica.invalid` (issue.md §Respuestas RF-82 · P1) y llega por `perfiles[].marca` desde `replica/ambientes.json`
-  (bloque 5): B-05 no lo escribe en el código.
+- **Riesgo de datos:** ninguno en este bloque: no escribe en ninguna base, CRM, agenda ni orquestador, y sus pruebas no
+  abren red. Su papel es justo el contrario: impedir escrituras (RN-28, RN-29). Un filtro con un hueco dejaría al runner
+  escribir fuera de `dev` o mandar algo a Meta; por eso C4, C9, C10 y C16 (d) fijan la falla cerrada. Un `alEscribir`
+  que no se llamara dejaría al runner decir `NO CORRIÓ` con `dev` ya tocado: C16 (a) lo fija.
+- **Riesgo de seguridad:** lo que el gate no puede probar es la conducta de un Chromium real (que el dominio `Fetch`
+  intercepte en los `iframe` de otro proceso y en los workers, y que la foto salga completa, diseño §14 L-16). Se mide en
+  la primera corrida real sobre `dev`, en la última tanda. Las anotaciones y el aviso no guardan la query ni el cuerpo:
+  la dirección del `iframe` de Calendly lleva nombre y email (RF-78).
+- **Nivel esperado:** los dos archivos son **bajo** por el contrato de hoy; `replica/navegador.mjs` puede pasar las 400
+  líneas (`frenos.limite_lineas_riesgo`) y subir a **medio**, y el bloque 5 de esta tanda suma la regla `replica/**`
+  (medio, `excepto_tests: true`), así que en el PR de la tanda sale **medio**. El revisor-riesgo puede sostenerlo en
+  medio por juicio: el gate no verifica el filtro contra un Chromium real. **La tanda sale alta** por
+  `factory.config.json` y `package.json` (bloque 5) y `replica/Dockerfile` (bloque 1).
+- **S1** · «Escritura» = todo método que no sea `GET`, `HEAD` ni `OPTIONS` (Spec RF-69 «toda escritura»; diseño §11.3 separa
+  lectura de escritura; `01-spec-RF-74.md` B-06 usa la misma definición). Una lectura hacia otro origen pasa (diseño §11.3:
+  el `iframe` de Calendly se lee).
+- **S2** · «Origen del ambiente» = `URL.origin` exacto (esquema, host y puerto): un subdominio o un puerto distinto es otro
+  origen (diseño §11.1 B-02: «exactamente el del perfil»).
+- **S3** · `facebook.com` incluye sus subdominios (el Pixel envía a `www.facebook.com/tr/`); `connect.facebook.net` es ese
+  host exacto; `calendly.com` incluye sus subdominios, la misma regla de `esOrigenCalendly` (`src/lib/calendly.ts:24`),
+  reescrita en `replica/` porque el runner no importa ese archivo (issue #162).
+- **S4** · Con el script del Pixel bloqueado, los eventos de la app quedan en la cola de `fbq` y no salen a la red: la
+  pestaña anota el intento de carga (`evento: null`) y, si alguna vez sale una llamada a `/tr/`, el evento de su `ev`.
+  Saber qué evento tocaba según las cookies es de la etapa `entrada` (RF-75, #163).
+- **S5** · Los topes (`topeMs`) llegan por parámetro: los números de la cota (12 min) y del tope del servicio (20 min) los
+  fija el runner (RF-67, bloque 1). Este bloque solo garantiza que cada espera corta.
+- **S6** · Node 22 trae `WebSocket` global (`.nvmrc`); `conectarCdp` lo usa por omisión y lo recibe inyectado en la prueba.
+- **S7** · La pestaña recibe un `cdp` ya conectado al navegador (no a una pestaña), crea su destino con
+  `Target.createTarget` y trabaja en modo plano (`flatten`) con el `sessionId` de `Target.attachToTarget`: así un solo
+  transporte sirve a la pestaña, a sus `iframe` y a sus workers (C5, C8).
+- **S8** · La dirección de `production` no aparece en este archivo: el origen llega por parámetro (RN-28, grep de la Spec
+  §7.9). Con `--ambiente production` el runner no abre este navegador (respuesta INT-1 · P1).
+- **S9** · `alEscribir` se llama solo con escrituras que el filtro deja pasar y no decide nada: encender la marca «ya
+  escribió» (RF-67) es de quien lo pasa, el runner por INT-1 · fuente: `01-spec-RF-67.md` línea 74 y respuesta RF-69 · P2.
+  Si `alEscribir` falla, la petición se corta porque una escritura sin aviso haría que el runner informe «no escribió
+  nada» con el ambiente tocado (RNF-09, RF-67).
+- **S10** · Los comandos de C17 no se corrieron al escribir esta spec: los archivos no existen y esta sesión no tiene
+  terminal. Los corre el auditor sobre el cambio.
 
 ## 7. Preguntas abiertas
-Ninguna. La P1 de la versión anterior (las lecturas de `production`) quedó respondida: es de RF-90 (#166), y B-04
-rechaza toda escritura en `production` (issue.md §Respuestas RF-74 · P1).
+- P1 · `01-spec-INT-1.md` (versión anterior a las respuestas) agrega `alEscribir` a `crearPestana` en su propio SÍ;
+  esta spec lo trae ahora en el bloque 3 porque `01-spec-RF-67.md` línea 74 se lo deja a RF-69. Al rehacer INT-1, esa
+  spec solo lo pasa desde `crearAbridor` y no lo vuelve a crear · **Bloquea:** no · **Se resuelve con:** la spec de
+  INT-1 rehecha (se escribe después de esta, skill `spec-factory` §Tanda).
 
 ## 8. Fuera de la Spec
-- «Empieza cuando la tanda A esté en dev» (issue): es una condición de arranque, no un requisito. Está confirmada
-  (issue.md §Respuestas RF-67 · P2) y medida en el checkout (§2, «Premisa medida»).
+- Cortar WebSocket, EventSource y WebRTC que abra la página: no pasan por el dominio `Fetch` de CDP y RF-69 no los nombra.
+  La landing de hoy no los usa.
+- Que el filtro consulte a la guardia de las barreras antes de dejar pasar una escritura de la propia página: la Spec
+  no lo pide (RF-69 bloquea lo de fuera del origen; RF-74 juzga la escritura que la etapa describe).
+- El alto de la ventana emulada (la Spec fija solo el ancho): lo elige el constructor.
