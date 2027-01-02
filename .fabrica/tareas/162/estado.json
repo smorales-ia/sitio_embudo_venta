@@ -6,11 +6,7 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión: sigue bloque 4/6 «limpiador de secretos»",
-    "desde": "2027-01-02T01:38:47.873Z",
-    "ultima": "2027-01-02T01:38:47.873Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -251,6 +247,12 @@
       "resultado": "en espera: relevo de sesión: sigue bloque 4/6 «limpiador de secretos»",
       "fecha": "2027-01-02T01:38:47.873Z",
       "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T01:52:59.845Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
     }
   ],
   "tanda": {
