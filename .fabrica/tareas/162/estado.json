@@ -6,11 +6,7 @@
   "vueltas": 0,
   "riesgo": "alto",
   "bloqueo": null,
-  "espera": {
-    "motivo": "relevo de sesión · reabierta: C15 arreglado en la rama: factory.config.json ahora trae el paso replica:check en gate.completo (entre test y test:hooks) y la regla de riesgo replica/** (medio, excepto_tests). Lo aplico una sesion normal con la autorizacion explicita de Sergio en el chat del 2-ene-2027, porque ADR-028 reserva ese archivo al responsable y el candado se lo impide a los agentes. Verificado: config.mjs validar OK, gate.completo con el paso en su lugar, la regla presente, pnpm replica:check 119/119 y pnpm test:hooks 1027/1027 sin fallas. C1 a C14 ya estaban construidos y en verde.",
-    "desde": "2027-01-02T14:41:45.942Z",
-    "ultima": "2027-01-02T14:41:45.942Z"
-  },
+  "espera": null,
   "historial": [
     {
       "etapa": "recepcion",
@@ -413,6 +409,12 @@
       "resultado": "bloque 5/6 «kit, ambientes y replica:check en el gate»: empieza",
       "fecha": "2027-01-02T14:41:45.945Z",
       "sesion": "cse_019NUuk9MDk9KHo5Y3imJepj"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T14:43:29.333Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
     }
   ],
   "tanda": {
