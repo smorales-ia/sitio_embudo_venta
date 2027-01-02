@@ -2,7 +2,7 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "auditoria",
+  "etapa": "pr",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -457,6 +457,12 @@
       "resultado": "alto",
       "fecha": "2027-01-02T14:59:35.097Z",
       "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2027-01-02T15:07:53.665Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
     }
   ],
   "tanda": {
@@ -598,7 +604,12 @@
           "replica/runner.mjs"
         ]
       }
-    ]
+    ],
+    "auditoria": {
+      "veredicto": "PASA",
+      "integracion": "PASA",
+      "desde": "2027-01-02T15:07:53.664Z"
+    }
   },
   "issue_huella": "405431dfd0ac50e3",
   "desbloqueos": [
