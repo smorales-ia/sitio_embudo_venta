@@ -2,7 +2,7 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "riesgo",
+  "etapa": "auditoria",
   "vueltas": 1,
   "riesgo": "alto",
   "bloqueo": null,
@@ -450,6 +450,12 @@
       "etapa": "riesgo",
       "resultado": "tanda: bloques terminados, empieza la integración",
       "fecha": "2027-01-02T14:55:07.557Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2027-01-02T14:59:35.097Z",
       "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
     }
   ],
