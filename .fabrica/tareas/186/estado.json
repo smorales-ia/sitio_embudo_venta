@@ -2,7 +2,7 @@
   "id": "186",
   "titulo": "[decisión] ¿Paso a la Spec tus respuestas de la tanda A y confirmas sus 5 supuestos?",
   "rama": "fabrica/186-paso-spec-respuestas-tanda",
-  "etapa": "spec",
+  "etapa": "pruebas",
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
@@ -37,6 +37,12 @@
       "resultado": "ok",
       "fecha": "2027-01-02T03:55:01.703Z",
       "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2027-01-02T03:58:20.133Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
     }
   ],
   "desbloqueos": [
@@ -49,5 +55,6 @@
         "fecha": "2027-01-01T23:50:33.713Z"
       }
     }
-  ]
+  ],
+  "issue_huella": "b764c43acf9817e6"
 }
