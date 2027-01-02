@@ -2,8 +2,8 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -307,6 +307,12 @@
       "resultado": "bloque 6/6 «integración»: empieza",
       "fecha": "2027-01-02T02:18:28.203Z",
       "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T02:21:56.042Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
     }
   ],
   "tanda": {
@@ -410,7 +416,7 @@
         "resultado": "parcial",
         "vueltas": 1,
         "causa": "construccion: C15 pide cambiar factory.config.json (replica:check en gate.completo y regla replica/** en riesgo), ruta fija del candado sin llave de tanda; C1 a C14 construidos y en verde",
-        "commit": null,
+        "commit": "37507015426a34e8def0d3aa99082cb775ba3800",
         "archivos": [
           "factory.config.json",
           "package.json",
@@ -431,9 +437,9 @@
           "INT-1"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [
