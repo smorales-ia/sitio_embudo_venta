@@ -4,6 +4,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { esEscrituraDelLead } from "./barreras.mjs";
 import { guardarFoto } from "./evidencia.mjs";
 import { DETENIDO, ETAPA_LISTA, NO_CORRIO } from "./resultado.mjs";
 
@@ -50,13 +51,21 @@ function moduloValido(mod) {
 
 const mensaje = (error) => (error instanceof Error ? error.message : String(error));
 
-/** Cuenta como escritura del lead todo aviso salvo el de la memoria de la réplica (`desde: "supabase"`). */
-const esEscrituraDelLead = (escritura) =>
-  escritura === null || typeof escritura !== "object" || escritura.desde !== "supabase";
+/** La causa de una escritura que la guardia no autorizó: id, nombre y causa de la barrera, si los trae. */
+function causaDeRechazo(rechazo) {
+  const id = typeof rechazo?.barrera === "string" ? rechazo.barrera : undefined;
+  const nombre = typeof rechazo?.nombre === "string" ? ` (${rechazo.nombre})` : "";
+  const causa = typeof rechazo?.causa === "string" ? `: ${rechazo.causa}` : "";
+  return id ? `la barrera ${id}${nombre} no autorizó la escritura${causa}` : `la guardia no autorizó la escritura${causa}`;
+}
 
 /**
  * Corre las etapas que da `resolverEtapas(etapa, etapas)` con la misma `pestana`. Devuelve `resultado`, `porEtapa`,
  * `fotos` y `notas` y, si no terminó, `etapa`, `paso` y `causa`. No lanza por lo que haga una etapa.
+ * Enganches opcionales de la corrida completa (issue #162 · INT-1): `lead` llega a cada etapa en `contexto.lead`;
+ * con `autorizar` (la guardia de RF-74) cada `antesDeEscribir` y cada subida de imagen esperan su permiso y, si no
+ * lo da, la cadena se detiene en esa etapa y paso aunque la etapa atrape el rechazo; con `tomarFoto(pestana, rotulo)`
+ * la imagen de cada paso sale de ahí y no de `pestana.foto(rotulo)`.
  */
 export async function correrCadena({
   etapa: pedida,
@@ -68,12 +77,27 @@ export async function correrCadena({
   cargarEtapa: cargar = cargarEtapa,
   fetchImpl,
   marca,
+  lead,
+  autorizar,
+  tomarFoto: tomarImagen,
 } = {}) {
   const porEtapa = [];
   const fotos = [];
   const notas = [];
+  const conGuardia = typeof autorizar === "function";
   let escribio = false;
   let numero = 0;
+  /** El primer rechazo de la guardia: `{ paso, causa }`. Desde ahí la cadena no ejecuta nada más. */
+  let rechazo = null;
+  /** El paso en curso de la etapa en curso (para nombrar dónde se rechazó una escritura). */
+  let pasoActual;
+
+  const rechazar = (paso, respuesta) => {
+    rechazo ??= { paso: paso ?? "correr", causa: causaDeRechazo(respuesta) };
+  };
+  const sinRechazo = () => {
+    if (rechazo) throw new Error(`la corrida ya se detuvo: ${rechazo.causa}`);
+  };
 
   const detener = ({ nombre, paso, causa, propio }) => {
     const resultado = escribio || email !== undefined || propio === DETENIDO ? DETENIDO : NO_CORRIO;
@@ -86,6 +110,20 @@ export async function correrCadena({
   }
 
   const antesDeEscribir = async (escritura) => {
+    if (conGuardia) {
+      sinRechazo();
+      const paso = pasoActual;
+      let respuesta;
+      try {
+        respuesta = await autorizar(escritura);
+      } catch {
+        respuesta = { ok: false, causa: "la guardia no respondió" };
+      }
+      if (respuesta?.ok !== true) {
+        rechazar(paso, respuesta);
+        throw new Error(rechazo.causa);
+      }
+    }
     if (esEscrituraDelLead(escritura)) {
       escribio = true;
       marca?.encender?.();
@@ -93,17 +131,25 @@ export async function correrCadena({
     return { ok: true };
   };
 
-  const tomarFoto = async (rotulo) => {
+  const tomarFoto = async (rotulo, paso) => {
     let bytes;
     try {
-      bytes = await pestana.foto(rotulo);
+      bytes = typeof tomarImagen === "function" ? await tomarImagen(pestana, rotulo) : await pestana.foto(rotulo);
     } catch (error) {
       notas.push(`no se pudo tomar la imagen ${rotulo}: ${mensaje(error)}`);
       return;
     }
-    const guardada = await guardarFoto({ supabase, corrida, rotulo, bytes, fetchImpl });
+    const guardada = await guardarFoto({
+      supabase,
+      corrida,
+      rotulo,
+      bytes,
+      fetchImpl,
+      ...(conGuardia ? { autorizar } : {}),
+    });
     if (guardada.ok) fotos.push(rotulo);
     else notas.push(`no se pudo guardar la imagen ${rotulo} (${guardada.motivo})`);
+    if (guardada.rechazo) rechazar(paso, guardada.rechazo);
   };
 
   for (const { nombre } of lista) {
@@ -127,11 +173,13 @@ export async function correrCadena({
       pestana,
       email,
       corrida,
+      ...(lead !== undefined ? { lead } : {}),
       antesDeEscribir,
       saltar(paso, motivo) {
         notas.push(`paso saltado ${nombre} · ${paso}: ${motivo}`);
       },
       async paso(paso, fn) {
+        if (conGuardia) sinRechazo();
         if (!declarados.has(paso)) {
           pasoIlegal ??= String(paso);
           throw new Error(`el paso ${JSON.stringify(String(paso))} no está declarado en la etapa ${nombre}`);
@@ -139,6 +187,7 @@ export async function correrCadena({
         numero += 1;
         const rotulo = `${String(numero).padStart(2, "0")}-${nombre}-${paso}`;
         enCurso = paso;
+        pasoActual = paso;
         try {
           return await fn();
         } catch (error) {
@@ -146,7 +195,8 @@ export async function correrCadena({
           throw error;
         } finally {
           enCurso = undefined;
-          await tomarFoto(rotulo);
+          pasoActual = undefined;
+          await tomarFoto(rotulo, paso);
         }
       },
     };
@@ -159,6 +209,15 @@ export async function correrCadena({
     } catch (error) {
       lanzo = true;
       lanzado = error;
+    }
+
+    // La guardia manda sobre lo que la etapa haya hecho con el rechazo (lo atrapó, lanzó otra cosa o terminó).
+    if (rechazo) {
+      const { paso } = rechazo;
+      const causa = `la etapa ${nombre} se detuvo en el paso ${paso}: ${rechazo.causa}`;
+      const fin = detener({ nombre, paso, causa });
+      porEtapa.push({ etapa: nombre, resultado: fin.resultado, paso, causa });
+      return fin;
     }
 
     if (pasoIlegal !== undefined) {

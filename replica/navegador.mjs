@@ -292,6 +292,12 @@ export async function crearPestana({ cdp, origen, topeMs, alEscribir } = {}) {
       return Buffer.from(respuesta.data, "base64");
     },
 
+    /** Manda una orden CDP en la sesión de la pestaña, con el mismo tope (issue #162 · INT-1; la usa `ocultarPorCdp`). */
+    enviar: (metodo, params = {}) => {
+      if (cerrada) return Promise.reject(new Error("la pestaña está cerrada"));
+      return enviar(metodo, params, sesion);
+    },
+
     /** Cierra la pestaña. Se puede llamar más de una vez y nunca rechaza. */
     async cerrar() {
       if (cerrada) return;
