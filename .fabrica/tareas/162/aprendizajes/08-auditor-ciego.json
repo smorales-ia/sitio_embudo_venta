@@ -1,0 +1,107 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T15:20:00Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carril · §Candado por agente · §Auditoría vigente", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "seccion": "cuatro clases de integración y tercera línea", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate · riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "seccion": "§3 · §4 · §5 (C14, C15)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§5 (clases de integración) · §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/08-auditoria.md", "seccion": "mi auditoría anterior (FALLA en 7903558), para contrastarla con el disco", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente · Supabase (apikey)", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Nunca en tests ni en la fábrica", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "fila Réplica autónoma · Tests y gate", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "leccion",
+      "resumen": "Una re-auditoría tras un FAIL se acota con git diff <sha auditado>..HEAD fuera de .fabrica: si solo cambió el archivo del FAIL, el resto de la evidencia sigue vigente y se re-mide igual.",
+      "sintoma": "La auditoría anterior (7903558) falló solo por factory.config.json; en 9494108 el diff contra ese sha trae únicamente ese archivo.",
+      "solucion": "Medir primero qué cambió desde el sha auditado; re-correr el gate completo una vez sobre la cabeza y contrastar con el disco las líneas citadas (FA-111), sin rehacer la lectura completa de lo que no cambió.",
+      "prevencion": "El auditor anota siempre el sha que midió en la primera sección de 08-auditoria.md para que la vuelta siguiente pueda acotar.",
+      "firma": "metodo/reauditoria-acotada-por-sha",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff --stat 7903558..HEAD -- . ':(exclude).fabrica'", "extracto": "factory.config.json | 7 +++++++ · 1 file changed, 7 insertions(+)" },
+        { "comando": "pnpm replica:check", "extracto": "# tests 119 · # pass 119 · # fail 0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "RF-82 · C15 quedó OK: factory.config.json trae replica:check tras test en gate.completo y la regla replica/** (medio, excepto_tests) sin borrar ninguna de las 15 anteriores.",
+      "firma": "factory/config-gate-no-modificado",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-82"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/config.mjs ver --clave gate.completo", "extracto": "[\"typecheck\",\"lint\",\"test\",\"replica:check\",\"test:hooks\",\"brain:check\",\"spec:check\",\"build\"]" },
+        { "comando": "node scripts/fabrica/config.mjs validar", "extracto": "OK · factory.config.json válido" },
+        { "ruta": "factory.config.json", "linea": 237, "extracto": "{ \"nivel\": \"medio\", \"patron\": \"replica/**\", \"motivo\": \"réplica autónoma del embudo: …\", \"excepto_tests\": true }" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node scripts/fabrica/config.mjs ver --clave gate.completo contiene replica:check; git diff origin/dev...HEAD -- factory.config.json sin líneas borradas.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "leccion",
+      "resumen": "El candado del auditor bloquea un `node -e` que contiene `console.log` o un ternario `?`: los lee como escritura o comodín. Para contar claves de un JSON, leer el archivo con Read o usar config.mjs ver.",
+      "sintoma": "PreToolUse bloqueó `node -e \"...console.log(...)\"` («console.log está fuera de lo que auditor-ciego puede escribir») y antes un `node -e` con `? 0 : 1` («el comodín «?» alcanza archivos…»).",
+      "solucion": "Usé `node scripts/fabrica/config.mjs ver --clave …`, Read sobre factory.config.json y el diff de git; la spec RF-82 · C14 trae un `node -e` literal con ternario que el auditor no puede correr tal cual.",
+      "prevencion": "Una spec no pone en la línea «Verifica» un `node -e` con `?`, `*`, `{…}` ni `console.log`; o el candado distingue texto entre comillas de una ruta.",
+      "firma": "comandos/candado-node-e-bloqueado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "linea": 255, "extracto": "node -e \"const s=require('./package.json').scripts['replica:check']; process.exit(/^node --test /.test(s) && !/vitest|install/.test(s) ? 0 : 1)\"" }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": ".claude/hooks/candado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en candado.check.mjs: un `node -e` cuyo `console.log` y `? 0 : 1` van entre comillas no se bloquea para auditor-ciego.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "RN-28/RN-29/RN-32 se cumplen de punta a punta: production termina en NO CORRIÓ sin red ni navegador y ninguna prueba de replica/ sale a un host real.",
+      "firma": "tests/replica-sin-red-real",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-28", "RN-29", "RN-32", "RF-74", "RF-69"],
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 351, "extracto": "if (args.ambiente === \"production\") return antesDelNavegador(\"ambiente\", …)" },
+        { "comando": "grep -cE 'railway\\.app|supabase\\.co|iapro\\.cl|node:net|node:http' replica/integracion.test.mjs", "extracto": "0" },
+        { "comando": "grep -rl api.hubapi.com replica/", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm replica:check (INT-1 · C4, C13, C16) y los grep de arriba → 0 / vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

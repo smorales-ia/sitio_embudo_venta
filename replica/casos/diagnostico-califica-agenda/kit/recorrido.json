@@ -1,0 +1,15 @@
+{
+  "oferta": "diagnostico",
+  "contacto": {
+    "nombre": "Réplica califica-agenda",
+    "empresa": "Réplica SpA",
+    "celular": "+56900000000",
+    "consentimientoMarketing": false
+  },
+  "utm": { "source": "ig_bio", "medium": "social" },
+  "cookies": "aceptar",
+  "respuestas": { "rol": "dueno", "tamano": "11-50", "proceso": "documentos", "plazo": "este_mes" },
+  "cita": { "inicio_en_horas": 48, "reservada_hace_horas": 0, "cancelar": false },
+  "recordatorios": [{ "inicio_en_horas": 23, "reservada_hace_horas": 4 }, { "inicio_en_minutos": 30 }],
+  "bot": false
+}

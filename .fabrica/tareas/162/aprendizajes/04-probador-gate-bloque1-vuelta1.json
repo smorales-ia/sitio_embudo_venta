@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 162,
+  "fecha": "2027-01-02T00:45:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "verificar como el gate", "util": "si" },
+      { "ruta": "vitest.config.mts", "seccion": "include", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "El gate en verde no prueba replica/: vitest solo incluye src/**/*.test.ts y ningún paso del gate nombra replica.",
+      "firma": "tests/replica-fuera-del-gate",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "ruta": "vitest.config.mts",
+          "linea": 10,
+          "comando": "grep -n include vitest.config.mts",
+          "extracto": "include: [\"src/**/*.test.ts\"],"
+        },
+        {
+          "comando": "grep -n replica factory.config.json package.json",
+          "extracto": "(sin salida: ningún paso de gate.completo apunta a replica/)"
+        }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Mientras RF-82 no agregue replica:check a gate.completo, grep -n replica factory.config.json debe salir vacío; la prueba de la tarea 162 (replica/runner.test.mjs, node --test) se corre aparte.",
+      "severidad": "media",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": []
+    }
+  ]
+}

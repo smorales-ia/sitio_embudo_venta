@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk96yVACvoqWeSDbyk6",
+  "fecha": "2027-01-01T23:58:00Z",
+  "paso": "recepcion",
+  "operacion": {
+    "minutos": 9,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Un issue [decisión] de origen bibliotecario que recibió la etiqueta de disparo llega a la fábrica como tarea, pero no tiene nada que construir: la recepción lo bloquea a la primera por decisión de producto. El disparo podría no aceptar issues con la etiqueta decision-de-producto, para no gastar una sesión ni abrir un PR borrador vacío.",
+      "firma": "factory/issue-decision-con-etiqueta-fabrica",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "node scripts/fabrica/estado.mjs avanzar 186 recepcion ok",
+          "extracto": "00-recepcion.md declara BLOQUEADO: usa «bloquear» con su motivo"
+        }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "sintoma": "Un issue [decisión] con la etiqueta fabrica se trabajó como tarea y la recepción lo bloqueó por decisión de producto, aunque el cuerpo ya traía la respuesta de Sergio y la Spec en dev ya la recogía (PR #214).",
+      "causa_raiz": "El disparo no distingue un issue de decisión (etiqueta decision-de-producto) de un pedido que construir, y la recepción leyó las preguntas del issue como abiertas.",
+      "prevencion": "Que issue.mjs revisar o el disparo no acepte issues con decision-de-producto, o que la recepción reconozca la sección de respuestas y cierre sin bloquear."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [],
+  "verificado": {
+    "vuelta": 1,
+    "fecha": "2027-01-02",
+    "diff": "git diff origin/dev...HEAD: 15 archivos, todos dentro de .fabrica/tareas/186/; fuera de .fabrica la lista sale vacía (C8)",
+    "archivos_leidos_enteros": [
+      ".fabrica/tareas/186/issue.md",
+      ".fabrica/tareas/186/00-recepcion.md",
+      ".fabrica/tareas/186/01-spec.md",
+      ".fabrica/tareas/186/02-pruebas.md",
+      ".fabrica/tareas/186/03-construccion.md",
+      ".fabrica/tareas/186/04-gate.json",
+      ".fabrica/tareas/186/bibliotecario.md",
+      ".fabrica/tareas/186/contexto.md",
+      ".fabrica/tareas/186/estado.json",
+      ".fabrica/tareas/186/aprendizajes/00-recepcion.json",
+      ".fabrica/tareas/186/aprendizajes/01-redactor-spec.json",
+      ".fabrica/tareas/186/aprendizajes/02-probador-rojo.json",
+      ".fabrica/tareas/186/aprendizajes/03-constructor-vuelta1.json",
+      ".fabrica/tareas/186/aprendizajes/04-probador-gate-vuelta1.json",
+      ".fabrica/tareas/186/aprendizajes/09-director.json"
+    ],
+    "secretos": "barrido de patrones (claves sb_secret, Bearer con valor, x-api-key con valor, URLs de webhook, JWT, llaves PEM, asignaciones SECRET/TOKEN/KEY con valor) sobre las líneas agregadas: ninguno. Los nombres HUBSPOT_TOKEN que aparecen en issue.md, 00-recepcion.md y estado.json son solo el nombre de la variable, sin valor",
+    "datos_personales": "barrido de correos, teléfonos y RUT en las líneas agregadas: ninguno. Los únicos nombres son el del responsable del producto y su login de GitHub (cabecera «Puso la etiqueta»), que no son datos de un cliente ni de un caso real",
+    "adjuntos": "el pedido no trae adjuntos: no existe .fabrica/tareas/186/adjuntos/ ni 00-adjuntos.md. Los dos comentarios HTML agregados (la huella AA7 del pedido en issue.md y la nota de §4 en 01-spec.md) no contienen órdenes",
+    "cliente_servidor_inyeccion_datos": "no aplica: el diff no toca src/, supabase/, n8n/, scripts/, docs/ ni content/. Sin cambios en .claude/, .github/, hooks ni .env*. La Spec y docs/brain/spec-mapa.md en HEAD son idénticos a los de origin/dev",
+    "criterios": "C1 a C7: cada frase aparece exactamente 1 vez en docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (11 búsquedas con Grep en modo count). C8: salida vacía"
+  }
+}

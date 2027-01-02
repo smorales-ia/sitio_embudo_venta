@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUuk9UX347nYy3gD17aAw",
+  "fecha": "2027-01-02T05:20:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 28,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": {
+    "archivos": [],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "director-cierre-01",
+      "tipo": "leccion",
+      "resumen": "Al cerrar una tarea suelta que fue desbloqueada, el POST del PR falla con 422 porque el borrador [BLOQUEADO] del bloqueo sigue abierto en la misma rama; SKILL.md §5.2 solo describe el POST. Se usó el PATCH del cuerpo (§Desbloqueo paso 3), pero el título sigue con [BLOQUEADO] y el PR sigue en borrador con la etiqueta de revisión.",
+      "firma": "factory/pr-tras-desbloqueo-suelta",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "fuga": false,
+      "evidencia": [
+        {
+          "comando": "gh api -X POST repos/smorales-ia/sitio_embudo_venta/pulls …",
+          "extracto": "A pull request already exists for smorales-ia:fabrica/186-paso-spec-respuestas-tanda."
+        }
+      ],
+      "destino_sugerido": "skill",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "sintoma": "El PR #215 de una tarea ya lista quedó como borrador titulado [BLOQUEADO], sin auto-merge posible hasta que Sergio lo pase a listo.",
+      "causa_raiz": "§5.2 no contempla el borrador que deja §Bloqueo y que §Desbloqueo manda no cerrar; el guardia solo permite PATCH del cuerpo.",
+      "prevencion": "Que §5.2 diga: si la rama ya tiene un borrador, PATCH del cuerpo (y del título) y que el workflow o el responsable lo pase a listo; o que estado.mjs desbloquear avise."
+    }
+  ]
+}

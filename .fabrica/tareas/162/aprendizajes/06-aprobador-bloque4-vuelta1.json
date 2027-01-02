@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T02:15:00Z",
+  "paso": "aprobacion-bloque4-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[3] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3 SÍ/NO · C12 a C19 · §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "replica/limpiador.mjs", "seccion": "180-247", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 4 cerrado en la vuelta 1: gate verde sobre f5ee1ca (sin código nuevo después), node --test replica/*.test.mjs 92/92, C19 por grep, candado intacto; la única media (secretos en el mundo principal de la página por CDP) se descarta con razón porque C12 y C14 fijan el mecanismo y la conexión a la pestaña es del bloque 6.",
+      "sintoma": "rev-seguridad en cambios con una media en replica/limpiador.mjs:221 cuyas tres salidas chocan con C12 (lista completa) o C14 (una sola llamada).",
+      "causa_raiz": "La spec de RF-73 fijó el mecanismo de ocultar en pantalla (un Runtime.evaluate con los valores como literales) sin considerar en qué mundo de ejecución corre ni que la página carga scripts de terceros.",
+      "solucion": "Descarte con razón escrita y deuda obligatoria para INT-1 y el PR, en vez de otra vuelta que obligaría al constructor a romper C12 o C14.",
+      "prevencion": "Cuando un criterio fija el mecanismo de un control de seguridad, la spec debe decir también dónde corre (contexto, mundo, proceso) y qué valores recibe como mínimo.",
+      "firma": "spec/mecanismo-de-seguridad-fijado-sin-contexto-de-ejecucion",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-73", "RNF-09"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node --test replica/*.test.mjs", "extracto": "# tests 92 · # pass 92 · # fail 0" },
+        { "comando": "git diff aa88e30 HEAD --stat -- replica/limpiador.test.mjs", "extracto": "(vacío: el constructor no tocó el test del candado)" },
+        { "ruta": "replica/limpiador.mjs", "linea": 221, "extracto": "const valores = ${JSON.stringify(lista)};" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "la spec de INT-1 o el PR de la tanda nombran el mundo aislado o la lista reducida para ocultarPorCdp",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T03:00:00Z",
+  "paso": "aprobacion-bloque6-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[4-5] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "INT-1 C14-C16", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "vuelta 1: pendientes, descartes, deuda", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "cargadorConCota (93-97) · correrReplica (300-310)", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "ORDENES_DE_LA_PESTANA (19) · pestana.enviar (304)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Con el gate sin la suite de la réplica (bloque 5 PARCIAL), el aprobador corrió pnpm replica:check y los comandos de C15 a mano antes de dar listo, en vez de fiarse del gate verde.",
+      "sintoma": "04-gate.json en verde no incluye replica:check: factory.config.json no la suma a gate.completo porque C15 de RF-82 quedó bloqueado por el candado.",
+      "causa_raiz": "Un criterio (INT-1 · C14) depende de un paso que el gate no corre mientras la config no cambie.",
+      "solucion": "Verificación directa: pnpm replica:check 119/119, grep de C13 → 0 y los tres comandos de C15 con la salida esperada; anotado en deuda como paso de Sergio.",
+      "prevencion": "Cuando un bloque queda PARCIAL por no poder sumar su paso al gate, los bloques siguientes verifican ese paso a mano y el PR lo lista como pendiente del responsable.",
+      "firma": "factory/gate-verde-sin-la-suite-del-bloque-parcial",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["FA-111", "FA-141"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/estado.json", "extracto": "PARCIAL bloque 5/6: C15 pide cambiar factory.config.json (replica:check en gate.completo …)" },
+        { "ruta": ".fabrica/tareas/162/04-gate.json", "extracto": "pasos: install, typecheck, lint, test, test:hooks, brain:check, spec:check, build" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "si un bloque anterior de la tanda está parcial por un paso de gate, 06-aprobacion.json del bloque de integración cita la salida literal de ese paso",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

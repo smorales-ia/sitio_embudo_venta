@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "issue": 162,
+  "fecha": "2027-01-02T14:52:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 5 · RF-82", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/5/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El validador del kit de la réplica no revisa la clave de src/content de los asuntos de recordatorio, solo la de textos y botones.",
+      "sintoma": "Un kit nuevo con un recordatorio sin asunto_clave se acepta.",
+      "causa_raiz": "La spec fijó la revisión de claves solo para pantallas; RN-34 habla de cada texto de la ficha.",
+      "solucion": "Revisar asunto_clave cuando se construya la etapa de recordatorios.",
+      "prevencion": "Al especificar un validador, enumerar todos los campos que llevan clave de texto.",
+      "firma": "spec/validador-cubre-menos-que-la-regla",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "replica/kit.mjs", "linea": 135, "extracto": "for (const seccion of [\"pixel\", \"recordatorios\"]) {" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/kit.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Kit temporal sin recordatorios[0].asunto_clave: cargarKit devuelve ok false y lo nombra.",
+      "reglas_relacionadas": ["RF-82"],
+      "severidad": "baja",
+      "confianza": "inferida",
+      "fuga": false
+    }
+  ]
+}

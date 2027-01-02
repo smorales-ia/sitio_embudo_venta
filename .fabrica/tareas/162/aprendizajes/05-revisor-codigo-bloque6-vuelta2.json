@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "issue": 162,
+  "fecha": "2027-01-02T02:52:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 6 · INT-1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un efecto que marca estado (aquí, «ya escribió») va después de comprobar el corte por tiempo, no dentro del permiso que la etapa espera.",
+      "sintoma": "Una etapa cortada durante el permiso no escribe, pero la marca puede encenderse y la corrida decir DETENIDO.",
+      "causa_raiz": "La marca se enciende en la cadena al recibir el permiso y el corte se revisa en un envoltorio exterior.",
+      "solucion": "Encender la marca solo si la etapa sigue viva al volver del permiso.",
+      "prevencion": "Caso con la cota que vence mientras la guardia responde, que mire también la marca.",
+      "firma": "api/marca-encendida-tras-corte",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "replica/etapas.mjs", "linea": 163, "extracto": "if (esEscrituraDelLead(escritura)) {" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/integracion.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "mock.timers: la guardia responde ok después de la cota; el resultado es NO CORRIÓ.",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-74"]
+    }
+  ]
+}

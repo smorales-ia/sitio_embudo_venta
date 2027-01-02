@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T15:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea, §Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-82 §3 SÍ/NO, §5 C1–C15, §6 riesgos", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "bloque reabierto sin código nuevo; verificación", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha y paso replica:check", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "cabecera (sin llave de tanda) y §Respuestas RF-82 · P1 y P2", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/6/05-rev-seguridad.json", "seccion": "hallazgos abiertos de INT-1 para no duplicarlos (FA-111)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica (RN-28, RNF-11); qué mira el revisor-seguridad", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica fuera de src/; valores públicos en src/config/publico.ts", "util": "si" },
+      { "ruta": "replica/kit.mjs", "seccion": "entero (200)", "util": "si" },
+      { "ruta": "replica/kit.test.mjs", "seccion": "entero (423)", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "entero (477)", "util": "si" },
+      { "ruta": "replica/ambientes.json", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/ficha.json", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/recorrido.json", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/README.md", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "calendlyUrl y calendlyUrlEscritura (valores públicos)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo comprueba un revisor que un commit hecho fuera del candado sobre factory.config.json tuvo de verdad el OK del responsable, si la autorización vino por el chat y no queda en el repo?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md §Candado por agente y §Contrato de riesgo", ".fabrica/tareas/162/03-construccion.md", "git show 36c5eb9"],
+        "respuesta_hallada_en": "En ningún lado: solo el mensaje del commit lo afirma. Lo que sí protege es que factory.config.json es riesgo alto por contrato y el PR lo revisa Sergio igual; el revisor deja constancia y no lo cuenta como hallazgo porque el cambio no amplía permisos ni debilita un bloqueo."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El nombre del caso que arma una ruta de archivo se valida dos veces (argumentos y lector) antes de tocar el disco, y una prueba intenta salir de la raíz: sin recorrido de rutas.",
+      "sintoma": "runner.mjs:67 rechaza --caso fuera de NOMBRE_CASO; kit.mjs:159-163 rechaza tipo, vacío y el mismo patrón antes de leer() (kit.mjs:41). C9 prueba ../ambientes y un kit completo fuera de la raíz: ok:false y sin propiedad kit.",
+      "prevencion": "Cuando un valor de la línea de comandos arma una ruta, validar con una lista blanca de caracteres en el módulo que lee (no solo en quien lo recibe) y probar el caso «kit válido fuera de la raíz», no solo nombres raros.",
+      "firma": "secretos/ruta-desde-argumento-con-lista-blanca",
+      "alcance": "plataforma:node",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "replica/kit.mjs", "linea": 161, "extracto": "if (!NOMBRE_CASO.test(caso)) { return { ok: false, faltantes: [`el nombre del caso ${citar(caso)} no es válido: solo minúsculas, dígitos y guiones`] }; }" },
+        { "ruta": "replica/kit.test.mjs", "linea": 279, "extracto": "const salida = await cargarKit(\"../fuera\", { raiz }); falta(salida, [\"../fuera\"], \"fuera de la raíz\");" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'NOMBRE_CASO.test' replica/kit.mjs replica/runner.mjs → una coincidencia en cada archivo.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-82", "RF-67"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Un archivo de perfiles de ambiente que vive en el repo lleva su propia prueba de «sin secretos»: texto crudo sin hosts ni prefijos de clave y nombres de clave sin _TOKEN/_SECRET/_KEY.",
+      "sintoma": "ambientes.json solo trae direcciones públicas, la marca y el centinela; C13 (kit.test.mjs:419-422) falla si aparece supabase.co, sb_secret_, sb_publishable_ o una clave terminada en _TOKEN|_SECRET|_KEY. La URL y la clave del Supabase de pruebas quedan en el hosting (diseño §4.3).",
+      "prevencion": "Cada archivo de configuración por ambiente que entra al repo nace con una prueba que prohíbe los hosts y prefijos de sus secretos; así un PR que «solo agrega un perfil» no puede colar una clave.",
+      "firma": "secretos/config-de-ambientes-con-prueba-sin-secretos",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "replica/kit.test.mjs", "linea": 419, "extracto": "for (const prohibido of [\"supabase.co\", \"sb_secret_\", \"sb_publishable_\"]) { assert.equal(crudo.includes(prohibido), false, prohibido); }" },
+        { "comando": "grep -n 'SUPABASE_URL\\|SUPABASE_SECRET_KEY\\|HUBSPOT_TOKEN\\|N8N_HMAC' replica/kit.mjs replica/kit.test.mjs replica/ambientes.json replica/casos/", "extracto": "replica/casos/diagnostico-califica-agenda/kit/README.md:28: … En `dev` no hay `HUBSPOT_TOKEN` … (solo el nombre, en texto explicativo)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Para cada *.json de ambientes que el diff agregue, exigir un test co-ubicado que lea el archivo crudo y afirme que no contiene los hosts de plataformas.datos ni los prefijos de clave de la skill plataforma-datos.",
+      "severidad": "media",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-82", "RN-28"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "Un cambio a factory.config.json hecho por una sesión fuera del candado deja solo el mensaje del commit como prueba del OK del responsable; el revisor lo anota y confía en que el riesgo alto lleve el PR a Sergio.",
+      "sintoma": "git show 36c5eb9: «Lo aplica esta sesion con la autorizacion explicita de Sergio en el chat»; factory.config.json +7/−0 (paso replica:check y regla replica/** en medio). Nada en el repo ni en la carpeta de la tarea registra esa autorización.",
+      "causa_raiz": "El candado impide a los agentes tocar factory.config.json, así que el bloque 5 quedó PARCIAL y el cambio entró por una sesión con permiso verbal; la fábrica no tiene dónde dejar constancia verificable de ese permiso.",
+      "solucion": "Revisar el contenido (no amplía permisos: suma un paso al gate y sube el riesgo de replica/**) y dejarlo escrito en el informe; el contrato de riesgo (alto) garantiza la revisión humana del PR.",
+      "prevencion": "Cuando una sesión aplique en la rama de una tarea un cambio que el candado reserva al responsable, que además escriba una línea en issue.md §Respuestas o en el PR con la fecha del OK, para que los revisores tengan algo más que el mensaje del commit.",
+      "firma": "factory/config-fuera-del-candado-sin-constancia",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git log --format='%h %an · %s' origin/dev..HEAD -- factory.config.json", "extracto": "36c5eb9 Claude · chore(embudo-iapro): #162 relevo · C15 del bloque 5 arreglado en la rama" },
+        { "comando": "git diff origin/dev...HEAD --numstat -- factory.config.json", "extracto": "7 0 factory.config.json" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".fabrica/metodologia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-82"]
+    }
+  ]
+}

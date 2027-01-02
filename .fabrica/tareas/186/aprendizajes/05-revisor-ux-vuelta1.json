@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T04:20:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/186/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/04-gate.json", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/186/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "leccion",
+      "resumen": "Con la tabla de archivos vacía el carril sale «completo» y se lanza el revisor de UX sobre un diff sin pantalla ni textos.",
+      "firma": "factory/carril-sin-archivos",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'",
+          "extracto": "salida vacía; 01-spec.md §6 avisa que con §4 sin filas el carril calculado es «completo»"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba de alcance.mjs: tabla §4 vacía y rama sin cambios fuera de .fabrica no debe pedir revisor-ux ni revisor-ui.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

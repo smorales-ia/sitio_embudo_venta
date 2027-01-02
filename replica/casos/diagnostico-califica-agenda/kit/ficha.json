@@ -1,0 +1,104 @@
+{
+  "pantallas": [
+    {
+      "pantalla": "entrada",
+      "textos": [
+        { "clave": "src/content/landing.ts#encabezado.etiqueta" },
+        { "clave": "src/content/landing.ts#encabezado.titular" },
+        { "clave": "src/content/landing.ts#cookies.texto" }
+      ],
+      "botones": [{ "clave": "src/content/landing.ts#cookies.aceptar" }]
+    },
+    {
+      "pantalla": "contacto",
+      "textos": [
+        { "clave": "src/content/landing.ts#pasoContacto.titulo" },
+        { "clave": "src/content/landing.ts#pasoContacto.campos.nombre.label" },
+        { "clave": "src/content/landing.ts#pasoContacto.campos.email.label" },
+        { "clave": "src/content/landing.ts#pasoContacto.campos.empresa.label" },
+        { "clave": "src/content/landing.ts#pasoContacto.marketing" }
+      ],
+      "botones": [{ "clave": "src/content/landing.ts#pasoContacto.boton" }]
+    },
+    {
+      "pantalla": "preguntas",
+      "textos": [
+        { "clave": "src/content/landing.ts#preguntas.rol.titulo" },
+        { "clave": "src/content/landing.ts#preguntas.tamano.titulo" },
+        { "clave": "src/content/landing.ts#preguntas.proceso.titulo" },
+        { "clave": "src/content/landing.ts#preguntas.plazo.titulo" }
+      ],
+      "botones": [{ "clave": "src/content/landing.ts#navegacion.atras" }]
+    },
+    {
+      "pantalla": "celular",
+      "textos": [
+        { "clave": "src/content/landing.ts#pasoCelular.titulo" },
+        { "clave": "src/content/landing.ts#pasoCelular.etiqueta" }
+      ],
+      "botones": [{ "clave": "src/content/landing.ts#pasoCelular.boton" }]
+    },
+    {
+      "pantalla": "agenda",
+      "textos": [
+        { "clave": "src/content/landing.ts#pasoAgenda.titulo" },
+        { "clave": "src/content/landing.ts#pasoAgenda.texto" }
+      ],
+      "botones": []
+    }
+  ],
+  "supabase": {
+    "contacto": {
+      "oferta": "diagnostico",
+      "nombre": "Réplica califica-agenda",
+      "empresa": "Réplica SpA",
+      "telefono": null,
+      "paso_embudo": "contacto",
+      "calificacion": "pendiente",
+      "consentimiento_marketing": false,
+      "utm_source": "ig_bio",
+      "utm_medium": "social",
+      "utm_campaign": null,
+      "utm_content": null
+    },
+    "preguntas": {
+      "rol": "dueno",
+      "tamano_empresa": "11-50",
+      "proceso_principal": "documentos",
+      "plazo": "este_mes",
+      "calificacion": "califica",
+      "paso_embudo": "agenda"
+    }
+  },
+  "hubspot": {
+    "contacto": {
+      "firstname": "Réplica califica-agenda",
+      "company": "Réplica SpA",
+      "lifecyclestage": "lead",
+      "iapro_paso_embudo": "contacto",
+      "iapro_calificacion": "pendiente",
+      "iapro_consentimiento_marketing": "false",
+      "iapro_utm_source": "ig_bio",
+      "iapro_utm_medium": "social"
+    }
+  },
+  "pixel": [
+    { "evento": "PageView", "intentado": true },
+    { "evento": "Lead", "intentado": true },
+    { "evento": "Schedule", "intentado": true }
+  ],
+  "recordatorios": [
+    {
+      "inicio_en_horas": 23,
+      "reservada_hace_horas": 4,
+      "tipo": "24h",
+      "asunto_clave": "src/content/recordatorios.ts#recordatorio24h.asunto"
+    },
+    {
+      "inicio_en_minutos": 30,
+      "tipo": "1h",
+      "asunto_clave": "src/content/recordatorios.ts#recordatorio1h.asunto"
+    }
+  ],
+  "correos": { "segmento": "ninguna", "en_cola": false }
+}

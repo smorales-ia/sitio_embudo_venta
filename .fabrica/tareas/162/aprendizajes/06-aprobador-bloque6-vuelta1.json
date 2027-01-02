@@ -1,0 +1,79 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T02:50:00Z",
+  "paso": "aprobacion-bloque6-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[5] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "INT-1 §3 SÍ/NO · C1-C16 · §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "§Notas fuera de alcance", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/4/06-aprobacion.json", "seccion": "descartes · deuda", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "cargadorConCota (76-110) · correr (160-190) · correrReplica (290-410)", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "antesDeEscribir y tomarFoto (95-200)", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "enviar (142) · pestaña (280-310)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Un corte por tiempo que se revisa antes de una espera larga y no después deja que la tarea cortada siga y escriba cuando la espera termina.",
+      "sintoma": "rev-codigo (media) replica/runner.mjs:92-95: cargadorConCota llama sigueViva() antes de esperar a la guardia (hasta 2 × 15 s) y no después; si la cota vence en medio, el resumen ya dijo NO CORRIÓ y la etapa recibe ok: true y sigue a su POST.",
+      "causa_raiz": "INT-1 convirtió antesDeEscribir en una espera de red (la guardia); el envoltorio de la cota se escribió en el bloque 1, cuando antesDeEscribir era instantáneo, y nadie volvió a mirarlo al cambiar su duración. C8 prueba la cota con una etapa que nunca termina, no con una que está esperando permiso.",
+      "solucion": "Pendiente: volver a llamar sigueViva() después del await en el antesDeEscribir envuelto.",
+      "prevencion": "Cuando un enganche vuelve asíncrona una función que un envoltorio de corte protegía, el criterio de integración incluye el caso «el corte llega durante la espera» y el revisor busca cada await entre una comprobación de corte y la acción que protege.",
+      "firma": "metodo/corte-revisado-antes-de-la-espera",
+      "alcance": "plataforma:node",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-67", "RF-74"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 92, "extracto": "antesDeEscribir: async (escritura) => { sigueViva(); return contexto.antesDeEscribir(escritura); }" },
+        { "ruta": "replica/etapas.mjs", "linea": 119, "extracto": "respuesta = await autorizar(escritura);" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "etapa con cota 1 min cuya guardia responde a los 61 s con ok: true → correrReplica da NO CORRIÓ y la red no recibe el POST posterior",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "La foto de la réplica oculta los secretos mandando sus valores a la página (donde corre JavaScript de terceros); la Spec fija el mecanismo y elegir otro es de Sergio.",
+      "sintoma": "rev-seguridad (media) replica/runner.mjs:371: ocultarPorCdp evalúa en el mundo principal con la lista completa del limpiador del env; la deuda del bloque 4 pedía resolverlo en la spec de INT-1 o como pregunta, y la spec no lo resolvió.",
+      "causa_raiz": "RF-73 C12 (lista completa) y C14 (una sola llamada) se escribieron para el limpiador aislado; al unirlo a la pestaña real (INT-1 §3) la spec copió el enganche sin la decisión que el aprobador del bloque 4 había dejado como deuda.",
+      "solucion": "Descartada con razón en este bloque y llevada a «Pendientes» del PR como pregunta a Sergio con tres opciones (mundo aislado, limpiador de pantalla sin claves, aceptar el riesgo mientras corra solo en dev).",
+      "prevencion": "Una deuda del aprobador que dice «va en la spec de INT-1» se copia al redactor de INT-1 como pregunta de §7, no solo al PR.",
+      "firma": "factory/deuda-de-bloque-no-llega-a-la-spec-de-integracion",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-73", "RNF-09"],
+      "fuga": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/bloques/4/06-aprobacion.json", "extracto": "deuda[0]: al conectar ocultarPorCdp a la pestaña en INT-1 … va en la spec de INT-1 o como pregunta a Sergio en el PR" },
+        { "ruta": ".fabrica/tareas/162/01-spec.md", "linea": 100, "extracto": "tomarFoto(pestana, rotulo) = capturaLimpia({ limpiador, ocultar: ocultarPorCdp(pestana.enviar), … })" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "cada ítem de «deuda» de un bloques/<k>/06-aprobacion.json que nombra INT-1 aparece citado en 01-spec-INT-1.md (§3, §6 o §7)",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "issue": 162,
+  "fecha": "2027-01-02T01:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 3 · RF-69", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La limpieza tras un fallo por tope volvía a llamar a la herramienta muda sin tope y se colgaba; el simulado solo probaba errores, no silencio.",
+      "firma": "tests/simulado-sin-silencio",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "ruta": "replica/navegador.mjs",
+          "linea": 233,
+          "extracto": "if (esTexto(targetId)) await sinFallar(cdp.send(\"Target.closeTarget\", { targetId }));"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso con un CDP que nunca responde a Fetch.enable ni a Target.closeTarget: crearPestana debe rechazar antes de 1 s.",
+      "severidad": "media",
+      "confianza": "inferida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-69"]
+    }
+  ]
+}

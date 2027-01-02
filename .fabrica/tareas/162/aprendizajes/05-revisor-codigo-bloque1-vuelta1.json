@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T00:26:30Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Cortar una promesa por tope no detiene la etapa: sigue viva y puede escribir después del resultado ya informado.",
+      "firma": "tests/tope-sin-cancelar-lo-que-sigue",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "replica/runner.mjs", "linea": 70 }],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: tras cortar por cota, un antesDeEscribir o un paso de la etapa colgada se rechaza.",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El paso nombrado en la causa puede ser uno cuyo error la etapa ya había atrapado.",
+      "firma": "api/paso-de-error-mal-atribuido",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "replica/etapas.mjs", "linea": 172 }],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso: un paso lanza y se atrapa, el siguiente lanza; la cadena nombra el segundo.",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-codigo-03",
+      "tipo": "leccion",
+      "resumen": "El gate no registra las pruebas de replica/ (node --test): pnpm test no las corre hasta que exista replica:check.",
+      "firma": "tests/pruebas-fuera-del-gate",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/04-gate.json", "extracto": "Solo corre src/**/*.test.ts: replica/ no entra." }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

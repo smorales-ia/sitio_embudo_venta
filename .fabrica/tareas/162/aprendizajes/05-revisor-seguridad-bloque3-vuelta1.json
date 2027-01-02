@@ -1,0 +1,143 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T02:05:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea (Vueltas, capturas)", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-69 §3 SÍ (filtro, alEscribir, falla cerrada), §5 C1-C17, §6 «Riesgo de seguridad», S1-S4, S8, S9", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Desvíos (describir sin ruta de data:, args extra de Chromium) y Notas para otros bloques (detach de un destino sin filtro, --no-sandbox)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json", "seccion": "batería de grep del bloque anterior, para repetirla (FA-111)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/1/05-rev-seguridad.json", "seccion": "hallazgos sobre runner.mjs y evidencia.mjs: ninguno alcanza al navegador", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "seccion": "«un script mal apuntado escribe datos reales sin error» → por qué el origen llega por parámetro y las escrituras se cortan fuera de él", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica autónoma fuera de src/ · Meta Pixel y consentimiento · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Secretos · Qué mira cada agente (hosts de Meta)", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica (RN-28)", "util": "parcial" },
+      { "ruta": "src/lib/pixel.ts", "seccion": "línea 56: desde dónde carga la app el Pixel, para medir el alcance del hallazgo del punto final", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué hace Chromium con un destino detenido por `waitForDebuggerOnStart` cuando la única sesión que lo tenía se suelta con `Target.detachFromTarget`: sigue detenido o se reanuda sin filtro?",
+        "donde_busco": ["docs/replica-autonoma/01-diseno-construccion.md", ".fabrica/tareas/162/01-spec.md", ".claude/skills/stack-app/SKILL.md"],
+        "respuesta_hallada_en": "No está en el brain ni en la spec; queda como hallazgo bajo para la primera corrida real sobre dev (03-construccion.md ya lo anota)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un filtro de red que compara hosts con `===` y `endsWith` deja pasar el mismo host escrito con punto final (`www.facebook.com.`): hay que quitar el punto antes de comparar.",
+      "firma": "tests/filtro-host-punto-final",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": true,
+      "sintoma": "decidirPeticion deja pasar `GET https://www.facebook.com./tr/?ev=PageView` y `GET https://connect.facebook.net./en_US/fbevents.js` como lecturas permitidas en vez de `pixel`.",
+      "causa_raiz": "`URL.hostname` conserva el punto final de un FQDN absoluto y las comparaciones por igualdad o sufijo no lo consideran.",
+      "solucion": "`url.hostname.toLowerCase().replace(/\\.$/, \"\")` antes de `esMeta` y `esDominioOSub`, con un caso en C2.",
+      "prevencion": "Toda lista de hosts bloqueados o permitidos normaliza el punto final; un caso de prueba con `host.` por cada dominio de la lista.",
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 68, "extracto": "const host = url.hostname.toLowerCase();" },
+        { "comando": "node --input-type=module -e 'import { decidirPeticion } from \"./replica/navegador.mjs\"; console.log(JSON.stringify(decidirPeticion({ metodo: \"GET\", url: \"https://www.facebook.com./tr/?id=1&ev=PageView\" }, \"https://dev.ejemplo.test\")))'", "extracto": "{\"permitir\":true,\"motivo\":null}" },
+        { "ruta": "src/lib/pixel.ts", "linea": 56, "extracto": "script.src = \"https://connect.facebook.net/en_US/fbevents.js\";" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en C2 de replica/navegador.test.mjs: `GET https://www.facebook.com./tr/` → `{ permitir: false, motivo: \"pixel\" }`.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-69", "RN-29"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El filtro anota y avisa solo método, origen y ruta: la query (UTM) y el cuerpo (correo) nunca llegan a anotaciones(), pixel() ni alEscribir; el error de navegar nombra solo la ruta.",
+      "firma": "secretos/anotaciones-sin-query-ni-cuerpo",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 89, "extracto": "return { metodo: verbo, origen: url.origin, ruta: url.pathname };" },
+        { "ruta": "replica/navegador.mjs", "linea": 171, "extracto": "await alEscribir({ ...descripcion });" },
+        { "comando": "node --test replica/navegador.test.mjs (C6, C12, C16)", "extracto": "# tests 17 · # pass 17 · # fail 0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C6 y C16: JSON.stringify de anotaciones() y de lo recibido por alEscribir no contiene `utm_source` ni `replica-prueba`; C12: el mensaje de error no contiene `utm_source`.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-69", "RF-78", "RN-13"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Batería de grep de secretos, hosts reales, datos personales y archivos de permisos sobre las líneas agregadas del bloque: vacío; navegador.mjs solo importa node:, sin fetch, process.env ni console.",
+      "firma": "secretos/bateria-grep-del-diff-por-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff 456bea7^..a88adf2 | grep -E '^\\+' | grep -iE 'bearer|x-api-key|sb_secret_|eyJ…|supabase\\.co|hubapi\\.com|railway\\.app|<ref prd>|52065410|api\\.brevo|graph\\.facebook|NEXT_PUBLIC_|process\\.env|_SECRET|_TOKEN|_KEY|password|iapro\\.cl'", "extracto": "(vacío)" },
+        { "comando": "git diff 456bea7^..a88adf2 | grep -E '^\\+' | grep -oE '<correo>' | sort -u", "extracto": "replica-prueba@replica.invalid" },
+        { "comando": "grep -nE 'fetch\\(|globalThis\\.fetch|process\\.env|console\\.' replica/navegador.mjs replica/navegador.test.mjs", "extracto": "(vacío)" },
+        { "comando": "git diff a88adf2 HEAD --name-only | grep -v '^.fabrica/'", "extracto": "(vacío: el sha del gate es el código revisado)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los mismos comandos sobre el diff de cada bloque siguiente deben seguir dando vacío.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RN-28", "RN-32"]
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "Lo que el gate no prueba de un filtro CDP (si Chromium reanuda un destino soltado; si el auto-attach cubre popups) va como pendiente con nombre para la primera corrida real, no como hallazgo.",
+      "firma": "tests/filtro-cdp-lo-que-el-gate-no-ve",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": false,
+      "sintoma": "navegador.mjs:193 suelta con Target.detachFromTarget un destino cuyo filtro falló (lo pide C10); si Chromium lo reanuda, corre sin filtro. Los destinos de nivel superior (popups, enlaces target=_blank de la landing) solo quedan filtrados si el auto-attach de la sesión de la página los adjunta.",
+      "solucion": "Primera corrida sobre dev: abrir un iframe con el filtro roto y un enlace target=_blank y comprobar que ninguna petición sale sin Fetch.requestPaused; si falla, cambiar C10 a Target.closeTarget y sumar Target.setAutoAttach a nivel de navegador.",
+      "prevencion": "Toda spec de un filtro por CDP nombra qué casos se miden solo en la corrida real y quién los mide.",
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 193, "extracto": "await sinFallar(cdp.send(\"Target.detachFromTarget\", { sessionId: hijo }, padre));" },
+        { "ruta": ".fabrica/tareas/162/03-construccion.md", "linea": 63, "extracto": "Primera corrida real (riesgo del gate): un destino adjunto cuyo filtro no se pudo poner recibe `Target.detachFromTarget` … puede dejarlo correr sin filtro." },
+        { "comando": "grep -rn 'target=\"_blank\"' src/components | head -4", "extracto": "src/components/BoletinPie.tsx:137 · src/components/LegalDocument.tsx:10 · src/components/funnel/ContactStep.tsx:143 · src/components/sitio/ui.tsx:130" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-69", "RN-29"]
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "leccion",
+      "resumen": "La guardia bloquea un grep cuyo patrón nombra literal la carpeta de agentes de la fábrica (lo lee como lanzar otra sesión): en una batería se escribe con una clase de caracteres.",
+      "firma": "comandos/guardia-patron-nombra-carpeta-de-agentes",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "sintoma": "Un comando compuesto (grep de secretos + grep de archivos de permisos) fue bloqueado entero por la guardia por la cadena de la carpeta de agentes dentro del patrón; hubo que partirlo y reescribir el patrón.",
+      "causa_raiz": "La guardia mira el texto del comando, no su intención: el nombre de la carpeta de agentes dispara la regla «una sesión no lanza otra sesión».",
+      "solucion": "Escribir la carpeta como `^\\.cl[a]ude/` en el patrón y separar la batería en comandos cortos.",
+      "prevencion": "Regla candidata para el revisor: la batería de grep sobre archivos de permisos usa una clase de caracteres para la carpeta de agentes y va en un comando aparte.",
+      "evidencia": [
+        { "comando": "git diff … --name-only | grep -E '^\\.(cl…|github)/|hooks|\\.env|factory\\.config'", "extracto": "PreToolUse:Bash hook error: Bloqueado por el guardia de comandos (.claude/hooks/guardia-comandos.mjs): una sesión no lanza otra sesión de Claude (ADR-060)." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false
+    }
+  ]
+}

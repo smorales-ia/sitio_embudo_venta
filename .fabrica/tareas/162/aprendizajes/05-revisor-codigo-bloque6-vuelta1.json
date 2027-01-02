@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "issue": 162,
+  "fecha": "2027-01-02T02:36:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 6 · INT-1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Si un permiso pasa a esperar la red, el corte por tiempo se revisa también después del await; si no, la etapa cortada escribe igual.",
+      "sintoma": "La corrida puede informar NO CORRIÓ y la etapa cortada recibir permiso de escribir después.",
+      "causa_raiz": "cargadorConCota revisa sigueViva() solo antes de antesDeEscribir, que con la guardia ahora espera dos lecturas de red.",
+      "solucion": "Revisar sigueViva() antes y después de esperar el permiso.",
+      "prevencion": "Caso de prueba con la cota que vence mientras la guardia está respondiendo.",
+      "firma": "api/corte-por-tiempo-durante-await",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 94, "extracto": "return contexto.antesDeEscribir(escritura);" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/integracion.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "mock.timers: la guardia no responde hasta después de la cota; antesDeEscribir debe rechazar.",
+      "severidad": "media",
+      "confianza": "inferida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-74"]
+    }
+  ]
+}

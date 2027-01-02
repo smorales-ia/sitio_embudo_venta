@@ -1,0 +1,21 @@
+{
+  "dev": {
+    "nombre": "dev",
+    "direccion": "https://sitioembudoventa-dev.up.railway.app",
+    "perfil": "escribe",
+    "centinela": { "email": "centinela@replica.invalid", "supabase": "ok" },
+    "marca": "replica.invalid",
+    "topes": { "corridas_por_dia": 6 },
+    "freno": "REPLICA_PAUSA",
+    "calendly_url": {
+      "diagnostico": "https://calendly.com/sergio-morales-iapro/30min",
+      "escritura": "https://calendly.com/sergio-morales-iapro/30min"
+    },
+    "correos": false
+  },
+  "production": {
+    "nombre": "production",
+    "direccion": "https://iapro.cl",
+    "perfil": "solo_lectura"
+  }
+}
