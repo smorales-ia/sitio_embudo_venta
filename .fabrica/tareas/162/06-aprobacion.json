@@ -1,0 +1,10 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "bloque": 1,
+  "pendientes": [
+    "[rev-codigo] replica/runner.mjs:70-75 — en cargadorConCota, pasar a correrOriginal un contexto envuelto con una bandera `cortada` que se pone en true cuando conTope rechaza; desde ese momento contexto.paso y contexto.antesDeEscribir lanzan «la etapa <nombre> ya se cortó» sin ejecutar fn ni encender la marca (las demás claves del contexto y la pestaña quedan iguales). Razón: RF-67 dice que al pasar la cota «la etapa se corta» y que NO CORRIÓ es «no escribió nada»; hoy la etapa cortada sigue viva y puede llamar antesDeEscribir (etapas.mjs:88-94 responde { ok: true }) y escribir después de que el resumen ya salió — verifica: `node --test replica/runner.test.mjs replica/etapas.test.mjs` sigue 36/36, y un script desechable en el scratchpad (fuera del repo) con una etapa de cota 1 que espera más de 60 000 ms (mock.timers de node:test) y luego llama `contexto.antesDeEscribir()` obtiene un rechazo y `marca.encendida === false`",
+    "[rev-codigo] replica/etapas.mjs:145 y :172 — guardar el último paso que falló (`pasoFallido = { paso, error }` en vez de `??=`) y, al lanzar la etapa, nombrar ese paso solo si su error es el mismo que salió de la etapa: `const paso = (pasoFallido?.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? \"correr\";`. Razón: RF-68 pide nombrar etapa y paso; hoy, si el paso «a» falla y la etapa lo atrapa y después «b» lanza, la causa dice «paso a» con el mensaje de «b» — verifica: suite de replica 36/36 y un script desechable en el scratchpad con pasos [\"a\",\"b\"] donde «a» lanza y se atrapa y «b» lanza: `paso === \"b\"` y la causa contiene «paso b»"
+  ],
+  "descartes": []
+}
