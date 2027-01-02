@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T02:13:00Z",
+  "paso": "pruebas",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": "replica/runner.mjs", "util": "si" },
+      { "ruta": "replica/runner.test.mjs", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§7.1 y §16.3", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "El candado del probador-rojo bloquea copiar código de la app al scratchpad, así que no se puede validar el rojo con una implementación desechable sobre copias.",
+      "firma": "factory/candado-impide-referencia-desechable",
+      "evidencia": [
+        { "comando": "cp replica/barreras.mjs ... <scratchpad>/ref162b5/replica/", "extracto": "Bloqueado por el candado de probador-rojo: «replica/barreras.mjs» está fuera de lo que probador-rojo puede escribir [...] ese comando escribe archivos y lo nombra" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "Bloque 5 de #162: 13 pruebas nuevas en rojo por el lector de kit y los datos que faltan; las 92 de los bloques 1 a 4 siguen en verde.",
+      "firma": "tests/rojo-por-modulo-y-datos-ausentes",
+      "evidencia": [
+        { "comando": "node --test \"replica/**/*.test.mjs\"", "extracto": "# pass 92 / # fail 13" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}
