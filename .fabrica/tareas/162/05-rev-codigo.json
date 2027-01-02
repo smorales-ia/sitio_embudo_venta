@@ -1,34 +1,20 @@
 {
   "revisor": "codigo",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "hallazgos": [
     {
-      "severidad": "media",
-      "archivo": "replica/runner.mjs",
-      "linea": 94,
-      "detalle": "Una etapa cortada por su cota todavía puede recibir permiso y escribir. cargadorConCota solo revisa sigueViva() antes de llamar a contexto.antesDeEscribir, que con INT-1 espera a la guardia (dos GET de hasta 15 s cada uno, replica/etapas.mjs:118). Si la cota vence durante esa espera, correrReplica arma el resultado con la marca apagada (NO CORRIÓ), y al responder la guardia la promesa se resuelve con ok: true y la etapa sigue con su POST. Rompe el comentario de cargadorConCota (líneas 75-77: «no puede escribir después de que el resumen ya salió») y RF-67 (NO CORRIÓ = no escribió nada).",
-      "sugerencia": "En cargadorConCota, volver a revisar después de esperar: antesDeEscribir: async (escritura) => { sigueViva(); const permiso = await contexto.antesDeEscribir(escritura); sigueViva(); return permiso; }. Así la etapa cortada recibe un rechazo y no escribe. No cambia el flujo normal ni toca las pruebas del candado."
-    },
-    {
-      "severidad": "media",
-      "archivo": "replica/runner.mjs",
-      "linea": 319,
-      "detalle": "correrReplica copia de correr (líneas 169-183) la validación del kit y de las cotas, con los mismos dos mensajes escritos dos veces (líneas 172/319 y 182/329): dos fuentes para una misma regla y un mismo texto (FA-05, FA-55). El próximo cambio en una deja la otra atrasada, y las pruebas de RF-67 y RF-82 solo vigilan la de correr, que la línea de comandos ya no usa.",
-      "sugerencia": "Extraer una función local, por ejemplo revisarAntesDeAbrir(args, etapas), que devuelva null o { paso: 'kit' | 'cotas', lineas }. correr hace salidaDe(NO_CORRIO, lineas) y correrReplica hace antesDelNavegador(paso, lineas). La salida de ambas queda igual."
-    },
-    {
       "severidad": "baja",
-      "archivo": "replica/navegador.mjs",
-      "linea": 296,
-      "detalle": "pestana.enviar deja pasar cualquier orden CDP: una etapa de #163 o #164 podría mandar Fetch.disable o Target.* y saltarse el filtro de RF-69. Hoy no hay etapas. El constructor ya lo anotó en 03-construccion.md.",
-      "sugerencia": "Dejarlo como pendiente para la tanda C, o rechazar en enviar los métodos que empiecen con «Fetch.» o «Target.»."
+      "archivo": "replica/etapas.mjs",
+      "linea": 163,
+      "detalle": "Con el arreglo de la vuelta 2, la etapa cortada por su cota ya no escribe, pero antesDeEscribir de la cadena enciende la marca apenas la guardia responde ok, antes de que sigueViva() corte (replica/runner.mjs:95-96). correrReplica lee la marca después de cerrar la pestaña (replica/runner.mjs:395 y 401): si la guardia responde durante ese cierre, la corrida dice DETENIDO sin haber escrito. Falla hacia el lado prudente y no permite escrituras.",
+      "sugerencia": "Dejarlo como pendiente de la tanda C: encender la marca solo cuando la etapa sigue viva al volver del permiso (p. ej. que cargadorConCota avise del corte a la cadena), con su caso usando mock.timers."
     },
     {
       "severidad": "baja",
       "archivo": "replica/runner.mjs",
-      "linea": 300,
-      "detalle": "El limpiador de correrReplica no llega a las etapas y es otro distinto del de principal (línea 424): una firma que calcule una etapa no se puede registrar con registrarFirma, así que RF-73 no la ocultaría. En esta tanda ninguna etapa calcula firmas.",
-      "sugerencia": "Dejarlo como pendiente para la tanda que firme (#163 o #164): pasar el limpiador, o solo registrarFirma, en el contexto de la etapa."
+      "linea": 305,
+      "detalle": "El comentario de correrReplica dice «En orden: argumentos y cotas (RF-67), kit (RF-82)», pero revisarAntesDeAbrir (líneas 159-184) revisa primero el kit y después las cotas. El orden del código es el que ya tenía; solo se nota si fallan los dos a la vez.",
+      "sugerencia": "Cambiar el comentario a «argumentos (RF-67), kit (RF-82), cotas (RF-67), guardia con su arranque (RF-74)»."
     }
   ]
 }
