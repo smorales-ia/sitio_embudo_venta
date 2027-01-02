@@ -2,7 +2,7 @@
   "id": "163",
   "titulo": "Tanda: réplica C · entrada, contacto y preguntas, con relectura y reanudación",
   "rama": "fabrica/163-replica-c-entrada-contacto",
-  "etapa": "spec",
+  "etapa": "pruebas",
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
@@ -18,6 +18,12 @@
       "etapa": "recepcion",
       "resultado": "ok",
       "fecha": "2027-01-02T16:22:33.843Z",
+      "sesion": "cse_019NUuk79Bt3yKZHq33z4Xx8"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2027-01-02T16:56:09.883Z",
       "sesion": "cse_019NUuk79Bt3yKZHq33z4Xx8"
     }
   ],
@@ -135,5 +141,6 @@
         "archivos": []
       }
     ]
-  }
+  },
+  "issue_huella": "b53d0a46f5101569"
 }

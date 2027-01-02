@@ -1,0 +1,129 @@
+{
+  "version": 3,
+  "issue": 163,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T18:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-70.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-75.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-76.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-77.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-81.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-71.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-72.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2 y §7.3 (líneas 437-461)", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "correrReplica y principal", "util": "si" },
+      { "ruta": "replica/integracion.test.mjs", "seccion": "INT-1 · C1 (líneas 237-254) y montar", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "B-08 (líneas 280-303)", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/ficha.json", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/recorrido.json", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/README.md", "util": "parcial" },
+      { "ruta": "src/components/funnel/ui.tsx", "seccion": "botón Atrás (línea 60)", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "progreso, navegacion, descarte", "util": "si" },
+      { "ruta": "src/content/escritura.ts", "seccion": "etiquetaEmpresa (línea 141)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo retoma la réplica, sin repetir el POST /api/lead, un lead en contacto/pendiente o descartado, si la app no recuerda la pantalla?",
+        "donde_busco": ["Spec RF-71", "docs/replica-autonoma/01-diseno-construccion.md §5.2", "src/components/funnel/Funnel.tsx", "01-spec-RF-71.md, RF-76 y RF-77 §3 NO"],
+        "respuesta_hallada_en": "No está: las tres specs se lo dejan unas a otras; P1 de 01-spec-INT-1.md para Sergio"
+      },
+      {
+        "pregunta": "¿Quién resuelve el rótulo de una opción (lista) y el texto de progreso (función) de src/content?",
+        "donde_busco": ["01-spec-RF-70.md §3 NO y C2", "01-spec-RF-77.md §3 NO y S1"],
+        "respuesta_hallada_en": "Nadie: RF-70 lo deja a RF-77 y RF-77 a RF-70 (P3)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-71 pide retomar «sin repetir efectos», pero la app no guarda la pantalla: retomar un lead en contacto o descartado exige reenviar el mismo POST /api/lead. Nadie lo decide (P1).",
+      "firma": "spec/reanudacion-sin-repetir-efectos-imposible-en-la-app",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-71", "RF-76", "RF-77"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 445, "extracto": "se sigue por la etapa que corresponde, sin repetir efectos" },
+        { "ruta": ".fabrica/tareas/163/01-spec-RF-71.md", "linea": 123, "extracto": "Lo que cada módulo real de etapa hace por dentro con `contexto.reanudacion`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "regla_contradictoria",
+      "resumen": "En la fase solo specs, los bloques fijaron contratos distintos para lo mismo: textoDe (lista vs primer elemento), dos literalDe en dos archivos, y la clave del Supabase dentro o fuera del contexto de la etapa.",
+      "firma": "factory/tanda-specs-paralelas-contratos-en-choque",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["DF-041", "DF-043"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/163/01-spec-RF-70.md", "linea": 95, "extracto": "devuelve la lista de `innerText` de cada elemento" },
+        { "ruta": ".fabrica/tareas/163/01-spec-RF-75.md", "linea": 241, "extracto": "textoDe devuelve el texto del primer elemento o null" },
+        { "ruta": ".fabrica/tareas/163/01-spec-RF-76.md", "linea": 74, "extracto": "pasa al contexto de cada etapa `kit`, `literal`, `supabase`" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Dos bloques de la misma tanda se dejaron el lector de opciones y de progreso uno al otro (RF-70 → RF-77 y RF-77 → RF-70): la regla de alcance sin dueño (DF-063) también vale entre bloques de una tanda.",
+      "firma": "factory/alcance-sin-dueno-entre-bloques",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["DF-063"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/163/01-spec-RF-70.md", "linea": 108, "extracto": "Comprobar el texto de progreso de cada pregunta" },
+        { "ruta": ".fabrica/tareas/163/01-spec-RF-77.md", "linea": 90, "extracto": "La relectura y la comparación en sí (leer `leads` y el espejo, resolver una clave de `src/content`" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "El primer bloque que crea un módulo real de etapa rompe una prueba de la tanda anterior que suponía su ausencia (#162 INT-1 · C1 con el cargador por omisión).",
+      "firma": "factory/tanda-rompe-premisa-de-la-anterior",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "replica/integracion.test.mjs", "linea": 241, "extracto": "contiene(salida.resumen, \"entrada\", \"cargar\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm replica:check tras crear replica/etapas/entrada.mjs",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "leccion",
+      "resumen": "RF-77 no pedía la guardia antes de los clics que emiten POST /api/lead; la Spec RF-74 la exige antes de cada escritura. INT-1 lo une.",
+      "firma": "spec/etapa-sin-guardia-antes-de-escribir",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-74", "RF-77"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 448, "extracto": "Barreras antes de cada escritura, que fallan cerradas" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/integracion-tanda-c.test.mjs › «INT-1 · C2 · …»",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

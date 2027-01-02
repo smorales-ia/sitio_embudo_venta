@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T17:30:00-03:00",
+  "paso": "spec",
+  "issue": 163,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carril, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/issue.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7 (líneas 407-519): RF-67, RF-68, RF-71, RF-74, RF-75, RF-78, RF-79, RN-30", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§4.1, §5.2, §5.3, §6", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "Tanda C y D, issues (líneas 222-247)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": "replica/runner.mjs", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "crearPestana, filtro", "util": "parcial" },
+      { "ruta": "replica/integracion.test.mjs", "seccion": "red simulada, INT-1 C3 y C6", "util": "si" },
+      { "ruta": "replica/ambientes.json", "util": "si" },
+      { "ruta": "supabase/replica/20270101120000_replica.sql", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "seccion": "estado de la pantalla en useState", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "CALIFICACIONES, PASOS, emailSchema", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo llega la réplica, en un navegador nuevo, a la pantalla de preguntas o de descarte de un lead que ya existe, si la app no guarda en qué pantalla va?",
+        "donde_busco": ["docs/replica-autonoma/01-diseno-construccion.md §5.2 y §6.1", "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md RF-71"],
+        "respuesta_hallada_en": "no hallada: el diseño no lo dice; Funnel.tsx confirma que no hay reanudación en la app"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "El diseño §5.2 dice que al retomar un lead descartado «no vuelve a responder: verifica la pantalla de descarte», pero la app no guarda la pantalla.",
+      "sintoma": "En un navegador nuevo, /empezar siempre abre el contacto; la pantalla de descarte solo aparece tras mandar otra vez el contacto y las cuatro respuestas.",
+      "causa_raiz": "La tabla de reanudación del diseño supone que la etapa puede abrir directo su pantalla; Funnel.tsx guarda el paso en useState.",
+      "solucion": "La spec RF-71 deja a las etapas contexto.reanudacion.hecho y saltar; cómo cada módulo pasa por las pantallas sin repetir el POST queda como P2 para RF-76, RF-77, INT-1 y #164.",
+      "prevencion": "Antes de escribir una tabla de reanudación por pantalla, medir si la app conserva el paso entre navegadores.",
+      "firma": "spec/replica-reanudacion-sin-estado-en-pantalla",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-71", "RF-77"],
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/replica-autonoma/01-diseno-construccion.md",
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 216, "extracto": "| `preguntas` con motivo de descarte | No vuelve a responder: verifica la pantalla de descarte y termina |" },
+        { "ruta": "src/components/funnel/Funnel.tsx", "linea": 47, "extracto": "const [paso, setPaso] = useState<string>(\"contacto\");" }
+      ]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_tomada",
+      "resumen": "Al retomar, la etapa entrada corre antes de la etapa de partida porque no escribe nada; la tabla del diseño dice «empieza por contacto».",
+      "sintoma": "La lectura literal de la tabla rompería INT-1 C3 (b) y C6 (c) de #162, que retoman y esperan que entrada corra.",
+      "causa_raiz": "La tabla §5.2 nombra solo las etapas con efectos.",
+      "solucion": "Supuesto S2 con pregunta P1 que no bloquea.",
+      "firma": "spec/replica-reanudacion-entrada",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-71", "RF-75"],
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/reanudar.test.mjs › C6 y C9",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "destino_sugerido": "ninguno",
+      "evidencia": [
+        { "ruta": "replica/integracion.test.mjs", "linea": 293, "extracto": "const retoma = await correr([\"--email\", propio]);" }
+      ]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En una tanda, la regla de DF-063 (no mandar al NO algo sin dueño) no dice qué hacer cuando el dueño es otra RF de la misma tanda cuya spec aún no existe.",
+      "sintoma": "RF-71 pide saltar pasos dentro de cada etapa, pero los módulos contacto y preguntas son de otros bloques de la misma tanda, sin spec todavía.",
+      "causa_raiz": "La skill spec-factory §4 habla de pedidos hermanos (#B), no de RF hermanas de la misma tanda escritas en paralelo.",
+      "solucion": "Se dejó el mecanismo en el SÍ y el uso dentro de los módulos como P2 que no bloquea, para que INT-1 lo junte.",
+      "prevencion": "Que la skill spec-factory §Tanda diga cómo citar en el NO a una RF de la misma tanda (p. ej. «→ RF-76 de esta tanda») y que INT-1 lo verifique.",
+      "firma": "factory/tanda-alcance-entre-rf-hermanas",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida",
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/163/tanda.md", "linea": 22, "extracto": "| RF-70 | 1 | falta | — |" }
+      ]
+    }
+  ]
+}

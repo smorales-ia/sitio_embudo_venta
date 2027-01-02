@@ -1,0 +1,102 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T17:10:00-03:00",
+  "paso": "spec",
+  "issue": 163,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/issue.md", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§7, RF-11, RF-70, RF-75", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7 (407-519), §1.2 RF-11, §1.1 rutas", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§5.2, §6, §6.1, §7, §9, §11", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "Tanda C, issues de las tandas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "util": "si" },
+      { "ruta": "replica/runner.mjs", "util": "si" },
+      { "ruta": "replica/kit.mjs", "util": "si" },
+      { "ruta": "replica/runner.test.mjs", "seccion": "C17 y C18", "util": "si" },
+      { "ruta": "replica/Dockerfile", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/ficha.json", "util": "si" },
+      { "ruta": "src/lib/utm.ts", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "encabezado, cookies, estructura", "util": "si" },
+      { "ruta": "src/components/funnel/Encabezado.tsx", "util": "si" },
+      { "ruta": "scripts/fabrica/riesgo.mjs", "seccion": "**/Dockerfile", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo obtiene el runner, en el servicio replica, el literal de una clave de src/content sin importarlo ni copiarlo?",
+        "donde_busco": ["docs/replica-autonoma/01-diseno-construccion.md §7 y §9", "replica/Dockerfile", ".fabrica/tareas/162/01-spec-RF-82.md"],
+        "respuesta_hallada_en": "no hallada: la spec RF-75 decide leer el archivo como texto (replica/textos.mjs) y copiar src/content/ en el Dockerfile"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "El literal de src/content se lee como texto con node:fs y el Dockerfile copia src/content/: la skill stack-app prohíbe importarlo.",
+      "sintoma": "RF-75 y RF-70 piden comparar con los literales de src/content; C17 de runner.test.mjs y la skill stack-app solo dejan importar firma.ts, lead.ts y ofertas/.",
+      "causa_raiz": "El diseño de la réplica no dice cómo llega el literal al servicio replica, cuya imagen solo copiaba replica/.",
+      "solucion": "replica/textos.mjs (literalDe) lee el .ts como texto y el Dockerfile suma COPY src/content/ src/content/ (riesgo alto).",
+      "prevencion": "Cuando un requisito de la réplica lee otra carpeta del repo, la spec fija la vía de lectura y la línea del Dockerfile.",
+      "firma": "spec/replica-texto-literal",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-34", "RF-70", "RF-75"],
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n \"^COPY\" replica/Dockerfile y la prueba C23 de replica/textos.test.mjs",
+      "severidad": "media",
+      "confianza": "medida",
+      "destino_sugerido": "bitacora",
+      "evidencia": [
+        { "ruta": "replica/Dockerfile", "linea": 13, "extracto": "COPY replica/ replica/" },
+        { "ruta": "replica/runner.test.mjs", "linea": 452, "extracto": "enApp === \"src/lib/firma.ts\" || enApp === \"src/lib/lead.ts\" || enApp.startsWith(\"src/lib/ofertas/\")" }
+      ]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "El plan dice que en la tanda C Sergio no hace nada, pero copiar src/ en replica/Dockerfile deja el PR en riesgo alto.",
+      "sintoma": "02-plan-construccion-tandas.md, tanda C: «Lo que hace Sergio: nada».",
+      "causa_raiz": "El plan no previó que las etapas necesitan src/content (RF-75) y los catálogos (RF-81) dentro de la imagen.",
+      "solucion": "La spec RF-75 avisa el nivel alto en §6; Sergio mezcla el PR de la tanda.",
+      "firma": "spec/replica-dockerfile-riesgo",
+      "alcance": "proyecto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "scripts/fabrica/riesgo.mjs clasifica **/Dockerfile como alto",
+      "severidad": "baja",
+      "confianza": "medida",
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md",
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "linea": 130, "extracto": "- **Lo que hace Sergio:** nada." },
+        { "ruta": "scripts/fabrica/riesgo.mjs", "linea": 121, "extracto": "['alto', '**/Dockerfile', 'despliegue (extra)']" }
+      ]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En una tanda escrita en paralelo, dos RF pueden necesitar la misma pieza (resolvedor de textos, clic, textoDe): la spec lo deja como pregunta para el director.",
+      "sintoma": "RF-70 (bloque 1) y RF-75 (bloque 2) necesitan resolver claves de src/content; al escribir RF-75 no existía 01-spec-RF-70.md.",
+      "causa_raiz": "Las specs de una tanda se escriben sin ver las hermanas del mismo issue.",
+      "solucion": "RF-75 fija replica/textos.mjs y el contrato de clic/textoDe/leerAlmacen, y deja P1 (no bloquea) para alinear con RF-70 e INT-1.",
+      "prevencion": "El director lee las preguntas de la fase specs antes de construir el bloque 1 y alinea los nombres compartidos.",
+      "firma": "factory/tanda-pieza-compartida",
+      "alcance": "factory",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "destino_sugerido": "bitacora",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/163/01-spec-RF-75.md", "extracto": "§7 P1 · RF-70 (bloque 1, base) también compara pantallas con la ficha" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T17:30:00-03:00",
+  "paso": "spec",
+  "issue": 163,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/issue.md", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7 (líneas 407-519)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§5.2, §5.3, §6, §7, §9", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "Tanda C", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "seccion": "§3 NO, C12, C13", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "armarCadena, correrReplica", "util": "si" },
+      { "ruta": "replica/runner.test.mjs", "seccion": "C9, C17, C18", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "crearPestana", "util": "si" },
+      { "ruta": "replica/kit.mjs", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "B-03, B-06", "util": "si" },
+      { "ruta": "replica/Dockerfile", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/ficha.json", "util": "si" },
+      { "ruta": "supabase/replica/20270101120000_replica.sql", "util": "si" },
+      { "ruta": "src/lib/proveedores/espejo.ts", "util": "si" },
+      { "ruta": "src/content/landing.ts", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo obtiene el runner el literal de una clave de src/content si la skill stack-app le prohíbe importar la app y la imagen solo copia replica/?",
+        "donde_busco": [".claude/skills/stack-app/SKILL.md", "docs/replica-autonoma/01-diseno-construccion.md §7", "replica/Dockerfile", "replica/runner.test.mjs C17"],
+        "respuesta_hallada_en": "Precedente de #162 01-spec-RF-82.md C13 (leer src/config/publico.ts como texto); la spec de RF-70 decide leer src/content como texto y copiar src/content/ en la imagen"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "RF-70 pide comparar con src/content, pero la skill stack-app prohíbe que replica/ importe la app; se resolvió leyendo el archivo como texto.",
+      "sintoma": "Importar src/content/*.ts con Node 22 sería lo más simple, pero rompe la skill y la prueba C17 de runner.test.mjs.",
+      "causa_raiz": "La lista de excepciones de la skill (firma, lead, ofertas) se escribió en la tanda B, antes de que RF-70 necesitara los literales.",
+      "solucion": "Lector de literales sobre el texto del archivo (node:fs) con prueba contra el primer kit; P1 no bloqueante deja la alternativa al responsable.",
+      "prevencion": "Cuando una RF de la réplica necesite otro archivo de src/, la spec mira la lista de la skill stack-app y la prueba C17 antes de decidir cómo lo lee.",
+      "firma": "spec/replica-importar-app",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-70", "RN-34"],
+      "evidencia": [
+        { "ruta": "replica/runner.test.mjs", "linea": 452, "extracto": "const permitido = ruta.startsWith(CARPETA + sep) || enApp === \"src/lib/firma.ts\" || enApp === \"src/lib/lead.ts\" || enApp.startsWith(\"src/lib/ofertas/\");" },
+        { "ruta": "replica/Dockerfile", "linea": 12, "extracto": "# Solo la carpeta de la réplica; lo que importe de src/ lo suma el bloque que lo use." }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/runner.test.mjs › C17 sigue en verde y replica/relectura.test.mjs › C1 resuelve cada clave del primer kit",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_tomada",
+      "resumen": "textoDe de la pestaña quedó «para la tanda C» sin bloque; lo toma el bloque base (RF-70) porque la comparación de pantalla lo necesita.",
+      "sintoma": "#162 dejó clic, escribir, marcar, textoDe y demás a «las tandas C y D» sin decir qué RF agrega cada método.",
+      "causa_raiz": "El reparto del contrato de la pestaña (diseño §6.1) se hizo por tanda y no por requisito.",
+      "solucion": "RF-70 agrega textoDe; clic, escribir, marcar y focoEn quedan en el NO hacia los bloques 2 a 4 de #163 (RF-75 a RF-77).",
+      "prevencion": "Al dejar un método de un contrato a otra tanda, nombrar el RF que lo usa primero.",
+      "firma": "spec/replica-contrato-pestana",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-70", "RF-69"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "linea": 107, "extracto": "El resto del contrato de la pestaña del diseño §6.1 (clic, escribir, marcar, textoDe, …): lo agregan a crearPestana … las tandas C (→ #163 · Spec §7.3 RF-75 a RF-77) y D" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Copiar src/content/ en replica/Dockerfile sube la tarea a riesgo alto (configuración de despliegue, skill stack-app §Railway).",
+      "firma": "factory/riesgo-config-despliegue",
+      "alcance": "plataforma:railway",
+      "evidencia": [
+        { "ruta": "replica/Dockerfile", "linea": 13, "extracto": "COPY replica/ replica/" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

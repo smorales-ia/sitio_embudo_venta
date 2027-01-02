@@ -1,0 +1,77 @@
+{
+  "version": 3,
+  "issue": 163,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T18:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§7, §7.2, RF-72, RN-31, RF-92, RNF-12", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7 (líneas 407-519), RNF-12 (línea 251)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§5.2, §5.3, §6, §8, §9, §11.3, §12, §16.1", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "Tandas C y E, issues (líneas 226-265)", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-70.md", "seccion": "§3 NO (lo que deja a RF-72)", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/01-spec-RF-71.md", "seccion": "§3, C7, C11", "util": "si" },
+      { "ruta": "replica/runner.mjs", "util": "si" },
+      { "ruta": "replica/resultado.mjs", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "B-06, B-08, B-10, crearGuardia", "util": "si" },
+      { "ruta": "replica/evidencia.mjs", "util": "si" },
+      { "ruta": "replica/kit.mjs", "util": "si" },
+      { "ruta": "replica/integracion.test.mjs", "seccion": "red simulada, C5, C6, C9", "util": "si" },
+      { "ruta": "replica/limpiador.test.mjs", "seccion": "C17", "util": "si" },
+      { "ruta": "supabase/replica/20270101120000_replica.sql", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "estadoSalud (RF-92)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué corridas dejan su fila en replica_corridas: todas las lanzadas o solo las que abrieron el navegador?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md §7.2 RF-72 y §7.5 RF-84", "docs/replica-autonoma/01-diseno-construccion.md §8.1 y §8.2"],
+        "respuesta_hallada_en": "Ninguna fuente lo dice; la spec escribe la fila solo si el navegador se abrió (RF-67 y las specs de RF-71) y lo deja como P1"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "RF-72 no dice qué corridas dejan fila en replica_corridas, y RF-84 cuenta para el tope diario también las corridas lanzadas a mano.",
+      "sintoma": "Una corrida que termina en NO CORRIÓ antes de abrir el navegador no puede escribir nada (RF-67; specs de RF-71 C7 y C11), así que no deja fila y el decisor no la contaría.",
+      "causa_raiz": "RF-72 fija el contenido de la fila pero no cuándo se escribe; RF-84 y el diseño §8.2 (fila «corrida en curso») suponen filas que nadie dice quién escribe ni cuándo.",
+      "solucion": "La spec de RF-72 escribe la fila una vez, al terminar, solo si el navegador se abrió, y deja P1 y P2 para la spec de RF-84 en #165.",
+      "prevencion": "Cuando se redacte RF-84 (#165), fijar en la Spec si una corrida cortada antes del navegador cuenta para el tope y cómo se marca una corrida en curso.",
+      "firma": "spec/replica-corridas-cuando-se-escribe",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-72", "RF-84", "RF-67"],
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 446, "extracto": "la fila de `replica_corridas` guarda el resultado por etapa, el commit de `dev` probado, los hallazgos y las excepciones declaradas" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 473, "extracto": "El tope diario parte en 6 corridas y cuenta también las lanzadas a mano" },
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 338, "extracto": "| 2 | Hay una corrida en curso | `esperar` | Hay una réplica corriendo |" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Las pruebas de integración de la tanda B cuentan los pedidos de red exactos, así que toda lectura o escritura nueva del runner tiene que ser opcional.",
+      "sintoma": "Escribir la fila de la corrida por omisión habría cambiado INT-1 · C9 de #162 (m.red.pedidos.length === 23) y los «ningún POST» de las specs de RF-71.",
+      "causa_raiz": "replica/integracion.test.mjs afirma el número exacto de pedidos de una corrida completa.",
+      "solucion": "La spec agrega la opción registrar, apagada en correrReplica y encendida por principal (la línea de comandos).",
+      "prevencion": "Antes de sumar una llamada de red al runner, buscar con Grep los asserts de conteo de pedidos en replica/*.test.mjs.",
+      "firma": "spec/replica-conteo-exacto-de-pedidos",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-72", "RF-71"],
+      "evidencia": [
+        { "ruta": "replica/integracion.test.mjs", "linea": 492, "extracto": "assert.equal(m.red.pedidos.length, 23);" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
