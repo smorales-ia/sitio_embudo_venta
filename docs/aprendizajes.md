@@ -531,3 +531,45 @@ de Calendly al arrancar e integración), ~6 h (la mayor parte en pruebas, por re
   `factory/riesgo-replica-a-sin-regla`).
 - Al buzón: la función de borde sin verificación de JWT solo se acepta en el proyecto de pruebas. Lo que Sergio
   respondió en el issue y todavía no dice la Spec va en `spec/decisiones-tanda-replica-a` (issue pedido).
+
+### 2027-01-02 — Tarea #162 · Tanda réplica B: el runner, sus barreras, el navegador y el kit (RF-67 a RF-69, RF-73, RF-74, RF-82)
+**Contexto:** tanda de 6 bloques, riesgo alto, auditoría PASA, PR #213 (ya en `dev`). 0 gates rojos en 10, el
+aprobador pidió otra vuelta 4 veces (bloques 1, 3 y 6) y el bloque 5 se reabrió. ~7 h de trabajo (~3 h en pruebas),
+más la espera tras la reapertura. 68 capturas válidas y 2 inválidas del probador-gate (sin los campos obligatorios).
+- **Un tope por tiempo no detiene la tarea:** `Promise.race` corta la espera, pero la etapa cortada sigue viva y puede
+  escribir después del resultado. Costó las vueltas del bloque 1 y del bloque 6 (se revisaba el corte antes de la
+  espera y no después de cada `await`). Al buzón (`metodo/tope-de-tiempo-no-cancela-la-tarea`).
+- **La limpieza de un camino de error usó la llamada sin tope** y se colgaba con un navegador mudo: costó la vuelta
+  del bloque 3 (`metodo/tope-perdido-en-camino-de-limpieza`, al buzón). En el bloque 1, el arreglo copiado tal cual
+  del pendiente (`a?.x === b`) metió una regresión con los dos valores `undefined`
+  (`metodo/encadenamiento-opcional-en-comparacion-de-identidad`, al buzón), y el primer error guardado nombraba un
+  paso que la etapa ya había atrapado (`metodo/atribuir-error-por-identidad`).
+- **El gate no corría las pruebas de `replica/`** (node:test fuera de `src/`) hasta el bloque 5: los revisores y el
+  aprobador las corrieron a mano en cada bloque. Ya lo verifica `gate.completo` con `pnpm replica:check`
+  (`tests/replica-fuera-del-gate`); la parte de la fábrica va al buzón (`factory/gate-no-cubre-pruebas-fuera-de-src`).
+- **La spec del bloque 5 pidió cambiar `factory.config.json`** sin llave: el bloque quedó PARCIAL, una sesión aparte
+  lo cambió con el OK de Sergio en el chat (sin constancia en el repo) y el bloque se reabrió sin nada que construir
+  (suma a `factory/spec-en-ruta-fija-del-candado`; al buzón `factory/config-fuera-del-candado-sin-constancia`).
+- **Los secretos de `dev` viajan a la página para taparlos en la foto:** la deuda del aprobador del bloque 4 («mundo
+  aislado o preguntar a Sergio») no llegó a la spec de integración y el enganche se construyó tal cual (2 fugas). El
+  revisor de riesgo lo sostuvo en alto; la decisión va a Sergio (`secretos/runtime-evaluate-mundo-principal-con-terceros`
+  y `factory/deuda-de-bloque-no-llega-a-la-spec-de-integracion`, al buzón).
+- Al buzón también: la clave de Supabase que sigue una redirección, el filtro de host con punto final, la pestaña sin
+  lista blanca de órdenes CDP y el servicio nuevo de Railway que el gate no ve. El candado negó `node -e` con `?` y
+  `console.log`, y la copia de código al scratchpad para validar el rojo (fuga de `comandos/candado-grep-carpeta`).
+- Decisiones para Sergio (`spec/decisiones-tanda-replica-b`, issue pedido): RN-28 y la lectura de production (RF-90),
+  si la dirección del Supabase de pruebas es secreta, el celular en RF-82, la foto limpia y los datos del diseño y del
+  plan de la réplica que ya no valen.
+
+### 2027-01-02 — Tarea #186 · Decisión: pasar a la Spec las respuestas de la tanda A y confirmar sus 5 supuestos
+**Contexto:** tarea de decisión, riesgo bajo, sin código, auditoría PASA, PR #215 (ya en `dev`). 0 gates rojos y 0
+vueltas; ~5,3 h, de las que ~4,1 h fueron la recepción (bloqueó primero y se retomó).
+- **Ya estaba hecho:** las respuestas y los supuestos entraron a la Spec 0.4.0 por el PR #214; la tarea solo lo
+  comprobó (cita de FA-48, `metodo/premisa-medida`). Aun así pasó por el carril completo, con probador y 4 revisores
+  sobre un diff sin código (suma a `factory/carril-cuenta-informes-fabrica`, 4 capturas).
+- **Un issue de decisión con la etiqueta de disparo llega como tarea** sin nada que construir, y al cerrarla el PR
+  quedó como borrador «[BLOQUEADO]» del bloqueo anterior (al buzón `factory/issue-decision-con-etiqueta-fabrica` y
+  `director/pr-borrador-tras-desbloqueo`, 3.ª tarea).
+- El candado leyó como comodín los `**` de las negritas de la Spec en un grep de Bash (suma a
+  `factory/candado-regex-en-bash`); la respuesta vino sin el título «Respuestas» y se aplicó igual
+  (`spec/respuestas-sin-titulo`).

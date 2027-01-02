@@ -2096,6 +2096,214 @@
       ],
       "tarea": 161,
       "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "secretos/runtime-evaluate-mundo-principal-con-terceros",
+      "alcance": "plataforma:chromium-cdp",
+      "resumen": "Ocultar secretos en pantalla con Runtime.evaluate en el mundo principal entrega todos los valores al JavaScript de la página, donde también corren scripts de terceros que el filtro de red deja cargar.",
+      "sintoma": "limpiador.mjs:221 inserta `limpiador.valores()` como literal JSON en la `expression`; navegador.mjs:72 permite toda lectura a cualquier host, así que el widget de Calendly corre en el mismo mundo y un GET con query podría sacar los valores.",
+      "causa_raiz": "La Spec RF-73 · C14 fija el mecanismo (un solo `Runtime.evaluate` con los valores como literales JSON) y no dice en qué mundo de ejecución; el limpiador manda también valores que nunca pueden estar en pantalla (clave del Supabase, tokens de API).",
+      "prevencion": "Toda spec que inyecte código en una página con CDP dice en qué mundo corre y qué valores viajan; los secretos que no pueden aparecer en pantalla no se mandan a la pantalla.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json",
+          "linea": 40
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/deuda-de-bloque-no-llega-a-la-spec-de-integracion",
+      "alcance": "factory",
+      "resumen": "La foto de la réplica oculta los secretos mandando sus valores a la página (donde corre JavaScript de terceros); la Spec fija el mecanismo y elegir otro es de Sergio.",
+      "sintoma": "rev-seguridad (media) replica/runner.mjs:371: ocultarPorCdp evalúa en el mundo principal con la lista completa del limpiador del env; la deuda del bloque 4 pedía resolverlo en la spec de INT-1 o como pregunta, y la spec no lo resolvió.",
+      "causa_raiz": "RF-73 C12 (lista completa) y C14 (una sola llamada) se escribieron para el limpiador aislado; al unirlo a la pestaña real (INT-1 §3) la spec copió el enganche sin la decisión que el aprobador del bloque 4 había dejado como deuda.",
+      "prevencion": "Una deuda del aprobador que dice «va en la spec de INT-1» se copia al redactor de INT-1 como pregunta de §7, no solo al PR.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/06-aprobador-bloque6-vuelta1.json",
+          "linea": 54
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/gate-no-cubre-pruebas-fuera-de-src",
+      "alcance": "factory",
+      "resumen": "En un bloque cuyas pruebas son node:test fuera de src/, el gate verde no las incluye: el aprobador las corre antes de decidir.",
+      "sintoma": "04-gate.json paso test: «Solo corre src/**/*.test.ts: replica/ no entra»; ningún paso del gate corre replica/*.test.mjs.",
+      "causa_raiz": "replica:check llega recién en el bloque 5 de la tanda; hasta entonces el gate no cubre los criterios de RF-67 y RF-68.",
+      "prevencion": "Cuando 02-pruebas.md diga que pnpm test no corre sus pruebas, el probador-gate agrega ese comando como paso propio de 04-gate.json.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/06-aprobador-bloque1-vuelta1.json",
+          "linea": 75
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/config-fuera-del-candado-sin-constancia",
+      "alcance": "factory",
+      "resumen": "Un cambio a factory.config.json hecho por una sesión fuera del candado deja solo el mensaje del commit como prueba del OK del responsable; el revisor lo anota y confía en que el riesgo alto lleve el…",
+      "sintoma": "git show 36c5eb9: «Lo aplica esta sesion con la autorizacion explicita de Sergio en el chat»; factory.config.json +7/−0 (paso replica:check y regla replica/** en medio). Nada en el repo ni en la carpeta de la tarea registra esa autorización.",
+      "causa_raiz": "El candado impide a los agentes tocar factory.config.json, así que el bloque 5 quedó PARCIAL y el cambio entró por una sesión con permiso verbal; la fábrica no tiene dónde dejar constancia verificable de ese permiso.",
+      "prevencion": "Cuando una sesión aplique en la rama de una tarea un cambio que el candado reserva al responsable, que además escriba una línea en issue.md §Respuestas o en el PR con la fecha del OK, para que los revisores tengan algo más que el mensaje del commit.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque5-vuelta1.json",
+          "linea": 86
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "metodo/tope-de-tiempo-no-cancela-la-tarea",
+      "alcance": "plataforma:node",
+      "resumen": "Un tope por tiempo con Promise.race corta la espera pero no la tarea: la etapa cortada sigue viva con su contexto y puede escribir después de que el resumen ya dijo NO CORRIÓ.",
+      "sintoma": "rev-codigo (media) en replica/runner.mjs:70: conTope rechaza al pasar la cota, pero correrOriginal(contexto) sigue corriendo y puede llamar contexto.antesDeEscribir (etapas.mjs:88-94 responde { ok: true }).",
+      "causa_raiz": "La spec fija el corte con conTope (una carrera contra un temporizador) y C12 solo mide que la promesa se resuelva a tiempo; nada pide invalidar el contexto de la etapa cortada. En JS una promesa no se cancela: hace falta una bandera o un AbortSignal que el propio contexto consulte.",
+      "prevencion": "Cuando una spec pida «cortar» algo con un tope de tiempo, el criterio debe afirmar también que lo cortado ya no puede actuar (una llamada posterior al contexto rechaza), no solo que la espera termina.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/06-aprobador-bloque1-vuelta1.json",
+          "linea": 27
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "metodo/tope-perdido-en-camino-de-limpieza",
+      "alcance": "plataforma:node",
+      "resumen": "La limpieza de un camino de error usó la llamada cruda (cdp.send) en vez del envoltorio con tope (enviar): el tope de cada espera se cumplía en el camino feliz y se perdía justo cuando el otro lado n…",
+      "sintoma": "rev-codigo (media) en replica/navegador.mjs:233: el catch de la preparación espera `cdp.send(\"Target.closeTarget\")` sin tope; con Chromium mudo crearPestana no rechaza nunca. Lo mismo en la línea 171 con `await alEscribir(...)`.",
+      "causa_raiz": "El archivo define `enviar` (con tope) y `sinFallar`, pero algunos sitios llaman `cdp.send` directo; C9 prueba la preparación con un CDP que responde error, no con uno que se queda callado, así que ninguna prueba mide la espera del camino de limpieza.",
+      "prevencion": "Cuando una spec pida «cada espera corta», el criterio de fallo debe incluir un doble que nunca responde (no solo uno que responde error) y el revisor busca cada await sobre la llamada cruda.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/06-aprobador-bloque3-vuelta1.json",
+          "linea": 26
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "metodo/encadenamiento-opcional-en-comparacion-de-identidad",
+      "alcance": "plataforma:node",
+      "resumen": "Una sugerencia de arreglo copiada tal cual del pendiente metió una regresión: `a?.x === b` es verdadero cuando `a` y `b` son ambos undefined, y la rama siguiente lee `a.x`.",
+      "sintoma": "rev-codigo (media) en replica/etapas.mjs:173: con `throw undefined` y sin paso fallido, `pasoFallido?.error === lanzado` da true y `pasoFallido.paso` lanza TypeError; correrCadena lanza aunque su contrato dice que no.",
+      "causa_raiz": "El pendiente de la vuelta 1 (escrito por el aprobador) traía el código exacto con el encadenamiento opcional en la comparación; nadie probó el valor lanzado undefined. La comparación por identidad necesita primero que el objeto exista.",
+      "prevencion": "Cuando un pendiente del aprobador dicte código, revisar el caso en que ambos lados de una comparación con `?.` son undefined; y la verificación del pendiente debe incluir el valor lanzado undefined.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/06-aprobador-bloque1-vuelta2.json",
+          "linea": 26
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "secretos/apikey-sigue-redireccion-cross-origin",
+      "alcance": "plataforma:supabase",
+      "resumen": "Un fetch que lleva un secreto en una cabecera propia (apikey) debería ir con redirect: \"error\": en una redirección a otro origen fetch solo quita Authorization, la cabecera propia viaja.",
+      "sintoma": "replica/barreras.mjs B-03 manda `apikey` al origen de SUPABASE_URL con el redirect por omisión; nada impide que un 3xx la lleve a otro host.",
+      "causa_raiz": "La especificación Fetch trata solo `Authorization` como cabecera que se quita en redirecciones entre orígenes; `apikey` es una cabecera propia de Supabase.",
+      "prevencion": "Regla candidata para la skill plataforma-datos: toda llamada a PostgREST o Storage con `apikey` va con `redirect: \"error\"`; vale también para src/lib/supabase.ts.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque2-vuelta1.json",
+          "linea": 38
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "tests/filtro-host-punto-final",
+      "alcance": "plataforma:chromium-cdp",
+      "resumen": "Un filtro de red que compara hosts con `===` y `endsWith` deja pasar el mismo host escrito con punto final (`www.facebook.com.`): hay que quitar el punto antes de comparar.",
+      "sintoma": "decidirPeticion deja pasar `GET https://www.facebook.com./tr/?ev=PageView` y `GET https://connect.facebook.net./en_US/fbevents.js` como lecturas permitidas en vez de `pixel`.",
+      "causa_raiz": "`URL.hostname` conserva el punto final de un FQDN absoluto y las comparaciones por igualdad o sufijo no lo consideran.",
+      "prevencion": "Toda lista de hosts bloqueados o permitidos normaliza el punto final; un caso de prueba con `host.` por cada dominio de la lista.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque3-vuelta1.json",
+          "linea": 37
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "secretos/cdp-enviar-sin-lista-blanca",
+      "alcance": "plataforma:chromium-cdp",
+      "resumen": "Una pestaña con `enviar(metodo, params)` sin lista de dominios CDP deja que cualquier etapa apague el filtro de red (`Fetch.disable`) que sostiene RN-29: el control nace con su propia puerta trasera.",
+      "sintoma": "navegador.mjs:296-299 reenvía cualquier `metodo` en la sesión de la pestaña; la pestaña llega entera a cada etapa (etapas.mjs:173). El único caller real es `Runtime.evaluate` (limpiador.mjs:241).",
+      "causa_raiz": "La spec de INT-1 pidió «enviar(metodo, params), que manda una orden CDP en su sesión» para servir a ocultarPorCdp, sin acotar qué órdenes; el constructor lo vio y lo dejó como nota fuera de alcance.",
+      "prevencion": "Cuando una spec agrega a un adaptador de navegador un método genérico («manda cualquier orden»), el criterio dice qué dominios admite: el filtro de red solo vale si nadie más puede tocar `Fetch.*` y `Target.*`.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque6-vuelta1.json",
+          "linea": 74
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "entorno/servicio-nuevo-sin-verificar",
+      "alcance": "plataforma:railway",
+      "resumen": "Un servicio nuevo de Railway (Dockerfile con Chromium que escribe en el Supabase de pruebas) es un cambio que el gate no puede verificar: solo lo prueba con navegador y fetch simulados.",
+      "sintoma": "replica/Dockerfile define el servicio «replica» del ambiente dev; replica:check corre 119 pruebas con CDP y fetch simulados; ninguna etapa construye la imagen ni abre el Chromium real.",
+      "causa_raiz": "El gate no construye imágenes Docker ni habla con servicios reales (Innegociable 3); la primera prueba real es la activación de Sergio en dev.",
+      "prevencion": "Toda tanda que traiga un Dockerfile nuevo deja en «Pendientes» del PR el paso de Sergio para crear el servicio y la primera corrida vigilada.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/162/aprendizajes/07-revisor-riesgo.json",
+          "linea": 70
+        }
+      ],
+      "tarea": 162,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "factory/issue-decision-con-etiqueta-fabrica",
+      "alcance": "factory",
+      "resumen": "Un issue [decisión] de origen bibliotecario que recibió la etiqueta de disparo llega a la fábrica como tarea, pero no tiene nada que construir: la recepción lo bloquea a la primera por decisión de pr…",
+      "sintoma": "Un issue [decisión] con la etiqueta fabrica se trabajó como tarea y la recepción lo bloqueó por decisión de producto, aunque el cuerpo ya traía la respuesta de Sergio y la Spec en dev ya la recogía (PR #214).",
+      "causa_raiz": "El disparo no distingue un issue de decisión (etiqueta decision-de-producto) de un pedido que construir, y la recepción leyó las preguntas del issue como abiertas.",
+      "prevencion": "Que issue.mjs revisar o el disparo no acepte issues con decision-de-producto, o que la recepción reconozca la sección de respuestas y cierre sin bloquear.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/186/aprendizajes/09-director.json",
+          "linea": 20
+        }
+      ],
+      "tarea": 186,
+      "version_fabrica": "1.1.19"
+    },
+    {
+      "firma": "director/pr-borrador-tras-desbloqueo",
+      "alcance": "factory",
+      "resumen": "Al cerrar una tarea suelta que fue desbloqueada, el POST del PR falla con 422 porque el borrador [BLOQUEADO] del bloqueo sigue abierto en la misma rama; SKILL.md §5.2 solo describe el POST. Se usó el…",
+      "sintoma": "El PR #215 de una tarea ya lista quedó como borrador titulado [BLOQUEADO], sin auto-merge posible hasta que Sergio lo pase a listo.",
+      "causa_raiz": "§5.2 no contempla el borrador que deja §Bloqueo y que §Desbloqueo manda no cerrar; el guardia solo permite PATCH del cuerpo.",
+      "prevencion": "Que §5.2 diga: si la rama ya tiene un borrador, PATCH del cuerpo (y del título) y que el workflow o el responsable lo pase a listo; o que estado.mjs desbloquear avise.",
+      "evidencia": [
+        {
+          "ruta": ".fabrica/tareas/186/aprendizajes/09-director-cierre.json",
+          "linea": 20
+        }
+      ],
+      "tarea": 186,
+      "version_fabrica": "1.1.19"
     }
   ]
 }
