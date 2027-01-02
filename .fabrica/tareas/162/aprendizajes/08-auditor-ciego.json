@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T03:45:00Z",
+  "paso": "auditoria",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carril · §Candado por agente", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/auditor-tanda.md", "seccion": "cuatro clases de integración y tercera línea", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo · gate · riesgo.reglas_proyecto", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-73.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-74.md", "seccion": "§3 · §5", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "seccion": "§3 · §4 · §5 (C14, C15)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§5 (clases de integración) · §6", "util": "si" },
+      { "ruta": ".fabrica/plantillas/08-auditoria.md", "seccion": "formato modo tanda", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente · Supabase (apikey)", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Nunca en tests ni en la fábrica", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "fila Réplica autónoma · Tests y gate", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿El candado del constructor abre factory.config.json cuando una spec lo pone en «Archivos a tocar»? La spec RF-82 lo pidió y el diff no lo trae.",
+        "donde_busco": [".claude/skills/fabrica/referencia.md §Candado por agente", "factory.config.json _leeme"],
+        "respuesta_hallada_en": "No la hallé sin leer informes ajenos; referencia.md dice que factory.config.json es riesgo alto y el _leeme que «se cambia solo con el OK del responsable», pero ninguno dice qué pasa cuando una spec lo lista como modificar."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "auditor-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "RF-82 · C15 FAIL: factory.config.json no cambió; gate.completo sin replica:check y sin la regla replica/** (medio).",
+      "sintoma": "git diff origin/dev...HEAD -- factory.config.json vacío; config.mjs ver --clave gate.completo devuelve los 7 pasos de siempre; 15 reglas de riesgo, ninguna replica/**.",
+      "causa_raiz": "La spec puso como criterio (C15) un cambio a un archivo de riesgo alto que «se cambia solo con el OK del responsable»; o el candado no lo abrió o el bloque lo dejó para después y nadie lo retomó en INT-1.",
+      "solucion": "Agregar «replica:check» a gate.completo tras «test» y la regla { nivel: medio, patron: replica/**, excepto_tests: true } en riesgo.reglas_proyecto, validando con node scripts/fabrica/config.mjs validar; o, si el archivo no se puede tocar desde la fábrica, que la spec lo deje como paso del responsable y no como Cn.",
+      "prevencion": "Cuando una spec lista un archivo de riesgo alto de la fábrica (factory.config.json, .github/**, .claude/**) en «Archivos a tocar», el redactor comprueba con el candado si el constructor puede escribirlo; si no, va a «Alcance NO» como paso de <responsable>.",
+      "firma": "factory/config-gate-no-modificado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -- factory.config.json ':(exclude).fabrica' | wc -l", "extracto": "0" },
+        { "comando": "node scripts/fabrica/config.mjs ver --clave gate.completo", "extracto": "[\"typecheck\",\"lint\",\"test\",\"test:hooks\",\"brain:check\",\"spec:check\",\"build\"]" },
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "linea": 148, "extracto": "| `factory.config.json` | modificar | `replica:check` en `gate.completo` y la regla `replica/**` en `riesgo.reglas_proyecto` (C15) |" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un check en alcance.mjs verificar: si una fila «modificar» de §4 no aparece en el diff al cerrar la tanda, avisar «archivo de §4 sin cambios» (hoy CE1 solo mide que el diff no traiga archivos de más, no que falten).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-02",
+      "tipo": "leccion",
+      "resumen": "Sin replica:check en gate.completo, las 119 pruebas de replica/ no corren en CI aunque pasen localmente: un gate verde no las cubre.",
+      "sintoma": "pnpm replica:check verde en la nube, pero gate.yml ejecuta solo los pasos de gate.completo, que no lo incluye; vitest.config.mts solo incluye src/**/*.test.ts.",
+      "prevencion": "El auditor, ante una carpeta de pruebas nueva fuera de vitest (node --test), comprueba que su script esté en gate.completo antes de dar por cubierto el gate.",
+      "firma": "tests/suite-fuera-del-gate",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".github/workflows/gate.yml", "linea": 13, "extracto": "gate → los pasos de `gate.completo` de factory.config.json" },
+        { "comando": "pnpm replica:check", "extracto": "# tests 119 · # pass 119 · # fail 0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep del nombre de cada script `*:check` de package.json en gate.completo.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-03",
+      "tipo": "leccion",
+      "resumen": "El candado del auditor bloquea un `node -e` con un operador ternario: lee el «?» como comodín de ruta.",
+      "sintoma": "PreToolUse bloqueó `node -e \"... process.exit(ok ? 0 : 1)\"` con «el comodín «?» alcanza archivos fuera de lo que auditor-ciego puede escribir».",
+      "solucion": "Escribir el script en el scratchpad (fuera del repo) con Write y ejecutarlo con `node <ruta>`; la spec RF-82 · C14 traía ese `node -e` literal.",
+      "prevencion": "Una spec no pone un comando con «?», «*» ni «{…}» en la línea de verificación; o el candado distingue un «?» dentro de comillas de un comodín.",
+      "firma": "comandos/candado-ternario-como-comodin",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "linea": 255, "extracto": "node -e \"const s=require('./package.json').scripts['replica:check']; process.exit(/^node --test /.test(s) && !/vitest|install/.test(s) ? 0 : 1)\"" }
+      ],
+      "destino_sugerido": "hook",
+      "destino_ruta": ".claude/hooks/candado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en candado.check.mjs: un `node -e` con `? 0 : 1` entre comillas no se bloquea.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "RN-28/RN-29/RN-32 se cumplen de punta a punta: production termina en NO CORRIÓ sin red ni navegador y ninguna prueba sale a un host real.",
+      "firma": "tests/replica-sin-red-real",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-28", "RN-29", "RN-32", "RF-74", "RF-69"],
+      "evidencia": [
+        { "ruta": "replica/integracion.test.mjs", "linea": 705, "extracto": "INT-1 · C13 · ninguna prueba sale a la red real: fetch global 0 llamadas; solo hosts de D y pruebas.ejemplo.test" },
+        { "ruta": "replica/runner.mjs", "linea": 351, "extracto": "if (args.ambiente === \"production\") return antesDelNavegador(\"ambiente\", …)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm replica:check (INT-1 · C4, C13, C16) y grep -cE 'railway\\.app|supabase\\.co|iapro\\.cl' en los tests → 0.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
