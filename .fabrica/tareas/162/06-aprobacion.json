@@ -1,0 +1,18 @@
+{
+  "decision": "otra_vuelta",
+  "vuelta": 1,
+  "bloque": 3,
+  "pendientes": [
+    "[rev-codigo] replica/navegador.mjs:233 — en el catch de la preparación de crearPestana, cerrar la pestaña con tope: `await sinFallar(enviar(\"Target.closeTarget\", { targetId }));` (igual que cerrar() en la línea 299), para que crearPestana rechace aunque Chromium no responda (Spec RF-67, spec S5 «cada espera corta») — verifica: `grep -n 'cdp.send(\"Target.closeTarget\"' replica/navegador.mjs` no imprime nada y, en el scratchpad, un CDP simulado que responde Target.createTarget y Target.attachToTarget y nunca resuelve Fetch.enable ni Target.closeTarget hace que crearPestana({ …, topeMs: 50 }) rechace en menos de 1 s; `node --test replica/navegador.test.mjs` sigue 17/17",
+    "[rev-codigo] replica/navegador.mjs:171 — poner tope al aviso de escritura dentro del mismo try: `await conTope(Promise.resolve(alEscribir({ ...descripcion })), topeMs, \"el aviso de escritura no terminó\");`, para que un alEscribir que no resuelve corte la petición (anotada `no_reconocida`) en vez de dejarla en pausa sin fin — verifica: `grep -n 'conTope(Promise.resolve(alEscribir' replica/navegador.mjs` imprime la línea y `node --test replica/*.test.mjs` sigue 74/74"
+  ],
+  "descartes": [],
+  "deuda": [
+    "[rev-codigo · rev-seguridad] replica/navegador.mjs:68 — host con punto final (`www.facebook.com.`) no calza con esMeta; normalizar con `.replace(/\\.+$/, \"\")` cuando otra tanda toque navegador.mjs (baja)",
+    "[rev-codigo · rev-seguridad] replica/navegador.mjs:183-193 — confirmar en la primera corrida real sobre dev que Target.detachFromTarget no reanuda un destino detenido; si lo reanuda, C10 pasa a Target.closeTarget (cambio de spec, baja)",
+    "[rev-codigo] replica/navegador.mjs:228 — pestañas `target=_blank` que abra la página no quedan filtradas: resolverlo antes de que la tanda C sume `clic` (baja)",
+    "[rev-codigo] replica/navegador.mjs:346 — rama `on…` del WebSocket registra `close` dos veces; sin uso con el WebSocket de Node 22 (baja)",
+    "[rev-codigo] replica/navegador.mjs:260 — navegar reconoce sus errores con includes(nombre); con ruta `/` deja pasar mensajes ajenos (baja)",
+    "[rev-codigo] replica/navegador.mjs:15 y 106 — LECTURAS y conTope duplican barreras.mjs y topes.mjs por C17; anotar para INT-1 (baja)"
+  ]
+}

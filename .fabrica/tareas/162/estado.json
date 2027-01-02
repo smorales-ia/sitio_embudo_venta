@@ -2,8 +2,8 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "aprobacion",
-  "vueltas": 1,
+  "etapa": "construccion",
+  "vueltas": 2,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -205,6 +205,12 @@
       "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
       "fecha": "2027-01-02T01:27:40.445Z",
       "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2027-01-02T01:29:04.885Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
     }
   ],
   "tanda": {
@@ -269,9 +275,9 @@
           "RF-69"
         ],
         "base": false,
-        "etapa": "aprobacion",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 1,
+        "vueltas": 2,
         "causa": null,
         "commit": null,
         "archivos": [
