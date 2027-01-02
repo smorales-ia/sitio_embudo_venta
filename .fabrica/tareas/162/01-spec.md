@@ -1,326 +1,327 @@
-# Spec · bloque 3/6 · navegador a 375 px y filtro de red (tarea 162)
+# Spec · bloque 4/6 · limpiador de secretos (tarea 162)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-69 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-73 · C1». -->
 
-- **Bloque:** 3/6 · **RF:** RF-69 · **Base:** no
+- **Bloque:** 4/6 · **RF:** RF-73 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-69.md -->
-# Spec · tarea 162 · RF-69 · navegador a 375 px con filtro de red
+<!-- 01-spec-RF-73.md -->
+# Spec · tarea 162 · tanda B · bloque 4 · RF-73 · limpiador de secretos de la réplica
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 (tanda B, bloque 3 de 6, no base)
-- **Respuestas aplicadas** (issue.md §Respuestas): RF-69 · P1 (el resto del contrato de la pestaña lo agregan las
-  tandas C y D), RF-69 · P2 (firma `abrirNavegador({ origen, alEscribir })`, abridor por omisión en INT-1, `foto` sin
-  argumento), RF-74 · P1 (la lectura diaria de `production` es de RF-90, #166: se corrige la línea del NO que se la
-  daba a RF-74), RF-73 · P1 (la imagen se toma en `replica/etapas.mjs` y se sube en `replica/evidencia.mjs`) y RF-82 ·
-  P1 (dominio de réplica `replica.invalid`, usado en los datos de prueba).
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 · **Bloque:** 4/6 (RF-73)
+- **Respuestas:** reescrita con la sección «## Respuestas» del issue: `issue.md` línea 24 (RF-73 · P1) y línea 25
+  (RF-73 · nota, choque con RF-67 · C8). Para el límite entre bloques también se leyeron la línea 29 (RF-69 · P2) y la 22
+  (RF-68 · P1).
 
 ## 1. Objetivo
-El runner de la réplica necesita un navegador propio: Chromium manejado por CDP, sin dependencias, que mire la landing
-con el ancho de un teléfono (375 px) y que por construcción no pueda escribir fuera del ambiente, mandarle nada a Meta ni
-reservar en Calendly. Este bloque entrega ese adaptador (`replica/navegador.mjs`) y su prueba con un CDP simulado, y
-avisa al runner de cada escritura que deja pasar, para que sepa si ya escribió. Lo usan el runner (bloque 1, por
-INT-1) y las etapas de las tandas siguientes. Ninguna persona ni lead real lo ve.
+La réplica autónoma maneja secretos de `dev`: el HMAC de n8n, el secreto del webhook de Calendly, la clave del Supabase
+de pruebas y las firmas que calcula con ellos. Este bloque crea el limpiador `replica/limpiador.mjs`, que cambia cada
+aparición de esos valores por `[oculto]` en la consola, el resumen, las filas, las imágenes y los mensajes de error, y lo
+conecta a la entrada de la línea de comandos del runner (`principal()`). Así ningún valor llega a los logs del hosting,
+a `replica_corridas` ni al bucket, tampoco uno que aparece a mitad de la corrida.
 
 ## 2. Contexto (fuentes)
-- **Spec RF-69** (§7.2): el ancho del documento nunca supera los 375 px y, si lo supera, queda como hallazgo con la
-  pantalla y el ancho. Se bloquea toda escritura hacia un origen que no sea el del ambiente, siempre las llamadas a
-  `connect.facebook.net` y `facebook.com` (anotadas como «evento del Pixel intentado») y siempre cualquier `POST` hacia
-  `calendly.com`. Sus tres casos de prueba con nombre van en C6, C7 y C8.
-- **Spec RF-67** (§7.2): `DETENIDO` = «ya escribió un lead y se cortó», `NO CORRIÓ` = «no escribió nada»; cada espera
-  tiene tope. De aquí sale el aviso `alEscribir` (C16).
-- **Spec RNF-06** (§4): pensada primero para el teléfono, 375 px. **RNF-10** (§4): el runner no agrega dependencias,
-  solo Node 22 y un Chromium controlado por CDP. **RNF-09** (§4): ante cualquier duda, el runner no escribe (falla cerrada).
-- **Spec RN-29** (§7.9): el runner nunca reserva una hora en Calendly y nunca llama a Meta; se verifica con
-  `replica/navegador.test.mjs` y con la superficie de red del diseño §11.3. **RN-32** (§7.9): las pruebas del runner nunca
-  llaman al `dev` real, usan un navegador simulado. **RN-28** (§7.9): en `production` no se escribe.
-- **Spec §7.1** («El runner no manda correos ni reserva horas»; «production es de solo lectura»).
-- **CLAUDE.md**, innegociables 3 (las pruebas nunca llaman servicios reales) y 1 (ningún dato personal en la URL ni a
-  Meta): las anotaciones del filtro y el aviso `alEscribir` no llevan la query ni el cuerpo (la dirección del `iframe`
-  de Calendly lleva nombre y email, RF-78).
-- **Respuestas del issue** (issue.md §Respuestas): RF-69 · P1, RF-69 · P2, RF-73 · P1, RF-74 · P1, RF-82 · P1 e
-  INT-1 · P1 (con `--ambiente production` el runner termina en `NO CORRIÓ` sin abrir el navegador).
-- **Diseño (no normativo):** `docs/replica-autonoma/01-diseno-construccion.md` §2 («adaptador de navegador»), §2.1 P2 y
-  P6, §6.1 (contrato de la pestaña: `navegar`, `emular(ancho)`, `anchoDocumento`, `foto`; el diseño dice `foto(nombre)`,
-  pero la respuesta RF-69 · P2 fija la `foto` base **sin argumento**), §11.1 B-02 y B-06, §11.3 (superficie de red), §13
-  (pruebas contra un navegador simulado, en el gate) y §14 L-16 (el `iframe` de Calendly en un navegador sin cabeza).
-  Plan: `docs/replica-autonoma/02-plan-construccion-tandas.md` §4, tanda B (línea 113) y tanda F (línea 158: RF-90).
-- **Issue #162** (notas): sin dependencias de producción, solo Node 22 y un Chromium por CDP; ninguna prueba del runner
-  abre el `dev` real: navegador simulado; el runner no importa nada de la app salvo `src/lib/firma.ts` y los catálogos.
-- El mapa no marca ⚠ en RF-69, RF-90, RNF-06, RNF-09, RNF-10, RN-28, RN-29 ni RN-32. **Premisa medida** (FA-48,
-  1-ene-2027): la carpeta `replica/` no existe (Glob `replica/**`: sin resultados); `src/lib/pixel.ts:56` carga el Pixel
-  desde `https://connect.facebook.net/en_US/fbevents.js`; `esOrigenCalendly` (`src/lib/calendly.ts:24`) acepta
-  `calendly.com` y sus subdominios. No hay `CLAUDE.md` de carpeta ni RO que cubran `replica/` (contexto).
-- **Lo que otras specs dejan a esta** (Grep `→ #162` en `.fabrica/tareas`, 1-ene-2027), en el SÍ de abajo:
-  `01-spec-RF-67.md` línea 74 («quién enciende la marca "ya escribió" al ver el primer `POST /api/lead` → #162 ·
-  RF-69»: el aviso `alEscribir`) y `01-spec-RF-74.md` líneas 118-119 («interceptar las peticiones que hace la propia
-  página … el Pixel "intentado" → #162 bloque 3 · RF-69»). Las carpetas de #163, #164 y #166 no existen en este checkout
-  (Glob sin resultados): sus líneas del NO se apoyan en las respuestas del responsable y en el plan §4.
+- **Spec RF-73** (§7.2): ningún secreto ni firma calculada aparece en la consola, el resumen, la fila de datos, las
+  imágenes ni un mensaje de error; cada aparición queda como `[oculto]`, también dentro de `replica_corridas`. La
+  prueba que nombra es `replica/limpiador.test.mjs`: por cada secreto conocido (`N8N_HMAC_SECRET`,
+  `CALENDLY_WEBHOOK_SECRET`, la clave del Supabase de pruebas) y por una firma calculada, un valor ficticio no aparece
+  en ninguna salida, incluido uno que se define después del arranque.
+- **Spec RN-32** (§7.9): ningún secreto aparece en ninguna salida de la réplica; las pruebas del runner no llaman al
+  `dev` real. **RNF-11** (§4): ningún valor aparece en la consola, las filas, las imágenes ni los errores. **RNF-09**
+  (§4): falla cerrada. **RNF-10** (§4): sin dependencias, solo Node 22 y Chromium por CDP.
+- **Spec RNF-02 y RNF-07** (§4): la lista de secretos del proyecto (los de §2 y los de §6).
+- **Respuestas del responsable** (`issue.md` §Respuestas):
+  - RF-73 · P1 (línea 24): la foto se toma en `replica/etapas.mjs` y se sube en `replica/evidencia.mjs`; INT-1 envuelve
+    `foto(rotulo)` con `capturaLimpia`, que **devuelve los bytes o lanza**; si `foto` lanza, RF-68 no sube, lo anota y
+    sigue.
+  - RF-73 · nota (línea 25): la protección de la consola y de `globalThis.fetch` va **dentro de `principal()`**, nunca
+    al importar `runner.mjs`, para calzar con RF-67 · C8 («Importar `replica/runner.mjs` en la prueba no escribe nada en
+    la salida estándar ni cambia `process.exitCode`») y con la prueba de INT-1.
+  - RF-69 · P2 (línea 29): `correr({ argv, abrirNavegador, fetchImpl, reloj, cargarEtapa })`; la `foto` base de la
+    pestaña no lleva argumento (RF-69: `foto()` devuelve la imagen PNG).
+- **Bloques vecinos** (specs de esta tanda, misma carpeta): `01-spec-RF-67.md` (`principal(…)`, entrada de la línea de
+  comandos con el tope de 20 min, que escribe el resumen y fija el código; solo corre como programa) y su C2 (un
+  ambiente inválido se nombra en el resumen); `01-spec-RF-69.md` C13 (`foto()` resuelve un `Buffer`);
+  `01-spec-INT-1.md` §3 (el runner pasa `fetchImpl` envuelto con `protegerFetch`, limpia `cadena` con `limpiarValor` y
+  expone `pestana.enviar(metodo, params)`).
+- **Firma** `t=<unix>,v1=<hex>`, HMAC-SHA256 de `<t>.<cuerpo crudo>` (`src/lib/firma.ts`, líneas 1 a 4; skill
+  `plataforma-automatizacion` §Firmas).
+- Diseño (no normativo; manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §2.1 P2 (falla cerrada) y P7
+  («el limpiador se aplica a toda salida»), §4.3 (secretos de `dev`), §11.2 y §13 («el limpiador, incluido un secreto
+  que aparece después del arranque»). La clave del Supabase de pruebas en el servicio `replica` se llama
+  `SUPABASE_SECRET_KEY` (`docs/replica-autonoma/04-sesiones-y-ultima-tanda.md`, línea 51).
+- Issue #162 §Notas: «El limpiador cubre consola, resumen, filas, imágenes y errores, incluido un secreto que se define
+  después del arranque»; «Ninguna prueba del runner abre el dev real»; sin dependencias de producción.
+- Premisa medida (FA-48, 1-ene-2027): `replica/` no existe todavía (Glob `replica/**` sin resultados); `runner.mjs` lo
+  crea el bloque 1. Sin ⚠ en el mapa para RF-73, RN-32, RNF-09, RNF-10 ni RNF-11. Sin adjuntos.
 
 ## 3. Alcance
 **SÍ**
-- Función pura `decidirPeticion({ metodo, url }, origen)` que dice si una petición del navegador pasa o se bloquea y por
-  qué (`pixel`, `calendly_post`, `fuera_del_origen` o `no_reconocida`), sin red ni estado.
-- Lectura = `GET`, `HEAD` u `OPTIONS` (sin distinguir mayúsculas); todo otro método es escritura. Una escritura pasa solo
-  si su origen (`URL.origin`) es exactamente el del ambiente.
-- Meta siempre bloqueado, con cualquier método: el host `connect.facebook.net`, el host `facebook.com` y todo subdominio
-  de `facebook.com`.
-- `POST` a `calendly.com` o a un subdominio suyo siempre bloqueado; la lectura del `iframe` pasa.
-- Falla cerrada: una URL que no se puede leer, una escritura sin `http:`/`https:`, una petición sin método o sin URL, o un
-  error al decidir, se bloquea.
-- `crearPestana({ cdp, origen, topeMs, alEscribir })`: abre una pestaña en el Chromium que ya conecta el `cdp` dado,
-  activa el filtro (dominio `Fetch` de CDP, etapa de la petición) y fija 375 px de ancho en modo móvil **antes** de la
-  primera navegación; si alguno de esos pasos falla, no navega. La firma calza con `abrirNavegador({ origen, alEscribir })`
-  de RF-67 (respuesta RF-69 · P2).
-- El filtro cubre también los `iframe` de otro origen y los workers: cada destino adjunto (auto-adjuntar de CDP, modo
-  plano) recibe el mismo filtro antes de seguir corriendo; el que no se puede filtrar queda detenido y se suelta.
-- Cada petición bloqueada se corta (`Fetch.failRequest`) y queda anotada con motivo, método, origen y ruta, sin query y
-  sin cuerpo. Las de Meta quedan además en la lista del Pixel con estado `intentado` y el evento de su parámetro `ev`, si
-  lo trae.
-- Aviso de escritura (lo que RF-67 deja a RF-69): por cada **escritura** que el filtro deja pasar (en el origen del
-  ambiente), la pestaña llama a `alEscribir({ metodo, origen, ruta })` (sin query ni cuerpo) y espera su promesa antes de
-  `Fetch.continueRequest`. Si `alEscribir` lanza o rechaza, esa petición se corta y se anota con `no_reconocida` (falla
-  cerrada, RNF-09). Las lecturas no avisan. Sin `alEscribir`, la escritura en el origen pasa sin aviso.
-- `revisarAncho(pantalla)`: mide el ancho del documento; si pasa de 375 px deja un hallazgo con la pantalla y el ancho.
-- `navegar(url)` con tope de espera; `foto()` **sin argumento** devuelve la imagen de la pantalla (PNG); `cerrar()`
-  cierra la pestaña (respuesta RF-69 · P2).
-- La pestaña es un objeto al que las tandas C y D suman métodos en este mismo archivo sin cambiar los de este bloque
-  (respuesta RF-69 · P1).
-- `conectarCdp({ url, WebSocketImpl })`: el transporte CDP sobre el `WebSocket` de Node 22 (sin paquete), con ids,
-  sesiones y eventos.
-- `lanzarChromium({ ruta, topeMs, spawnImpl })`: arranca Chromium sin cabeza con su puerto de depuración y una carpeta de
-  perfil temporal, lee la dirección `ws://` de su salida y la entrega; `cerrar()` lo termina.
-- `replica/navegador.test.mjs` con el runner de pruebas de Node, un CDP, un `WebSocket` y un `spawn` simulados.
+- **Módulo `replica/limpiador.mjs`**, ESM, solo con módulos `node:` (RNF-10) y sin importar nada de `src/`.
+- **Secretos conocidos:** `SECRETOS_CONOCIDOS`, exportada y congelada, con estos nombres en este orden:
+  `N8N_HMAC_SECRET`, `CALENDLY_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `CALENDLY_TOKEN`, `HUBSPOT_TOKEN`,
+  `BREVO_WEBHOOK_TOKEN`, `BREVO_API_KEY`, `CONVERSION_HMAC_SECRET`, `META_APP_SECRET`, `META_VERIFY_TOKEN`,
+  `META_PAGE_TOKEN` (los tres de RF-73 primero y después el resto de RNF-02 y RNF-07). El limpiador lee el valor de cada
+  una **en el momento de limpiar** desde el objeto `env` que recibió, así que una variable que se define después de
+  crearlo también se oculta. Un valor vacío o de solo espacios no se busca.
+- **Valores registrados:** `registrar(valor)` suma un valor a ocultar en cualquier momento y devuelve el mismo valor;
+  `registrarFirma(encabezado)` registra el encabezado `t=<unix>,v1=<hex>` completo y cada valor `v1` suelto, y devuelve
+  el encabezado.
+- **Cómo se oculta:** `limpiar(texto)` cambia cada aparición de cada valor (conocido o registrado), en crudo y en su
+  forma `encodeURIComponent`, por `[oculto]` (constante `OCULTO`, exportada). Se buscan primero los valores más largos,
+  para que uno que contiene a otro quede entero como `[oculto]`. El nombre de una variable (p. ej. `N8N_HMAC_SECRET`)
+  no es un secreto y queda tal cual.
+- **Filas y resumen:** `limpiarValor(valor)` devuelve una copia con cada texto limpio, recorriendo objetos y arreglos
+  (también las claves); `null`, números y booleanos quedan iguales, la cadena vacía sigue vacía y el original no cambia.
+  Un `Error` dentro se limpia como en el punto siguiente.
+- **Errores:** `limpiarError(error)` devuelve un `Error` nuevo con el mismo `name` y con `message`, `stack` y `cause`
+  (recursivo) limpios.
+- **Consola:** `protegerConsola(limpiador, { consola, proceso } = {})` (por omisión `console` y `process`) hace pasar por
+  `limpiar` todo lo que sale por `log`, `info`, `warn`, `error` y `debug` (formateado con `util.format`) y por
+  `stdout.write` y `stderr.write` (texto o `Buffer`), y registra en `proceso` un manejador de `uncaughtException` y uno
+  de `unhandledRejection` que escriben el error limpio por `stderr` y terminan con un código distinto de 0. Devuelve
+  `restaurar()`, que deja los siete métodos como estaban y quita los dos manejadores.
+- **Salidas por red (filas e imágenes al Supabase de pruebas):** `protegerFetch(limpiador, fetchImpl)` devuelve un
+  `fetch` que limpia la URL y el cuerpo de texto de cada pedido antes de llamar a `fetchImpl`; un cuerpo binario
+  (`Uint8Array`, `Buffer`) y los encabezados pasan sin cambios (la clave tiene que llegar al Supabase de pruebas en su
+  encabezado `apikey`), y la respuesta es la de `fetchImpl`.
+- **Imágenes** (Respuesta RF-73 · P1): `capturaLimpia({ limpiador, ocultar, capturar })` llama primero
+  `ocultar(limpiador.valores(), OCULTO)` y, solo si resolvió, `capturar()` (sin argumento, como la `foto()` de RF-69), y
+  **resuelve con los bytes** que devolvió `capturar`. Si `ocultar` falla, no llama a `capturar` y **rechaza** con un
+  `Error` cuyo `message` es exactamente «No se pudieron ocultar los secretos en la pantalla: la imagen de este paso no se
+  guardó.», sin `cause` (falla cerrada, RNF-09). Si `capturar` falla, rechaza con ese error pasado por `limpiarError`.
+- **Ocultar en la pantalla por CDP:** `ocultarPorCdp(enviar)` devuelve la función `ocultar` para `capturaLimpia`: manda
+  un solo `enviar("Runtime.evaluate", { expression })` por llamada, cuya `expression` cambia cada valor por el
+  reemplazo en los nodos de texto de la página y en el `value` de cada `input` y `textarea`, usando solo
+  `document.createTreeWalker` (con `NodeFilter.SHOW_TEXT`) y `document.querySelectorAll("input, textarea")`, con los
+  valores escritos como literales JSON. Rechaza si `enviar` rechaza o si su respuesta trae `exceptionDetails`.
+- **Conexión al runner** (Respuesta RF-73 · nota): dentro de `principal()` de `replica/runner.mjs`, antes de leer los
+  argumentos: crea un limpiador con `env` (por omisión `process.env`), llama `protegerConsola(limpiador, { consola,
+  proceso })` con la `consola` y el `proceso` por los que `principal` escribe el resumen y fija el código de salida (por
+  omisión `console` y `process`), y cambia `globalThis.fetch` por `protegerFetch(limpiador, <el fetch que había>)`.
+  Importar `replica/runner.mjs` no instala nada de esto.
+- **Interfaz para las pruebas** (la fija esta spec para que el probador escriba antes que el constructor):
+  `crearLimpiador({ env })` → `{ limpiar, limpiarValor, limpiarError, registrar, registrarFirma, valores }`, donde
+  `valores()` devuelve la lista vigente (solo para `capturaLimpia` y `ocultar`, nunca para imprimir); exportados aparte:
+  `OCULTO`, `SECRETOS_CONOCIDOS`, `protegerConsola`, `protegerFetch`, `capturaLimpia` y `ocultarPorCdp`.
+  `principal` acepta en su objeto de opciones `env`, `consola` y `proceso`, además de lo que fija RF-67.
 
 **NO**
-- La línea de comandos, los tres resultados, `replica/package.json`, el `Dockerfile` con Chromium y el punto inyectable
-  `correr({ argv, abrirNavegador, fetchImpl, reloj, cargarEtapa })`: RF-67, bloque 1 de esta tanda (→ #162 · RF-67 ·
-  Spec §7.2; respuesta RF-69 · P2).
-- El abridor por omisión `crearAbridor` (unir `lanzarChromium` + `conectarCdp` + `crearPestana` con el origen del
-  perfil y pasar la marca del runner como `alEscribir`), la orden `enviar(metodo, params)` de la pestaña y envolver
-  `foto()` con `capturaLimpia` y su rótulo: bloque de integración (→ #162 · INT-1 · Spec §7.2; respuestas RF-69 · P2 y
-  RF-73 · P1).
-- Numerar, rotular y subir cada imagen al bucket `replica` (`replica/etapas.mjs` la toma y `replica/evidencia.mjs` la
-  sube): RF-68, bloque 1 (→ #162 · RF-68 · Spec §7.2; respuesta RF-73 · P1). Aquí solo se captura.
-- Las diez barreras (B-01 a B-10), incluida B-06 sobre la escritura que la etapa describe y B-04, que rechaza toda
-  escritura en `production`: RF-74, bloque 2 (→ #162 · RF-74 · Spec §7.2, RN-28; respuesta RF-74 · P1).
-- La lectura diaria de `production` (`GET /` y `GET /api/salud`, RN-28): es de RF-90 (→ #166 · Spec §7.7 RF-90;
-  respuesta RF-74 · P1; plan §4 tanda F, línea 158). Con `--ambiente production` el runner termina en `NO CORRIÓ` sin
-  abrir este navegador (→ #162 · INT-1 · Spec §7.9 RN-28; respuesta INT-1 · P1).
-- Pasar las anotaciones, errores e imágenes por el limpiador de secretos: RF-73, bloque 4 (→ #162 · RF-73 · Spec §7.2).
-- Leer el origen del ambiente desde `replica/ambientes.json`: RF-82, bloque 5 (→ #162 · RF-82 · Spec §7.4). Aquí el
-  origen llega por parámetro.
-- El resto del contrato de la pestaña del diseño §6.1 (`clic`, `escribir`, `marcar`, `textoDe`, `focoEn`, `iframe`,
-  `bloquear` y `pedir`, este último pasando por `antesDeEscribir` con `desde: "fuera_de_pantalla"`): lo agregan a
-  `crearPestana` en `replica/navegador.mjs` las tandas C (→ #163 · Spec §7.3 RF-75 a RF-77) y D (→ #164 · Spec §7.3
-  RF-78 a RF-80) (respuesta RF-69 · P1).
-- Decidir qué evento del Pixel tocaba según las cookies y compararlo con la ficha (K7), y comparar el ancho y el foco
-  (K9): RF-75 (→ #163 · Spec §7.3) y RF-86 (→ #165 · Spec §7.6).
-- Que el filtro consulte a la guardia de las barreras antes de dejar pasar una escritura de la propia página: aquí solo
-  avisa con `alEscribir` (Fuera de la Spec).
-- Importar `src/lib/calendly.ts` u otro archivo de la app: el runner solo importa `src/lib/firma.ts` y los catálogos
-  (issue #162); la regla de subdominios de Calendly se escribe dentro de `replica/navegador.mjs`.
-- Cortar WebSocket, EventSource o WebRTC de la página (no pasan por el dominio `Fetch`): Fuera de la Spec.
-- Tocar `src/` (incluido `src/lib/pixel.ts`), `package.json`, `factory.config.json`, `replica/runner.mjs` o cualquier
-  archivo fuera de §4.
-- Dependencias nuevas (ni `puppeteer`, ni `playwright`, ni `ws`, ni `chrome-remote-interface`: RNF-10).
+- Envolver la `foto(rotulo)` de la pestaña con `capturaLimpia` y `ocultarPorCdp(pestana.enviar)`, y agregar `enviar` a
+  la pestaña (→ #162 · bloque 6 · INT-1 · Spec §7.2 RF-68 y RF-73; `01-spec-INT-1.md` §3 SÍ lo trae y la Respuesta
+  RF-73 · P1 se lo asigna). Tampoco «si `foto` lanza, no sube, lo anota y sigue» (→ #162 · bloque 1 · RF-68 · Spec §7.2;
+  Respuesta RF-73 · P1).
+- Envolver el `fetchImpl` que `correr` entrega a la cadena y limpiar `cadena` con `limpiarValor` (→ #162 · bloque 6 ·
+  INT-1 · Spec §7.2; `01-spec-INT-1.md` §3 SÍ). Aquí solo `principal` protege la consola y `globalThis.fetch`.
+- Armar el resumen con sus siete secciones y escribir la fila de `replica_corridas` (→ #163 · Spec §7.2 RF-72; su
+  issue lo pide con palabras: `docs/replica-autonoma/02-plan-construccion-tandas.md`, líneas 230 y 231). El resumen y la
+  fila quedan cubiertos al salir por `protegerConsola` y `protegerFetch`, y `limpiarValor` queda listo.
+- Que las causas de las barreras no traigan secretos (→ #162 · bloque 2 · RF-74 · Spec §7.2).
+- Calcular o verificar firmas (la de la reserva y la de las rutas de n8n son de #164, RF-78 a RF-80): aquí solo se
+  registran para ocultarlas; la prueba calcula la suya con `node:crypto`.
+- Ocultar `SUPABASE_URL` u otra variable que no está en `SECRETOS_CONOCIDOS` (ver §8).
+- Leer o imprimir un valor real de variable; tocar `src/`, `factory.config.json` o el `package.json` de la raíz (el
+  paso `replica:check` es del bloque 5, RF-82).
+- Cambiar en `replica/runner.mjs` los textos, los códigos de salida, el orden de validación o la firma de `correr` que
+  fija RF-67, o instalar algo al importarlo.
+- Dependencias nuevas (RNF-10), OCR o edición de píxeles de una imagen.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `replica/navegador.mjs` | crear | `ANCHO_MOVIL`, `decidirPeticion`, `crearPestana` (con `alEscribir`), `conectarCdp`, `lanzarChromium`; solo módulos `node:` |
-| `replica/navegador.test.mjs` | crear | pruebas C1 a C16 con `node:test`, CDP, `WebSocket` y `spawn` simulados |
+| `replica/limpiador.mjs` | crear | `crearLimpiador`, `OCULTO`, `SECRETOS_CONOCIDOS`, `protegerConsola`, `protegerFetch`, `capturaLimpia`, `ocultarPorCdp` |
+| `replica/limpiador.test.mjs` | crear | pruebas de C1 a C18 con `node:test` y `node:assert/strict`, sin red |
+| `replica/runner.mjs` | modificar | lo crea el bloque 1 (RF-67); aquí, dentro de `principal()`: `crearLimpiador`, `protegerConsola` y `globalThis.fetch` protegido, con `env`, `consola` y `proceso` inyectables (C15 a C18) |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 162`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto ·
-CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producción).
+CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un
+secreto · CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas copia de producción).
 
-Datos inventados de todos los casos: origen del ambiente `https://dev.ejemplo.test`; lead `Réplica Prueba`,
-`replica-prueba@replica.invalid` (dominio de réplica de la respuesta RF-82 · P1). Ninguna prueba lanza un Chromium, abre
-un socket ni llama a la red (RN-32). Cada prueba se corre con
-`node --test --test-name-pattern="<Cn> ·" replica/navegador.test.mjs` y el nombre de la prueba empieza con su `Cn ·`.
+**Valores ficticios de las pruebas** (los mismos de la tanda A, #161): de baja entropía, solo minúsculas y guiones, sin
+dígitos ni prefijos de tokens reales, para que el job `secretos` (gitleaks, `generic-api-key`) no los tome por claves:
+`N8N_HMAC_SECRET` = `hmac-del-transporte`, `CALENDLY_WEBHOOK_SECRET` = `webhook-agenda-falso`, `SUPABASE_SECRET_KEY` =
+`base-secreta-ejemplo`, `BREVO_WEBHOOK_TOKEN` = `brevo-simulado` (el que se define después) y el valor registrado
+`valor-registrado-tarde`. La firma se calcula en la prueba con `node:crypto` y nunca se escribe en el archivo. Todas las
+pruebas corren con `node --test replica/limpiador.test.mjs`.
 
-**Decisión pura** (`decidirPeticion(peticion, "https://dev.ejemplo.test")`, que devuelve `{ permitir, motivo }`):
-- **C1** · Dado el origen `https://dev.ejemplo.test` · Cuando se decide cada petición · Entonces
-  `GET https://dev.ejemplo.test/empezar`, `POST https://dev.ejemplo.test/api/lead`,
-  `GET https://calendly.com/iapro/diagnostico?name=Réplica` y `GET https://www.youtube.com/embed/x` dan
-  `{ permitir: true, motivo: null }`; `POST https://otro.ejemplo.test/api/lead`, `post https://otro.ejemplo.test/x`,
-  `PUT https://sub.dev.ejemplo.test/x`, `PATCH http://dev.ejemplo.test/api/lead` (otro esquema),
-  `POST https://dev.ejemplo.test:8443/api/lead` (otro puerto) y `DELETE https://dev.ejemplo.test.otro.test/x` dan
-  `{ permitir: false, motivo: "fuera_del_origen" }`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C1 · solo escribe en el origen exacto del ambiente»
-- **C2** · Dado el mismo origen · Cuando se decide cada petición · Entonces
-  `GET https://connect.facebook.net/en_US/fbevents.js`, `GET https://www.facebook.com/tr/?id=1&ev=PageView`,
-  `GET https://facebook.com/` y `POST https://www.facebook.com/tr/` dan `{ permitir: false, motivo: "pixel" }`, y
-  `GET https://notfacebook.com/` y `GET https://facebook.com.ejemplo.test/` dan `{ permitir: true, motivo: null }`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C2 · Meta se bloquea siempre y solo Meta»
-- **C3** · Dado el mismo origen · Cuando se decide cada petición · Entonces `POST https://calendly.com/api/booking/invitees`
-  y `POST https://api.calendly.com/scheduled_events` dan `{ permitir: false, motivo: "calendly_post" }`, y
-  `GET https://assets.calendly.com/assets/external/widget.js` da `{ permitir: true, motivo: null }`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C3 · todo POST a calendly.com se bloquea»
-- **C4** · Dado el mismo origen · Cuando se decide `{ metodo: "POST", url: "no-es-una-url" }`,
-  `{ metodo: "POST", url: "data:text/plain,hola" }`, `{ url: "https://dev.ejemplo.test/api/lead" }` (sin método) y
-  `{ metodo: "GET" }` (sin URL) · Entonces las cuatro dan `{ permitir: false, motivo: "no_reconocida" }` y ninguna lanza.
-  · **Verifica:** `replica/navegador.test.mjs` › «C4 · lo que no se puede leer se bloquea»
-
-**La pestaña** (`crearPestana({ cdp, origen: "https://dev.ejemplo.test", topeMs: 50 })`, sin `alEscribir` salvo en C16,
-con un CDP simulado `{ send(metodo, params, sessionId), on(evento, fn) }` que guarda cada orden en orden, responde
-`Target.createTarget` con `{ targetId: "T-1" }` y `Target.attachToTarget` con `{ sessionId: "S-pagina" }`, y deja emitir
-eventos con su `sessionId`):
-- **C5** · Dado el CDP simulado respondiendo bien · Cuando se crea la pestaña y se llama `navegar("https://dev.ejemplo.test/empezar")`
-  (con `Page.loadEventFired` emitido después) · Entonces, con `sessionId: "S-pagina"`, antes del primer `Page.navigate`
-  ya se enviaron y respondieron `Fetch.enable` con `patterns: [{ urlPattern: "*", requestStage: "Request" }]`,
-  `Emulation.setDeviceMetricsOverride` con `width: 375` y `mobile: true`, y `Target.setAutoAttach` con
-  `autoAttach: true`, `waitForDebuggerOnStart: true` y `flatten: true`; `ANCHO_MOVIL` vale `375`; y `navegar` resuelve.
-  · **Verifica:** `replica/navegador.test.mjs` › «C5 · el filtro y los 375 px están puestos antes de navegar»
-- **C6** · Dada la pestaña creada · Cuando el CDP emite `Fetch.requestPaused` (sesión `S-pagina`, `requestId: "R-1"`) con
-  `POST https://otro.ejemplo.test/api/lead?utm_source=ig_bio` y `postData` `{"email":"replica-prueba@replica.invalid"}`,
-  y después `R-2` con `POST https://dev.ejemplo.test/api/lead` · Entonces para `R-1` se envía
-  `Fetch.failRequest` con `{ requestId: "R-1", errorReason: "BlockedByClient" }` y nunca `Fetch.continueRequest`; para
-  `R-2` se envía `Fetch.continueRequest` con `{ requestId: "R-2" }`; `anotaciones()` es exactamente
-  `[{ motivo: "fuera_del_origen", metodo: "POST", origen: "https://otro.ejemplo.test", ruta: "/api/lead" }]`; y
-  `JSON.stringify(anotaciones())` no contiene `utm_source` ni `replica-prueba`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C6 · bloquea y anota la escritura fuera del origen»
-- **C7** · Dada la pestaña creada · Cuando el CDP emite `Fetch.requestPaused` con
-  `GET https://connect.facebook.net/en_US/fbevents.js` (`R-3`) y con `GET https://www.facebook.com/tr/?id=1&ev=PageView` (`R-4`)
-  · Entonces `R-3` y `R-4` reciben `Fetch.failRequest` y ninguna orden `Fetch.continueRequest` lleva esos ids; `pixel()` es
-  exactamente `[{ evento: null, estado: "intentado", origen: "https://connect.facebook.net", ruta: "/en_US/fbevents.js" },
-  { evento: "PageView", estado: "intentado", origen: "https://www.facebook.com", ruta: "/tr/" }]`; las dos quedan
-  también en `anotaciones()` con `motivo: "pixel"`; y `JSON.stringify(pixel())` no contiene `enviado`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C7 · el Pixel queda intentado, nunca enviado»
-- **C8** · Dada la pestaña creada · Cuando el CDP emite `Target.attachedToTarget` (sesión `S-pagina`) con
-  `sessionId: "S-iframe"`, `targetInfo: { type: "iframe", url: "https://calendly.com/iapro/diagnostico" }` y
-  `waitingForDebugger: true`, y después `Fetch.requestPaused` en la sesión `S-iframe` con
-  `POST https://calendly.com/api/booking/invitees` (`R-5`) y con `GET https://calendly.com/iapro/diagnostico` (`R-6`) ·
-  Entonces, con `sessionId: "S-iframe"`, se envían `Fetch.enable` (los mismos `patterns` de C5) y `Target.setAutoAttach`
-  antes de `Runtime.runIfWaitingForDebugger`; `R-5` recibe `Fetch.failRequest` con `sessionId: "S-iframe"` y queda en
-  `anotaciones()` con `motivo: "calendly_post"`, `origen: "https://calendly.com"` y `ruta: "/api/booking/invitees"`;
-  `R-6` recibe `Fetch.continueRequest`. Con `targetInfo.type: "worker"` en vez de `"iframe"` el resultado es el mismo.
-  · **Verifica:** `replica/navegador.test.mjs` › «C8 · ningún POST llega a calendly.com»
-- **C9** · Dado, uno por caso, el CDP simulado respondiendo con error a `Fetch.enable`, a
-  `Emulation.setDeviceMetricsOverride` o a `Target.setAutoAttach`, y un `origen` `"no-es-un-origen"` · Cuando se llama
-  `crearPestana` y después `navegar("https://dev.ejemplo.test/empezar")` · Entonces `crearPestana` rechaza con un
-  `Error` y ninguna orden `Page.navigate` se envía; con el origen inválido tampoco se envía `Target.createTarget`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C9 · sin filtro o sin 375 px no navega»
-- **C10** · Dada la pestaña creada · Cuando el CDP emite `Fetch.requestPaused` (`R-7`) sin `request.url`, y después un
-  destino adjunto cuyo `Fetch.enable` responde con error · Entonces `R-7` recibe `Fetch.failRequest` y queda anotada con
-  `motivo: "no_reconocida"`; al destino adjunto no se le envía `Runtime.runIfWaitingForDebugger` (queda detenido) y se
-  envía `Target.detachFromTarget` con su `sessionId`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C10 · una petición o un destino que no se puede filtrar no corre»
-- **C11** · Dada la pestaña creada y el CDP simulado respondiendo `Runtime.evaluate` con `{ result: { value: 412 } }` ·
-  Cuando se llama `revisarAncho("/empezar · contacto")` · Entonces devuelve
-  `{ pantalla: "/empezar · contacto", ancho: 412, maximo: 375 }` y `hallazgos()` trae ese mismo objeto una vez; con
-  `value: 375`, y con `value: 360`, devuelve `null` y `hallazgos()` no suma nada.
-  · **Verifica:** `replica/navegador.test.mjs` › «C11 · más de 375 px queda como hallazgo con la pantalla y el ancho»
-- **C12** · Dada la pestaña creada con `topeMs: 50` y un CDP simulado que nunca emite `Page.loadEventFired` · Cuando se
-  llama `navegar("https://dev.ejemplo.test/empezar?utm_source=ig_bio")` · Entonces rechaza, a más tardar en 1 segundo,
-  con un `Error` cuyo mensaje contiene `/empezar` y no contiene `utm_source`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C12 · una página que no carga corta en su tope»
-- **C13** · Dada la pestaña creada y el CDP simulado respondiendo `Page.captureScreenshot` con
-  `{ data: Buffer.from("png-ficticio").toString("base64") }` · Cuando se llama `foto()` **sin argumento** y después
-  `cerrar()` · Entonces `Page.captureScreenshot` se envió con `format: "png"` en la sesión `S-pagina`, `foto()` resuelve
-  un `Buffer` igual a `Buffer.from("png-ficticio")`, `foto.length` es `0`, y `cerrar()` envía `Target.closeTarget` con
-  `{ targetId: "T-1" }`.
-  · **Respuesta:** issue.md §Respuestas RF-69 · P2 («La `foto` base no lleva argumento»)
-  · **Verifica:** `replica/navegador.test.mjs` › «C13 · la foto es la imagen de la pantalla y cerrar cierra la pestaña»
-
-**Transporte y arranque:**
-- **C14** · Dada una clase `WebSocket` simulada (se abre sola, guarda lo enviado y deja emitir mensajes) · Cuando se llama
-  `conectarCdp({ url: "ws://127.0.0.1:9222/devtools/browser/x", WebSocketImpl })` y después
-  `send("Page.navigate", { url: "https://dev.ejemplo.test/" }, "S-pagina")` dos veces · Entonces se envían los JSON
-  `{ id: 1, method: "Page.navigate", params: {…}, sessionId: "S-pagina" }` y `{ id: 2, … }`; el mensaje
-  `{ id: 1, result: { frameId: "F" } }` resuelve el primero con `{ frameId: "F" }`; `{ id: 2, error: { message: "x" } }`
-  rechaza el segundo; un mensaje `{ method: "Fetch.requestPaused", params: { requestId: "R-1" }, sessionId: "S-pagina" }`
-  llega a cada función registrada con `on("Fetch.requestPaused", fn)` como `fn({ requestId: "R-1" }, "S-pagina")`; y un
-  `send` pendiente cuando el socket se cierra rechaza.
-  · **Verifica:** `replica/navegador.test.mjs` › «C14 · el transporte CDP empareja respuestas, errores y eventos»
-- **C15** · Dado un `spawnImpl` simulado que devuelve un proceso con `stderr` emisor y `kill` espía · Cuando se llama
-  `lanzarChromium({ ruta: "/ruta/ficticia/chromium", topeMs: 50, spawnImpl })` y el `stderr` emite
-  `DevTools listening on ws://127.0.0.1:9222/devtools/browser/abc\n` · Entonces `spawnImpl` recibió
-  `"/ruta/ficticia/chromium"` y una lista de argumentos que trae `--headless=new`, `--remote-debugging-port=0` y uno que
-  empieza con `--user-data-dir=`; resuelve `wsUrl` igual a `ws://127.0.0.1:9222/devtools/browser/abc`; y su `cerrar()`
-  llama a `kill`. Con un proceso que termina antes de esa línea, y con uno que no la escribe en 50 ms, rechaza con un
-  `Error`, y en el segundo caso llama a `kill`.
-  · **Verifica:** `replica/navegador.test.mjs` › «C15 · lanzar Chromium entrega su dirección o corta en el tope»
-
-**El aviso de escritura** (lo que RF-67 deja a RF-69):
-- **C16** · Dada la pestaña creada con `alEscribir` = una función espía que guarda lo recibido y devuelve una promesa que
-  la prueba resuelve a mano · Cuando el CDP emite `Fetch.requestPaused` con (a) `R-8` `POST https://dev.ejemplo.test/api/lead?utm_source=ig_bio`
-  y `postData` `{"email":"replica-prueba@replica.invalid"}`; (b) `R-9` `GET https://dev.ejemplo.test/empezar`; (c) `R-10`
-  `POST https://otro.ejemplo.test/api/lead`; y, en otra pestaña cuyo `alEscribir` rechaza con `new Error("x")`, (d) `R-11`
-  `POST https://dev.ejemplo.test/api/lead` · Entonces (a) `alEscribir` se llamó exactamente una vez, con
-  `{ metodo: "POST", origen: "https://dev.ejemplo.test", ruta: "/api/lead" }`, y mientras su promesa no se resuelve no hay
-  ninguna orden para `R-8`; al resolverla, `R-8` recibe `Fetch.continueRequest` con `{ requestId: "R-8" }`, y
-  `JSON.stringify` de lo recibido por `alEscribir` no contiene `utm_source` ni `replica-prueba`; (b) `R-9` recibe
-  `Fetch.continueRequest` y `alEscribir` no suma llamadas; (c) `R-10` recibe `Fetch.failRequest` y `alEscribir` no suma
-  llamadas; (d) `R-11` recibe `Fetch.failRequest`, ninguna `Fetch.continueRequest` lleva ese id y `anotaciones()` trae
-  `{ motivo: "no_reconocida", metodo: "POST", origen: "https://dev.ejemplo.test", ruta: "/api/lead" }`.
-  · **Respuesta:** issue.md §Respuestas RF-69 · P2 (`abrirNavegador({ origen, alEscribir })`)
-  · **Verifica:** `replica/navegador.test.mjs` › «C16 · cada escritura que pasa avisa antes de seguir»
-- **C17** · Dado el cambio aplicado · Cuando se corren, desde la raíz,
-  `grep -oE "from ['\"][^'\"]+['\"]" replica/navegador.mjs | grep -v "['\"]node:"`,
-  `grep -cE "require\(|import\(" replica/navegador.mjs`,
-  `grep -cE "node:child_process|node:net|node:http|fetch\(|new WebSocket\(" replica/navegador.test.mjs` y
-  `node --test replica/navegador.test.mjs` · Entonces el primero no imprime nada (solo módulos `node:`, RNF-10), el
-  segundo y el tercero imprimen `0` (el módulo no carga nada a mano y la prueba no lanza procesos ni abre red, RN-32) y el
-  cuarto termina con código 0.
-  · **Verifica:** los cuatro comandos y su salida
+**Del cambio:**
+- **C1** · Dado `crearLimpiador({ env })` con `N8N_HMAC_SECRET`, `CALENDLY_WEBHOOK_SECRET` y `SUPABASE_SECRET_KEY`
+  ficticios · Cuando se llama `limpiar("a hmac-del-transporte b webhook-agenda-falso c base-secreta-ejemplo d hmac-del-transporte")`
+  · Entonces devuelve exactamente `"a [oculto] b [oculto] c [oculto] d [oculto]"`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C1 · cada secreto conocido queda como [oculto]»
+- **C2** · Dado el limpiador de C1 ya creado y `env` sin `BREVO_WEBHOOK_TOKEN` · Cuando después se asigna
+  `env.BREVO_WEBHOOK_TOKEN = "brevo-simulado"` y se llama `registrar("valor-registrado-tarde")`, y luego
+  `limpiar("x brevo-simulado y valor-registrado-tarde")` · Entonces devuelve `"x [oculto] y [oculto]"`, y
+  `registrar` devolvió `"valor-registrado-tarde"`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C2 · un secreto que se define después del arranque también se oculta»
+- **C3** · Dado `t = 1798800000`, el cuerpo `{"id":"x"}` y `encabezado = "t=" + t + ",v1=" + createHmac("sha256", "hmac-del-transporte").update(t + "." + cuerpo).digest("hex")`
+  con un limpiador creado con `env: {}` · Cuando se llama `registrarFirma(encabezado)` y después
+  `limpiar("firma " + encabezado)` y `limpiar("hex " + <el v1 solo>)` · Entonces devuelven `"firma [oculto]"` y
+  `"hex [oculto]"`, y `registrarFirma` devolvió `encabezado`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C3 · una firma calculada no aparece ni entera ni su v1»
+- **C4** · Dado el limpiador de C1 más `registrar("valor con espacios/y barra")` y `registrar("hmac-del-transporte-largo")`
+  · Cuando se limpia `"url " + encodeURIComponent("valor con espacios/y barra")` y `"hmac-del-transporte-largo"` ·
+  Entonces el primero devuelve `"url [oculto]"` y el segundo `"[oculto]"`, sin `-largo`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C4 · oculta la forma codificada y el valor más largo primero»
+- **C5** · Dado `env` con `CALENDLY_WEBHOOK_SECRET = ""` y `SUPABASE_SECRET_KEY = "   "` · Cuando se llama
+  `limpiar("falta N8N_HMAC_SECRET en el ambiente dev")` · Entonces devuelve el mismo texto, sin ningún `[oculto]`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C5 · los vacíos no se buscan y el nombre de la variable queda»
+- **C6** · Dado el módulo · Cuando se lee `SECRETOS_CONOCIDOS` · Entonces es igual (`deepStrictEqual`), en este orden, a
+  `N8N_HMAC_SECRET`, `CALENDLY_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`, `CALENDLY_TOKEN`, `HUBSPOT_TOKEN`,
+  `BREVO_WEBHOOK_TOKEN`, `BREVO_API_KEY`, `CONVERSION_HMAC_SECRET`, `META_APP_SECRET`, `META_VERIFY_TOKEN`,
+  `META_PAGE_TOKEN`; `Object.isFrozen(SECRETOS_CONOCIDOS)` es `true`; y `OCULTO` es `"[oculto]"`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C6 · la lista de secretos conocidos es la de RNF-02 y RNF-07»
+- **C7** · Dado el limpiador de C1 y una fila de ejemplo `{ resultado: "DETENIDO", causa: "falló con hmac-del-transporte",
+  hallazgos: [{ detalle: "webhook-agenda-falso" }], datos: { "base-secreta-ejemplo": 1, nulo: null, vacio: "", numero: 3, bandera: true } }`
+  · Cuando se llama `limpiarValor(fila)` · Entonces `JSON.stringify` del resultado no contiene ninguno de los tres
+  valores; `causa` es `"falló con [oculto]"`, `hallazgos[0].detalle` es `"[oculto]"`, `datos` tiene la clave
+  `[oculto]` con `1`, `nulo` es `null` (no `""`), `vacio` es `""`, `numero` es `3` y `bandera` es `true`; y `fila` es
+  igual (`deepStrictEqual`) a una copia tomada antes de la llamada
+  · **Verifica:** `replica/limpiador.test.mjs` › «C7 · la fila de datos sale limpia, con null distinto de vacío y sin tocar el original»
+- **C8** · Dado el limpiador de C1 y `error = new Error("sin acceso con base-secreta-ejemplo", { cause: new TypeError("firma hmac-del-transporte") })`
+  · Cuando se llama `limpiarError(error)` · Entonces devuelve un `Error` con `name` `"Error"`, `message`
+  `"sin acceso con [oculto]"`, un `stack` que no contiene `base-secreta-ejemplo`, y `cause` con `name` `"TypeError"`
+  y `message` `"firma [oculto]"`; `String(resultado)` y `resultado.cause.stack` no contienen ningún valor ficticio
+  · **Verifica:** `replica/limpiador.test.mjs` › «C8 · un mensaje de error y su causa salen limpios»
+- **C9** · Dado el limpiador de C1 y `protegerConsola(limpiador, { consola, proceso })` con una consola y un proceso
+  simulados que guardan todo lo escrito · Cuando se llama `consola.log("token", { clave: "hmac-del-transporte" })`,
+  `consola.error(new Error("webhook-agenda-falso"))`, `consola.warn`, `consola.info` y `consola.debug` con
+  `"base-secreta-ejemplo"`, `proceso.stdout.write("hmac-del-transporte\n")` y
+  `proceso.stderr.write(Buffer.from("base-secreta-ejemplo"))` · Entonces nada de lo guardado contiene ninguno de los
+  tres valores y cada una de las siete salidas trae `[oculto]`; tras `restaurar()`, los siete métodos son otra vez los
+  originales (`===`) y el proceso simulado no tiene manejadores de `uncaughtException` ni de `unhandledRejection`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C9 · la consola y los flujos de salida pasan por el limpiador»
+- **C10** · Dado un proceso hijo (`spawnSync(process.execPath, ["--input-type=module", "-e", <código>])`, con `env`
+  = `{ PATH, N8N_HMAC_SECRET: "hmac-del-transporte" }`) cuyo código importa `replica/limpiador.mjs` por su URL `file:`
+  absoluta (`pathToFileURL`), crea el limpiador con `process.env`, llama `protegerConsola` y después (a) lanza
+  `new Error(process.env.N8N_HMAC_SECRET)` sin capturar, (b) deja rechazar una promesa con ese error · Cuando termina
+  cada uno · Entonces en los dos casos `stdout` + `stderr` no contienen `hmac-del-transporte`, `stderr` trae `[oculto]`
+  y el código de salida es distinto de 0
+  · **Verifica:** `replica/limpiador.test.mjs` › «C10 · un error sin capturar sale limpio»
+- **C11** · Dado el limpiador de C1 y un `fetchImpl` simulado que guarda cada llamada y responde `new Response("{}")`
+  · Cuando se llama el `fetch` de `protegerFetch(limpiador, fetchImpl)` con (a) la URL
+  `https://pruebas.ejemplo.test/storage/v1/object/replica/` + `encodeURIComponent("paso webhook-agenda-falso")`, el
+  encabezado `apikey: base-secreta-ejemplo` y un cuerpo `Uint8Array` de 4 bytes; y (b) la URL
+  `https://pruebas.ejemplo.test/rest/v1/replica_corridas` con el cuerpo `JSON.stringify({ causa: "hmac-del-transporte" })`
+  · Entonces en (a) la URL guardada no contiene `webhook-agenda-falso`, el `apikey` llega igual y el cuerpo llega byte a
+  byte igual; en (b) el cuerpo guardado es `{"causa":"[oculto]"}`; y cada llamada devuelve la respuesta de `fetchImpl`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C11 · lo que sale por la red hacia el Supabase de pruebas va limpio y con su clave»
+- **C12** · Dado el limpiador de C1 más `registrar("valor-registrado-tarde")`, una página simulada cuyo texto es
+  `"hola hmac-del-transporte y valor-registrado-tarde"`, `ocultar(valores, reemplazo)` que cambia cada valor por el
+  reemplazo en ese texto y `capturar()` que devuelve `Buffer.from(<texto actual>)` · Cuando se llama
+  `capturaLimpia({ limpiador, ocultar, capturar })` · Entonces `ocultar` se llamó una vez, antes que `capturar`, con
+  `"[oculto]"` y con una lista que incluye `hmac-del-transporte` y `valor-registrado-tarde`; `capturar` se llamó una vez
+  y sin argumentos; y la promesa resuelve con un `Buffer` igual a `Buffer.from("hola [oculto] y [oculto]")`
+  · **Respuesta:** issue.md §Respuestas RF-73 · P1 («devuelve los bytes»)
+  · **Verifica:** `replica/limpiador.test.mjs` › «C12 · la imagen del paso se toma con los secretos ya ocultos en la pantalla»
+- **C13** · Dado lo de C12 pero con (a) `ocultar` que rechaza con `new Error("hmac-del-transporte")` y (b) `ocultar` que
+  resuelve y `capturar` que rechaza con `new Error("captura con base-secreta-ejemplo")` · Cuando se llama
+  `capturaLimpia` en cada uno · Entonces (a) la promesa rechaza con un `Error` cuyo `message` es exactamente «No se
+  pudieron ocultar los secretos en la pantalla: la imagen de este paso no se guardó.», sin `cause`, y `capturar` no se
+  llamó; (b) rechaza con un `Error` cuyo `message` es `"captura con [oculto]"`; en los dos, `String(error)` y
+  `error.stack` no contienen ningún valor ficticio
+  · **Respuesta:** issue.md §Respuestas RF-73 · P1 («o lanza»)
+  · **Verifica:** `replica/limpiador.test.mjs` › «C13 · si no se puede ocultar, la imagen no se toma y capturaLimpia lanza»
+- **C14** · Dado `enviar` simulado que guarda cada `(metodo, parametros)` y resuelve `{ result: {} }` · Cuando se llama
+  `ocultarPorCdp(enviar)(["hmac-del-transporte", "comilla\"y\\barra"], "[oculto]")` · Entonces hubo una sola llamada,
+  con método `Runtime.evaluate` y `parametros.expression` de tipo texto; y al evaluar esa `expression` con
+  `vm.runInNewContext(expression, { document, NodeFilter: { SHOW_TEXT: 4 } })`, con un `document` simulado donde
+  `createTreeWalker(document.body, 4)` entrega con `nextNode()` tres nodos `{ nodeValue }` (`"clave hmac-del-transporte"`,
+  `"sin secretos"` y `"otra comilla\"y\\barra"`) y después `null`, y `querySelectorAll("input, textarea")` devuelve
+  `[{ value: "hmac-del-transporte" }]`, quedan `"clave [oculto]"`, `"sin secretos"`, `"otra [oculto]"` y
+  `value` = `"[oculto]"`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C14 · por CDP la pantalla cambia cada valor por [oculto] antes de la imagen»
+- **C15** · Dado `ocultarPorCdp(enviar)` con (a) `enviar` que rechaza con `new Error("sin sesión")` y (b) `enviar` que
+  resuelve `{ result: {}, exceptionDetails: { text: "Uncaught" } }` · Cuando se llama su `ocultar(["x-y"], "[oculto]")`
+  y, aparte, `capturaLimpia({ limpiador, ocultar, capturar })` con ese `ocultar` · Entonces en (a) y en (b) `ocultar`
+  rechaza, y `capturaLimpia` rechaza con el mensaje de C13 (a) sin haber llamado a `capturar`
+  · **Verifica:** `replica/limpiador.test.mjs` › «C15 · si el navegador no confirma que ocultó, no hay imagen»
+- **C16** · Dado el proceso de la prueba, con `console.log`, `process.stdout.write`, `process.stderr.write`,
+  `globalThis.fetch` y `process.listenerCount("uncaughtException")` y `process.listenerCount("unhandledRejection")`
+  guardados · Cuando la prueba hace `await import("./runner.mjs")` · Entonces los cuatro métodos son los mismos (`===`)
+  y las dos cuentas de manejadores no cambiaron
+  · **Respuesta:** issue.md §Respuestas RF-73 · nota («nunca al importar `runner.mjs`», RF-67 · C8)
+  · **Verifica:** `replica/limpiador.test.mjs` › «C16 · importar el runner no instala el limpiador»
+- **C17** · Dado `globalThis.fetch` cambiado por un espía que guarda `(url, opciones)` y responde `new Response("{}")`,
+  una consola y un proceso simulados que guardan todo lo escrito, `env = { N8N_HMAC_SECRET: "hmac-del-transporte" }` y
+  la corrida simulada que `principal` admite por RF-67 · C13, que llama
+  `globalThis.fetch("https://pruebas.ejemplo.test/rest/v1/replica_corridas", { method: "POST", body: JSON.stringify({ causa: "hmac-del-transporte" }) })`
+  y resuelve `ETAPA LISTA` con un resumen `"RESULTADO: ETAPA LISTA — hmac-del-transporte"` · Cuando se llama
+  `principal({ argv: ["--caso", "diagnostico-califica-agenda", "--etapa", "todo", "--ambiente", "dev"], env, consola, proceso, … })`
+  · Entonces el espía recibió una llamada con el cuerpo `{"causa":"[oculto]"}`; lo escrito por la consola y el proceso
+  simulados contiene `RESULTADO: ETAPA LISTA — [oculto]` y no contiene `hmac-del-transporte`; y el proceso simulado
+  tiene un manejador de `uncaughtException` y uno de `unhandledRejection`. Al terminar, la prueba devuelve
+  `globalThis.fetch` al original
+  · **Respuesta:** issue.md §Respuestas RF-73 · nota («dentro de `principal()`»)
+  · **Verifica:** `replica/limpiador.test.mjs` › «C17 · principal protege la consola y la red de la corrida»
+- **C18** · Dado `replica/runner.mjs` de los bloques 1 y 4 · Cuando se corre `spawnSync(process.execPath, ["replica/runner.mjs",
+  "--caso", "hmac-del-transporte", "--etapa", "todo", "--ambiente", "hmac-del-transporte"])` desde la raíz del repo, con
+  `env` = `{ PATH, N8N_HMAC_SECRET: "hmac-del-transporte" }` y `timeout` de 30 s · Entonces el código de salida es 1
+  (`NO CORRIÓ`, RF-67 · C2), la primera línea de `stdout` empieza con `RESULTADO: NO CORRIÓ`, y `stdout` + `stderr` no
+  contienen `hmac-del-transporte` y traen `[oculto]` al menos una vez (la protección se instaló antes de leer los
+  argumentos)
+  · **Verifica:** `replica/limpiador.test.mjs` › «C18 · el runner nombra lo que recibió sin mostrar un secreto»
+- **C19** · Dado el cambio aplicado · Cuando se busca en `replica/runner.mjs` y en `replica/limpiador.mjs` · Entonces
+  `replica/runner.mjs` tiene al menos una línea con `crearLimpiador(`, una con `protegerConsola(`, una con
+  `protegerFetch(` y una que asigna `globalThis.fetch`; y cada `import` de `replica/limpiador.mjs` trae un
+  especificador que empieza con `node:` (ninguno de `src/` ni de un paquete, RNF-10). Se verifica con Grep porque es
+  una propiedad del texto de los módulos
+  · **Verifica:** Grep `crearLimpiador\(|protegerConsola\(|protegerFetch\(|globalThis\.fetch\s*=` en
+  `replica/runner.mjs` (cuatro patrones, al menos una línea cada uno) y Grep `^\s*import\b` en `replica/limpiador.mjs`
+  (cada línea contiene `"node:` o `'node:`)
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** ninguno en este bloque: no escribe en ninguna base, CRM, agenda ni orquestador, y sus pruebas no
-  abren red. Su papel es justo el contrario: impedir escrituras (RN-28, RN-29). Un filtro con un hueco dejaría al runner
-  escribir fuera de `dev` o mandar algo a Meta; por eso C4, C9, C10 y C16 (d) fijan la falla cerrada. Un `alEscribir`
-  que no se llamara dejaría al runner decir `NO CORRIÓ` con `dev` ya tocado: C16 (a) lo fija.
-- **Riesgo de seguridad:** lo que el gate no puede probar es la conducta de un Chromium real (que el dominio `Fetch`
-  intercepte en los `iframe` de otro proceso y en los workers, y que la foto salga completa, diseño §14 L-16). Se mide en
-  la primera corrida real sobre `dev`, en la última tanda. Las anotaciones y el aviso no guardan la query ni el cuerpo:
-  la dirección del `iframe` de Calendly lleva nombre y email (RF-78).
-- **Nivel esperado:** los dos archivos son **bajo** por el contrato de hoy; `replica/navegador.mjs` puede pasar las 400
-  líneas (`frenos.limite_lineas_riesgo`) y subir a **medio**, y el bloque 5 de esta tanda suma la regla `replica/**`
-  (medio, `excepto_tests: true`), así que en el PR de la tanda sale **medio**. El revisor-riesgo puede sostenerlo en
-  medio por juicio: el gate no verifica el filtro contra un Chromium real. **La tanda sale alta** por
-  `factory.config.json` y `package.json` (bloque 5) y `replica/Dockerfile` (bloque 1).
-- **S1** · «Escritura» = todo método que no sea `GET`, `HEAD` ni `OPTIONS` (Spec RF-69 «toda escritura»; diseño §11.3 separa
-  lectura de escritura; `01-spec-RF-74.md` B-06 usa la misma definición). Una lectura hacia otro origen pasa (diseño §11.3:
-  el `iframe` de Calendly se lee).
-- **S2** · «Origen del ambiente» = `URL.origin` exacto (esquema, host y puerto): un subdominio o un puerto distinto es otro
-  origen (diseño §11.1 B-02: «exactamente el del perfil»).
-- **S3** · `facebook.com` incluye sus subdominios (el Pixel envía a `www.facebook.com/tr/`); `connect.facebook.net` es ese
-  host exacto; `calendly.com` incluye sus subdominios, la misma regla de `esOrigenCalendly` (`src/lib/calendly.ts:24`),
-  reescrita en `replica/` porque el runner no importa ese archivo (issue #162).
-- **S4** · Con el script del Pixel bloqueado, los eventos de la app quedan en la cola de `fbq` y no salen a la red: la
-  pestaña anota el intento de carga (`evento: null`) y, si alguna vez sale una llamada a `/tr/`, el evento de su `ev`.
-  Saber qué evento tocaba según las cookies es de la etapa `entrada` (RF-75, #163).
-- **S5** · Los topes (`topeMs`) llegan por parámetro: los números de la cota (12 min) y del tope del servicio (20 min) los
-  fija el runner (RF-67, bloque 1). Este bloque solo garantiza que cada espera corta.
-- **S6** · Node 22 trae `WebSocket` global (`.nvmrc`); `conectarCdp` lo usa por omisión y lo recibe inyectado en la prueba.
-- **S7** · La pestaña recibe un `cdp` ya conectado al navegador (no a una pestaña), crea su destino con
-  `Target.createTarget` y trabaja en modo plano (`flatten`) con el `sessionId` de `Target.attachToTarget`: así un solo
-  transporte sirve a la pestaña, a sus `iframe` y a sus workers (C5, C8).
-- **S8** · La dirección de `production` no aparece en este archivo: el origen llega por parámetro (RN-28, grep de la Spec
-  §7.9). Con `--ambiente production` el runner no abre este navegador (respuesta INT-1 · P1).
-- **S9** · `alEscribir` se llama solo con escrituras que el filtro deja pasar y no decide nada: encender la marca «ya
-  escribió» (RF-67) es de quien lo pasa, el runner por INT-1 · fuente: `01-spec-RF-67.md` línea 74 y respuesta RF-69 · P2.
-  Si `alEscribir` falla, la petición se corta porque una escritura sin aviso haría que el runner informe «no escribió
-  nada» con el ambiente tocado (RNF-09, RF-67).
-- **S10** · Los comandos de C17 no se corrieron al escribir esta spec: los archivos no existen y esta sesión no tiene
-  terminal. Los corre el auditor sobre el cambio.
+- **Riesgo de datos:** ninguna escritura en la base, en el orquestador ni en el portal. `protegerFetch` puede cambiar
+  un cuerpo que sale hacia el Supabase de pruebas o hacia `dev` si trae un secreto: es a propósito (falla cerrada); si
+  ese cuerpo iba firmado, la firma deja de calzar, la app responde 401 y la etapa se detiene sin escribir. Las pruebas
+  usan `fetch`, consola, proceso y CDP simulados, y no abren el `dev` real (RN-32).
+- **Riesgo de seguridad:** es un bloque de seguridad; lo que lo rompería es un camino de salida que no pasa por el
+  limpiador. Límites conocidos, a mirar por el revisor: un valor partido entre dos `write` seguidos no se reconoce; un
+  secreto en otra codificación (base64, JSON con escapes) no se busca; la imagen se protege ocultando los valores en la
+  pantalla antes de tomarla, no editando los píxeles, y la `expression` de C14 solo se prueba con un DOM simulado: que
+  funcione en Chromium se ve en la primera corrida real en `dev`. `principal` no restaura la protección al terminar (el
+  proceso va a salir): una corrida colgada que escribe después del tope de 20 min sigue pasando por el limpiador.
+- **Nivel esperado del bloque:** `medio` por la regla `replica/**` (medio, `excepto_tests: true`) que suma el bloque 5;
+  sin esa regla, `bajo` (lógica pura y tests). La tanda entera sale `alto` por `factory.config.json`, el `package.json`
+  raíz y `replica/Dockerfile` (recepción §Riesgo; `01-spec-RF-67.md` §6): lo aprueba Sergio. Lo subiría: cualquier
+  archivo fuera de `replica/` o un cambio en `src/lib/firma.ts`.
+- **S1** · La prueba de `replica/` corre con el runner de Node (`node --test`), porque `vitest.config.mts` solo incluye
+  `src/**/*.test.ts` y el runner no trae dependencias (RNF-10). El paso del gate que la corre es `replica:check`
+  (bloque 5, RF-82). Fuente: `vitest.config.mts` línea 10; diseño §13.
+- **S2** · «Un secreto que se define después del arranque» se cubre de dos formas: una variable conocida que aparece en
+  `env` después de crear el limpiador (se lee al limpiar) y un valor que se registra a mitad de la corrida
+  (`registrar`, `registrarFirma`). Fuente: RF-73; diseño §13.
+- **S3** · Se ocultan todos los secretos de RNF-02 y RNF-07 si están definidos, no solo los tres que nombra RF-73: RF-73
+  dice «ningún secreto» y la barrera B-09 (RF-74) se ocupa aparte de que no haya secretos de `production` cargados.
+  Fuente: RF-73, RNF-02, RNF-07, diseño §11.1 B-09.
+- **S4** · La clave del Supabase de pruebas se llama `SUPABASE_SECRET_KEY` también en el servicio `replica`. Fuente:
+  `docs/replica-autonoma/04-sesiones-y-ultima-tanda.md` línea 51 y `01-spec-INT-1.md` §3 (`env.SUPABASE_SECRET_KEY`).
+- **S5** · RF-67 nombra en el resumen el ambiente que recibió cuando no es válido (`01-spec-RF-67.md` C2), así que C18
+  ve `[oculto]` en la salida; si el runner no lo nombrara, C18 falla por «sin `[oculto]`» y se revisa contra RF-67 · C2.
+- **S6** · `principal` recibe `env`, `consola` y `proceso` en su objeto de opciones (por omisión `process.env`, `console`
+  y `process`) y escribe el resumen y fija el código por esa `consola` y ese `proceso`: es lo que permite probar C17 sin
+  tocar la consola real de la prueba ni registrar manejadores en su proceso. Se suma a las opciones que RF-67 ya le da
+  (argumentos, reloj y corrida simulada de RF-67 · C13) sin cambiar su comportamiento. Fuente: Respuesta RF-73 · nota
+  (`issue.md` línea 25) y `01-spec-RF-67.md` §4 (`principal(…)` con dependencias inyectadas).
+- **S7** · `capturaLimpia` no recibe ni limpia el rótulo de la imagen: el rótulo `<NN>-<etapa>-<paso>` lo arma RF-68
+  con nombres declarados (`^[a-z0-9]+(-[a-z0-9]+)*$`), y la URL de la subida igual pasa por `protegerFetch`. Fuente:
+  Respuesta RF-73 · P1 («devuelve los bytes o lanza») y `01-spec-RF-68.md` §3 SÍ.
+- **S8** · La firma no se verifica contra `src/lib/firma.ts` en este bloque: para ocultarla basta con su forma
+  (`t=…,v1=<hex>`). Fuente: `src/lib/firma.ts` líneas 1 a 4; el issue pide probar las firmas contra ese archivo, lo que
+  toca a quien las calcula (#164).
 
 ## 7. Preguntas abiertas
-- P1 · `01-spec-INT-1.md` (versión anterior a las respuestas) agrega `alEscribir` a `crearPestana` en su propio SÍ;
-  esta spec lo trae ahora en el bloque 3 porque `01-spec-RF-67.md` línea 74 se lo deja a RF-69. Al rehacer INT-1, esa
-  spec solo lo pasa desde `crearAbridor` y no lo vuelve a crear · **Bloquea:** no · **Se resuelve con:** la spec de
-  INT-1 rehecha (se escribe después de esta, skill `spec-factory` §Tanda).
+- Ninguna. La P1 de la versión anterior (dónde se sube la imagen) la contestó el responsable (`issue.md` línea 24) y
+  está aplicada en §3, C12 y C13.
 
 ## 8. Fuera de la Spec
-- Cortar WebSocket, EventSource y WebRTC que abra la página: no pasan por el dominio `Fetch` de CDP y RF-69 no los nombra.
-  La landing de hoy no los usa.
-- Que el filtro consulte a la guardia de las barreras antes de dejar pasar una escritura de la propia página: la Spec
-  no lo pide (RF-69 bloquea lo de fuera del origen; RF-74 juzga la escritura que la etapa describe).
-- El alto de la ventana emulada (la Spec fija solo el ancho): lo elige el constructor.
+- Ocultar `SUPABASE_URL`: el diseño §4.3 pone «URL y clave» del Supabase de pruebas juntas, pero RF-73 solo nombra «la
+  clave», y la URL se usa para leer y escribir (y aparece en las pruebas). No entra.
+- Un control en el gate que busque secretos en las imágenes ya subidas al bucket: la Spec no lo pide y el job
+  `secretos` solo mira el repo (RN-32).
