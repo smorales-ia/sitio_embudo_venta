@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 162,
+  "fecha": "2027-01-02T01:10:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "verificar como el gate", "util": "si" },
+      { "ruta": "vitest.config.mts", "seccion": "include", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 2 · RF-74", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "El gate en verde no prueba replica/barreras.test.mjs: vitest solo incluye src/**/*.test.ts y ningún paso de gate.completo lo corre.",
+      "firma": "tests/replica-fuera-del-gate",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "ruta": "vitest.config.mts",
+          "linea": 10,
+          "comando": "grep -n include vitest.config.mts",
+          "extracto": "include: [\"src/**/*.test.ts\"],"
+        },
+        {
+          "comando": "node --test replica/barreras.test.mjs",
+          "extracto": "# tests 21 · # pass 21 · # fail 0 (corrido aparte, fuera del gate)"
+        }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Mientras no haya un paso de gate.completo que corra replica/*.test.mjs, el gate no verifica la RF-74; la prueba se corre aparte con node --test replica/barreras.test.mjs. Decisión de la tanda, no de esta sesión.",
+      "severidad": "media",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": []
+    }
+  ]
+}
