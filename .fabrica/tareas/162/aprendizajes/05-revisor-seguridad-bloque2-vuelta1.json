@@ -1,0 +1,119 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T01:18:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea (Vueltas, capturas)", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-74 §3 SÍ (forma del contexto, qué comprueba cada barrera), §5 C5, C6, C8, C18 y §6 «Riesgo de seguridad», S5, S7", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Desvíos (tope de 15 s, sin fetchImpl falla) y Notas para otros bloques", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas RF-74 · P1 y nota, RF-82 · P1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/1/05-rev-seguridad.json", "seccion": "hallazgo bajo sobre evidencia.mjs:21, para contrastar con las barreras (FA-111)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "seccion": "«un script mal apuntado escribe datos reales sin error» → lo que B-03 y B-04 cubren", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§11.1 B-01 a B-10 (líneas 485-494) y §4.1 centinela (línea 141)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "clave solo en el header apikey · Ambiente dev y la réplica · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Secretos (cuáles son solo de n8n / solo del servidor, base de B-09)", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica autónoma fuera de src/ · Pantalla y servidor", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "líneas 73-76: cómo manda la app la clave (apikey; Bearer solo para la JWT antigua), para comparar con B-03", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Alguna regla del brain o de las skills pide `redirect: \"error\"` (o `manual`) en los fetch que llevan la clave de Supabase u otro secreto en una cabecera propia?",
+        "donde_busco": [".claude/skills/plataforma-datos/SKILL.md", "docs/brain/reglas/", "CLAUDE.md", "src/lib/supabase.ts"],
+        "respuesta_hallada_en": "No hay regla; src/lib/supabase.ts tampoco lo fija. Queda como hallazgo bajo de defensa en profundidad en 05-rev-seguridad.json."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un fetch que lleva un secreto en una cabecera propia (apikey) debería ir con redirect: \"error\": en una redirección a otro origen fetch solo quita Authorization, la cabecera propia viaja.",
+      "firma": "secretos/apikey-sigue-redireccion-cross-origin",
+      "alcance": "plataforma:supabase",
+      "candidata_fabrica": true,
+      "sintoma": "replica/barreras.mjs B-03 manda `apikey` al origen de SUPABASE_URL con el redirect por omisión; nada impide que un 3xx la lleve a otro host.",
+      "causa_raiz": "La especificación Fetch trata solo `Authorization` como cabecera que se quita en redirecciones entre orígenes; `apikey` es una cabecera propia de Supabase.",
+      "solucion": "`redirect: \"error\"` en las llamadas de B-03 (o en el fetchImpl que INT-1 inyecta), con un caso de prueba que lo afirme.",
+      "prevencion": "Regla candidata para la skill plataforma-datos: toda llamada a PostgREST o Storage con `apikey` va con `redirect: \"error\"`; vale también para src/lib/supabase.ts.",
+      "evidencia": [
+        { "ruta": "replica/barreras.mjs", "linea": 191, "extracto": "const leads = await contexto.fetchImpl(`${supabase}/rest/v1/leads?select=id&email=eq.${email}&limit=1`, { method: \"GET\", headers: { apikey: contexto.env.SUPABASE_SECRET_KEY, accept: \"application/json\" }, signal: AbortSignal.timeout(ESPERA_RED_MS) });" },
+        { "comando": "grep -n redirect replica/barreras.mjs src/lib/supabase.ts", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-datos/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -L 'redirect: \"error\"' sobre los archivos que contengan `apikey:` en replica/ y src/lib/ debe dar vacío; o un test que afirme `init.redirect === \"error\"` en cada pedido registrado por el fetchImpl espía.",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-74", "RNF-09"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Las causas de una barrera se arman con textos fijos y listas blancas: el nombre de etapa interpolado pasa por /^[\\p{L}\\p{N}_-]{1,40}$/u y los catch descartan el error, así ningún valor de env ni mensaje de excepción llega a la salida.",
+      "firma": "secretos/causas-fijas-sin-valor-de-env-ni-excepcion",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "replica/barreras.mjs", "linea": 119, "extracto": "return typeof etapa?.nombre === \"string\" && /^[\\p{L}\\p{N}_-]{1,40}$/u.test(etapa.nombre) ? etapa.nombre : \"sin nombre\";" },
+        { "ruta": "replica/barreras.mjs", "linea": 185, "extracto": "} catch { return falla(\"B-03\", \"no se pudo leer la salud de la app\"); }" },
+        { "comando": "node --test replica/barreras.test.mjs (C6 y C18)", "extracto": "# tests 21 · # pass 21 · # fail 0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "C18 de replica/barreras.test.mjs: JSON.stringify(falla) no contiene valor-ficticio-* ni «Error», «undefined», «[object», «    at ».",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-74", "RNF-09"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "La batería de grep de secretos, hosts reales, datos personales, .env, archivos de la fábrica y accesos a entorno o red sobre el diff del bloque dio vacío; en barreras.mjs no hay import, process.env, fetch global ni console.",
+      "firma": "secretos/bateria-grep-del-diff-por-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff 3da5945...HEAD -- replica/ | grep -iE 'bearer|x-api-key|sb_secret_|eyJ…|xox[bp]-|ghp_|AKIA…|supabase.co|hubapi.com|railway.app|<ref>|52065410'", "extracto": "(vacío)" },
+        { "comando": "grep -nE 'fetch\\(|globalThis.fetch|process.env' replica/barreras.mjs replica/barreras.test.mjs", "extracto": "(vacío)" },
+        { "comando": "git diff 5bbdf12 HEAD --name-only", "extracto": ".fabrica/tareas/162/04-gate.json · aprendizajes/04-probador-gate-bloque2-vuelta1.json · estado.json · tanda.md" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los mismos comandos sobre el diff de cada bloque siguiente deben seguir dando vacío.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RN-28", "RN-32"]
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "Un hallazgo bajo diferido a un bloque posterior (clave viaja al host de la URL de Supabase sin barrera) se cierra contrastando con lo que ese bloque construyó, no repitiéndolo: B-03 (centinela) + B-06 (solo replica_* y bucket) + B-09 lo cubren sin escribir la ref de producción en el código.",
+      "firma": "factory/hallazgo-diferido-se-contrasta-con-el-bloque-que-lo-atiende",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/bloques/1/05-rev-seguridad.json", "linea": 28, "extracto": "evidencia.mjs:21 · `destino` se arma con `supabase.url` sin comprobar a qué proyecto apunta … la barrera es de RF-74 (B-04) e INT-1" },
+        { "ruta": "replica/barreras.mjs", "linea": 257, "extracto": "if (supabase && url.origin === supabase && RUTAS_MEMORIA.some((ruta) => url.pathname.startsWith(ruta))) { return pasa(); }" },
+        { "ruta": "replica/barreras.mjs", "linea": 198, "extracto": "return falla(\"B-03\", \"el Supabase de pruebas no tiene la fila centinela: puede ser otra base\");" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-74", "RN-28"]
+    }
+  ]
+}

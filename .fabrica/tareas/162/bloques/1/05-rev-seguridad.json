@@ -1,0 +1,66 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": 1,
+  "vuelta": 3,
+  "sha_revisado": "3f30b7e",
+  "sha_codigo": "515d8d689cedf108f38e2263a45c51bd76392334",
+  "resumen": "Vuelta 3 del bloque 1: el código solo cambió en una línea de replica/etapas.mjs (174): la condición que nombra el paso fallido pasa a `pasoFallido && pasoFallido.error === lanzado`, así `correrCadena` ya no lanza TypeError cuando una etapa lanza `undefined` sin paso fallido. Es un endurecimiento de «no lanza por lo que haga una etapa» (falla cerrada): no toca la red, la marca, la pestaña ni la clave, y no abre ninguna puerta. Releídos enteros los nueve archivos de replica/ (código, tests, Dockerfile y package.json). Sin secretos ni formas de secreto en las líneas agregadas del diff completo (grep de sb_secret_, JWT, Bearer, x-api-key, hooks.slack, api_key=, password=, pat-, xox, AKIA, ghp_, BEGIN: vacío); sin hosts ni refs reales en replica/ (ref de producción, portal 52065410, .supabase.co, railway.app, api.hubapi, iapro.cl, graph.facebook, api.brevo, calendly.com: vacío); C20 da 0 y 0; los únicos correos son *@replica.invalid; sin teléfonos ni RUT. En el código sin tests no hay process.env, globalThis.fetch, fetch( directo, console.*, child_process, eval ni spawn: solo process.stdout en `principal`, inyectable (runner.mjs:193). Imports solo node:* y relativos dentro de replica/ (C17 del runner lo vigila). Ningún .env*, .claude/, .github/, hook, script de la fábrica, *.check.mjs, factory.config.json, llave, package.json de la raíz ni lockfile en el diff; ningún \"use client\"; ningún Route Handler ni componente tocado; el Dockerfile sigue sin secretos (C18) y sin cambios desde la vuelta 1. Entre el sha del gate (515d8d6) y HEAD solo cambiaron informes de .fabrica/tareas/162/. Sin adjuntos. Los cuatro hallazgos bajos de las vueltas anteriores siguen en el disco sin cambios de fondo (FA-111; uno cambia de línea 174 → 175) y la spec los difiere a RF-73, RF-74 e INT-1; ninguno nuevo.",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 79,
+      "detalle": "Sin cambios desde la vuelta 2: el contexto envuelto `vivo` cierra `paso` y `antesDeEscribir` tras el corte por cota, pero `contexto.pestana` sigue siendo el objeto vivo del navegador y el paso en curso termina por su cuenta: su `finally` (replica/etapas.mjs:147-150) toma la imagen y la sube al bucket después de que el resumen ya salió. Cuando RF-69 sume `clic`, `escribir` y `marcar` a la pestaña, una etapa cortada podría seguir moviendo la página y `alEscribir` del abridor (runner.mjs:170) encendería la marca con un `NO CORRIÓ` ya impreso. Hoy sin impacto: `supabase` es `null` (línea 121), no hay abridor por omisión y la pestaña de este bloque solo tiene `foto`.",
+      "sugerencia": "Que INT-1, al cerrar la pestaña «al terminar» (su §3 SÍ), la cierre también en el `catch` del corte de `cargadorConCota` (o que el contexto envuelto reemplace `pestana` por un objeto cuyas funciones lanzan «la etapa ya se cortó»), con una prueba que afirme que tras el corte `pestana.foto` y `alEscribir` no tienen llamadas nuevas."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 12,
+      "detalle": "Sin cambios desde la vuelta 1: `production` sigue en `AMBIENTES` y nada del bloque lo rechaza (RN-28). Inofensivo hoy: sin `abrirNavegador` la corrida termina en `NO CORRIÓ` antes de tocar la red (líneas 165-167) y `armarCadena` deja `supabase: null` (línea 121). La spec lo difiere a INT-1 C4 (a) (Respuesta INT-1 · P1).",
+      "sugerencia": "Que el aprobador de INT-1 trate el rechazo de `--ambiente production` antes de abrir el navegador como criterio innegociable, y que el bloque 5 sume la regla de riesgo `replica/**` en factory.config.json."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/evidencia.mjs",
+      "linea": 21,
+      "detalle": "Sin cambios desde la vuelta 1: `destino` se arma con `supabase.url` sin comprobar a qué proyecto apunta, y la clave del encabezado `apikey` (línea 25) viaja al host que traiga esa URL; no hay barrera contra la ref del proyecto de producción (skill plataforma-datos: la fábrica nunca habla con `<ref>.supabase.co`). En este bloque `supabase` es siempre `null`, así que no hay envío posible; la barrera es de RF-74 (B-04) e INT-1.",
+      "sugerencia": "En la guardia (RF-74 / INT-1), rechazar antes de la primera subida una `supabase.url` que no sea la del proyecto de pruebas `embudo-iapro-pruebas`, con su prueba junto a las barreras."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/etapas.mjs",
+      "linea": 175,
+      "detalle": "Sin cambios de fondo (la línea pasó de 174 a 175 por el comentario nuevo de la vuelta 3): el mensaje crudo del error de la etapa (`mensaje(lanzado)`) va a `causa` y a `porEtapa[].causa`; lo mismo en la línea 101 (`notas`, error de `foto`), la 114 (error del cargador) y en replica/runner.mjs:183 y :228 (resumen). En una corrida real un error de `fetch` o del navegador puede arrastrar una URL con parámetros al resumen que se imprime en los logs de Railway. La spec lo reconoce (RF-68 §6) y lo deja al limpiador de RF-73 al unir en INT-1. Hoy sin impacto: no hay etapas reales ni navegador.",
+      "sugerencia": "Que RF-73 pase `limpiarValor` también sobre `porEtapa[].causa` y cada línea de `notas`, no solo sobre el resumen final, con una prueba cuyo error traiga una URL con `?email=` inventado."
+    }
+  ],
+  "revisado": {
+    "archivos_codigo": [
+      "replica/Dockerfile",
+      "replica/package.json",
+      "replica/runner.mjs",
+      "replica/etapas.mjs",
+      "replica/evidencia.mjs",
+      "replica/resultado.mjs",
+      "replica/topes.mjs",
+      "replica/runner.test.mjs",
+      "replica/etapas.test.mjs"
+    ],
+    "cambio_de_la_vuelta": "git show 515d8d6 -- replica/: etapas.mjs +2/-1 (línea 174: `pasoFallido && pasoFallido.error === lanzado` y un comentario); ningún otro archivo de código",
+    "busquedas": [
+      "líneas agregadas del diff completo con forma de secreto (sb_secret_, eyJ…, Bearer <16+>, x-api-key con valor, hooks.slack.com/services, api_key=, password=, pat-, xox[bp]-, AKIA, ghp_, BEGIN) → vacío",
+      "variables *SECRET|*TOKEN|*_KEY|PASSWORD|apikey con valor literal asignado en líneas agregadas de replica/ → vacío",
+      "refs, portal y hosts reales (ref de producción, 52065410, .supabase.co, railway.app, api.hubapi, iapro.cl, graph.facebook, api.brevo, calendly.com) en líneas agregadas de replica/ → vacío",
+      "grep -cE 'railway\\.app|supabase\\.co|iapro\\.cl' replica/runner.test.mjs replica/etapas.test.mjs → 0 y 0 (C20)",
+      "correos, teléfonos y RUT en replica/*.mjs → solo replica-67@replica.invalid y replica-68@replica.invalid",
+      "process.env | globalThis.fetch | fetch( | console. | process.stdout | child_process | eval | new Function | execSync | spawn en replica/*.mjs sin tests → solo runner.mjs:193 (escribir inyectable)",
+      "imports de replica/*.mjs sin tests → solo node:fs, node:url, node:path y ./etapas.mjs, ./evidencia.mjs, ./resultado.mjs, ./topes.mjs; import dinámico solo en cargarEtapa con nombre validado por NOMBRE (etapas.mjs:34-37)",
+      "git diff origin/dev...HEAD --name-only filtrado por .env|.claude/|.github/|scripts/|.check.mjs|factory.config|llave|package.json raíz|pnpm-lock|.fabrica/brain|src/|supabase/|railway.json|nixpacks → solo replica/Dockerfile (esperado, riesgo alto por **/Dockerfile)",
+      "'use client' en líneas agregadas → 0",
+      "git diff 515d8d6 HEAD --name-only → solo .fabrica/tareas/162/ (04-gate.json, aprendizajes/04-probador-gate-bloque1-vuelta3.json, estado.json, tanda.md): el gate probó el código final"
+    ],
+    "adjuntos": "el pedido no trae adjuntos (no existe .fabrica/tareas/162/adjuntos/ ni 00-adjuntos.md; 00-recepcion.md línea 77: «No hay adjuntos en la tarea»)"
+  }
+}

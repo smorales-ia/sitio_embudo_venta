@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 162,
+  "fecha": "2027-01-02T01:34:00Z",
+  "paso": "gate",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "verificar como el gate", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos (FA-131, FA-138, FA-141)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 3 · RF-69 · §5 C1 a C17", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-02",
+      "tipo": "leccion",
+      "resumen": "En el bloque 3, vuelta 2, el gate completo corre en verde (7 pasos) y el filtro de red de replica/navegador.test.mjs (17/17) sigue fuera del gate: test:hooks solo toma .claude/hooks y scripts/fabrica. Se corrió aparte, como en la vuelta 1.",
+      "firma": "tests/replica-fuera-del-gate",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "ruta": "package.json",
+          "comando": "grep -n \"test:hooks\" package.json",
+          "extracto": "\"test:hooks\": \"node --test \\\".claude/hooks/*.check.mjs\\\" \\\"scripts/fabrica/*.check.mjs\\\"\""
+        },
+        {
+          "comando": "node --test replica/navegador.test.mjs",
+          "extracto": "# tests 17 · # pass 17 · # fail 0 (corrido aparte, fuera del gate)"
+        }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Mismo hueco que la vuelta 1: hasta que el bloque 5 agregue la verificación de replica/ al gate, el gate no prueba RF-69. Decisión de la tanda, no de esta sesión.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": []
+    }
+  ]
+}

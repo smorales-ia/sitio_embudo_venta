@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukAV2ZmgaL8HZStjhsJ",
+  "fecha": "2027-01-02T03:50:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 400,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-01",
+      "tipo": "leccion",
+      "resumen": "Una tanda sin llave cuya spec pide cambiar factory.config.json (ruta fija del candado) termina con el bloque PARCIAL y la auditoría en FALLA por el mismo criterio: la spec debió dejar ese cambio como paso del responsable y no como criterio Cn.",
+      "firma": "tanda/criterio-en-ruta-cerrada",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-041", "DF-107", "FA-187"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs reparaciones 162", "extracto": "bloque 5 … C15 pide cambiar factory.config.json … ruta fija del candado sin llave de tanda; auditoría … FALLA" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

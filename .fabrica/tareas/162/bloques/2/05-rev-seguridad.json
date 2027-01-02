@@ -1,0 +1,35 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": 2,
+  "vuelta": 1,
+  "sha_revisado": "a7cb345",
+  "sha_codigo": "5bbdf12ff2700988917b08a32745caf8badb334c",
+  "resumen": "Bloque 2 (RF-74): el diff desde el cierre del bloque 1 (3da5945) trae solo replica/barreras.mjs (416 líneas) y replica/barreras.test.mjs (609), leídos enteros. Entre el sha del gate (5bbdf12) y HEAD solo cambiaron informes de .fabrica/tareas/162/: el gate probó el código final. Sin secretos ni formas de secreto en las líneas agregadas (sb_secret_, JWT, Bearer, x-api-key, hooks.slack, pat-, xox, AKIA, ghp_, ref de producción, portal 52065410, .supabase.co, hubapi, railway.app: vacío); sin hosts ni refs reales; los únicos correos son del dominio reservado ejemplo.test y los valores de prueba son literales «valor-ficticio-*»; sin teléfonos ni RUT. barreras.mjs no tiene ningún import, no lee process.env, no usa el fetch global ni console: toda red entra por fetchImpl y la única que hace es B-03, dos GET sin cuerpo; la clave de Supabase va solo en el header apikey y solo hacia el origen de SUPABASE_URL (la llamada a /api/salud no la lleva). Las causas son textos fijos: nunca copian un valor de env ni el mensaje de una excepción (los catch descartan el error), el nombre de etapa que se interpola pasa por una lista blanca de caracteres (línea 119) y B-09 solo nombra variables. production = solo_lectura está en el código (PERFIL_PRODUCTION, B-04) y en production la guardia no evalúa B-03, así que no hay red ni clave en juego (C8, sin llamadas a fetchImpl). Ningún .env*, .claude/, .github/, hook, script de la fábrica, *.check.mjs, factory.config.json, package.json ni src/ en el diff; nada de cliente ni de capa de servidor. Sin adjuntos (00-recepcion.md línea 77). Nadie importa barreras.mjs todavía (INT-1 lo une). Un solo hallazgo, bajo, de defensa en profundidad.",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/barreras.mjs",
+      "linea": 191,
+      "detalle": "La consulta de la fila centinela manda el header `apikey` (la clave secreta del Supabase de pruebas) con el `redirect` por omisión de fetch (`follow`). Según la especificación Fetch, en una redirección a otro origen solo se quita `Authorization`; una cabecera propia como `apikey` viaja al destino. Si el host de `SUPABASE_URL` respondiera 3xx hacia otro origen, la clave saldría de su origen sin que ninguna barrera lo vea. No es explotable con una configuración sana (el runner controla `SUPABASE_URL` y B-09 vigila las variables), por eso es baja: es defensa en profundidad.",
+      "sugerencia": "Pasar `redirect: \"error\"` en las opciones del `fetchImpl` de B-03 (las dos llamadas, líneas 176 y 191; la lectura de PostgREST y `/api/salud` no redirigen en uso normal), y sumar al test C6 un caso (h) en que `fetchImpl` reciba `init.redirect === \"error\"`. Si prefieren no tocar este bloque, que INT-1 lo fije en el `fetchImpl` que inyecta al crear la guardia."
+    }
+  ],
+  "revisado": {
+    "archivos_codigo": ["replica/barreras.mjs", "replica/barreras.test.mjs"],
+    "busquedas": [
+      "git diff 3da5945...HEAD -- replica/ | grep -iE 'bearer|x-api-key|sb_secret_|pat[_-]?…|hooks.slack|webhook.site|eyJ…|xox[bp]-|ghp_|AKIA…|supabase.co|hubapi.com|railway.app|<ref producción>|52065410' → vacío",
+      "git diff origin/dev...HEAD --name-only --diff-filter=A | grep .env → vacío",
+      "git diff origin/dev...HEAD --name-only | grep -E '^(.claude|.github|scripts/fabrica|factory.config)' → vacío",
+      "correos en líneas agregadas de replica/ del bloque → solo *@replica.ejemplo.test, *@otro.ejemplo.test y variantes de prueba; teléfonos (+56 9, 9xxxxxxxx) y RUT → vacío",
+      "grep -nE 'replica.invalid|iapro.cl|up.railway.app' replica/barreras.mjs replica/barreras.test.mjs → vacío",
+      "grep -nE 'fetch\\(|globalThis.fetch|process.env' replica/barreras.mjs replica/barreras.test.mjs → vacío",
+      "grep -n redirect replica/barreras.mjs → vacío (origen del hallazgo bajo)",
+      "grep -rn barreras replica/*.mjs src | grep -v '^replica/barreras' → vacío (nadie la importa aún)",
+      "git diff 5bbdf12 HEAD --name-only → solo .fabrica/tareas/162/ (04-gate.json, aprendizajes/04-probador-gate-bloque2-vuelta1.json, estado.json, tanda.md)",
+      "node --test replica/barreras.test.mjs → 21 pass, 0 fail, sin red (fetchImpl simulado responde 404 a toda ruta no prevista)"
+    ],
+    "contraste_con_bloque_1": "El bajo de la vuelta 3 del bloque 1 sobre replica/evidencia.mjs:21 (la clave viaja al host que traiga la URL de Supabase sin barrera contra el proyecto de producción) queda cubierto de otra forma por este bloque: B-03 exige la fila centinela en ese Supabase antes de cualquier escritura, B-06 solo deja escribir ahí en /rest/v1/replica_* y /storage/v1/object/replica/, y B-09 rechaza los secretos que solo son de production. No se pide escribir la ref del proyecto en el código.",
+    "adjuntos": "el pedido no trae adjuntos (no existe .fabrica/tareas/162/adjuntos/ ni 00-adjuntos.md; 00-recepcion.md línea 77)"
+  }
+}

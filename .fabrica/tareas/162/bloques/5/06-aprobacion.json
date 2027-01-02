@@ -1,0 +1,16 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "bloque": 5,
+  "pendientes": [],
+  "descartes": [],
+  "deuda": [
+    "[rev-codigo] replica/kit.mjs:135 — revisarFicha solo comprueba que recordatorios sea una lista: en la tanda de recordatorios, exigir que cada recordatorios[i].asunto_clave empiece con PREFIJO_CLAVE y nombrarlo en faltantes, con su caso en kit.test.mjs escrito en la etapa de pruebas (baja)"
+  ],
+  "notas": [
+    "Gate ok sobre a471849; entre ese sha y HEAD solo cambian informes de .fabrica/tareas/162/ (git diff a471849 HEAD --name-only).",
+    "Carril sin-ui: los revisores de seguridad y de código aprueban; ux y ui se omitieron a propósito.",
+    "C1 a C13 en replica/kit.test.mjs. C8, C14 y C15 los midió el aprobador: el grep de C8 sale vacío; node --test replica/**/*.test.mjs 119/119; config.mjs validar OK; gate.completo con replica:check entre test y test:hooks; gate.liviano sin cambios; 16 reglas y la última medio · replica/** · excepto_tests; factory.config.json 7 agregadas y 0 borradas.",
+    "Para el responsable: factory.config.json lo cambió el commit 36c5eb9, una sesión fuera del candado de los agentes que cita tu autorización en el chat del 2-ene-2027; la fábrica no puede comprobarla. El archivo es riesgo alto y el PR lo revisa Sergio igual."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:00:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Candado", "util": "si" },
+      { "ruta": "replica/topes.mjs", "seccion": "conTope", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: leer conTope antes de envolver el contexto confirmó que Promise.race ya deja manejado el rechazo tardío de la etapa cortada, así que el «ya se cortó» no produce un rechazo sin manejar.",
+      "firma": "codigo/leer-antes-de-envolver",
+      "evidencia": [{ "ruta": "replica/topes.mjs", "extracto": "Promise.race([Promise.resolve(promesa), tope])" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Una promesa cortada por tiempo con Promise.race no detiene el trabajo de abajo: si ese trabajo recibe capacidades (escribir, dar pasos), hay que revocarlas al cortar con un contexto envuelto.",
+      "firma": "codigo/corte-por-tiempo-revoca-capacidades",
+      "prevencion": "cargadorConCota envuelve paso y antesDeEscribir con una bandera que se enciende cuando conTope rechaza.",
+      "evidencia": [{ "ruta": "replica/runner.mjs", "extracto": "if (cortada) throw new Error(`la etapa ${nombre} ya se cortó`);" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "friccion",
+      "resumen": "El candado trata como test de la etapa 2 cualquier archivo *.test.mjs que un comando nombre, aunque esté en el scratchpad, y el guardia rechaza rutas con variables: la verificación desechable se corre solo con la ruta literal y sin copiarla por la terminal.",
+      "firma": "factory/candado-scratchpad-test-mjs",
+      "evidencia": [{ "comando": "node --test <scratchpad>/verificar-vuelta2.test.mjs", "extracto": "«v.test.mjs» es un test de la etapa 2 (bajo candado…)" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

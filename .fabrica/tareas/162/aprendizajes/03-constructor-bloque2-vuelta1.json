@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:20:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3 y §5 (C1..C20)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Formas que las pruebas fijan", "util": "si" },
+      { "ruta": "replica/barreras.test.mjs", "util": "si" },
+      { "ruta": "replica/resultado.mjs", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "uso de antesDeEscribir", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125 frente a un criterio que prohíbe importar: antes de reutilizar `replica/resultado.mjs` revisé C19 (solo imports `node:`); repetí las dos constantes con un comentario que apunta al original en vez de importarlas y romper el criterio.",
+      "firma": "codigo/reutilizar-vs-criterio-de-imports",
+      "evidencia": [{ "ruta": "replica/barreras.mjs", "extracto": "Se repiten aquí porque este archivo solo puede usar módulos de Node." }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "En una guardia asíncrona con falla fija, después de cada `await` hay que volver a mirar si otra llamada ya fijó la falla; y lo que decide DETENIDO o NO CORRIÓ (si la escritura cuenta) se calcula antes de esperar la red, no después.",
+      "firma": "codigo/guardia-asincrona-falla-fija",
+      "prevencion": "En un bucle de comprobaciones con `await`, releer el estado compartido tras cada espera y tomar los datos de la entrada antes de la primera.",
+      "evidencia": [{ "ruta": "replica/barreras.mjs", "extracto": "Otra llamada pudo fijar una falla mientras esta esperaba la red." }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: la observación de que B-07 bloquea lecturas hacia la app (un `pedir` GET de las tandas C y D) quedó como nota para INT-1 en 03-construccion.md, sin ampliar la barrera fuera de lo que la spec fija.",
+      "firma": "factory/nota-fuera-de-alcance",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/03-construccion.md", "extracto": "la guardia es solo para escrituras" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}

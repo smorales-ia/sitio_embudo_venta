@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T04:05:00Z",
+  "paso": "construccion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/contexto.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48: medí de nuevo la premisa antes de construir; la decisión ya estaba en la Spec y no se tocó ningún archivo fuera de la carpeta de la tarea.",
+      "firma": "factory/premisa-ya-hecha",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'",
+          "extracto": "salida vacía; los 11 textos de C1 a C7 aparecen en una línea cada uno (9, 323, 324, 325, 329, 341, 351)"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: busqué el texto de la Spec con la herramienta Grep y no nombré su ruta en un comando de Bash, porque es una ruta que el constructor no puede escribir.",
+      "firma": "factory/candado-ruta-en-bash",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "Grep -o sobre docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+          "extracto": "11 coincidencias, una por texto buscado"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

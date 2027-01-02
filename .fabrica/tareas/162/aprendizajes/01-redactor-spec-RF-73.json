@@ -1,0 +1,78 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T00:10:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas (líneas 20 a 33)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "§3, §4 (principal) y C8, C13", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "§3 SÍ (foto, evidencia.mjs)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 SÍ y C9 a C11", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-73, RN-32, RNF-09 a RNF-11", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2 RF-73, §7.9 RN-32, §4 RNF-09 a RNF-11", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Con qué opciones se llama principal() de replica/runner.mjs (cómo se inyectan la consola, el proceso y el env)?",
+        "donde_busco": [".fabrica/tareas/162/01-spec-RF-67.md §4 y C13", "issue.md §Respuestas"],
+        "respuesta_hallada_en": "No está fijado: RF-67 solo dice «principal(…) con dependencias inyectadas»; esta spec suma env, consola y proceso (S6)."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Con la protección dentro de principal() (Respuesta RF-73 · nota), la spec le suma env, consola y proceso inyectables para probarla sin tocar el proceso de la prueba.",
+      "sintoma": "Instalar la protección al importar rompía RF-67 · C8; instalarla dentro de principal sin inyección registraría manejadores de uncaughtException en el proceso de node:test.",
+      "solucion": "principal protege la consola y el proceso por los que escribe el resumen (por omisión console y process); C16 prueba que importar no instala nada y C17 prueba principal con consola y proceso simulados.",
+      "firma": "spec/tanda-proteccion-en-entrada",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 25, "extracto": "La protección de consola y de globalThis.fetch va dentro de principal(), nunca al importar runner.mjs" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El diseño §4.3 trata la URL del Supabase de pruebas como secreto junto con la clave, pero RF-73 solo nombra la clave; la spec no oculta la URL.",
+      "sintoma": "Dos fuentes dicen cosas distintas sobre si SUPABASE_URL de pruebas es secreto; manda la Spec (RF-73).",
+      "solucion": "Queda en §8 Fuera de la Spec; si Sergio quiere ocultarla, basta sumar el nombre a SECRETOS_CONOCIDOS.",
+      "firma": "spec/replica-url-supabase-secreta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-73"],
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 164, "extracto": "| URL y clave del Supabase de pruebas | dev: servicio del sitio y servicio replica |" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 446, "extracto": "por cada secreto conocido (N8N_HMAC_SECRET, CALENDLY_WEBHOOK_SECRET, la clave del Supabase de pruebas)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Una respuesta que cambia el contrato de una función compartida (capturaLimpia: de objeto con bytes nulos a bytes o excepción) obliga a rehacer también las specs que la usan.",
+      "sintoma": "01-spec-INT-1.md C10 y §3 siguen esperando «Sin bytes» y un objeto con nombre y rótulo; la Respuesta RF-73 · P1 fija que capturaLimpia devuelve los bytes o lanza.",
+      "prevencion": "Al rehacer la spec de un bloque con respuestas, listar en el informe qué specs hermanas citan la interfaz cambiada para que se rehagan con ella.",
+      "firma": "spec/tanda-contrato-compartido",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "linea": 72, "extracto": "capturar: () => pestana.foto(), nombre, rotulo })` (RF-73). Sin `bytes`, ese paso no" },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 24, "extracto": "INT-1 envuelve foto(rotulo) con capturaLimpia, que devuelve los bytes o lanza" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

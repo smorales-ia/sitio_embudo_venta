@@ -1,0 +1,141 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T15:05:00Z",
+  "paso": "riesgo",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 2 (secretos) y 3 (pruebas sin servicios reales)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3 SÍ (C15) · §6 Riesgos y supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "historial (reapertura del bloque 5) · desbloqueos", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/5/04-gate.json", "seccion": "pasos (replica:check 119/119) · sha a471849", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/5/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/6/05-rev-seguridad.json", "seccion": "media replica/runner.mjs:379", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/4/06-aprobacion.json", "seccion": "descartes[0]", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/6/06-aprobacion.json", "seccion": "descartes[0]", "util": "si" },
+      { "ruta": ".github/workflows/gate.yml", "seccion": "cabecera: los pasos salen de gate.completo con jq", "util": "si" },
+      { "ruta": "replica/evidencia.mjs", "util": "si" },
+      { "ruta": "replica/ambientes.json", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "B-04 y B-09 (production solo lectura, secretos ajenos)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "En una tanda el script de riesgo marca «cambió después del gate» contra el gate de cada bloque viejo, aunque el gate del último bloque ya probó el código final: 66 motivos de ruido.",
+      "sintoma": "riesgo.mjs origin/dev HEAD da 66 motivos medio «cambió después del gate» con los sha de bloques/1 a 4 y 6; el gate del bloque 5 reabierto (sha a471849) cubre todo: git diff a4718491 HEAD sin la carpeta de la fábrica sale vacío.",
+      "causa_raiz": "El script compara cada 04-gate.json de bloques/<k>/ por separado, en vez de tomar el gate más reciente de la tanda como el que vale.",
+      "prevencion": "En una tanda, comparar solo contra el sha del gate más nuevo (por fecha o por orden de commit) y citar los demás como historia.",
+      "firma": "factory/riesgo-tanda-gates-viejos",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "scripts/fabrica/riesgo.mjs", "comando": "node scripts/fabrica/riesgo.mjs origin/dev HEAD", "extracto": "cambió después del gate: el código que entra no es el que probó (sha 515d8d6 de .fabrica/tareas/162/bloques/1/04-gate.json) … (sin motivo para bloques/5, sha a471849)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs, con estado.json.tanda: quedarse con el 04-gate.json cuyo sha sea ancestro más reciente de HEAD (git merge-base --is-ancestor y git rev-list --count) y emitir el motivo «cambió después del gate» solo contra ese.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El ocultado de la foto manda los valores de los secretos de dev al mundo principal de la página (Runtime.evaluate); el juicio lo sostiene en alto hasta que Sergio elija la salida.",
+      "sintoma": "replica/runner.mjs:379 conecta capturaLimpia con ocultarPorCdp y el limpiador del env; replica/limpiador.mjs:221 arma la expression con la lista de valores como literales JSON.",
+      "causa_raiz": "La spec (RF-73 C12 y C14) fijó el mecanismo: la lista vigente completa en una sola llamada a enviar, sin mundo aislado. El aprobador lo descartó como media, con razón, en los bloques 4 y 6.",
+      "prevencion": "Una spec que esconde secretos en una pantalla no los manda a la página: pide el mundo aislado o limita la lista a lo que se muestra.",
+      "firma": "secretos/valores-al-mundo-de-la-pagina",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-73"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/bloques/6/06-aprobacion.json", "extracto": "descartes[0]: tomarFoto conecta ocultarPorCdp con el limpiador completo del env … Fuera del alcance SÍ" },
+        { "ruta": "replica/limpiador.mjs", "linea": 221 }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla de riesgo alto en riesgo.reglas_proyecto o en riesgo.mjs: líneas agregadas que llaman Runtime.evaluate (o page.evaluate) en un archivo que también usa limpiador.valores() o process.env.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un servicio nuevo de Railway (Dockerfile con Chromium que escribe en el Supabase de pruebas) es un cambio que el gate no puede verificar: solo lo prueba con navegador y fetch simulados.",
+      "sintoma": "replica/Dockerfile define el servicio «replica» del ambiente dev; replica:check corre 119 pruebas con CDP y fetch simulados; ninguna etapa construye la imagen ni abre el Chromium real.",
+      "causa_raiz": "El gate no construye imágenes Docker ni habla con servicios reales (Innegociable 3); la primera prueba real es la activación de Sergio en dev.",
+      "prevencion": "Toda tanda que traiga un Dockerfile nuevo deja en «Pendientes» del PR el paso de Sergio para crear el servicio y la primera corrida vigilada.",
+      "firma": "entorno/servicio-nuevo-sin-verificar",
+      "alcance": "plataforma:railway",
+      "evidencia": [
+        { "ruta": "replica/Dockerfile", "linea": 4, "extracto": "FROM node:22.24.0-bookworm-slim" },
+        { "ruta": ".fabrica/tareas/162/bloques/5/04-gate.json", "extracto": "replica:check: 119/119 pruebas node --test en replica/**/*.test.mjs" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya sale alto por **/Dockerfile; sumar al motivo el texto «servicio nuevo: el gate no construye la imagen» cuando el Dockerfile es un archivo agregado (git diff --diff-filter=A).",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-04",
+      "tipo": "regla_aplicada",
+      "resumen": "El motivo de la pasada anterior («el gate no corre las pruebas de replica/») quedó cerrado: replica:check entró en gate.completo y el gate del bloque 5 lo corrió sobre el código final.",
+      "firma": "factory/codigo-fuera-del-gate",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-82"],
+      "evidencia": [
+        { "ruta": "factory.config.json", "comando": "git diff origin/dev...HEAD -- factory.config.json", "extracto": "+      \"replica:check\", (entre test y test:hooks) · + regla replica/** medio excepto_tests" },
+        { "ruta": ".fabrica/tareas/162/bloques/5/04-gate.json", "extracto": "sha a4718491 · replica:check ok" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs: por cada archivo de prueba agregado, comprobar que lo cubre algún include de vitest.config.* o algún glob de un script de package.json listado en gate.completo; si no, motivo medio «pruebas que el gate no corre».",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-05",
+      "tipo": "hallazgo_revisor",
+      "resumen": "factory.config.json lo cambió una sesión normal con la autorización de Sergio en el chat; el juicio lo sostiene en alto para que él lo confirme en el PR.",
+      "sintoma": "El diff de factory.config.json suma 7 líneas (gate.completo y riesgo.reglas_proyecto), ninguna borrada; estado.json.desbloqueos lo atribuye a una sesión manual.",
+      "firma": "factory/config-cambiada-fuera-del-candado",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/estado.json", "extracto": "desbloqueos[0]: «Lo aplico una sesion normal con la autorizacion explicita de Sergio en el chat del 2-ene-2027»" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya sale alto por factory.config.json; si estado.json trae desbloqueos que nombran ese archivo, el motivo lo dice («cambio manual autorizado en el chat: confirmar en el PR»).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-06",
+      "tipo": "hallazgo_revisor",
+      "resumen": "replica/Dockerfile instala chromium con apt sin versión fija: la imagen del servicio de Railway no es reproducible desde el repo.",
+      "firma": "entorno/dockerfile-apt-sin-version",
+      "alcance": "plataforma:railway",
+      "evidencia": [
+        { "ruta": "replica/Dockerfile", "linea": 8, "extracto": "apt-get install -y --no-install-recommends chromium fonts-liberation" }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'apt-get install[^=]*$' en las líneas agregadas de **/Dockerfile → aviso en el motivo de despliegue (ya alto por **/Dockerfile).",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

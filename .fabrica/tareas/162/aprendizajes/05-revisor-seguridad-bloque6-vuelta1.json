@@ -1,0 +1,141 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T02:55:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea, §Candado", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2, 3 y 6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "INT-1 §3 (tomarFoto, enviar, autorizar), §5 C1–C16, §6 S4–S8", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Desvíos y «Notas fuera de alcance» (pestana.enviar abierto)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/tanda.md", "seccion": "estado de los bloques (5 PARCIAL)", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "§Respuestas INT-1 · P1 y P2, RF-73 · P1, RF-74 · nota", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/4/05-rev-seguridad.json", "seccion": "hallazgo media Runtime.evaluate (FA-111: contrastado con el código de este bloque)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/4/06-aprobacion.json", "seccion": "descartes y deuda «obligatoria para INT-1»", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/aprendizajes/05-revisor-seguridad-bloque4-vuelta1.json", "seccion": "batería de grep para repetirla", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica fuera de src/ · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica (RN-28, RNF-11); clave solo en apikey", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Qué mira cada agente (log de salida por nombre, no valor)", "util": "parcial" },
+      { "ruta": "replica/runner.mjs", "seccion": "entero (468 líneas)", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "entero (254)", "util": "si" },
+      { "ruta": "replica/evidencia.mjs", "seccion": "entero (46)", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "entero (518)", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "entero (416): orden de barreras en arrancar y antesDeEscribir", "util": "si" },
+      { "ruta": "replica/limpiador.mjs", "seccion": "ocultarPorCdp, protegerFetch, capturaLimpia", "util": "si" },
+      { "ruta": "replica/integracion.test.mjs", "seccion": "entero (711)", "util": "si" },
+      { "ruta": "replica/ambientes.json", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/ficha.json", "seccion": "datos del kit (FA-147)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde queda registrada una deuda de seguridad que el aprobador de un bloque difiere «obligatoriamente» al bloque de integración, para que la spec de INT-1 la herede y no se pierda?",
+        "donde_busco": [".claude/skills/fabrica/referencia.md §Tanda", ".fabrica/tareas/162/tanda.md", ".fabrica/tareas/162/01-spec-INT-1.md §2 y §6"],
+        "respuesta_hallada_en": "Solo en bloques/4/06-aprobacion.json → deuda[]; tanda.md no la lista y la spec de INT-1 no la cita: el enganche se construyó tal cual y la deuda llegó a esta revisión sin decisión."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "INT-1 conectó ocultarPorCdp con el limpiador completo: los secretos de dev viajan como literales al mundo principal de la página en cada paso; la deuda del bloque 4 llegó sin decisión.",
+      "sintoma": "runner.mjs:370-371 `capturaLimpia({ limpiador, ocultar: ocultarPorCdp(deLaEtapa?.enviar) })` con el limpiador de `env` (300); limpiador.mjs:221 inserta `limpiador.valores()` en la `expression`; navegador.mjs:72 deja pasar toda lectura a cualquier host (el widget de Calendly corre en el mismo mundo).",
+      "causa_raiz": "La deuda del aprobador del bloque 4 («mundo aislado o no mandar la clave; va en la spec de INT-1 o como pregunta a Sergio») no entró a la spec de INT-1, que fijó el enganche literal de RF-73 · P1; el estado compuso 01-spec.md sin mirar la `deuda[]` del bloque anterior.",
+      "solucion": "Pregunta a Sergio en el PR con tres opciones medidas: mundo aislado (`Page.createIsolatedWorld`), limpiador de pantalla con `env` sin la clave del Supabase ni tokens, o aceptar el riesgo mientras la réplica corra solo en dev. Cambia RF-73 C12/C14 e INT-1 §3: tanda C.",
+      "prevencion": "En una tanda, la `deuda[]` de 06-aprobacion.json de un bloque que nombre «INT-1» o «bloque <k>» debería volcarse al §2 de la spec de ese bloque (o a tanda.md) antes de construirlo: si el redactor no la ve, el constructor la conecta tal cual.",
+      "firma": "secretos/runtime-evaluate-mundo-principal-con-terceros",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 371, "extracto": "capturaLimpia({ limpiador, ocultar: ocultarPorCdp(deLaEtapa?.enviar), capturar: () => deLaEtapa.foto() })" },
+        { "ruta": "replica/limpiador.mjs", "linea": 221, "extracto": "const valores = ${JSON.stringify(lista)};" },
+        { "ruta": ".fabrica/tareas/162/bloques/4/06-aprobacion.json", "linea": 14, "extracto": "[rev-seguridad] … al conectar ocultarPorCdp a la pestaña en INT-1 (bloque 6): evaluar la expression en un mundo aislado … o no mandar a la pantalla la clave del Supabase" },
+        { "comando": "grep -n 'createIsolatedWorld\\|contextId' replica/*.mjs .fabrica/tareas/162/01-spec.md .fabrica/tareas/162/03-construccion.md", "extracto": "(vacío)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "estado.mjs, al componer 01-spec.md de un bloque, falla o avisa si una `deuda[]` de bloques/<j>/06-aprobacion.json nombra ese bloque y la spec no la cita.",
+      "severidad": "media",
+      "confianza": "medida",
+      "fuga": true,
+      "reglas_relacionadas": ["RF-73", "RF-69", "RN-32"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una pestaña con `enviar(metodo, params)` sin lista de dominios CDP deja que cualquier etapa apague el filtro de red (`Fetch.disable`) que sostiene RN-29: el control nace con su propia puerta trasera.",
+      "sintoma": "navegador.mjs:296-299 reenvía cualquier `metodo` en la sesión de la pestaña; la pestaña llega entera a cada etapa (etapas.mjs:173). El único caller real es `Runtime.evaluate` (limpiador.mjs:241).",
+      "causa_raiz": "La spec de INT-1 pidió «enviar(metodo, params), que manda una orden CDP en su sesión» para servir a ocultarPorCdp, sin acotar qué órdenes; el constructor lo vio y lo dejó como nota fuera de alcance.",
+      "solucion": "Rechazar en `enviar` los dominios `Fetch.`, `Target.`, `Emulation.` y `Network.` (o permitir solo `Runtime.`, `DOM.` y `Page.captureScreenshot`) con un caso en la prueba de RF-69; no contradice INT-1 §3 ni C12.",
+      "prevencion": "Cuando una spec agrega a un adaptador de navegador un método genérico («manda cualquier orden»), el criterio dice qué dominios admite: el filtro de red solo vale si nadie más puede tocar `Fetch.*` y `Target.*`.",
+      "firma": "secretos/cdp-enviar-sin-lista-blanca",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 296, "extracto": "enviar: (metodo, params = {}) => { if (cerrada) return Promise.reject(…); return enviar(metodo, params, sesion); }" },
+        { "comando": "grep -rn 'enviar(' replica/*.mjs | grep -v test | grep -v '^replica/navegador.mjs'", "extracto": "replica/limpiador.mjs:241:      respuesta = await enviar(\"Runtime.evaluate\", { expression });" },
+        { "ruta": ".fabrica/tareas/162/03-construccion.md", "linea": 41, "extracto": "`pestana.enviar` deja pasar cualquier orden CDP. Una etapa de #163 o #164 podría mandar `Fetch.disable` …" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/navegador.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba: `pestana.enviar(\"Fetch.disable\")` rechaza y el CDP simulado no recibe esa orden; `pestana.enviar(\"Runtime.evaluate\", …)` sigue pasando con `sessionId` de la pestaña.",
+      "severidad": "media",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-69", "RN-29"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Batería de grep del bloque (secretos, hosts reales, datos personales, permisos, .env) vacía; el sha del gate es el código revisado; 14/14 con 0 llamadas al fetch global; production corta sin red.",
+      "firma": "secretos/bateria-grep-del-diff-por-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff 8c8305e HEAD --name-only ':(exclude).fabrica'", "extracto": "(vacío)" },
+        { "comando": "git diff 3750701..HEAD ':(exclude).fabrica' | grep -E '^\\+' | grep -iE 'sb_secret|bearer|x-api-key|supabase\\.co|railway\\.app|iapro\\.cl|hubapi|NEXT_PUBLIC|eyJ|ghp_'", "extracto": "(vacío: solo nombres de variables y los ficticios de la spec §5)" },
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -E '^(.claude|.github|scripts/fabrica|scripts/brain)|\\.env'", "extracto": "(vacío)" },
+        { "comando": "node --test replica/integracion.test.mjs", "extracto": "# tests 14 · # pass 14 · # fail 0 (C13: llamadasAlFetchGlobal = 0; C4 y C16: production → 0 pedidos, 0 aperturas)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los mismos comandos sobre el diff de cada vuelta siguiente deben seguir dando vacío y 14/14.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RN-28", "RN-32"]
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "Una corrida que envuelve `fetch` con un limpiador debería envolverlo una sola vez, antes de repartirlo: en correrReplica la guardia recibe el `fetchImpl` crudo y solo la cadena recibe el protegido.",
+      "sintoma": "runner.mjs:339 `crearGuardia({ …, fetchImpl })` y runner.mjs:375 `protegido = protegerFetch(limpiador, fetchImpl)` solo para `armarCadena`. Sin fuga hoy: por la CLI `principal` ya envolvió `globalThis.fetch` y las URL de B-03 no llevan secretos.",
+      "solucion": "Crear `protegido` antes de la guardia y pasárselo a las dos.",
+      "prevencion": "Toda dependencia de red que una función reparte a varias piezas se protege en el punto de entrada, no en cada destino.",
+      "firma": "secretos/fetch-protegido-una-sola-puerta",
+      "alcance": "plataforma:node",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 339, "extracto": "const guardia = crearGuardia({ ambiente: args.ambiente, perfiles, env, fetchImpl });" },
+        { "ruta": "replica/runner.mjs", "linea": 375, "extracto": "const protegido = typeof fetchImpl === \"function\" ? protegerFetch(limpiador, fetchImpl) : undefined;" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba en integracion.test.mjs: con un `fetchImpl` espía y un secreto registrado en la URL de salud, la guardia recibe la URL con `[oculto]`.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-73", "RF-74"]
+    }
+  ]
+}

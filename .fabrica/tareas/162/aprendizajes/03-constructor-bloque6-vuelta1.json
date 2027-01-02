@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T02:45:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3, §5 (C1..C16) y §6 (S1..S10)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Lo que las pruebas suponen", "util": "si" },
+      { "ruta": "replica/integracion.test.mjs", "util": "si" },
+      { "ruta": "replica/runner.test.mjs", "seccion": "C7, C9, C11 y C16", "util": "si" },
+      { "ruta": "replica/kit.test.mjs", "seccion": "C3 y C8", "util": "si" },
+      { "ruta": "replica/limpiador.test.mjs", "seccion": "C16 a C18", "util": "si" },
+      { "ruta": "replica/etapas.test.mjs", "seccion": "pestanaEspia y montar", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "crearGuardia y esEscrituraDelLead", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: antes de tocar correr y principal se leyeron las pruebas de los bloques 1, 4 y 5 que los llaman (runner C7 exige origen null, kit C8 prohíbe nombrar el caso en el código, limpiador C17 inyecta correrImpl); por eso la corrida completa es una función nueva que reutiliza los ayudantes y la suite completa siguió en 119/119.",
+      "firma": "codigo/integrar-sin-romper-pruebas-de-bloques",
+      "evidencia": [{ "ruta": "replica/runner.mjs", "extracto": "correrImpl = correrReplica," }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Un rechazo de la guardia que la etapa puede atrapar solo detiene la cadena si la cadena lo recuerda por su cuenta: se guarda el primer rechazo, desde ahí paso y antesDeEscribir lanzan sin ejecutar y, al volver la etapa, el rechazo manda sobre su resultado.",
+      "firma": "codigo/rechazo-que-no-se-puede-atrapar",
+      "prevencion": "Cuando una etapa de terceros recibe un permiso que puede fallar, no confiar en que propague la excepción: cerrar los enganches desde el primer rechazo.",
+      "evidencia": [{ "ruta": "replica/etapas.mjs", "extracto": "// La guardia manda sobre lo que la etapa haya hecho con el rechazo" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Para una hora local en un texto (AAAAMMDD-HHMM) con Intl.DateTimeFormat se usa hourCycle h23 y formatToParts: con hour12 false algunas versiones dan 24 a medianoche.",
+      "firma": "codigo/intl-hora-24-h23",
+      "prevencion": "hourCycle: \"h23\" y leer las partes por tipo, nunca cortar el texto formateado.",
+      "evidencia": [{ "ruta": "replica/runner.mjs", "extracto": "hourCycle: \"h23\"," }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: que pestana.enviar deja mandar Fetch.disable o Target.* y así saltarse el filtro de RF-69 quedó como nota para la tanda C en 03-construccion.md, sin sumarlo al alcance.",
+      "firma": "factory/nota-fuera-de-alcance",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/03-construccion.md", "extracto": "que `enviar` rechace los dominios `Fetch.` y `Target.`" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida",
+      "alcance": "proyecto"
+    }
+  ]
+}

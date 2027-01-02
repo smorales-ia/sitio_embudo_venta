@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "f5ee1ca4eb302c47acd2e18a76f980a343f0b37b",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc sin errores (Types generated successfully)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida: variables _prefijo sin uso, no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "928/928 tests en 73 archivos." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped (node --test)." },
+    { "nombre": "brain:check", "ok": true, "resumen": "sin errores; solo avisos de tamaño en .claude/agents y .claude/hooks/CLAUDE.md (no cuentan)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "118 archivos revisados · 0 errores · 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build compiló; rutas estáticas y dinámicas generadas (gate.entorno de build aplicado)." }
+  ],
+  "fecha": "2027-01-02T12:00:00Z"
+}

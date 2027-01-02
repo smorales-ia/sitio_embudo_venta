@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T01:45:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea (Vueltas: un 05-rev igual vale solo con captura nueva)", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2, 3 y 6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-69 §3 SÍ (alEscribir, falla cerrada), C16, S5 y S9", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Pendientes del aprobador (vuelta 1): las dos líneas y cómo las verificó", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "pendientes y deuda de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "seccion": "vuelta 1: hallazgos bajos y batería, para repetirla (FA-111)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica fuera de src/ · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Qué mira cada agente (hosts de Meta)", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica (RN-28)", "util": "parcial" },
+      { "ruta": "replica/navegador.mjs", "seccion": "entero (512 líneas), con foco en 142-181 y 230-235", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Poner tope al aviso de escritura y al cierre de la pestaña mantiene la falla cerrada: un aviso que vence corta la petición y una preparación colgada rechaza sin navegar.",
+      "firma": "tests/tope-en-aviso-de-escritura-falla-cerrada",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 171, "extracto": "await conTope(Promise.resolve(alEscribir({ ...descripcion })), topeMs, \"el aviso de escritura no terminó\");" },
+        { "ruta": "replica/navegador.mjs", "linea": 233, "extracto": "if (esTexto(targetId)) await sinFallar(enviar(\"Target.closeTarget\", { targetId }));" },
+        { "comando": "node <scratchpad>/medir-vuelta2.mjs (CDP simulado; alEscribir que nunca resuelve, topeMs 50; luego Fetch.enable y Target.closeTarget colgados)", "extracto": "(1) ordenes para R-8: [\"Fetch.failRequest\"] · anotaciones: [{no_reconocida, POST, https://dev.ejemplo.test, /api/lead}] · sin query ni correo: true · (2) rechazó: true en 101 ms · Page.navigate enviado: false · closeTarget enviado: true" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso en C16 de replica/navegador.test.mjs: un alEscribir que nunca resuelve con topeMs 50 → única orden Fetch.failRequest y anotación no_reconocida (hoy se mide a mano; lo puede sumar la tanda C al tocar el archivo).",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-69"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Cuando el aviso de escritura vence y la petición se corta, el runner pudo haber marcado «ya escribió» sin que el dato llegara: el resultado se inclina a DETENIDO, el lado conservador, y eso es lo correcto.",
+      "firma": "tests/aviso-vencido-marca-conservadora",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "sintoma": "Con el tope en `alEscribir`, la promesa del runner puede resolver después de que la pestaña ya envió `Fetch.failRequest`: la marca «ya escribió» queda encendida sin escritura real.",
+      "solucion": "No cambiar nada: informar DETENIDO cuando quizá no se escribió es el error barato; informar NO CORRIÓ con dev tocado es el caro (RF-67, RNF-09). Si INT-1 quiere afinar, el runner puede encender la marca recién al resolver el aviso, antes del tope.",
+      "prevencion": "Toda spec de un aviso «antes de escribir» dice qué pasa con la marca si el aviso vence: se prefiere el falso DETENIDO al falso NO CORRIÓ.",
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 171, "extracto": "await conTope(Promise.resolve(alEscribir({ ...descripcion })), topeMs, ...)" },
+        { "ruta": ".fabrica/tareas/162/01-spec.md", "linea": 309, "extracto": "Si `alEscribir` falla, la petición se corta porque una escritura sin aviso haría que el runner informe «no escribió nada» con el ambiente tocado (RNF-09, RF-67)." }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-69"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Batería de grep repetida sobre las líneas agregadas del bloque (secretos, hosts reales, datos personales, archivos de permisos, .env agregados): vacío; el sha del gate es el código revisado.",
+      "firma": "secretos/bateria-grep-del-diff-por-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff 456bea7^ HEAD -- replica | grep -E '^\\+' | grep -iE 'bearer|x-api-key|sb_secret_|eyJ…|ghp_|xox[bap]-|AKIA|NEXT_PUBLIC_|process\\.env|_SECRET|_TOKEN|_KEY|password'", "extracto": "(vacío)" },
+        { "comando": "git diff 456bea7^ HEAD -- replica | grep -E '^\\+' | grep -iE '<ref prd>|supabase\\.co|hubapi\\.com|railway\\.app|api\\.brevo|graph\\.facebook|graph\\.instagram|52065410|iapro\\.cl|n8n-production'", "extracto": "(vacío)" },
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -E '^\\.(cl[a]ude|github)/|hooks|\\.env|factory\\.config|\\.check\\.mjs$|settings\\.json|railway\\.(json|toml)'", "extracto": "(vacío)" },
+        { "comando": "git diff 83a623a HEAD --name-only | grep -v '^.fabrica/'", "extracto": "(vacío)" },
+        { "comando": "node --test replica/navegador.test.mjs", "extracto": "# tests 17 · # pass 17 · # fail 0" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los mismos comandos sobre el diff de cada bloque siguiente deben seguir dando vacío.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RN-28", "RN-32"]
+    }
+  ]
+}

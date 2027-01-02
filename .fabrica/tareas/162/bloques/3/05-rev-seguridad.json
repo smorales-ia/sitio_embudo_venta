@@ -1,0 +1,35 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": "3/6",
+  "vuelta": 2,
+  "sha_revisado": "83a623ae23e38f97427966c9f31fb4be237dd805",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 68,
+      "detalle": "Sigue igual que en la vuelta 1 (ya está en la deuda de 06-aprobacion.json): el host se compara tal cual sale de `url.hostname` y un nombre con punto final (`www.facebook.com.`, `connect.facebook.net.`) no calza con `esMeta`. Defensa en profundidad, no un hueco hoy: la app carga el Pixel sin punto final (src/lib/pixel.ts:56) y toda escritura fuera del origen exacto sigue cortada.",
+      "sugerencia": "Normalizar con `url.hostname.toLowerCase().replace(/\\.$/, \"\")` y sumar a C2 el caso `GET https://www.facebook.com./tr/` → `pixel`, cuando la tanda C o D toque navegador.mjs."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 193,
+      "detalle": "Sigue igual que en la vuelta 1 (ya está en la deuda): un destino adjunto cuyo filtro falla se suelta con `Target.detachFromTarget` (lo pide C10); el gate no puede probar si un Chromium real lo reanuda sin filtro al quedarse sin sesión.",
+      "sugerencia": "Pendiente de la primera corrida real sobre `dev`: si el destino se reanuda al soltarlo, cambiar C10 a `Target.closeTarget` (falla cerrada, RNF-09). Es un cambio de spec, no del constructor."
+    }
+  ],
+  "revisado": {
+    "diff_vuelta_2": "git diff a88adf2 HEAD ':(exclude).fabrica' → solo replica/navegador.mjs, 2 líneas: 171 (`conTope(Promise.resolve(alEscribir(...)), topeMs, ...)`) y 233 (`enviar(\"Target.closeTarget\", ...)` con tope, igual que cerrar()). navegador.test.mjs no cambió.",
+    "medido_en_scratchpad": "(1) alEscribir que nunca resuelve, topeMs 50, POST al origen del ambiente → única orden para R-8: Fetch.failRequest; anotación {no_reconocida, POST, https://dev.ejemplo.test, /api/lead}; sin utm_source ni el correo. (2) Fetch.enable y Target.closeTarget colgados → crearPestana rechaza en 101 ms con «no se pudo preparar la pestaña: el navegador no respondió Fetch.enable en 50 ms», sin Page.navigate y con Target.closeTarget enviado. Las dos son falla cerrada (RNF-09): una escritura sin aviso nunca sigue, y un aviso que vence corta la petición (si el runner igual marcó «ya escribió», el resultado es DETENIDO, el lado conservador).",
+    "secretos": "git diff 456bea7^ HEAD -- replica, líneas agregadas: bearer, x-api-key, sb_secret_, JWT, ghp_, xox-, AKIA, NEXT_PUBLIC_, process.env, _SECRET, _TOKEN, _KEY, password → vacío",
+    "hosts_reales": "ref de producción, supabase.co, hubapi.com, railway.app, api.brevo, graph.facebook, graph.instagram, portal 52065410, iapro.cl, n8n-production → vacío; los hosts del test son .test, .invalid, 127.0.0.1 y los dominios públicos que el filtro bloquea (facebook, calendly, youtube), sin llamadas reales",
+    "datos_personales": "correos, RUT y celulares en las líneas agregadas → único correo: replica-prueba@replica.invalid (valor de prueba, respuesta RF-82 · P1)",
+    "permisos_fabrica": "git diff origin/dev...HEAD --name-only: ningún archivo de la carpeta de agentes, .github/, hooks, .env*, factory.config.json, *.check.mjs, settings.json ni configuración de despliegue; ningún .env agregado",
+    "gate": "git diff 83a623a HEAD --name-only fuera de .fabrica/ → vacío: el sha de 04-gate.json es el código revisado",
+    "c17": "imports no node: → vacío; require(|import( en navegador.mjs → 0; child_process|net|http|fetch(|new WebSocket( en el test → 0; fetch/process.env/console en los dos archivos → vacío; node --test replica/navegador.test.mjs → 17/17",
+    "verificaciones_del_aprobador": "grep 'cdp.send(\"Target.closeTarget\"' → nada (exit 1); grep 'conTope(Promise.resolve(alEscribir' → línea 171",
+    "adjuntos": "el pedido no trae adjuntos (no existe .fabrica/tareas/162/adjuntos/ ni 00-adjuntos.md)"
+  }
+}

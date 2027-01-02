@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "director",
+  "modelo": "claude-opus-5-5",
+  "sesion": "cse_019NUukBeXc1vFZ2ELexj52o",
+  "fecha": "2027-01-02T15:30:00Z",
+  "paso": "pr",
+  "operacion": {
+    "minutos": 48,
+    "relanzados": [],
+    "bloqueos_guardia": []
+  },
+  "lecturas": { "archivos": [], "no_encontrado": [] },
+  "items": [
+    {
+      "id": "director-reapertura-01",
+      "tipo": "leccion",
+      "resumen": "Un bloque reabierto con todo ya construido fuera de la cadena (C15 aplicado por una sesión aparte) obliga a pasar pruebas, construcción, gate, revisores y aprobador sin nada que hacer: la etapa de pruebas se avanza como «rojo» aunque no haya rojo posible. Conviene un resultado propio para la reapertura ya cumplida.",
+      "firma": "tanda/reapertura-sin-nada-que-construir",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-187"],
+      "fuga": false,
+      "evidencia": [{ "comando": "node scripts/fabrica/estado.mjs avanzar 162 pruebas rojo", "extracto": "OK · pruebas = rojo → etapa: construccion (02-pruebas.md: «Hoy no hay rojo posible»)" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "director-reapertura-02",
+      "tipo": "leccion",
+      "resumen": "issue.mjs escribir reescribe la hora «Recibido» de issue.md aunque el cuerpo no cambie; deja un diff de una línea sin contenido que conviene descartar.",
+      "firma": "issue/escribir-hora-recibido",
+      "alcance": "factory",
+      "reglas_relacionadas": ["DF-047"],
+      "fuga": false,
+      "evidencia": [{ "comando": "git diff -U0 .fabrica/tareas/162/issue.md", "extracto": "-- **Recibido:** 2027-01-02T01:10:47Z / +- **Recibido:** 2027-01-02T14:55:20Z" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
