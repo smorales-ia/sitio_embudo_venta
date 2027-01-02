@@ -1,0 +1,33 @@
+# Bibliotecario · tarea #162 (borrador para el barrido, no es decisión) · 142 ítems, 119 firmas
+«buzón» = alcance factory/plataforma (copia: sin cambio local). Única firma exacta en el registro: `brain/indice` (otro síntoma). † = captura fuera de esquema.
+
+| Ítem | Firma (agrupadas) | ¿Existe? / alias propuesto | Destino (escalera) | Evidencia (captura:línea) |
+|---|---|---|---|---|
+| Gate sin `replica/**/*.test.mjs` | factory/codigo-fuera-del-gate · tests/replica-fuera-del-gate (+ pruebas-, suite-, replica-mjs-, gate-no-*) | nueva; alias entre sí | issue pedido a código (`gate.completo`, paso de Sergio) + bitácora; parte fábrica: buzón | 07-revisor-riesgo.json:33 (alta) · 04-probador-gate-bloque1-vuelta1.json:23 |
+| Spec pide tocar ruta fija sin llave | tanda/criterio-en-ruta-cerrada · factory/spec-con-ruta-fija-sin-llave · config-gate-no-modificado · ruta-fija-en-alcance-si | alias de factory/spec-en-ruta-fija-del-candado (enviada) | suma ocurrencia; si ya se envió, fuga | 09-director.json:20† · 03-constructor-bloque5-vuelta1.json:43† |
+| `replica/**` sin regla de riesgo; Dockerfile | factory/regla-riesgo-carpeta-nueva · spec/replica-riesgo-kit · replica-dockerfile-riesgo-alto · entorno/dockerfile-apt-sin-version | nuevas | issue pedido a código (`riesgo.reglas_proyecto`); apt sin versión: buzón | 07-revisor-riesgo.json:76,93 · 01-redactor-spec-RF-82.json:118 |
+| Secretos evaluados en el mundo de la página (con scripts de terceros) | secretos/runtime-evaluate-mundo-principal-con-terceros · valores-al-mundo-de-la-pagina | nuevas; alias entre sí; fuga marcada | decisión de producto (issue) + bitácora; regla de plataforma: buzón | 05-revisor-seguridad-bloque6-vuelta2.json:79† · 07-revisor-riesgo.json:56 |
+| Deuda diferida por el aprobador no llega a la spec de integración | factory/deuda-de-bloque-no-llega-a-la-spec-de-integracion · replica/deuda-bajas-bloque2-para-int1 | nueva | buzón + bitácora | 06-aprobador-bloque6-vuelta1.json:61† |
+| Corte por tiempo no detiene la tarea / revisar tras cada await | metodo/tope-de-tiempo-no-cancela-la-tarea · corte-revisado-antes-de-la-espera · codigo/corte-* · api/corte-*, marca-encendida-* · tests/tope-sin-cancelar-* | nuevas; alias entre sí | 2+ vueltas: RO candidata (`reglas/tests.md` o tema nuevo) si queda local; plataforma:node: buzón | 06-aprobador-bloque1-vuelta1.json:34† · bloque6-vuelta1.json:36† |
+| Limpieza o camino de error sin tope | metodo/tope-perdido-en-camino-de-limpieza · codigo/espera-sin-tope-* · tests/simulado-sin-silencio | nuevas; alias | buzón + bitácora | 06-aprobador-bloque3-vuelta1.json:33† · 05-revisor-codigo-bloque3-vuelta1.json:23 |
+| `a?.x === b` con ambos undefined; causa mal atribuida | metodo/encadenamiento-opcional-* · codigo/optional-chaining-* · api/encadenado-* · metodo/atribuir-*, api/paso-de-error-* | nuevas; dos grupos | bitácora; node: buzón (posible lint) | 06-aprobador-bloque1-vuelta2.json:33 · vuelta1.json:59 |
+| Rechazo que la etapa puede atrapar | codigo/rechazo-que-no-se-puede-atrapar | nueva | buzón | 03-constructor-bloque6-vuelta1.json:41† |
+| Órdenes CDP sin lista blanca; filtro de host; apikey sigue redirección; limpiador deja pasar tipos | secretos/cdp-enviar-sin-lista-blanca · tests/filtro-host-punto-final · secretos/apikey-sigue-redireccion-* · limpiador-tipos-* · api/limpiador-* | nuevas | verificables con prueba; plataforma: buzón; bitácora | 05-revisor-seguridad-bloque6-vuelta1.json:81 · bloque2-vuelta1.json:41† · bloque3-vuelta1.json:40 |
+| Integración rompe pruebas de bloques; contrato y formas entre specs hermanas | metodo/tanda-int1-* · codigo/integrar-* · spec/tanda-contrato-*, lo-que-te-dejan-* · tanda/interfaz-* · respuesta-firma-sin-forma | alias de tanda/int1-arregla-bloque-cerrado y tanda/choque-entre-specs-hermanas (enviadas) | suma ocurrencias | 01-redactor-spec-INT-1.json:31 · RF-73.json:66 |
+| Arreglo de vuelta sin prueba por candado | metodo/arreglo-de-vuelta-sin-prueba-* · factory/pendiente-sin-prueba | alias de factory/pendiente-de-codigo-sin-test-por-candado | suma ocurrencias | 06-aprobador-bloque3-vuelta2.json:55 |
+| Candado y guardia bloquean comandos inocuos | comandos/candado-ternario-* · guardia-patron-* · factory/candado-scratchpad-test-mjs† · ceguera-grep-* · candado-impide-referencia-* | parientes: factory/candado-regex-en-bash, comandos/grep-secretos-bloqueado-por-guardia | buzón | 08-auditor-ciego.json:85 · 03-constructor-bloque1-vuelta2.json:49† |
+| Filtro de datos personales tapa valores ficticios de las Respuestas | factory/filtro-pii-en-respuestas | nueva | buzón | 01-redactor-spec-RF-82.json:56† |
+| Grep de secretos dispara con ejemplos de las specs | secretos/placeholders-de-specs-* | pariente: secretos/grep-prosa-falso-positivo | suma / buzón | 05-revisor-seguridad-bloque1-vuelta1.json:150 |
+| Índice sin ruta de `replica/` | brain/indice (00-recepcion) | la skill `stack-app` ya la dice; INDICE:36 no | carril reglas `[índice]` + pregunta de batería | 00-recepcion.json:36 |
+| Decisiones de spec de la réplica y datos de plan/diseño desfasados (RN-28, RF-81, email, riesgo) | spec/replica-*, spec/rn28-*, spec/foto-sin-argumento | nuevas | bitácora (1 entrada); dato falso: corregir `docs/replica-autonoma/` por carril reglas | 01-redactor-spec-RF-67.json · INT-1.json · RF-82.json |
+| Reglas aplicadas (FA-125, FA-128, FA-51, grep del diff) | regla_aplicada (varias) | cita | solo contar cita | 03-constructor-*.json · 05-revisor-seguridad-*.json |
+| Resto de bajas (hora h23, mensajes crudos, barrera de production, import dinámico, etc.) | las demás firmas | nuevas | captura; node/plataforma: buzón si traen síntoma, causa y prevención | aprendizajes/*.json |
+
+## Capturas inválidas (`aprendizajes.schema.json`)
+- `04-probador-gate-bloque4-vuelta1.json`: faltan `destino_sugerido`, `severidad`, `confianza`, `verificable_con_codigo`; firma sin dominio/tema. Se salta.
+- Solo forma (`resumen` muy largo, `reglas_relacionadas` con DF/FA/RNF, `tipo` «friccion»): specs RF-67, 69, 74, 82; constructor b1v2, b1v3, b2v1, b3v1, b3v2, b4v1, b5v1, b6v1, b6v2; gate b3v2; seguridad b2v1, b3v2, b4v1, b6v2; aprobador b2v1, b3v1, b3v2, b4v1, b6v1, b6v2; director. Desvío: las dejé incluidas (†) para no perder lecciones; el barrido decide.
+
+## `lecturas.no_encontrado`
+- Índice/tanda A (00-recepcion); forma de `marca` y de `principal()` (RF-67, 68, 73); celular ficticio tapado y specs de #163–#166 (RF-69, 82); ref del Supabase de pruebas (seguridad b1v1).
+- Sin regla de `redirect: "error"` (b2v1); destino CDP soltado (b3v1); scripts de terceros de la página (b4v1); dónde se registra la deuda diferida (b6v1).
+- Quién corre una suite nueva fuera del gate (b6v2); qué pasa si una spec lista `factory.config.json` (08-auditor-ciego).
