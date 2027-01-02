@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2026-12-31T03:00:00Z",
+  "paso": "recepcion",
+  "issue": 174,
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": ".fabrica/tareas/174/issue.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de Spec y de decisiones", "util": "si" },
+      { "ruta": "docs/brain/reglas/spec.md", "seccion": "RO-01", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§1, RF-16, RF-26", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "interfaces, commits", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo; Candado por agente; Tanda con llave", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Qué mira cada agente aquí", "util": "si" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "seccion": "Procedimiento", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cuál es la Interfaz de una tarea que toca solo factory, brain y CI en un proyecto con una sola interfaz APP?",
+        "donde_busco": ["referencia.md §Contrato de riesgo", "reglas-proyecto §Qué mira cada agente", "factory.config.json interfaces"],
+        "respuesta_hallada_en": "referencia.md dice «transversal (factory, brain, CI)»; la skill reglas-proyecto dice «APP (todo)»"
+      },
+      {
+        "pregunta": "¿Qué pasa en el mapa de la Spec con una fila de RF sin columna Estado?",
+        "donde_busco": ["docs/brain/spec-mapa.md cabecera", "docs/brain/INDICE.md fila de estado"]
+      },
+      {
+        "pregunta": "¿Está cerrada la decisión del issue #51 sobre lo que está en dev sin llegar a main?",
+        "donde_busco": ["docs/brain/INDICE.md fila de estado", ".fabrica/tareas/*/issue.md"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "regla_contradictoria",
+      "resumen": "La referencia de la fábrica da «transversal» para factory y CI; la skill reglas-proyecto da «APP (todo)» para la recepción.",
+      "firma": "factory/interfaz-transversal-vs-app",
+      "evidencia": [
+        { "ruta": ".claude/skills/fabrica/referencia.md", "linea": 1, "extracto": "transversal (factory, brain, CI)" },
+        { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "extracto": "Interfaz = APP (todo)" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/fabrica/referencia.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory",
+      "candidata_fabrica": true
+    }
+  ]
+}
