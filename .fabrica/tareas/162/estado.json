@@ -2,8 +2,8 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "pruebas",
-  "vueltas": 0,
+  "etapa": "construccion",
+  "vueltas": 1,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -181,6 +181,12 @@
       "resultado": "bloque 3/6 «navegador a 375 px y filtro de red»: empieza",
       "fecha": "2027-01-02T01:10:35.111Z",
       "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T01:13:14.094Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
     }
   ],
   "tanda": {
@@ -232,7 +238,7 @@
         "resultado": "listo",
         "vueltas": 1,
         "causa": null,
-        "commit": null,
+        "commit": "3b6baf4f0394832e7be9b27135b77664dbf880ba",
         "archivos": [
           "replica/barreras.mjs",
           "replica/barreras.test.mjs"
@@ -245,9 +251,9 @@
           "RF-69"
         ],
         "base": false,
-        "etapa": "pruebas",
+        "etapa": "construccion",
         "resultado": null,
-        "vueltas": 0,
+        "vueltas": 1,
         "causa": null,
         "commit": null,
         "archivos": [

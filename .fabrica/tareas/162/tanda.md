@@ -2,7 +2,7 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** pruebas · **Bloque en curso:** 3/6 «navegador a 375 px y filtro de red»
+- **Fase:** construccion · **Etapa:** construccion · **Bloque en curso:** 3/6 «navegador a 375 px y filtro de red»
 - **Bloques:** 6 · listos 2 · parciales 0 · bloqueados 0 · por hacer 4
 
 ## Bloques
@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | esqueleto, comandos y registro de etapas | RF-67, RF-68 | sí | cerrada | listo | 3 | — |
 | 2 | barreras | RF-74 | no | cerrada | listo | 1 | — |
-| 3 | navegador a 375 px y filtro de red | RF-69 | no | pruebas | — | 0 | — |
+| 3 | navegador a 375 px y filtro de red | RF-69 | no | construccion | — | 1 | — |
 | 4 | limpiador de secretos | RF-73 | no | spec | — | 0 | — |
 | 5 | kit, ambientes y replica:check en el gate | RF-82 | no | spec | — | 0 | — |
 | 6 | integración | INT-1 | no | spec | — | 0 | — |
