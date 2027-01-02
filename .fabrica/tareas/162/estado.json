@@ -6,7 +6,11 @@
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión: sigue bloque 4/6 «limpiador de secretos»",
+    "desde": "2027-01-02T01:38:47.873Z",
+    "ultima": "2027-01-02T01:38:47.873Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -241,6 +245,12 @@
       "resultado": "bloque 4/6 «limpiador de secretos»: empieza",
       "fecha": "2027-01-02T01:38:28.901Z",
       "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/6 «limpiador de secretos»",
+      "fecha": "2027-01-02T01:38:47.873Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
     }
   ],
   "tanda": {
@@ -309,7 +319,7 @@
         "resultado": "listo",
         "vueltas": 2,
         "causa": null,
-        "commit": null,
+        "commit": "485b5d42c547310f7a1c2570bffa0bf4b468aead",
         "archivos": [
           "replica/navegador.mjs",
           "replica/navegador.test.mjs"
