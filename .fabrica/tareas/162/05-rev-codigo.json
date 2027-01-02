@@ -1,19 +1,12 @@
 {
   "revisor": "codigo",
-  "veredicto": "cambios",
+  "veredicto": "aprobado",
   "hallazgos": [
-    {
-      "severidad": "media",
-      "archivo": "replica/etapas.mjs",
-      "linea": 173,
-      "detalle": "Regresión de la vuelta 2 (nace de la sugerencia de la vuelta 1). Si una etapa rechaza con undefined (`throw undefined`, o un `reject()` sin motivo) y ningún paso falló, `pasoFallido?.error === lanzado` es `undefined === undefined`, y `pasoFallido.paso` lanza TypeError. correrCadena deja de cumplir «No lanza por lo que haga una etapa»: no nombra etapa ni paso (RF-68) y, con --email y sin escritura, el runner informa NO CORRIÓ en vez de DETENIDO.",
-      "sugerencia": "`const paso = (pasoFallido && pasoFallido.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? \"correr\";`. `mensaje(undefined)` ya devuelve un texto, no hay que cambiar nada más."
-    },
     {
       "severidad": "baja",
       "archivo": "replica/runner.mjs",
       "linea": 63,
-      "detalle": "El comentario dice que una etapa cortada «no puede escribir después de que el resumen ya salió». Solo se cierran `paso` y `antesDeEscribir`: un paso que ya estaba en curso, o código que use `contexto.pestana` fuera de un paso, puede seguir actuando en la pestaña. Hoy no hay abridor ni etapas, así que no tiene efecto.",
+      "detalle": "Sigue abierto de la vuelta 2: el comentario dice que una etapa cortada «no puede escribir después de que el resumen ya salió». Solo se cierran `paso` y `antesDeEscribir`: un paso que ya estaba en curso, o código que use `contexto.pestana` fuera de un paso, puede seguir actuando. Hoy no hay abridor ni etapas, así que no tiene efecto.",
       "sugerencia": "Acotar el comentario a lo que se cierra («desde el corte no puede abrir otro paso ni avisar una escritura»). Que INT-1 cierre la pestaña al cortar."
     },
     {
@@ -21,7 +14,7 @@
       "archivo": "replica/runner.mjs",
       "linea": 201,
       "detalle": "Sigue abierto de la vuelta 1: terminar() limpia el tope de 20 minutos y no llama a salir. Si queda una etapa cortada con sockets o temporizadores abiertos, el proceso queda vivo sin tope (RNF-10).",
-      "sugerencia": "En terminar(): `setTimeout(() => salir(salida.codigo), 5000)?.unref?.();`."
+      "sugerencia": "En el camino de la corrida terminada, dejar un respaldo sin retener el proceso: `setTimeout(() => salir(salida.codigo), 5000)?.unref?.();`."
     },
     {
       "severidad": "baja",
