@@ -168,7 +168,7 @@ export async function crearPestana({ cdp, origen, topeMs, alEscribir } = {}) {
       }
       if (!esLectura(descripcion.metodo) && typeof alEscribir === "function") {
         try {
-          await alEscribir({ ...descripcion });
+          await conTope(Promise.resolve(alEscribir({ ...descripcion })), topeMs, "el aviso de escritura no terminó");
         } catch {
           anotar("no_reconocida", descripcion);
           return cortar(requestId, sessionId);
@@ -230,7 +230,7 @@ export async function crearPestana({ cdp, origen, topeMs, alEscribir } = {}) {
   } catch (error) {
     cerrada = true;
     sesiones.clear();
-    if (esTexto(targetId)) await sinFallar(cdp.send("Target.closeTarget", { targetId }));
+    if (esTexto(targetId)) await sinFallar(enviar("Target.closeTarget", { targetId }));
     throw new Error(`no se pudo preparar la pestaña: ${error instanceof Error ? error.message : "error desconocido"}`);
   }
 
