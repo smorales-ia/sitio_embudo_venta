@@ -1,0 +1,90 @@
+{
+  "version": 3,
+  "issue": 163,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T17:00:00Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7 (RF-67 a RF-95, RN-28 a RN-38)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§1.2-§1.3 (RF-04, RF-24, RN-01 a RN-05)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§6.2-§6.4 (RF-46, RF-49, RN-17)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§5.2, §6, §6.1, §7", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "Tandas B, C y D", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas RF-69 · P1 y RF-82 · P2", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 NO", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "util": "si" },
+      { "ruta": "replica/kit.mjs", "util": "si" },
+      { "ruta": "replica/kit.test.mjs", "seccion": "C11 y C12 de RF-82", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/recorrido.json", "util": "si" },
+      { "ruta": "replica/casos/diagnostico-califica-agenda/kit/ficha.json", "util": "si" },
+      { "ruta": "src/components/funnel/Funnel.tsx", "util": "si" },
+      { "ruta": "src/content/landing.ts", "seccion": "progreso, preguntas, navegacion, pasoCelular, pasoAgenda, descarte", "util": "si" },
+      { "ruta": "src/content/escritura.ts", "seccion": "preguntas, descarte, flujo", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Cómo cita la ficha un texto de src/content que es una función con argumentos (progreso.texto(actual, total))?",
+        "donde_busco": ["Spec RF-82", "docs/replica-autonoma/01-diseno-construccion.md §7.1", "replica/kit.mjs", "replica/casos/diagnostico-califica-agenda/kit/ficha.json"],
+        "respuesta_hallada_en": "No está: la spec RF-77 fija { clave, actual, total } por pantalla (S4)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La premisa de la recepción («al recorrido del primer kit le falta oferta») era falsa: ya trae oferta diagnostico; medir el archivo evitó un cambio inútil.",
+      "firma": "metodo/premisa-medida",
+      "alcance": "factory",
+      "reglas_relacionadas": ["RF-81"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/163/00-recepcion.md", "linea": 53, "extracto": "RF-81: hay que declararle `oferta`" },
+        { "ruta": "replica/casos/diagnostico-califica-agenda/kit/recorrido.json", "linea": 2, "extracto": "\"oferta\": \"diagnostico\"," }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c '\"oferta\"' replica/casos/diagnostico-califica-agenda/kit/recorrido.json da 1",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_tomada",
+      "resumen": "La ficha no tenía forma para el texto de progreso (una función de src/content); RF-77 fija progreso = lista de { clave, actual, total } por pantalla.",
+      "firma": "spec/ficha-progreso-funcion",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-82", "RN-34", "RF-77"],
+      "evidencia": [
+        { "ruta": "src/content/landing.ts", "linea": 53, "extracto": "texto: (actual: number, total: number) => `Paso ${actual} de ${total}`" },
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 294, "extracto": "pantallas | Por pantalla: título, textos y botones que deben verse, y el texto de progreso | Clave en src/content/*" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/replica-autonoma/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/kit.test.mjs › «RF-77 · C15 · …»",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "En una tanda cuyas specs se escriben a la vez, varios bloques necesitan los mismos métodos de la pestaña: la spec dice «solo lo que falte» y se reutiliza lo del bloque anterior.",
+      "firma": "factory/tanda-archivo-compartido-entre-bloques",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 28, "extracto": "RF-69 · P1: las tandas C y D agregan clic, escribir, marcar, textoDe, focoEn, iframe, bloquear y pedir a crearPestana" },
+        { "ruta": "replica/navegador.mjs", "linea": 122, "extracto": "Las tandas C y D suman métodos a la pestaña." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

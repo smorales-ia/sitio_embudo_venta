@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "fecha": "2027-01-02T16:30:00-03:00",
+  "paso": "recepcion",
+  "issue": 163,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Carpeta de una tarea", "util": "si" },
+      { "ruta": ".fabrica/tareas/163/issue.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "filas de réplica, espejo, salud, cola", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§7 y RF-70 a RF-81", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.2, §7.3, §7.9 (por líneas 437-519)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/02-plan-construccion-tandas.md", "seccion": "Tanda C y D", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§5.2, §5.3", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda, bloques 1 a 6", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "interfaces, riesgo.reglas_proyecto (replica/**)", "util": "si" },
+      { "ruta": "replica/Dockerfile", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "ETAPAS, cargarEtapa", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿El PR de la tanda B (#213) está mezclado en origin/dev? El INDICE no lo dice y sin Bash no lo pude confirmar.",
+        "donde_busco": ["docs/brain/INDICE.md", ".fabrica/tareas/162/estado.json", ".git/logs/refs/remotes/origin/dev"],
+        "respuesta_hallada_en": "no hallada"
+      },
+      {
+        "pregunta": "¿Cómo lee el servicio replica los textos de src/content si su imagen solo copia replica/?",
+        "donde_busco": ["docs/replica-autonoma/01-diseno-construccion.md §7", "replica/Dockerfile"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "recepcion-01",
+      "tipo": "hallazgo_auditor",
+      "resumen": "La imagen del servicio replica solo copia replica/, pero la relectura (RF-70) necesita los textos de src/content.",
+      "sintoma": "El issue pide comparar con los literales de src/content sin copiarlos al runner; el Dockerfile no trae src/content.",
+      "causa_raiz": "El diseño de la réplica no dice cómo llega el literal al servicio.",
+      "solucion": "La spec decide la vía; copiar src/content en el Dockerfile es un cambio de despliegue (riesgo alto).",
+      "prevencion": "Al escribir un requisito que lee otro directorio del repo, revisar qué copia la imagen de despliegue.",
+      "firma": "spec/replica-texto-literal",
+      "alcance": "proyecto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida",
+      "destino_sugerido": "issue_producto",
+      "evidencia": [
+        { "ruta": "replica/Dockerfile", "linea": 13, "extracto": "COPY replica/ replica/" }
+      ]
+    }
+  ]
+}
