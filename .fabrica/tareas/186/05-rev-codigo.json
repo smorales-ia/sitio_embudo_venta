@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": ".fabrica/tareas/186/issue.md",
+      "linea": 37,
+      "detalle": "El resumen del issue dice que «el nombre del negocio y el rol viven solo en Supabase». La Spec (RF-43, línea 324; RF-51, línea 351) dice solo Supabase para el rol; el negocio, con su nombre, se crea en el CRM. La Spec calza con la respuesta original de #66 (RF-43 · P1 y P2): la frase imprecisa es la del resumen y no pide cambiar la Spec.",
+      "sugerencia": "No editar la Spec ni issue.md. En el texto del PR, decir en simple: «el rol queda solo en Supabase; el negocio se crea en HubSpot con el nombre <empresa o persona> · Escritura en un clic»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 526,
+      "detalle": "Supuesto 2 («el negocio no se crea y la cola reintenta»): el fallo suma un intento y la cola deja de reintentar a los 5 (MAX_INTENTOS; la salida queda fallida). Es el límite general de RF-44, ya existía en dev y esta tarea no lo cambia.",
+      "sugerencia": "Sin cambio de código. Si el PR resume el supuesto 2, decir «reintenta hasta 5 veces»."
+    }
+  ]
+}

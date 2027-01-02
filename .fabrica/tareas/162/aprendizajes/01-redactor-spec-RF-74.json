@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T21:10:00-03:00",
+  "paso": "spec",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda, Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-68.md", "seccion": "SÍ, C5 a C8, S1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "NO", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "seccion": "NO, línea 75", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "SÍ (marca ya escribió) y C6", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-74, RF-90, RN-28", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RF-74 (línea 447), RF-90 (488), RN-28 (507)", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "La respuesta RF-74 · nota (sin desde cuenta como escritura del lead) se aplicó como una función exportada esEscrituraDelLead, probada sola (C20), para que RF-68 e INT-1 usen la misma regla en vez de repetirla.",
+      "firma": "spec/replica-escritura-del-lead-una-regla",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 27, "extracto": "Cuenta como escritura del lead solo un antesDeEscribir con desde distinto de supabase o sin desde (falla cerrada)" },
+        { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "linea": 81, "extracto": "la encienden una escritura hacia la app que la guardia autorizó (desde pantalla o fuera_de_pantalla)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep esEscrituraDelLead en 01-spec-RF-68.md y 01-spec-INT-1.md reescritas",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-74", "RF-68", "RF-67"]
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La spec de RF-69 (NO, línea 75) asigna a RF-74 que en production solo haya GET / y GET /api/salud; según la respuesta RF-74 · P1 eso es de RF-90 (#166). RF-74 lo deja en su NO con → #166 · RF-90 · §7.7.",
+      "firma": "spec/replica-lectura-production-es-rf90",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/01-spec-RF-69.md", "linea": 75, "extracto": "y que en production solo haya GET / y GET /api/salud: RF-74" },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 488, "extracto": "RF-90 · Verificación diaria de la configuración … Lee GET /api/salud de los dos ambientes" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep «GET /api/salud» en 01-spec-RF-69.md reescrita: no debe asignarlo a RF-74",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-28", "RF-74", "RF-90"]
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "El hook de ceguera (FA-137) solo marca en un criterio los tokens que contienen .fabrica; la cita «issue.md §Respuestas …» que pide spec-factory §Respuestas no lo dispara.",
+      "firma": "metodo/cita-respuesta-sin-ruta-fabrica",
+      "evidencia": [
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 233, "extracto": "tokens(...).filter((t) => /\\.fabrica/i.test(t))" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "criteriosCiegos sobre un criterio con «issue.md §Respuestas RF-74 · nota» devuelve []",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory",
+      "candidata_fabrica": true
+    }
+  ]
+}

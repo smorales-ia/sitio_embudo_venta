@@ -1,0 +1,19 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "bloque": 4,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "replica/limpiador.mjs:221 — ocultarPorCdp manda la lista completa de valores secretos como literales JSON en un Runtime.evaluate del mundo principal de la página, al alcance del JavaScript de terceros (widget de Calendly); el filtro de red deja salir lecturas a cualquier host (media)",
+      "razon": "La regla no aplica a este bloque: la Spec de la tarea fija el mecanismo. §3 SÍ y C12 exigen que capturaLimpia llame ocultar(limpiador.valores(), OCULTO) con la lista vigente, que incluye N8N_HMAC_SECRET (hmac-del-transporte), lo que descarta la opción (c); C14 exige «una sola llamada» a enviar con Runtime.evaluate, lo que descarta (a) createIsolatedWorld y (b) dominio DOM, que suman llamadas. Además, conectar ocultarPorCdp a la pestaña real está en el Alcance NO de este bloque (→ bloque 6 · INT-1): hoy ninguna página recibe los valores. El propio revisor lo da por no-fuga hoy (secretos solo de dev). Queda como deuda obligatoria para INT-1 y para el PR (ver «deuda»)."
+    }
+  ],
+  "deuda": [
+    "[rev-seguridad] replica/limpiador.mjs:221 — al conectar ocultarPorCdp a la pestaña en INT-1 (bloque 6): evaluar la expression en un mundo aislado (Page.createIsolatedWorld → contextId) o no mandar a la pantalla la clave del Supabase ni los tokens de API; cambia C14 («una sola llamada») y C12 (lista completa), así que va en la spec de INT-1 o como pregunta a Sergio en el PR. Anotarlo en «Pendientes» del PR para la primera corrida real en dev (media, diferida con razón)",
+    "[rev-seguridad · rev-codigo] replica/limpiador.mjs:185-194 — protegerFetch deja pasar sin limpiar un Request como entrada y cuerpos URLSearchParams, FormData o ReadableStream: en INT-1, al envolver el fetchImpl de correr, rechazar lo que no sea string/URL y cuerpo string/binario/null (falla cerrada) o limpiarlos, y sumar el caso a C11 (baja)",
+    "[rev-seguridad · rev-codigo] replica/limpiador.mjs:108 — limpiarValor devuelve sin copiar ni limpiar instancias de clase, Map, Set o URL: cuando #163 arme la fila de replica_corridas, recorrerlas o exigir JSON plano, y sumar un caso con instancia a C7 (baja)",
+    "[rev-codigo] replica/limpiador.mjs:163 — el manejador de error sin capturar sale siempre con 1 (RF-67 reserva 1 para NO CORRIÓ): en INT-1, si se quiere respetar RF-67, que principal pase 3 o 1 según si la corrida ya había escrito (baja)"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/etapas.mjs",
+      "linea": 163,
+      "detalle": "Con el arreglo de la vuelta 2, la etapa cortada por su cota ya no escribe, pero antesDeEscribir de la cadena enciende la marca apenas la guardia responde ok, antes de que sigueViva() corte (replica/runner.mjs:95-96). correrReplica lee la marca después de cerrar la pestaña (replica/runner.mjs:395 y 401): si la guardia responde durante ese cierre, la corrida dice DETENIDO sin haber escrito. Falla hacia el lado prudente y no permite escrituras.",
+      "sugerencia": "Dejarlo como pendiente de la tanda C: encender la marca solo cuando la etapa sigue viva al volver del permiso (p. ej. que cargadorConCota avise del corte a la cadena), con su caso usando mock.timers."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 305,
+      "detalle": "El comentario de correrReplica dice «En orden: argumentos y cotas (RF-67), kit (RF-82)», pero revisarAntesDeAbrir (líneas 159-184) revisa primero el kit y después las cotas. El orden del código es el que ya tenía; solo se nota si fallan los dos a la vez.",
+      "sugerencia": "Cambiar el comentario a «argumentos (RF-67), kit (RF-82), cotas (RF-67), guardia con su arranque (RF-74)»."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/limpiador.mjs",
+      "linea": 108,
+      "detalle": "limpiarValor devuelve el mismo objeto, sin limpiar ni copiar, cuando no es plano ni arreglo ni Error (instancia de clase, URL, Map): un secreto dentro queda en la copia. La spec §3 pide limpiar cada texto recorriendo objetos y arreglos. La consola y el cuerpo de protegerFetch igual lo cubren al salir, y C7 (objetos planos) se cumple.",
+      "sugerencia": "Para un objeto no plano que no sea binario, recorrer su forma serializable (si tiene toJSON, limpiar su resultado; si no, Object.entries). Puede quedar para el bloque INT-1, que es el primer consumidor de limpiarValor."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/limpiador.mjs",
+      "linea": 189,
+      "detalle": "protegerFetch solo limpia un cuerpo string y una URL en texto o URL: un Request como entrada o un cuerpo URLSearchParams pasan sin limpiar. Cumple la spec (cuerpo de texto) y hoy ningún archivo de replica/ los usa.",
+      "sugerencia": "En INT-1, o aquí si hay otra vuelta: pasar URLSearchParams por limpiar(String(body)) y rechazar un Request como entrada (falla cerrada)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/limpiador.mjs",
+      "linea": 163,
+      "detalle": "El manejador de error sin capturar termina siempre con 1 y sin resumen, también si la página ya había escrito (RF-67 reserva 1 para NO CORRIÓ). Ya ocurría antes con el comportamiento por omisión de Node y la spec solo pide un código distinto de 0.",
+      "sugerencia": "Sin cambio en este bloque. En INT-1, si se quiere respetar RF-67, que principal pase el código según marca.encendida (3 o 1)."
+    }
+  ]
+}

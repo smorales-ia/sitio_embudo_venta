@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T12:00:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Bloque 6 de #162: 14 pruebas de integración en rojo porque runner.mjs no une las piezas; las 105 de los bloques 1 a 5 siguen en verde.",
+      "firma": "tests/rojo-por-export-ausente",
+      "evidencia": [
+        { "comando": "node --test \"replica/**/*.test.mjs\"", "extracto": "# tests 119 / # pass 105 / # fail 14" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

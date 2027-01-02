@@ -1,0 +1,107 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T01:05:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea (Vueltas)", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-67 §3 SÍ/NO y §6; RF-68 §3 SÍ y §6 «Riesgo de seguridad»", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Pendientes del aprobador, Desvíos, Notas para los bloques siguientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "pendientes de la vuelta 1", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "seccion": "hallazgos de la vuelta 1 (para contrastar con el disco, FA-111)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica autónoma · Railway", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La bandera `cortada` de la vuelta 2 cierra la escritura tardía: una etapa que pasó su cota ya no puede encender la marca ni correr un paso después del resumen.",
+      "firma": "tests/etapa-cortada-no-escribe-despues",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 77, "extracto": "if (cortada) throw new Error(`la etapa ${nombre} ya se cortó`);" },
+        { "ruta": "replica/runner.mjs", "linea": 95, "extracto": ".catch((error) => { cortada = true; throw error; });" },
+        { "comando": "git show 7e2f49f --stat -- replica/", "extracto": "replica/etapas.mjs | 5 +- · replica/runner.mjs | 33 ++++-" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node --test replica/runner.test.mjs (C12 en verde con el contexto envuelto); el script desechable del constructor (03-construccion.md) afirma marca.encendida === false tras el corte.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-68"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Cerrar `paso` y `antesDeEscribir` tras el corte no cierra la pestaña: el paso en curso aún sube su imagen y, con `clic`/`escribir` (RF-69), la etapa cortada podría mover la página.",
+      "firma": "tests/corte-de-etapa-deja-la-pestana-viva",
+      "alcance": "proyecto",
+      "sintoma": "El contexto envuelto `vivo` conserva `contexto.pestana` tal cual; `tomarFoto` corre en el `finally` del paso en curso después del corte; `alEscribir` del abridor sigue pudiendo encender la marca con el resumen ya impreso.",
+      "prevencion": "Cuando un runner corta una tarea por tope, el corte tiene que alcanzar todos los recursos que escriben (la pestaña y el abridor), no solo las funciones del contexto; INT-1 cierra la pestaña al terminar y debe hacerlo también en el corte.",
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 79, "extracto": "const vivo = { ...contexto, antesDeEscribir: async (escritura) => {…}, paso: async (paso, fn) => {…} };" },
+        { "ruta": "replica/etapas.mjs", "linea": 147, "extracto": "} finally { enCurso = undefined; await tomarFoto(rotulo); }" },
+        { "ruta": "replica/runner.mjs", "linea": 170, "extracto": "pestana = await abrirNavegador({ origen: null, alEscribir: () => marca.encender() });" },
+        { "ruta": ".fabrica/tareas/162/03-construccion.md", "linea": 43, "extracto": "Tras el corte, un paso que estaba en curso termina por su cuenta y su `finally` todavía toma la imagen" }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/runner.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Al cerrar INT-1: una prueba con etapa de cota 1 colgada dentro de un paso; tras tick(60000), pestana.foto y alEscribir no suman llamadas nuevas y la pestaña quedó cerrada.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-69", "RN-28"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "En una vuelta 2, el revisor de seguridad relee el `git show` del commit de la vuelta más los archivos enteros que toca, y comprueba que entre el sha del gate y HEAD solo cambió .fabrica/.",
+      "firma": "factory/revision-de-vuelta-acotada-al-commit",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "solucion": "`git show <sha vuelta> -- <carpeta del código>` da el cambio exacto de la vuelta; `git diff <sha gate> HEAD --name-only` prueba que el gate probó el código final (solo informes después). Los hallazgos heredados se releen contra el disco (FA-111) y se citan con su línea nueva.",
+      "evidencia": [
+        { "comando": "git diff 7e2f49f656c27800c1f1a267a63ced7b65f18c74 HEAD --name-only", "extracto": ".fabrica/tareas/162/04-gate.json · aprendizajes/04-probador-gate-bloque1-vuelta2.json · estado.json · tanda.md" },
+        { "comando": "git diff bd6f268 HEAD --stat -- replica/", "extracto": "replica/etapas.mjs | 5 +- · replica/runner.mjs | 33 ++- · 2 files changed" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": []
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "Los valores de ejemplo de secretos en las specs de una tanda se clasifican por su forma enmascarada (letras a, dígitos 9) sin imprimirlos: solo letras con guiones = inventados.",
+      "firma": "secretos/placeholders-de-specs-en-el-grep-de-la-tanda",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD -U0 -- .fabrica/tareas/162/01-spec-*.md | grep '^+' | grep -oE '(SUPABASE_SECRET_KEY|N8N_HMAC_SECRET|HUBSPOT_TOKEN|META_PAGE_TOKEN|…)[^\"]*\"[^\"]*\"' | awk (letras a, dígitos 9)", "extracto": "N8N_HMAC_SECRET: aaaa-aaa-aaaaaaaaaa (19) · SUPABASE_SECRET_KEY: aaaaa-aaaaaaaa-aaaaaaaa (23) · META_PAGE_TOKEN: aaaaa-aaaaaaaa-aaaa (19) · HUBSPOT_TOKEN: vacío (0) y aaaaa-aaaaaaaa-aaaaaaa (22): todos sin dígitos" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "El mismo comando sobre el diff de la tanda debe seguir dando solo formas sin dígitos ni base64 largo.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": []
+    }
+  ]
+}

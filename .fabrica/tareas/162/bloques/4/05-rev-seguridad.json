@@ -1,0 +1,44 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "cambios",
+  "bloque": "4/6",
+  "vuelta": 1,
+  "sha_revisado": "f5ee1ca4eb302c47acd2e18a76f980a343f0b37b",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "replica/limpiador.mjs",
+      "linea": 221,
+      "detalle": "`ocultarPorCdp` manda la lista completa de valores secretos (`limpiador.valores()`: los secretos de `env`, los registrados y las firmas, incluida la clave del Supabase de pruebas, que nunca se muestra en pantalla) como literales JSON dentro de la `expression` de `Runtime.evaluate`, sin `contextId`: corre en el mundo principal de la página, el mismo donde corre el JavaScript de terceros. El filtro de red del bloque 3 deja pasar toda lectura a cualquier host (replica/navegador.mjs:72, `if (esLectura(verbo)) return permitida()`), así que en el paso de agenda la página carga `https://assets.calendly.com/assets/external/widget.js` (src/lib/calendly.ts:7, src/components/funnel/CalendlyInline.tsx:22) y un script de ese origen podría leer los valores (por ejemplo, reemplazando `String.prototype.split` o `document.createTreeWalker` antes de que corra la `expression`) y sacarlos en un `GET` con query a cualquier host, que el filtro también permite. No es una fuga hoy (proveedor confiable, secretos solo de `dev`, la clausura es transitoria) y la Spec RF-73 · C14 fija el mecanismo (un solo `Runtime.evaluate` con los valores como literales JSON), por eso no es `alta`; pero choca con el innegociable 2 de CLAUDE.md (los secretos no van al cliente) y se puede cerrar sin cambiar lo que ve la cámara.",
+      "sugerencia": "Decisión para INT-1 (bloque 6) o para el responsable, porque C14 cuenta exactamente una llamada: (a) evaluar la `expression` en un mundo aislado (`Page.createIsolatedWorld` → `executionContextId`), donde los prototipos de la página no alcanzan a los del limpiador; o (b) hacer el reemplazo desde el runner con el dominio `DOM` (`DOM.getDocument` + `DOM.performSearch`/`DOM.setNodeValue`), sin entregar los valores al JavaScript de la página; o, como mínimo, (c) mandar a la pantalla solo lo que puede aparecer en ella (firmas y valores registrados), nunca la clave del Supabase ni los tokens de las API. Mientras se decide, el aprobador puede dejarlo en deuda con la razón «diseño de la Spec C14; secretos solo de dev» y anotarlo en el PR para la primera corrida real."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/limpiador.mjs",
+      "linea": 185,
+      "detalle": "`protegerFetch` solo limpia una entrada `string` o `URL` y un cuerpo `string`: un `Request` como entrada y un cuerpo `URLSearchParams`, `FormData` o `ReadableStream` pasan sin limpiar (medido con valores inventados: el secreto llega en la URL y en el cuerpo del `Request`, en el `URLSearchParams` y en el `FormData`). Hoy ningún archivo de `replica/` construye un `Request` ni esos cuerpos (grep `new Request|URLSearchParams|FormData|ReadableStream|fetch\\(` en replica/*.mjs sin tests → vacío), y la spec §3 solo fija «la URL y el cuerpo de texto»; el constructor lo dejó anotado en 03-construccion.md. Defensa en profundidad, no un hueco hoy.",
+      "sugerencia": "Falla cerrada (RNF-09) cuando INT-1 o #163 conecten el `fetchImpl`: rechazar con un `Error` limpio («el pedido no se puede limpiar») toda entrada que no sea `string` o `URL` y todo cuerpo que no sea `string`, `Uint8Array`/`Buffer`, `null` o `undefined`; o limpiar `URLSearchParams` por `toString()` y `Request` por `url` + `text()`. Agregar el caso a C11."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/limpiador.mjs",
+      "linea": 108,
+      "detalle": "`limpiarValor` devuelve sin copiar ni limpiar cualquier objeto que no sea plano ni arreglo ni `Error`: una instancia de clase, un `Map` o una `URL` con un secreto adentro salen iguales (medido con valores inventados: el secreto sigue en `detalle` de la instancia, en el `Map` y en `JSON.stringify(url)`). Hoy nadie llama `limpiarValor` (lo usará #163 para la fila de `replica_corridas`) y `protegerFetch` igual limpia el cuerpo `string` al salir, así que no es una fuga; el constructor lo anotó en 03-construccion.md.",
+      "sugerencia": "Cuando #163 arme la fila: recorrer toda instancia con `Object.entries` (no solo `Object.prototype`/`null`), convertir `URL` a `href` limpio y `Map`/`Set` a arreglos, o exigir en la spec de RF-72 que la fila sea JSON plano (`structuredClone` + `JSON.parse(JSON.stringify(...))` antes de limpiar). Agregar un caso con una instancia a C7."
+    }
+  ],
+  "revisado": {
+    "diff_bloque_4": "git diff 9a1318a..HEAD ':(exclude).fabrica' → replica/limpiador.mjs (nuevo, 247 líneas), replica/limpiador.test.mjs (nuevo, 517) y replica/runner.mjs (+20/−5: import del limpiador, `env`/`consola`/`proceso` en `principal`, protección antes de leer argumentos, `proceso.exitCode`). Los tres leídos enteros.",
+    "gate": "git diff f5ee1ca HEAD --name-only fuera de .fabrica/ → vacío: el sha de 04-gate.json es el código revisado. node --test replica/limpiador.test.mjs → 18/18.",
+    "secretos": "git diff 9a1318a..HEAD -- replica, líneas agregadas: sb_secret_, JWT (eyJ…), pat-, Bearer, x-api-key, hooks.slack, webhook.site, <ref>.supabase.co, api.hubapi → vacío; las coincidencias con `.env` son `process.env` (referencias, no archivos). Los valores de prueba son los ficticios de baja entropía que fija la spec §5 (minúsculas y guiones); la firma de C3 se calcula con node:crypto en la prueba. Ningún `.env*` agregado (git diff origin/dev...HEAD --name-only | grep -i .env → vacío).",
+    "datos_personales": "RUT, +56 9, correos de gmail/hotmail/iapro en las líneas agregadas → vacío. Hosts de las pruebas: pruebas.ejemplo.test.",
+    "permisos_fabrica": "git diff origin/dev...HEAD --name-only | grep -E '^(.claude|.github|scripts/fabrica)' → vacío; sin hooks, guardia, settings ni configuración de despliegue.",
+    "rnf_10": "imports de replica/limpiador.mjs: líneas 5 y 6, `node:buffer` y `node:util`; nada de src/ ni de un paquete. C19 en runner.mjs: líneas 203 (`crearLimpiador(`), 204 (`protegerConsola(`) y 205 (`protegerFetch(` y `globalThis.fetch =`).",
+    "falla_cerrada": "capturaLimpia (200-211): si `ocultar` rechaza no llama a `capturar` y lanza el mensaje fijo sin `cause`; si `capturar` rechaza, lanza el error limpio. ocultarPorCdp (239-245): rechaza con mensaje propio, sin copiar `exceptionDetails` (podría traer un valor). limpiarError (86-95): copia solo `name`, `message`, `stack` y `cause`; otras propiedades propias del error (`code`, `response`, datos) se descartan, no se filtran.",
+    "consola_y_proceso": "protegerConsola (125-178): log/info/warn/error/debug por `util.format` + `limpiar`; stdout/stderr.write en texto y en Uint8Array; `uncaughtException` y `unhandledRejection` escriben `inspect(error)` limpio por stderr y salen con 1. Los métodos de consola que no envuelve (`dir`, `trace`, `table`) igual escriben por los `write` envueltos. `escribir` por omisión de `principal` resuelve `proceso.stdout.write` al llamarse, así que usa el envuelto.",
+    "pruebas_sin_red_ni_env_real": "C10 y C18 lanzan procesos hijos con `env: { PATH, N8N_HMAC_SECRET: <ficticio> }` (no heredan el ambiente real); C17 cambia `globalThis.fetch` por un espía y lo restaura en `finally`; consola y proceso simulados (EventEmitter). Ningún fetch real. runner.test.mjs · C16 (bloque 1) sigue llamando `principal` sobre el proceso real: apila la protección dos veces sobre el proceso de esa prueba (node:test aísla por archivo); no filtra nada, lo anotó el constructor.",
+    "limites_que_la_spec_ya_nombra": "medido y confirmado: un secreto con comilla queda visible con escape JSON (`clave\\\"rara`); un valor partido entre dos `write` y otra codificación (base64) no se reconocen. Están en la spec §6 y no se repiten como hallazgo.",
+    "adjuntos": "el pedido no trae adjuntos (no existe .fabrica/tareas/162/adjuntos/ ni 00-adjuntos.md).",
+    "medicion": "node <scratchpad>/medir-limpiador.mjs <raíz>: (1) Request → url y cuerpo traen el secreto: true/true; (2) URLSearchParams → true; (3) FormData → true; (4) limpiarValor: instancia/Map/URL → true/true/true; (5) escape JSON visible → true."
+  }
+}

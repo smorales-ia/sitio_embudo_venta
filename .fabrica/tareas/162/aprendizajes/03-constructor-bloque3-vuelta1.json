@@ -1,0 +1,75 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:40:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3, §5 (C1..C17) y §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Formas que las pruebas fijan", "util": "si" },
+      { "ruta": "replica/navegador.test.mjs", "util": "si" },
+      { "ruta": "replica/topes.mjs", "util": "parcial" },
+      { "ruta": "replica/runner.mjs", "seccion": "correr · abrirNavegador", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "crearAbridor y crearPestana", "util": "si" },
+      { "ruta": "replica/Dockerfile", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/comandos.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125 frente a un criterio que prohíbe importar: `conTope` de `replica/topes.mjs` se repitió en `navegador.mjs` con un comentario al original, porque C17 solo admite imports `node:`.",
+      "firma": "codigo/reutilizar-vs-criterio-de-imports",
+      "evidencia": [{ "ruta": "replica/navegador.mjs", "extracto": "la misma forma de `topes.mjs` · conTope" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "Con un WebSocket que dispara a la vez `on<tipo>` y los oyentes de `addEventListener`, usar solo uno de los dos caminos; si no, cada mensaje se procesa dos veces.",
+      "firma": "codigo/websocket-doble-oyente",
+      "prevencion": "Registrar con `addEventListener` si existe y caer a `on<tipo>` solo si no.",
+      "evidencia": [{ "ruta": "replica/navegador.mjs", "extracto": "if (typeof socket.addEventListener === \"function\") socket.addEventListener(tipo, fn);" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Al anotar una petición sin su query, la ruta de una URL que no es http o https (data:, blob:) trae el contenido mismo: se anota solo el esquema.",
+      "firma": "seguridad/ruta-de-url-no-web",
+      "prevencion": "Tomar `pathname` solo si el esquema es http: o https:.",
+      "evidencia": [{ "ruta": "replica/navegador.mjs", "extracto": "return { metodo: verbo, origen: url.protocol, ruta: null };" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: el riesgo de soltar con `Target.detachFromTarget` un destino sin filtro (que en un Chromium real podría correr sin filtro) y el `--no-sandbox` del contenedor quedaron como notas en 03-construccion.md, sin cambiar lo que C10 y C15 fijan.",
+      "firma": "factory/nota-fuera-de-alcance",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/03-construccion.md", "extracto": "la alternativa fail-closed es cerrar ese destino" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida",
+      "alcance": "factory"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "issue": 162,
+  "fecha": "2027-01-02T01:34:54Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 3 · RF-69", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un pendiente del aprobador corregido en la vuelta 2 queda sin prueba de regresión: el candado impide al constructor sumarla.",
+      "firma": "factory/pendiente-sin-prueba",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "ruta": "replica/navegador.mjs",
+          "linea": 171,
+          "extracto": "await conTope(Promise.resolve(alEscribir({ ...descripcion })), topeMs, \"el aviso de escritura no terminó\");"
+        },
+        {
+          "comando": "node --test replica/*.test.mjs",
+          "extracto": "tests 74, pass 74, fail 0 (los mismos 74 casos de la vuelta 1)"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-67", "RF-69"]
+    }
+  ]
+}

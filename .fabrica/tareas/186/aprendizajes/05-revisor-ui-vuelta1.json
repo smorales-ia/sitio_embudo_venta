@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T04:53:27Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/186/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/04-gate.json", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/186/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

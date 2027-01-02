@@ -1,0 +1,9 @@
+{
+  "name": "embudo-iapro-replica",
+  "private": true,
+  "type": "module",
+  "description": "Réplica autónoma del embudo (Spec §7): runner sin dependencias, solo Node 22 y un Chromium por CDP.",
+  "engines": {
+    "node": ">=22"
+  }
+}

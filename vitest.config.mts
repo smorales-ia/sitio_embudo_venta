@@ -7,6 +7,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    // Las pruebas de `scripts/brain/` vienen de la fábrica y están escritas para vitest: sin este
+    // segundo patrón no las corre nadie (`test:hooks` es `node --test` y no puede con ellas).
+    include: ["src/**/*.test.ts", "scripts/brain/*.test.mjs"],
   },
 });

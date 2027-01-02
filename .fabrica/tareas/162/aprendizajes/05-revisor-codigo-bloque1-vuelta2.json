@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T00:39:30Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-67 corte y RF-68 antesDeEscribir (búsqueda)", "util": "si" },
+      { "ruta": "CLAUDE.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Comparar `x?.error === lanzado` da verdadero cuando ambos son undefined y el acceso siguiente lanza TypeError.",
+      "firma": "api/encadenado-opcional-compara-undefined",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "replica/etapas.mjs", "linea": 173 }],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Caso: una etapa rechaza con undefined sin pasos fallidos; la cadena no lanza y nombra el paso correr.",
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

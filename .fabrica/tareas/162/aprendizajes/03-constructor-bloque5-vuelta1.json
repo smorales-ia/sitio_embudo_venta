@@ -1,0 +1,77 @@
+{
+  "version": 3,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T02:40:00-03:00",
+  "paso": "construccion",
+  "issue": 162,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": ".claude/hooks/candado.mjs", "seccion": "FIJAS", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3, §4, §5 (C1..C15) y §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "Lo que las pruebas suponen", "util": "si" },
+      { "ruta": "replica/kit.test.mjs", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "correr", "util": "si" },
+      { "ruta": "replica/runner.test.mjs", "seccion": "vaciar · C12 · C15", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§4.1, §6, §7, §9.4 y §16.3", "util": "si" },
+      { "ruta": "src/lib/supabase.ts", "seccion": "toLeadRow", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "toHubSpotProperties", "util": "si" },
+      { "ruta": "src/lib/calificacion.ts", "seccion": "pasoTrasPreguntas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Tabla FIJAS del candado: la spec pedía cambiar factory.config.json (C15) y la tanda no tiene llave en origin/dev; no se tocó ni se rodeó, se declaró BLOQUEADO con el cambio exacto para el responsable y el resto del bloque siguió (FA-189).",
+      "firma": "factory/ruta-fija-en-alcance-si",
+      "evidencia": [{ "ruta": ".claude/hooks/candado.mjs", "extracto": "['factory.config.json', 'configuración de la factory: solo con el OK del responsable del proyecto (ADR-028)']" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "leccion",
+      "resumen": "El redactor de una tanda sin llave puso factory.config.json en el alcance SÍ y en «Archivos a tocar» del bloque del constructor: el bloque nace bloqueado. La spec podría marcarlo como paso del responsable desde el inicio.",
+      "firma": "factory/spec-con-ruta-fija-sin-llave",
+      "prevencion": "Al redactar, cruzar §4 contra la tabla FIJAS de candado.mjs y, sin llave, mover esas filas a un paso del responsable.",
+      "evidencia": [{ "ruta": ".fabrica/tareas/162/01-spec.md", "extracto": "| `factory.config.json` | modificar | `replica:check` en `gate.completo`" }],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: se leyó runner.test.mjs antes de insertar la validación del kit en correr; sus pruebas con setTimeout simulado vacían con 25 setImmediate, así que el lector se hizo síncrono para no sumar E/S asíncrona antes de que arranque la etapa, y la suite siguió 105/105.",
+      "firma": "codigo/sin-io-asincrona-antes-de-relojes-simulados",
+      "evidencia": [{ "ruta": "replica/runner.test.mjs", "extracto": "for (let i = 0; i < 25; i++) await new Promise((r) => setImmediate(r));" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "plataforma:node"
+    },
+    {
+      "id": "constructor-04",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-51: los valores de la ficha del primer kit salen de quien los escribe (toLeadRow, toHubSpotProperties, pasoTrasPreguntas), no de la suposición: tras califica el paso queda «agenda» y el consentimiento en HubSpot viaja como texto «false».",
+      "firma": "proyecto/ficha-desde-el-escritor",
+      "evidencia": [{ "ruta": "src/lib/calificacion.ts", "extracto": "return resultado === \"califica\" ? \"agenda\" : \"preguntas\";" }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    }
+  ]
+}

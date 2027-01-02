@@ -1,0 +1,16 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [],
+  "verificado": {
+    "gate": "04-gate.json ok: true en el sha 620eb75; entre ese sha y HEAD (ef94449) solo cambiaron archivos de .fabrica/tareas/186/ (git diff --name-only 620eb75 HEAD)",
+    "revisores": "los 4 del carril completo corrieron en la vuelta 1 (capturas 05-revisor-*-vuelta1.json): seguridad, ux y ui aprobado sin hallazgos; codigo aprobado con 2 bajas que quedan como deuda (texto del PR, sin cambio de código ni de Spec)",
+    "criterios": "C1 a C7: cada frase aparece 1 vez en docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (Grep: líneas 9, 323, 324, 325, 329, 341 y 351; «**de los destinos» 1 vez). C8: git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica' sale vacío",
+    "nota_carril": "§4 de la spec sin filas: alcance.mjs calcula el carril completo, pero el diff no trae código, pantalla ni servidor; sin tests de la etapa 2 por diseño (02-pruebas.md)",
+    "deuda_baja": [
+      "[rev-codigo] .fabrica/tareas/186/issue.md:37 — en el texto del PR decir «el rol queda solo en Supabase; el negocio se crea en HubSpot con el nombre <empresa o persona> · Escritura en un clic»",
+      "[rev-codigo] src/lib/salidas.ts:526 — si el PR resume el supuesto 2, decir «reintenta hasta 5 veces» (MAX_INTENTOS, ya existía en dev)"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T00:00:00-03:00",
+  "paso": "pruebas",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda y Candado por agente", "util": "si" },
+      { "ruta": "replica/runner.mjs", "util": "si" },
+      { "ruta": "replica/runner.test.mjs", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Las 18 pruebas nuevas se validaron con una implementación desechable en el scratchpad: el rojo es solo por el módulo y la conexión que faltan.",
+      "firma": "tests/validar-rojo-con-referencia-desechable",
+      "evidencia": [
+        { "comando": "node --test replica/limpiador.test.mjs", "extracto": "# tests 18 / # pass 0 / # fail 18" },
+        { "comando": "node --test <scratchpad>/ref162b4/replica/limpiador.test.mjs", "extracto": "# pass 18 / # fail 0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    }
+  ]
+}
