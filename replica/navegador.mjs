@@ -15,6 +15,8 @@ const ALTO_MOVIL = 812;
 const LECTURAS = Object.freeze(["GET", "HEAD", "OPTIONS"]);
 const ESQUEMAS_WEB = Object.freeze(["http:", "https:"]);
 const PATRONES = Object.freeze([Object.freeze({ urlPattern: "*", requestStage: "Request" })]);
+/** Las órdenes CDP que `pestana.enviar` deja pasar: hoy solo la de `ocultarPorCdp` (issue #162 · INT-1). */
+const ORDENES_DE_LA_PESTANA = Object.freeze(["Runtime.evaluate"]);
 const EVENTO_PIXEL = /^[A-Za-z0-9_]{1,64}$/;
 const ESPERA_CONEXION_MS = 15_000;
 
@@ -292,9 +294,14 @@ export async function crearPestana({ cdp, origen, topeMs, alEscribir } = {}) {
       return Buffer.from(respuesta.data, "base64");
     },
 
-    /** Manda una orden CDP en la sesión de la pestaña, con el mismo tope (issue #162 · INT-1; la usa `ocultarPorCdp`). */
+    /**
+     * Manda una orden CDP en la sesión de la pestaña, con el mismo tope (issue #162 · INT-1; la usa `ocultarPorCdp`).
+     * Solo admite las órdenes de `ORDENES_DE_LA_PESTANA`: otra rechaza sin mandar nada, para que una etapa no pueda
+     * apagar el filtro ni soltar un `iframe` (RF-69, RNF-09: falla cerrada).
+     */
     enviar: (metodo, params = {}) => {
       if (cerrada) return Promise.reject(new Error("la pestaña está cerrada"));
+      if (!ORDENES_DE_LA_PESTANA.includes(metodo)) return Promise.reject(new Error("la pestaña no admite esa orden"));
       return enviar(metodo, params, sesion);
     },
 

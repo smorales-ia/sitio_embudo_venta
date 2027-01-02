@@ -89,9 +89,12 @@ function cargadorConCota(cargar, etapas) {
         };
         const vivo = {
           ...contexto,
+          // Se mira antes y después de esperar el permiso: si la cota vence mientras la guardia lee, no se escribe.
           antesDeEscribir: async (escritura) => {
             sigueViva();
-            return contexto.antesDeEscribir(escritura);
+            const permiso = await contexto.antesDeEscribir(escritura);
+            sigueViva();
+            return permiso;
           },
           paso: async (paso, fn) => {
             sigueViva();
@@ -149,6 +152,39 @@ function lineasDeCadena(cadena) {
 }
 
 /**
+ * Lo que se revisa antes de abrir el navegador o llamar a la red, igual en `correr` y en `correrReplica`: el kit del
+ * caso (RF-82, nombra lo que falte) y que las etapas pedidas quepan en la cota de la corrida (RF-67). Devuelve
+ * `{ ok: true, kit }` o `{ ok: false, paso: "kit" | "cotas", lineas }`.
+ */
+function revisarAntesDeAbrir(args, etapas) {
+  const kit = cargarKit(args.caso);
+  if (!kit.ok) {
+    return {
+      ok: false,
+      paso: "kit",
+      lineas: [
+        `Causa: el kit del caso ${citar(args.caso)} no está completo`,
+        ...kit.faltantes.map((faltante) => `- ${faltante}`),
+      ],
+    };
+  }
+
+  const cotas = resolverEtapas(args.etapa, etapas).map((e) => e?.cota);
+  if (!cubreCota(cotas)) {
+    const suma = sumaCotas(cotas);
+    const cuanto = Number.isFinite(suma) ? `suman ${minutos(suma)}` : "traen una cota inválida";
+    return {
+      ok: false,
+      paso: "cotas",
+      lineas: [
+        `Causa: las etapas pedidas ${cuanto} y no caben en la cota de la corrida, de ${minutos(COTA_CORRIDA_MIN)}`,
+      ],
+    };
+  }
+  return { ok: true, kit: kit.kit };
+}
+
+/**
  * Corre una vez: lee los argumentos, valida el kit del caso, revisa las cotas, abre el navegador y corre la cadena. Devuelve
  * `{ resultado, codigo, resumen }` y nunca se rechaza. Sin guardia ni red: la corrida completa es `correrReplica`. Su
  * abridor por omisión es el de `crearAbridor()` (Respuesta RF-69 · P2).
@@ -166,22 +202,8 @@ export async function correr({
   if (!args.ok) return salidaDe(NO_CORRIO, [`Causa: ${args.causa}`]);
 
   // Spec RF-82: el kit se valida antes de abrir el navegador o llamar a la red, y lo que falte se nombra.
-  const kit = cargarKit(args.caso);
-  if (!kit.ok) {
-    return salidaDe(NO_CORRIO, [
-      `Causa: el kit del caso ${citar(args.caso)} no está completo`,
-      ...kit.faltantes.map((faltante) => `- ${faltante}`),
-    ]);
-  }
-
-  const cotas = resolverEtapas(args.etapa, etapas).map((e) => e?.cota);
-  if (!cubreCota(cotas)) {
-    const suma = sumaCotas(cotas);
-    const cuanto = Number.isFinite(suma) ? `suman ${minutos(suma)}` : "traen una cota inválida";
-    return salidaDe(NO_CORRIO, [
-      `Causa: las etapas pedidas ${cuanto} y no caben en la cota de la corrida, de ${minutos(COTA_CORRIDA_MIN)}`,
-    ]);
-  }
+  const previa = revisarAntesDeAbrir(args, etapas);
+  if (!previa.ok) return salidaDe(NO_CORRIO, previa.lineas);
 
   if (typeof abrirNavegador !== "function") {
     return salidaDe(NO_CORRIO, ["Causa: no hay cómo abrir el navegador"]);
@@ -313,28 +335,14 @@ export async function correrReplica({
     const args = leerArgumentos(argv, etapas);
     if (!args.ok) return antesDelNavegador("argumentos", [`Causa: ${args.causa}`]);
 
-    const kit = cargarKit(args.caso);
-    if (!kit.ok) {
-      return antesDelNavegador("kit", [
-        `Causa: el kit del caso ${citar(args.caso)} no está completo`,
-        ...kit.faltantes.map((faltante) => `- ${faltante}`),
-      ]);
-    }
-
-    const cotas = resolverEtapas(args.etapa, etapas).map((e) => e?.cota);
-    if (!cubreCota(cotas)) {
-      const suma = sumaCotas(cotas);
-      const cuanto = Number.isFinite(suma) ? `suman ${minutos(suma)}` : "traen una cota inválida";
-      return antesDelNavegador("cotas", [
-        `Causa: las etapas pedidas ${cuanto} y no caben en la cota de la corrida, de ${minutos(COTA_CORRIDA_MIN)}`,
-      ]);
-    }
+    const previa = revisarAntesDeAbrir(args, etapas);
+    if (!previa.ok) return antesDelNavegador(previa.paso, previa.lineas);
 
     const perfiles = esObjeto(ambientes) ? Object.values(ambientes) : [];
     const perfil = perfiles.find((p) => esObjeto(p) && p.nombre === args.ambiente);
     const email =
       args.email ?? (textoLleno(perfil?.marca) ? `${args.caso}-${selloDeChile(reloj.ahora())}@${perfil.marca}` : undefined);
-    const lead = { email, nombre: kit.kit.recorrido?.contacto?.nombre };
+    const lead = { email, nombre: previa.kit.recorrido?.contacto?.nombre };
 
     const guardia = crearGuardia({ ambiente: args.ambiente, perfiles, env, fetchImpl });
     const arranque = await guardia.arrancar(lead);
