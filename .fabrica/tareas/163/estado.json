@@ -1,0 +1,24 @@
+{
+  "id": "163",
+  "titulo": "Tanda: réplica C · entrada, contacto y preguntas, con relectura y reanudación",
+  "rama": "fabrica/163-replica-c-entrada-contacto",
+  "etapa": "recepcion",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2027-01-02T16:20:04.424Z",
+      "sesion": "cse_019NUuk79Bt3yKZHq33z4Xx8"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [],
+    "bloque_actual": 1,
+    "bloques": []
+  }
+}
