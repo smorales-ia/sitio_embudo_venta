@@ -2,11 +2,15 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "cerrada",
-  "vueltas": 2,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": "alto",
   "bloqueo": null,
-  "espera": null,
+  "espera": {
+    "motivo": "relevo de sesión · reabierta: C15 arreglado en la rama: factory.config.json ahora trae el paso replica:check en gate.completo (entre test y test:hooks) y la regla de riesgo replica/** (medio, excepto_tests). Lo aplico una sesion normal con la autorizacion explicita de Sergio en el chat del 2-ene-2027, porque ADR-028 reserva ese archivo al responsable y el candado se lo impide a los agentes. Verificado: config.mjs validar OK, gate.completo con el paso en su lugar, la regla presente, pnpm replica:check 119/119 y pnpm test:hooks 1027/1027 sin fallas. C1 a C14 ya estaban construidos y en verde.",
+    "desde": "2027-01-02T14:41:45.942Z",
+    "ultima": "2027-01-02T14:41:45.942Z"
+  },
   "historial": [
     {
       "etapa": "recepcion",
@@ -397,10 +401,22 @@
       "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/213",
       "fecha": "2027-01-02T03:41:12.030Z",
       "sesion": "cse_019NUukAV2ZmgaL8HZStjhsJ"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reabierta: C15 arreglado en la rama: factory.config.json ahora trae el paso replica:check en gate.completo (entre test y test:hooks) y la regla de riesgo replica/** (medio, excepto_tests). Lo aplico una sesion normal con la autorizacion explicita de Sergio en el chat del 2-ene-2027, porque ADR-028 reserva ese archivo al responsable y el candado se lo impide a los agentes. Verificado: config.mjs validar OK, gate.completo con el paso en su lugar, la regla presente, pnpm replica:check 119/119 y pnpm test:hooks 1027/1027 sin fallas. C1 a C14 ya estaban construidos y en verde. · se reabren los bloques 5",
+      "fecha": "2027-01-02T14:41:45.942Z",
+      "sesion": "cse_019NUuk9MDk9KHo5Y3imJepj"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/6 «kit, ambientes y replica:check en el gate»: empieza",
+      "fecha": "2027-01-02T14:41:45.945Z",
+      "sesion": "cse_019NUuk9MDk9KHo5Y3imJepj"
     }
   ],
   "tanda": {
-    "fase": "cerrada",
+    "fase": "construccion",
     "rfs": [
       "RF-67",
       "RF-68",
@@ -410,7 +426,7 @@
       "RF-82",
       "INT-1"
     ],
-    "bloque_actual": 6,
+    "bloque_actual": 5,
     "bloques": [
       {
         "k": 1,
@@ -496,11 +512,11 @@
           "RF-82"
         ],
         "base": false,
-        "etapa": "bloqueada",
-        "resultado": "parcial",
-        "vueltas": 1,
-        "causa": "construccion: C15 pide cambiar factory.config.json (replica:check en gate.completo y regla replica/** en riesgo), ruta fija del candado sin llave de tanda; C1 a C14 construidos y en verde",
-        "commit": "37507015426a34e8def0d3aa99082cb775ba3800",
+        "etapa": "pruebas",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
         "archivos": [
           "factory.config.json",
           "package.json",
@@ -534,12 +550,19 @@
           "replica/runner.mjs"
         ]
       }
-    ],
-    "auditoria": {
-      "veredicto": "FALLA",
-      "integracion": "PASA",
-      "desde": "2027-01-02T03:37:52.252Z"
-    }
+    ]
   },
-  "issue_huella": "405431dfd0ac50e3"
+  "issue_huella": "405431dfd0ac50e3",
+  "desbloqueos": [
+    {
+      "fecha": "2027-01-02T14:41:45.942Z",
+      "arreglo": "C15 arreglado en la rama: factory.config.json ahora trae el paso replica:check en gate.completo (entre test y test:hooks) y la regla de riesgo replica/** (medio, excepto_tests). Lo aplico una sesion normal con la autorizacion explicita de Sergio en el chat del 2-ene-2027, porque ADR-028 reserva ese archivo al responsable y el candado se lo impide a los agentes. Verificado: config.mjs validar OK, gate.completo con el paso en su lugar, la regla presente, pnpm replica:check 119/119 y pnpm test:hooks 1027/1027 sin fallas. C1 a C14 ya estaban construidos y en verde.",
+      "reabierta": {
+        "etapa": "cerrada",
+        "bloques": [
+          5
+        ]
+      }
+    }
+  ]
 }
