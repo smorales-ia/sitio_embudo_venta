@@ -1,0 +1,17 @@
+{
+  "nivel": "bajo",
+  "motivos": [
+    "juicio: .fabrica/tareas/186/** — bajo — sin subida: el diff contra origin/dev son 25 archivos, todos en la carpeta de la tarea; fuera de .fabrica la lista sale vacía (ni la Spec, ni el mapa, ni src/, supabase/, n8n/, content/legal/ ni archivos de la fábrica). Sin escrituras a Supabase, HubSpot ni n8n, sin secretos ni autenticación, sin lógica nueva que pida test. El aprobador no descartó ningún hallazgo (descartes vacío); los de rev-codigo son 2 bajas."
+  ],
+  "auto_merge": true,
+  "script": {
+    "nivel": "bajo",
+    "auto_merge": true,
+    "motivos": [],
+    "lineas": 0,
+    "lineas_fabrica": 1060,
+    "lineas_tests": 0,
+    "archivos": 25,
+    "confirmacion": null
+  }
+}

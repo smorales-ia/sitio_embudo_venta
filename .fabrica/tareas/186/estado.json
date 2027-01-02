@@ -1,0 +1,120 @@
+{
+  "id": "186",
+  "titulo": "[decisión] ¿Paso a la Spec tus respuestas de la tanda A y confirmas sus 5 supuestos?",
+  "rama": "fabrica/186-paso-spec-respuestas-tanda",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "bajo",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada",
+      "fecha": "2027-01-01T23:49:23.505Z",
+      "sesion": "cse_019NUuk96yVACvoqWeSDbyk6"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "BLOQUEADO: recepcion: decisión de producto — ¿confirmas los 5 supuestos de la tanda A de escritura (#66) y autorizas pasar a la Spec 0.4.0 las respuestas de RF-43, RF-44, RF-51 y RN-15?",
+      "fecha": "2027-01-01T23:50:33.713Z",
+      "sesion": "cse_019NUuk96yVACvoqWeSDbyk6"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "desbloqueada: Sergio confirmó el sí en el chat y la decisión YA ENTRÓ a la Spec 0.4.0 con el PR #214 (mergeado a dev el 1-ene 20:46): RF-42 (conserva la oferta al volver a /empezar), RF-43 (rol solo en Supabase; correo y redes solo arman), RF-44 (las salidas crm las manda la app con su HUBSPOT_TOKEN y el horario hábil lo aplica la app), RF-50 (cuenta en el mes en que llegó), RF-51 (nombre del negocio y el caso sin empresa ni nombre) y RN-15 (se lee «en la app»). Los 5 supuestos quedaron confirmados sin cambios. La propia recepción lo verificó: los cuatro requisitos ya dicen lo que el issue pedía. NO QUEDA TEXTO QUE ESCRIBIR ni código que construir: la tarea se cierra como decisión resuelta. Nota: el issue no trae la sección «## Respuestas» (la respuesta quedó como texto suelto al final del cuerpo), por eso la recepción no la reconoció.",
+      "fecha": "2027-01-02T03:46:32.776Z",
+      "sesion": "cse_019NUuk9MDk9KHo5Y3imJepj"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T03:52:56.415Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T03:55:01.703Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2027-01-02T03:58:20.133Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T03:59:15.893Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T04:00:36.694Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T04:03:59.249Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "en espera: relevo de sesión · corte: límite de uso · reset 2027-01-02T04:50:00.000Z",
+      "fecha": "2027-01-02T04:04:32.197Z",
+      "sesion": "cse_019NUuk7Mq9dQPfuGdUSJGgG"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T04:53:00.721Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-02T04:55:30.621Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T04:56:46.511Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "bajo",
+      "fecha": "2027-01-02T04:57:43.739Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2027-01-02T05:03:39.178Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/215",
+      "fecha": "2027-01-02T05:06:17.882Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
+    }
+  ],
+  "desbloqueos": [
+    {
+      "fecha": "2027-01-02T03:46:32.776Z",
+      "arreglo": "Sergio confirmó el sí en el chat y la decisión YA ENTRÓ a la Spec 0.4.0 con el PR #214 (mergeado a dev el 1-ene 20:46): RF-42 (conserva la oferta al volver a /empezar), RF-43 (rol solo en Supabase; correo y redes solo arman), RF-44 (las salidas crm las manda la app con su HUBSPOT_TOKEN y el horario hábil lo aplica la app), RF-50 (cuenta en el mes en que llegó), RF-51 (nombre del negocio y el caso sin empresa ni nombre) y RN-15 (se lee «en la app»). Los 5 supuestos quedaron confirmados sin cambios. La propia recepción lo verificó: los cuatro requisitos ya dicen lo que el issue pedía. NO QUEDA TEXTO QUE ESCRIBIR ni código que construir: la tarea se cierra como decisión resuelta. Nota: el issue no trae la sección «## Respuestas» (la respuesta quedó como texto suelto al final del cuerpo), por eso la recepción no la reconoció.",
+      "bloqueo": {
+        "etapa": "recepcion",
+        "motivo": "recepcion: decisión de producto — ¿confirmas los 5 supuestos de la tanda A de escritura (#66) y autorizas pasar a la Spec 0.4.0 las respuestas de RF-43, RF-44, RF-51 y RN-15?",
+        "fecha": "2027-01-01T23:50:33.713Z"
+      }
+    }
+  ],
+  "issue_huella": "b764c43acf9817e6"
+}

@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "auditor-ciego",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T05:05:00.000Z",
+  "paso": "auditoria",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril de la tarea · §Candado por agente · FA-138", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/01-spec.md", "seccion": "§3 Alcance · §5 Criterios · §6 Aviso al director", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "filas RF-42, RF-43, RF-44, RF-50, RF-51, RN-15 (sin ⚠)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "línea 9 (Precisado en 0.4.0) · §6.3 (323-329) · §6.4 (341) · §6.5 (351)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "repo.rama_integracion · gate.liviano · rutas.spec", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "auditor-ciego-01",
+      "tipo": "leccion",
+      "resumen": "Con la tabla §4 vacía, alcance.mjs dice carril «completo» aunque el diff no traiga código; el auditor no puede apoyarse en «sin-codigo» para acortar el gate.",
+      "sintoma": "La spec de #186 no tiene filas en §4 (nada que tocar) y el diff fuera de .fabrica está vacío, pero `alcance.mjs verificar 186` imprime «Carril según el diff: completo (revisores: seguridad, codigo, ux, ui)».",
+      "causa_raiz": "El carril se calcula con la tabla de §4 y, sin filas, cae en «completo» («no hay archivos que clasificar») en vez de mirar que el diff real no tiene código.",
+      "solucion": "Corrí el gate liviano más `pnpm typecheck` y `pnpm test` para no dar un PASA a ciegas; todo verde.",
+      "prevencion": "Que `alcance.mjs` mire el diff real cuando §4 está vacío y devuelva «sin-codigo» si no hay archivos fuera de `.fabrica/tareas/<id>/`; o que la regla del auditor diga qué corre en ese caso.",
+      "firma": "factory/carril-sin-archivos",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 186", "extracto": "CE1 OK · 27 archivos, todos en la spec o en .fabrica/tareas/186/\nCarril según el diff: completo (revisores: seguridad, codigo, ux, ui)\nCriterios estándar: CUMPLE" },
+        { "comando": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "(salida vacía)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/alcance.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un *.check.mjs de alcance.mjs con una spec de §4 vacía y un diff solo en .fabrica/tareas/<id>/ que espere «sin-codigo».",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "auditor-ciego-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Leer la fila completa de la Spec además del conteo del grep: los C1..C7 citaban texto literal y la lectura confirmó que cada frase está en la fila del ID correcto.",
+      "firma": "spec/grep-mas-lectura",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 325, "extracto": "RF-44 … **de los destinos `correo` y `social`** … el **horario hábil** de los correos de marketing lo aplica la app en esa ruta, nunca n8n. Las salidas `crm` … **las manda la propia app** en esa misma pasada" },
+        { "ruta": "src/app/api/salidas/pendientes/route.ts", "linea": 20, "extracto": "crm: crearProveedorCrm(process.env, { logger: console })" }
+      ],
+      "reglas_relacionadas": ["RF-44", "RN-15"],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-02T03:59:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Carril de la tarea", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/01-spec.md", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una tarea de decisión ya escrita en la Spec no tiene rojo: el probador solo puede confirmar los criterios con comandos.",
+      "sintoma": "La spec tiene §4 sin filas y sus criterios ya se cumplen antes de construir; según la spec, alcance.mjs calculará carril completo.",
+      "firma": "factory/tarea-sin-nada-que-construir",
+      "alcance": "factory",
+      "evidencia": [
+        {
+          "comando": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'",
+          "extracto": "salida vacía; las 11 búsquedas de C1 a C7 sobre la Spec dieron 1 línea cada una"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

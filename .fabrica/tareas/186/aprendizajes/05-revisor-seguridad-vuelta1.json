@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "issue": 186,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T05:05:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Valores del proyecto, Carpeta de una tarea, Escala de severidad, Contrato de riesgo", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables (secretos, pruebas sin servicios reales)", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/01-spec.md", "seccion": "§3 Alcance, §4, §5 C1..C8", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/186/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí (revisor-seguridad)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "Qué mira cada agente aquí (revisor-seguridad)", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Pantalla y servidor", "util": "parcial" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-135: el candado bloqueó un grep de Bash cuyas frases traían «**» (negritas de la Spec) porque las leyó como comodín; las 11 búsquedas se rehicieron con la herramienta Grep en modo count.",
+      "firma": "factory/candado-asteriscos-en-frase",
+      "alcance": "factory",
+      "sintoma": "Un bucle de grep -cF con frases literales de la Spec que contienen «**» fue bloqueado por candado.mjs: «el comodín «**solo» alcanza archivos fuera de lo que revisor-seguridad puede escribir».",
+      "causa_raiz": "El candado toma cualquier «**» del texto del comando como glob de ruta, aunque esté dentro de una cadena entre comillas simples.",
+      "solucion": "Buscar con la herramienta Grep (patrón con los asteriscos escapados, output_mode count), una llamada por frase, en vez de Bash.",
+      "prevencion": "Cuando una spec fija un «Verifica» con grep -cF y frases con «**», el revisor y el constructor usan Grep, no Bash; la spec podría decirlo en el criterio.",
+      "evidencia": [
+        { "comando": "for t in '…**solo en Supabase**…' …; do grep -cF -- \"$t\" docs/_md/Embudo_iapro_Especificacion_v0_4_0.md; done", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): el comodín «**solo» alcanza archivos fuera de lo que revisor-seguridad puede escribir" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Una tarea con §4 vacío y diff solo en su carpeta pasó igual por la revisión de seguridad completa: no hay código, cliente, servidor ni datos que mirar; solo secretos y datos personales en los informes.",
+      "firma": "factory/spec-sin-archivos-carril-completo",
+      "alcance": "factory",
+      "sintoma": "El revisor de seguridad de #186 leyó 15 archivos de .fabrica/tareas/186/ y ninguno de la app; todas las secciones de su lista (cliente, servidor, inyección, datos, permisos) quedaron «no aplica».",
+      "causa_raiz": "alcance.mjs manda al carril «completo» una spec sin filas en §4 (misma causa que redactor-spec-01 de esta tarea).",
+      "prevencion": "Con §4 vacío y criterios de solo comando, la revisión de seguridad podría reducirse al barrido de secretos y datos personales del diff (CE2), que ya hace alcance.mjs verificar.",
+      "evidencia": [
+        { "comando": "git diff --name-only origin/dev...HEAD -- . ':(exclude).fabrica'", "extracto": "salida vacía" },
+        { "ruta": ".fabrica/tareas/186/aprendizajes/01-redactor-spec.json", "linea": 30, "extracto": "firma factory/spec-sin-archivos-carril-completo" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "candidata_fabrica": true
+    }
+  ]
+}
