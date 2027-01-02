@@ -34,11 +34,11 @@
   "sesiones_procesadas": [],
   "barrido": {
     "version_fabrica": "1.1.19",
-    "ultimo": "2027-01-01",
-    "ultimo_completo": "2027-01-01",
-    "tipo": "ligero",
-    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (2027-01-01); bateria.mjs preguntas sale con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ · sigue esperando la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada el 2026-12-29)",
-    "nota_completo": "2027-01-01: barrido completo sin batería · 0 tareas y 0 sesiones pendientes · brain:check 0 errores, 42 avisos (los mismos: tamaño de agentes de la fábrica y citas ADR del núcleo) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.19) · sin duplicados, contradicciones, datos vencidos ni olvido (máxima RO-8, la más vieja del 2026-12-07) · bitácora 500 líneas · sin propuestas de reglas",
+    "ultimo": "2027-01-02",
+    "ultimo_completo": "2027-01-02",
+    "tipo": "completo",
+    "bateria": "no corrió: docs/brain/pruebas/bateria-ciega.json no existe en origin/dev (2027-01-02); bateria.mjs preguntas sale con ENOENT; sin puntaje ni archivo en .fabrica/metricas/ · sigue esperando la respuesta de la fábrica a brain/bateria-ciega-propia-del-proyecto (enviada el 2026-12-29)",
+    "nota_completo": "2027-01-02: barrido completo sin batería · tareas #162 (tanda réplica B, 154 ítems en 68 capturas válidas, 2 inválidas) y #186 (decisión ya en la Spec, 18 ítems) · 3 fugas · 13 pedidos al buzón · 1 issue pedido (spec/decisiones-tanda-replica-b) · brain:check 0 errores (los mismos avisos: tamaño de agentes de la fábrica y citas del núcleo) · spec:check verde · respuestas-fabrica sin cambio de versión (1.1.19) · sin duplicados, contradicciones, datos vencidos ni olvido (máxima RO-8, la más vieja del 2026-12-07) · bitácora 575 líneas · 2 propuestas nuevas de índice (más las 2 de #161 que no tenían PR)",
     "nota_ligero": "2027-01-01 (2.º): barrido ligero · tarea #161 (tanda réplica A, en dev por el PR #211): 76 ítems en 42 capturas válidas, 0 inválidas · 4 fugas (tests/fin-de-linea-crlf, comandos/grep-secretos-bloqueado-por-guardia, spec/skills-atrasadas, metodo/reutilizar-antes-de-crear) · 2 issues pedidos (factory/riesgo-replica-a-sin-regla, spec/decisiones-tanda-replica-a) · 2 pedidos al buzón (spec/respuestas-sin-renumerar, secretos/funcion-borde-sin-jwt) · 1 dato corregido (infra-y-cuentas §3) · 2 propuestas de índice · respuestas-fabrica sin cambio de versión (1.1.19) · pendiente: #181 sigue en construcción y sus capturas nuevas (24 firmas sin canonizar) no entran: ya está en tareas_procesadas desde el barrido a mitad de camino"
   },
   "firmas": {
@@ -19753,43 +19753,43 @@
   },
   "lapidas": {},
   "salud": {
-    "fecha": "2027-01-01",
+    "fecha": "2027-01-02",
     "ventana_tareas": 10,
     "vueltas_promedio_aprobador": 1.1,
     "vueltas_extra_promedio": 0.2,
     "gates_rojos_por_tarea": 0.5,
     "auditorias_falla": 2,
-    "fugas_30d": 9,
-    "no_encontrado_por_tarea": 7.2,
+    "fugas_30d": 11,
+    "no_encontrado_por_tarea": 7.6,
     "firmas_sin_canonizar": 24,
     "bateria_ciega": null,
-    "fugas": 37,
+    "fugas": 40,
     "fabrica": {
-      "enviadas": 102,
+      "enviadas": 115,
       "respondidas": 0,
       "fugas_fa": 0
     },
     "anterior": {
-      "fecha": "2026-12-31",
+      "fecha": "2027-01-01",
       "ventana_tareas": 10,
-      "vueltas_promedio_aprobador": 1.3,
-      "vueltas_extra_promedio": 0.3,
-      "gates_rojos_por_tarea": 0.4,
-      "auditorias_falla": 1,
-      "fugas_30d": 7,
-      "no_encontrado_por_tarea": 6.6,
-      "firmas_sin_canonizar": 0,
+      "vueltas_promedio_aprobador": 1.1,
+      "vueltas_extra_promedio": 0.2,
+      "gates_rojos_por_tarea": 0.5,
+      "auditorias_falla": 2,
+      "fugas_30d": 9,
+      "no_encontrado_por_tarea": 7.2,
+      "firmas_sin_canonizar": 24,
       "bateria_ciega": null,
-      "fugas": 33,
+      "fugas": 37,
       "fabrica": {
-        "enviadas": 100,
+        "enviadas": 102,
         "respondidas": 0,
         "fugas_fa": 0
       }
     },
     "flechas": {
-      "vueltas_extra_promedio": "↓ mejor",
-      "gates_rojos_por_tarea": "↑ peor",
+      "vueltas_extra_promedio": "=",
+      "gates_rojos_por_tarea": "=",
       "fugas_30d": "↑ peor",
       "no_encontrado_por_tarea": "↑ peor",
       "bateria_ciega": "·"
@@ -20026,6 +20026,24 @@
         "fugas": 33,
         "fabrica": {
           "enviadas": 100,
+          "respondidas": 0,
+          "fugas_fa": 0
+        }
+      },
+      {
+        "fecha": "2027-01-01",
+        "ventana_tareas": 10,
+        "vueltas_promedio_aprobador": 1.1,
+        "vueltas_extra_promedio": 0.2,
+        "gates_rojos_por_tarea": 0.5,
+        "auditorias_falla": 2,
+        "fugas_30d": 9,
+        "no_encontrado_por_tarea": 7.2,
+        "firmas_sin_canonizar": 24,
+        "bateria_ciega": null,
+        "fugas": 37,
+        "fabrica": {
+          "enviadas": 102,
           "respondidas": 0,
           "fugas_fa": 0
         }
