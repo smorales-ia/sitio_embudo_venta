@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ETAPAS, cargarEtapa as cargarEtapaPorOmision, correrCadena, resolverEtapas } from "./etapas.mjs";
+import { cargarKit } from "./kit.mjs";
 import { crearLimpiador, protegerConsola, protegerFetch } from "./limpiador.mjs";
 import { DETENIDO, ETAPA_LISTA, NO_CORRIO, salidaDe } from "./resultado.mjs";
 import { COTA_CORRIDA_MIN, MS_POR_MINUTO, TOPE_SERVICIO_MIN, conTope, cubreCota, minutos, sumaCotas } from "./topes.mjs";
@@ -139,7 +140,7 @@ function lineasDeCadena(cadena) {
 }
 
 /**
- * Corre una vez: lee los argumentos, revisa las cotas, abre el navegador y corre la cadena. Devuelve
+ * Corre una vez: lee los argumentos, valida el kit del caso, revisa las cotas, abre el navegador y corre la cadena. Devuelve
  * `{ resultado, codigo, resumen }` y nunca se rechaza.
  */
 export async function correr({
@@ -153,6 +154,15 @@ export async function correr({
 } = {}) {
   const args = leerArgumentos(argv, etapas);
   if (!args.ok) return salidaDe(NO_CORRIO, [`Causa: ${args.causa}`]);
+
+  // Spec RF-82: el kit se valida antes de abrir el navegador o llamar a la red, y lo que falte se nombra.
+  const kit = cargarKit(args.caso);
+  if (!kit.ok) {
+    return salidaDe(NO_CORRIO, [
+      `Causa: el kit del caso ${citar(args.caso)} no está completo`,
+      ...kit.faltantes.map((faltante) => `- ${faltante}`),
+    ]);
+  }
 
   const cotas = resolverEtapas(args.etapa, etapas).map((e) => e?.cota);
   if (!cubreCota(cotas)) {

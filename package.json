@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "replica:check": "node --test \"replica/**/*.test.mjs\"",
     "test:hooks": "node --test \".claude/hooks/*.check.mjs\" \"scripts/fabrica/*.check.mjs\"",
     "brain:check": "node scripts/brain/verificar-brain.mjs",
     "spec:check": "node scripts/brain/spec-mapa.mjs --check && node scripts/brain/spec-mapa.mjs --refs",
