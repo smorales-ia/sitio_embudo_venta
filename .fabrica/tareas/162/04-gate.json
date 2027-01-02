@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "sha": "bd6f268670c8a07f4c6efaba6c53bd92a3802839",
+  "sha": "7e2f49f656c27800c1f1a267a63ced7b65f18c74",
   "pasos": [
-    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
-    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida de stack-app; no cuentan)." },
-    { "nombre": "test", "ok": true, "resumen": "928/928 pruebas en 73 archivos (TZ=UTC, gate.entorno). Solo corre src/**/*.test.ts: replica/ no entra." },
-    { "nombre": "test:hooks", "ok": true, "resumen": "1055 pruebas: 1027 pasan, 0 fallan, 28 omitidas. Cierra en código 0." },
-    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0). Hay 42 avisos de tamaño y enlaces del núcleo de la llave; no cuentan para el gate." },
-    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha eedc3b16e6c8d202). 118 archivos revisados, 0 errores, 0 avisos." },
-    { "nombre": "build", "ok": true, "resumen": "next build compila sin errores; rutas de app y API generadas." }
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida, no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "928/928 pruebas en 73 archivos (TZ=UTC)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped de 1055 (node --test)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); 42 archivos vivos; avisos de tamaño de agentes y CLAUDE.md, no cuentan" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día; 118 archivos revisados, 0 errores, 0 avisos" },
+    { "nombre": "build", "ok": true, "resumen": "next build compiló; rutas estáticas y dinámicas generadas sin error" }
   ],
-  "fecha": "2027-01-02T00:45:00Z"
+  "fecha": "2027-01-02T00:37:35Z"
 }
