@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:00:00Z",
+  "paso": "aprobacion-bloque1-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[1] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "seccion": "comando node --test · tabla Cn", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "§Criterios · §Desvíos · §Notas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "paso test (solo src/**)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "§SÍ cargadorConCota (76-84) · C12 · S2-S3", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "cargadorConCota (60-78)", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "correrCadena (61-193)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Un tope por tiempo con Promise.race corta la espera pero no la tarea: la etapa cortada sigue viva con su contexto y puede escribir después de que el resumen ya dijo NO CORRIÓ.",
+      "sintoma": "rev-codigo (media) en replica/runner.mjs:70: conTope rechaza al pasar la cota, pero correrOriginal(contexto) sigue corriendo y puede llamar contexto.antesDeEscribir (etapas.mjs:88-94 responde { ok: true }).",
+      "causa_raiz": "La spec fija el corte con conTope (una carrera contra un temporizador) y C12 solo mide que la promesa se resuelva a tiempo; nada pide invalidar el contexto de la etapa cortada. En JS una promesa no se cancela: hace falta una bandera o un AbortSignal que el propio contexto consulte.",
+      "solucion": "Pendiente: envolver el contexto en cargadorConCota con una bandera que, tras el corte, haga lanzar a paso y antesDeEscribir.",
+      "prevencion": "Cuando una spec pida «cortar» algo con un tope de tiempo, el criterio debe afirmar también que lo cortado ya no puede actuar (una llamada posterior al contexto rechaza), no solo que la espera termina.",
+      "firma": "metodo/tope-de-tiempo-no-cancela-la-tarea",
+      "alcance": "plataforma:node",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-67"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "replica/runner.mjs", "linea": 70, "extracto": "correr: (contexto) => conTope(new Promise((r) => r(correrOriginal(contexto))), cota * MS_POR_MINUTO, …)" },
+        { "ruta": "replica/etapas.mjs", "linea": 88, "extracto": "const antesDeEscribir = async (escritura) => { if (esEscrituraDelLead(escritura)) { escribio = true; marca?.encender?.(); } return { ok: true }; };" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/spec-factory",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "prueba con mock.timers: etapa de cota 1 que espera más de 60 000 ms y después llama contexto.antesDeEscribir → rechaza y la marca queda apagada",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Guardar el primer error con ??= nombra un paso equivocado cuando la etapa atrapa ese error y falla después en otro paso.",
+      "sintoma": "rev-codigo (media) en replica/etapas.mjs:145 y 172: pasoFallido ??= { paso, error } guarda el primer fallo aunque se haya atrapado; la causa final mezcla el paso «a» con el mensaje de «b».",
+      "causa_raiz": "El campo error se guardó pero nunca se comparó con el error que salió de la etapa; las pruebas solo cubren un paso que falla y no se atrapa.",
+      "solucion": "Pendiente: guardar el último fallo y usarlo solo si su error es el mismo que lanzó la etapa.",
+      "prevencion": "Al atribuir un error a su origen, comparar la identidad del error y no la primera ocurrencia.",
+      "firma": "metodo/atribuir-error-por-identidad",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-68"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "replica/etapas.mjs", "linea": 145, "extracto": "pasoFallido ??= { paso, error };" },
+        { "ruta": "replica/etapas.mjs", "linea": 172, "extracto": "const paso = pasoFallido?.paso ?? enCurso ?? \"correr\";" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "etapa con pasos [a, b]: a lanza y se atrapa, b lanza → paso === \"b\"",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-03",
+      "tipo": "leccion",
+      "resumen": "En un bloque cuyas pruebas son node:test fuera de src/, el gate verde no las incluye: el aprobador las corre antes de decidir.",
+      "sintoma": "04-gate.json paso test: «Solo corre src/**/*.test.ts: replica/ no entra»; ningún paso del gate corre replica/*.test.mjs.",
+      "causa_raiz": "replica:check llega recién en el bloque 5 de la tanda; hasta entonces el gate no cubre los criterios de RF-67 y RF-68.",
+      "solucion": "Se corrió `node --test replica/runner.test.mjs replica/etapas.test.mjs` en el HEAD (sin cambios de código desde el sha del gate): 36/36.",
+      "prevencion": "Cuando 02-pruebas.md diga que pnpm test no corre sus pruebas, el probador-gate agrega ese comando como paso propio de 04-gate.json.",
+      "firma": "factory/gate-no-cubre-pruebas-fuera-de-src",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/04-gate.json", "linea": 7, "extracto": "928/928 pruebas en 73 archivos … Solo corre src/**/*.test.ts: replica/ no entra." },
+        { "comando": "node --test replica/runner.test.mjs replica/etapas.test.mjs", "extracto": "# tests 36 # pass 36 # fail 0" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/probador-gate.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "si 02-pruebas.md declara un comando fuera de pnpm test, 04-gate.json trae un paso con ese comando",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

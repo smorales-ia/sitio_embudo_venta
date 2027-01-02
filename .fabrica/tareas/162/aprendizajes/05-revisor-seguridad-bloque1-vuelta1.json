@@ -1,0 +1,204 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T01:10:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      {
+        "ruta": ".claude/skills/fabrica/referencia.md",
+        "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea",
+        "util": "si"
+      },
+      {
+        "ruta": "CLAUDE.md",
+        "seccion": "Innegociables 2 y 3",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/162/01-spec.md",
+        "seccion": "RF-67 §3 SÍ/NO y §6; RF-68 §3 SÍ y §6 «Riesgo de seguridad»",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/162/03-construccion.md",
+        "seccion": "Desvíos",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/tareas/162/04-gate.json",
+        "util": "parcial"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md",
+        "util": "parcial"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md",
+        "util": "si"
+      },
+      {
+        "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md",
+        "util": "no"
+      },
+      {
+        "ruta": ".claude/skills/plataforma-datos/SKILL.md",
+        "seccion": "Supabase es la fuente principal · Ambiente dev y la réplica · Qué mira cada agente",
+        "util": "si"
+      },
+      {
+        "ruta": ".claude/skills/stack-app/SKILL.md",
+        "seccion": "Réplica autónoma · Railway",
+        "util": "si"
+      }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué ref o URL tiene el proyecto de Supabase de pruebas `embudo-iapro-pruebas`, para comprobar que una barrera lo distinga del de producción?",
+        "donde_busco": [
+          ".claude/skills/plataforma-datos/SKILL.md",
+          "docs/brain/INDICE.md"
+        ],
+        "respuesta_hallada_en": "no hizo falta en este bloque: `supabase` va en null; la barrera es de RF-74/INT-1"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "La clave del Supabase de pruebas va solo en el encabezado apikey y ni ella ni el cuerpo de la respuesta llegan a notas, causas ni resumen; los tests lo afirman (C14, C15).",
+      "firma": "secretos/clave-solo-en-apikey-y-fuera-de-logs",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        {
+          "ruta": "replica/evidencia.mjs",
+          "linea": 25,
+          "extracto": "headers: { apikey: supabase.clave, \"Content-Type\": \"image/png\" }"
+        },
+        {
+          "ruta": "replica/evidencia.mjs",
+          "linea": 28,
+          "extracto": "return { ok: false, motivo: `respuesta ${Number(respuesta?.status) || \"sin código\"}` };"
+        },
+        {
+          "ruta": "replica/etapas.test.mjs",
+          "linea": 446,
+          "extracto": "const todo = JSON.stringify(r); assert.equal(todo.includes(CLAVE), false); assert.equal(todo.includes(\"detalle-interno-68\"), false);"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "node --test replica/etapas.test.mjs (C14 y C15 en verde); grep -n 'Authorization\\|Bearer' replica/*.mjs sin tests → vacío.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": [
+        "RF-68",
+        "RN-28"
+      ]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El rechazo de --ambiente production y la barrera contra el proyecto de producción en la subida al bucket quedan para INT-1 y RF-74, que no son bloques base: el bloque 1 no puede verificarlos.",
+      "firma": "secretos/barrera-de-produccion-diferida-a-otro-bloque",
+      "alcance": "proyecto",
+      "sintoma": "runner.mjs acepta `production` (AMBIENTES) y evidencia.mjs manda la clave al host que traiga `supabase.url`, sin comprobar la ref; hoy inofensivo porque no hay abridor por omisión y `supabase` es null.",
+      "prevencion": "Cuando una tanda difiere una barrera de producción a un bloque posterior, el aprobador de ese bloque la trata como criterio innegociable y el revisor-seguridad del bloque base la deja anotada en su informe para que no se pierda.",
+      "evidencia": [
+        {
+          "ruta": "replica/runner.mjs",
+          "linea": 12,
+          "extracto": "const AMBIENTES = Object.freeze([\"dev\", \"production\"]);"
+        },
+        {
+          "ruta": "replica/runner.mjs",
+          "linea": 142,
+          "extracto": "if (typeof abrirNavegador !== \"function\") { return salidaDe(NO_CORRIO, [\"Causa: no hay cómo abrir el navegador\"]); }"
+        },
+        {
+          "ruta": "replica/evidencia.mjs",
+          "linea": 21,
+          "extracto": "const destino = `${supabase.url.replace(/\\/+$/, \"\")}/storage/v1/object/replica/${corrida}/${rotulo}.png`;"
+        },
+        {
+          "ruta": ".fabrica/tareas/162/01-spec.md",
+          "linea": 114,
+          "extracto": "Terminar en `NO CORRIÓ` con `--ambiente production` sin abrir el navegador ni la red (→ #162 · INT-1 C4 (a) · Respuesta INT-1 · P1)"
+        }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/runner.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Al cerrar INT-1: node --test replica/runner.test.mjs debe tener un caso con `--ambiente production` que afirme NO CORRIÓ con 0 llamadas al abridor y a la red; y una prueba de la guardia que rechace una supabase.url con la ref de producción antes de la primera subida.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": [
+        "RN-28",
+        "RF-74"
+      ]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "leccion",
+      "resumen": "En una tanda el diff trae las specs de todos los bloques y sus valores de ejemplo disparan el grep de secretos; se clasifican por forma (largo y clases de caracteres), sin imprimir el valor.",
+      "firma": "secretos/placeholders-de-specs-en-el-grep-de-la-tanda",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "solucion": "Un awk que reemplaza letras por `a` y dígitos por `9` sobre el valor capturado muestra su forma (p. ej. `aaaaa-aaaaaaaa-aaaa`) sin revelarlo: palabras en minúscula con guiones y sin dígitos = inventado; base64/hex largo con dígitos = revisar como secreto real.",
+      "evidencia": [
+        {
+          "comando": "git diff origin/dev...HEAD -U0 | grep -E '^\\+' | grep -oE '(N8N_HMAC_SECRET|CALENDLY_WEBHOOK_SECRET|HUBSPOT_TOKEN): *\"[^\"]*\"' | sort -u | awk -F'\"' '{v=$2; gsub(/[A-Za-z]/,\"a\",v); gsub(/[0-9]/,\"9\",v); print $1, v}'",
+          "extracto": "N8N_HMAC_SECRET:  aaaa-aaa-aaaaaaaaaa / CALENDLY_WEBHOOK_SECRET:  aaaaa-aaaaaaaa-aaaaaaaa / HUBSPOT_TOKEN:  (vacío) — todos en .fabrica/tareas/162/01-spec-RF-73.md, 01-spec-RF-74.md y 01-spec-INT-1.md"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": []
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "Los mensajes crudos de error de una etapa o de fetch van al resumen que se imprime en los logs; la spec lo sabe y lo deja al limpiador de RF-73, que debe cubrir también porEtapa[].causa y notas.",
+      "firma": "secretos/mensaje-de-error-crudo-en-el-resumen",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "ruta": "replica/etapas.mjs",
+          "linea": 173,
+          "extracto": "const causa = `la etapa ${nombre} se detuvo en el paso ${paso}: ${mensaje(lanzado)}`;"
+        },
+        {
+          "ruta": "replica/etapas.mjs",
+          "linea": 101,
+          "extracto": "notas.push(`no se pudo tomar la imagen ${rotulo}: ${mensaje(error)}`);"
+        },
+        {
+          "ruta": "replica/runner.mjs",
+          "linea": 160,
+          "extracto": "return salidaDe(marca.encendida ? DETENIDO : NO_CORRIO, [`Causa: la corrida se cortó: ${mensaje(error)}`]);"
+        }
+      ],
+      "destino_sugerido": "test",
+      "destino_ruta": "replica/limpiador.test.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba de RF-73: una etapa que lanza `new Error(\"falló GET https://x.invalid/?email=a@b.invalid\")` deja un resumen, porEtapa y notas sin `a@b.invalid`.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": [
+        "RF-73",
+        "RF-68"
+      ]
+    }
+  ]
+}

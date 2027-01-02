@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 63,
+      "detalle": "Sigue abierto de la vuelta 2: el comentario dice que una etapa cortada «no puede escribir después de que el resumen ya salió». Solo se cierran `paso` y `antesDeEscribir`: un paso que ya estaba en curso, o código que use `contexto.pestana` fuera de un paso, puede seguir actuando. Hoy no hay abridor ni etapas, así que no tiene efecto.",
+      "sugerencia": "Acotar el comentario a lo que se cierra («desde el corte no puede abrir otro paso ni avisar una escritura»). Que INT-1 cierre la pestaña al cortar."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 201,
+      "detalle": "Sigue abierto de la vuelta 1: terminar() limpia el tope de 20 minutos y no llama a salir. Si queda una etapa cortada con sockets o temporizadores abiertos, el proceso queda vivo sin tope (RNF-10).",
+      "sugerencia": "En el camino de la corrida terminada, dejar un respaldo sin retener el proceso: `setTimeout(() => salir(salida.codigo), 5000)?.unref?.();`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 236,
+      "detalle": "Sigue abierto de la vuelta 1: comoPrograma no resuelve enlaces simbólicos en process.argv[1]; lanzado por un enlace sale con 0 y sin salida, que se lee como ETAPA LISTA.",
+      "sugerencia": "Comparar `realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)` dentro de un try que dé false."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/evidencia.mjs",
+      "linea": 4,
+      "detalle": "Sigue abierto de la vuelta 1: el patrón de nombre está tres veces (runner.mjs:13, etapas.mjs:10, evidencia.mjs:4) y `mensaje(error)` dos (runner.mjs:16, etapas.mjs:51) (FA-05).",
+      "sugerencia": "Exportar ambas piezas desde replica/resultado.mjs e importarlas."
+    }
+  ]
+}

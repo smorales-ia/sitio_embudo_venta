@@ -1,0 +1,34 @@
+{
+  "decision": "listo",
+  "vuelta": 2,
+  "bloque": 6,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "replica/runner.mjs:379 — tomarFoto conecta ocultarPorCdp con el limpiador completo del env: en cada paso manda por Runtime.evaluate al mundo principal de la página los valores de SUPABASE_SECRET_KEY, N8N_HMAC_SECRET y CALENDLY_WEBHOOK_SECRET de dev, al alcance del JavaScript de terceros (media, persiste de la vuelta 1)",
+      "razon": "Fuera del alcance SÍ: la spec de la tarea fija el mecanismo y cambiarlo es cambiar un criterio. INT-1 §3 SÍ (01-spec.md:100-101) manda tomarFoto = capturaLimpia({ limpiador, ocultar: ocultarPorCdp(pestana.enviar), … }) con el limpiador del env; RF-73 C12 exige la lista vigente completa y C14 una sola llamada a enviar, con sus pruebas de bloques/4 bajo candado. Las tres salidas medidas por el revisor ((a) mundo aislado con Page.createIsolatedWorld, (b) limpiador de pantalla sin la clave de Supabase ni tokens, (c) aceptar el riesgo por escrito mientras corra solo en dev) son decisión de Sergio. Hoy no hay fuga: la réplica no corre hasta que Sergio la active en dev (paso suyo), los secretos son solo de dev y esta tanda no trae etapas reales. Va OBLIGATORIO en «Pendientes» del PR como pregunta a Sergio, con las tres opciones, antes de la primera corrida real (deuda[0])."
+    }
+  ],
+  "deuda": [
+    "[rev-seguridad] replica/runner.mjs:379 · replica/limpiador.mjs:221 — PREGUNTA A SERGIO en «Pendientes» del PR, antes de activar la réplica en dev: la foto oculta los secretos mandando sus valores a la página; elegir (a) mundo aislado (una llamada CDP más), (b) no mandar a la pantalla la clave de Supabase ni los tokens, o (c) aceptar el riesgo mientras corra solo en dev. (a) o (b) se hacen en la tanda C con su spec (media, diferida con razón)",
+    "[rev-codigo · rev-seguridad] replica/runner.mjs:93-97 y replica/navegador.mjs:304 — los dos arreglos de la vuelta 2 (sigueViva tras la guardia y la lista blanca ORDENES_DE_LA_PESTANA) no tienen caso propio en integracion.test.mjs ni navegador.test.mjs (candado): el probador de la tanda C suma una etapa cuya cota vence mientras la guardia espera (no escribe después) y un pestana.enviar('Fetch.disable') que rechaza sin mandar la orden, con Runtime.evaluate que sigue pasando con el sessionId (baja)",
+    "[rev-codigo] replica/etapas.mjs:163 · replica/runner.mjs:95-96 — antesDeEscribir de la cadena enciende la marca apenas la guardia responde ok, antes de que sigueViva() corte: si la guardia responde durante el cierre, la corrida dice DETENIDO sin haber escrito (falla hacia el lado prudente). Tanda C: encender la marca solo cuando la etapa sigue viva al volver del permiso, con su caso usando mock.timers (baja)",
+    "[rev-codigo] replica/runner.mjs:305 — el comentario de correrReplica dice «argumentos y cotas (RF-67), kit (RF-82)» y revisarAntesDeAbrir revisa primero el kit y después las cotas: cambiarlo a «argumentos (RF-67), kit (RF-82), cotas (RF-67), guardia con su arranque (RF-74)» (baja)",
+    "[rev-codigo] replica/runner.mjs:300 — el limpiador de correrReplica no llega a las etapas ni es el de principal: una firma que calcule una etapa no se puede registrar con registrarFirma; la tanda que firme (#163 o #164) pasa el limpiador, o solo registrarFirma, en el contexto de la etapa (baja)",
+    "[rev-seguridad] replica/runner.mjs:347 — crearGuardia recibe el fetchImpl crudo y no el envuelto con protegerFetch: crear `protegido` antes de la guardia y pasárselo también, para que toda la red de correrReplica pase por el mismo limpiador aunque alguien la llame sin principal (baja)",
+    "[rev-seguridad · rev-codigo] replica/limpiador.mjs:184-194 — protegerFetch deja pasar sin limpiar una entrada Request y cuerpos URLSearchParams, FormData o ReadableStream (deuda[1] del bloque 4): para #163, rechazar lo que no sea string/URL y cuerpo string/Uint8Array/null, con su caso en C11 de RF-73 (baja)",
+    "[rev-seguridad · rev-codigo] replica/limpiador.mjs:108 — limpiarValor no recorre instancias de clase, Map, Set ni URL (deuda[2] del bloque 4): cuando #163 arme la fila de replica_corridas (baja)",
+    "[rev-codigo] replica/limpiador.mjs:163 — el manejador de error sin capturar sale siempre con 1 aunque la corrida ya haya escrito (deuda[3] del bloque 4): que principal pase 3 o 1 según la marca (baja)",
+    "[gate] factory.config.json — el gate no corre pnpm replica:check (bloque 5 PARCIAL, C15 de RF-82: ruta fija del candado). Paso de Sergio en «Pendientes» del PR: sumar replica:check a gate.completo y la regla replica/** a riesgo.reglas_proyecto. Verificado a mano en esta vuelta: pnpm replica:check → # tests 119 · # pass 119 · # fail 0"
+  ],
+  "verificado": {
+    "sha": "HEAD bc9544d; git diff 8f3f31c HEAD --name-only ':(exclude).fabrica' → vacío: el sha de 04-gate.json es el código evaluado",
+    "gate": "04-gate.json ok: true (typecheck, lint, test 928/928, test:hooks, brain:check, spec:check, build)",
+    "pendientes_vuelta_1": "runner.mjs:93-97 sigueViva() antes y después del await; grep -c 'no caben en la cota de la corrida' → 1 y 'no está completo' → 1 (revisarAntesDeAbrir); navegador.mjs:19 y 304 ORDENES_DE_LA_PESTANA = [Runtime.evaluate] antes de enviar(metodo, params, sesion)",
+    "C13": "grep -cE 'railway\\.app|supabase\\.co|iapro\\.cl|node:net|node:http' replica/integracion.test.mjs → 0",
+    "C14": "pnpm replica:check → # tests 119 · # pass 119 · # fail 0",
+    "C15": "(a) vacío · (b) solo replica/ambientes.json · (c) vacío",
+    "revisores": "carril sin-ui: revisor-seguridad (cambios: solo la media descartada y bajas) y revisor-codigo (aprobado: 2 bajas); ux y ui omitidos por carril"
+  }
+}

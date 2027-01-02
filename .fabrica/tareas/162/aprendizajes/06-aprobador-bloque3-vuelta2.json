@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:40:00Z",
+  "paso": "aprobacion-bloque3-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[2] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "vuelta 1: pendientes y deuda", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "§Pendientes del aprobador", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "160-180 · 225-240", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 3 cerrado en la vuelta 2: los dos pendientes de tope quedaron en las líneas 171 y 233, ambos revisores en aprobado y node --test replica/*.test.mjs 74/74 en HEAD, sin código nuevo desde el sha del gate.",
+      "sintoma": "04-gate.json en verde sobre 83a623a; HEAD 67ba82c solo suma informes de .fabrica/tareas/162/.",
+      "causa_raiz": "El gate no corre replica/*.test.mjs hasta el bloque 5 (replica:check).",
+      "solucion": "grep de las dos verificaciones del pendiente (171 imprime, cdp.send(\"Target.closeTarget\" vacío) y node --test replica/*.test.mjs: 74/74.",
+      "prevencion": "Hasta el bloque 5, cada aprobador de la tanda repite node --test sobre replica/.",
+      "firma": "tests/gate-no-corre-node-test-de-replica",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-67", "RF-69"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node --test replica/*.test.mjs", "extracto": "# tests 74 · # pass 74 · # fail 0" },
+        { "ruta": "replica/navegador.mjs", "linea": 233, "extracto": "if (esTexto(targetId)) await sinFallar(enviar(\"Target.closeTarget\", { targetId }));" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el gate del bloque 5 en adelante lista un paso replica:check con los casos de replica/",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "leccion",
+      "resumen": "Un arreglo pedido por el aprobador en una vuelta posterior a la etapa 2 queda sin prueba: el candado impide al constructor sumar el caso y la regresión no la detecta nadie.",
+      "sintoma": "rev-codigo (baja) en replica/navegador.mjs:171 y :233: si alguien quita el conTope o vuelve a cdp.send, las 74 pruebas siguen en verde.",
+      "causa_raiz": "El probador-rojo corre una sola vez por bloque; los pendientes de la vuelta 1 se verificaron a mano en el scratchpad, no con un caso del candado.",
+      "solucion": "Se deja como deuda baja en 06-aprobacion.json para la próxima tanda que toque navegador.mjs.",
+      "prevencion": "Cuando un pendiente del aprobador cambia comportamiento observable (un tope, un corte), marcarlo con [probador-rojo] para que el director relance la etapa 2 solo para ese caso, además del pendiente al código.",
+      "firma": "metodo/arreglo-de-vuelta-sin-prueba-por-candado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "replica/navegador.mjs", "linea": 171, "extracto": "await conTope(Promise.resolve(alEscribir({ ...descripcion })), topeMs, \"el aviso de escritura no terminó\");" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/aprobador.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

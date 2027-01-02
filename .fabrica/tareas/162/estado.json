@@ -1,0 +1,633 @@
+{
+  "id": "162",
+  "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
+  "rama": "fabrica/162-replica-b-runner-barreras",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2027-01-01T21:10:39.388Z",
+      "sesion": "cse_019NUuk7kvD5E8feUi4hHVYH"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T21:12:39.950Z",
+      "sesion": "cse_019NUuk7kvD5E8feUi4hHVYH"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2027-01-01T21:44:00.508Z",
+      "sesion": "cse_019NUuk7kvD5E8feUi4hHVYH"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2027-01-01T22:23:16.175Z",
+      "sesion": "cse_012gisQL6m3dhA6DL4hEzVbN"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión · corte: límite de uso · reset 2027-01-02T03:00:00.000Z",
+      "fecha": "2027-01-01T22:36:40.648Z",
+      "sesion": "cse_012gisQL6m3dhA6DL4hEzVbN"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2027-01-01T23:53:11.197Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2027-01-01T23:53:33.205Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (6 bloques)",
+      "fecha": "2027-01-02T00:10:38.060Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/6 «esqueleto, comandos y registro de etapas»: empieza",
+      "fecha": "2027-01-02T00:10:38.062Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T00:14:54.476Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T00:20:43.106Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T00:25:21.631Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2027-01-02T00:29:34.850Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2027-01-02T00:31:27.627Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T00:33:58.487Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T00:38:11.500Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2027-01-02T00:43:05.651Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 3",
+      "fecha": "2027-01-02T00:44:26.317Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T00:45:46.485Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T00:49:40.900Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-02T00:52:28.193Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T00:53:34.567Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/6 «barreras»: empieza",
+      "fecha": "2027-01-02T00:53:34.597Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T00:56:23.280Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T01:01:02.667Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T01:05:14.399Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-02T01:09:15.763Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T01:10:35.083Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/6 «navegador a 375 px y filtro de red»: empieza",
+      "fecha": "2027-01-02T01:10:35.111Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T01:13:14.094Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T01:17:48.969Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T01:21:28.388Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2027-01-02T01:27:40.445Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2027-01-02T01:29:04.885Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T01:30:34.401Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T01:34:23.280Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-02T01:37:22.434Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T01:38:28.881Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/6 «limpiador de secretos»: empieza",
+      "fecha": "2027-01-02T01:38:28.901Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/6 «limpiador de secretos»",
+      "fecha": "2027-01-02T01:38:47.873Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T01:52:59.845Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T01:56:07.847Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T01:59:57.365Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T02:03:22.466Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2027-01-02T02:08:48.897Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T02:10:03.204Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/6 «kit, ambientes y replica:check en el gate»: empieza",
+      "fecha": "2027-01-02T02:10:03.223Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T02:12:55.211Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "PARCIAL bloque 5/6 «kit, ambientes y replica:check en el gate»: C15 pide cambiar factory.config.json (replica:check en gate.completo y regla replica/** en riesgo), ruta fija del candado sin llave de tanda; C1 a C14 construidos y en verde",
+      "fecha": "2027-01-02T02:18:28.183Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 6/6 «integración»: empieza",
+      "fecha": "2027-01-02T02:18:28.203Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T02:21:56.042Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T02:29:13.498Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T02:33:00.925Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 0 · cambios 2 · bloqueante 0",
+      "fecha": "2027-01-02T02:40:03.962Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2027-01-02T02:42:56.397Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T02:45:48.842Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T02:48:58.803Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2027-01-02T02:53:18.700Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T02:54:45.764Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2027-01-02T02:54:45.784Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "en espera: relevo de sesión: sigue la integración",
+      "fecha": "2027-01-02T02:54:57.648Z",
+      "sesion": "cse_019NUuk8XDEbAYBEzAtgaACn"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T03:23:29.910Z",
+      "sesion": "cse_019NUukAV2ZmgaL8HZStjhsJ"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2027-01-02T03:27:44.835Z",
+      "sesion": "cse_019NUukAV2ZmgaL8HZStjhsJ"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "FALLA",
+      "fecha": "2027-01-02T03:37:52.253Z",
+      "sesion": "cse_019NUukAV2ZmgaL8HZStjhsJ"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/213",
+      "fecha": "2027-01-02T03:41:12.030Z",
+      "sesion": "cse_019NUukAV2ZmgaL8HZStjhsJ"
+    },
+    {
+      "etapa": "cerrada",
+      "resultado": "reabierta: C15 arreglado en la rama: factory.config.json ahora trae el paso replica:check en gate.completo (entre test y test:hooks) y la regla de riesgo replica/** (medio, excepto_tests). Lo aplico una sesion normal con la autorizacion explicita de Sergio en el chat del 2-ene-2027, porque ADR-028 reserva ese archivo al responsable y el candado se lo impide a los agentes. Verificado: config.mjs validar OK, gate.completo con el paso en su lugar, la regla presente, pnpm replica:check 119/119 y pnpm test:hooks 1027/1027 sin fallas. C1 a C14 ya estaban construidos y en verde. · se reabren los bloques 5",
+      "fecha": "2027-01-02T14:41:45.942Z",
+      "sesion": "cse_019NUuk9MDk9KHo5Y3imJepj"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/6 «kit, ambientes y replica:check en el gate»: empieza",
+      "fecha": "2027-01-02T14:41:45.945Z",
+      "sesion": "cse_019NUuk9MDk9KHo5Y3imJepj"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2027-01-02T14:43:29.333Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-02T14:45:12.251Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T14:46:54.997Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-02T14:50:16.999Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-02T14:53:49.543Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T14:55:07.541Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2027-01-02T14:55:07.557Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2027-01-02T14:59:35.097Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2027-01-02T15:07:53.665Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/213",
+      "fecha": "2027-01-02T15:09:58.456Z",
+      "sesion": "cse_019NUukBeXc1vFZ2ELexj52o"
+    }
+  ],
+  "tanda": {
+    "fase": "cerrada",
+    "rfs": [
+      "RF-67",
+      "RF-68",
+      "RF-74",
+      "RF-69",
+      "RF-73",
+      "RF-82",
+      "INT-1"
+    ],
+    "bloque_actual": 5,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "esqueleto, comandos y registro de etapas",
+        "rfs": [
+          "RF-67",
+          "RF-68"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 3,
+        "causa": null,
+        "commit": "3da5945a7a94e0a660aa56bfec0e822f99fbfca0",
+        "archivos": [
+          "replica/Dockerfile",
+          "replica/etapas.mjs",
+          "replica/etapas.test.mjs",
+          "replica/evidencia.mjs",
+          "replica/package.json",
+          "replica/resultado.mjs",
+          "replica/runner.mjs",
+          "replica/runner.test.mjs",
+          "replica/topes.mjs"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "barreras",
+        "rfs": [
+          "RF-74"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "3b6baf4f0394832e7be9b27135b77664dbf880ba",
+        "archivos": [
+          "replica/barreras.mjs",
+          "replica/barreras.test.mjs"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "navegador a 375 px y filtro de red",
+        "rfs": [
+          "RF-69"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 2,
+        "causa": null,
+        "commit": "485b5d42c547310f7a1c2570bffa0bf4b468aead",
+        "archivos": [
+          "replica/navegador.mjs",
+          "replica/navegador.test.mjs"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "limpiador de secretos",
+        "rfs": [
+          "RF-73"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "2ee4caffb243c6d90b3e8db7133dd51435843aed",
+        "archivos": [
+          "replica/limpiador.mjs",
+          "replica/limpiador.test.mjs",
+          "replica/runner.mjs"
+        ]
+      },
+      {
+        "k": 5,
+        "nombre": "kit, ambientes y replica:check en el gate",
+        "rfs": [
+          "RF-82"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "37507015426a34e8def0d3aa99082cb775ba3800",
+        "archivos": [
+          "factory.config.json",
+          "package.json",
+          "replica/ambientes.json",
+          "replica/casos/diagnostico-califica-agenda/kit/README.md",
+          "replica/casos/diagnostico-califica-agenda/kit/ficha.json",
+          "replica/casos/diagnostico-califica-agenda/kit/recorrido.json",
+          "replica/casos/vigente.json",
+          "replica/etapas.mjs",
+          "replica/evidencia.mjs",
+          "replica/integracion.test.mjs",
+          "replica/kit.mjs",
+          "replica/kit.test.mjs",
+          "replica/navegador.mjs",
+          "replica/runner.mjs"
+        ]
+      },
+      {
+        "k": 6,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 2,
+        "causa": null,
+        "commit": "a253de4cb53486946aa452b8abc1ab68b9d143a9",
+        "archivos": [
+          "replica/etapas.mjs",
+          "replica/evidencia.mjs",
+          "replica/integracion.test.mjs",
+          "replica/navegador.mjs",
+          "replica/runner.mjs"
+        ]
+      }
+    ],
+    "auditoria": {
+      "veredicto": "PASA",
+      "integracion": "PASA",
+      "desde": "2027-01-02T15:07:53.664Z"
+    }
+  },
+  "issue_huella": "405431dfd0ac50e3",
+  "desbloqueos": [
+    {
+      "fecha": "2027-01-02T14:41:45.942Z",
+      "arreglo": "C15 arreglado en la rama: factory.config.json ahora trae el paso replica:check en gate.completo (entre test y test:hooks) y la regla de riesgo replica/** (medio, excepto_tests). Lo aplico una sesion normal con la autorizacion explicita de Sergio en el chat del 2-ene-2027, porque ADR-028 reserva ese archivo al responsable y el candado se lo impide a los agentes. Verificado: config.mjs validar OK, gate.completo con el paso en su lugar, la regla presente, pnpm replica:check 119/119 y pnpm test:hooks 1027/1027 sin fallas. C1 a C14 ya estaban construidos y en verde.",
+      "reabierta": {
+        "etapa": "cerrada",
+        "bloques": [
+          5
+        ]
+      }
+    }
+  ]
+}

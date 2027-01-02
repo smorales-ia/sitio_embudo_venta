@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:15:00Z",
+  "paso": "aprobacion-bloque2-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[1] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§3 Alcance · §5 Criterios C1..C20 · §6 supuestos", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "entero (416 líneas)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El gate verde no corre replica/*.test.mjs (node:test): el aprobador corrió node --test sobre replica/ antes de decidir listo, como quedó dicho en el bloque 1.",
+      "sintoma": "04-gate.json en verde con 928 pruebas de vitest, ninguna de replica/barreras.test.mjs.",
+      "causa_raiz": "replica:check entra al gate recién en el bloque 5 (RF-82).",
+      "solucion": "node --test replica/*.test.mjs: 57/57 (21 del bloque 2 y 36 del bloque 1). Entre el sha del gate (5bbdf12) y HEAD solo cambiaron informes de .fabrica/tareas/162/.",
+      "prevencion": "Hasta el bloque 5, cada aprobador de la tanda repite node --test sobre replica/.",
+      "firma": "tests/gate-no-corre-node-test-de-replica",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-74"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node --test replica/*.test.mjs", "extracto": "# tests 57 · # pass 57 · # fail 0" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el gate del bloque 5 en adelante lista un paso replica:check con los casos de replica/",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "aprobador-02",
+      "tipo": "decision_tomada",
+      "resumen": "Tres bajas quedan como deuda para INT-1 (bloque 6): redirect «error» en los dos GET de B-03 (barreras.mjs:176 y :191), NO_CORRIO/DETENIDO repetidos de resultado.mjs (:26) y esEscrituraDelLead duplicada en etapas.mjs:54.",
+      "sintoma": "rev-codigo y rev-seguridad aprobado, cada uno con bajas que apuntan a INT-1.",
+      "causa_raiz": "C19 prohíbe imports que no sean node: y la spec deja la unión con runner y etapas fuera del bloque (§3 NO).",
+      "solucion": "Sin vuelta: una baja puede quedar como deuda (referencia §Escala de severidad).",
+      "prevencion": "La spec de INT-1 las toma: prueba de que los códigos calzan con resultado.mjs, etapas.mjs importa esEscrituraDelLead y el fetchImpl de B-03 con redirect «error».",
+      "firma": "replica/deuda-bajas-bloque2-para-int1",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-74"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "replica/barreras.mjs", "linea": 191, "extracto": "const leads = await contexto.fetchImpl(`${supabase}/rest/v1/leads?select=id&email=eq.${email}&limit=1`, {" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n redirect replica/barreras.mjs (o el fetchImpl que inyecta INT-1) no vacío al cerrar la tanda",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

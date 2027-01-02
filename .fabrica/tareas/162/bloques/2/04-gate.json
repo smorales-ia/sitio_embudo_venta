@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "5bbdf12ff2700988917b08a32745caf8badb334c",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores de tipos." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida: no-unused-vars en hooks, scripts de la fábrica y tests)." },
+    { "nombre": "test", "ok": true, "resumen": "928/928 pruebas en 73 archivos (vitest, TZ=UTC de gate.entorno)." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pasan, 0 fallan, 28 omitidas (de 1055; node --test de .claude/hooks y scripts/fabrica)." },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores, 42 avisos (van al resumen; enlaces exceptuados del núcleo de la llave y tamaños de agentes)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha eedc3b16e6c8d202); 118 archivos revisados, 0 errores, 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "next build 16.4.6 compila; 32 rutas generadas sin error (aviso metadataBase, no bloquea)." }
+  ],
+  "fecha": "2027-01-02T01:10:00Z"
+}

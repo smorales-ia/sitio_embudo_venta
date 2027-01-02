@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 162,
+  "fecha": "2027-01-02T00:38:00Z",
+  "paso": "gate",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo y entorno", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate (completo, liviano, entorno TZ)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "verificar como el gate", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

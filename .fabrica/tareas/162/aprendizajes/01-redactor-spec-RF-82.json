@@ -1,0 +1,132 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T21:30:00-03:00",
+  "paso": "spec",
+  "issue": 162,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/162/issue.md", "seccion": "Cuerpo y Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/00-recepcion.md", "seccion": "Bloques, Pedidos hermanos, Dudas", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-82.md", "seccion": "versión anterior, rehecha entera", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-RF-67.md", "seccion": "§3 y §4 (correr, lectura de argumentos)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 SÍ y NO, C1 a C4", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "normalizarTelefono y telefonoSchema (líneas 48 a 64)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate y riesgo.reglas_proyecto (15 reglas)", "util": "si" },
+      { "ruta": "package.json", "seccion": "scripts (test:hooks, sin replica:check)", "util": "si" },
+      { "ruta": ".claude/hooks/ceguera.mjs", "seccion": "criteriosCiegos y revisarRecursivo", "util": "si" },
+      { "ruta": "scripts/fabrica/estado.mjs", "seccion": "validación FA-137 de la etapa spec", "util": "parcial" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué celular ficticio exacto escribió el responsable en la Respuesta RF-82 · P2?",
+        "donde_busco": [".fabrica/tareas/162/issue.md §Respuestas (línea 31)"],
+        "respuesta_hallada_en": "filtrado como [TELÉFONO] por issue.mjs; la spec fija +56900000000 y lo dice en S6"
+      },
+      {
+        "pregunta": "¿Tienen spec #163, #164 o #165?",
+        "donde_busco": [".fabrica/tareas/163", ".fabrica/tareas/164", ".fabrica/tareas/165"]
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Respuestas RF-82 P1 y P2 aplicadas: dominio replica.invalid con centinela@replica.invalid (C13) y contacto.celular ficticio en el primer kit (C1), sin exigirlo en el validador.",
+      "firma": "spec/replica-dominio-y-celular",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 30, "extracto": "RF-82 · P1: Sí: dominio `replica.invalid` y centinela `[EMAIL]`." },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 31, "extracto": "RF-82 · P2: Lo agrega esta tanda: `contacto.celular` ficticio `[TELÉFONO]` en el primer kit" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "replica/kit.test.mjs › C1 y C13",
+      "severidad": "media",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "El filtro de datos personales de issue.md también tapa los valores ficticios que el responsable da en «Respuestas» ([EMAIL], [TELÉFONO]); el redactor no ve el valor exacto y tiene que inventar uno y declararlo como supuesto.",
+      "firma": "factory/filtro-pii-en-respuestas",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 10, "extracto": "Datos personales filtrados: 2 (quedan como [RUT], [EMAIL] o [TELÉFONO]" },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 31, "extracto": "`contacto.celular` ficticio `[TELÉFONO]`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "criteriosCiegos marca una búsqueda recursiva sobre una carpeta que aún no existe (replica/) aunque no abarque .fabrica: si ninguna ruta existe, pide --exclude-dir=.fabrica. En una spec de carpeta nueva, la exclusión va igual.",
+      "firma": "factory/ceguera-grep-carpeta-nueva",
+      "evidencia": [
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 202, "extracto": "const rutas = args.filter((t) => existsSync(resolve(cwd, t)))" },
+        { "ruta": ".claude/hooks/ceguera.mjs", "linea": 203, "extracto": "if (rutas.length > 0 && !rutas.some((t) => contieneCiego(resolve(cwd, t), raiz))) continue" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "criteriosCiegos sobre un criterio con `grep -rl x replica/` sin replica/ en disco devuelve un hallazgo",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "factory"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "decision_tomada",
+      "resumen": "RF-82 de la Spec no lista el celular entre los campos del recorrido, pero el responsable lo agrega al primer kit por RF-24; la fila de RF-82 podría nombrarlo.",
+      "firma": "spec/replica-recorrido-celular",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 67, "extracto": "RF-24 | Quien califica ve, antes de la agenda, una pantalla propia para su celular … Es obligatorio para ver los horarios" },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 31, "extracto": "porque la app lo exige para ver la agenda (RF-24)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "dato_brain_falso",
+      "resumen": "La recepción deja RF-81 a #164 (tanda D); el plan y la Respuesta RF-68 P2 lo ponen en #163.",
+      "firma": "spec/replica-reparto-tandas",
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/00-recepcion.md", "linea": 62, "extracto": "#164 (tanda D) | RF-78 `cita`, RF-79 `recordatorios`, RF-80 `correos`, RF-81 recorrido por oferta" },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 23, "extracto": "RF-81 es de #163 (manda el plan; corregir la recepción)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep de «RF-81» en docs/replica-autonoma/02-plan-construccion-tandas.md frente a la tabla «Pedidos hermanos» de la recepción",
+      "severidad": "baja",
+      "confianza": "medida",
+      "alcance": "proyecto"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "decision_tomada",
+      "resumen": "Con la regla replica/** en medio que pide el issue, un PR que solo agrega un kit sale medio, no bajo como dice el diseño §5.1 (Fase 1).",
+      "firma": "spec/replica-riesgo-kit",
+      "evidencia": [
+        { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "linea": 179, "extracto": "PR a `dev`: son datos, riesgo bajo." },
+        { "ruta": ".fabrica/tareas/162/issue.md", "linea": 17, "extracto": "las reglas de riesgo de replica/** (medio, excepto_tests: true)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/replica-autonoma/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "riesgo.mjs sobre una lista con solo replica/casos/x/kit/ficha.json",
+      "severidad": "baja",
+      "confianza": "inferida",
+      "alcance": "proyecto"
+    }
+  ]
+}

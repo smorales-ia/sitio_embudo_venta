@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T15:00:00Z",
+  "paso": "aprobacion-bloque5-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Candado", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[4] · desbloqueos · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "C5 a C15 · §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/4/06-aprobacion.json", "seccion": "forma del informe en tanda", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Bloque 5 reabierto y cerrado en la vuelta 1 sin código nuevo: C15 llegó por un commit de sesión (36c5eb9) fuera del candado, con la autorización del responsable citada; el aprobador midió C14 y C15 con los comandos de la spec en vez de fiarse de los informes.",
+      "sintoma": "Un criterio que solo el responsable puede cumplir (factory.config.json, ruta fija del candado) dejó el bloque PARCIAL y obligó a reabrirlo y a correr de nuevo las etapas 2 a 6 sin nada que construir.",
+      "causa_raiz": "La spec de RF-82 puso en el alcance SÍ de un bloque un archivo que ningún agente puede escribir sin llave de tanda.",
+      "solucion": "Listo con la verificación medida y una nota para el responsable sobre el origen del cambio; el PR queda en riesgo alto y lo revisa él.",
+      "prevencion": "Cuando un criterio exige tocar una ruta fija del candado (factory.config.json, .claude/, .github/), la spec lo marca como paso del responsable desde la fase specs, para que el bloque no quede PARCIAL ni se reabra.",
+      "firma": "spec/criterio-en-ruta-fija-del-candado",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-82", "DF-024", "FA-03"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node scripts/fabrica/config.mjs ver --clave gate.completo", "extracto": "[\"typecheck\",\"lint\",\"test\",\"replica:check\",\"test:hooks\",\"brain:check\",\"spec:check\",\"build\"]" },
+        { "comando": "git diff --numstat origin/dev...HEAD -- factory.config.json", "extracto": "7\t0\tfactory.config.json" },
+        { "comando": "node --test \"replica/**/*.test.mjs\"", "extracto": "# pass 119 · # fail 0" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "la plantilla 01-spec.md o el redactor-spec avisan cuando §4 «Archivos a tocar» nombra una ruta de la tabla FIJAS del candado sin llave de tanda",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

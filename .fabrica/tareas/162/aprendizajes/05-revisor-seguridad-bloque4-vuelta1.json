@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-02T14:30:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carpeta de una tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "RF-73 §3 SÍ/NO, C11, C14, §6 límites conocidos, §8", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "seccion": "Desvíos y Notas para el revisor (Request, limpiarValor, apilado en runner.test C16)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/162/01-spec-INT-1.md", "seccion": "§3 tomarFoto = capturaLimpia + ocultarPorCdp(pestana.enviar)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/3/05-rev-seguridad.json", "seccion": "batería de grep para repetirla (FA-111)", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Réplica fuera de src/ · Calendly (widget oficial) · Qué mira cada agente", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "§Firmas (t=<unix>,v1=<hex>) · Qué mira cada agente", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Ambiente dev y la réplica (RN-28, RNF-11)", "util": "parcial" },
+      { "ruta": "replica/limpiador.mjs", "seccion": "entero (247 líneas)", "util": "si" },
+      { "ruta": "replica/limpiador.test.mjs", "seccion": "entero (517 líneas)", "util": "si" },
+      { "ruta": "replica/runner.mjs", "seccion": "entero (247 líneas), foco en principal() 193-244", "util": "si" },
+      { "ruta": "replica/navegador.mjs", "seccion": "decidirPeticion 56-80 (toda lectura pasa a cualquier host)", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué scripts de terceros corren en el mundo principal de la página del embudo (para saber quién ve lo que Runtime.evaluate inyecta)?",
+        "donde_busco": [".claude/skills/stack-app/SKILL.md", "docs/replica-autonoma/01-diseno-construccion.md"],
+        "respuesta_hallada_en": "grep en src/: src/lib/calendly.ts:7 (assets.calendly.com/assets/external/widget.js, cargado por src/components/funnel/CalendlyInline.tsx:22); los iframes de youtube-nocookie quedan en otro origen"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Ocultar secretos en pantalla con Runtime.evaluate en el mundo principal entrega todos los valores al JavaScript de la página, donde también corren scripts de terceros que el filtro de red deja cargar.",
+      "sintoma": "limpiador.mjs:221 inserta `limpiador.valores()` como literal JSON en la `expression`; navegador.mjs:72 permite toda lectura a cualquier host, así que el widget de Calendly corre en el mismo mundo y un GET con query podría sacar los valores.",
+      "causa_raiz": "La Spec RF-73 · C14 fija el mecanismo (un solo `Runtime.evaluate` con los valores como literales JSON) y no dice en qué mundo de ejecución; el limpiador manda también valores que nunca pueden estar en pantalla (clave del Supabase, tokens de API).",
+      "solucion": "Decisión para INT-1 o el responsable: mundo aislado (`Page.createIsolatedWorld` → `executionContextId`), reemplazo por el dominio `DOM` desde el runner, o mandar a la pantalla solo firmas y valores registrados.",
+      "prevencion": "Toda spec que inyecte código en una página con CDP dice en qué mundo corre y qué valores viajan; los secretos que no pueden aparecer en pantalla no se mandan a la pantalla.",
+      "firma": "secretos/runtime-evaluate-mundo-principal-con-terceros",
+      "alcance": "plataforma:chromium-cdp",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "ruta": "replica/limpiador.mjs", "linea": 221, "extracto": "const valores = ${JSON.stringify(lista)};" },
+        { "ruta": "replica/limpiador.mjs", "linea": 241, "extracto": "respuesta = await enviar(\"Runtime.evaluate\", { expression });" },
+        { "ruta": "replica/navegador.mjs", "linea": 72, "extracto": "if (esLectura(verbo)) return permitida();" },
+        { "ruta": "src/components/funnel/CalendlyInline.tsx", "linea": 22, "extracto": "script.src = CALENDLY_SCRIPT_SRC;" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/replica-autonoma/01-diseno-construccion.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba en limpiador.test.mjs: `ocultarPorCdp` manda `Runtime.evaluate` con `contextId` (o va precedido de `Page.createIsolatedWorld`), o la lista que recibe `ocultar` no contiene el valor de SUPABASE_SECRET_KEY.",
+      "severidad": "media",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-73", "RF-69", "RN-32"]
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "leccion",
+      "resumen": "Un limpiador que envuelve fetch y que recorre objetos tiene que decir qué hace con lo que no sabe limpiar (Request, URLSearchParams, FormData, instancias, Map, URL): hoy los deja pasar, lo contrario de falla cerrada.",
+      "sintoma": "Medido con valores inventados: el secreto llega en la URL y el cuerpo de un `Request`, en `URLSearchParams`, en `FormData`, y sobrevive en una instancia de clase, un `Map` y una `URL` tras `limpiarValor`.",
+      "solucion": "Sin caller hoy (grep en replica/ sin `new Request`, `URLSearchParams`, `FormData`): bajas, para que INT-1 y #163 decidan rechazar o serializar y limpiar.",
+      "prevencion": "La spec de un limpiador de salidas enumera los tipos de entrada y fija «lo que no se reconoce se rechaza» (RNF-09), con un criterio por tipo.",
+      "firma": "secretos/limpiador-tipos-no-reconocidos-pasan",
+      "alcance": "plataforma:node",
+      "candidata_fabrica": false,
+      "evidencia": [
+        { "ruta": "replica/limpiador.mjs", "linea": 189, "extracto": "if (opciones && typeof opciones.body === \"string\") {" },
+        { "ruta": "replica/limpiador.mjs", "linea": 108, "extracto": "if (!esObjetoPlano(valor)) return valor;" },
+        { "comando": "node <scratchpad>/medir-limpiador.mjs <raíz>", "extracto": "1 Request · url trae el secreto: true · cuerpo trae el secreto: true / 2 URLSearchParams · true / 3 FormData · true / 4 limpiarValor · instancia: true · Map: true · URL: true" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Casos en C11 (Request, URLSearchParams, FormData → rechazo limpio o cuerpo limpio) y en C7 (instancia de clase y URL → sin el valor).",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RF-73", "RF-72"]
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Batería de grep repetida sobre las líneas agregadas del bloque (secretos, hosts reales, datos personales, archivos de permisos, .env agregados): vacío; el sha del gate es el código revisado; 18/18 con node --test.",
+      "firma": "secretos/bateria-grep-del-diff-por-vuelta",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git diff 9a1318a..HEAD -- replica | grep -E '^\\+' | grep -iE 'sb_secret_|eyJ…|pat-|Bearer |x-api-key|hooks\\.slack|webhook\\.site|supabase\\.co|api\\.hubapi'", "extracto": "(vacío; las líneas con `.env` son `process.env`)" },
+        { "comando": "git diff origin/dev...HEAD --name-only | grep -E '^(\\.cl[a]ude|\\.github|scripts/fabrica)|\\.env'", "extracto": "(vacío)" },
+        { "comando": "git diff f5ee1ca HEAD --name-only | grep -v '^.fabrica/'", "extracto": "(vacío)" },
+        { "comando": "node --test replica/limpiador.test.mjs", "extracto": "# tests 18 · # pass 18 · # fail 0" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Los mismos comandos sobre el diff de cada bloque siguiente deben seguir dando vacío.",
+      "severidad": "baja",
+      "confianza": "medida",
+      "fuga": false,
+      "reglas_relacionadas": ["RN-28", "RN-32"]
+    }
+  ]
+}

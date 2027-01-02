@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 162,
+  "fecha": "2027-01-02T14:50:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo, alcance y entorno de test", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate (completo, liviano, entorno)", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos (FA-131, FA-138, FA-141)", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "verificar como el gate", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "bloque 5 (RF-82), criterios C1 a C15", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "leccion",
+      "resumen": "En el bloque 5 el gate corre install completo porque el diff de package.json frente a dev tiene una línea (el script replica:check); con el lockfile sin cambios, el install no cambia nada.",
+      "firma": "entorno/install-por-cambio-de-script",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "package.json", "seccion": "script replica:check, única línea del diff frente a origin/dev" }
+      ]
+    }
+  ]
+}
