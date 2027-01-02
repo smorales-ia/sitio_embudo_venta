@@ -8,6 +8,7 @@ de proyecto; aquí, dónde está cada cosa.
 | Spec (única y normativa) y su mapa por líneas | [spec-mapa.md](spec-mapa.md) → `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` |
 | Qué estado lleva un requisito («construido» = en `main`; «pendiente» = aún no existe): solo la nota de la cabecera de la Spec; lo que está en `dev` sin llegar a `main` espera la decisión del issue #51, y la fábrica no edita la Spec (candado) | cabecera de la Spec (ver [spec-mapa.md](spec-mapa.md)) |
 | Oferta `escritura` (Spec §6): diseño, orden del embudo, textos literales, plan de tandas con issues listos, prompts de v0, videos y sesiones de Sergio | [../embudo-escritura/README.md](../embudo-escritura/README.md) |
+| Tandas ya hechas de la oferta `escritura` y su carpeta de tarea: A #66, B #74, C `escritura-c` (sin número), D #125 y E #142 | `.fabrica/tareas/<número o nombre>/` |
 | Infraestructura y cuentas: dominio y DNS, hosting, Supabase, los n8n y sus ambientes y qué tienen publicado, el pipeline de HubSpot, IDs de Meta, y cómo se nombra cada plataforma | [infra-y-cuentas.md](infra-y-cuentas.md) |
 | Puesta en marcha: los pasos para que la fábrica trabaje en este repo, con su botón exacto | [puesta-en-marcha.md](puesta-en-marcha.md) |
 | Comandos del proyecto | [reglas/comandos.md](reglas/comandos.md) |
