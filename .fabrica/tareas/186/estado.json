@@ -2,7 +2,7 @@
   "id": "186",
   "titulo": "[decisión] ¿Paso a la Spec tus respuestas de la tanda A y confirmas sus 5 supuestos?",
   "rama": "fabrica/186-paso-spec-respuestas-tanda",
-  "etapa": "pr",
+  "etapa": "cerrada",
   "vueltas": 1,
   "riesgo": "bajo",
   "bloqueo": null,
@@ -96,6 +96,12 @@
       "etapa": "auditoria",
       "resultado": "PASA",
       "fecha": "2027-01-02T05:03:39.178Z",
+      "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/215",
+      "fecha": "2027-01-02T05:06:17.882Z",
       "sesion": "cse_019NUuk9UX347nYy3gD17aAw"
     }
   ],
