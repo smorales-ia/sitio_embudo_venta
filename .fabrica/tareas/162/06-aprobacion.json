@@ -1,9 +1,0 @@
-{
-  "decision": "otra_vuelta",
-  "vuelta": 2,
-  "bloque": 1,
-  "pendientes": [
-    "[rev-codigo] replica/etapas.mjs:173 — cambiar la condición a `(pasoFallido && pasoFallido.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? \"correr\"`. Razón: regresión de la vuelta 2; si la etapa lanza `undefined` (`throw undefined` o `reject()` sin motivo) y ningún paso falló, `undefined === undefined` es verdadero y `pasoFallido.paso` lanza TypeError, así que correrCadena deja de cumplir «No lanza por lo que haga una etapa» (etapas.mjs:59) y RF-68 no nombra etapa ni paso. Reproducido por el aprobador en el HEAD 4b1b645 con un módulo `{ pasos: [\"a\"], correr: async () => { throw undefined; } }`: «TypeError: Cannot read properties of undefined (reading 'paso')» — verifica: `node --test replica/runner.test.mjs replica/etapas.test.mjs` sigue 36/36, y un script desechable en el scratchpad (fuera del repo) que llama `correrCadena` con ese módulo devuelve (no lanza) `resultado === \"NO CORRIÓ\"`, `paso === \"correr\"` y una causa que contiene «la etapa uno se detuvo en el paso correr»; el caso de la vuelta 2 (pasos [\"a\",\"b\"], «a» se atrapa, «b» lanza → `paso === \"b\"`) sigue igual"
-  ],
-  "descartes": []
-}

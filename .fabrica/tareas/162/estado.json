@@ -2,8 +2,8 @@
   "id": "162",
   "titulo": "Tanda: réplica B · el runner, sus barreras, el navegador y el kit",
   "rama": "fabrica/162-replica-b-runner-barreras",
-  "etapa": "aprobacion",
-  "vueltas": 3,
+  "etapa": "pruebas",
+  "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
   "espera": null,
@@ -133,6 +133,18 @@
       "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
       "fecha": "2027-01-02T00:52:28.193Z",
       "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-02T00:53:34.567Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/6 «barreras»: empieza",
+      "fecha": "2027-01-02T00:53:34.597Z",
+      "sesion": "cse_019NUuk7qgCa6zWLLx3JbkNr"
     }
   ],
   "tanda": {
@@ -146,7 +158,7 @@
       "RF-82",
       "INT-1"
     ],
-    "bloque_actual": 1,
+    "bloque_actual": 2,
     "bloques": [
       {
         "k": 1,
@@ -156,8 +168,8 @@
           "RF-68"
         ],
         "base": true,
-        "etapa": "aprobacion",
-        "resultado": null,
+        "etapa": "cerrada",
+        "resultado": "listo",
         "vueltas": 3,
         "causa": null,
         "commit": null,
@@ -180,12 +192,15 @@
           "RF-74"
         ],
         "base": false,
-        "etapa": "spec",
+        "etapa": "pruebas",
         "resultado": null,
         "vueltas": 0,
         "causa": null,
         "commit": null,
-        "archivos": []
+        "archivos": [
+          "replica/barreras.mjs",
+          "replica/barreras.test.mjs"
+        ]
       },
       {
         "k": 3,

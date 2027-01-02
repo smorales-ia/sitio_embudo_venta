@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 162,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T01:00:00Z",
+  "paso": "aprobacion-bloque1-vuelta-3",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques[1] · historial", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/06-aprobacion.json", "seccion": "pendiente de la vuelta 2", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "replica/etapas.mjs", "seccion": "correrCadena (160-185)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Con `pnpm test` sin correr las pruebas de replica/, el aprobador corrió `node --test` y reprodujo el caso del pendiente en vez de fiarse del gate verde.",
+      "sintoma": "El gate de la vuelta 3 está verde, pero su paso test (vitest) no incluye replica/*.test.mjs hasta el bloque 5 (replica:check).",
+      "causa_raiz": "Las pruebas de la réplica usan node:test y el gate aún no las conoce.",
+      "solucion": "Verificación propia: `node --test replica/runner.test.mjs replica/etapas.test.mjs` 36/36 y un script en el scratchpad con `throw undefined` y `Promise.reject()` que ya no lanza (NO CORRIÓ, paso correr).",
+      "prevencion": "Hasta que el bloque 5 sume replica:check al gate, cada aprobador de la tanda corre node --test sobre replica/ antes de decidir listo.",
+      "firma": "tests/gate-no-corre-node-test-de-replica",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RF-67", "RF-68"],
+      "fuga": false,
+      "evidencia": [
+        { "comando": "node --test replica/runner.test.mjs replica/etapas.test.mjs", "extracto": "# tests 36 · # pass 36 · # fail 0" },
+        { "ruta": "replica/etapas.mjs", "linea": 174, "extracto": "const paso = (pasoFallido && pasoFallido.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? \"correr\";" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "el gate del bloque 5 en adelante lista un paso replica:check con los casos de replica/",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

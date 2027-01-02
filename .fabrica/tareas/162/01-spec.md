@@ -1,603 +1,436 @@
-# Spec · bloque 1/6 · esqueleto, comandos y registro de etapas (tarea 162)
+# Spec · bloque 2/6 · barreras (tarea 162)
 
 Estado: LISTA
 <!-- La compone scripts/fabrica/estado.mjs al empezar el bloque con las specs de la fase specs; no se edita a mano.
-     Con varias RF, los criterios se citan con su RF: «RF-67 · C1». -->
+     Con varias RF, los criterios se citan con su RF: «RF-74 · C1». -->
 
-- **Bloque:** 1/6 · **RF:** RF-67, RF-68 · **Base:** sí
+- **Bloque:** 2/6 · **RF:** RF-74 · **Base:** no
 
 ---
 
-<!-- 01-spec-RF-67.md -->
-# Spec · tarea 162 · bloque 1 · RF-67 · servicio `replica`, línea de comandos, tres resultados y topes
+<!-- 01-spec-RF-74.md -->
+# Spec · tarea 162 · bloque 2 · RF-74 · Las diez barreras antes de cada escritura
 
 Estado: LISTA
 
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 (tanda B, bloque 1 de 6, base, junto con RF-68)
-- **Respuestas:** reescrita con la sección «## Respuestas» de `issue.md` (RF-67 · P1 y P2; RF-68 · P1; RF-69 · P2;
-  RF-73 · nota; INT-1 · P1). Cada criterio que sale de una lleva `**Respuesta:**`.
+- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 (tanda B, bloque 2 de 6: «barreras»)
+- **Respuestas aplicadas** (issue.md §Respuestas): «RF-74 · P1» (la lectura diaria de `production` es de RF-90, #166;
+  RF-74 queda como está: B-04 rechaza toda escritura en `production`) y «RF-74 · nota» (cuenta como escritura del lead
+  un `antesDeEscribir` con `desde` distinto de `supabase` o sin `desde`, en falla cerrada). También se usan «RF-67 · P2»
+  (la tanda A está en `dev`) e «INT-1 · P1» (el runner en `production`, que es de INT-1). Las demás respuestas son de
+  otros bloques y no cambian esta spec.
 
 ## 1. Objetivo
-Nace la carpeta `replica/`, fuera de `src/`, con lo que sostiene al runner: su `package.json` sin dependencias, su
-`Dockerfile` (Node 22 y Chromium) y la línea de comandos `node replica/runner.mjs --caso --etapa --ambiente [--email]`,
-que abre el navegador por un abridor inyectado y llama a la cadena de etapas de RF-68. La corrida termina siempre en
-`ETAPA LISTA` (0), `DETENIDO` (3) o `NO CORRIÓ` (1), con topes, para que quien la lance (una persona o, más adelante, el
-cron) sepa si el ambiente quedó tocado.
+La réplica tiene un módulo propio, `replica/barreras.mjs`, con las diez barreras de RF-74 y una «guardia» que las
+aplica antes de cada escritura del runner. Si algo falla, no se escribe: falla antes de la primera escritura del lead →
+`NO CORRIÓ` (código 1); falla después → `DETENIDO` (código 3) y no se escribe nada más. En `production` el perfil es
+siempre `solo_lectura`: eso está escrito en el código y ninguna configuración lo cambia (RN-28). Así nada de prueba
+toca el ambiente equivocado ni la base real.
 
 ## 2. Contexto (fuentes)
-- Spec RF-67 (§7.2): comando, tres resultados con su código, primera línea del resumen con `RESULTADO: ` y ninguna
-  otra, topes (12 min de cota para la corrida completa, 20 de tope del servicio). Su criterio nombra tres casos de
-  `replica/runner.test.mjs`: «sin caso termina en NO CORRIÓ sin abrir el navegador», «un ambiente que no es dev ni
-  production termina en NO CORRIÓ nombrándolo» y «el tope del servicio cubre la cota de las etapas».
-- Spec RNF-10 (§4): sin dependencias, solo Node 22 y un Chromium por CDP; `replica/package.json` sin dependencias de
-  producción; duración acotada (12 y 20 minutos). Spec RNF-09 (§4): falla cerrada.
-- Spec §7.1, fila «Corre en el hosting»: servicio `replica` del ambiente `dev`. Spec RF-68 (§7.2): la cadena de etapas
-  (su spec hermana `01-spec-RF-68.md`, mismo bloque 1).
-- **Respuestas del issue** (`issue.md` §Respuestas):
-  - RF-67 · P1: RF-71 y RF-72 van en #163 y RF-84 en #165 (plan §4); el NO de esta spec queda así.
-  - RF-67 · P2: la tanda A está en `dev` (PR #211, commit `fbab216`); el SQL del bucket está en `supabase/replica/`
-    (medido: existe `supabase/replica/20270101120000_replica.sql`). RF-67 no lo lee.
-  - RF-68 · P1: RF-67 fija `correrCadena({ etapa, etapas, pestana, email, corrida, supabase, cargarEtapa, fetchImpl,
-    marca })` y aplica `ETAPAS[].cota` con `conTope` al cargar cada etapa; nombre único en ASCII: `pestana`.
-  - RF-69 · P2: RF-67 deja `correr({ argv, abrirNavegador, fetchImpl, reloj, cargarEtapa })` con
-    `abrirNavegador({ origen, alEscribir })`; INT-1 pone el valor por omisión con `crearAbridor`.
-  - RF-73 · nota: la protección de consola y de `globalThis.fetch` va dentro de `principal()`, nunca al importar
-    `runner.mjs` (calza con el criterio de importación de esta spec, aquí C11).
-  - INT-1 · P1: con `--ambiente production` el runner termina en `NO CORRIÓ` sin abrir el navegador ni usar la red; lo
-    cambia INT-1 C4 (a), no este bloque.
-- Diseño (no normativo, manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §2 (`replica/Dockerfile`:
-  Node 22 + Chromium, versión fija como `infra/n8n/pruebas/Dockerfile`), §5.3 (tabla de resultados), §6 (cotas por
-  etapa 1, 2, 2, 2, 2 y 3; «Cota total 12 minutos; tope del servicio, 20»), §13 (cota frente al tope, unitaria).
-- Issue #162, notas: todo vive en `replica/`; el runner no importa nada de la app salvo `src/lib/firma.ts`,
-  `src/lib/lead.ts` y `src/lib/ofertas/`; sin dependencias de producción; ninguna prueba abre el `dev` real.
-- Skill `stack-app` (fila «Réplica autónoma del embudo»: `replica/`, fuera de `src/`; §Railway: la configuración del
-  despliegue es riesgo alto). `scripts/fabrica/riesgo.mjs` línea 121: `['alto', '**/Dockerfile', 'despliegue (extra)']`.
-- Código medido (FA-48, 1-ene-2027): `replica/` no existe (Glob `replica/**` vacío). `vitest.config.mts` solo incluye
-  `src/**/*.test.ts` (las `replica/*.test.mjs` no corren en `pnpm test`); `eslint.config.mjs` no ignora `replica/`
-  (`pnpm lint` revisa los `.mjs` nuevos).
-- Specs hermanas que esperan algo de este bloque (Grep `RF-67` en las specs de la tanda): RF-82 · C3 (entrada
-  programática con navegador y `fetch` simulados), RF-73 · C15 (el runner nombra el valor recibido y sale con 1), RF-74
-  §3 NO (imprimir el resultado y salir con su código). Todo está en el SÍ.
-- Mapa: sin ⚠ para RF-67, RF-68, RNF-09 ni RNF-10.
+- Spec RF-74 (§7.2): las diez barreras por su nombre (ambiente, origen efectivo, base correcta con fila centinela y
+  `GET /api/salud` en `supabase: ok`, perfil del ambiente, marca del lead, red fuera del ambiente, sin correos,
+  estado del lead, secretos del ambiente, nada se borra), que fallan cerradas. Antes del primer `POST /api/lead` →
+  `NO CORRIÓ` y nada escrito; después → `DETENIDO` y ninguna escritura más. Causas en español simple y sin el valor de
+  un secreto; `production` solo admite `solo_lectura`, en el código. Su criterio nombra `replica/barreras.test.mjs`
+  («cada barrera con entradas válidas e inválidas», «las causas no traen secretos», «con el ambiente production,
+  cualquier POST termina en NO CORRIÓ»).
+- Spec RF-67 (§7.2): los resultados y sus códigos son `ETAPA LISTA` (0), `DETENIDO` (3, «ya escribió un lead y se
+  cortó») y `NO CORRIÓ` (1, «no escribió nada»).
+- Spec RN-28 (§7.9): nada de prueba toca `production`. Su criterio también está en `replica/barreras.test.mjs`
+  («production solo admite el perfil solo_lectura», «cualquier POST en production termina en NO CORRIÓ»). Spec §7.1,
+  fila «`production` es de solo lectura, sin excepción». La lectura diaria de `production` es de Spec RF-90 (§7.7), no
+  de esta RF (issue.md §Respuestas RF-74 · P1).
+- Spec RN-30 (§7.9): marca del runner, es decir, el email del dominio de réplica y un nombre que empieza con «Réplica».
+  Su criterio está en `replica/barreras.test.mjs` («un email de otro dominio termina en NO CORRIÓ antes de abrir el
+  navegador»).
+- Spec RN-31 (§7.9) y RF-44: las únicas acciones fuera de pantalla son el webhook de la cita, los recordatorios y la
+  cola de salida.
+- Spec RNF-09 (§4): falla cerrada ante cualquier duda, con pruebas en `replica/barreras.test.mjs` y datos fijos.
+  RNF-10 (§4): sin dependencias, solo Node 22. RN-32 (§7.9): las pruebas del runner usan un Supabase simulado.
+- Diseño (no normativo; manda la Spec): `docs/replica-autonoma/01-diseno-construccion.md` §11.1 (B-01 a B-10 y qué
+  comprueba cada una), §4.1 (atributos del perfil de `replica/ambientes.json`), §4.3 (secretos por ambiente, los
+  «solo `production`»), §5.3 (la diferencia entre `NO CORRIÓ` y `DETENIDO`), §6.2 (las tres acciones fuera de
+  pantalla), §11.3 (superficie de red: en el Supabase de pruebas solo se escribe en `replica_*` y en el bucket),
+  §13 (una prueba unitaria por barrera y la prueba de contrato de `production`).
+- Respuesta «RF-74 · nota» (issue.md §Respuestas): qué cuenta como escritura del lead para pasar de `NO CORRIÓ` a
+  `DETENIDO` (S4, C4, C20). Respuesta «RF-69 · P1»: el `pedir` del navegador pasa por `antesDeEscribir` con
+  `desde: "fuera_de_pantalla"` (ya cubierto por B-02 y B-07).
+- Catálogo de estados: `PASOS` y `CALIFICACIONES` de `src/lib/lead.ts` (solo se leen, para los ejemplos de B-08).
+- Skill `plataforma-datos`: la clave de Supabase va solo en el header `apikey`. Skill `stack-app`: `replica/` vive
+  fuera de `src/`. `CLAUDE.md` innegociables 2 y 3.
+- En el mapa no hay ⚠ para RF-74, RN-28, RN-30 ni RF-90.
+- Premisa medida (FA-48, 1-ene-2027): `replica/` no existe en el checkout (Glob `replica/**` vacío): nada de esto está
+  hecho. La tanda A está en la base (issue.md §Respuestas RF-67 · P2: PR #211, commit fbab216): `GET /api/salud`
+  devuelve `{ ok, supabase, commit, configuracion }` (`src/lib/salud.ts`, `respuestaSalud`), y existen
+  `src/lib/proveedores/espejo.ts` y `supabase/replica/20270101120000_replica.sql`.
+- Specs hermanas: `01-spec-RF-67.md` (NO, línea 71) deja a esta RF las diez barreras, la marca del lead,
+  `production = solo_lectura` y «cualquier POST en production termina en NO CORRIÓ»: están en el SÍ (C7, C8, C9).
+  `01-spec-RF-69.md` (NO, línea 75) le asignaba además «que en `production` solo haya `GET /` y `GET /api/salud`»: la
+  respuesta RF-74 · P1 dice que eso es de RF-90 y que esa línea de RF-69 se corrige; aquí va al NO.
 
 ## 3. Alcance
 **SÍ**
-- `replica/package.json`: `"private": true`, `"type": "module"`, `engines.node` `>=22`, sin `dependencies`,
-  `devDependencies`, `optionalDependencies` ni `peerDependencies`, y sin lockfile en `replica/`.
-- Los módulos de `replica/` solo importan `node:*`, rutas relativas dentro de `replica/` y, como únicas excepciones de
-  la app, `src/lib/firma.ts`, `src/lib/lead.ts` y `src/lib/ofertas/`.
-- `replica/Dockerfile`: un solo `FROM` con Node 22 de versión fija (no `latest`), Chromium por `apt-get …
-  --no-install-recommends`, sin `npm`/`pnpm`/`yarn install`, sin copiar el repositorio entero, sin secretos, con
-  `USER node` y `CMD ["node", "replica/runner.mjs"]`.
-- `correr({ argv, abrirNavegador, fetchImpl, reloj, cargarEtapa, etapas, marca })` devuelve
-  `{ resultado, codigo, resumen }`. Los cinco primeros son los de la Respuesta RF-69 · P2; `etapas` (por omisión
-  `ETAPAS` de RF-68) y `marca` (por omisión, una nueva) son opcionales y sirven a las pruebas y a `principal`;
-  `reloj` por omisión es `{ ahora: () => Date.now() }`.
-- Lectura de argumentos: `--caso <caso>`, `--etapa <etapa|todo>`, `--ambiente <dev|production>` y `--email <lead>`
-  (opcional). Termina en `NO CORRIÓ`, nombrando la opción o el valor, **sin abrir el navegador, sin cargar una etapa y
-  sin llamar a la red**, cuando falta `--caso`, `--etapa` o `--ambiente`; cuando `--ambiente` no es exactamente `dev`
-  ni `production`; cuando `--etapa` no es `todo` ni el nombre de una de `etapas`; cuando `--caso` no cumple
-  `^[a-z0-9]+(-[a-z0-9]+)*$`; cuando una opción no es de las cuatro, se repite o viene sin valor.
-- Antes de abrir el navegador, si la suma de las cotas de las etapas a correr pasa de 12 minutos, `NO CORRIÓ`.
-- El navegador se abre una sola vez, con `abrirNavegador({ origen, alEscribir })`: `origen` es `null` en este bloque
-  (la dirección de cada ambiente es de RF-82 y la une INT-1) y `alEscribir()` enciende la marca «ya escribió». Si
-  `abrirNavegador` rechaza, `NO CORRIÓ` nombrando el navegador, sin cargar etapas ni llamar a la red. En este bloque
-  `correr` no trae abridor por omisión (sin él, el mismo `NO CORRIÓ`): lo pone INT-1 con `crearAbridor`.
-- `armarCadena(…)` arma el objeto que recibe `correrCadena` (RF-68) con exactamente las nueve claves de la Respuesta
-  RF-68 · P1: `etapa` (el valor de `--etapa`), `etapas`, `pestana` (lo que entregó `abrirNavegador`), `email` (el de
-  `--email`, o `undefined` sin él), `corrida` (`<caso>-<reloj.ahora()>`), `supabase` (`null` en este bloque: la
-  configuración sale de `env`, que une INT-1), `cargarEtapa` (envuelto), `fetchImpl` y `marca`. `correr` llama a
-  `correrCadena` con ese objeto.
-- El `cargarEtapa` envuelto devuelve el módulo de la etapa con su `correr` pasado por `conTope` con la cota de esa
-  etapa en `etapas` (minutos × 60 000 ms); al pasarla, la etapa se corta y el resumen nombra la etapa y su cota
-  («1 minuto», «N minutos»). Un módulo `null` pasa tal cual.
-- La marca «ya escribió» (`{ encendida, encender() }`) la enciende quien escribe: `alEscribir` del navegador o, a
-  través de la cadena, la etapa (RF-68). Resultado: si la cadena devolvió `ETAPA LISTA`, `ETAPA LISTA` (0); si no y la
-  marca está encendida, `DETENIDO` (3); si no, el resultado de la cadena (`NO CORRIÓ` o el `DETENIDO` de retomar, RF-68).
-  Un error lanzado dentro de la corrida no rompe el runner: `DETENIDO` con la marca encendida, `NO CORRIÓ` sin ella.
-- Resumen: su primera línea empieza con `RESULTADO: ` seguido del resultado, y ninguna otra línea empieza con
-  `RESULTADO: `, aunque un valor recibido traiga un salto de línea. Con `NO CORRIÓ` nombra la causa; si la cadena no
-  terminó, nombra la `etapa` que devolvió.
-- Topes: `COTA_CORRIDA_MIN = 12`, `TOPE_SERVICIO_MIN = 20`, `cubreCota(cotasMin)` y `conTope(promesa, ms, nombre)`, que
-  rechaza al pasar su tope nombrando la espera. `principal(…)` (la entrada de la línea de comandos) crea la marca, la
-  pasa a `correr`, escribe el resumen, fija `process.exitCode` y, a los 20 minutos, escribe el resumen del tope y llama
-  a `salir(codigo)` (por omisión `process.exit`) aunque la corrida siga colgada.
-- Importar `replica/runner.mjs` desde una prueba no corre la línea de comandos, no escribe en la salida y no cambia
-  `process.exitCode`, `globalThis.fetch`, `console.log` ni `console.error` (Respuesta RF-73 · nota).
+- `replica/barreras.mjs` exporta `BARRERAS`: una lista congelada de diez `{ id, nombre }`, de `B-01` a `B-10`, con los
+  nombres de RF-74.
+- Exporta `PERFIL_PRODUCTION = "solo_lectura"`, una constante del código que no se lee de ninguna configuración.
+- Exporta una función por barrera: `barreraAmbiente` (B-01), `barreraOrigen` (B-02), `barreraBase` (B-03, asíncrona),
+  `barreraPerfil` (B-04), `barreraMarca` (B-05), `barreraRed` (B-06), `barreraSinCorreos` (B-07),
+  `barreraEstadoLead` (B-08), `barreraSecretos` (B-09) y `barreraNadaSeBorra` (B-10). Todas reciben un mismo
+  `contexto` (forma abajo) y devuelven `{ ok: true }` o `{ ok: false, barrera, nombre, causa }`. Si al contexto le
+  falta un dato que la barrera necesita, la barrera falla (falla cerrada).
+- Exporta `esEscrituraDelLead(escritura)`, que dice si una escritura cuenta como escritura del lead: devuelve `false`
+  solo si `escritura.desde === "supabase"`; con cualquier otro `desde`, sin `desde` o sin `escritura`, devuelve `true`
+  (falla cerrada; issue.md §Respuestas RF-74 · nota). La guardia la usa para decidir entre `NO CORRIÓ` y `DETENIDO`, y
+  el runner y la cadena pueden reutilizarla.
+- Exporta `crearGuardia({ ambiente, perfiles, env, fetchImpl })`, que devuelve `{ arrancar(lead?), antesDeEscribir(escritura) }`.
+  Las dos son asíncronas y devuelven `{ ok: true }` o `{ ok: false, resultado, codigo, barrera, nombre, causa }`:
+  - `arrancar` evalúa B-01, B-04, B-05 (solo en `dev`) y B-09, en ese orden, y al final B-03 (solo en `dev`).
+    Una falla aquí da siempre `NO CORRIÓ`, código 1.
+  - `antesDeEscribir` evalúa, con el lead de `arrancar`, las barreras que no usan la red, en orden numérico (B-01,
+    B-02, B-04 a B-10; B-05 solo en `dev`), y al final B-03 (solo en `dev`).
+  - La primera falla queda fija. Toda llamada posterior devuelve esa misma falla sin volver a evaluar.
+  - La guardia se queda con una copia del perfil del ambiente al crearse. Cambiar después `perfiles` o
+    `env.REPLICA_DIRECCION` no cambia la dirección que usa. `env` sí se vuelve a leer en cada llamada para B-09.
+  - Si la falla llega después de un `antesDeEscribir` que terminó en `{ ok: true }` y cuya escritura cumple
+    `esEscrituraDelLead`, el resultado es `DETENIDO`, código 3. Si no hubo ninguno así, es `NO CORRIÓ`, código 1. Una
+    escritura autorizada con `desde: "supabase"` (la memoria de la réplica) no cuenta. Una llamada rechazada tampoco
+    cuenta: la escritura no se hizo.
+- La forma del contexto, fijada aquí para que la pruebe el probador:
+  - `ambiente` (texto).
+  - `perfiles`: una lista de entradas `{ nombre, direccion, perfil, marca, centinela: { email } }` (diseño §4.1).
+  - `env`: un objeto de variables.
+  - `lead?`: `{ email, nombre }`.
+  - `fetchImpl?`.
+  - `escritura?`: `{ metodo, url, desde: "pantalla" | "fuera_de_pantalla" | "supabase", urlPagina?, etapa?: { nombre, primera, acepta }, estadoLead? }`.
+    En `acepta`, una lista de `null` (el lead no existe) o `{ paso_embudo, calificacion? }`. `estadoLead` es `null`
+    o `{ paso_embudo, calificacion }`.
+- Qué comprueba cada barrera (diseño §11.1 con los datos de la Spec):
+  - **B-01:** `ambiente` es `dev` o `production`, hay una sola entrada de `perfiles` con ese `nombre`, y su
+    `direccion` es un origen `https://` exacto, sin ruta ni barra final.
+  - **B-02:** el origen de `urlPagina` (en `pantalla`) o de `url` (en `fuera_de_pantalla`) es exactamente la
+    `direccion` del perfil. No se aplica a `supabase`. Sin `escritura`, sin `desde` o con un `desde` que no es uno de
+    los tres, falla (falla cerrada).
+  - **B-03:** `GET <direccion>/api/salud` responde 200 con `supabase: "ok"`, y
+    `GET <SUPABASE_URL>/rest/v1/leads?select=id&email=eq.<centinela codificado>&limit=1`, con `apikey`, devuelve una
+    fila. Si la salud falla, no consulta `leads`.
+  - **B-04:** en `production` el perfil efectivo es siempre `PERFIL_PRODUCTION`. Un `perfil` distinto en la entrada
+    falla, y toda `escritura` falla. En `dev` el perfil es `escribe` o `solo_lectura`, y con `solo_lectura` toda
+    `escritura` falla.
+  - **B-05:** en el email, el dominio (sin distinguir mayúsculas) es igual a `marca`, y el nombre empieza con el
+    literal «Réplica».
+  - **B-06:** Meta (`connect.facebook.net`, `facebook.com` y sus subdominios) falla siempre. Un `POST` a
+    `calendly.com` o a sus subdominios falla siempre. Una escritura (método distinto de `GET`, `HEAD` y `OPTIONS`)
+    fuera del origen de la app falla, salvo en el origen de `SUPABASE_URL` con ruta `/rest/v1/replica_…` o
+    `/storage/v1/object/replica/…`.
+  - **B-07:** `brevo.com` y sus subdominios fallan siempre. Hacia la app, `pantalla` solo admite `POST /api/lead`, y
+    `fuera_de_pantalla` solo `POST /api/calendly`, `POST /api/recordatorios/enviado`, `POST /api/salidas/pendientes` y
+    `POST /api/salidas/hecha`.
+  - **B-08:** si `etapa.primera` es verdadero, `estadoLead` calza con una entrada de `acepta`. Si falta `etapa`, o si
+    `acepta` viene vacío, falla. No se aplica a `supabase`.
+  - **B-09:** en `dev` están, sin venir vacías, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `N8N_HMAC_SECRET` y
+    `CALENDLY_WEBHOOK_SECRET`. En cualquier ambiente, el `env` no trae `HUBSPOT_TOKEN`, `BREVO_API_KEY`,
+    `CONVERSION_HMAC_SECRET` ni ninguna variable que empiece con `META_`. Se vuelve a evaluar en cada llamada.
+  - **B-10:** el método `DELETE` (con cualquier uso de mayúsculas) falla siempre.
+- Las barreras solo leen: la única red que usan es B-03, con dos `GET` sin cuerpo.
+- Toda `causa` es un texto en español no vacío. No trae el valor de ninguna variable de `env` ni el mensaje de una
+  excepción, pero sí puede nombrar una variable (por ejemplo `N8N_HMAC_SECRET`) o una etapa.
+- `replica/barreras.mjs` solo importa módulos `node:` (RNF-10) y nada de `src/`.
+- `replica/barreras.test.mjs` usa `node:test` y `node:assert/strict`, con datos inventados y un `fetchImpl`
+  simulado. Nunca usa la red.
 
 **NO**
-- El registro `ETAPAS`, `resolverEtapas`, el cargador por omisión, `correrCadena`, el contexto de la etapa
-  (`contexto.pestana`, `antesDeEscribir`, `paso`, `saltar`) y la imagen por paso (→ #162 · RF-68 · Spec §7.2, mismo
-  bloque 1).
-- Las diez barreras, la marca del lead (`--email` con el dominio de réplica) y `production = solo_lectura`
-  (→ #162 · RF-74 · Spec §7.2 y RN-28 §7.9). Aquí `--email` solo se lee como argumento.
-- Terminar en `NO CORRIÓ` con `--ambiente production` sin abrir el navegador ni la red (→ #162 · INT-1 C4 (a) ·
-  Respuesta INT-1 · P1): aquí `production` pasa la lectura de argumentos y nada más.
-- El abridor por omisión con `crearAbridor` (Chromium, CDP y pestaña filtrada), el `origen` leído de `ambientes.json`,
-  el `lead` con su email generado, `env` y la configuración `supabase`, el cierre de la pestaña al terminar
-  (→ #162 · INT-1 §3 SÍ · Respuesta RF-69 · P2 e INT-1 · P2), y el navegador a 375 px con su filtro (→ #162 · RF-69 ·
-  Spec §7.2).
-- El limpiador y la protección de consola y de `globalThis.fetch` dentro de `principal()` (→ #162 · RF-73 · Spec §7.2).
-- Leer y validar el kit, `replica/ambientes.json`, `pnpm replica:check` y su paso en `gate.completo`; tocar
-  `factory.config.json` o el `package.json` de la raíz (→ #162 · RF-82 · Spec §7.4).
-- Las secciones del resumen («Qué pasó», «Cómo seguir»…) y la fila de `replica_corridas` (→ #163 · RF-72 · Spec §7.2),
-  la reanudación por `--email` (→ #163 · RF-71 · Spec §7.2) y el decisor y el cron (→ #165 · RF-84 · Spec §7.5). Lo
-  confirma la Respuesta RF-67 · P1 (plan `docs/replica-autonoma/02-plan-construccion-tandas.md` §4).
-- Las etapas reales (RF-75 a RF-80) y cualquier escritura en el Supabase de pruebas o en `dev`.
-- Crear el servicio `replica` en el hosting, su cron o sus variables (paso de `<responsable>` fuera del repo).
-- Un `README.md` o `CLAUDE.md` en `replica/`, tocar `docs/brain/`, la Spec o el diseño; cualquier dependencia nueva.
+- Llamar a la guardia desde `replica/runner.mjs` y desde las etapas (que `arrancar` corra antes de abrir el
+  navegador y cada etapa pida `antesDeEscribir`), y que la marca «ya escribió» del runner use `esEscrituraDelLead`,
+  quedan para el bloque de integración (→ #162 bloque 6 · INT-1 · Spec §7.2). Imprimir el resultado y salir con su
+  código queda para el runner (→ #162 bloque 1 · RF-67 · Spec §7.2). Que la cadena cuente sus avisos con la misma regla
+  es de RF-68 (→ #162 bloque 1 · RF-68 · Spec §7.2; issue.md §Respuestas RF-74 · nota: «RF-68 S1 se ajusta a RF-74
+  S4»). Este bloque no toca `replica/runner.mjs` ni `replica/etapas.mjs`.
+- Que con `--ambiente production` el runner termine en `NO CORRIÓ` sin abrir el navegador ni usar la red
+  (→ #162 bloque 6 · INT-1 · Spec RN-28 §7.9; issue.md §Respuestas INT-1 · P1). Aquí `arrancar` en `production` con
+  `solo_lectura` y sin secretos de `production` da `{ ok: true }` (C8), y toda escritura ahí falla en B-04.
+- La lectura diaria de `production` (`GET /` y `GET /api/salud` una vez al día) y su verificación (→ #166 · RF-90 ·
+  Spec §7.7; issue.md §Respuestas RF-74 · P1: «La lectura diaria de production es de RF-90 (tanda F, #166), no de esta
+  tanda»). B-04 rechaza toda escritura en `production` y eso basta para RF-74.
+- Interceptar las peticiones que hace la propia página en el navegador (el filtro de red a 375 px, el Pixel
+  «intentado») (→ #162 bloque 3 · RF-69 · Spec §7.2). B-06 solo juzga la escritura que se le describe.
+- El limpiador de secretos de la consola, el resumen, las filas y las imágenes (→ #162 bloque 4 · RF-73 · Spec §7.2).
+- Crear `replica/ambientes.json` con las direcciones y las marcas reales (→ #162 bloque 5 · RF-82 · Spec §7.4 y
+  diseño §4.1). Aquí los perfiles se reciben como dato.
+- La reanudación por el estado del lead, es decir, qué estados acepta cada etapa y leer el lead con `--email`
+  (→ #163 · RF-71 · Spec §7.2; el cuerpo del issue #163 la pide: «reanudación por estado», en
+  `docs/replica-autonoma/02-plan-construccion-tandas.md:231`). Aquí B-08 recibe `acepta` y `estadoLead` como dato.
+- La limpieza programada, única excepción a B-10, que corre aparte del runner (→ #165 · RF-85 · Spec §7.5; el cuerpo
+  del issue #165 la pide: «limpieza programada a 30 días», en `docs/replica-autonoma/02-plan-construccion-tandas.md:261`).
+- Tocar `src/`, `factory.config.json`, el `package.json` de la raíz, `replica/package.json` o la Spec. No entra
+  ninguna dependencia. No se escriben textos en `src/content/`: las causas son salida del runner, no de la interfaz.
 
 ## 4. Archivos a tocar
 | Ruta | Acción | Qué |
 |---|---|---|
-| `replica/package.json` | crear | `private`, `type: module`, `engines.node >=22`, sin dependencias de ningún tipo |
-| `replica/Dockerfile` | crear | Node 22 de versión fija (`bookworm-slim`) + Chromium por `apt-get`, `COPY replica/`, `USER node`, `CMD ["node", "replica/runner.mjs"]` |
-| `replica/runner.mjs` | crear | `correr`, `armarCadena`, la marca «ya escribió» y `principal` (tope de 20 min); `principal` solo corre como programa |
-| `replica/resultado.mjs` | crear | los tres resultados, `codigoDe(resultado)` y el resumen con una sola línea `RESULTADO: …` |
-| `replica/topes.mjs` | crear | `COTA_CORRIDA_MIN`, `TOPE_SERVICIO_MIN`, `cubreCota(cotasMin)` y `conTope(promesa, ms, nombre)` |
-| `replica/runner.test.mjs` | crear | casos C1..C18 con `node:test` y `node:assert/strict`, con navegador, red, reloj y etapas simulados |
+| `replica/barreras.mjs` | crear | `BARRERAS`, `PERFIL_PRODUCTION`, las diez funciones `barrera*`, `esEscrituraDelLead` y `crearGuardia` |
+| `replica/barreras.test.mjs` | crear | casos C1..C20 con `node:test`, datos inventados y `fetchImpl` simulado |
 
 ## 5. Criterios de aceptación
 **Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 162`; no se repiten abajo):
 CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto ·
 CE3 `brain:check` sin errores · CE4 no aplica (no toca plantillas de producción).
 
-Todas las pruebas corren con `node --test replica/runner.test.mjs` (Node 22, sin instalar nada). Simulaciones:
-«abridor espía» = un `abrirNavegador` que guarda cada objeto recibido y resuelve con una pestaña simulada `P0` (un
-objeto congelado `{ foto }`); «red espía» = un `fetchImpl` que cuenta sus llamadas y rechaza; «reloj simulado» =
-`mock.timers` de `node:test` más `reloj = { ahora: () => 1767312000000 }`; «etapa simulada» = una entrada
-`{ nombre, cota }` de `etapas` y su módulo `{ pasos: ["uno"], correr(contexto) }` que entrega un `cargarEtapa` espía
-(`null` para las que el caso no nombra); sus `correr` no llaman a `contexto.paso`. `BASE` = `["--caso",
-"diagnostico-califica-agenda", "--etapa", "todo", "--ambiente", "dev"]`.
+**Datos fijos de las pruebas** (inventados, se usan en todos los Cn; cada prueba trabaja sobre una copia):
+- `DEV`: `{ nombre: "dev", direccion: "https://app-dev.ejemplo.test", perfil: "escribe", marca: "replica.ejemplo.test", centinela: { email: "centinela@replica.ejemplo.test" } }`.
+- `PRD`: `{ nombre: "production", direccion: "https://app.ejemplo.test", perfil: "solo_lectura", marca: "replica.ejemplo.test", centinela: { email: "centinela@replica.ejemplo.test" } }`.
+- `PERFILES = [DEV, PRD]`.
+- `ENV_DEV`: `{ SUPABASE_URL: "https://pruebas.ejemplo.test", SUPABASE_SECRET_KEY: "valor-ficticio-supabase", N8N_HMAC_SECRET: "valor-ficticio-hmac", CALENDLY_WEBHOOK_SECRET: "valor-ficticio-calendly" }`.
+- `LEAD`: `{ email: "replica-001@replica.ejemplo.test", nombre: "Réplica Prueba" }`.
+- `fetchOk`: responde a `…/api/salud` con 200 y `{ ok: true, supabase: "ok", commit: "0b078a2" }`, y a `…/rest/v1/leads?…`
+  con 200 y `[{ "id": "00000000-0000-0000-0000-000000000001" }]`.
+- `ESCRIBE_LEAD`: `{ metodo: "POST", url: "https://app-dev.ejemplo.test/api/lead", desde: "pantalla", urlPagina: "https://app-dev.ejemplo.test/empezar", etapa: { nombre: "contacto", primera: true, acepta: [null] }, estadoLead: null }`.
+- `ESCRIBE_CORRIDA`: `{ metodo: "POST", url: "https://pruebas.ejemplo.test/rest/v1/replica_corridas", desde: "supabase" }`.
+- `BORRA_CORRIDA`: `{ metodo: "DELETE", url: "https://pruebas.ejemplo.test/rest/v1/replica_corridas?id=eq.1", desde: "supabase" }`.
+
+Las pruebas se corren con `node --test replica/barreras.test.mjs` (vitest solo incluye `src/**/*.test.ts`). Entran al
+gate con `pnpm replica:check`, del bloque 5.
 
 **Del cambio:**
-- **C1** · Dado `argv = ["--etapa", "todo", "--ambiente", "dev"]` (sin `--caso`), el abridor, la red y el
-  `cargarEtapa` espía · Cuando se llama `correr` · Entonces devuelve `resultado: "NO CORRIÓ"` y `codigo: 1`, la primera
-  línea del resumen empieza con `RESULTADO: NO CORRIÓ`, el resumen contiene `--caso`, y el abridor, la red y
-  `cargarEtapa` tienen 0 llamadas.
-  · **Verifica:** `replica/runner.test.mjs` › «C1 · sin caso termina en NO CORRIÓ sin abrir el navegador»
-- **C2** · Dado `BASE` con `--ambiente staging` y, en otra llamada, con `--ambiente Production`, y los mismos espías ·
-  Cuando se llama `correr` · Entonces cada una devuelve `NO CORRIÓ` con `codigo: 1`, el resumen contiene el valor
-  recibido (`staging`, `Production`) y el abridor, la red y `cargarEtapa` tienen 0 llamadas.
-  · **Verifica:** `replica/runner.test.mjs` › «C2 · un ambiente que no es dev ni production termina en NO CORRIÓ nombrándolo»
-- **C3** · Dado, partiendo de `BASE`, cada variante: (a) sin `--etapa` → nombra `--etapa`; (b) sin `--ambiente` →
-  nombra `--ambiente`; (c) `--etapa pagos` → nombra `pagos`; (d) `--caso ../otro` → nombra `--caso`; (e) una opción
-  más, `--direccion https://ejemplo.invalid` → nombra `--direccion`; (f) `--ambiente dev --ambiente production` →
-  nombra `--ambiente`; (g) `--email` al final sin valor → nombra `--email` · Cuando se llama `correr` con cada una ·
-  Entonces cada una devuelve `NO CORRIÓ` con `codigo: 1`, su resumen contiene lo nombrado y el abridor, la red y
-  `cargarEtapa` tienen 0 llamadas.
-  · **Verifica:** `replica/runner.test.mjs` › «C3 · un argumento inválido termina en NO CORRIÓ nombrándolo»
-- **C4** · Dado `BASE`, el abridor espía y `etapas = [{ nombre: "prueba-lista", cota: 1 }]`, cuyo módulo devuelve
-  `{ resultado: "ETAPA LISTA" }` · Cuando se llama `correr` · Entonces devuelve `resultado: "ETAPA LISTA"` y
-  `codigo: 0`, la primera línea del resumen empieza con `RESULTADO: ETAPA LISTA` y `cargarEtapa` se llamó una vez, con
-  `"prueba-lista"`.
-  · **Verifica:** `replica/runner.test.mjs` › «C4 · una etapa que termina deja ETAPA LISTA con código 0»
-- **C5** · Dado `BASE`, el abridor espía y `etapas = [{ nombre: "prueba-escribe", cota: 1 }]`, cuyo módulo llama
-  `await contexto.antesDeEscribir()` y después lanza `new Error("corte simulado")` · Cuando se llama `correr` ·
-  Entonces la promesa se resuelve (no se rechaza) con `resultado: "DETENIDO"` y `codigo: 3`, la primera línea del
-  resumen empieza con `RESULTADO: DETENIDO` y el resumen contiene `prueba-escribe`.
-  · **Verifica:** `replica/runner.test.mjs` › «C5 · cortarse después de escribir deja DETENIDO con código 3»
-- **C6** · Dado `BASE`, el abridor espía y una etapa simulada `prueba-corte` cuyo módulo lanza
-  `new Error("corte simulado")` sin avisar ninguna escritura · Cuando se llama `correr` · Entonces la promesa se
-  resuelve con `resultado: "NO CORRIÓ"` y `codigo: 1`, y el resumen contiene `prueba-corte`.
-  · **Verifica:** `replica/runner.test.mjs` › «C6 · cortarse sin haber escrito deja NO CORRIÓ con código 1»
-- **C7** · Dado `BASE`, el abridor espía y una etapa simulada `prueba-pagina` cuyo módulo guarda `contexto.pestana`,
-  llama al `alEscribir` que recibió el abridor y después lanza `new Error("corte simulado")` · Cuando se llama
-  `correr` · Entonces el abridor se llamó una sola vez, con un objeto cuyas claves son exactamente `origen` y
-  `alEscribir`, `origen === null` y `typeof alEscribir === "function"`; la etapa vio `contexto.pestana === P0`; y el
-  resultado es `DETENIDO` con `codigo: 3`.
-  · **Respuesta:** issue.md §Respuestas RF-69 · P2 y RF-68 · P1
-  · **Verifica:** `replica/runner.test.mjs` › «C7 · el navegador se abre una vez y lo que escribe la página enciende la marca»
-- **C8** · Dado `BASE`, una etapa simulada, la red y el `cargarEtapa` espía y un `abrirNavegador` que rechaza con
-  `new Error("sin chromium")` · Cuando se llama `correr` · Entonces devuelve `NO CORRIÓ` con `codigo: 1`, el resumen
-  contiene `navegador`, y la red y `cargarEtapa` tienen 0 llamadas. (Sin abridor, el mismo resultado solo vale en este
-  bloque: INT-1 pone el abridor por omisión, así que la prueba no lo fija.)
-  · **Respuesta:** issue.md §Respuestas RF-69 · P2
-  · **Verifica:** `replica/runner.test.mjs` › «C8 · si el navegador no abre termina en NO CORRIÓ sin cargar etapas»
-- **C9** · Dado `etapas` simuladas `E`, la pestaña `P0`, la red espía `F`, una marca `M`, un `cargarEtapa` espía `K` y
-  `reloj = { ahora: () => 1767312000000 }` · Cuando se llama `armarCadena` con los argumentos de `BASE` y, aparte, con
-  `BASE` + `["--email", "replica-67@replica.invalid"]` · Entonces cada objeto devuelto tiene exactamente las claves
-  `etapa`, `etapas`, `pestana`, `email`, `corrida`, `supabase`, `cargarEtapa`, `fetchImpl` y `marca`, con
-  `etapa === "todo"`, `etapas === E`, `pestana === P0`, `corrida === "diagnostico-califica-agenda-1767312000000"`,
-  `supabase === null`, `fetchImpl === F`, `marca === M`, `typeof cargarEtapa === "function"`; `email` es `undefined`
-  en el primero y `"replica-67@replica.invalid"` en el segundo.
-  · **Respuesta:** issue.md §Respuestas RF-68 · P1
-  · **Verifica:** `replica/runner.test.mjs` › «C9 · la cadena recibe las nueve claves fijadas»
-- **C10** · Dado `BASE` con `--ambiente "x\nRESULTADO: ETAPA LISTA"` (con un salto de línea real en el valor) · Cuando
-  se llama `correr` · Entonces devuelve `NO CORRIÓ`, y de las líneas del resumen (`resumen.split("\n")`) exactamente
-  una empieza con `RESULTADO: ` y es la primera. La misma cuenta (una, la primera) se cumple en los resúmenes de C1 a C8.
-  · **Verifica:** `replica/runner.test.mjs` › «C10 · solo la primera línea empieza con RESULTADO:»
-- **C11** · Dado el repositorio con los archivos de §4 y de RF-68 · Cuando la prueba ejecuta
-  `spawnSync(process.execPath, ["replica/runner.mjs"])` y, aparte, con `["replica/runner.mjs", "--caso",
-  "diagnostico-califica-agenda", "--etapa", "todo", "--ambiente", "staging"]` · Entonces los dos procesos terminan con
-  `status` 1, la primera línea de su salida estándar empieza con `RESULTADO: NO CORRIÓ` y la segunda salida contiene
-  `staging`. Y, en el proceso de la prueba, importar `replica/runner.mjs` no escribe en la salida estándar y deja
-  `process.exitCode`, `globalThis.fetch`, `console.log` y `console.error` iguales (`===`) a los de antes de importarlo.
-  · **Respuesta:** issue.md §Respuestas RF-73 · nota
-  · **Verifica:** `replica/runner.test.mjs` › «C11 · la línea de comandos termina con el código de su resultado»
-- **C12** · Dado `BASE`, el abridor espía, el reloj simulado y `etapas = [{ nombre: "prueba-lenta", cota: 1 }]`, cuyo
-  módulo nunca termina · Cuando el reloj avanza 59 999 ms y después 1 ms más · Entonces a los 59 999 ms `correr` sigue
-  sin resolverse y a los 60 000 ms se resuelve con `NO CORRIÓ` y `codigo: 1`, con un resumen que contiene
-  `prueba-lenta` y `1 minuto`. Con el mismo módulo llamando `await contexto.antesDeEscribir()` antes de colgarse, se
-  resuelve con `DETENIDO` y `codigo: 3`.
-  · **Respuesta:** issue.md §Respuestas RF-68 · P1 (la cota sale de `etapas[].cota`, con `conTope` al cargar)
-  · **Verifica:** `replica/runner.test.mjs` › «C12 · una etapa que pasa su cota se corta»
-- **C13** · Dado el reloj simulado · Cuando se llama `conTope(p, 30000, "la agenda")` con (a) una promesa `p` que
-  nunca se resuelve y (b) una que se resuelve con `"hecho"` a los 10 000 ms · Entonces (a) se rechaza justo al avanzar
-  30 000 ms, no antes, con un error cuyo mensaje contiene `la agenda`; (b) se resuelve con `"hecho"` y, avanzando el
-  reloj 30 000 ms más, no se rechaza.
-  · **Verifica:** `replica/runner.test.mjs` › «C13 · cada espera tiene tope»
-- **C14** · Dado `replica/topes.mjs` y `ETAPAS` de `replica/etapas.mjs` (RF-68) · Cuando la prueba los importa ·
-  Entonces `COTA_CORRIDA_MIN === 12`, `TOPE_SERVICIO_MIN === 20`, `TOPE_SERVICIO_MIN > COTA_CORRIDA_MIN`;
-  `cubreCota([1, 2, 2, 2, 2, 3])` (suman 12) es verdadero y `cubreCota([1, 2, 2, 2, 2, 4])` (suman 13) es falso; y
-  `cubreCota(ETAPAS.map((e) => e.cota))` es verdadero.
-  · **Verifica:** `replica/runner.test.mjs` › «C14 · el tope del servicio cubre la cota de las etapas»
-- **C15** · Dado `BASE`, dos etapas simuladas de cota 7 minutos cada una (suman 14) y los espías · Cuando se llama
-  `correr` · Entonces devuelve `NO CORRIÓ` con `codigo: 1`, el resumen contiene `12 minutos`, y el abridor, la red y
-  `cargarEtapa` tienen 0 llamadas.
-  · **Verifica:** `replica/runner.test.mjs` › «C15 · etapas que no caben en la cota no empiezan»
-- **C16** · Dado el reloj simulado y `principal` con `escribir` y `salir` espías y un `correrImpl` que recibe la marca
-  y nunca se resuelve · Cuando el reloj avanza 1 199 999 ms y después 1 ms más · Entonces a los 1 199 999 ms `escribir`
-  y `salir` tienen 0 llamadas, y a los 1 200 000 ms `escribir` recibió un resumen cuya primera línea empieza con
-  `RESULTADO: NO CORRIÓ` y que contiene `20 minutos`, y `salir` se llamó con `1`. Si el `correrImpl` llamó
-  `marca.encender()` antes de colgarse, la primera línea empieza con `RESULTADO: DETENIDO` y `salir` recibe `3`.
-  · **Verifica:** `replica/runner.test.mjs` › «C16 · el tope del servicio termina una corrida colgada»
-- **C17** · Dado `replica/package.json` y los archivos `replica/**/*.mjs` · Cuando la prueba los lee · Entonces el
-  `package.json` tiene `private: true`, `type: "module"` y `engines.node` igual a `">=22"`, no tiene ninguna de las
-  claves `dependencies`, `devDependencies`, `optionalDependencies` ni `peerDependencies`, y en `replica/` no existe
-  `pnpm-lock.yaml`, `package-lock.json` ni `yarn.lock`; y cada especificador de `import … from "<x>"` y de
-  `import("<x>")` de esos archivos empieza con `node:` o es relativo y resuelve dentro de `replica/`, o resuelve a
-  `src/lib/firma.ts`, `src/lib/lead.ts` o un archivo de `src/lib/ofertas/`.
-  · **Verifica:** `replica/runner.test.mjs` › «C17 · replica no trae dependencias ni importa la app»
-- **C18** · Dado `replica/Dockerfile` · Cuando la prueba lo lee como texto · Entonces tiene exactamente una línea que
-  empieza con `FROM ` y cumple `^FROM node:22\.(1[89]|[2-9][0-9])\.[0-9]+-bookworm-slim$`; contiene `chromium` y
-  `--no-install-recommends`; no contiene `npm install`, `npm ci`, `pnpm install`, `pnpm add` ni `yarn`; ninguna línea
-  cumple `^COPY \.\s` y una empieza con `COPY replica/`; no contiene (sin distinguir mayúsculas) `secret`, `token`,
-  `password` ni `_key`; tiene una línea `USER node` y una que cumple `^CMD \["node", ?"replica/runner\.mjs"\]$`.
-  · **Verifica:** `replica/runner.test.mjs` › «C18 · el Dockerfile es Node 22 fijo con Chromium y sin dependencias»
-- **C19** · Dado el cambio aplicado · Cuando se corre `pnpm lint` · Entonces termina con código 0 (el lint de la raíz
-  revisa los `.mjs` de `replica/`).
-  · **Verifica:** `pnpm lint` (paso del gate), sin errores.
-- **C20** · Dado `replica/runner.test.mjs` · Cuando se corre
-  `grep -cE 'railway\.app|supabase\.co|iapro\.cl' replica/runner.test.mjs` · Entonces imprime `0`: ninguna prueba
-  nombra el `dev` real, un Supabase real ni `production` (RN-32; issue: «ninguna prueba del runner abre el dev real»).
-  · **Verifica:** el comando, salida `0`.
+- **C1** · Dado el módulo `replica/barreras.mjs` · Cuando se importan `BARRERAS` y `PERFIL_PRODUCTION` · Entonces
+  `BARRERAS.map(b => b.id)` es `["B-01", …, "B-10"]` y `BARRERAS.map(b => b.nombre)` es exactamente
+  `["ambiente", "origen efectivo", "base correcta", "perfil del ambiente", "marca del lead", "red fuera del ambiente", "sin correos", "estado del lead", "secretos del ambiente", "nada se borra"]`.
+  Además, `Object.isFrozen(BARRERAS)` es `true` y `PERFIL_PRODUCTION === "solo_lectura"`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C1 · las diez barreras con su nombre»
+- **C2** · Dado `{ ambiente, perfiles: PERFILES }` · Cuando se llama `barreraAmbiente` · Entonces `ambiente: "dev"` y
+  `ambiente: "production"` dan `{ ok: true }`. Cada uno de estos casos da `ok: false` con `barrera: "B-01"`:
+  - `ambiente` igual a `"staging"`, `""` o `"Dev"`;
+  - `perfiles: [PRD]` con `ambiente: "dev"`;
+  - `perfiles: [DEV, DEV, PRD]`;
+  - `DEV.direccion` igual a `"http://app-dev.ejemplo.test"`, `"https://app-dev.ejemplo.test/"` o `"https://app-dev.ejemplo.test/empezar"`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C2 · ambiente válido e inválido»
+- **C3** · Dada una guardia `crearGuardia({ ambiente: "dev", perfiles, env, fetchImpl: fetchOk })`, con copias de
+  `PERFILES` y `ENV_DEV`, y un `arrancar(LEAD)` que terminó en `ok: true` · Cuando después se pone
+  `perfiles[0].direccion = "https://otro.ejemplo.test"` y `env.REPLICA_DIRECCION = "https://otro.ejemplo.test"`, y se
+  llama `antesDeEscribir` primero con `ESCRIBE_LEAD` y luego con la misma escritura cambiada a
+  `url: "https://otro.ejemplo.test/api/lead"` y `urlPagina: "https://otro.ejemplo.test/empezar"` · Entonces la primera
+  da `{ ok: true }` y la segunda da `ok: false`, `barrera: "B-02"` y `resultado: "DETENIDO"`: la dirección es la del
+  perfil al crear la guardia y ninguna opción la cambia.
+  · **Verifica:** `replica/barreras.test.mjs` › «C3 · la dirección no cambia en tiempo de ejecución»
+- **C4** · Dado el contexto de `dev` · Cuando se llama `barreraOrigen` · Entonces dan `{ ok: true }`:
+  - `ESCRIBE_LEAD` con `urlPagina: "https://app-dev.ejemplo.test/empezar?utm_source=instagram"`;
+  - una escritura `fuera_de_pantalla` a `https://app-dev.ejemplo.test/api/calendly`;
+  - `ESCRIBE_CORRIDA`.
+
+  Cada uno de estos casos da `ok: false` con `barrera: "B-02"`:
+  - en `pantalla`, `urlPagina` igual a `"http://app-dev.ejemplo.test/empezar"`, `"https://app-dev.ejemplo.test.otro.test/empezar"`,
+    `"https://app-dev.ejemplo.test:8443/empezar"` o `"about:blank"`, o sin `urlPagina`;
+  - en `fuera_de_pantalla`, `url: "https://otro.ejemplo.test/api/calendly"`;
+  - `ESCRIBE_LEAD` sin la propiedad `desde`, y `ESCRIBE_LEAD` con `desde: "consola"`;
+  - un contexto sin `escritura`.
+  · **Respuesta:** issue.md §Respuestas RF-74 · nota (sin `desde`, falla cerrada)
+  · **Verifica:** `replica/barreras.test.mjs` › «C4 · origen efectivo válido e inválido»
+- **C5** · Dado el contexto de `dev` con `fetchOk` · Cuando se llama `await barreraBase(contexto)` · Entonces devuelve
+  `{ ok: true }` y `fetchImpl` se llamó exactamente 2 veces, las dos con método `GET` y sin cuerpo:
+  - la 1.ª a `https://app-dev.ejemplo.test/api/salud`;
+  - la 2.ª a una URL que empieza con `https://pruebas.ejemplo.test/rest/v1/leads?`, contiene
+    `email=eq.centinela%40replica.ejemplo.test` y lleva el header `apikey` igual a `valor-ficticio-supabase`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C5 · base correcta con salud ok y centinela»
+- **C6** · Dado el contexto de `dev` · Cuando se llama `barreraBase` con cada uno de estos `fetchImpl`:
+  - (a) la salud responde 503 con `{ ok: false, supabase: "error" }`;
+  - (b) la salud responde 200 con `{ ok: true, supabase: "sin_configurar" }`;
+  - (c) la salud responde 200 con un cuerpo que no es JSON;
+  - (d) la consulta de `leads` responde 200 con `[]`;
+  - (e) la consulta de `leads` responde 401;
+  - (f) `fetchImpl` rechaza con `new Error("connect ECONNREFUSED valor-ficticio-supabase")`;
+
+  y además (g) con un `env` sin `SUPABASE_URL` · Entonces los siete casos dan `ok: false` con `barrera: "B-03"`. En
+  (a), (b) y (c), `fetchImpl` se llamó una sola vez (a la salud). En (g) no se llamó. En ningún caso
+  `JSON.stringify(falla)` contiene `ECONNREFUSED` ni `valor-ficticio-supabase`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C6 · base dudosa falla cerrada»
+- **C7** · Dado `barreraPerfil` · Cuando se llama con cada caso · Entonces dan `{ ok: true }`:
+  - `dev` con `perfil: "escribe"` y con `ESCRIBE_LEAD`;
+  - `dev` con `perfil: "solo_lectura"` y sin `escritura`;
+  - `production` con `PRD` sin `escritura`.
+
+  Dan `ok: false` con `barrera: "B-04"`:
+  - `dev` con `perfil: "solo_lectura"` y una `escritura`;
+  - `dev` con `perfil: "lectura"`, con o sin `escritura`;
+  - `production` con `PRD` y una escritura `POST` a `https://app.ejemplo.test/api/lead`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C7 · perfil del ambiente»
+- **C8** · Dado `PERFILES` con `PRD.perfil` cambiado a `"escribe"` y un `env` con `REPLICA_PERFIL: "escribe"` · Cuando
+  se llama `crearGuardia({ ambiente: "production", … }).arrancar()` · Entonces devuelve
+  `{ ok: false, resultado: "NO CORRIÓ", codigo: 1, barrera: "B-04", … }` sin llamar a `fetchImpl`. Con `PRD` en
+  `solo_lectura` y `env: {}`, `arrancar()` da `{ ok: true }`. Después, en guardias nuevas de ese mismo `production`,
+  `antesDeEscribir` con `POST /api/lead`, `POST /api/calendly` y `POST /api/salidas/hecha`, y con un `PATCH`, todos a
+  `https://app.ejemplo.test` y con `urlPagina` en ese origen, devuelven cada uno `resultado: "NO CORRIÓ"`,
+  `codigo: 1` y `barrera: "B-04"`, y en ninguno se llamó a `fetchImpl`.
+  · **Respuesta:** issue.md §Respuestas RF-74 · P1 (B-04 rechaza toda escritura en `production`)
+  · **Verifica:** `replica/barreras.test.mjs` › «C8 · con el ambiente production, cualquier POST termina en NO CORRIÓ»
+  y «C8 · production solo admite el perfil solo_lectura»
+- **C9** · Dado el contexto de `dev` · Cuando se llama `barreraMarca` · Entonces `LEAD` y
+  `{ email: "Replica-001@REPLICA.EJEMPLO.TEST", nombre: "Réplica Prueba" }` dan `{ ok: true }`. Cada uno de estos
+  casos da `ok: false` con `barrera: "B-05"`:
+  - email `"persona@otro.ejemplo.test"`, `"x@sub.replica.ejemplo.test"`, `"x@replica.ejemplo.test.otro.test"` o
+    `"@replica.ejemplo.test"`;
+  - nombre `"Replica Prueba"` (sin tilde), `"réplica prueba"` o `"Prueba Réplica"`, o sin nombre;
+  - un contexto sin `lead`.
+
+  Además, `crearGuardia({ ambiente: "dev", perfiles: PERFILES, env: ENV_DEV, fetchImpl }).arrancar({ email: "persona@otro.ejemplo.test", nombre: "Réplica Prueba" })`
+  devuelve `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-05"` sin llamar a `fetchImpl`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C9 · un email de otro dominio termina en NO CORRIÓ antes de abrir el navegador»
+- **C10** · Dado el contexto de `dev` · Cuando se llama `barreraRed` · Entonces dan `{ ok: true }`:
+  - `POST https://app-dev.ejemplo.test/api/lead`;
+  - `GET https://calendly.com/iapro/diagnostico`;
+  - `ESCRIBE_CORRIDA`;
+  - en `supabase`, `POST https://pruebas.ejemplo.test/storage/v1/object/replica/corrida-1/01-entrada.png`.
+
+  Cada uno de estos casos da `ok: false` con `barrera: "B-06"`:
+  - `POST https://otro.ejemplo.test/x`;
+  - `GET https://connect.facebook.net/es_LA/fbevents.js`;
+  - `POST https://www.facebook.com/tr`;
+  - `POST https://calendly.com/api/booking`;
+  - `POST https://api.calendly.com/scheduled_events`;
+  - en `supabase`, `POST https://pruebas.ejemplo.test/rest/v1/leads`;
+  - en `supabase`, `PATCH https://pruebas.ejemplo.test/rest/v1/salidas?id=eq.1`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C10 · red fuera del ambiente»
+- **C11** · Dado el contexto de `dev` · Cuando se llama `barreraSinCorreos` · Entonces dan `{ ok: true }`:
+  - `ESCRIBE_LEAD`;
+  - en `fuera_de_pantalla`, un `POST` a `/api/calendly`, `/api/recordatorios/enviado`, `/api/salidas/pendientes` y
+    `/api/salidas/hecha` de `https://app-dev.ejemplo.test`.
+
+  Cada uno de estos casos da `ok: false` con `barrera: "B-07"`:
+  - en `fuera_de_pantalla`, un `POST` a `/api/lead`, `/api/email/baja`, `/api/cita/asistencia` o `/api/conversion`;
+  - en `pantalla`, un `POST` a `/api/calendly`;
+  - en `fuera_de_pantalla`, un `POST https://api.brevo.com/v3/smtp/email`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C11 · sin correos ni rutas no declaradas»
+- **C12** · Dado `barreraEstadoLead` · Cuando se llama con cada caso · Entonces dan `{ ok: true }`:
+  - `etapa: { nombre: "contacto", primera: true, acepta: [null] }` con `estadoLead: null`;
+  - `etapa: { nombre: "cita", primera: true, acepta: [{ paso_embudo: "agenda", calificacion: "califica" }] }` con
+    `estadoLead: { paso_embudo: "agenda", calificacion: "califica" }`;
+  - la misma etapa `cita` con `primera: false` y `estadoLead: { paso_embudo: "agendado", calificacion: "califica" }`;
+  - `ESCRIBE_CORRIDA` (sin `etapa`).
+
+  Cada uno de estos casos da `ok: false` con `barrera: "B-08"`:
+  - la etapa `contacto` con `estadoLead: { paso_embudo: "contacto", calificacion: "pendiente" }`;
+  - la etapa `cita` con `{ paso_embudo: "preguntas", calificacion: "no_es_para_ti" }` o con
+    `{ paso_embudo: "agenda", calificacion: "pendiente" }`;
+  - una escritura `pantalla` sin `etapa`;
+  - `acepta: []`.
+
+  La `causa` de la falla de la etapa `cita` contiene `cita`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C12 · estado del lead que la etapa acepta»
+- **C13** · Dado `barreraSecretos` · Cuando se llama con cada caso · Entonces dan `{ ok: true }`: `dev` con `ENV_DEV`,
+  y `production` con `env: {}`. Cada uno de estos casos da `ok: false` con `barrera: "B-09"`:
+  - `dev` sin `N8N_HMAC_SECRET`, con la `causa` que contiene `N8N_HMAC_SECRET`;
+  - `dev` con `CALENDLY_WEBHOOK_SECRET: "   "`;
+  - `ENV_DEV` más `HUBSPOT_TOKEN: "valor-ficticio-hubspot"`, más `HUBSPOT_TOKEN: ""`, más `BREVO_API_KEY: "valor-ficticio-brevo"`,
+    más `CONVERSION_HMAC_SECRET: "valor-ficticio-conversion"` o más `META_PAGE_TOKEN: "valor-ficticio-meta"`;
+  - `production` con `HUBSPOT_TOKEN: "valor-ficticio-hubspot"`.
+
+  Además, en una guardia de `dev` con `arrancar(LEAD)` en `ok: true`, agregar después al mismo objeto `env`
+  `HUBSPOT_TOKEN: "valor-ficticio-hubspot"` hace que el siguiente `antesDeEscribir(ESCRIBE_LEAD)` devuelva
+  `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-09"`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C13 · secretos del ambiente, incluido uno que aparece después del arranque»
+- **C14** · Dado `barreraNadaSeBorra` · Cuando se llama · Entonces `POST https://app-dev.ejemplo.test/api/lead` da
+  `{ ok: true }`. Dan `ok: false` con `barrera: "B-10"`: `DELETE https://app-dev.ejemplo.test/api/lead`, `BORRA_CORRIDA`
+  con `metodo: "delete"` (en minúsculas), y `DELETE` a
+  `https://pruebas.ejemplo.test/storage/v1/object/replica/corrida-1/01-entrada.png`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C14 · nada se borra»
+- **C15** · Dada una guardia de `dev` con `fetchOk` y `arrancar(LEAD)` en `ok: true` · Cuando la primera
+  `antesDeEscribir` es `ESCRIBE_LEAD` con `urlPagina: "https://otro.ejemplo.test/empezar"`, y después se llama
+  `antesDeEscribir(ESCRIBE_LEAD)` válida · Entonces las dos devuelven
+  `{ ok: false, resultado: "NO CORRIÓ", codigo: 1, barrera: "B-02", … }`: la falla queda fija y no se autoriza
+  ninguna escritura. Lo mismo pasa si la primera llamada es `antesDeEscribir()` sin argumento: las dos dan
+  `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-02"`. Además, toda llamada registrada en `fetchImpl` es `GET`.
+  · **Respuesta:** issue.md §Respuestas RF-74 · nota (una llamada rechazada no escribió: sigue `NO CORRIÓ`)
+  · **Verifica:** `replica/barreras.test.mjs` › «C15 · una barrera que falla antes del primer POST deja NO CORRIÓ»
+- **C16** · Dada una guardia de `dev` con `fetchOk`, `arrancar(LEAD)` en `ok: true` y `antesDeEscribir(ESCRIBE_LEAD)`
+  en `{ ok: true }` · Cuando se llama `antesDeEscribir(BORRA_CORRIDA)`, y después una escritura válida
+  `fuera_de_pantalla` de `POST https://app-dev.ejemplo.test/api/calendly` (con `urlPagina` en ese origen y `etapa`
+  válida) · Entonces las dos devuelven `{ ok: false, resultado: "DETENIDO", codigo: 3, barrera: "B-10", … }`. En otra
+  guardia igual, cuya única escritura autorizada antes de la falla fue `ESCRIBE_CORRIDA`, la misma
+  `antesDeEscribir(BORRA_CORRIDA)` da `resultado: "NO CORRIÓ"`, `codigo: 1` y `barrera: "B-10"`. Y en una tercera,
+  cuya única escritura autorizada fue esa `fuera_de_pantalla` a `/api/calendly`, da `resultado: "DETENIDO"` y `codigo: 3`.
+  · **Respuesta:** issue.md §Respuestas RF-74 · nota (`desde: "supabase"` no cuenta; cualquier otro `desde` sí)
+  · **Verifica:** `replica/barreras.test.mjs` › «C16 · después de escribir el lead, DETENIDO y ninguna escritura más»
+- **C17** · Dada una guardia de `dev`, con `arrancar(LEAD)` y `antesDeEscribir(ESCRIBE_LEAD)` en `ok: true` y un
+  `fetchImpl` que responde como `fetchOk` salvo la tercera llamada a `…/api/salud`, que responde 503 con
+  `{ ok: false, supabase: "error" }` · Cuando se llama otra vez `antesDeEscribir(ESCRIBE_LEAD)` · Entonces devuelve
+  `resultado: "DETENIDO"`, `codigo: 3` y `barrera: "B-03"`. En total, `fetchImpl` se llamó 5 veces (2 en `arrancar`,
+  2 en la primera `antesDeEscribir` y 1, la salud, en la que falla): B-03 se evalúa antes de cada escritura.
+  · **Verifica:** `replica/barreras.test.mjs` › «C17 · la base se comprueba antes de cada escritura»
+- **C18** · Dado un caso que falla por cada barrera (C2, C4, C6 (f), C7, C9, C10, C11, C12, C13 con
+  `HUBSPOT_TOKEN: "valor-ficticio-hubspot"` y C14), con `ENV_DEV` en el contexto · Cuando se toma la falla de cada uno ·
+  Entonces `causa` es un texto no vacío, y `JSON.stringify(falla)` no contiene `valor-ficticio-supabase`,
+  `valor-ficticio-hmac`, `valor-ficticio-calendly` ni `valor-ficticio-hubspot`. La `causa` tampoco contiene
+  `Error`, `undefined`, `[object` ni `    at `, y `nombre` es el de su barrera en `BARRERAS`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C18 · las causas no traen secretos»
+- **C19** · Dado el archivo `replica/barreras.mjs` · Cuando la prueba lee su texto con `node:fs` y toma cada
+  especificador de `import` o `require` · Entonces todos empiezan con `node:`, y ninguno contiene `src/` ni `@/`.
+  · **Verifica:** `replica/barreras.test.mjs` › «C19 · barreras.mjs solo usa módulos de Node»
+- **C20** · Dado `esEscrituraDelLead` · Cuando se llama con cada caso · Entonces devuelve `true` con `ESCRIBE_LEAD`,
+  con `{ metodo: "POST", url: "https://app-dev.ejemplo.test/api/calendly", desde: "fuera_de_pantalla" }`, con
+  `ESCRIBE_LEAD` sin la propiedad `desde`, con `ESCRIBE_LEAD` con `desde: "consola"`, con `{}` y con `undefined`; y
+  devuelve `false` solo con `ESCRIBE_CORRIDA`, con `BORRA_CORRIDA` y con
+  `{ metodo: "POST", url: "https://pruebas.ejemplo.test/storage/v1/object/replica/corrida-1/01-entrada.png", desde: "supabase" }`.
+  · **Respuesta:** issue.md §Respuestas RF-74 · nota («Cuenta como escritura del lead solo un `antesDeEscribir` con
+  `desde` distinto de `supabase` o sin `desde` (falla cerrada)»)
+  · **Verifica:** `replica/barreras.test.mjs` › «C20 · qué cuenta como escritura del lead»
 
 ## 6. Riesgos y supuestos
-- **Riesgo de datos:** ninguna escritura en la base ni en el orquestador. En este bloque no existe ninguna etapa que
-  escriba (las reales son de #163 y #164), `origen` y `supabase` van `null` y no hay abridor por omisión: la línea de
-  comandos real termina en `NO CORRIÓ` hasta que INT-1 una el navegador. Lo grave sería un runner que con argumentos
-  dudosos siguiera de largo: C1, C2, C3, C8 y C15 fijan que se detiene antes de abrir el navegador, cargar una etapa o
-  llamar a la red.
-- **Riesgo de seguridad:** `--caso` será nombre de carpeta en `replica/casos/<caso>/kit/` (RF-82): C3 (d) cierra la
-  salida con `../`. El `Dockerfile` no lleva secretos (C18); los de la réplica llegan como variables del servicio
-  `replica` de `dev` (diseño §4.3), nunca al repo.
-- **Nivel esperado: alto.** Lo sube `replica/Dockerfile` (`**/Dockerfile`, `scripts/fabrica/riesgo.mjs` línea 121). El
-  resto es código nuevo (bajo hoy; medio cuando el bloque 5 sume la regla `replica/**`, `excepto_tests: true`); más de
-  400 líneas de código lo dejarían en medio por tamaño. La tanda entera ya sale alta por el bloque 5
-  (`factory.config.json` y `package.json` de la raíz). Lo aprueba `<responsable>`.
-- **Riesgo de choque entre bloques:** `replica/runner.mjs` lo tocan después RF-73 (protección en `principal`), RF-82
-  (`cargarKit` antes del navegador) e INT-1 (guardia, abridor, `env`, `lead`, cierre); cada uno agrega, ninguno debe
-  romper C1..C18. Si el `Dockerfile` necesitara un archivo de `src/`, lo agrega el bloque que lo importa y lo revisa INT-1.
-- **Aviso:** el `Dockerfile` no se construye en el gate (no hay Docker); C18 revisa su texto. Que la imagen arranque se
-  ve cuando `<responsable>` cree el servicio `replica`.
-- **S1** · Las pruebas de `replica/` usan `node:test` y corren con `node --test`, no con vitest · fuente: RNF-10 y
-  `vitest.config.mts` (`include: ["src/**/*.test.ts"]`). Hasta que RF-82 agregue `pnpm replica:check` al gate, el
-  auditor las corre con `node --test replica/runner.test.mjs`.
-- **S2** · `DETENIDO` frente a `NO CORRIÓ` se decide por la marca «ya escribió» de esta corrida y, al retomar con
-  `--email`, por la regla de la cadena · fuente: Spec RF-67 («`DETENIDO` (3, ya escribió un lead y se cortó) y
-  `NO CORRIÓ` (1, no escribió nada)»), diseño §5.3 y `01-spec-RF-68.md` C7. El `antesDeEscribir` de la cadena cuenta
-  como escritura solo sin `desde` o con `desde` distinto de `supabase` (Respuesta RF-74 · nota): C5 y C12 lo llaman sin
-  `desde`.
-- **S3** · El tope del servicio (20 min) lo aplica el propio runner en `principal`, como último recurso: ninguna
-  fuente dice que el hosting corte el proceso · fuente: RF-67 y RNF-10 («su duración está acotada»). La cota de 12 min
-  se cumple con dos reglas: la suma de cotas no pasa de 12 (C15) y cada etapa se corta en su cota (C12).
-- **S4** · La forma de la marca (`{ encendida, encender() }`) y que `correrCadena` la encienda al avisar una escritura
-  los fija esta spec para el bloque 1; la Respuesta RF-68 · P1 solo nombra la clave `marca` · fuente: Spec RF-67
-  («ya escribió un lead») e INT-1 §3 SÍ («Marca "ya escribió" (RF-67)»). C5 y C12 no dependen de que la cadena la
-  encienda: la cadena ya devuelve `DETENIDO` tras `antesDeEscribir` (`01-spec-RF-68.md` C6).
-- **S5** · Node 22.18 o posterior en el `Dockerfile`: desde esa versión Node ejecuta un `.ts` sin compilar, y el issue
-  pide que el runner pueda importar `src/lib/firma.ts` solo con Node 22 · fuente: issue #162, notas.
-- **S6** · `bookworm-slim`, Chromium por `apt-get` y `USER node`: la estrategia liviana de versión fija de
-  `infra/n8n/pruebas/Dockerfile` (diseño §2), con el usuario sin privilegios de la imagen oficial de Node.
-- **S7** · `--ambiente` se compara exacto (`Production` no es `production`) · fuente: RNF-09 y RF-67 (`<dev|production>`).
-- **S8** · `supabase: null` no llega a usarse en este bloque: sin módulos en `replica/etapas/` la cadena se detiene al
-  cargar la primera etapa, antes de cualquier imagen (`01-spec-RF-68.md` S2), y las etapas simuladas de las pruebas no
-  llaman a `contexto.paso` · fuente: Respuesta RF-68 · P2 (`replica/etapas/` no se crea en esta tanda) e INT-1 §3 SÍ
-  (la configuración sale de `env`).
+- **Riesgo de datos:** el bloque no escribe en ninguna base ni en el orquestador. Las barreras solo leen: dos `GET`
+  de B-03, a la app de `dev` y al Supabase de pruebas. En las pruebas, `fetchImpl` va simulado y no hay red
+  (`CLAUDE.md` innegociable 3, RN-32). Lo grave sería una barrera que deje pasar una escritura en `production` o fuera
+  de `dev`. Lo cubren C7, C8, C10, C15 y C16. En `production` la guardia no llama a la red (C8).
+- **Riesgo de seguridad:** una causa que copie un valor de `env` o el mensaje de una excepción (C6, C18). La clave del
+  Supabase de pruebas va solo en el header `apikey`, nunca en la URL (skill `plataforma-datos`, C5). En la URL de
+  B-03 va el email de la fila centinela: es una dirección inventada del dominio de réplica, no de una persona (S7).
+- **Riesgo de choque entre bloques:** la forma de `perfiles` y los nombres de las variables (S1, S2) los tienen que
+  respetar el bloque 5 (`replica/ambientes.json`) y el bloque 6 (INT-1), que conecta la guardia al runner. Si el
+  bloque 5 elige otra forma, INT-1 la tiene que unir sin reescribir las barreras. La regla de qué cuenta como
+  escritura del lead (`esEscrituraDelLead`, S4) la tienen que usar igual RF-68 (los avisos de la cadena) e INT-1 (la
+  marca «ya escribió»), según la respuesta RF-74 · nota; hoy `01-spec-INT-1.md` (SÍ, marca «ya escribió») la escribe
+  como «`desde` `pantalla` o `fuera_de_pantalla`», que deja fuera la escritura sin `desde`: se ajusta en su reescritura.
+- **Nivel esperado de este bloque: bajo.** Son dos archivos nuevos en `replica/` y hoy `riesgo.reglas_proyecto` no
+  tiene regla para `replica/**`. Lo subiría a **medio** la regla `replica/**` (medio, `excepto_tests: true`) que agrega
+  el bloque 5, o pasar de `frenos.limite_lineas_riesgo` (400 líneas de código; la prueba no cuenta). La tanda entera
+  sale **alta** por `factory.config.json` y el `package.json` de la raíz (bloques 1 y 5), no por este bloque.
+- **Carril:** `sin-ui`. Es código sin pantalla ni capa de servidor (skill `stack-app`).
+- **S1** · `perfiles` es una lista de entradas `{ nombre, direccion, perfil, marca, centinela: { email } }`, y la
+  guardia elige la del `ambiente` por `nombre` · fuente: diseño §4.1 (atributos `nombre`, `direccion`, `perfil`,
+  `centinela`, `marca`). Los demás atributos (`topes`, `freno`, `calendly_url`, `correos`) no se leen aquí.
+- **S2** · En el servicio `replica`, las variables del Supabase de pruebas se llaman `SUPABASE_URL` y
+  `SUPABASE_SECRET_KEY`, como en la app, y las firmas usan `N8N_HMAC_SECRET` y `CALENDLY_WEBHOOK_SECRET` · fuente:
+  diseño §4.3 (los mismos secretos en el sitio y en `replica` de `dev`) y Spec RNF-02 (nombres).
+- **S3** · B-09 mira los **nombres** de las variables solo de `production` (`HUBSPOT_TOKEN`, `BREVO_API_KEY`,
+  `CONVERSION_HMAC_SECRET` y `META_*`). Basta que la variable exista, aunque venga vacía · fuente: diseño §11.1 B-09
+  («si alguno coincide con el nombre de uno de `production`») y §4.3, fila 4.
+- **S4** · `DETENIDO` cuenta solo las escrituras del lead que la guardia autorizó en esta corrida: un
+  `antesDeEscribir` en `{ ok: true }` cuya escritura no es `desde: "supabase"` (`esEscrituraDelLead`). Sin `desde`, o con
+  un `desde` desconocido, cuenta (falla cerrada), aunque hoy B-02 rechaza esa escritura y por eso nunca llega a
+  autorizarse. La memoria de la réplica (`replica_*` y el bucket, `desde: "supabase"`) no cuenta. Una llamada rechazada
+  no cuenta, porque no se escribió · fuente: issue.md §Respuestas RF-74 · nota; RF-74 («una barrera que falla antes del
+  primer `POST /api/lead` deja `NO CORRIÓ` y nada escrito»); RF-67 («`DETENIDO` … ya escribió un lead»); diseño §5.3.
+  Una reanudación con `--email` que falla antes de su primera escritura da `NO CORRIÓ` aquí; el runner decide el
+  resultado final de una corrida que retoma (INT-1, RF-68).
+- **S5** · B-03 se evalúa en `arrancar` y antes de cada escritura, y no se evalúa en `production`: el runner no tiene
+  ningún secreto de `production` ni escribe ahí · fuente: RF-74 («antes de cada escritura»), diseño §4.3 fila 4 y D12.
+- **S6** · La lista cerrada de B-07 es el `POST /api/lead` de la pantalla más las cuatro escrituras de las acciones
+  fuera de pantalla (`GET /api/recordatorios/pendientes` es lectura) · fuente: diseño §6.2 («Nada más sale de la
+  pantalla») y RN-31. `POST /api/cita/asistencia` (paso H-18 del diseño §10.1) queda fuera por falla cerrada: una
+  tanda que lo necesite lo agrega a esta lista. El `pedir` del navegador de las tandas C y D pasa por aquí con
+  `desde: "fuera_de_pantalla"` (issue.md §Respuestas RF-69 · P1).
+- **S7** · B-03 busca la fila centinela con un filtro en la URL de PostgREST, que no admite el filtro de lectura en el
+  cuerpo, y con la clave en `apikey` · fuente: skill `plataforma-datos` (acceso por PostgREST con `fetch`; el email en
+  el cuerpo es la regla del upsert) y diseño §4.1 (el centinela es un email de prueba).
+- **S8** · En el Supabase de pruebas solo se escribe en rutas `/rest/v1/replica_…` y `/storage/v1/object/replica/…`
+  · fuente: diseño §11.3 («solo `replica_*` y el bucket»), RF-68 (bucket `replica`) y RF-72 (`replica_corridas`).
+- **S9** · «Empieza con "Réplica"» es literal: con tilde, con R mayúscula, con el texto normalizado a NFC · fuente:
+  RN-30 y diseño §11.1 B-05.
+- **S10** · Los datos de prueba usan el dominio inventado `replica.ejemplo.test`. El dominio real de la marca es
+  `replica.invalid` (issue.md §Respuestas RF-82 · P1) y llega por `perfiles[].marca` desde `replica/ambientes.json`
+  (bloque 5): B-05 no lo escribe en el código.
 
 ## 7. Preguntas abiertas
-- Ninguna: las dos de la versión anterior (P1 y P2) las contestó `<responsable>` (issue.md §Respuestas RF-67 · P1 y P2)
-  y quedaron aplicadas en §2 y §3 NO.
+Ninguna. La P1 de la versión anterior (las lecturas de `production`) quedó respondida: es de RF-90 (#166), y B-04
+rechaza toda escritura en `production` (issue.md §Respuestas RF-74 · P1).
 
 ## 8. Fuera de la Spec
-- Crear el servicio `replica` en el hosting (ambiente `dev`, `replica/Dockerfile`, cron, variables): paso de
-  `<responsable>` cuando toque activarlo; la Spec §7.1 lo nombra, pero no es código del repo.
-
----
-
-<!-- 01-spec-RF-68.md -->
-# Spec · tarea 162 · RF-68 · etapas nombradas, encadenadas y extensibles, con una imagen por paso
-
-Estado: LISTA
-
-- **Interfaz:** APP · **Tipo:** feat · **Scope:** embudo-iapro · **Issue:** #162 · **Tanda:** bloque 1 de 6
-  («esqueleto, comandos y registro de etapas», base, junto con RF-67)
-- **Respuestas:** rehecha con la sección «## Respuestas» del issue (líneas 22 a 29 de `issue.md`): RF-68 · P1, RF-68 ·
-  P2, RF-73 · P1, la nota de RF-74 sobre `desde` y RF-69 · P1 y P2. Las dos preguntas de la versión anterior salen de §7.
-
-## 1. Objetivo
-El runner de la réplica autónoma necesita un registro de etapas: las seis etapas del recorrido con nombre fijo, orden y
-cota; una cadena que las corre seguidas con la misma pestaña del navegador y se detiene en la primera que no termina,
-nombrando etapa y paso; y una imagen numerada y rotulada por cada paso ejecutado, guardada en el bucket `replica` del
-Supabase de pruebas. Es para quien lee el resultado de una corrida (la sesión asistida y Sergio) y para las tandas C y D,
-que agregan cada etapa como un módulo nuevo sin tocar las demás.
-
-## 2. Contexto (fuentes)
-- Spec §7.2 RF-68 (requisito y criterio: `replica/etapas.test.mjs`, «agregar una etapa no cambia las anteriores», «si
-  preguntas se detiene, cita no se ejecuta»; una imagen por paso ejecutado, en orden, y ninguna de los pasos saltados).
-- Spec §7.2 RF-67: los tres resultados `ETAPA LISTA` (0), `DETENIDO` (3, «ya escribió un lead y se cortó») y
-  `NO CORRIÓ` (1, «no escribió nada»); la cota de 12 min y el tope de 20 min son de RF-67. Spec §7.2 RF-74: «Una
-  barrera que falla antes del primer `POST /api/lead` deja `NO CORRIÓ`; después, `DETENIDO`».
-- Spec §7.1 («Todo pasa por la pantalla», «Un caso nuevo es un dato») · RN-32 (las pruebas del runner usan navegador y
-  Supabase simulados) · RN-28 (nada de prueba toca `production`) · RNF-10 (sin dependencias, solo Node 22).
-- Diseño `docs/replica-autonoma/01-diseno-construccion.md` (no normativo; manda la Spec): §6 (las seis etapas y su
-  cota: 1, 2, 2, 2, 2 y 3 min; el contrato común de lo que devuelve cada etapa: `resultado`, `etapa`, `paso`, `causa`,
-  … `fotos` y `notas`), §6.1 (contrato de la pestaña, con `foto(nombre)`), §5.3 (la diferencia entre `DETENIDO` y
-  `NO CORRIÓ`), §11.3 (el Supabase de pruebas admite escritura solo en `replica_*` y el bucket).
-- Plan `docs/replica-autonoma/02-plan-construccion-tandas.md` §4: cuerpo del issue de la tanda C (línea 230: RF-70,
-  RF-71, RF-72, RF-75, RF-76, RF-77, RF-81), de la D (línea 245: RF-78, RF-79, RF-80, RF-83) y de la E (línea 260:
-  RF-84, RF-85, RF-86, RF-87).
-- **Respuestas** (`issue.md` §Respuestas):
-  - RF-68 · P1: RF-67 fija la firma `correrCadena({ etapa, etapas, pestana, email, corrida, supabase, cargarEtapa,
-    fetchImpl, marca })` y aplica `ETAPAS[].cota` con `conTope` al cargar cada etapa; el nombre en código es `pestana`
-    (ASCII), también en el contexto de la etapa.
-  - RF-68 · P2: RF-75 a RF-77 y RF-81 van en #163, RF-78 a RF-80 en #164; `replica/etapas/` no se crea en esta tanda.
-  - RF-73 · P1: la foto se toma en `replica/etapas.mjs` y se sube en `replica/evidencia.mjs`; INT-1 envuelve
-    `foto(rotulo)` con `capturaLimpia`, que devuelve los bytes o lanza. RF-68 suma: si `foto` lanza, no sube, lo anota y
-    sigue.
-  - RF-74 · nota: cuenta como escritura del lead solo un `antesDeEscribir` con `desde` distinto de `supabase` o sin
-    `desde` (falla cerrada); el supuesto de esta spec se ajusta a `01-spec-RF-74.md` S4.
-  - RF-69 · P1: las tandas C y D agregan `clic`, `escribir`, `marcar`, `textoDe`, `focoEn`, `iframe`, `bloquear` y
-    `pedir` a la pestaña. RF-69 · P2: la `foto` base de la pestaña no lleva argumento; la que recibe la cadena en una
-    corrida real es la envoltura de INT-1, que sí recibe el rótulo.
-- Specs hermanas leídas: `01-spec-RF-67.md` (topes, `conTope`, marca «ya escribió», C14 que revisa los `import` de todo
-  `replica/**/*.mjs`), `01-spec-RF-74.md` (§3 forma de `escritura`, S4), `01-spec-RF-73.md` (`capturaLimpia`),
-  `01-spec-RF-69.md` (C13, `foto()`), `01-spec-INT-1.md` (los enganches `autorizar` y `contexto.lead`). No hay
-  `→ #162` en specs de otras tareas (Grep en `.fabrica/tareas/`: solo aparece dentro de la carpeta 162).
-- Premisa medida (FA-48, 1-ene-2027): `replica/` no existe (Glob `replica/**` vacío). El bucket privado `replica` lo
-  declara la tanda A en `supabase/replica/20270101120000_replica.sql:49`. `factory.config.json` aún no nombra
-  `replica` (Grep vacío): la regla de riesgo la agrega el bloque 5 (RF-82).
-- Skill `plataforma-datos`: acceso a Supabase por REST con `fetch`, sin SDK; la clave `sb_secret_…` solo en el
-  encabezado `apikey`, nunca en la URL. Skill `stack-app`, fila «Réplica autónoma»: `replica/` fuera de `src/`, sin
-  importar la app salvo `src/lib/firma.ts` y los catálogos.
-- Sin ⚠ en la fila RF-68 del mapa (`docs/brain/spec-mapa.md:148`). Sin adjuntos.
-
-## 3. Alcance
-**SÍ**
-- `replica/etapas.mjs` exporta `ETAPAS`, congelada (la lista y cada elemento), con las seis etapas en este orden y su
-  cota en minutos: `entrada` 1 · `contacto` 2 · `preguntas` 2 · `cita` 2 · `recordatorios` 2 · `correos` 3.
-- `resolverEtapas(valor, etapas = ETAPAS)`: `todo` da la lista entera en su orden; un nombre de la lista da solo esa;
-  cualquier otro valor da `null`.
-- `cargarEtapa(nombre)`, el cargador por omisión: importa `replica/etapas/<nombre>.mjs`; da `null` si el nombre no
-  cumple `^[a-z0-9]+(-[a-z0-9]+)*$` o si el archivo no existe. En las pruebas se inyecta otro cargador.
-- Contrato del módulo de una etapa: exporta `pasos` (lista no vacía de nombres que cumplen
-  `^[a-z0-9]+(-[a-z0-9]+)*$`) y `correr(contexto)`, que devuelve al menos `resultado` y, si no terminó, `paso` y
-  `causa` (diseño §6). Un módulo que no cumple cuenta como «sin módulo».
-- `correrCadena({ etapa, etapas = ETAPAS, pestana, email, corrida, supabase, cargarEtapa, fetchImpl, marca })`, con la
-  firma que fija RF-67 (Respuesta RF-68 · P1): corre las etapas que da `resolverEtapas(etapa, etapas)` en su orden, con
-  **la misma** `pestana` para todas, y una lista más larga que `ETAPAS` (una etapa nueva al final) se corre igual.
-- El contexto que recibe `correr`: `etapa` (su nombre), `pestana`, `email`, `corrida`, `paso(nombre, fn)`,
-  `saltar(nombre, motivo)` y `antesDeEscribir(escritura?)`.
-- `contexto.paso(nombre, fn)` ejecuta `fn` solo si `nombre` está en `pasos`; `contexto.saltar(nombre, motivo)` anota un
-  paso saltado en `notas` sin ejecutarlo. Un paso no declarado detiene la etapa aunque la etapa atrape el error.
-- `contexto.antesDeEscribir(escritura?)` se resuelve con `{ ok: true }`. Cuenta como escritura del lead si no trae
-  `escritura`, si no trae `desde` o si `desde` no es `"supabase"`; entonces llama `marca.encender()` (si hay `marca`)
-  y la cadena queda «ya escribió». Con `desde: "supabase"` no cuenta (Respuesta RF-74 · nota).
-- La cadena se detiene en la primera etapa que no termina (devuelve un resultado que no es `ETAPA LISTA`, lanza, no tiene
-  módulo válido o usa un paso no declarado), nombrando etapa y paso en `etapa`, `paso` y `causa`; las siguientes no se
-  ejecutan. Su resultado: `ETAPA LISTA` si todas terminaron; si no, `DETENIDO` cuando ya escribió, cuando se le pasó
-  `email` (lead que se retoma) o cuando la etapa devolvió `DETENIDO`; en los demás casos, `NO CORRIÓ`.
-- Lo que devuelve la cadena: `resultado`, `etapa`, `paso` y `causa` (si no terminó), `porEtapa` (lo que devolvió cada
-  etapa que corrió, en orden, con su nombre), `fotos` (los rótulos de las imágenes guardadas, en orden) y `notas`.
-- Una imagen por paso ejecutado (terminado o con error), tomada con `pestana.foto(rotulo)` al terminar el paso, con
-  rótulo `<NN>-<etapa>-<paso>` (NN de dos cifras, correlativo en toda la cadena desde `01`, en orden de ejecución); un
-  paso ejecutado gasta su número aunque su imagen falle. Ninguna imagen de un paso saltado ni de una etapa que no corrió.
-- Si `pestana.foto` lanza, ese paso no sube imagen, `notas` trae el rótulo y el mensaje del error, y la cadena sigue
-  (Respuesta RF-73 · P1).
-- `replica/evidencia.mjs` exporta `guardarFoto({ supabase, corrida, rotulo, bytes, fetchImpl })`: sube la imagen al
-  bucket `replica` en `<corrida>/<rotulo>.png` con `fetch` (sin SDK), clave solo en `apikey`. Si no se puede guardar
-  (respuesta no 2xx, red caída, `fetchImpl` ausente, `supabase.url` o `supabase.clave` vacíos, o `corrida` fuera de
-  `^[a-z0-9]+(-[a-z0-9]+)*$`), la cadena sigue y lo anota en `notas` sin la clave ni la respuesta. Nunca usa
-  `globalThis.fetch`.
-- Las pruebas de todo lo anterior en `replica/etapas.test.mjs` (`node:test`, `node:assert/strict`), con pestaña,
-  cargador, `marca` y `fetch` simulados.
-
-**NO**
-- La línea de comandos, la impresión con `RESULTADO: `, los códigos de salida, el corte de cada etapa por su cota con
-  `conTope` y el tope de 20 min: RF-67 (→ #162 · bloque 1 · `01-spec-RF-67.md` §3 SÍ «Topes» · Spec §7.2). Aquí
-  `ETAPAS` solo entrega la cota; quién la aplica lo fija RF-67 (Respuesta RF-68 · P1). Esta spec no toca
-  `replica/runner.mjs`.
-- Crear los módulos de las seis etapas y sus pruebas (→ #163 · Spec §7.3 RF-75, RF-76, RF-77; plan §4 línea 230 · →
-  #164 · Spec §7.3 RF-78, RF-79, RF-80; plan §4 línea 245). En esta tanda `replica/etapas/` no se crea (Respuesta RF-68
-  · P2).
-- Decidir qué paso saltar al retomar un lead por su estado (→ #163 · Spec §7.2 RF-71; plan §4 línea 230); aquí solo
-  existe `saltar`.
-- El resumen con sus siete secciones y la fila de `replica_corridas` (→ #163 · Spec §7.2 RF-72; plan §4 línea 230).
-- Esperar la autorización de la guardia en `antesDeEscribir` y antes de cada subida (`autorizar`), dar `contexto.lead`,
-  envolver `foto(rotulo)` con `capturaLimpia` y limpiar el resultado de la cadena (→ #162 · bloque 6 ·
-  `01-spec-INT-1.md` §3 SÍ · Spec §7.2 RF-73 y RF-74). Las barreras (RF-74), el filtro y los 375 px (RF-69), el
-  limpiador (RF-73) y el kit (RF-82) son de sus bloques de esta tanda.
-- Agregar a la pestaña `clic`, `escribir`, `marcar`, `textoDe`, `focoEn`, `iframe`, `bloquear` o `pedir` (→ #163 y
-  #164 · Spec §7.3; Respuesta RF-69 · P1). La cadena no llama a la pestaña salvo `foto`.
-- Borrar imágenes viejas del bucket (→ #165 · Spec §7.5 RF-85; plan §4 línea 260) o cualquier `DELETE`.
-- Tocar `src/`, `supabase/`, `factory.config.json`, un `package.json` o el SQL de la tanda A; agregar dependencias.
-
-## 4. Archivos a tocar
-| Ruta | Acción | Qué |
-|---|---|---|
-| `replica/etapas.mjs` | crear | `ETAPAS` (nombres, orden y cota), `resolverEtapas`, `cargarEtapa` y `correrCadena` con su contexto de etapa |
-| `replica/evidencia.mjs` | crear | `guardarFoto`: sube una imagen al bucket `replica` con el `fetchImpl` que recibe |
-| `replica/etapas.test.mjs` | crear | pruebas C1..C18 con `node --test` |
-
-## 5. Criterios de aceptación
-**Estándar** (toda tarea; los mide `node scripts/fabrica/alcance.mjs verificar 162`; no se repiten abajo):
-CE1 el diff solo trae archivos de §4 y de la carpeta de la tarea · CE2 ninguna línea agregada con un secreto · CE3
-`brain:check` sin errores · CE4 no aplica (no toca plantillas).
-
-**Del cambio.** Valores de prueba inventados: corrida `corrida-prueba-68`, `supabase` =
-`{ url: "https://pruebas.supabase.invalid", clave: "clave-ficticia-68" }`, email `replica-68@replica.invalid`.
-- «Pestaña espía» = un objeto cuyo `foto(rotulo)` guarda el rótulo y resuelve `Buffer.from("png-68")`, y que registra
-  el acceso a cualquier otra propiedad.
-- «Marca espía» = `{ encender() }` que cuenta sus llamadas.
-- «Fetch espía» = registra método, URL, encabezados y cuerpo de cada pedido y responde 200 `{ "Key": "x" }`.
-- «Cargador de prueba» = da, para cada etapa, un módulo simulado congelado `{ pasos: ["revisar"], correr(contexto) }`
-  cuyo `correr` corre todos sus `pasos` con `contexto.paso` y devuelve `{ resultado: "ETAPA LISTA" }`; el caso cambia
-  el módulo de las etapas que nombra, o lo pone en `null`.
-- Salvo que el caso diga otra cosa, la cadena recibe el cargador de prueba, la pestaña, la marca y el fetch espía,
-  `supabase`, `corrida` y ningún `email`. Se corren con `node --test replica/etapas.test.mjs` y cada caso lleva el
-  nombre citado.
-
-- **C1** · Dado el módulo `replica/etapas.mjs` · Cuando se lee `ETAPAS` · Entonces trae exactamente, en este orden,
-  `{ nombre, cota }` = `entrada` 1, `contacto` 2, `preguntas` 2, `cita` 2, `recordatorios` 2, `correos` 3 (suma 12), y
-  `Object.isFrozen` es `true` para la lista y para cada elemento
-  · **Verifica:** `replica/etapas.test.mjs` › «C1 · las seis etapas con nombre, orden y cota»
-- **C2** · Dado `ETAPAS` · Cuando se llama `resolverEtapas("todo")`, `resolverEtapas("contacto")`,
-  `resolverEtapas("pagos")` y `resolverEtapas("extra", [...ETAPAS, { nombre: "extra", cota: 1 }])` · Entonces la
-  primera da los seis nombres en orden, la segunda solo `contacto`, la tercera `null` y la cuarta solo `extra`
-  · **Verifica:** `replica/etapas.test.mjs` › «C2 · todo da las seis y un nombre da solo esa»
-- **C3** · Dado un cargador espía que cuenta sus llamadas · Cuando se llama `correrCadena` con `etapa: "pagos"` ·
-  Entonces devuelve `resultado: "NO CORRIÓ"` con una `causa` que contiene `pagos`, y el cargador, la pestaña, la marca y
-  el fetch tienen 0 llamadas
-  · **Verifica:** `replica/etapas.test.mjs` › «C3 · una etapa que no existe termina en NO CORRIÓ nombrándola»
-- **C4** · Dado el cargador de prueba · Cuando se llama `correrCadena` con `etapa: "todo"` · Entonces cada `correr` se
-  llamó una vez, en el orden de `ETAPAS`; cada uno recibió `contexto.pestana` `===` la pestaña que recibió la cadena,
-  `contexto.etapa` con su nombre y `contexto.corrida === "corrida-prueba-68"`; la pestaña solo recibió llamadas a
-  `foto` (6); y el resultado es `ETAPA LISTA` con `porEtapa` de seis entradas en ese orden
-  · **Respuesta:** issue.md §Respuestas RF-68 · P1 (nombre `pestana`)
-  · **Verifica:** `replica/etapas.test.mjs` › «C4 · todo corre las seis seguidas con la misma pestaña»
-- **C5** · Dado que `contacto` llama `await contexto.antesDeEscribir({ metodo: "POST", url:
-  "https://app.ejemplo.test/api/lead", desde: "pantalla" })` y termina, y que `preguntas` devuelve
-  `{ resultado: "DETENIDO", paso: "responder-3", causa: "falta el botón" }` · Cuando se corre con `etapa: "todo"` ·
-  Entonces `correr` de `cita`, `recordatorios` y `correos` no se llamó, y la cadena devuelve `resultado: "DETENIDO"`,
-  `etapa: "preguntas"`, `paso: "responder-3"` y una `causa` que contiene `preguntas` y `responder-3`
-  · **Verifica:** `replica/etapas.test.mjs` › «C5 · si preguntas se detiene, cita no se ejecuta»
-- **C6** · Dado que `contacto` (pasos `["llenar", "enviar"]`) corre `llenar`, llama
-  `contexto.antesDeEscribir({ metodo: "POST", url: "https://app.ejemplo.test/api/lead", desde: "pantalla" })` y su paso
-  `enviar` lanza `new Error("sin red")` · Cuando se corre con `etapa: "todo"` · Entonces `antesDeEscribir` se resolvió
-  con `{ ok: true }`; la marca tiene 1 llamada; la cadena devuelve `DETENIDO` con `etapa: "contacto"`,
-  `paso: "enviar"` y una `causa` que contiene `contacto`, `enviar` y `sin red`; `preguntas` no se ejecutó; y
-  `pestana.foto` recibió `03-contacto-enviar` (el paso se ejecutó; `01-entrada-revisar` y `02-contacto-llenar` van antes)
-  · **Verifica:** `replica/etapas.test.mjs` › «C6 · un error después de avisar la escritura deja DETENIDO»
-- **C7** · Dado que `entrada` devuelve `{ resultado: "NO CORRIÓ", paso: "abrir" }` sin llamar `antesDeEscribir` ·
-  Cuando se corre con `etapa: "todo"` (a) sin `email` y (b) con `email: "replica-68@replica.invalid"` (lead que se
-  retoma) · Entonces (a) la cadena devuelve `NO CORRIÓ` con `etapa: "entrada"` y `paso: "abrir"`, ninguna otra etapa
-  se ejecutó y la marca tiene 0 llamadas; (b) el resultado es `DETENIDO` con la misma `etapa` y `paso`, y
-  `contexto.email` de `entrada` fue `replica-68@replica.invalid`
-  · **Verifica:** `replica/etapas.test.mjs` › «C7 · sin escritura avisada es NO CORRIÓ y al retomar es DETENIDO»
-- **C8** · Dado que `contacto` (pasos `["enviar"]`) corre su paso, que llama `await contexto.antesDeEscribir(x)` y
-  después lanza `new Error("sin red")` · Cuando se corre con `etapa: "contacto"` y (a) `x = { metodo: "POST", url:
-  "https://pruebas.supabase.invalid/storage/v1/object/replica/corrida-prueba-68/01-contacto-enviar.png", desde:
-  "supabase" }`; (b) sin argumento; (c) `x = { metodo: "POST", url: "https://app.ejemplo.test/api/lead" }` (sin
-  `desde`); (d) `x = { metodo: "POST", url: "https://app.ejemplo.test/api/calendly", desde: "fuera_de_pantalla" }` ·
-  Entonces (a) da `NO CORRIÓ` y la marca tiene 0 llamadas; (b), (c) y (d) dan `DETENIDO` y la marca tiene 1 llamada
-  · **Respuesta:** issue.md §Respuestas RF-74 · nota (choque con RF-68 S1)
-  · **Verifica:** `replica/etapas.test.mjs` › «C8 · solo una escritura que no es del Supabase de pruebas cuenta como escrita»
-- **C9** · Dado el cargador de prueba con `null` para `cita` y `contacto` llamando `antesDeEscribir()` · Cuando se
-  corre con `etapa: "todo"` · Entonces la cadena devuelve `DETENIDO`, `etapa: "cita"`, `paso: "cargar"` y una `causa`
-  que contiene `cita`. Con el cargador dando `null` para `entrada`, devuelve `NO CORRIÓ`, `etapa: "entrada"`,
-  `paso: "cargar"`, y la pestaña y el fetch tienen 0 llamadas. Un módulo para `entrada` sin función `correr`, otro con
-  `pasos: []` y otro con `pasos: ["Paso 1"]` dan cada uno ese mismo resultado
-  · **Verifica:** `replica/etapas.test.mjs` › «C9 · una etapa sin módulo detiene la cadena nombrándola»
-- **C10** · Dado un módulo de `entrada` con `pasos: ["abrir"]` cuyo `correr` llama `contexto.paso("otro", fn)` dentro
-  de un `try/catch` que ignora el error y después devuelve `{ resultado: "ETAPA LISTA" }` · Cuando se corre con
-  `etapa: "todo"` · Entonces `fn` no se ejecutó, `pestana.foto` no recibió ningún rótulo con `otro`, y la cadena
-  devuelve `NO CORRIÓ` con `etapa: "entrada"`, `paso: "otro"` y una `causa` que contiene `entrada` y `otro`; `contacto`
-  no se ejecutó
-  · **Verifica:** `replica/etapas.test.mjs` › «C10 · un paso no declarado detiene la etapa»
-- **C11** · Dada una lista con las seis etapas de `ETAPAS` más `{ nombre: "extra", cota: 1 }` al final, y el cargador
-  de prueba dando también un módulo para `extra` · Cuando se llama `correrCadena` con `etapa: "todo"` y esa lista, y
-  después con `ETAPAS` (sin `etapas`), cada vez con una pestaña espía nueva · Entonces las seis primeras entradas de
-  `porEtapa` y los seis primeros rótulos de `fotos` son iguales (`deepStrictEqual`) en las dos corridas; `extra` corre
-  después de `correos` solo en la primera (rótulo `07-extra-revisar`); y ninguna de las dos lanza
-  · **Verifica:** `replica/etapas.test.mjs` › «C11 · agregar una etapa no cambia las anteriores»
-- **C12** · Dada una lista de prueba con `entrada` de pasos `["abrir", "cookies"]` y `contacto` de pasos
-  `["llenar", "enviar"]` · Cuando se corre la cadena con `etapa: "todo"` y esa lista · Entonces `pestana.foto` recibió
-  `01-entrada-abrir`, `02-entrada-cookies`, `03-contacto-llenar` y `04-contacto-enviar` en ese orden, el fetch recibió
-  cuatro `POST` en el mismo orden, y el resultado trae `fotos` con esos cuatro rótulos
-  · **Verifica:** `replica/etapas.test.mjs` › «C12 · una imagen por paso ejecutado, numerada y en orden»
-- **C13** · Dada una `entrada` de pasos `["abrir", "cookies", "titulo"]` que corre `abrir`, llama
-  `contexto.saltar("cookies", "ya decididas")` y corre `titulo` · Cuando se corre con `etapa: "entrada"` · Entonces
-  `pestana.foto` recibió solo `01-entrada-abrir` y `02-entrada-titulo`, y `notas` trae una línea que contiene `cookies`
-  y `ya decididas`
-  · **Verifica:** `replica/etapas.test.mjs` › «C13 · un paso saltado no deja imagen y la numeración sigue»
-- **C14** · Dada `contacto` de pasos `["llenar", "enviar"]` · Cuando se corre con `etapa: "contacto"` · Entonces el
-  primer pedido del fetch es `POST
-  https://pruebas.supabase.invalid/storage/v1/object/replica/corrida-prueba-68/01-contacto-llenar.png` con
-  `apikey: clave-ficticia-68` y `Content-Type: image/png`, su cuerpo es igual byte a byte a `Buffer.from("png-68")`, y ni
-  la URL ni otro encabezado contienen `clave-ficticia-68`
-  · **Verifica:** `replica/etapas.test.mjs` › «C14 · la imagen va al bucket replica con la clave solo en apikey»
-- **C15** · Dada una `entrada` de pasos `["abrir", "cookies"]` y un fetch que responde 500 con el cuerpo
-  `detalle-interno-68` a la primera subida y rechaza la segunda con `new TypeError("fetch failed")` · Cuando se corre
-  con `etapa: "entrada"` · Entonces el resultado es `ETAPA LISTA`, `fotos` es `[]`, `notas` trae «no se pudo guardar la
-  imagen 01-entrada-abrir» y «no se pudo guardar la imagen 02-entrada-cookies», y `JSON.stringify` del resultado no
-  contiene `clave-ficticia-68` ni `detalle-interno-68`
-  · **Verifica:** `replica/etapas.test.mjs` › «C15 · si la imagen no se guarda, la cadena sigue y lo anota»
-- **C16** · Dada una `entrada` de pasos `["abrir", "cookies"]` y una pestaña cuyo `foto` lanza
-  `new Error("no se pudo ocultar")` solo con el rótulo `01-entrada-abrir` · Cuando se corre con `etapa: "entrada"` ·
-  Entonces el resultado es `ETAPA LISTA`; el fetch recibió un solo `POST`, a `…/corrida-prueba-68/02-entrada-cookies.png`;
-  `fotos` es `["02-entrada-cookies"]`; y `notas` trae una línea que contiene `01-entrada-abrir` y `no se pudo ocultar`
-  · **Respuesta:** issue.md §Respuestas RF-73 · P1
-  · **Verifica:** `replica/etapas.test.mjs` › «C16 · si la foto falla, ese paso no sube imagen y la cadena sigue»
-- **C17** · Dada una `entrada` de pasos `["abrir"]` y `globalThis.fetch` cambiado por una función que cuenta sus
-  llamadas y lanza · Cuando se corre con `etapa: "entrada"` en cada variante: (a) sin `fetchImpl`; (b) `supabase` con
-  `clave: ""`; (c) `corrida: "../otra"` · Entonces cada una da `ETAPA LISTA`, `fotos` `[]` y `notas` con «no se pudo
-  guardar la imagen 01-entrada-abrir»; el fetch espía de (b) y (c) tiene 0 llamadas y `globalThis.fetch` tiene 0
-  llamadas
-  · **Verifica:** `replica/etapas.test.mjs` › «C17 · sin configuración completa no sube nada ni usa el fetch global»
-- **C18** · Dado el cargador por omisión (sin inyectar) · Cuando se llama `cargarEtapa("sin-modulo-68")` y
-  `cargarEtapa("../runner")` · Entonces las dos promesas se resuelven con `null` sin rechazarse (la primera busca
-  `replica/etapas/sin-modulo-68.mjs`, que no existe; la segunda no cumple el patrón de nombre)
-  · **Verifica:** `replica/etapas.test.mjs` › «C18 · el cargador por omisión da null si el módulo no existe»
-
-## 6. Riesgos y supuestos
-- **Riesgo de datos:** en una corrida real, `guardarFoto` escribe en el bucket `replica` del Supabase de pruebas
-  (permitido por el diseño §11.3; no borra nada). Nunca en el proyecto `embudo-iapro` ni en `production` (RN-28): en una
-  corrida real la subida pasa antes por la guardia, que en `production` la rechaza (INT-1). En las pruebas todo es
-  simulado (RN-32; C17 vigila que no se use el `fetch` global). Sin escrituras al orquestador (n8n) ni al CRM.
-- **Riesgo de seguridad:** la clave del Supabase de pruebas viaja solo en `apikey` (C14) y no aparece en notas ni
-  causas de una subida fallida (C15). El mensaje de un error de una etapa o de `foto` sí va a `causa` o a `notas` (C6,
-  C16): el limpiador de RF-73 lo limpia al unir en INT-1 (`01-spec-INT-1.md`, «pasado por `limpiarValor`»).
-  `cargarEtapa` no importa nada fuera de `replica/etapas/` (C18) y `corrida` no sale de la carpeta del bucket (C17 (c)).
-- **Nivel esperado:** los tres archivos son nuevos en `replica/`. Hoy `factory.config.json` no nombra `replica/**`
-  (bajo); con la regla `replica/**` medio (`excepto_tests: true`) que agrega el bloque 5 (RF-82), `etapas.mjs` y
-  `evidencia.mjs` quedan **medio** y el test no cuenta. La tanda entera sale **alto** por `factory.config.json`, el
-  `package.json` de la raíz (bloque 5) y `replica/Dockerfile` (bloque 1, RF-67): lo aprueba Sergio. Subiría si este
-  bloque tocara `src/` o `supabase/`.
-- **Carril previsible:** `sin-ui` (código sin pantalla, skill `stack-app`); lo calcula `alcance.mjs`.
-- **S1** · La cadena distingue `DETENIDO` de `NO CORRIÓ` por el aviso `antesDeEscribir`: cuenta como escritura del
-  lead una llamada sin descripción, sin `desde` o con `desde` distinto de `supabase`; la memoria de la réplica
-  (`desde: "supabase"`) no cuenta. Avisar antes de escribir deja la duda del lado de `DETENIDO` (falla cerrada) ·
-  fuente: Respuesta RF-74 · nota, `01-spec-RF-74.md` S4, diseño §5.3.
-- **S2** · `marca` es la marca «ya escribió» de RF-67 y la cadena solo le llama `encender()`; su forma exacta la fija
-  `01-spec-RF-67.md` (Respuesta RF-68 · P1). Si RF-67 le da otra forma, la une INT-1 sin cambiar C6 ni C8.
-- **S3** · Una etapa sin módulo «no termina» y detiene la cadena con `paso: "cargar"`: mientras las tandas C y D no
-  agreguen los módulos, `--etapa todo` termina en `entrada` · fuente: Spec RF-68 («se detiene en la primera que no
-  termine, nombrando etapa y paso») y Respuesta RF-68 · P2 (`replica/etapas/` no se crea en esta tanda).
-- **S4** · Al retomar (`email` dado), una etapa que se detiene sola da `DETENIDO` (C7 (b)): el lead ya existía en el
-  ambiente. Si la guardia rechaza antes de toda escritura, INT-1 da `NO CORRIÓ` (`01-spec-INT-1.md` S3, Spec RF-74):
-  esa regla va por encima de esta y no es de este bloque.
-- **S5** · Si una imagen no se toma o no se guarda, la cadena sigue y lo anota (C15, C16): una imagen perdida es falta
-  de evidencia, no algo que impida avanzar · fuente: Respuesta RF-73 · P1 y Spec RF-70 («solo detiene la corrida lo que
-  impide avanzar»).
-- **S6** · El nombre del objeto en el bucket (`<corrida>/<NN>-<etapa>-<paso>.png`) y la forma de `guardarFoto` son
-  técnicos; el identificador de la corrida lo pasa el runner y su fila es de RF-72 (#163).
-- **S7** · Las pruebas de `replica/` corren con `node --test` (sin dependencias, RNF-10); el paso `replica:check` que
-  las lleva al gate lo agrega el bloque 5 (RF-82). Que `etapas.mjs` y `evidencia.mjs` no importen `src/` ni paquetes de
-  npm lo vigila `01-spec-RF-67.md` C14 sobre todo `replica/**/*.mjs`, y el lint de la raíz, su C16.
-
-## 7. Preguntas abiertas
-- Ninguna. Las dos de la versión anterior las contestaron las Respuestas RF-68 · P1 y P2 del issue.
-
-## 8. Fuera de la Spec
-- Nada: el issue no pide para RF-68 algo que la Spec no cubra.
+- «Empieza cuando la tanda A esté en dev» (issue): es una condición de arranque, no un requisito. Está confirmada
+  (issue.md §Respuestas RF-67 · P2) y medida en el checkout (§2, «Premisa medida»).
