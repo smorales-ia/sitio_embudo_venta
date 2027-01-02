@@ -1,70 +1,54 @@
 {
   "version": 3,
-  "issue": 186,
   "agente": "recepcion",
   "modelo": "claude-haiku-5-5",
-  "fecha": "2027-01-01T00:00:00Z",
+  "fecha": "2027-01-02T00:00:00-03:00",
   "paso": "recepcion",
+  "issue": 186,
   "lecturas": {
     "archivos": [
-      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de carpeta, Candado, Contrato de riesgo", "util": "si" },
       { "ruta": ".fabrica/tareas/186/issue.md", "util": "si" },
-      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Contrato de riesgo; Candado por agente", "util": "si" },
-      { "ruta": "docs/brain/INDICE.md", "util": "si" },
-      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-43, RF-44, RF-51, RN-15", "util": "si" },
-      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "parcial" },
-      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-08", "util": "parcial" },
-      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "líneas 324, 325, 329, 351", "util": "si" },
-      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "util": "si" },
-      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "util": "si" },
-      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "util": "si" },
-      { "ruta": ".claude/skills/stack-app/SKILL.md", "util": "parcial" },
-      { "ruta": "factory.config.json", "seccion": "interfaces", "util": "si" },
-      { "ruta": ".fabrica/aprendizajes.schema.json", "util": "si" }
+      { "ruta": ".fabrica/tareas/186/estado.json", "seccion": "historial, desbloqueos", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables, Cómo trabajar 6-7", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Spec, Supabase, n8n, salidas, HubSpot", "util": "si" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "RF-42, RF-43, RF-44, RF-50, RF-51, RN-15", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "línea 9 y líneas 323-351", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "Qué mira cada agente aquí, decisiones de producto", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "HubSpot, Cómo se escribe", "util": "parcial" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "La cola de salida", "util": "parcial" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "Dónde vive cada cosa", "util": "parcial" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "seccion": "Procedimiento", "util": "si" }
     ],
     "no_encontrado": [
       {
-        "pregunta": "¿Dónde está la letra que el issue dice en la línea 283 de la Spec (RF-44 con n8n enviando CRM)?",
-        "donde_busco": ["docs/brain/spec-mapa.md", "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md"],
-        "respuesta_hallada_en": "La línea 283 es TBD-25. RF-44 está en la línea 325 y ya dice que la app manda las salidas crm."
+        "pregunta": "¿Dónde quedó registrada en la Spec 0.4.0 la confirmación de los supuestos 1 a 5 de la tanda A (#66)?",
+        "donde_busco": ["docs/_md/Embudo_iapro_Especificacion_v0_4_0.md (Grep por cadenas de los supuestos)", "docs/brain/spec-mapa.md"],
+        "respuesta_hallada_en": "Línea 9 de la Spec («Precisado en 0.4.0 · 1-ene-2027»), que cita el issue #186; el contenido de los supuestos está en las líneas 323, 324, 325, 341 y 351 sin usar sus frases literales"
+      },
+      {
+        "pregunta": "¿Qué número tienen las tandas B, C y E de la tanda A de escritura?",
+        "donde_busco": ["docs/brain/INDICE.md", "docs/embudo-escritura/README.md"]
       }
     ]
   },
   "items": [
     {
       "id": "recepcion-01",
-      "tipo": "dato_brain_falso",
-      "resumen": "El issue cita la Spec línea 283 como letra de RF-44 que falla; ya está corregida en la línea 325.",
-      "sintoma": "El issue pide pasar a la Spec correcciones que ya están.",
-      "causa_raiz": "El pedido del bibliotecario cita una línea vieja de la Spec.",
-      "prevencion": "Cuando un pedido cite una línea de la Spec, buscar el ID en el mapa antes de darlo por pendiente.",
-      "firma": "spec/lineas-citadas-desactualizadas",
-      "alcance": "proyecto",
+      "tipo": "decision_tomada",
+      "resumen": "Los 5 supuestos de la tanda A y las correcciones de RF-43, RF-44, RF-51 y RN-15 ya están en la Spec 0.4.0; la tarea se cierra sin bloqueo.",
+      "firma": "spec/respuestas-fuera-de-la-spec",
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 9, "extracto": "Precisado en 0.4.0 · 1-ene-2027: recoge las respuestas de Sergio del issue #186." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 325, "extracto": "RF-44: las salidas crm las manda la propia app con su HUBSPOT_TOKEN." },
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 351, "extracto": "RF-51: si la fila no trae ni empresa ni nombre, el negocio no se crea." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
       "severidad": "baja",
       "confianza": "medida",
-      "evidencia": [
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 283, "extracto": "TBD-25 · Clave de solo lectura de la API del n8n…" },
-        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 325, "extracto": "RF-44 · Las salidas crm las manda la propia app con su HUBSPOT_TOKEN" }
-      ],
-      "destino_sugerido": "bitacora",
-      "verificable_con_codigo": false,
-      "reglas_relacionadas": ["RO-01"],
-      "fuga": false
-    },
-    {
-      "id": "recepcion-02",
-      "tipo": "decision_de_producto_pendiente",
-      "resumen": "Pedido de confirmar 5 supuestos de la tanda A de escritura: decisión de Sergio, no de la fábrica.",
-      "firma": "spec/respuestas-fuera-de-la-spec",
       "alcance": "proyecto",
-      "severidad": "media",
-      "confianza": "medida",
-      "evidencia": [
-        { "ruta": ".fabrica/tareas/186/issue.md", "linea": 27, "extracto": "Qué se pide: un sí para pasar todo esto a la Spec" }
-      ],
-      "destino_sugerido": "issue_producto",
-      "verificable_con_codigo": false,
-      "fuga": false
+      "reglas_relacionadas": ["RN-15", "RF-43", "RF-44", "RF-50", "RF-51"]
     }
   ]
 }

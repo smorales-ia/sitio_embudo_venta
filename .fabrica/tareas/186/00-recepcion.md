@@ -1,46 +1,44 @@
-BLOQUEADO: decisión de producto — ¿confirmas los 5 supuestos de la tanda A de escritura (#66) y autorizas pasar a la Spec 0.4.0 las respuestas que ya están escritas en el issue (RF-43, RF-44, RF-51 y RN-15)?
+# Recepción · tarea 186
 
-# Recepción · #186
+Sin bloqueo. La decisión de producto ya está en la Spec 0.4.0 (PR #214, en dev). Esta tarea se cierra como decisión resuelta: no hay código, ni cambio de Spec, ni texto que escribir.
 
-- **Interfaz:** `APP` (scope `embudo-iapro`).
-- **Tipo:** `docs` (cambio de Spec y de texto de decisiones; no toca código).
-- **Tipo de tarea:** decisión de producto pendiente, sin código que construir.
+## Interfaz
+- **Interfaz:** `APP` (transversal de la Spec; skill `reglas-proyecto`).
+- **Tipo / scope:** ninguno aplicable. Si hubiera que tocar algo, sería `docs` con scope `embudo-iapro`, pero no hace falta.
 
-## Requisitos (ya presentes en la Spec, revisados por mí)
+## Verificación de la premisa (hecha por la recepción, en esta pasada)
+Los 5 supuestos y las correcciones del issue están en la Spec `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md`:
 
-| Requisito | Línea inicial (mapa) | Estado en la Spec |
+| Supuesto o corrección del issue | Dónde está en la Spec | Texto que lo recoge |
 |---|---|---|
-| RF-43 (adaptadores; rol solo en Supabase; correo y redes solo arman) | 324 (§6.3) | El texto ya dice «El rol de la oferta `escritura` vive **solo en Supabase**» y «Los adaptadores de correo y redes solo **arman**». Coincide con el punto 2 y el supuesto 3 del issue. |
-| RF-44 (cola de salida; `crm` la manda la app con `HUBSPOT_TOKEN`; horario hábil lo aplica la app) | 325 (§6.3) | El texto ya dice que las salidas `crm` las manda la propia app y que el horario hábil lo aplica la app. Coincide con el supuesto 5. |
-| RF-51 (negocio; sin empresa ni nombre el negocio no se crea y la salida queda pendiente) | 351 (§6.5) | El texto ya dice que sin empresa ni nombre el negocio no se crea y queda pendiente. Coincide con el supuesto 2. |
-| RN-15 («en la app») | 329 (§6.3) | El texto ya dice que se lee «en la app» y que ningún workflow contiene condición de negocio. |
+| 1. Quien vuelve de escritura a `/empezar` conserva `escritura` | RF-42, línea 323 | «quien llegó por `escritura` y vuelve a `/empezar` **conserva** `escritura`» |
+| 2. Sin empresa ni nombre, el negocio no se crea y la cola reintenta | RF-51, línea 351 | «si la fila no trae ni empresa ni nombre, el negocio **no se crea** y la salida queda pendiente para el reintento» |
+| 3. Correo y redes solo arman; n8n envía | RF-43, línea 324 | «Los adaptadores de correo y redes solo **arman** la salida para la cola; el envío real lo hace n8n» |
+| 4. La métrica cuenta en el mes en que llegó | RF-50, línea 341 | «Un lead cuenta en el mes en que **llegó**, no en el que cambió de oferta» |
+| 5. El horario hábil de los correos de marketing lo aplica la app | RF-44, línea 325 | «el **horario hábil** de los correos de marketing lo aplica la app en esa ruta, nunca n8n» |
+| Corrección RF-44: las salidas `crm` las manda la app con su `HUBSPOT_TOKEN` | RF-44, línea 325 | «Las salidas `crm` … **las manda la propia app** … con su `HUBSPOT_TOKEN`» |
+| Corrección RF-43 y RF-51: rol y nombre del negocio solo en Supabase / nombre | RF-43 línea 324; RF-51 línea 351 | «El rol de la oferta `escritura` vive **solo en Supabase**»; negocio «<empresa o estudio> · Escritura en un clic» |
+| Corrección RN-15: «en la app» | RN-15, línea 329 | «RN-15 se lee **«en la app»**» |
 
-Sin ⚠ en el mapa para estos IDs.
+Registro de la decisión: línea 9 de la Spec («Precisado en 0.4.0 · 1-ene-2027»), que cita «confirmación en el issue #186».
+
+Lo que no se ha podido verificar: que el issue traiga la sección «## Respuestas» (la confirmación de Sergio quedó como texto suelto al final del cuerpo, según `estado.json`). Eso no cambia la decisión, que ya está en la Spec.
+
+## Requisitos
+- RF-42 (línea 323, 1 línea) · RF-43 (línea 324) · RF-44 (línea 325) · RF-50 (línea 341) · RF-51 (línea 351, §6.5) · RN-15 (línea 329). Ninguno es ⚠ en el mapa.
 
 ## Archivos probables
-
-| Ruta | Existe | Por qué |
-|---|---|---|
-| `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` | sí | Solo si Sergio confirma algo que falte en el texto. Riesgo alto (`docs/_md/**`). |
-| `docs/brain/spec-mapa.md` | sí | Se regenera con `pnpm spec:mapa` si la Spec cambia. |
+- `docs/_md/Embudo_iapro_Especificacion_v0_4_0.md` → **existe**. Sin cambios en esta tarea (ya tiene el texto).
+- `docs/brain/spec-mapa.md` → **existe**. Sin cambios en esta tarea.
 
 ## Riesgo previsible
-
-- Toca `docs/_md/**` (riesgo **alto**, nunca auto-merge) si hay que editar la Spec.
-- No toca rutas de candado (`.claude/`, `.github/`, `*.check.mjs`, `FIJAS`).
+- Ninguno. No se toca `docs/_md/**` ni ninguna ruta de candado (`.claude/`, `.github/`, `*.check.mjs`, `FIJAS`).
 
 ## Pedidos hermanos
-
-Sin filas: el issue no deja nada a otro pedido.
+| #N o «sin número» | qué se le deja | cita |
+|---|---|---|
+| sin número | Las tandas B, C y E no tienen número en el pedido. Ya no necesitan preguntar: la Spec recoge lo que el issue pedía | issue.md, «Con esto, las tandas B, C y E…» |
 
 ## Dudas
-
-1. **Premisa desactualizada.** El issue dice que la Spec 0.4.0 línea 283 «dice que n8n manda las salidas al CRM». La línea 283 hoy es la fila de TBD-25. La letra correcta ya está en RF-44, línea 325, y dice que la app manda las `crm`. Los cuatro puntos «que entran a la Spec» ya están escritos en la Spec; lo que falta es la confirmación de Sergio, no el texto.
-2. **Supuesto 1 (vuelta de escritura a `/empezar` sigue con oferta `escritura`).** No lo verifiqué en el texto de la Spec ni en el código en esta recepción. Lo verifica el redactor si Sergio da el sí.
-3. **Supuesto 4 (la métrica cuenta a quien cambia de oferta en el mes en que llegó).** No lo verifiqué en esta recepción. Mismo tratamiento que el 1.
-4. **Etiqueta `fabrica` puesta antes de la decisión.** El propio cuerpo del issue dice «No le pongas `fabrica` hasta que la decisión esté en la Spec». Quien la puso fue `smorales-ia`. Lo anoto para `<responsable>`; no cambia esta recepción.
-5. **Pregunta para Sergio (una sola):** ¿confirmas los 5 supuestos tal cual y autorizas que la Spec recoja lo que ya está escrito en RF-43, RF-44, RF-51 y RN-15? Si dice que sí, no hay código nuevo: solo cerrar la decisión.
-
-## Adjuntos
-
-No hay `adjuntos/INDICE.md` en esta tarea.
+1. La etiqueta `fabrica` ya está puesta, aunque el cuerpo dice «No le pongas `fabrica` hasta que la decisión esté en la Spec». Ahora la decisión sí está en la Spec, así que es coherente. Se anota para `<responsable>` por si quiere revisarlo.
+2. El issue cita la Spec en la línea 283; el texto vigente está en las líneas 323 a 329 y 341 a 351. Se anota para que nadie busque la cita vieja.
