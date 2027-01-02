@@ -6,7 +6,7 @@
 
 - **Etiquetas:** fabrica
 - **Puso la etiqueta `fabrica`:** smorales-ia
-- **Recibido:** 2027-01-02T00:53:47Z
+- **Recibido:** 2027-01-02T01:10:47Z
 - **Datos personales filtrados:** 2 (quedan como [RUT], [EMAIL] o [TELÉFONO]; el original sigue en el issue)
 
 ## Cuerpo (literal, sin resumir ni corregir; solo sin RUT, correos ni teléfonos)
