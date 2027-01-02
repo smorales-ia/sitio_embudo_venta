@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T17:47:00Z",
+  "paso": "pruebas",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Cuando una spec devuelve un lead a una secuencia, probar el caso con correos ya enviados: la clave idempotente de la cola impide repetir el correo 1 y la vuelta debe retomar en el paso siguiente",
+      "firma": "tests/reentrada-con-estado-previo",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/correos/secuencia-diagnostico.test.ts src/lib/correos/segmentos.test.ts src/content/email-campana.test.ts",
+          "extracto": "expected s1-e4, received secuencia:...027:s1-e1 · Tests 1 failed | 84 passed (85)"
+        }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

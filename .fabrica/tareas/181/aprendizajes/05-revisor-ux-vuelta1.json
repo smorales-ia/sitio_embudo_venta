@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T04:22:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/03-construccion.md", "util": "parcial" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "parcial" },
+      { "ruta": "docs/brain/infra-y-cuentas.md", "seccion": "Supabase del embudo", "util": "si" },
+      { "ruta": "docs/guias/tus-pasos.md", "seccion": "Paso 5", "util": "parcial" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un texto que manda a buscar algo en los logs se comprueba contra la línea de log real: aquí el log no lleva el motivo.",
+      "causa_raiz": "La spec redactó el texto sin mirar qué campos registra sumarFallo.",
+      "firma": "spec/texto-promete-dato-que-no-esta",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-96"],
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "extracto": "JSON.stringify({ evento: \"salida_fallida\", destino: \"crm\", id, intentos: cuerpo.intentos, estado: cuerpo.estado ?? \"pendiente\" })" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}

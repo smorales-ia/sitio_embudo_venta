@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T18:10:00Z",
+  "paso": "aprobacion-vuelta-3",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "seccion": "§4 y C14", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Vuelta 3 · C14", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "Pendientes del aprobador (vuelta 2 → 3)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-codigo.json", "seccion": "hallazgo baja 01-spec.md:143", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "siguienteCorreoS1, rama sin estado (164-176)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "leccion",
+      "resumen": "En una tanda, el 01-spec.md compuesto del bloque no se recompone cuando el redactor rehace la spec de la RF a mitad del bloque: queda sin el criterio nuevo y con el archivo en «Alcance NO».",
+      "sintoma": "Vuelta 3: 01-spec-RN-27.md trae C14 y secuencia-diagnostico.ts en §4, pero 01-spec.md (de las 17:18) no; rev-codigo lo anotó como baja y alcance.mjs da CE1 OK solo porque une las §4 de todas las specs.",
+      "causa_raiz": "estado.mjs compone 01-spec.md solo al empezar el bloque (componerSpec desde empezarBloque); un relanzamiento del redactor «· solo <RF>» dentro del bloque no lo vuelve a componer.",
+      "solucion": "Se aprobó con 01-spec-RN-27.md como spec vigente del bloque; el código y los tests cumplen C1 a C14 y el gate está verde.",
+      "prevencion": "Que estado.mjs recomponga 01-spec.md del bloque cuando cambia un 01-spec-<RF>.md de ese bloque (o que el director lo pida tras relanzar al redactor dentro de un bloque).",
+      "firma": "factory/tanda-spec-compuesta-vieja",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "linea": 158, "extracto": "| `src/lib/correos/secuencia-diagnostico.ts` | modificar | solo la rama sin estado de `siguienteCorreoS1` …" },
+        { "ruta": ".fabrica/tareas/153/05-rev-codigo.json", "extracto": "estado.mjs solo compone 01-spec.md al empezar el bloque (componerSpec, desde empezarBloque)." }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/estado.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba check.mjs: tras cambiar un 01-spec-<RF>.md del bloque actual, la etapa siguiente de estado.mjs deja 01-spec.md con el mismo texto de criterios que la spec de la RF.",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

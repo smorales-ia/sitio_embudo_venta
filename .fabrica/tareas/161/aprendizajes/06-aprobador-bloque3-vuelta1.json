@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:55:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "issue": 161,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3, §4, §5 C1..C19", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/salud.ts", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "PROPIEDADES_CORREO, propiedadesFaltantes", "util": "si" },
+      { "ruta": "src/lib/recordatorios.ts", "seccion": "PROPIEDADES_CITA", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "Bloque 3 (RF-94) listo en la vuelta 1. Se descartó con razón la media de código: la lista de la salud es la de la Spec, y derivarla del adaptador volvería circular el chequeo.",
+      "sintoma": "El revisor de código marcó como duplicación (media) las 9 propiedades de correo de PROPIEDADES_CRM, que también están en PROPIEDADES_CORREO del adaptador de HubSpot.",
+      "causa_raiz": "Una lista de verificación anclada a la Spec (C17) se parece a una lista de uso del adaptador, pero cumple otro papel. Además, los nombres iapro_* ya estaban repartidos en hubspot.ts, recordatorios.ts y hubspot-crm.ts en dev.",
+      "solucion": "Se descartó en 06-aprobacion.json con tres razones: el chequeo se volvería circular, la duplicación ya existía en la rama de integración y la interfaz neutra crm.ts no debe nombrar propiedades de un proveedor (RNF-08). Se verificó que el gate corrió sobre ac38191 y que después solo cambió .fabrica/. Los tests del candado no se tocaron (git diff 20f466c..ac38191 vacío) y la corrida local dio 53/53.",
+      "prevencion": "Si se quiere un catálogo único de Spec §2.1.1, conviene abrir una tarea propia que unifique hubspot.ts, recordatorios.ts y el adaptador. Un bloque no debería cargar con eso.",
+      "firma": "metodo/lista-verificacion-vs-fuente-unica",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/04-gate.json", "extracto": "\"ok\": true, \"sha\": \"ac3819111b9c895392bb9d7b520b376c04f3a31e\"" },
+        { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "extracto": "Las 9 propiedades de correo (iapro_email_secuencia a iapro_interes) quedan escritas dos veces" },
+        { "ruta": "src/lib/recordatorios.ts", "extracto": "export const PROPIEDADES_CITA = [" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -rn \"iapro_cita_enlace\" src --include=*.ts | grep -v test lista más de un archivo",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

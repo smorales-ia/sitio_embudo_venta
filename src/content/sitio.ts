@@ -33,7 +33,7 @@ export const menuSitio = {
   ],
 } as const;
 
-/** Footer del sitio (copy §2.10, sin el boletín ni «Términos»: Spec TBD-16). */
+/** Footer del sitio (copy §2.10, sin «Términos»; el boletín va aparte, en `boletinPie`). */
 export const pieSitio = {
   marca: "iapro",
   lema: "IA que trabaja por tu PyME",
@@ -45,6 +45,19 @@ export const pieSitio = {
   ],
   privacidad: "Política de privacidad",
   copyright: "© 2026 iapro. Todos los derechos reservados. Santiago, Chile.",
+} as const;
+
+/**
+ * Boletín mensual en el pie del sitio (Spec RF-66, cierra TBD-16). `titulo` y `boton` son del copy §2.10; `enviando` y
+ * salen de la Respuesta RF-66 · P2 del issue #153; el título y `listo` están al día en `sitio-iapro-v3.md` §2.10,
+ * que manda, porque los dos cambiaron el 31-dic-2026 con la promesa nueva del boletín. El email y las dos casillas usan los textos de `/empezar`
+ * (`pasoContacto` de `landing.ts`), que el formulario importa de allá.
+ */
+export const boletinPie = {
+  titulo: "Una idea de automatización para tu pyme, cada mes en tu correo.",
+  boton: "Suscribirme",
+  enviando: "Suscribiendo…",
+  listo: "Listo, quedaste inscrito. Te llega una idea al mes a tu correo.",
 } as const;
 
 export interface Pregunta {

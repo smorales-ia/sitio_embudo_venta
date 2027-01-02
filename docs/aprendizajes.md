@@ -378,3 +378,137 @@ ya en `dev`. Duró ~6 h y la fase de pruebas se llevó ~3,8 h (incluye dos esper
   como error (`factory/alcance-ce3-aviso`, 2.ª tarea; ahora con su prevención). Un enlace calculado desde la ruta
   actual no es una redirección abierta si solo elige entre rutas fijas (`ui/href-desde-pathname`). La recepción no
   halló en el índice del brain la fila del encabezado del sitio: propuesta de índice.
+
+### 2026-12-31 — Tarea #151 · Tanda: campaña de correo A · un solo motor (S1 a Supabase y el segmento)
+**Contexto:** riesgo alto, tanda de 4 bloques (RF-61, RF-62, RN-24, RN-25) más la integración; 7 gates verdes y 1
+rojo, 4 vueltas extra del aprobador (bloques 1 y 2, tres vueltas cada uno), auditoría PASA; PR #155, ya en `dev`.
+Duró ~9,3 h y el gate se llevó ~4,5 h. La migración `20261230120000_campana_segmentos.sql` ya figura aplicada.
+- **Cambiar una columna o un trigger que otra secuencia ya lee costó casi todas las vueltas.** Al pasar S1 a las
+  columnas `correo_*` de `leads`, SE empezó a leer el paso de S1; al devolver un lead de SE a `s3` se le reabrió una
+  rama terminada; un filtro dejó fuera a quien terminó S1; y el trigger de `lead_eventos` empezó a repetir filas que
+  la vista `embudo_metrica` y el reloj de `se-e4` leen como hechos nuevos. Las specs cuidaron al otro motor solo
+  corriendo su suite vieja, que no tenía filas del motor nuevo. Firma `metodo/buscar-lectores-antes-de-cambiar`
+  (2.ª tarea, costo alto): propuesta RO-07 en el PR de reglas. Lo general viaja al buzón
+  (`spec/columna-compartida-entre-motores`, `factory/exclusion-sin-gemelo-de-presencia`).
+- **El motor nuevo de S1 copió de SE un tope de 50 filas leídas**; el viejo topaba los envíos. Con más de 50 activos,
+  los antiguos no avanzaban (`spec/tope-de-lectura-al-reemplazar-motor`, al buzón).
+- **El gate quedó rojo por `src/lib/integracion-cerebro.test.ts`**, que ninguna §4 nombraba y fijaba la lista de tipos
+  de la cola y las migraciones donde busca columnas (`tests/pruebas-que-fijan-comportamiento-viejo`, al buzón).
+- **Una columna nueva en un select corta una pasada si el código llega antes que la migración** (PostgREST responde
+  42703). Se resolvió leyendo otra vez sin la columna; RO-02 ya pide la migración aplicada antes de `main`
+  (`datos/select-columna-antes-de-migracion`, al buzón).
+- **La skill `plataforma-datos` quedó atrás** (fuga de RO-01): dice que solo `src/lib/email/rutas.ts` escribe las
+  propiedades `iapro_email_*`, y hoy solo las nombra el adaptador del CRM. Va como duda: en la nube no se edita
+  `.claude/skills`.
+- El email sigue en la URL de la lectura del contacto en HubSpot (3.ª tarea): issue pedido para leerlo por el cuerpo
+  (`api/email-en-url-hubspot`). Las decisiones abiertas de la tanda van en un issue pedido de producto
+  (`spec/decisiones-campana-correo-a`). El candado volvió a negar copiar `src` a un temporal (2 fugas de
+  `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda (`tanda/pedido-en-integracion`,
+  5.ª tarea). Al buzón también: el bloque de integración arregló un bloque cerrado sin regla que lo prevea, el diff por
+  bloque de una tanda y dos avisos para `riesgo.mjs` (ruta borrada que n8n llama; migración pendiente).
+
+### 2026-12-31 — Tarea #152 · Tanda: campaña de correo B · S2, asistencia en un clic y correos de la cita
+**Contexto:** riesgo alto, tanda de 4 bloques (RF-64, RF-63, RN-26) más la integración; 5 gates verdes y 0 rojos,
+el aprobador pidió otra vuelta una vez (bloque 2), bloques 3 y 4 cerrados PARCIAL y auditoría FALLA por un solo punto de
+alcance que Sergio aceptó el 31-dic-2026 (DF-003); PR #185, ya en `dev`. Duró ~10,7 h y la fase de pruebas se llevó
+~8,9 h (incluye un relevo de sesión en el bloque 4).
+- **Una secuencia nueva salió con correos que el aviso de Brevo no reconoce.** `codigoCorreoDelEvento`
+  (`src/lib/correos/secuencia-escritura.ts`) solo conoce `se-e<n>` y `s1-e<n>`: una queja, una baja o un rebote de
+  `s2-e<n>` se acusaba sin escribir y no apagaba el consentimiento de marketing. Nadie buscó quién mide la etiqueta nueva
+  (fuga de FA-51) y la spec dejó ese archivo fuera de la §4. Sergio lo mandó a la tanda C como RF-97 (#153); queda
+  issue pedido para una prueba guardiana que lo vigile en la próxima secuencia (`spec/etiqueta-correo-sin-webhook`).
+- **Criterios que acotan las líneas del diff no se podían cumplir** (bloques 1, 2 y 4): obligaban a copiar el marco HTML
+  de los correos, a corregir un título con un `replace`, o dejaban roto el modelo PostgREST en memoria del test de
+  integración (INT-1 · C12). En una tanda no hay camino para corregir la spec de un bloque en curso: el bloque queda
+  PARCIAL aunque el código esté bien. Al buzón: `spec/criterio-de-diff-incumplible`; queda en captura
+  `tanda/spec-de-bloque-sin-salida` (trae la prevención, no síntoma ni causa).
+- **La pantalla `/cita/asistencia` hizo un botón secundario propio** en vez de `botonContorno` de
+  `src/components/sitio/ui.tsx`, y la duración de la cita y las 72 h quedaron en dos archivos: 2 fugas de FA-125
+  (`metodo/reutilizar-antes-de-crear`, 2.ª tarea con fuga). La skill `stack-app` solo nombra `src/components/funnel/ui.tsx`:
+  va como duda, porque en la nube no se edita `.claude/skills`.
+- **La marca de asistencia vive en `leads` (una por lead) y reagendar no la borra:** INT-1 la volvió marca por reunión
+  comparándola con el inicio de la cita (`spec/asistencia-por-cita`). Las decisiones abiertas de la tanda (aviso de
+  más de 72 h, marca tardía, clic tardío de otra reunión, asunto sin nombre ni empresa, textos que prometen un correo
+  que no sale) van en un issue pedido de producto (`spec/decisiones-campana-correo-b`).
+- Al buzón también: `String.replace` con texto del usuario interpreta `$'`, un PATCH de cierre sin condición de estado,
+  un `timestamptz` que vuelve como filtro sin `encodeURIComponent`, el `select` mínimo en un PATCH, la garantía de «sin
+  red» en un test de integración, `riesgo.mjs` que en una tanda compara contra gates de bloques viejos y dos rechazos
+  del candado (regex con comillas en el revisor-seguridad; «.» en el auditor). El candado volvió a negar copiar `src` a
+  un temporal (fuga de `comandos/candado-grep-carpeta`) y `estado.mjs pedido` volvió a rechazar la tanda
+  (`tanda/pedido-en-integracion`, 6.ª tarea).
+
+### 2026-12-31 — Tarea #173 · Demo cancelada: el negocio del CRM vuelve a «Lead»
+**Contexto:** riesgo medio, una RF; 1 gate rojo y 1 verde, el aprobador pidió otra vuelta una vez, revisión con
+1 cambio y 0 bloqueantes, auditoría PASA; PR #194. Duró ~14,4 h de reloj, pero ~13,5 h fueron espera de archivos
+reservados por #151 y #152; el trabajo en sí, menos de 1 h.
+- **Pruebas de integración de tandas anteriores fuera de la §4 dejaron el gate rojo** (3.ª tarea, después de #151 y
+  #152): `src/lib/integracion-escritura.test.ts` e `integracion-seguimiento.test.ts` cuentan las salidas exactas que
+  encola el webhook de Calendly y la spec solo miró `calendly-webhook.test.ts`. Costó la vuelta. Ya está en el buzón
+  (`tests/pruebas-que-fijan-comportamiento-viejo`); en el proyecto va una fila del índice que nombra esas pruebas.
+- **Una clave de salida fija por lead se traga el segundo ciclo** de cancelar y reagendar (`ignore-duplicates` la
+  descarta y el negocio queda en Demo agendada). Se resolvió con la cita en la clave (prueba «#173 · C8» de
+  `src/lib/salidas.test.ts`). Es la 2.ª tarea de la familia (#66: la clave `crm` depende de que el trigger toque
+  `actualizado_en`): propuesta RO-08.
+- **La cola no guarda el orden por lead si falla un movimiento** (`pasadaCrm` de `src/lib/salidas.ts`): ya estaba en
+  `dev`, y la ida y vuelta Lead ↔ Demo agendada lo hace más probable. Issue pedido para la prueba
+  (`api/cola-orden-por-lead`). Otro pedido suma `calendly-webhook.ts` y `crm-etapas.ts` a las reglas de riesgo
+  (`factory/riesgo-lib-que-mueve-el-negocio`).
+- RF-51 de la Spec no nombra la cancelación: solo la fila de §6.1 dice que el negocio vuelve a «Lead». Lo ajusta la
+  sesión que pone al día la Spec; el índice lo apunta mientras tanto.
+- Al buzón: el PATCH condicionado que toca 0 filas con `return=minimal` (la salida ya encolada sale igual) y un criterio
+  de «ningún log con email» que no midió el log de respaldo existente. El candado volvió a negar un comando que nombraba
+  `node_modules` y el guardia frenó un heredoc para editar tests (2 fugas de FA-135).
+
+### 2026-12-31 — Tarea #148 · Falso rojo de `pnpm test` en Windows por el fin de línea
+**Contexto:** pedido de «lección a código», sin riesgo asignado; dos bloqueos (spec y construcción) y una espera de
+archivos reservados por #151. Sergio la sacó de la fábrica el 31-dic-2026 y la terminó a mano en el PR #196, porque
+la entrega era modificar pruebas existentes y el candado no deja que ningún agente las toque. Duró ~39 h de reloj.
+- **Un test que lee un archivo como texto y busca un salto de línea miente en Windows** (`core.autocrlf` deja el
+  archivo en CRLF en el disco). Ya lo verifica `src/lib/fin-de-linea.test.ts` (en `dev` desde el PR #196). Al buzón
+  (`tests/fin-de-linea-crlf`).
+- **La spec quedó vieja con la mezcla de `dev`:** midió 12 lecturas, al construir eran 15 y al cerrar 17. Costó
+  relanzar al redactor-spec. Al buzón (`spec/lista-medida-envejece-con-mezcla`); falta en `estado.mjs` un camino para
+  volver a la spec (captura, sin datos para enviarla todavía).
+- **El candado cerró los tests dos veces:** primero por la carpeta `.fabrica/tareas/79/` sin `estado.json` en `dev`
+  (se arregló en el PR #184; suma a `factory/candado-sin-lista-de-tests`, ya enviada) y después porque lee todo
+  `02-pruebas.md`, no solo su sección «Candado» (al buzón: `factory/candado-lee-todo-el-informe-de-pruebas`).
+- Los comandos de un criterio que la ceguera veta (FA-137) tumbaron la spec dos veces; la regla local quedó en
+  `docs/brain/reglas/comandos.md` (PR #168) y la spec rehecha la aplicó. El probador-rojo volvió a querer copiar `src`
+  a un temporal (fuga de `comandos/candado-grep-carpeta`).
+
+### 2026-12-31 — Tarea #153 · Tanda C de la campaña de correo: S3, S4 y el boletín mensual (RF-65, RF-66, RF-97, RN-27)
+**Contexto:** tanda de 5 bloques, riesgo alto, auditoría PASA, PR #191 (ya en `dev`). El gate quedó rojo 2 de 9 veces
+y el aprobador pidió otra vuelta 4 veces (bloques 1, 2 y 3). Duró ~4,9 h, de las que ~2,2 h fueron pruebas.
+- **Una regla nueva dejó en rojo una prueba vieja fuera de la §4:** RN-27 saca de la baja a quien vuelve a marcar la
+  casilla y `segmentos.test.ts` (RN-24 · C15, de #151) afirmaba lo contrario. Costó una vuelta. Suma a
+  `tests/pruebas-que-fijan-comportamiento-viejo` (ya enviada; 4.ª tarea con gate rojo por esto).
+- **Volver a un correo ya enviado repite la clave de la salida:** el supuesto «quien sale de la baja recibe S1 desde
+  el correo 1» chocaba con la clave idempotente de la cola, que no mandaba nada y marcaba enviado. Costó otra vuelta;
+  ahora se retoma en el paso siguiente. 3.ª tarea de `spec/clave-salida-depende-actualizado` (propuesta RO-08).
+- **La guardiana del fin de línea (#148) llegó con la mezcla de `dev`** y dejó en rojo un test del bloque 1 en el
+  bloque 2. Costó una vuelta. Al buzón (`tests/guardiana-nueva-tras-mezcla`).
+- El formulario del pie marcaba la casilla obligatoria solo con `aria-invalid` (no se ve) y sus filas no llegaban a
+  44 px. Costó una vuelta del bloque 3 (`ui/casilla-invalida-sin-marca-visible`).
+- La spec vio antes de construir dos errores que la copia de S1 habría traído: el filtro `eq.activo` no saca a nadie
+  de S2 a S4 tras un rebote y la baja se rotulaba como de SE. Los corrigió el bloque 4.
+- Al buzón: la spec compuesta del bloque que no se rehace (`tanda/spec-de-bloque-sin-salida`, 2.ª tarea), `not.in`
+  de PostgREST que descarta los nulos, la carrera entre buscar por email y el upsert, y la recepción que no puede
+  comprobar sin git que la tanda anterior ya entró. El candado negó 5 comandos que nombraban `src` o `node_modules`
+  (5 fugas de FA-135) y el guardia frenó dos rutas de solo lectura.
+- Decisiones para Sergio: los códigos de S3 y del boletín (Spec y diseño no coinciden), los textos de los casos, la
+  pausa sin enlace y volver a suscribir sin confirmar por correo (`spec/decisiones-campana-correo-c` y
+  `spec/bolet-sin-doble-optin`, issues pedidos). Riesgo: `proyecto/riesgo-correo-marketing-sin-regla` (issue pedido).
+
+### 2027-01-01 — Tarea #181 · Tanda D de la campaña de correo: el aviso cuando la copia de S1 se rinde (RF-96), a mitad de camino
+**Contexto:** tanda de 2 bloques (RF-96 e INT-1), en pruebas al barrer; solo trae las capturas de recepción y specs
+(~21 min hasta ahí, 0 vueltas, 0 gates). Lo que aprendan la construcción y la revisión no entra en este barrido.
+- **La Spec nombra mal la cañería de avisos:** RF-96 dice que el aviso va en `src/lib/avisos.ts` «como RF-63», pero
+  ese archivo es de la demo de escritura (RF-48) y el aviso de asistencia vive en `src/lib/correos/asistencia.ts`. La
+  spec siguió a la Spec (supuesto S3); el índice apunta al archivo real (`spec/caneria-avisos`).
+- **El texto del aviso no está en ningún documento** y «una sola vez por salida» se aparta de RO-08 (clave por
+  evento). Manda la Spec; las dos van a Sergio (`spec/decisiones-campana-correo-d`, issue pedido).
+- Para simular la caída del CRM en una integración, un 401 y no un 503: `hubspot.ts` reintenta el 503 con esperas
+  reales y cambia el conteo (`tests/caida-crm-sin-reintento`). Los modelos en memoria de PostgREST obligaron a leer
+  solo con filtros `eq.` (suma a `tests/modelo-supabase-en-memoria-copiado-por-tanda`).
+- La skill `plataforma-automatizacion` no nombra los tipos de aviso de la cola (suma a `spec/skills-atrasadas`, duda
+  para Sergio). La captura de la recepción quedó inválida por una firma con «ñ».

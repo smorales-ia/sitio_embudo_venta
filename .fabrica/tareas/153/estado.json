@@ -1,0 +1,487 @@
+{
+  "id": "153",
+  "titulo": "Tanda: campaña de correo C · S3, S4 y el boletín mensual",
+  "rama": "fabrica/153-campana-correo-s3-s4-boletin",
+  "etapa": "cerrada",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-31T15:06:43.088Z",
+      "sesion": "cse_019NUuk8TS1zHhnDYScPto17"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T15:09:41.817Z",
+      "sesion": "cse_019NUuk8TS1zHhnDYScPto17"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2026-12-31T15:31:04.172Z",
+      "sesion": "cse_019NUuk8TS1zHhnDYScPto17"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2026-12-31T16:53:20.222Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (5 bloques)",
+      "fecha": "2026-12-31T17:18:23.470Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/5 «la baja manda y los textos de S3, S4 y el boletín»: empieza",
+      "fecha": "2026-12-31T17:18:23.472Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T17:21:10.096Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T17:26:18.549Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T17:29:59.849Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "omitida",
+      "fecha": "2026-12-31T17:29:59.903Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-31T17:31:31.505Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T17:36:13.834Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T17:39:51.610Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 3 · cambios 1 · bloqueante 0",
+      "fecha": "2026-12-31T17:43:35.260Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 3",
+      "fecha": "2026-12-31T17:45:59.778Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T17:52:38.143Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T17:57:18.593Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T18:02:06.789Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T18:03:12.906Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/5 «S3: cadencia, casos, invitación y pausa a 90 días»: empieza",
+      "fecha": "2026-12-31T18:03:12.932Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T18:08:29.906Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T18:14:58.248Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T18:18:17.219Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "omitida",
+      "fecha": "2026-12-31T18:18:17.284Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-31T18:19:36.249Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T18:21:40.713Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T18:24:59.645Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T18:31:55.802Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T18:33:10.699Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/5 «S4 y boletín mensual, con su alta desde el pie del sitio»: empieza",
+      "fecha": "2026-12-31T18:33:10.728Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T18:38:56.476Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T18:49:43.113Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T18:53:43.683Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 2 · bloqueante 0",
+      "fecha": "2026-12-31T18:59:30.646Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2026-12-31T19:01:11.080Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T19:04:01.230Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T19:07:45.722Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T19:11:57.276Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T19:13:15.108Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/5 «medición de S2, S3 y S4 en el webhook de Brevo»: empieza",
+      "fecha": "2026-12-31T19:13:15.131Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/5 «medición de S2, S3 y S4 en el webhook de Brevo»",
+      "fecha": "2026-12-31T19:13:22.798Z",
+      "sesion": "cse_019NUuk8A3kTWMNExiLjkNXn"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2026-12-31T19:14:58.708Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T19:17:22.208Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T19:20:30.284Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T19:25:29.846Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T19:29:17.554Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T19:30:29.289Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/5 «integración»: empieza",
+      "fecha": "2026-12-31T19:30:29.327Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2026-12-31T19:35:32.782Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T19:38:26.148Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2026-12-31T19:43:22.443Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 4 · cambios 0 · bloqueante 0",
+      "fecha": "2026-12-31T19:46:48.969Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2026-12-31T19:48:06.752Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2026-12-31T19:48:06.786Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2026-12-31T19:51:54.596Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "PASA",
+      "fecha": "2026-12-31T19:58:27.429Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "https://github.com/smorales-ia/sitio_embudo_venta/pull/191",
+      "fecha": "2026-12-31T20:01:00.879Z",
+      "sesion": "cse_019NUukAWLCxBEKsSKaZQThd"
+    }
+  ],
+  "tanda": {
+    "fase": "cerrada",
+    "rfs": [
+      "RN-27",
+      "RF-65",
+      "RF-66",
+      "RF-97",
+      "INT-1"
+    ],
+    "bloque_actual": 5,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "la baja manda y los textos de S3, S4 y el boletín",
+        "rfs": [
+          "RN-27"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 3,
+        "causa": null,
+        "commit": "37ce15e645a7847807fb4bfb534fc6e633b952de",
+        "archivos": [
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/correos/segmentos.test.ts",
+          "src/lib/correos/segmentos.ts"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "S3: cadencia, casos, invitación y pausa a 90 días",
+        "rfs": [
+          "RF-65"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 2,
+        "causa": null,
+        "commit": "a50979ae447451ef5bdc6db5904207c2d96c26d8",
+        "archivos": [
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/lib/correos/motor.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/correos/segmentos.test.ts",
+          "src/lib/integracion-asistencia.test.ts",
+          "src/lib/integracion-campana.test.ts"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "S4 y boletín mensual, con su alta desde el pie del sitio",
+        "rfs": [
+          "RF-66"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 2,
+        "causa": null,
+        "commit": "2e0a1538f790325731ee1aea8cbea7fbdc808163",
+        "archivos": [
+          "src/components/BoletinPie.tsx",
+          "src/components/SiteFooter.tsx",
+          "src/content/email-campana.test.ts",
+          "src/content/email-campana.ts",
+          "src/content/sitio.ts",
+          "src/lib/boletin.test.ts",
+          "src/lib/boletin.ts",
+          "src/lib/correos/secuencia-diagnostico.test.ts",
+          "src/lib/correos/secuencia-diagnostico.ts",
+          "src/lib/hubspot.test.ts",
+          "src/lib/hubspot.ts",
+          "src/lib/integracion-campana.test.ts",
+          "src/lib/lead.test.ts",
+          "src/lib/lead.ts",
+          "src/lib/registroLead.test.ts",
+          "src/lib/registroLead.ts",
+          "src/lib/sitio.test.ts",
+          "src/lib/supabase.test.ts",
+          "src/lib/supabase.ts"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "medición de S2, S3 y S4 en el webhook de Brevo",
+        "rfs": [
+          "RF-97"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "ac3798c4bfc423f98a0b25b099ea814a3417c4a7",
+        "archivos": [
+          "src/lib/correos/secuencia-escritura.ts",
+          "src/lib/email/rutas.test.ts",
+          "src/lib/email/rutas.ts"
+        ]
+      },
+      {
+        "k": 5,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "1fc1b0a30f0330b6739d38b8d0fc04b7680db8dd",
+        "archivos": [
+          "src/lib/integracion-asistencia.test.ts",
+          "src/lib/integracion-campana-c.test.ts",
+          "src/lib/integracion-campana.test.ts"
+        ]
+      }
+    ],
+    "auditoria": {
+      "veredicto": "PASA",
+      "integracion": "PASA",
+      "desde": "2026-12-31T19:58:27.429Z"
+    }
+  },
+  "issue_huella": "13593ccccf1110a0"
+}

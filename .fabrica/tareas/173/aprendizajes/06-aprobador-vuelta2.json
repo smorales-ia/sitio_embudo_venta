@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "issue": 173,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T16:10:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Escala de severidad, Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/01-spec.md", "seccion": "§3, §4, C1-C14, §6", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/173/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "entregarNegocio y pasadaCrm (l. 330-530), encolarMoverNegocio (l. 806-830)", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "l. 166", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-v2-01",
+      "tipo": "leccion",
+      "resumen": "La entrega de la cola crm no ordena por lead: dos mover_negocio del mismo lead pueden quedar invertidos si el primero falla de forma pasajera; #173 lo hace más probable porque introduce idas y vueltas (lead ↔ demo_agendada)",
+      "firma": "salidas/mover-negocio-sin-orden-por-lead",
+      "alcance": "proyecto",
+      "prevencion": "Una tarea que encole movimientos del negocio en los dos sentidos revisa si pasadaCrm conserva el orden por lead; si no, abre la regla de orden como su propio issue con prueba en salidas.test.ts",
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 498, "extracto": "el bucle de pasadaCrm suma el intento del que falla y sigue con el siguiente salida del mismo lead" },
+        { "ruta": "src/lib/conversion.ts", "linea": 166, "extracto": "encolarMoverNegocio({ leadId: lead.id, etapa }, config, op) — ya en dev, mismo comportamiento" }
+      ],
+      "destino_sugerido": "issue",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "prueba en salidas.test.ts: dos mover_negocio del mismo lead, falla el primero y el segundo no se entrega en esa pasada",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

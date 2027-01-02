@@ -1,0 +1,27 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "README.md",
+      "linea": 65,
+      "detalle": "La fila de CRM_PROVEEDOR dice que `espejo` es «la copia de pruebas» y que la variable manda sobre la cola `crm`, pero no avisa que las llamadas directas (processLead, Calendly, recordatorios y correo) siguen yendo a HubSpot si hay HUBSPOT_TOKEN. Alguien podría dejar el token en dev y creer que el espejo lo protege (RN-28).",
+      "sugerencia": "Sumar a la fila: «`espejo` no cambia las llamadas directas a HubSpot: en dev va además sin `HUBSPOT_TOKEN`». Mantener C20 (la fila sigue conteniendo `hubspot`, `espejo` y `ninguno`, sin direcciones reales)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "supabase/functions/hubspot-espejo/index.ts",
+      "linea": 163,
+      "detalle": "La rama de crear el negocio repite a mano la lectura del cuerpo de `leerJson`, porque necesita el texto para el id, y deja `req.text()` fuera del try: si la lectura falla, la función lanza en vez de responder 400.",
+      "sugerencia": "Usar `const cuerpo = await leerJson(req)` como las otras ramas y calcular el id con `idDe(`negocio:${JSON.stringify(cuerpo)}`)`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/salidas.ts",
+      "linea": 565,
+      "detalle": "El comentario de `deps.crm` (y el de src/lib/crm-etapas.ts:82) dice que es `null` con `ninguno` o sin token; desde este bloque también lo es con `espejo` sin una dirección https. Los dos archivos están fuera de §4 de la spec.",
+      "sugerencia": "No tocarlos en este bloque. Si INT-1 abre alguno, completar el comentario con «o al espejo le falta una CRM_ESPEJO_URL válida»."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "aprobado",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 322,
+      "detalle": "El comentario de `salidaSe` dice que el rebote duro «solo cuenta mientras la secuencia sigue activa» y ya no es cierto para S2, S3 y S4: `condicionDeSalida` (línea 402) saca también a quien está con estado nulo, `terminado`, `agendo` o `pausado`. El nombre `soloActivo` queda con el mismo desfase.",
+      "sugerencia": "Reescribir el párrafo: «El rebote duro solo cambia a quien sigue dentro (`condicionDeSalida`: en S1 y SE, `activo`; en S2 a S4, sin estado de salida), así que su `PATCH` lleva la condición en el filtro». Renombrar `soloActivo` es opcional."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 450,
+      "detalle": "Comentarios que siguen nombrando solo SE y S1: la cabecera del módulo (líneas 7 a 9: «un correo `se-e<n>` (y ... `s1-e<n>`)», «comunes a las dos secuencias») y el de `bajaSeDelLead` (líneas 450 a 452: «un correo de SE o ... de la S1», «sin paso, `se` o `s1`»), que ahora también devuelve `s2`, `s3` o `s4`.",
+      "sugerencia": "Sumar S2, S3 y S4 en los dos comentarios (en `bajaSeDelLead`: «sin paso, `se`, `s1`, `s2`, `s3` o `s4`»)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/email/rutas.ts",
+      "linea": 172,
+      "detalle": "Los comentarios de `supabase` en las líneas 110 y 172 dicen «las dos secuencias»; desde RF-97 los eventos y la baja cubren también S2, S3 y S4. La spec §4 pide actualizar en este archivo los comentarios que nombran las secuencias medidas.",
+      "sugerencia": "Cambiar «las dos secuencias» por «las secuencias» en las líneas 110 y 172."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/secuencia-escritura.ts",
+      "linea": 405,
+      "detalle": "Observación, no es un incumplimiento (el código hace lo que pide C4): el filtro `correo_secuencia=eq.<segmento del código>` no saca a quien ya cambió de segmento antes de que llegue el aviso. Ejemplo: un rebote de `s2-e3` que llega después de que la pasada lo movió a `s3` deja la fila en `correo_eventos` y no cambia `leads`.",
+      "sugerencia": "No cambiar en este bloque (C4 fija el filtro). Si se quiere cubrir, decidirlo en la integración o en una tarea aparte."
+    }
+  ]
+}

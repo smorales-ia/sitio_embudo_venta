@@ -1,0 +1,172 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T18:30:00Z",
+  "paso": "spec",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/issue.md", "seccion": "§Respuestas RF-66 · P1 a P4", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§1.2 RF-01, §1.3 RN-04 y RN-05, §2.1, §2.7, §2.7.1, §5 TBD-16", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0 D7, §3, §4, §6, §6.6, §8", "util": "si" },
+      { "ruta": "docs/contenido/sitio-iapro-v3.md", "seccion": "§2.10", "util": "si" },
+      { "ruta": "src/lib/enviarLead.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "util": "si" },
+      { "ruta": "src/lib/conversion.ts", "seccion": "búsqueda por rpc/lead_por_email y alta (líneas 236-296)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "si" },
+      { "ruta": "src/lib/correos/motor.ts", "seccion": "clicNoCuenta", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "INT-1 · C2 y C5 (DANI)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-65.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-97.md", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Qué aviso de error de red usa el formulario del embudo (Respuesta RF-66 · P2)?",
+        "donde_busco": ["src/content/landing.ts", "src/components/funnel/*.tsx", "src/lib/enviarLead.ts", "docs/decisiones-equipo.md"],
+        "respuesta_hallada_en": "No existe: enviarLead traga el error y la persona avanza (src/lib/enviarLead.ts:13-15)"
+      },
+      {
+        "pregunta": "¿Con qué paso entra el lead nuevo del pie del sitio?",
+        "donde_busco": ["issue.md §Respuestas RF-66 · P3", "Spec RN-04 y RF-03"],
+        "respuesta_hallada_en": "Supuesto S1: paso contacto, por RN-04 y RF-03"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "La Respuesta RF-66 · P2 remite al aviso de error de red del formulario del embudo, pero el embudo no tiene ninguno: traga el error y avanza.",
+      "sintoma": "La spec no puede citar un texto literal de error de red para el formulario del boletín.",
+      "causa_raiz": "enviarLead es de disparo y olvido (RF-17): la persona nunca ve un error del envío.",
+      "solucion": "Se aplica el comportamiento real del embudo (sin red, se ve «Listo…»), supuesto S3, y queda P1 de 01-spec-RF-66.md para Sergio.",
+      "firma": "spec/aviso-red-inexistente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RF-17"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/enviarLead.ts", "linea": 13, "extracto": "} catch { // El servidor deja el lead en los logs si HubSpot falla; aquí no hay nada más que hacer." },
+        { "ruta": ".fabrica/tareas/153/issue.md", "linea": 26, "extracto": "el mismo aviso de error de red que ya usa el formulario del embudo" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep «Intenta|conexi» en src/content y src/components: sin resultados en el embudo",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Quien ya es lead con calificacion pendiente y se suscribe desde el pie conserva pendiente (Respuesta P3) y no recibe nada, tampoco el boletín.",
+      "firma": "spec/bolet-lead-pendiente-sin-segmento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RN-24"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 143, "extracto": "if (lead.calificacion !== \"califica\") return null;" },
+        { "ruta": ".fabrica/tareas/153/issue.md", "linea": 29, "extracto": "solo se guarda la casilla de marketing con su fecha. Conserva su calificación y su segmento" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_tomada",
+      "resumen": "El boletín escribe también correo_ultimo_envio: así RN-25 de las demás secuencias y el filtro de clic de robot de RN-12 lo ven sin leer otra columna.",
+      "firma": "spec/bolet-correo-ultimo-envio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-25", "RN-12", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/motor.ts", "linea": 78, "extracto": "const envio = aMs(lead.correo_ultimo_envio);" },
+        { "ruta": "src/lib/correos/frecuencia.ts", "linea": 5, "extracto": "una secuencia que guarde su envío en otra columna (el boletín, `boletin_ultimo_envio`) suma esa fecha a la lista." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "secuencia-diagnostico.test.ts › «RF-66 · C17»: el PATCH lleva correo_ultimo_envio y boletin_ultimo_envio",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-04",
+      "tipo": "leccion",
+      "resumen": "Un segmento nuevo que manda correos vuelve falsas las aserciones de «ningún correo» de integracion-campana.test.ts: la spec debe listar ese archivo en §4.",
+      "sintoma": "INT-1 · C2 y C5 esperan cero correos para DANI (s4); con el boletín, el gate del bloque quedaría en rojo y el constructor no podría tocar la prueba (CE1).",
+      "causa_raiz": "La prueba de integración de la tanda A fija el silencio de s3 y s4, que las tandas siguientes cambian a propósito.",
+      "solucion": "Fila de integracion-campana.test.ts en §4 de RF-66 y C25, limitada a las aserciones de DANI.",
+      "prevencion": "Antes de escribir una spec que encola correos nuevos, Grep del segmento en src/lib/integracion-*.test.ts.",
+      "firma": "tests/integracion-silencio-segmento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 736, "extracto": "for (const id of [CARLA, DANI, EVA, HUGO, OLGA]) { expect(salidasSecuencia(id).filter((s) => s.destino === \"correo\")).toEqual([]);" },
+        { "ruta": "src/lib/integracion-campana.test.ts", "linea": 825, "extracto": "for (const id of [CARLA, DANI, EVA, FELIPE, HUGO, OLGA]) expect(codigosDe(id)).toEqual([]);" }
+      ],
+      "destino_sugerido": "regla_nueva",
+      "destino_ruta": "docs/brain/reglas/tests.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep del segmento (p. ej. DANI, s4) en src/lib/integracion-*.test.ts al redactar",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-05",
+      "tipo": "dato_brain_falso",
+      "resumen": "Spec RF-01 y sitio-iapro-v3.md:17 siguen diciendo «sin boletín» aunque TBD-16 se cerró y pasó a RF-66.",
+      "firma": "spec/rf01-sin-boletin-viejo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-01", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 51, "extracto": "es la Home de docs/contenido/sitio-iapro-v3.md §2 (sin widget de Calendly ni boletín)" },
+        { "ruta": "docs/contenido/sitio-iapro-v3.md", "linea": 17, "extracto": "Boletín del footer (§2.10) | No se construye. Queda pendiente (Spec TBD-16)" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep «ni boletín» en la Spec y «No se construye» en docs/contenido/sitio-iapro-v3.md tras cerrar la tanda",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-06",
+      "tipo": "regla_contradictoria",
+      "resumen": "RF-97 nombra la etiqueta s4-e<n> para S4, pero el diseño §6.6 llama al boletín boletin-<aaaa-mm>; RF-66 usa la del diseño y el webhook reconoce las dos.",
+      "firma": "spec/etiqueta-boletin-rf97",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-97", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 213, "extracto": "reconoce las etiquetas s2-e<n>, s3-e<n> y s4-e<n>" },
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 311, "extracto": "**utm_content:** `boletin-<aaaa-mm>`" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-07",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Cualquiera puede suscribir el email de otro desde el pie y, con RN-27, sacarlo de la baja: la Spec no pide confirmar el email (doble opt-in).",
+      "firma": "spec/bolet-sin-doble-optin",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RN-27", "RN-05"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 220, "extracto": "solo vuelve si marca la casilla otra vez (eso deja consentimiento_marketing = true con su fecha, RF-22, y la saca de baja)" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "inferida"
+    }
+  ]
+}

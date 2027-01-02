@@ -1,0 +1,407 @@
+{
+  "id": "161",
+  "titulo": "Tanda: réplica A · la app lista para la réplica y el espejo del CRM",
+  "rama": "fabrica/161-replica-app-espejo-crm",
+  "etapa": "pr",
+  "vueltas": 1,
+  "riesgo": "alto",
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2027-01-01T14:41:13.822Z",
+      "sesion": "cse_019NUuk97qLAZXvzCrPLR17F"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T14:43:42.566Z",
+      "sesion": "cse_019NUuk97qLAZXvzCrPLR17F"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2027-01-01T14:58:48.384Z",
+      "sesion": "cse_019NUuk97qLAZXvzCrPLR17F"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "respuestas: el issue cambió desde la fase specs; se rehacen todas las specs",
+      "fecha": "2027-01-01T18:53:20.131Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "tanda: empieza la construcción (5 bloques)",
+      "fecha": "2027-01-01T19:03:59.698Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 1/5 «espejo del CRM: migración, función y adaptador»: empieza",
+      "fecha": "2027-01-01T19:03:59.699Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T19:07:21.248Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T19:13:26.416Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T19:16:44.367Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "omitida",
+      "fecha": "2027-01-01T19:16:51.759Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "otra_vuelta 2",
+      "fecha": "2027-01-01T19:17:53.046Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T19:19:52.267Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-01T19:23:01.716Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-01T19:26:33.921Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-01T19:27:45.408Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 2/5 «commit en GET /api/salud»: empieza",
+      "fecha": "2027-01-01T19:27:45.429Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T19:28:58.904Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T19:30:25.913Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-01T19:33:46.414Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-01T19:36:05.689Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-01T19:36:49.219Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 3/5 «configuración en GET /api/salud»: empieza",
+      "fecha": "2027-01-01T19:36:49.238Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T19:39:57.710Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T19:43:31.318Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-01T19:46:50.340Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 1 · cambios 1 · bloqueante 0",
+      "fecha": "2027-01-01T19:51:18.730Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-01T19:52:46.995Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 4/5 «suscripción de Calendly al arrancar»: empieza",
+      "fecha": "2027-01-01T19:52:47.016Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "en espera: relevo de sesión: sigue bloque 4/5 «suscripción de Calendly al arrancar»",
+      "fecha": "2027-01-01T19:52:59.927Z",
+      "sesion": "cse_019NUuk7BSZoDRpnVWZkRtxm"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "reanudada",
+      "fecha": "2027-01-01T19:54:30.065Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T19:56:45.742Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T20:01:03.676Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-01T20:04:15.519Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-01T20:07:18.857Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-01T20:08:22.649Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "bloque 5/5 «integración»: empieza",
+      "fecha": "2027-01-01T20:08:22.670Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "pruebas",
+      "resultado": "rojo",
+      "fecha": "2027-01-01T20:11:17.162Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "construccion",
+      "resultado": "ok",
+      "fecha": "2027-01-01T20:12:57.100Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "gate",
+      "resultado": "verde",
+      "fecha": "2027-01-01T20:16:00.058Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "revision",
+      "resultado": "aprobado 2 · cambios 0 · bloqueante 0",
+      "fecha": "2027-01-01T20:19:57.131Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "aprobacion",
+      "resultado": "listo",
+      "fecha": "2027-01-01T20:20:52.621Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "tanda: bloques terminados, empieza la integración",
+      "fecha": "2027-01-01T20:20:52.637Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "riesgo",
+      "resultado": "alto",
+      "fecha": "2027-01-01T20:23:50.930Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "auditoria",
+      "resultado": "FALLA",
+      "fecha": "2027-01-01T20:34:54.432Z",
+      "sesion": "cse_019NUuk8EeL4ywEWJWop9crY"
+    },
+    {
+      "etapa": "pr",
+      "resultado": "reparación de la auditoría: arreglado: C9 de RF-93 chocaba con RF-94 §4 (ambas de esta tanda) por src/lib/proveedores/hubspot-crm.ts; Sergio autorizó corregir C9 para que no exija intacto ese archivo, que RF-94 amplía con propiedadesFaltantes de solo lectura; hubspot.ts y registroLead.ts siguen intactos",
+      "fecha": "2027-01-01T20:42:29.759Z",
+      "sesion": "cse_012gisQLtYbuANkVzdwrdqgK"
+    }
+  ],
+  "tanda": {
+    "fase": "integracion",
+    "rfs": [
+      "RF-93",
+      "RF-92",
+      "RF-94",
+      "RF-95",
+      "INT-1"
+    ],
+    "bloque_actual": 5,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "espejo del CRM: migración, función y adaptador",
+        "rfs": [
+          "RF-93"
+        ],
+        "base": true,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 2,
+        "causa": null,
+        "commit": "07e98f6564100423632d8110edddc339fb5f8a8d",
+        "archivos": [
+          "README.md",
+          "docs/replica-autonoma/01-diseno-construccion.md",
+          "src/lib/proveedores/elegir.ts",
+          "src/lib/proveedores/espejo-funcion.test.ts",
+          "src/lib/proveedores/espejo.test.ts",
+          "src/lib/proveedores/espejo.ts",
+          "src/lib/replica-migracion.test.ts",
+          "supabase/functions/hubspot-espejo/index.ts",
+          "supabase/replica/20270101120000_replica.sql"
+        ]
+      },
+      {
+        "k": 2,
+        "nombre": "commit en GET /api/salud",
+        "rfs": [
+          "RF-92"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "ff1af7d91a48bc88fc28758935a62489d0ff44b5",
+        "archivos": [
+          "src/lib/supabase.test.ts",
+          "src/lib/supabase.ts"
+        ]
+      },
+      {
+        "k": 3,
+        "nombre": "configuración en GET /api/salud",
+        "rfs": [
+          "RF-94"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "e5ad23e1eb7c5fbb0b63abbdc6922b8492cb3107",
+        "archivos": [
+          "docs/guias/tus-pasos.md",
+          "src/app/api/salud/route.ts",
+          "src/lib/proveedores/crm.ts",
+          "src/lib/proveedores/hubspot-crm.test.ts",
+          "src/lib/proveedores/hubspot-crm.ts",
+          "src/lib/salud.test.ts",
+          "src/lib/salud.ts"
+        ]
+      },
+      {
+        "k": 4,
+        "nombre": "suscripción de Calendly al arrancar",
+        "rfs": [
+          "RF-95"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "09921c23ee2d0efe6ab1ce80181ecff94e9236ba",
+        "archivos": [
+          "README.md",
+          "scripts/calendly-suscribir.mjs",
+          "src/instrumentation.test.ts",
+          "src/instrumentation.ts",
+          "src/lib/calendly-suscripcion.test.ts",
+          "src/lib/calendly-suscripcion.ts"
+        ]
+      },
+      {
+        "k": 5,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "cerrada",
+        "resultado": "listo",
+        "vueltas": 1,
+        "causa": null,
+        "commit": "2e1a2a11f1dcc5748e272f15b55d8bf6c054c85b",
+        "archivos": [
+          "src/lib/integracion-replica-a.test.ts"
+        ]
+      }
+    ],
+    "auditoria": {
+      "veredicto": "FALLA",
+      "integracion": "PASA",
+      "desde": "2027-01-01T20:34:54.432Z"
+    },
+    "reparaciones": {
+      "auditoria": {
+        "como": "arreglado: C9 de RF-93 chocaba con RF-94 §4 (ambas de esta tanda) por src/lib/proveedores/hubspot-crm.ts; Sergio autorizó corregir C9 para que no exija intacto ese archivo, que RF-94 amplía con propiedadesFaltantes de solo lectura; hubspot.ts y registroLead.ts siguen intactos",
+        "fecha": "2027-01-01T20:42:29.759Z"
+      }
+    }
+  },
+  "issue_huella": "c633cf0c5ddb1354"
+}

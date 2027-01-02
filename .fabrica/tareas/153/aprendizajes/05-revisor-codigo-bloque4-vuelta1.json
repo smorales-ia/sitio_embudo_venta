@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T19:27:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Vueltas", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "RF-97 §3 a §6", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "no" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Al ampliar una regla a más secuencias de correo quedaron comentarios que siguen nombrando solo SE y S1.",
+      "firma": "metodo/comentarios-desfasados",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 322 },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 172 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

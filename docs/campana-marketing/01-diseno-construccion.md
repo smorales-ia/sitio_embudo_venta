@@ -25,7 +25,7 @@ fábrica las puede cambiar sola.
 | **D4** | **No se crea ninguna propiedad nueva en HubSpot** | El plan gratis va en 9 de 10 propiedades personalizadas (§2.1.1) y un segundo pipeline o una propiedad más exige plan pago. El segmento vive en `leads.correo_secuencia` y la asistencia en `leads.asistio` |
 | **D5** | **La asistencia se marca en un clic desde un correo, no en el CRM** | El pedido dejaba a Sergio marcando `iapro_asistio` en HubSpot después de cada reunión. Un clic en un botón del aviso que ya le llega es menos trabajo, no gasta la última propiedad libre y deja el dato donde se decide (Supabase) |
 | **D6** | **S1 se queda como está: 7 correos** | La sección 4 del pedido repetía el diseño del 26-nov-2026 (4 correos en 10 días). Esos 7 correos ya están escritos, aprobados por Sergio el 4-dic-2026 y publicados en producción: cambiarlos ahora sería rehacer trabajo terminado sin ninguna razón de negocio |
-| **D7** | **El boletín de S4 es el mismo boletín mensual del pie del sitio (cierra TBD-16)** | Dos boletines serían dos listas, dos bajas y dos textos para lo mismo: un caso real y una idea, una vez al mes |
+| **D7** | **El boletín de S4 es el mismo boletín mensual del pie del sitio (cierra TBD-16)** | Dos boletines serían dos listas, dos bajas y dos textos para lo mismo: una idea de automatización y algo para copiar, una vez al mes (prometía «un caso real»; Sergio cambió la promesa el 31-dic-2026, §6.4) |
 | **D9** | **El lead viejo que calificó y aceptó marketing, sin cita y fuera de la ventana de 7 días de RN-09, entra a `s3`** | Son los leads que ya estaban guardados cuando se encendió S1: dieron el consentimiento y hoy no reciben nada. S3 es la puerta más suave (contenido cada 15 días, sin venta, con pausa automática a los 90 días sin clic). Responde también la pregunta abierta del pedido: la campaña parte con los leads ya guardados, no solo con los nuevos |
 | **D10** | **Quien está en `s3` o `s4` del Diagnóstico y después pide la oferta `escritura` y califica, pasa a SE** | Pidió algo más específico y con venta propia. Sale del segmento del Diagnóstico mientras dure SE y vuelve a `s3` al terminarla. RN-25 ya impide que reciba dos correos con menos de 2 días. Es la única excepción a RN-19 |
 | **D8** | **Ningún secreto nuevo, ninguna cuenta nueva, ningún workflow nuevo** | Brevo, su dominio autenticado (`correo.iapro.cl`), `BREVO_API_KEY`, `BREVO_WEBHOOK_TOKEN` y `embudo-salidas` ya están en producción desde diciembre. Lo único que Sergio pega en la última tanda es la migración de Supabase |
@@ -190,8 +190,8 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
   > 2. Cómo se puede hacer sin que nadie la repita a mano.
   > 3. Por cuál conviene partir, y por qué esa primero.
   >
-  > **[Variante por proceso]** — una frase con el primer paso concreto de su proceso. Ejemplo para `documentos`: «En tu
-  > caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la plantilla.»
+  > **[Variante por proceso]** — la frase con el primer paso concreto de su proceso, de la lista de más abajo. Sin
+  > proceso, el correo va sin esta frase.
   >
   > Si quieres avanzar, respóndeme este correo con una línea y te mando la propuesta. Si prefieres esperar, también
   > está bien: te seguiré escribiendo una idea o un caso cada tanto.
@@ -199,6 +199,17 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
   > Equipo iapro
 
 - **utm_content:** `s2-e1`
+
+- **Las frases del primer paso**, una por proceso. Casi todas piden juntar 10 ejemplos de lo que ya existe, que es lo
+  que de verdad destraba el diagnóstico; `contenido` pide 3, porque quien recién empieza puede no tener 10
+  publicaciones que lo representen, y `otro` pide los pasos de la tarea, no una cantidad. Sin proceso no va ninguna.
+
+  - **atención** — «En tu caso, el primer paso es anotar las 10 preguntas que más te hacen los clientes: con eso ya se puede ver cuáles se pueden responder automáticamente y cuáles necesitan a una persona.»
+  - **documentos** — «En tu caso, el primer paso es juntar 10 documentos de los que más repites: con eso ya se puede armar la plantilla.»
+  - **datos** — «En tu caso, el primer paso es guardar 10 ejemplos de donde sacas los datos, sean correos, facturas o mensajes, y la planilla donde los anotas: con eso ya se puede ver qué dato va a qué columna.»
+  - **ventas** — «En tu caso, el primer paso es anotar las últimas 10 personas que te preguntaron por lo que vendes, en qué quedó cada una y cuándo hablaste con ella por última vez: con eso ya se puede ver dónde se corta el seguimiento.»
+  - **contenido** — «En tu caso, el primer paso es elegir 3 publicaciones tuyas que te representan y anotar qué te gusta de cada una: con eso ya se puede armar el calendario y el tono.»
+  - **otro** — «En tu caso, el primer paso es escribir paso a paso cómo haces hoy la tarea que más horas te quita: con eso ya se puede ver qué parte deja de hacerse a mano.»
 
 ### 6.2 S2 · no asistió · `s2-e2` · a las 2 horas de la hora reservada
 
@@ -233,7 +244,12 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
   > No te escribo más por la reunión. Si en algún momento te sirve, el enlace queda abajo y lo puedes usar cuando
   > quieras.
   >
-  > **[Variante por proceso]** — un error común de su proceso, en dos líneas, de los guiones de `docs/contenido/`.
+  > **[Variante por proceso]** — un caso de su proceso, en dos líneas, de los guiones de los pilares 1 y 2 de
+  > `docs/contenido/guiones.md`. Nunca el caso que ese proceso ya recibió en el correo 2 de la S1. **La forma dice de
+  > qué se está hablando** (`pilares.md`): un guion del pilar 2 es un cliente real de iapro y se cuenta con el antes y
+  > el después («Antes, … Hoy, …»); uno del pilar 1 es una demostración de lo que se puede hacer, no algo que le haya
+  > pasado a nadie, y se cuenta como posibilidad («Un ejemplo de lo que se puede hacer: en vez de …»). Nunca al revés:
+  > una demostración contada en pasado afirma un cliente que no existe.
   >
   > Te voy a seguir escribiendo de vez en cuando una idea o un caso de automatización, que es lo que pediste. Si ya no
   > te sirven, te das de baja abajo en un clic.
@@ -244,21 +260,44 @@ culpar a nadie. El pie legal, la baja en un clic y el escape del HTML son los mi
 
 - **utm_content:** `s2-e3`
 
-### 6.4 S3 · cada 15 días · `s3-c<n>`
+- **Los casos por proceso.** Decidido por Sergio el 31-dic-2026: este correo lleva un **caso**, no un error. La S1 ya
+  reparte una idea del pilar 3 en cinco de sus siete correos, así que cualquier error que se eligiera acá rozaría un
+  correo que esa persona ya leyó. Un caso además cumple lo que el propio correo promete dos párrafos más abajo («una
+  idea o un caso»), y es el último correo de la secuencia: cierra mostrando algo que funcionó y no señalando otro error.
+
+  - **atención** (v08, pilar 1) — «Un ejemplo de lo que se puede hacer: en vez de que alguien lea todo el correo de contacto para repartirlo, cada mensaje se ordena solo y le llega a la persona que corresponde.»
+  - **documentos** (v16, pilar 2, **Confirmar**) — «Antes, en una notaría revisaban a ojo que cada RUT y cada monto calzara en todo el documento. Hoy lo que no coincide va marcado y el abogado parte por ahí.»
+  - **datos** (v03, pilar 1) — «Un ejemplo de lo que se puede hacer: en vez de copiar a mano a una planilla el nombre, el monto y la fecha de cada correo, la planilla se llena sola y tú revisas solo lo que no calza.»
+  - **ventas** (v10, pilar 1) — «Un ejemplo de lo que se puede hacer: en vez de pedir un informe para saber cuánto vendiste, el lunes temprano te llega solo un resumen con las ventas, las cotizaciones y los clientes nuevos.»
+  - **contenido** y **otro** — el bloque genérico: no tienen caso propio en el banco (`contenido` no tiene ninguno en
+    los pilares 1 y 2, y el único de `otro` ya se lo lleva el correo 2 de la S1). Un caso de otro rubro se nota de
+    inmediato que no es sobre esa persona, así que va una verdad general bien dicha.
+
+- **El bloque genérico** de `s2-e3`, para `contenido`, `otro` y para un lead sin proceso:
+
+  > Un ejemplo de lo que se puede hacer: en vez de que alguien repita la misma tarea cada semana, esa parte queda hecha sola y la persona solo revisa el resultado.
+
+- **Confirmar** (igual que el correo 2 de la S1): los casos del pilar 2 describen clientes reales, así que no se mandan
+  hasta que Sergio los confirme; mientras tanto sale el genérico. Hoy eso alcanza solo a `documentos` (v16): falta
+  confirmar que ese caso incluye la verificación automática de datos. Si no la incluye, el guion pasa al pilar 1 como
+  posibilidad y el texto se reescribe. Los otros tres son del pilar 1 y salen desde el primer envío.
+
+### 6.4 S3 · cada 15 días · `s3-e<n>`
 
 No son correos distintos: es **una plantilla** que la app arma con el caso o la idea que toca, según el proceso
-principal y el tamaño de la empresa. Se recorren los contenidos de `docs/contenido/guiones.md` sin repetir, y cuando se
-acaban vuelve a empezar por el primero.
+principal. Se recorren las entradas del banco de más abajo que estén confirmadas, sin repetir, y cuando se acaban
+vuelve a empezar por la primera. El tamaño de la empresa no entra en la elección: el código no lo mira.
 
-- **Asunto:** [Variante por proceso] — siempre el contenido, nunca la venta. Ejemplo para `atencion`: «Las 40 preguntas
-  que tu equipo responde todos los días»
+- **Asunto:** [Variante por proceso] — siempre el contenido, nunca la venta. Ejemplo para `atencion`, de los que sí
+  están en el banco de §6.4: «Lo que tus clientes preguntan fuera de horario»
 - **Vista previa:** Un caso y una idea, en dos minutos de lectura.
 - **Cuerpo:**
 
   > Hola {nombre}:
   >
-  > **[El caso]** — qué hacía la empresa antes, qué cambió y qué se midió. `[DATO REAL: …]` si lo hay; si no, va el
-  > caso sin cifra. **Confirmar** cada caso antes del primer envío.
+  > **[El caso]** — la entrada del banco de §6.4 que toca, con la forma de su pilar: una demostración del pilar 1 va
+  > como posibilidad («Un ejemplo de lo que se puede hacer: en vez de…») y un caso del pilar 2 va en pasado («Antes,
+  > … Hoy, …») y solo una vez confirmado. `[DATO REAL: …]` si lo hay; si no, va sin cifra.
   >
   > **[La idea]** — una cosa concreta que puede hacer esta semana sin contratar nada.
   >
@@ -266,10 +305,61 @@ acaban vuelve a empezar por el primero.
   >
   > *Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.*
 
-- **utm_content:** `s3-c<n>`
+- **utm_content:** `s3-e<n>`, correlativo. La invitación bimestral (§6.5) usa el mismo formato, porque ocupa un turno
+  de la misma cuenta (Spec RF-97): para separarlas en la métrica de §7 hay que mirar si el turno es 5, 9, 13…
 - **Sin botón de agenda.** El cierre de venta va solo en el correo bimestral.
 
-### 6.5 S3 · cada 2 meses · `s3-invita`
+#### El banco de contenidos del quincenal
+
+Cada entrada lleva sus tres textos escritos aquí, en una línea por entrada:
+`- <proceso> · <id> · pilar <n> — «asunto» — «el caso» — «la idea»`.
+
+**Hay dos series de id.** `vNN` es una entrada que sale de un guion de `docs/contenido/guiones.md`, los 30 Reels.
+`bNN` es una entrada escrita directamente para este banco, que todavía no tiene Reel: `guiones.md` es un banco de
+guiones de Reel con plantilla, conteo de palabras y CTA, así que numerar ahí un texto que no es un Reel diría que
+existe un Reel que no existe. Cada `bNN` es, eso sí, un Reel posible, porque el texto ya está escrito. La app no inventa ninguno: una entrada que no esté
+escrita en esta lista no existe para el código (prueba «tal cual»).
+
+Qué forma lleva cada una, según su pilar (§6.3 y `docs/contenido/pilares.md`):
+
+- Un guion del **pilar 1** es una demostración y va siempre como posibilidad, nunca en pasado: contado en pasado afirma
+  un cliente que no existe. No necesita confirmación, porque no hay cliente que proteger.
+- Un guion del **pilar 2** describe a un cliente real: entra con `confirmado: false` y no sale hasta que Sergio lo
+  confirma. Las cifras van como `[DATO REAL: …]` si las hay; si no, el caso va sin cifra.
+- **El boletín mensual (§6.6) usa el mismo banco**, demostraciones incluidas. Hasta el 31-dic-2026 su asunto y el pie
+  del sitio prometían «Un caso real de IA aplicada a PyMEs»: anunciada así, una demostración afirma un cliente que no
+  existe. Sergio decidió ese día **cambiar la promesa** en vez de dejar el boletín esperando casos reales, así que
+  ahora promete «Una idea de automatización para tu pyme» en el asunto, en la vista previa, en el pie del sitio
+  (`docs/contenido/sitio-iapro-v3.md` §2.10) y en el cierre del correo.
+
+**Supuesto S7 (31-dic-2026).** El banco de guiones quedó casi agotado entre la S1 y la S2: del pilar 2 queda libre un
+solo caso de cliente, v11 (v20 también es del pilar 2, pero habla de la oferta, no de un cliente), y del pilar 1 quedan
+siete. Por eso el quincenal de S3 arma su caso con demostraciones del pilar 1, escritas como
+posibilidad, en vez de los casos reales que pide el cuerpo de arriba. Es el mismo criterio que ya se aplicó en `s2-e3`.
+Para volver a casos reales hay que escribir guiones nuevos del pilar 2, y eso necesita clientes que lo autoricen.
+
+- atención · v01 · pilar 1 — «Lo que tus clientes preguntan fuera de horario» — «Un ejemplo de lo que se puede hacer: en vez de que un mensaje de las once de la noche espere hasta la mañana, un asistente responde al tiro el precio, las horas libres y dónde estás. Lo que no sabe, lo deja anotado para que alguien de tu equipo conteste al otro día.» — «Esta semana anota las cinco preguntas que más te llegan fuera de horario. Esa lista es un buen punto de partida.»
+- atención · v07 · pilar 1 — «Las horas que quedan vacías porque nadie alcanzó a confirmar» — «Un ejemplo de lo que se puede hacer: en vez de que alguien pase la mañana llamando para confirmar, el día antes cada cliente recibe su hora con dos opciones, confirmar o cambiar. Tu equipo llama solo a los que no contestaron.» — «Esta semana cuenta cuántas horas se perdieron porque alguien no llegó ni avisó. Con ese número sabes si vale la pena automatizar la confirmación.»
+- documentos · v02 · pilar 1 — «¿Cuánto tarda en salir una cotización tuya?» — «Un ejemplo de lo que se puede hacer: en vez de abrir la planilla de precios y copiar los datos a un documento en cada pedido, el pedido entra por un formulario y la cotización se arma sola con tus precios y tus condiciones. Alguien de tu equipo la revisa y la aprueba con un clic.» — «Esta semana mide cuánto pasa entre que llega un pedido y sale la cotización. Ese es el número que vas a querer comparar después.»
+- documentos · v06 · pilar 1 — «El dato del cliente anterior que se puede quedar sin cambiar» — «Un ejemplo de lo que se puede hacer: en vez de abrir el contrato anterior y cambiar a mano el nombre, el RUT, la dirección y los montos, los datos se ingresan una sola vez en un formulario. El contrato se arma solo desde tu plantilla aprobada y queda listo para que una persona lo revise y lo firme.» — «Esta semana elige la plantilla que más usas y deja escrito qué datos cambian siempre. Con eso basta para partir.»
+- documentos · v11 · pilar 2 — «Tasaciones: el informe que se armaba copiando a mano» — «Antes, en una empresa de tasaciones el tasador volvía de la propiedad y pasaba los datos, las fotos y los antecedentes a un documento, uno por uno. Hoy ingresa los datos una sola vez, el informe se arma solo con el formato de la empresa, y él revisa, ajusta su opinión profesional y firma.» — «Esta semana junta tres informes ya entregados y marca qué partes son siempre iguales. Eso es lo que se puede armar solo.»
+- datos · v05 · pilar 1 — «Cuando nadie anota lo que se acordó en la reunión» — «Un ejemplo de lo que se puede hacer: en vez de salir de una reunión sin que nadie anote lo acordado, la videollamada se transcribe y al terminar llega un resumen corto con qué se habló, qué se acordó y quién hace cada tarea, con fecha.» — «Esta semana, al terminar cada reunión, anota en tres líneas qué se acordó, quién hace qué y para cuándo, y mándaselo a quienes estuvieron. Si después quieres grabar para que el resumen salga solo, avisa antes para qué es y pide permiso a todos.»
+- datos · v09 · pilar 1 — «Los pedidos que alguien vuelve a escribir en otra parte» — «Un ejemplo de lo que se puede hacer: en vez de copiar a la planilla cada pedido de WhatsApp, el pedido se ordena solo por producto y cantidad, y el cliente recibe un resumen para confirmar antes del despacho. Lo que no se entiende, lo ve una persona.» — «Esta semana junta diez pedidos tal como llegaron, sin corregir lo que escribió el cliente. Borra nombres, teléfonos y direcciones antes de mostrárselos a alguien de afuera.»
+- ventas · v04 · pilar 1 — «Cuando nadie vuelve a seguir una cotización» — «Un ejemplo de lo que se puede hacer: en vez de que el seguimiento quede para después y no llegue nunca, al mandar una cotización queda anotada la fecha. Si a los tres días no hay respuesta sale un mensaje corto con tu firma, y si el cliente responde la conversación llega a tu vendedor con todo el historial.» — «Esta semana cuenta las cotizaciones del último mes que quedaron sin respuesta y nadie volvió a tocar. Ese es tu punto de partida.»
+- ventas · b01 · pilar 1 — «Cuando no sabes a cuántos clientes les debes una respuesta» — «Un ejemplo de lo que se puede hacer: en vez de revisar Instagram, el correo y WhatsApp para saber quién quedó esperando, cada consulta se anota sola en una misma lista, con la fecha, por dónde llegó y en qué quedó. Tu vendedor la abre en la mañana y sabe a quién responder.» — «Esta semana revisa tus chats de WhatsApp de los últimos quince días y busca los que terminan con una pregunta del cliente sin respuesta. Contéstalos y cuenta cuántos eran.»
+- ventas · b02 · pilar 1 — «Clientes que hace meses no te compran» — «Un ejemplo de lo que se puede hacer: en vez de acordarte de un cliente antiguo cuando aparece por casualidad, cada mes llega una lista con los que llevan meses sin comprar y nadie ha vuelto a contactar. Tu vendedor elige a cuáles llamar y queda anotado qué respondió cada uno.» — «Esta semana revisa tus ventas del último año y anota quiénes no compran hace más de seis meses. Parte llamando a los tres que más te habían comprado.»
+- contenido · b03 · pilar 1 — «Tus clientes ya te dieron los temas» — «Un ejemplo de lo que se puede hacer: en vez de que las preguntas de tus clientes se respondan una y otra vez y se pierdan en el chat, cada semana te llega la lista de las que más se repitieron. Eliges una y ya tienes de qué hablar en tus redes.» — «Esta semana anota las diez preguntas que más te hicieron los clientes, con sus palabras y sin nombres ni datos de nadie. Cada una es un tema para publicar.»
+- contenido · b04 · pilar 1 — «Publicar tres días seguidos y después desaparecer un mes» — «Un ejemplo de lo que se puede hacer: en vez de buscar un rato libre cada día para publicar, una vez al mes revisas y apruebas las publicaciones del mes completo, y cada una sale sola el día y la hora que le toca. Lo que no apruebas, no se publica.» — «Esta semana elige un día fijo y deja listas cuatro publicaciones de una vez. Si tienes cuenta de empresa en Instagram o página en Facebook, puedes dejarlas programadas ahí mismo, sin pagar nada.»
+- contenido · b05 · pilar 1 — «El trabajo que quedó bien y nadie vio» — «Un ejemplo de lo que se puede hacer: en vez de que las fotos de un trabajo terminado queden guardadas donde nadie más las ve, al cerrar el trabajo se arma un borrador de publicación con esas fotos y un texto corto de lo que se hizo. Tú lo revisas y decides si se publica.» — «Esta semana elige un trabajo que te haya quedado bien y escribe en tres líneas qué pedía el cliente, qué hiciste y cómo quedó. Antes de publicarlo, pídele permiso y tapa en las fotos nombres, direcciones, patentes y caras de personas.»
+- otro · b06 · pilar 1 — «Los clientes que llaman para preguntar en qué va lo suyo» — «Un ejemplo de lo que se puede hacer: en vez de que el cliente tenga que llamar para saber cómo va su pedido o su trámite, cada vez que avanza de etapa le llega un mensaje corto que dice en cuál está y qué sigue. Si igual quiere hablar con una persona, puede.» — «Esta semana escribe las etapas de un trabajo tuyo, de principio a fin, con las palabras que usarías con un cliente. La próxima vez que uno avance, avísale por WhatsApp.»
+- otro · b07 · pilar 1 — «Los papeles que el cliente siempre queda debiendo» — «Un ejemplo de lo que se puede hacer: en vez de pedir por WhatsApp un papel a la vez y perder días esperando, al cliente le llega la lista completa de lo que tiene que mandar y, si falta algo, recibe recordatorios automáticos hasta que esté todo. Tu equipo empieza cuando ya no falta nada.» — «Esta semana escribe todo lo que necesitas de un cliente para empezar y mándaselo al próximo en un solo mensaje. Después cuenta cuántas veces tuviste que volver a pedirle algo.»
+
+**`contenido` y `otro` tienen entradas escritas para el correo.** El banco de guiones no trae ninguna para esos dos
+procesos —`pilares.md` lista cinco tareas y «crear contenido para redes» no está entre ellas—, así que sus quincenales
+salían con el bloque genérico (§2.7.1) en todos los envíos. Las cinco entradas `b03` a `b07` se escribieron
+directamente para este banco.
+
+### 6.5 S3 · cada 2 meses · `s3-e<n>` (la invitación)
 
 - **Asunto:** {nombre}, ¿lo vemos juntos en 30 minutos? · Sin nombre: ¿Lo vemos juntos en 30 minutos?
 - **Vista previa:** Gratis, por videollamada, sin preparar nada.
@@ -287,26 +377,28 @@ acaban vuelve a empezar por el primero.
   >
   > Equipo iapro
 
-- **utm_content:** `s3-invita`
+- **utm_content:** `s3-e<n>`, el mismo correlativo del quincenal: la invitación ocupa los turnos 5, 9, 13… de esa
+  cuenta, no una serie propia.
 
 ### 6.6 S4 y el pie del sitio · boletín mensual · `boletin-<aaaa-mm>`
 
 El mismo correo para los dos: quien quedó «no es para ti» y quien se suscribió desde el pie del sitio.
 
-- **Asunto:** Un caso real de IA aplicada a PyMEs · <mes>
-- **Vista previa:** Qué se automatizó, qué cambió y qué puedes copiar.
+- **Asunto:** Una idea de automatización para tu pyme · <mes>
+- **Vista previa:** Qué se puede automatizar y qué puedes probar esta semana.
 - **Cuerpo:**
 
   > Hola {nombre}:
   >
-  > **[El caso del mes]** — una empresa, qué hacía a mano, qué se automatizó y qué se midió. Sin nombre del cliente y
-  > sin cifra que no esté validada.
+  > **[La idea del mes]** — el caso o la demostración que toca del banco de §6.4, con la forma de su pilar: un caso de
+  > cliente va en pasado y solo confirmado; una demostración va como posibilidad. Sin nombre del cliente y sin cifra
+  > que no esté validada.
   >
   > **[Para copiar]** — una cosa que cualquiera puede probar esta semana, con herramientas que ya tiene.
   >
   > Equipo iapro
   >
-  > *Recibes esto porque pediste casos de automatización. Te das de baja en un clic abajo.*
+  > *Recibes esto porque pediste ideas y casos de automatización. Te das de baja en un clic abajo.*
 
 - **utm_content:** `boletin-<aaaa-mm>`
 - **Nunca lleva botón de agenda ni oferta.** Es lo que se prometió al marcar la casilla.
@@ -336,6 +428,27 @@ Viven en `src/content/email-campana.ts`.
 | | Texto | Esta reunión ya tenía respuesta. No se manda nada dos veces. |
 | Enlace que no sirve | Título | Este enlace ya no sirve |
 | | Texto | Puede que esté incompleto o que sea de otra reunión. Escríbenos a contacto@iapro.cl. |
+
+### 6.9 Aviso al dueño cuando la copia del estado de S1 se rinde · `aviso_importacion_s1`
+
+No es marketing: va a `EMAIL_AVISOS_DUENO` y no lleva baja. Sale una sola vez por salida, cuando la copia del estado de
+S1 queda `fallida` tras sus 5 intentos (RF-96). Vive en `src/content/email-campana.ts`.
+
+| Elemento | Texto |
+|---|---|
+| Asunto | Los correos de seguimiento del Diagnóstico están detenidos |
+| Introducción | La copia del estado de la S1 desde el CRM falló 5 veces seguidas y la cola dejó de intentarla. Mientras no se haga, no sale ningún correo de seguimiento del Diagnóstico, ni el boletín. |
+| Rótulo del motivo | Motivo del último intento |
+| Sin motivo guardado | sin detalle |
+| Título de los pasos | Para reintentarla: |
+| Paso 1 | 1. Corrige primero el motivo de arriba. |
+| Paso 2 | 2. En Supabase, abre SQL Editor y New query, pega esta línea y aprieta Run: |
+| Línea para pegar | update public.salidas set estado = 'pendiente', intentos = 0 where clave = 'crm:importar_estado_s1'; |
+| Paso 3 | 3. La cola vuelve a intentarla en su próxima pasada, dentro de 10 minutos. |
+| Cierre | Este aviso llega una sola vez. Si después de reintentarla vuelve a fallar, no llega otro: el motivo queda en los logs de Railway. |
+
+El rótulo va como «Motivo del último intento: {motivo}», con el motivo escapado en el HTML. El aviso nunca lleva el
+token ni ningún secreto.
 
 ---
 
@@ -380,8 +493,11 @@ En la última tanda, en su PC ([04-sesiones-y-ultima-tanda.md](04-sesiones-y-ult
 
 1. Aplicar la migración `20261230120000_campana_segmentos.sql` en Supabase (la sesión le marca dónde pegar).
 2. Despublicar `embudo-email-envios` en el n8n de iapro · **PRODUCCIÓN**, cuando la pasada nueva responda bien.
-3. Confirmar los casos de S3 y del boletín, uno por uno: «real» o «no». Mientras un caso no esté confirmado, ese
-   proceso recibe el bloque genérico.
+3. Confirmar los casos de S3 y del boletín, uno por uno: «real» o «no». Un caso sin confirmar no sale: el proceso
+   recibe las demás entradas que sí lo están, y el bloque genérico solo si no le queda ninguna. El boletín usa el mismo banco (§6.6), así que con
+   el banco de hoy no sale con el genérico: manda demostraciones, que es lo que su promesa anuncia desde el 31-dic-2026. Lo mismo vale para **v16 en `s2-e3`** (§6.3), el único caso del pilar 2 que esa
+   secuencia usa: falta confirmar que incluye la verificación automática de datos. Mientras tanto, `documentos` recibe
+   el genérico.
 4. Después de cada reunión: un clic en el correo. Eso reemplaza a marcar `iapro_asistio` a mano.
 
 ---

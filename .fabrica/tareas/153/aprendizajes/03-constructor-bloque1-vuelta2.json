@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T17:40:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Vuelta 2 · pendiente del aprobador", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "seccion": "§4 Archivos a tocar", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-48 y FA-111: antes de construir la vuelta 2 se midió que el pendiente ya estaba hecho por el probador-rojo (commit 35c3455) y que el código no necesitaba cambio; la vuelta se cierra verificando, sin tocar código",
+      "firma": "metodo/premisa-se-mide-antes",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "TZ=UTC pnpm exec vitest run", "extracto": "Test Files 62 passed (62) · Tests 778 passed (778)" },
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 153", "extracto": "CE1 OK · Criterios estándar: CUMPLE" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "git show --stat HEAD y la suite de la tarea en verde antes de editar",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado: el test del pendiente (segmentos.test.ts) es del probador-rojo; el constructor no lo edita y solo verifica",
+      "firma": "candado/constructor-no-toca-tests",
+      "alcance": "factory",
+      "evidencia": [{ "ruta": ".fabrica/tareas/153/02-pruebas.md", "linea": 74 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "El 01-spec.md compuesto de un bloque queda viejo cuando el redactor ajusta la spec de una RF en otra vuelta; su §4 no trae el archivo nuevo",
+      "sintoma": "01-spec-RN-27.md §4 lista segmentos.test.ts (17:33) y 01-spec.md del bloque (17:18) no",
+      "causa_raiz": "La spec del bloque se compone una vez y el ajuste de la vuelta 2 tocó solo la spec de la RF",
+      "solucion": "Se avisa en el informe; alcance.mjs igual da CE1 OK",
+      "prevencion": "El estado recompone 01-spec.md del bloque cada vez que cambia una 01-spec-<RF>.md del bloque",
+      "firma": "tanda/spec-compuesta-desfasada",
+      "alcance": "factory",
+      "evidencia": [{ "ruta": ".fabrica/tareas/153/01-spec.md", "linea": 148 }],
+      "destino_sugerido": "ampliar_regla",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep de cada ruta de §4 de las 01-spec-<RF>.md del bloque en 01-spec.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

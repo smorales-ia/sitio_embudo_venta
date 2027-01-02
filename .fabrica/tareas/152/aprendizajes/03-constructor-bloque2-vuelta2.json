@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T12:30:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Vueltas", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/06-aprobacion.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-ui.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/components/sitio/ui.tsx", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.test.ts", "seccion": "afirmaciones de la URL del PATCH", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: el botón secundario reutiliza botonContorno de src/components/sitio/ui.tsx en vez de un estilo local nuevo.",
+      "solucion": "Import de botonContorno y className con cursor-pointer; la constante local se borró.",
+      "firma": "ui/reutilizar-boton-existente",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "grep -n botonContorno src/app/cita/asistencia/page.tsx", "extracto": "4:import { botonContorno } from \"@/components/sitio/ui\";" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "String.prototype.replace interpreta $&, $' y $` en un reemplazo string: con texto que viene del usuario se pasa una función como reemplazo.",
+      "solucion": "cuerpo.html.replace(<title>…, () => `<title>${escapar(asunto)}</title>`).",
+      "firma": "javascript/replace-con-funcion-para-texto-libre",
+      "alcance": "plataforma:javascript",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/correos/asistencia.test.ts src/lib/enlaces-saas.test.ts", "extracto": "Test Files 2 passed (2) · Tests 24 passed (24)" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Para verificar que una línea ya no está en el diff con cambios sin commitear se compara contra el árbol de trabajo (git diff origin/dev -- <ruta>), no con el rango de tres puntos, que solo mira commits.",
+      "firma": "git/diff-tres-puntos-ignora-arbol-de-trabajo",
+      "alcance": "plataforma:git",
+      "evidencia": [
+        { "comando": "git diff origin/dev -- src/lib/salidas.ts | grep -n 'const fallo'", "extracto": "24: const fallo = (status: number): RespuestaRuta => ({ status, body: { ok: false } });" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

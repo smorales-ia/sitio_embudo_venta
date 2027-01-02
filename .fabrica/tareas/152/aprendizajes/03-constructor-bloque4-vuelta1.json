@@ -1,0 +1,75 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T13:10:00Z",
+  "paso": "construccion",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Candado por agente", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "seccion": "§3 SÍ, C7, C12, C13", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/02-pruebas.md", "seccion": "Para el constructor", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/152/tanda.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "parcial" },
+      { "ruta": "src/lib/correos/asistencia.ts", "util": "si" },
+      { "ruta": "src/lib/correos/asistencia.test.ts", "seccion": "C10 a C12 de la marca", "util": "si" },
+      { "ruta": "src/lib/integracion-asistencia.test.ts", "seccion": "modelo en memoria y C7", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-125: la marca por reunión reutiliza pedirSupabase con return=representation y el mismo camino de 502 (supabaseFallido); la regla «marca de una reunión anterior» quedó en una función pura en vez de duplicar la lectura.",
+      "solucion": "Segundo PATCH condicionado a asistio_en=eq.<valor leído> solo si asistio_aviso_en > asistio_en; dos clics simultáneos dejan una sola marca porque el segundo no encuentra la fila.",
+      "firma": "codigo/reutilizar-antes-de-crear",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["FA-125", "RF-63"],
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/lib/integracion-asistencia.test.ts src/lib/integracion-campana.test.ts src/lib/correos", "extracto": "Test Files 8 passed (8) · Tests 138 passed (138)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-128: un test unitario extra en un archivo nuevo habría roto CE1 (solo archivos de §4); se dejó como nota para el aprobador en vez de crearlo.",
+      "solucion": "La cobertura del caso queda en C7 de la integración y en C11 del bloque 2; la propuesta va en 03-construccion.md §Notas.",
+      "firma": "alcance/test-extra-fuera-de-cuatro",
+      "alcance": "factory",
+      "reglas_relacionadas": ["FA-128"],
+      "evidencia": [
+        { "comando": "node scripts/fabrica/alcance.mjs verificar 152", "extracto": "CE1 OK · 90 archivos, todos en la spec o en .fabrica/tareas/152/" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-03",
+      "tipo": "leccion",
+      "resumen": "Un valor de timestamptz que se usa como filtro eq. de PostgREST en la URL va con encodeURIComponent: el «+00:00» que devuelve Postgres se leería como espacio.",
+      "sintoma": "asistio_en leído de Supabase llega como 2026-12-28T14:20:00+00:00; sin codificar, el + de la query se decodifica como espacio y el filtro no calza.",
+      "solucion": "asistio_en=eq.${encodeURIComponent(marcaPrevia)} en el segundo PATCH.",
+      "prevencion": "Todo valor leído de la base que vuelva a una URL de PostgREST se codifica.",
+      "firma": "postgrest/filtro-fecha-codificado",
+      "alcance": "plataforma:supabase",
+      "evidencia": [
+        { "ruta": "src/lib/correos/asistencia.ts", "linea": 351 }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

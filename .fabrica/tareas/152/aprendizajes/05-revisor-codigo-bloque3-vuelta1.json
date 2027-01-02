@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "agente": "revisor-codigo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T13:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "issue": 152,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/03-construccion.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-06", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué hay que tocar al estrenar un código de correo nuevo (s2-e<n>) además de armarlo y encolarlo",
+        "donde_busco": ["skill plataforma-automatizacion", "docs/brain/reglas/salidas.md"],
+        "respuesta_hallada_en": "src/lib/correos/secuencia-escritura.ts (codigoCorreoDelEvento y codigoDeLaBaja)"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-codigo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Un código de correo nuevo (s2-e<n>) no entró en la lista del webhook de Brevo: quejas, bajas y rebotes de S2 se acusan con 200 y se pierden.",
+      "causa_raiz": "La spec del bloque listó solo la secuencia que envía; los consumidores de la etiqueta (medición y baja) quedaron fuera del alcance.",
+      "prevencion": "Toda secuencia o código de correo nuevo se busca en el receptor de eventos y en la baja antes de cerrar su spec.",
+      "firma": "spec/codigo-de-correo-sin-consumidor",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-36", "RN-27"],
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-escritura.ts", "linea": 734, "extracto": "return codigoQueCalza(evento, CODIGO_SE) ?? codigoQueCalza(evento, CODIGO_S1);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": "docs/brain/reglas/salidas.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba que recorra todos los códigos de correo de src/content y exija que codigoCorreoDelEvento los reconozca.",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-codigo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La duración de la cita y el plazo de 72 horas quedaron definidos en dos archivos de bloques distintos de la misma tanda.",
+      "firma": "metodo/constante-duplicada-entre-bloques",
+      "alcance": "factory",
+      "fuga": true,
+      "evidencia": [
+        { "comando": "grep -rn DURACION_CITA_MS src/lib", "extracto": "asistencia.ts:29 y secuencia-diagnostico.ts:216 exportan DURACION_CITA_MS = 30 min" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

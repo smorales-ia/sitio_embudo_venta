@@ -1,0 +1,22 @@
+{
+  "decision": "listo",
+  "vuelta": 1,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salud.ts:36 — las 9 propiedades de correo de PROPIEDADES_CRM repiten PROPIEDADES_CORREO de src/lib/proveedores/hubspot-crm.ts:118-128 (media)",
+      "razon": "La regla de fuente única no aplica aquí. (1) PROPIEDADES_CRM es la lista contra la que la salud verifica el portal, y RF-94 pide que sea la de Spec §2.1.1. C17 la fija contra el texto de la Spec, así que sacarla de la lista del adaptador volvería circular el chequeo: la salud mediría al adaptador contra sí mismo. Si el adaptador cambiara un nombre, la salud tiene que seguir midiendo lo que pide la Spec, y eso es justo lo que hace hoy. (2) Los nombres iapro_* ya estaban repartidos en varios archivos de la rama de integración (src/lib/hubspot.ts:39 con set(...) uno por uno, src/lib/recordatorios.ts:43-53 PROPIEDADES_CITA, src/lib/proveedores/hubspot-crm.ts:118 PROPIEDADES_CORREO). Unificar 9 de las 28 no deja una fuente única. (3) src/lib/proveedores/crm.ts es la interfaz neutra del CRM (RNF-08) y no nombra ninguna propiedad iapro_*: mover ahí una lista del adaptador de HubSpot metería detalle del proveedor en el contrato. Si se quiere un catálogo único de §2.1.1, es una tarea propia que toca hubspot.ts y recordatorios.ts, que están fuera del alcance SÍ de este bloque."
+    },
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salud.ts:70 — uniones de estados leídos escritas a mano en cuatro lugares (baja)",
+      "razon": "Baja: queda como deuda. Se puede derivar con Exclude<…, \"sin_token\"> cuando se vuelva a tocar el archivo."
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/salud.ts:226 — la ruta pública GET /api/salud ahora dice qué secretos están puestos y el estado de Calendly y del CRM (baja)",
+      "razon": "Baja, sin nada que corregir: es lo que RF-94 permite y C3 prueba que no sale ningún valor ni un tramo de uno. Es un insumo para el revisor-riesgo: nivel alto por juicio (L-13), como anticipa la spec en §6. Exigir una firma HMAC a la ruta sería una tarea futura y está fuera del alcance SÍ."
+    }
+  ]
+}

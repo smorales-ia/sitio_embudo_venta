@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "agente": "recepcion",
+  "modelo": "claude-haiku-5-5",
+  "issue": 152,
+  "fecha": "2026-12-31T03:00:00Z",
+  "paso": "recepcion",
+  "lecturas": {
+    "archivos": [
+      { "ruta": "CLAUDE.md", "seccion": "Cómo trabajar; Innegociables", "util": "si" },
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "Tanda; Carpeta de una tarea; Contrato de riesgo", "util": "si" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "Filas de campaña, Spec, reglas", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04, RO-06", "util": "parcial" },
+      { "ruta": "docs/brain/spec-mapa.md", "seccion": "§2.7, RF-61 a RF-64, RN-13, RN-26", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "Tanda B", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§0, §3, §4, §5, §6", "util": "si" },
+      { "ruta": ".claude/skills/leer-spec/SKILL.md", "seccion": "Procedimiento", "util": "si" },
+      { "ruta": ".claude/skills/reglas-proyecto/SKILL.md", "seccion": "La Spec; Qué mira cada agente", "util": "si" },
+      { "ruta": "supabase/migrations/20261230120000_campana_segmentos.sql", "seccion": "alter table leads (asistio*)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "interfaces, commits.tipos", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿Dónde viven los textos de S2 y del aviso de asistencia en el código?",
+        "donde_busco": ["docs/brain/INDICE.md", "src/content/ (glob)"],
+        "respuesta_hallada_en": "docs/campana-marketing/01-diseno-construccion.md §6; el archivo src/content/email-campana.ts aún no existe"
+      },
+      {
+        "pregunta": "¿Hay una fila del INDICE para la pantalla /cita/asistencia?",
+        "donde_busco": ["docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "No: la fila de campaña cubre el diseño, no las rutas de src/app/cita/"
+      }
+    ]
+  },
+  "items": []
+}

@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T20:15:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "issue": 161,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3, §4, §5 C1..C15", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/calendly-suscripcion.ts", "util": "si" },
+      { "ruta": "src/instrumentation.ts", "util": "si" },
+      { "ruta": "README.md", "seccion": "líneas 64 y 80", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "El bloque 4 (RF-95, suscripción de Calendly al arrancar) quedó listo en la vuelta 1. El gate salió verde sobre el commit del código y los dos revisores dejaron solo hallazgos bajos, que quedan como deuda.",
+      "sintoma": "No hubo desacuerdo entre los informes. Quedaron dos bajas. La primera: los eventos del POST están escritos dos veces, en el módulo y en el script. La segunda: salud.ts arma la dirección con el literal \"/api/calendly\" y no con RUTA_CALENDLY.",
+      "causa_raiz": "La función del script lanza con el cuerpo de la respuesta y no entrega el status ni distingue el 409. Por eso el constructor repitió su lógica en src/lib. Además, la spec prohíbe tocar salud.ts en este bloque.",
+      "solucion": "Contrasté con el disco. C13: los cuatro grep sobre README dan 0, 2, la fila 64 con production y la línea 80 con «a mano en Calendly». C14: el diff del test del script no imprime nada. C15: el grep da salida vacía con exit 1. Los tests del candado no cambiaron entre fb057fc y b79e2c5. Entre el sha del gate (b79e2c5) y HEAD solo cambió .fabrica/.",
+      "prevencion": "El bloque de integración (INT-1) puede cambiar salud.ts para que use `${sitio}${RUTA_CALENDLY}`. Así la salud y el arranque comparan la misma dirección.",
+      "firma": "metodo/constante-de-ruta-compartida-entre-bloques",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/04-gate.json", "extracto": "\"ok\": true, \"sha\": \"b79e2c5c52f6d045f4f6c6f8e6d31e75251e830e\"" },
+        { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "extracto": "La salud (bloque 3) arma la dirección destino con el literal \"/api/calendly\"" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n '\"/api/calendly\"' src/lib/salud.ts no imprime nada",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

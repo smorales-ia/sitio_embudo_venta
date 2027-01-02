@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "agente": "revisor-ui",
+  "modelo": "claude-sonnet-5-6",
+  "issue": 153,
+  "fecha": "2026-12-31T17:41:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§3, §4, C7 a C12", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.4 y §6.5", "util": "si" },
+      { "ruta": "src/content/email-s1.ts", "seccion": "ESTILO_P, bloqueHtml, pieHtml", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "Qué dicen las secciones «Innegociables» y «Móvil · FA-139» de la skill stack-app, que las instrucciones del revisor-ui citan.",
+        "donde_busco": [".claude/skills/stack-app (texto cargado)"],
+        "respuesta_hallada_en": "No existen con ese nombre; lo más cercano es la línea de revisor-ui en «Qué mira cada agente aquí»."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-ui-01",
+      "tipo": "puntero_roto",
+      "resumen": "El revisor-ui cita §Innegociables y §Móvil de la skill stack-app, y la skill del proyecto no tiene esas secciones.",
+      "firma": "brain/seccion-citada-no-existe",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": ".claude/skills/stack-app/SKILL.md", "extracto": "Las secciones son Base, Dónde vive cada cosa, Pantalla y servidor, Calendly, Meta Pixel, Hosting, Tests y gate, Railway; no hay Innegociables ni Móvil." }
+      ],
+      "destino_sugerido": "skill stack-app",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "media"
+    }
+  ]
+}

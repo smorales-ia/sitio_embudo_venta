@@ -10,6 +10,8 @@
  * Sin dependencias de Next.js ni de una herramienta concreta, para probarla con fetch, reloj y logger simulados.
  */
 import { z } from "zod";
+import { pasadaAvisoImportacionS1 } from "@/lib/avisos";
+import { pasadaAvisoAsistencia } from "@/lib/correos/asistencia";
 import { pasadaSegmentos } from "@/lib/correos/segmentos";
 import { pasadaSecuenciaDiagnostico } from "@/lib/correos/secuencia-diagnostico";
 import { pasadaSecuenciaEscritura } from "@/lib/correos/secuencia-escritura";
@@ -68,7 +70,7 @@ const COLUMNAS_LEAD_CRM = [
 ].join(",");
 
 /** La salida única que copia el estado de S1 desde el CRM (la crea la migración de RF-61). */
-const TIPO_IMPORTAR_S1 = "importar_estado_s1";
+export const TIPO_IMPORTAR_S1 = "importar_estado_s1";
 const CLAVE_IMPORTAR_S1 = "crm:importar_estado_s1";
 
 /** Tipos de salida `crm` que la app entrega en su pasada (Spec RF-44, RF-51 y RF-61). */
@@ -567,6 +569,12 @@ export interface PendientesSalidasDeps extends RutaSalidasDeps {
    * Sin ella la cola sigue igual y la secuencia espera a la pasada siguiente.
    */
   sitio?: string;
+  /**
+   * `EMAIL_AVISOS_DUENO`, destinatario de los avisos al dueño: el de asistencia (Spec RF-63) y el de la importación
+   * de S1 detenida (RF-96), que sí lee aunque falte. Sin él la pasada del aviso de asistencia no lee nada y
+   * lo deja en los logs. Su valor nunca va a un log.
+   */
+  emailDueno?: string;
 }
 
 const fallo = (status: number): RespuestaRuta => ({ status, body: { ok: false } });
@@ -638,6 +646,17 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
 
   await pasadaCrm(config, deps.crm, ahora, op, logger);
 
+  // El aviso al dueño si la copia del estado de S1 se rindió (Spec RF-96): va justo después de la pasada `crm`, que es
+  // la que pudo dejarla `fallida` en esta misma pasada. No necesita `sitio`: el aviso no lleva enlaces. Falle o no, la
+  // respuesta de la ruta no cambia.
+  await pasadaAvisoImportacionS1({
+    supabase: config,
+    emailDueno: deps.emailDueno,
+    fetchImpl: deps.fetchImpl,
+    sleep: deps.sleep,
+    logger,
+  });
+
   // Se mira después de la pasada `crm`, que pudo hacer ahora la copia del estado de S1 (RF-61). Sin esa copia, ni el
   // segmento ni la S1 deciden nada: nadie pierde su paso en la secuencia.
   const importada = await importacionS1Hecha(config, op, logger);
@@ -669,6 +688,8 @@ export async function manejarPendientesSalidas(deps: PendientesSalidasDeps): Pro
     await pasadaSecuenciaEscritura(secuencia);
     // S1 decide solo con el estado ya copiado desde el CRM (la misma comprobación de arriba).
     await pasadaSecuenciaDiagnostico({ ...secuencia, importacionS1Hecha: importada });
+    // El aviso al dueño de cada reunión del Diagnóstico que terminó (Spec RF-63): sus botones también van firmados.
+    await pasadaAvisoAsistencia({ ...secuencia, emailDueno: deps.emailDueno });
   } else {
     logger.error(JSON.stringify({ evento: "secuencia_sin_config", falta: "sitio" }));
   }
@@ -799,9 +820,11 @@ export async function encolarSalida(
  * Encola el movimiento del negocio de un lead a otra etapa del pipeline (Spec RF-51). La clave se puede recalcular
  * (`mover_negocio:<lead>:<etapa>`), así que pedir dos veces la misma etapa no mueve el negocio dos veces. Una etapa que
  * no es etapa del pipeline (`calificado`, RN-18) no encola nada: no hay negocio que mover. Nunca lanza.
+ * Con `cita` (el id externo de la cita que lo provoca, #173) la clave es `mover_negocio:<lead>:<etapa>:<cita>`: cada
+ * ciclo de cancelar y reagendar mueve el negocio de nuevo, y el mismo aviso repetido no encola dos veces.
  */
 export async function encolarMoverNegocio(
-  entrada: { leadId: string; etapa: EtapaVenta },
+  entrada: { leadId: string; etapa: EtapaVenta; cita?: string },
   config: SupabaseConfig,
   opciones: OpcionesSalidas = {},
 ): Promise<ResultadoEncolar> {
@@ -811,7 +834,7 @@ export async function encolarMoverNegocio(
     {
       destino: "crm",
       tipo: "mover_negocio",
-      clave: `mover_negocio:${entrada.leadId}:${entrada.etapa}`,
+      clave: `mover_negocio:${entrada.leadId}:${entrada.etapa}${entrada.cita ? `:${entrada.cita}` : ""}`,
       carga: { etapa: entrada.etapa },
       leadId: entrada.leadId,
     },

@@ -24,7 +24,7 @@ Cómo usar este archivo:
 | v07 | 1 | Confirmar horas sin llamar | Atención |
 | v08 | 1 | El correo que se ordena solo | Atención |
 | v09 | 1 | Pedidos por WhatsApp | Datos |
-| v10 | 1 | El informe del lunes | Datos |
+| v10 | 1 | El informe del lunes | Ventas |
 | v11 | 2 | Tasaciones: el informe | Documentos |
 | v12 | 2 | Escrituras: el borrador | Documentos |
 | v13 | 2 | Recepcionista: viernes en la noche | Atención |

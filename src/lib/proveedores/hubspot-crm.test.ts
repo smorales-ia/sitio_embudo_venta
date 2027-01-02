@@ -241,6 +241,21 @@ describe("adaptador de HubSpot", () => {
     expect(patches[0].headers.Authorization).toBe(`Bearer ${TOKEN}`);
   });
 
+  it("#173 · C10 · mueve el negocio a la etapa de etiqueta Lead", async () => {
+    const fetchImpl = crearFetch();
+    await adaptador(fetchImpl).moverNegocio("9001", "lead");
+
+    const llamadas = llamadasDe(fetchImpl);
+    const patches = llamadas.filter((l) => l.method === "PATCH");
+    expect(patches).toHaveLength(1);
+    expect(patches[0].url).toBe("https://api.hubapi.com/crm/v3/objects/deals/9001");
+    expect(JSON.parse(patches[0].body ?? "{}")).toEqual({ properties: { dealstage: "s-lead" } });
+    expect(patches[0].headers.Authorization).toBe(`Bearer ${TOKEN}`);
+    // gemelo de presencia: el pipeline sí se consultó; nada crea una etapa ni una propiedad
+    expect(llamadas.filter((l) => l.method === "GET" && l.url === URL_PIPELINES)).toHaveLength(1);
+    expect(llamadas.filter((l) => l.method === "POST" && /\/crm\/v3\/(pipelines|properties)/.test(l.url))).toHaveLength(0);
+  });
+
   it("C11 · busca el pipeline por etiqueta una sola vez", async () => {
     const fetchImpl = crearFetch();
     const crm = adaptador(fetchImpl);
@@ -608,3 +623,38 @@ describe("RF-61 · estado de correo en el adaptador de HubSpot", () => {
 probarContratoCrm("hubspot", (escenario) =>
   adaptador(escenario === "arriba" ? crearFetch() : crearFetchCaido()),
 );
+
+describe("RF-94 · propiedades de contactos", () => {
+  const URL_PROPIEDADES = `${BASE}/crm/v3/properties/contacts`;
+  type ConLectura = { propiedadesFaltantes?: (nombres: readonly string[]) => Promise<string[]> };
+  const lector = (fetchImpl: typeof fetch) => adaptador(fetchImpl) as ReturnType<typeof adaptador> & ConLectura;
+
+  it("C16 · propiedadesFaltantes lee las propiedades de contactos sin exponer el token", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => json(200, { results: [{ name: "iapro_rol" }, { name: "email" }] }));
+    const crm = lector(fetchImpl);
+    expect(typeof crm.propiedadesFaltantes).toBe("function");
+
+    await expect(crm.propiedadesFaltantes!(["iapro_rol", "iapro_plazo"])).resolves.toEqual(["iapro_plazo"]);
+    const llamadas = llamadasDe(fetchImpl);
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0].method).toBe("GET");
+    expect(llamadas[0].url).toBe(URL_PROPIEDADES);
+    expect(new Headers(llamadas[0].headers).get("authorization")).toBe(`Bearer ${TOKEN}`);
+
+    const prohibido = vi.fn<typeof fetch>(async () => json(403, { message: `sin permiso para ${TOKEN}` }));
+    const sinRed = vi.fn<typeof fetch>(async () => {
+      throw new TypeError(`fetch failed ${TOKEN}`);
+    });
+    for (const fallo of [prohibido, sinRed]) {
+      const error = await lector(fallo)
+        .propiedadesFaltantes!(["iapro_rol"])
+        .then(
+          () => null,
+          (e: unknown) => e,
+        );
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).not.toContain(TOKEN);
+      expect(fallo).toHaveBeenCalled();
+    }
+  });
+});

@@ -63,7 +63,10 @@ const textoLogs = (l: ReturnType<typeof loggerSimulado>) =>
 const eventos = (l: ReturnType<typeof loggerSimulado>) =>
   l.error.mock.calls.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>);
 
-async function pasada(fetchImpl: F, extra: { crm?: ProveedorCrm | null; sitio?: string } = {}) {
+async function pasada(
+  fetchImpl: F,
+  extra: { crm?: ProveedorCrm | null; sitio?: string; supabase?: { url: string; key: string }; emailDueno?: string } = {},
+) {
   const logger = loggerSimulado();
   const r = await manejarPendientesSalidas({
     cuerpo: "",
@@ -296,8 +299,11 @@ describe("RF-44 · cola de salida", () => {
     expect(p[0].body.estado).toBe("fallida");
     expect(typeof p[0].body.error).toBe("string");
     expect((p[0].body.error as string).length).toBeGreaterThan(0);
-    // La lectura por `clave` del estado de la importación de S1 (RF-61) no es una lectura de la cola.
-    const urls = lecturas(f).filter((u) => u.includes("/rest/v1/salidas") && !u.includes("clave="));
+    // Ni la lectura por `clave` del estado de la importación de S1 (RF-61) ni la de las importaciones ya `fallida` para
+    // el aviso al dueño (RF-96) son lecturas de la cola: no entregan nada.
+    const urls = lecturas(f).filter(
+      (u) => u.includes("/rest/v1/salidas") && !u.includes("clave=") && !u.includes("tipo=eq.importar_estado_s1&estado=eq.fallida"),
+    );
     expect(urls.length).toBeGreaterThan(0);
     for (const u of urls) expect(u).toContain("intentos=lt.5");
   });
@@ -498,6 +504,60 @@ describe("RF-51 · negocio y movimientos por la cola", () => {
     expect(textoLogs(logger)).toContain('"evento":"crm_sin_pipeline"');
     expect(textoLogs(logger)).not.toContain(EMAIL);
     expect(textoLogs(logger)).not.toContain("pat-123");
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// #173 · el movimiento del negocio lleva la cita en su clave y la entrega acepta volver atrás
+// ---------------------------------------------------------------------------------------------
+describe("#173 · movimiento del negocio por cita", () => {
+  it("#173 · C8 · la clave del movimiento lleva la cita y cada ciclo cuenta", async () => {
+    const ok = vi.fn<typeof fetch>(async () => new Response(null, { status: 201 }));
+    const opciones = { fetchImpl: ok, sleep: sinEspera };
+    const lead = "00000000-0000-4000-8000-000000000001";
+    const inv1 = "https://api.calendly.com/scheduled_events/EV1/invitees/INV1";
+    const inv2 = "https://api.calendly.com/scheduled_events/EV2/invitees/INV2";
+    await encolarMoverNegocio({ leadId: lead, etapa: "lead", cita: inv1 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "lead", cita: inv1 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "lead", cita: inv2 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "demo_agendada", cita: inv2 }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "prueba" }, SB, opciones);
+    await encolarMoverNegocio({ leadId: lead, etapa: "calificado", cita: inv1 }, SB, opciones);
+
+    expect(ok).toHaveBeenCalledTimes(5);
+    const cuerpos = ok.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>);
+    expect(cuerpos.map((c) => c.clave)).toEqual([
+      `mover_negocio:${lead}:lead:${inv1}`,
+      `mover_negocio:${lead}:lead:${inv1}`,
+      `mover_negocio:${lead}:lead:${inv2}`,
+      `mover_negocio:${lead}:demo_agendada:${inv2}`,
+      `mover_negocio:${lead}:prueba`,
+    ]);
+    // la cita solo entra en la clave: la fila sigue siendo la de siempre
+    expect(cuerpos[0]).toEqual({
+      destino: "crm",
+      tipo: "mover_negocio",
+      clave: `mover_negocio:${lead}:lead:${inv1}`,
+      carga: { etapa: "lead" },
+      lead_id: lead,
+    });
+    for (const [url, init] of ok.mock.calls) {
+      expect(String(url)).toBe(`${SB.url}/rest/v1/salidas?on_conflict=clave`);
+      expect(init?.method).toBe("POST");
+      expect((init?.headers as Record<string, string>).Prefer).toBe("resolution=ignore-duplicates,return=minimal");
+    }
+  });
+
+  it("#173 · C9 · mover_negocio a lead mueve el negocio guardado", async () => {
+    const f = supabaseSimulado({ crm: [filaNegocio(6, "mover_negocio", 0, "lead", leadConNegocio)] });
+    const crm = crmNegocios();
+    await pasada(f, { crm });
+
+    expect(crm.moverNegocio).toHaveBeenCalledTimes(1);
+    expect(crm.moverNegocio).toHaveBeenCalledWith("9001", "lead");
+    expect(crm.crearNegocio).not.toHaveBeenCalled();
+    expect(parches(f)).toHaveLength(1);
+    expect(parcheDe(f, 6)[0].body).toEqual({ estado: "hecha", hecha_en: "2026-12-15T13:00:00.000Z", id_externo: "9001" });
   });
 });
 
@@ -746,6 +806,67 @@ describe("RF-61 · copia del estado de S1 por la cola", () => {
     expect(columnas).toEqual(expect.arrayContaining(Object.keys(correo)));
     expect(crm.upsertContacto).toHaveBeenCalledTimes(1);
     expect(crm.upsertContacto).toHaveBeenCalledWith(expect.objectContaining(correo));
+  });
+});
+
+// RF-96 · la misma pasada que deja la importación de S1 en `fallida` encola el aviso al dueño.
+describe("RF-96 · aviso de la importación desde la pasada de la cola", () => {
+  const SB_96 = { url: "https://proyecto-prueba.supabase.co", key: "sb_secret_prueba181" };
+  const URL_ALTA = `${SB_96.url}/rest/v1/salidas?on_conflict=clave`;
+  const DUENO = "dueno@ejemplo.cl";
+  const esLecturaDeFallidas = (u: string) => u.includes("estado=eq.fallida");
+
+  it("RF-96 · C9 · la pasada que deja la importación fallida encola el aviso", async () => {
+    const orden: string[] = [];
+    let fallida = false;
+    const interno = conImportacion({ crm: [filaImportacion(4)] });
+    const f = vi.fn<typeof fetch>(async (url, init) => {
+      const u = String(url);
+      const metodo = init?.method ?? "GET";
+      if (metodo === "PATCH" && u.includes(`id=eq.${id(8)}`) && String(init?.body).includes('"fallida"')) {
+        fallida = true;
+        orden.push("patch");
+      }
+      if (metodo === "POST" && u === URL_ALTA) orden.push("aviso");
+      if (metodo === "GET" && esLecturaDeFallidas(u)) {
+        return responder(fallida ? [{ id: id(8), error: "HubSpot respondió 503" }] : []);
+      }
+      return interno(url, init);
+    });
+
+    const { r } = await pasada(f, { crm: crmCaido(), supabase: SB_96, emailDueno: DUENO, sitio: undefined });
+
+    const cierre = parcheDe(f, 8);
+    expect(cierre).toHaveLength(1);
+    expect(cierre[0].body).toEqual({ intentos: 5, error: "HubSpot respondió 503", estado: "fallida" });
+
+    const altas = f.mock.calls.filter(([u, init]) => init?.method === "POST" && String(u) === URL_ALTA);
+    expect(altas).toHaveLength(1);
+    const alta = JSON.parse(String(altas[0][1]?.body)) as { clave: string; carga: { texto: string } };
+    expect(alta.clave).toBe(`aviso_importacion_s1:${id(8)}`);
+    expect(alta.carga.texto).toContain("HubSpot respondió 503");
+    expect(orden).toEqual(["patch", "aviso"]);
+    expect(r).toEqual({ status: 200, body: { salidas: [] } });
+  });
+
+  it("RF-96 · C10 · si el aviso falla la cola responde igual", async () => {
+    const mundo = (fallidas: Lectura) => {
+      const interno = conImportacion({ correoSocial: [filaCorreo(1, cargaCorreo)] });
+      return vi.fn<typeof fetch>(async (url, init) =>
+        (init?.method ?? "GET") === "GET" && esLecturaDeFallidas(String(url)) ? responder(fallidas) : interno(url, init),
+      );
+    };
+    const extra = { supabase: SB_96, emailDueno: DUENO };
+
+    const sinAviso = await pasada(mundo([]), extra);
+    const conFallo = await pasada(mundo(503), extra);
+
+    expect(conFallo.r.status).toBe(200);
+    expect((conFallo.r.body.salidas as Array<{ id: string }>).map((s) => s.id)).toEqual([id(1)]);
+    expect(conFallo.r).toEqual(sinAviso.r);
+    expect(eventos(conFallo.logger)).toContainEqual(
+      expect.objectContaining({ evento: "aviso_importacion_s1_supabase_fallido", status: 503 }),
+    );
   });
 });
 

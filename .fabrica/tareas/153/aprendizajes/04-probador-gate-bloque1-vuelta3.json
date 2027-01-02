@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T17:56:59Z",
+  "paso": "gate",
+  "vuelta": 3,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo y variables de gate.entorno", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "orden de verificación y reglas de comandos", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "comandos (FA-131, FA-138, FA-141)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate.completo, gate.liviano y gate.entorno", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "required, alcance (versión 3)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": []
+}

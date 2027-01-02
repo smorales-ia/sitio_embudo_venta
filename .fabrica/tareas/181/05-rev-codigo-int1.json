@@ -1,0 +1,55 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 644,
+      "detalle": "C3 no se pondría rojo si la etiqueta del aviso pasara a medirse (visto leyendo el código, sin correr una mutación). Los tres eventos son de dueno@ejemplo.cl, que no es un lead: medirEventoSe haría POST a rpc/lead_correo_por_email, recibiría [] y acusaría 200 sin escribir (src/lib/correos/secuencia-escritura.ts:868-885). Las aserciones solo miran escrituras bajo /rest/v1/leads, HubSpot, correo_eventos y la fila de Ana, así que seguirían en verde. El caso gemelo de la línea 650 cambia a la vez el correo y la etiqueta.",
+      "sugerencia": "Reemplazar las líneas 644 y 645 por `expect(nuevas).toEqual([]);`: hoy la ruta sale antes de cualquier llamada cuando la etiqueta no es de una secuencia (src/lib/email/rutas.ts, `if (!codigo) continue`). Cumple C3 y es más estricto."
+    },
+    {
+      "severidad": "media",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 601,
+      "detalle": "La línea SQL del correo está escrita a mano en C2, pero es un texto de src/content/email-campana.ts (avisoImportacionS1.sql). Es el único texto del aviso que la prueba congela (FA-05, dos fuentes); src/content/email-campana.test.ts ya lo fija tal cual.",
+      "sugerencia": "`expect(texto.split(\"\\n\")).toContain(avisoImportacionS1.sql);`. El amarre con la clave real no se pierde: C4 lee los valores del correo y busca la fila por esa clave."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 687,
+      "detalle": "La spec actualizada dice en C5 que, mientras la salida siga fallida, cada pasada deja aviso_importacion_s1_ya_avisado con el motivo, y que eso cumple el cierre del correo. C5 no lo afirma; solo lo cubre src/lib/avisos.test.ts:434.",
+      "sugerencia": "En C5, después de P(14), filtrar lineas() por '\"evento\":\"aviso_importacion_s1_ya_avisado\"' y afirmar que hay al menos una y que su `motivo` es MOTIVO."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 263,
+      "detalle": "El doble de on_conflict ignora el encabezado Prefer: responde 201 y no duplica aunque falte resolution=ignore-duplicates (la base real daría 409 sin él, o actualizaría la fila con merge-duplicates). En estos recorridos la deduplicación por clave del aviso no llega a ejercerse, porque la pasada comprueba antes si ya existe.",
+      "sugerencia": "En la rama de conflicto, responder 201 solo si el `prefer` recibido incluye `resolution=ignore-duplicates`; si no, 409."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 272,
+      "detalle": "Otras dos holguras del doble frente a la base, heredadas de integracion-campana.test.ts: PATCH se acepta en cualquier tabla (service_role no puede actualizar lead_eventos ni correo_eventos) y una columna inexistente en `select` o en un filtro devuelve null o falso en vez de 400.",
+      "sugerencia": "Responder 403 a PATCH fuera de leads, citas y salidas. Las columnas inexistentes, dejarlas para el test-kit compartido."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 225,
+      "detalle": "El cuerpo de importarEstadoS1 no se ejecuta nunca: la búsqueda del doble de HubSpot devuelve siempre results vacío, así que p_filas llega vacío. Parece un modelo probado de la RPC y no lo está.",
+      "sugerencia": "Reducirlo a devolver { recibidas: 0, actualizados: 0, sin_lead: 0 } y lanzar si p_filas trae filas, con un comentario que diga que esa copia la recorre integracion-campana.test.ts."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/integracion-aviso-importacion.test.ts",
+      "linea": 99,
+      "detalle": "Los ayudantes del Supabase en memoria (columnasDelTrigger, dividirNivel, cumpleFiltro, evaluarTermino, cumple, proyectar, escribirLead, nuevaSalida) son casi copia de integracion-campana.test.ts y se repiten en otras integraciones. Se deja en baja porque la spec pide un solo archivo y no tocar las demás (§3 NO y §4).",
+      "sugerencia": "Pedido aparte: extraerlos a un src/lib/supabase-memoria.test-kit.ts (como src/lib/proveedores/contrato.test-kit.ts) y migrar las integraciones. No hacerlo en este bloque."
+    }
+  ]
+}

@@ -103,13 +103,27 @@ preguntas**.
 
 ### Tanda C · S3, S4 y el boletín mensual
 
-- **Requisitos:** RF-65, RF-66, RN-27.
+- **Requisitos:** RF-65, RF-66, RN-27 y **RF-97** (la medición de S2, S3 y S4 en el webhook de Brevo: Sergio lo
+  decidió el 31-dic-2026, cuando el bloque 3 de la tanda B lo detectó y su alcance no lo dejaba arreglar).
 - **Qué deja:** S3 cada 15 días con su rotación de casos por proceso, la invitación bimestral y la pausa a los 90 días
   sin clic; S4 y el boletín mensual del pie del sitio con su alta por `POST /api/lead` sin preguntas ni teléfono; la
   baja definitiva de RN-27.
-- **Bloques estimados:** 5 (textos y rotación de casos · S3 y la pausa · S4 y el boletín · alta desde el pie del sitio ·
-  integración). Dos sesiones.
+- **Bloques estimados:** 6 (textos y rotación de casos · S3 y la pausa · S4 y el boletín · alta desde el pie del sitio ·
+  la medición de S2, S3 y S4 en el webhook · integración). Dos sesiones.
 - **Lo que hace Sergio:** nada hasta la última tanda, donde confirma los casos.
+
+### Tanda D · el aviso cuando la copia de S1 se rinde (decidida el 30-dic-2026)
+
+- **Requisitos:** RF-96.
+- **Por qué existe:** la decidió Sergio al cerrar la tanda A, cuando el auditor dejó por escrito que si la salida
+  `importar_estado_s1` queda `fallida` tras sus 5 intentos, S1 se calla para todo el mundo y lo único que queda es una
+  línea en los logs. Se pensó para la tanda B, pero la B ya estaba etiquetada y corriendo cuando el requisito se
+  escribió, así que va en su propia tanda corta.
+- **Qué deja:** un correo a `EMAIL_AVISOS_DUENO`, una sola vez por salida, con el motivo y cómo reintentar.
+- **Bloques estimados:** 1. Es el trabajo más chico de la campaña: la cañería de avisos ya existe (`src/lib/avisos.ts`,
+  RF-63) y la salida ya tiene su estado `fallida`.
+- **Cuándo se etiqueta:** cuando cierre la B o la C; nunca dos tandas a la vez.
+- **Lo que hace Sergio:** nada. `EMAIL_AVISOS_DUENO` ya está puesta en Railway.
 
 **Duración estimada de cada tanda:** de medio día a dos días, según bloqueos, relevos (el Reanudador pasa cada hora) y
 el cupo de la cuenta.

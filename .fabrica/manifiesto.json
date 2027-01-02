@@ -212,7 +212,7 @@
     "scripts/brain/repo-revisado.test.mjs": "sha256-J6psNSimE2emIWpVVaBQs7dhV44d/Xt2Fs0cuMH3yUI=",
     "scripts/brain/ro-otras-ramas.mjs": "sha256-XxmPSKK4sjZKQzHTgKqUvMjxFZdOr+3Uq2eEHls4Xx4=",
     "scripts/brain/ro-otras-ramas.test.mjs": "sha256-Uuo5+NUjkAMwy2xBLmayDoqc7S7H4XTIlCNErd2Teeo=",
-    "scripts/brain/spec-mapa.mjs": "sha256-+frbxVwaUna0xao0pkoNpi0MXeI+5hU2qTh8oMH0HgE=",
+    "scripts/brain/spec-mapa.mjs": "sha256-zcz3HoOCSpGq2S3qiQf0OLyLdbB254ovMJk79C3ZduU=",
     "scripts/brain/verificar-brain.mjs": "sha256-7fHzn/z9LMpvMbfZkJAC3SR/m/W+1j6s27TNf2FzcOM=",
     "scripts/brain/verificar-brain.test.mjs": "sha256-FVUh13DiVPzcy6j4p/iJ9VfVvNMRfa+cAjhiTcO3XEk=",
     "scripts/fabrica/actualizar.check.mjs": "sha256-qKzD/crVXxDBXKE1A2YA+V3cjwC4b8ECOfrLdLda2Ak=",

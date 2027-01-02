@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
-import { documentos, home, menuSitio, pieSitio, whatsapp } from "@/content/sitio";
+import { boletinPie, documentos, home, menuSitio, pieSitio, whatsapp } from "@/content/sitio";
 import { enlaceAgendar, esRutaDelSitio, inicioDeLaOferta } from "@/lib/sitio";
 
 describe("sitio · botones de agendar (RF-01, RF-40)", () => {
@@ -75,7 +75,7 @@ describe("sitio · destino del wordmark del embudo (Spec §6.1, #172)", () => {
   });
 
   it("C6 · el encabezado del embudo usa inicioDeLaOferta", () => {
-    const encabezado = readFileSync(new URL("../components/SiteHeader.tsx", import.meta.url), "utf8");
+    const encabezado = readFileSync(new URL("../components/SiteHeader.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     expect(encabezado).toMatch(/import\s*\{[^}]*\binicioDeLaOferta\b[^}]*\}\s*from "@\/lib\/sitio"/);
     expect(encabezado).toContain("href={inicioDeLaOferta(pathname)}");
     expect(encabezado).not.toContain('href="/empezar"');
@@ -192,8 +192,37 @@ describe("sitio · textos literales del copy v3", () => {
     expect(home.casos.demo.etiqueta).toBe("DEMO");
   });
 
-  it("sin boletín, sin /seguridad y sin Términos", () => {
+  // TBD-16 pasó a RF-66: el boletín ya va en el pie (`boletinPie`); lo demás sigue fuera.
+  it("sin /seguridad y sin Términos", () => {
     const todo = JSON.stringify({ home, documentos, menuSitio, pieSitio });
-    expect(todo).not.toMatch(/Suscribirme|\/seguridad|Términos/);
+    expect(todo).not.toMatch(/\/seguridad|Términos/);
+  });
+
+  it("RF-66 · C11 · los textos del boletín del pie", () => {
+    expect(boletinPie, "falta `boletinPie` en src/content/sitio.ts").toBeDefined();
+    expect(doc).toContain(boletinPie.titulo);
+    expect(doc).toContain(boletinPie.boton);
+    expect(boletinPie.titulo).toBe("Una idea de automatización para tu pyme, cada mes en tu correo.");
+    expect(boletinPie.boton).toBe("Suscribirme");
+    // Estos dos salen de la Respuesta RF-66 · P2 del issue, no del copy.
+    expect(boletinPie.enviando).toBe("Suscribiendo…");
+    expect(boletinPie.listo).toBe("Listo, quedaste inscrito. Te llega una idea al mes a tu correo.");
+
+    // Los textos de /empezar se importan de `landing.ts`, no se copian.
+    for (const ruta of ["../content/sitio.ts", "../components/BoletinPie.tsx"]) {
+      const fuente = readFileSync(new URL(ruta, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+      expect(fuente, ruta).not.toMatch(/Quiero recibir ideas|Acepto la |Email de trabajo|Revisa los campos/);
+    }
+  });
+});
+
+describe("RF-66 · el boletín en el pie", () => {
+  it("RF-66 · C12 · el boletín va solo en el pie del sitio", () => {
+    const pie = readFileSync(new URL("../components/SiteFooter.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+    expect(pie.match(/<BoletinPie\b/g) ?? []).toHaveLength(1);
+    const montaje = pie.indexOf("<BoletinPie");
+    expect(montaje).toBeGreaterThan(pie.indexOf("esRutaDelSitio(pathname)"));
+    expect(montaje).toBeLessThan(pie.lastIndexOf("return ("));
+    expect(pie).toMatch(/import\s*\{[^}]*\bBoletinPie\b[^}]*\}\s*from "@\/components\/BoletinPie"/);
   });
 });

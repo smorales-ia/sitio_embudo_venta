@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Lead } from "@/lib/lead";
+import { leadDelContacto } from "@/lib/embudo";
+import { leadSchema, type Lead } from "@/lib/lead";
 import {
   cabecerasSupabase,
   estadoSalud,
@@ -160,14 +161,17 @@ describe("estadoSalud (tarea 119)", () => {
     const fetchImpl = fetchSimulado();
     expect(await estadoSalud({}, fetchImpl)).toStrictEqual({
       status: 503,
-      cuerpo: { ok: true, supabase: "sin_configurar" },
+      cuerpo: { ok: true, supabase: "sin_configurar", commit: "desconocido" },
     });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("C2 · Supabase responde: 200 ok", async () => {
     const fetchImpl = fetchSimulado(respuesta(200, "[]"));
-    expect(await estadoSalud(env, fetchImpl)).toStrictEqual({ status: 200, cuerpo: { ok: true, supabase: "ok" } });
+    expect(await estadoSalud(env, fetchImpl)).toStrictEqual({
+      status: 200,
+      cuerpo: { ok: true, supabase: "ok", commit: "desconocido" },
+    });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe("https://abcdefghijklmnopqrst.supabase.co/rest/v1/leads?select=id&limit=1");
@@ -179,9 +183,87 @@ describe("estadoSalud (tarea 119)", () => {
       const fetchImpl = fetchSimulado(fallo);
       expect(await estadoSalud(env, fetchImpl)).toStrictEqual({
         status: 503,
-        cuerpo: { ok: false, supabase: "error" },
+        cuerpo: { ok: false, supabase: "error", commit: "desconocido" },
       });
       expect(fetchImpl).toHaveBeenCalledTimes(1);
+    }
+  });
+});
+
+describe("estadoSalud · commit (RF-92)", () => {
+  const env = { SUPABASE_URL: config.url, SUPABASE_SECRET_KEY: config.key };
+  const sha = "0b078a2c4d5e6f708192a3b4c5d6e7f809112233";
+
+  it("C1 · salud trae el commit cuando la variable está", async () => {
+    const fetchImpl = fetchSimulado(respuesta(200, "[]"));
+    expect(await estadoSalud({ ...env, RAILWAY_GIT_COMMIT_SHA: sha }, fetchImpl)).toStrictEqual({
+      status: 200,
+      cuerpo: { ok: true, supabase: "ok", commit: sha },
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("C2 · sin la variable dice desconocido y el resto no cambia", async () => {
+    const sinConfig = fetchSimulado();
+    expect(await estadoSalud({}, sinConfig)).toStrictEqual({
+      status: 503,
+      cuerpo: { ok: true, supabase: "sin_configurar", commit: "desconocido" },
+    });
+    expect(sinConfig).not.toHaveBeenCalled();
+
+    expect(await estadoSalud(env, fetchSimulado(respuesta(200, "[]")))).toStrictEqual({
+      status: 200,
+      cuerpo: { ok: true, supabase: "ok", commit: "desconocido" },
+    });
+
+    expect(await estadoSalud(env, fetchSimulado(respuesta(503)))).toStrictEqual({
+      status: 503,
+      cuerpo: { ok: false, supabase: "error", commit: "desconocido" },
+    });
+  });
+
+  it("C3 · con el commit, todo lo que no es ok sigue en 503", async () => {
+    const sinConfig = fetchSimulado();
+    expect(await estadoSalud({ RAILWAY_GIT_COMMIT_SHA: sha }, sinConfig)).toStrictEqual({
+      status: 503,
+      cuerpo: { ok: true, supabase: "sin_configurar", commit: sha },
+    });
+    expect(sinConfig).not.toHaveBeenCalled();
+
+    const sinRed = fetchSimulado(new Error("sin red"));
+    expect(await estadoSalud({ ...env, RAILWAY_GIT_COMMIT_SHA: sha }, sinRed)).toStrictEqual({
+      status: 503,
+      cuerpo: { ok: false, supabase: "error", commit: sha },
+    });
+    expect(sinRed).toHaveBeenCalledTimes(1);
+  });
+
+  it("C4 · una variable vacía dice desconocido", async () => {
+    for (const vacio of ["", "   "]) {
+      const fetchImpl = fetchSimulado(respuesta(200, "[]"));
+      expect(await estadoSalud({ ...env, RAILWAY_GIT_COMMIT_SHA: vacio }, fetchImpl)).toStrictEqual({
+        status: 200,
+        cuerpo: { ok: true, supabase: "ok", commit: "desconocido" },
+      });
+    }
+  });
+
+  it("C5 · el cuerpo solo trae ok, supabase y commit", async () => {
+    const fetchImpl = fetchSimulado(respuesta(200, "[]"));
+    const { cuerpo } = await estadoSalud(
+      {
+        ...env,
+        RAILWAY_GIT_COMMIT_SHA: sha,
+        HUBSPOT_TOKEN: "valor-ficticio-hubspot",
+        N8N_HMAC_SECRET: "valor-ficticio-hmac",
+      },
+      fetchImpl,
+    );
+    expect(Object.keys(cuerpo).sort()).toEqual(["commit", "ok", "supabase"]);
+    const texto = JSON.stringify(cuerpo);
+    expect(texto).toContain(sha);
+    for (const ajeno of [config.key, "abcdefghijklmnopqrst", "valor-ficticio-hubspot", "valor-ficticio-hmac"]) {
+      expect(texto).not.toContain(ajeno);
     }
   });
 });
@@ -225,5 +307,45 @@ describe("toLeadRow con oferta (RF-42)", () => {
       paso_embudo: "agendado",
       oferta: "diagnostico",
     });
+  });
+});
+
+describe("RF-66 · la fila del alta del boletín", () => {
+  const F = "2027-02-01T12:59:00.000Z";
+  const A = new Date("2027-02-01T13:00:00.000Z");
+
+  it("RF-66 · C2 · la fila del alta del boletín", () => {
+    const lead = leadSchema.parse({
+      email: "pedro@ejemplo.cl",
+      paso: "contacto",
+      aceptaPrivacidad: true,
+      consentimientoMarketing: true,
+      fechaConsentimiento: F,
+      calificacion: "no_es_para_ti",
+      correoSecuencia: "s4",
+    });
+    expect(toLeadRow(lead, A)).toStrictEqual({
+      email: "pedro@ejemplo.cl",
+      paso_embudo: "contacto",
+      calificacion: "no_es_para_ti",
+      consentimiento_marketing: true,
+      fecha_consentimiento: F,
+      privacidad_aceptada_en: "2027-02-01T13:00:00.000Z",
+      correo_secuencia: "s4",
+    });
+
+    const delEmbudo = leadSchema.parse(
+      leadDelContacto(
+        {
+          nombre: "Pedro Prueba",
+          email: "pedro@ejemplo.cl",
+          empresa: "Empresa Prueba",
+          consentimientoMarketing: true,
+        },
+        F,
+        null,
+      ),
+    );
+    expect(toLeadRow(delEmbudo, A)).not.toHaveProperty("correo_secuencia");
   });
 });

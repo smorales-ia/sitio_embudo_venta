@@ -1,0 +1,15 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "hallazgos": [],
+  "notas": {
+    "tarea": "153 · bloque 2/5 (RF-65) · vuelta 2 · sha del gate 8e55b884 = código revisado (después de él solo cambió .fabrica/)",
+    "diff_revisado": "git diff 2630129..HEAD (el bloque) y git diff origin/dev...HEAD (la tanda entera, para el barrido de secretos): src/lib/correos/secuencia-diagnostico.ts (S3 nuevo, archivo entero leído), src/lib/correos/secuencia-diagnostico.test.ts, src/lib/integracion-campana.test.ts",
+    "secretos": "Barrido de las líneas agregadas del diff entero: ninguna clave, token, Bearer con valor, x-api-key, URL de webhook, JWT, .env, ref del Supabase de producción, portal de HubSpot ni host de api.hubapi.com, Brevo o Graph. Lo único con forma de credencial son placeholders de prueba que ya existían en dev (sb_secret_x, secreto-de-prueba, ref abcdefghijklmnopqrst).",
+    "cliente": "Ningún archivo con \"use client\" importa secuencia-diagnostico.ts ni email-campana.ts; el código de S3 es lib de servidor sin dependencias de Next.",
+    "inyeccion": "URLs a PostgREST: constantes + fecha ISO generada por la app + encodeURIComponent(id) (secuencia-diagnostico.ts:473-488, 689, 851-853); nada del usuario entra al filtro. HTML: nombre y empresa pasan por escapar() en saludo, bloqueHtml y pieHtml (email-s1.ts:313-369), y los href van escapados; S3 reutiliza armarMarketing en vez de concatenar.",
+    "datos": "Consentimiento doble: filtro consentimiento_marketing=is.true en la URL (480) y consentimiento_marketing !== true → null en decisionS3 (519). Pausa y reactivación con condición en el filtro (851-853): no pisan baja, rebote, queja ni convertido (RN-27). Logs solo con evento, secuencia, lead_id, clave, código y status (686, 833, 835, 859); C13 prueba que no sale email ni nombre (test:1456). Carga sin teléfono y ninguna URL con @ (C15, test:1483-1486). Tokens <id>.<firma> en /agendar y /email/baja; List-Unsubscribe y One-Click presentes (609-610). Ninguna escritura posible a producción: fetch simulado y ref falsa en todos los tests.",
+    "automatizacion_y_fabrica": "Sin cambios en n8n/, .claude/, .github/, hooks ni guardia; n8n-sin-negocio.test.ts en verde en el gate. Sin adjuntos en el pedido. Los informes de la tarea traen solo correos y nombres de prueba obvios (ejemplo.cl, tuempresa.cl, Ana Prueba).",
+    "fuera_de_mi_carril": "urlLeadsS3 lee los pausados solo si su clic o su casilla son de los últimos 30 días (S3_REACTIVA_VENTANA_MS, 404 y 480), ventana que la spec no nombra y el constructor declaró como desvío en la vuelta 1. No es de seguridad (si falla, no se manda; nunca se manda de más): lo deja para revisor-codigo y el aprobador."
+  }
+}

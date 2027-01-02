@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "constructor",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T18:24:00Z",
+  "paso": "construccion",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Carpeta de una tarea (Vueltas)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/06-aprobacion.json", "seccion": "pendientes", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/02-pruebas.md", "seccion": "Vuelta 2 · pendiente [probador-rojo]", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "seccion": "paso test", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "constructor-01",
+      "tipo": "regla_aplicada",
+      "resumen": "FA-111: el pendiente de la vuelta era del probador-rojo; antes de tocar nada se contrastó con el disco (git show HEAD) que ya estaba aplicado, y la vuelta se cerró sin cambios de código, solo midiendo la suite completa",
+      "firma": "vueltas/pendiente-de-otro-agente-ya-aplicado",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run", "extracto": "Test Files 63 passed (63) · Tests 796 passed (796)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "constructor-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Candado: el test de la línea 1024 está en la lista «Candado» de 02-pruebas.md; el constructor no lo edita aunque el arreglo sea de una línea, y en la vuelta 1 lo dejó en «Tests que creo mal» para el aprobador",
+      "firma": "candado/no-editar-tests-de-la-etapa-2",
+      "alcance": "factory",
+      "evidencia": [
+        { "comando": "git show --stat HEAD", "extracto": "src/lib/correos/secuencia-diagnostico.test.ts | 2 +- (commit del probador-rojo cff78f5)" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

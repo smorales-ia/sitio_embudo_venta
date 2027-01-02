@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "agente": "probador-gate",
+  "modelo": "claude-haiku-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T17:30:00Z",
+  "paso": "gate",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".github/workflows/gate.yml", "seccion": "pasos de gate.completo", "util": "si" },
+      { "ruta": "docs/brain/reglas/comandos.md", "seccion": "orden de verificación", "util": "si" },
+      { "ruta": ".fabrica/brain/reglas.md", "seccion": "FA-131", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-gate-01",
+      "tipo": "error_gate",
+      "resumen": "El gate de la tanda 153 bloque 1 falla en test: RN-24 · C15 espera null para baja y da s2.",
+      "sintoma": "pnpm run test (TZ=UTC): 1 fallo de 778. La prueba de RN-24 C15 con correo_estado baja y sin oferta ni consentimiento recibe segmento s2.",
+      "causa_raiz": "Sin determinar aquí: el cambio de segmentos.ts de este bloque (saleDeLaBaja, línea 125) y la regla de precedencia de segmentoDe (línea 148 en adelante) cambian el resultado para una fila de prueba sin oferta. El constructor debe decidirlo.",
+      "solucion": "Pendiente para el constructor: ajustar el código o el fixture de la prueba según la Spec RN-24 y RN-27. El probador no edita código.",
+      "prevencion": "Correr pnpm test completo tras cada cambio en src/lib/correos/ y no solo las pruebas nuevas del bloque.",
+      "firma": "tests/rn24-baja-sin-oferta",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-24", "RN-27"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.test.ts", "linea": 622, "comando": "TZ=UTC pnpm run test", "extracto": "AssertionError: baja: expected 's2' to be null (Test Files 1 failed | 61 passed; Tests 1 failed | 777 passed)" }
+      ],
+      "costo": { "reintentos_gate": 0 },
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm run test debe dar 0 fallos en src/lib/correos/segmentos.test.ts",
+      "severidad": "alta",
+      "confianza": "medida"
+    }
+  ]
+}

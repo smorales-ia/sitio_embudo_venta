@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T17:41:00Z",
+  "paso": "revision",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6, §6.4, §6.5", "util": "si" },
+      { "ruta": "src/content/email-campana.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El banco de casos de S3 está vacío: todo quincenal repetiría el mismo texto cada 15 días hasta que Sergio escriba y confirme casos",
+      "firma": "spec/textos-de-correo-sin-escribir",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/content/email-campana.ts", "linea": 278 }],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

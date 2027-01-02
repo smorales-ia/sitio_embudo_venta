@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "b79e2c5c52f6d045f4f6c6f8e6d31e75251e830e",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores; 28 avisos (deuda conocida, no cuentan)." },
+    { "nombre": "test", "ok": true, "resumen": "920/920 tests en 72 archivos, con TZ=UTC." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "exit 0: pruebas de hooks y de copias instaladas sin fallos." },
+    { "nombre": "brain:check", "ok": true, "resumen": "0 errores; avisos de tamaño (61 líneas, máximo 60) en revisor-ui.md, revisor-ux.md y revisor-seguridad.md (no cuentan)." },
+    { "nombre": "spec:check", "ok": true, "resumen": "118 archivos revisados · 0 errores · 0 avisos." },
+    { "nombre": "build", "ok": true, "resumen": "pnpm build sin errores; rutas estáticas y dinámicas generadas." }
+  ],
+  "fecha": "2027-01-01T20:10:00Z"
+}

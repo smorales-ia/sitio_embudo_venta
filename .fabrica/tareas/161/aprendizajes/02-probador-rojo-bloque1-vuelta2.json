@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T19:19:00Z",
+  "paso": "pruebas",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/06-aprobacion.json", "util": "si" },
+      { "ruta": "src/lib/fin-de-linea.test.ts", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un test nuevo que lee texto con utf8 normaliza CRLF a LF en la misma lectura; correr también src/lib/fin-de-linea.test.ts al escribirlo, porque al correr solo los tests propios el guardián recién falla en el gate",
+      "firma": "tests/fin-de-linea-en-tests-nuevos",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "comando": "pnpm exec vitest run src/lib/fin-de-linea.test.ts src/lib/proveedores/espejo-funcion.test.ts src/lib/replica-migracion.test.ts src/lib/proveedores/espejo.test.ts",
+          "extracto": "Con el arreglo: Test Files 4 passed (4), Tests 24 passed (24). En la vuelta 1 el gate quedó en 885/886 por fin-de-linea.test.ts:54"
+        }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

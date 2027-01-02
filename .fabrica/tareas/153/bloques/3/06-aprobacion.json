@@ -1,0 +1,27 @@
+{
+  "decision": "listo",
+  "vuelta": 2,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/registroLead.ts:97 — fecha_consentimiento del lead existente viene del navegador (baja)",
+      "razon": "La spec la fija así en RF-66 · C5 (fecha_consentimiento: F) y es el mismo diseño que /empezar ya tiene en dev (toLeadRow, src/lib/supabase.ts:39); cambiarlo es otra tarea que toque C5 y RF-22. Queda como deuda baja para el PR."
+    },
+    {
+      "origen": "rev-seguridad",
+      "hallazgo": "src/lib/registroLead.ts:93 — carrera entre lead_por_email y el upsert con merge-duplicates (baja)",
+      "razon": "Ventana de milisegundos, sin fuga de datos; ningún Cn del bloque la exige. Queda como deuda baja para el PR (sugerencia: ignore-duplicates en el alta nueva)."
+    },
+    {
+      "origen": "rev-ui",
+      "hallazgo": "src/components/SiteFooter.tsx:31 — el boletín también sale en el pie de /escritura (baja)",
+      "razon": "Lo pide la spec en §3 SÍ y C12 (esRutaDelSitio); va como aviso para el responsable en los pendientes del PR, no como cambio de código."
+    },
+    {
+      "origen": "aprobador",
+      "hallazgo": "src/components/BoletinPie.tsx:152 — la clase ring-error-soft del estado inválido no queda fijada por una prueba del repo",
+      "razon": "El pendiente de la vuelta 1 se cumple en el código (comprobado en el diff 996ea10..f9af353 y por rev-codigo); RF-66 · C10 solo exige aria-invalid y boletin.test.ts está en el candado del constructor. Fijarla es una mejora opcional del probador en otra tarea, no un Cn abierto."
+    }
+  ]
+}

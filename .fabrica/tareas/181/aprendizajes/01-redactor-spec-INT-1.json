@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T23:59:30Z",
+  "paso": "spec",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda; §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/152/01-spec-INT-1.md", "seccion": "forma de la spec de integración", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§2.7 (líneas 200-219) y RF-36 (línea 182)", "util": "si" },
+      { "ruta": "docs/campana-marketing/02-plan-construccion-tandas.md", "seccion": "§1 (37-40) y §4 Tanda D (115-126)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "pedirSupabase, cuerpoIntentoFallido, armarSalida, pasadaCrm, manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/proveedores/hubspot-crm.ts", "seccion": "estadoCorreoS1", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "esReintentable", "util": "si" },
+      { "ruta": "src/lib/email/rutas.ts", "seccion": "manejarEventoBrevo", "util": "si" },
+      { "ruta": "n8n/codigo/salidas.mjs", "seccion": "mensajeBrevoSalida", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "modelo en memoria, doble de HubSpot y rutas", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-int-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Para simular la caída del CRM en una integración conviene un 401 (no se reintenta) y no un 503: cada pasada hace una sola búsqueda y el motivo queda fijo.",
+      "causa_raiz": "hubspot.ts reintenta 429 y 5xx con esperas reales; con el reloj solo de Date falso, un 503 alarga cada pasada y cambia el conteo de llamadas.",
+      "solucion": "Supuesto S2 de 01-spec-INT-1.md y MOTIVO fijo «estado 401, 1 intentos».",
+      "firma": "tests/caida-crm-sin-reintento",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-61"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/hubspot.ts", "linea": 66, "extracto": "function esReintentable(status: number): boolean {" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/integracion-aviso-importacion.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-int-02",
+      "tipo": "dato_brain_falso",
+      "resumen": "La skill plataforma-automatizacion describe la cola salidas sin los tipos de aviso al dueño (aviso_asistencia y, con esta tanda, aviso_importacion_s1).",
+      "sintoma": "Su sección de la cola y su tabla «Cómo viaja cada destino» no nombran los avisos de servicio que ya encola la app.",
+      "causa_raiz": "Las tandas B y D agregan tipos de salida y la fábrica no puede escribir en .claude/.",
+      "solucion": "Queda en §8 de 01-spec-INT-1.md para el bibliotecario o Sergio.",
+      "firma": "brain/cola-sin-tipos-de-aviso",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-63", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 679, "extracto": "await pasadaAvisoAsistencia({ ...secuencia, emailDueno: deps.emailDueno });" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep -n \"aviso_\" .claude/skills/plataforma-automatizacion/SKILL.md",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-int-03",
+      "tipo": "regla_aplicada",
+      "resumen": "Un correo de servicio sin etiqueta propia sale a Brevo con el tipo de la salida como tag; la integración fija que su vuelta por el webhook se acusa sin escribir (RF-36).",
+      "causa_raiz": "armarSalida usa fila.tipo cuando la carga no trae etiqueta, y codigoCorreoDelEvento solo reconoce códigos de secuencia.",
+      "solucion": "C2 (tags [\"aviso_importacion_s1\"]) y C3 (spam y baja del dueño no tocan ningún lead).",
+      "firma": "spec/aviso-servicio-vuelta-brevo",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-96", "RF-36"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/salidas.ts", "linea": 273, "extracto": "etiqueta: c.data.etiqueta?.trim() || fila.tipo," },
+        { "ruta": "src/lib/email/rutas.ts", "linea": 143, "extracto": "// Sin etiqueta de una secuencia no es un correo de marketing: se acusa sin escribir (RF-36)." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "pnpm vitest run src/lib/integracion-aviso-importacion.test.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "issue": 181,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2027-01-01T04:10:00Z",
+  "paso": "pruebas",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".fabrica/tareas/181/01-spec-RF-96.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/181/contexto.md", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Una lectura nueva de `salidas` choca con RF-44 C12, que exige intentos=lt.5 en todas; se ve antes de construir con una implementación mínima en una copia.",
+      "firma": "tests/barrido-de-lecturas-de-salidas",
+      "alcance": "proyecto",
+      "evidencia": [
+        {
+          "ruta": "src/lib/salidas.test.ts",
+          "comando": "pnpm exec vitest run (copia con implementación mínima de RF-96)",
+          "extracto": "FAIL RF-44 · C12: expected '.../rest/v1/salidas?select=id,error&tipo=eq.importar_estado_s1&estado=eq.fallida' to contain 'intentos=lt.5' · 1 failed | 854 passed"
+        }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

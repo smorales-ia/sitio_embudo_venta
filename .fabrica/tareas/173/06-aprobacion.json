@@ -1,0 +1,12 @@
+{
+  "decision": "listo",
+  "vuelta": 2,
+  "pendientes": [],
+  "descartes": [
+    {
+      "origen": "rev-codigo",
+      "hallazgo": "src/lib/salidas.ts:498 — pasadaCrm no conserva el orden de dos mover_negocio del mismo lead si el primero falla de forma pasajera y el segundo sale bien (media)",
+      "razon": "Ya existía en la rama de integración: el diff de src/lib/salidas.ts contra origin/dev solo cambia la clave de encolarMoverNegocio (l. 810-824); el bucle de pasadaCrm (l. 467-530) y entregarNegocio (l. 348-355) están igual en dev y ya entregaban sin orden por lead los mover_negocio de RF-55 (src/lib/conversion.ts:166, prueba → cliente). Ordenar la entrega por lead es una regla nueva de la cola, compartida con RF-51 y RF-55: queda fuera del alcance SÍ de 01-spec §3, que solo cambia la clave y lo que encola calendly-webhook.ts. El caso exige un fallo pasajero del CRM con dos movimientos pendientes a la vez y el responsable puede mover el negocio a mano. Va como issue aparte (deuda), no en esta tarea"
+    }
+  ]
+}

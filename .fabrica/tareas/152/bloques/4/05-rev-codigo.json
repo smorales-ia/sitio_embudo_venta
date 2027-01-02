@@ -1,0 +1,34 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "alta",
+      "archivo": "src/lib/integracion-campana.test.ts",
+      "linea": 148,
+      "detalle": "INT-1 · C12 no se cumple a la letra (y §3 NO prohíbe cambiar otra línea): además de la aserción de Felipe cambió la línea de `cumple()`, que no contiene `FELIPE`. El criterio no se puede cumplir sin ella: el modelo trataba `citas.estado=…` como columna de `leads` y la lectura de S2 volvía vacía. La línea no relaja ninguna aserción y vino en el commit de la etapa 2 (bbcb7fd). El defecto es de la spec, no del código: el constructor no tiene nada que cambiar. Si C12 queda como está, la auditoría (que solo lee la spec) lo dará por incumplido.",
+      "sugerencia": "No pedir otra vuelta al constructor. Antes de la auditoría, que redactor-spec corrija C12 en 01-spec-INT-1.md (y se recomponga 01-spec.md) admitiendo, además de las líneas con `FELIPE`, la línea de `cumple()` que salta los filtros de un incrustado (`columna.includes(\".\")`). No revertir la línea del test."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/asistencia.ts",
+      "linea": 8,
+      "detalle": "El comentario del módulo sigue diciendo que la marca escribe `asistio` y `asistio_en` «solo si todavía no estaban», y desde este bloque también reemplaza la marca de una reunión anterior. En la línea 368, «S2 de INT-1» se confunde con la secuencia S2.",
+      "sugerencia": "Línea 8: «solo si todavía no estaban o si son de una reunión anterior (después salió otro aviso)». Línea 368: «supuesto S2 de la spec INT-1»."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/asistencia.ts",
+      "linea": 350,
+      "detalle": "El segundo PATCH tiene dos ramas sin prueba: no cambia ninguna fila (otro clic se adelantó, responde `ya_marcada`) y falla (502). C7 solo recorre el camino en que marca.",
+      "sugerencia": "En una tarea siguiente (o si el aprobador suma el archivo a §4, con commit test de la etapa 2), agregar en asistencia.test.ts los dos casos con `asistio_aviso_en` posterior a `asistio_en`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "src/lib/correos/asistencia.ts",
+      "linea": 370,
+      "detalle": "Caso de borde: la pasada del aviso reintenta el PATCH de `asistio_aviso_en` con la hora de la pasada. Si falla en dos pasadas seguidas y se logra después del clic, queda posterior a `asistio_en` y un segundo clic de la misma reunión reemplazaría la marca (RF-63 · C11). Exige fallos repetidos de Supabase solo en esa escritura.",
+      "sugerencia": "Sin cambio en este bloque (la spec prohíbe tocar la pasada del aviso). Sumarlo a la pregunta INT-1 · P1: que el enlace del aviso nombre su reunión resolvería ambos casos."
+    }
+  ]
+}

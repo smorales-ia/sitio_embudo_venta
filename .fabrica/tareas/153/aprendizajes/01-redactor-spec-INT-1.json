@@ -1,0 +1,91 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2026-12-31T19:30:00Z",
+  "paso": "spec",
+  "issue": 153,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/issue.md", "seccion": "Respuestas RF-66 · P1 a P4", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/tanda.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-65.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-66.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RF-97.md", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "util": "si" },
+      { "ruta": "src/lib/registroLead.ts", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.ts", "seccion": "segmentoDe, transicionSegmento (100-190)", "util": "si" },
+      { "ruta": "src/lib/salidas.ts", "seccion": "manejarPendientesSalidas", "util": "si" },
+      { "ruta": "src/lib/integracion-campana.test.ts", "seccion": "INT-1 · C2 a C6 (725-869)", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "util": "si" },
+      { "ruta": "src/lib/lead.ts", "seccion": "HONEYPOT_FIELD", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Con las respuestas, las dos uniones que INT-1 hacía con código (rebote de S2 a S4 y ajuste de las integraciones viejas) pasaron a las specs de sus bloques: INT-1 queda solo con tests.",
+      "sintoma": "La versión anterior de INT-1 modificaba secuencia-escritura.ts y rutas.test.ts para deshacer lo que RF-97 · C4 iba a construir.",
+      "causa_raiz": "La pregunta de integración (P1 y P2) se respondió reescribiendo RF-97 C4 y la §4 de RF-65 antes de construir.",
+      "solucion": "INT-1 cita RF-97 · C4, RF-65 · C16 y RF-66 · C25 y deja los dos tests de integración viejos en §4 solo si siguen en rojo con los bloques juntos.",
+      "prevencion": "En la vuelta de respuestas, releer las specs hermanas ya rehechas antes de copiar a INT-1 lo que hacía la versión anterior.",
+      "firma": "spec/int-1-sin-codigo-tras-respuestas",
+      "alcance": "factory",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/01-spec-RF-97.md", "linea": 141, "extracto": "RF-97 · C4 · el rebote duro saca a quien sigue en su segmento sin estado de salida" },
+        { "ruta": ".fabrica/tareas/153/01-spec-RF-65.md", "linea": 153, "extracto": "src/lib/integracion-campana.test.ts | modificar | solo las aserciones que el envío real de S3 vuelve falsas" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Un lead con calificacion = pendiente que vuelve a marcar la casilla (en /empezar o en el pie, que conserva su calificación por la Respuesta RF-66 · P3) no recibe nada: RN-24 no le da segmento.",
+      "sintoma": "consentimiento_marketing = true y ningún correo, ni S3 ni boletín.",
+      "causa_raiz": "leadDelContacto manda calificacion pendiente y segmentoDe devuelve null para una calificación que no es califica, no_es_momento ni no_es_para_ti.",
+      "solucion": "INT-1 recorre leads con calificación conocida (C4, C8, C9) y deja la pregunta P1 sin bloquear, junto con la P3 de RF-66.",
+      "firma": "spec/vuelta-de-baja-con-calificacion-pendiente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RN-27", "RN-24", "RF-66"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.ts", "linea": 143, "extracto": "if (lead.calificacion !== \"califica\") return null;" },
+        { "ruta": ".fabrica/tareas/153/issue.md", "linea": 29, "extracto": "RF-66 · P3: (b) solo se guarda la casilla de marketing con su fecha. Conserva" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Un caso en secuencia-diagnostico.test.ts con baja, consentimiento true y calificacion pendiente.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "dato_brain_falso",
+      "resumen": "Las «Notas» del issue dicen que el alta del pie pide solo el email y la casilla de marketing; la Respuesta RF-66 · P1 la cambia a dos casillas (privacidad obligatoria y marketing). La Spec RF-66 sigue diciendo solo la de marketing.",
+      "sintoma": "Un lector de RF-66 en la Spec esperaría un formulario con una sola casilla.",
+      "causa_raiz": "RF-66 no se reconcilió con RN-05 al escribirse; la respuesta lo resolvió fuera de la Spec.",
+      "solucion": "INT-1 usa el cuerpo con aceptaPrivacidad: true (C6, C9) y cita la Respuesta; la Spec la pone al día una sesión local al cerrar la tanda.",
+      "firma": "spec/rf-66-una-casilla-vs-rn-05",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RN-05"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/153/issue.md", "linea": 20, "extracto": "RF-66 · P1: (a) dos casillas, la de privacidad obligatoria con el texto que" }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

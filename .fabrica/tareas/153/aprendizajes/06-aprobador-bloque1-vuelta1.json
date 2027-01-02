@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T17:40:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§4 Archivos a tocar, C3, C4", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "Tests que creo mal", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RN-24, RN-27 (líneas 217 y 220)", "util": "si" },
+      { "ruta": "src/lib/correos/segmentos.test.ts", "seccion": "datosBase y RN-24 · C15", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "Gate rojo por una prueba vieja (#151, RN-24 · C15) que afirma baja → null y RN-27 manda sacar de la baja; la spec no la puso en §4.",
+      "sintoma": "pnpm test: 1 fallo, segmentos.test.ts:622 «baja: expected 's2' to be null».",
+      "causa_raiz": "La spec de RN-27 midió el código (segmentos.ts:132) pero no buscó las pruebas existentes que afirmaban el comportamiento que el bloque cambia; segmentos.test.ts quedó fuera de §4 y el constructor no pudo tocarlo sin romper CE1. El probador-gate además leyó mal el fixture (dijo «sin oferta ni consentimiento»; datosBase trae ambos).",
+      "solucion": "Pendiente [probador-rojo]: sacar \"baja\" del caso C15 y sumar el archivo a §4 de 01-spec-RN-27.md.",
+      "prevencion": "Cuando una spec cambia una regla (aquí «nadie revive»), el redactor busca con Grep las pruebas que la afirman (p. ej. Grep del nombre del estado en *.test.ts del mismo módulo) y las pone en §4 como «modificar».",
+      "firma": "spec/pruebas-viejas-que-contradicen",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RN-24", "RN-27"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/segmentos.test.ts", "linea": 620, "extracto": "for (const correo_estado of [\"rebote\", \"baja\", \"queja\", \"convertido\"]) { … expect(segmento(datos), correo_estado).toBeNull();" },
+        { "ruta": ".fabrica/tareas/153/04-gate.json", "extracto": "777/778 tests … AssertionError «baja: expected 's2' to be null»" }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/redactor-spec.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Grep en *.test.ts del módulo tocado por el literal del comportamiento que la spec cambia; cada archivo hallado aparece en §4.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

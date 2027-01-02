@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "issue": 153,
+  "agente": "revisor-ux",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T19:00:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6.6", "util": "si" },
+      { "ruta": "src/components/BoletinPie.tsx", "util": "si" },
+      { "ruta": "src/components/funnel/ContactStep.tsx", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-ux-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "La casilla de marketing quedó inválida solo por aria-invalid: el aviso habla de campos marcados y a la vista no hay ninguno",
+      "firma": "ui/casilla-invalida-sin-marca-visible",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/components/BoletinPie.tsx", "linea": 149 }],
+      "destino_sugerido": "test",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "La prueba del estado con error afirma una clase o un texto visible en la casilla, no solo aria-invalid",
+      "severidad": "media",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-ux-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "El boletín anuncia un caso real en su asunto, pero sin casos confirmados sale el bloque genérico cada mes",
+      "firma": "spec/asunto-promete-caso-sin-catalogo",
+      "alcance": "proyecto",
+      "evidencia": [{ "ruta": "src/content/email-campana.ts", "linea": 410 }],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    }
+  ]
+}

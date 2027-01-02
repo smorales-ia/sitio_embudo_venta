@@ -1,0 +1,91 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:30:00Z",
+  "paso": "spec",
+  "issue": 161,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/issue.md", "seccion": "Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/00-recepcion.md", "seccion": "Dudas 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/tanda.md", "seccion": "Preguntas para Sergio", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "seccion": "§2, §3 calendly_webhook", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "seccion": "C3 a C9, §6", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "§7.8 RF-95 (línea 501)", "util": "si" },
+      { "ruta": "docs/replica-autonoma/01-diseno-construccion.md", "seccion": "§10.1 H-05 y H-14, §14 L-14", "util": "si" },
+      { "ruta": "scripts/calendly-suscribir.mjs", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "README.md", "seccion": "líneas 64 y 78", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "dato_brain_falso",
+      "resumen": "Con RF-95 deja de ser cierto que CALENDLY_TOKEN «solo lo usa el script, no la app» (README) y que «se usa una sola vez» (skill plataforma-automatizacion).",
+      "sintoma": "README.md:64 y la skill plataforma-automatizacion §Firmas dicen que el token solo sirve para correr el script una vez; desde RF-95 la app lo usa en cada arranque de production.",
+      "causa_raiz": "Los textos se escribieron cuando la suscripción era un paso humano (H-05).",
+      "solucion": "La spec de RF-95 actualiza README.md (C13: la fila dice que la app lo usa al arrancar y que va solo en production); la skill vive en .claude/ y queda para el responsable.",
+      "prevencion": "Cuando una RF convierte un paso humano en paso de la app, buscar con grep el nombre del script y de su variable en README y skills.",
+      "firma": "brain/calendly-token-uso-al-arrancar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-95", "RF-25"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "README.md", "linea": 64, "extracto": "Token personal de Calendly. Solo lo usa el script de suscripción del webhook, no la app." },
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "`CALENDLY_TOKEN` se usa una sola vez, para suscribir el webhook" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -c \"no la app\" README.md da 0 (C13 de 01-spec-RF-95.md)",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Respondido en el issue (RF-95 P1 y P3): la suscripción vieja se borra a mano al cambiar el dominio y el token es solo de production. Falta llevarlo al texto de RF-95.",
+      "sintoma": "RF-95 fija «si ya existe, no hace nada» por dirección exacta y no cubre el cambio de dominio ni qué ambiente puede tener el token.",
+      "causa_raiz": "La Spec y el diseño L-14 fijan «nunca borra», pero el paso humano de borrar la vieja y la regla «token solo en production» quedaron fuera del texto normativo.",
+      "solucion": "Aplicadas en 01-spec-RF-95.md (C2, C5, C9, C10, C13, C15 y el NO). Queda que el responsable las sume a RF-95 o a RNF-02 en la Spec.",
+      "prevencion": "Al especificar una suscripción idempotente por URL, preguntar qué pasa con la URL anterior cuando cambia el dominio y en qué ambientes vive la credencial.",
+      "firma": "spec/suscripcion-calendly-cambio-de-dominio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-95", "RNF-02", "TBD-03"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 501, "extracto": "no hay una suscripción hacia `POST /api/calendly` del propio dominio, la app la crea ...; si ya existe, no hace nada" },
+        { "ruta": ".fabrica/tareas/161/issue.md", "linea": 24, "extracto": "RF-95 · P1: La borro yo a mano en Calendly el día que cambie el dominio (H-14); la app nunca borra." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "leccion",
+      "resumen": "Al rehacer una spec de tanda con respuestas, sumar criterios renumera los Cn y la spec de integración queda citando números viejos.",
+      "sintoma": "01-spec-INT-1.md cita RF-95 · C5 (a) y (b), C9, C10 y C12; tras sumar C5 (desactivada) y C9 (sin guardia) pasaron a C6, C11, C12 y C14.",
+      "causa_raiz": "La regla de numeración corrida sin huecos obliga a renumerar y las citas cruzadas entre specs de la tanda no se recalculan solas.",
+      "solucion": "Se avisa al director en el informe: INT-1 se rehace después de las specs de RF y debe volver a mapear sus citas a RF-95.",
+      "prevencion": "En la fase de respuestas, reescribir INT-1 siempre al final y releer los Cn de cada spec de RF antes de citarlos.",
+      "firma": "factory/tanda-renumeracion-cn-citas-int",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "linea": 126, "extracto": "une RF-94 · C8 y C9 con RF-95 · C1, C2 y C9" },
+        { "ruta": ".fabrica/tareas/161/01-spec-INT-1.md", "linea": 167, "extracto": "une RF-95 · C10 con" }
+      ],
+      "destino_sugerido": "dato_brain",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

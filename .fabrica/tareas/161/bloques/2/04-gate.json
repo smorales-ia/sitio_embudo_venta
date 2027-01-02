@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "2630fbc5ebf0fe65781342708f6a93a7fde37ccb",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores" },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida de no-unused-vars en tests y código; no cuentan)" },
+    { "nombre": "test", "ok": true, "resumen": "891/891 en 69 archivos con TZ=UTC (gate.entorno)" },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1027 pass, 0 fail, 28 skipped (node --test de .claude/hooks y scripts/fabrica)" },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); 118 archivos revisados; avisos de tamaño de .claude/agents y hooks (no cuentan)" },
+    { "nombre": "spec:check", "ok": true, "resumen": "spec-mapa.md al día (sha 83ef21a44998555c); 0 errores, 0 avisos en --refs" },
+    { "nombre": "build", "ok": true, "resumen": "next build compiló; rutas /api/salud (ƒ) y resto generadas sin error" }
+  ],
+  "fecha": "2027-01-01T19:33:00Z"
+}

@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "issue": 153,
+  "fecha": "2026-12-31T17:55:00Z",
+  "paso": "aprobacion-vuelta-2",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec-RN-27.md", "seccion": "C3, C6, supuesto S1, P3", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/05-rev-codigo.json", "seccion": "hallazgo media segmentos.ts:150", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "seccion": "siguienteCorreoS1 (150-179), entregarCorreo y entregar (490-560)", "util": "si" },
+      { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "seccion": "lead base (838) y RN-27 · C3 (915-941)", "util": "si" },
+      { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "seccion": "RN-27 (línea 220)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "motivo_vuelta_aprobador",
+      "resumen": "El supuesto S1 de la spec («quien sale de la baja recibe otra vez desde s1-e1») choca con la idempotencia de la cola: la clave s1-e1 ya existe, no se manda nada y la pasada igual anota el envío.",
+      "sintoma": "rev-codigo (media): un lead con correo_paso 3 que sale de la baja dentro de los 7 días vuelve a s1 con estado null; siguienteCorreoS1 devuelve 1, encolarSalida responde ok por ignore-duplicates y entregarCorreo deja correo_paso 1, interés frio, clics 0 y un evento «enviado» falso.",
+      "causa_raiz": "El redactor escribió S1 sin medir cómo se forma la clave de la salida (secuencia:<lead>:s1-e<n>) ni la regla de la skill plataforma-automatizacion (una clave repetida no manda nada dos veces); las pruebas de C3 y C6 usan correo_paso null o no llegan a la pasada de S1 con paso previo.",
+      "solucion": "Otra vuelta: redactor suma secuencia-diagnostico.ts a §4 y fija «retoma en correo_paso + 1» (cierra P3); probador-rojo agrega C14; el constructor cambia la rama sin estado de siguienteCorreoS1.",
+      "prevencion": "Cuando una spec hace que un lead vuelva a una secuencia ya recorrida, el redactor mide la clave de idempotencia de la salida (Grep de «clave:» en el módulo) y escribe en el supuesto qué correo le toca con esa clave; el probador cubre el caso con un paso previo distinto de null.",
+      "firma": "spec/reentrada-choca-con-clave-idempotente",
+      "alcance": "proyecto",
+      "candidata_fabrica": false,
+      "reglas_relacionadas": ["RN-27", "RN-24", "RF-44"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 170, "extracto": "return edad >= ENTRADA_HASTA_MS && edad <= ENTRADA_DESDE_MS ? 1 : null;" },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.ts", "linea": 557, "extracto": "clave: `secuencia:${lead.id}:${codigo}`," },
+        { "ruta": "src/lib/correos/secuencia-diagnostico.test.ts", "linea": 838, "extracto": "correo_paso: 3 as number | null," }
+      ],
+      "costo": { "vueltas_aprobador": 1 },
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Prueba de la pasada con un lead que vuelve a la secuencia con correo_paso > 0: la clave encolada es la del paso siguiente, nunca una ya usada.",
+      "severidad": "media",
+      "confianza": "medida"
+    }
+  ]
+}

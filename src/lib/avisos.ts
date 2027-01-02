@@ -1,10 +1,16 @@
 /**
- * Avisos de la demo de la oferta `escritura` (Spec RF-48): al reservar, un correo a la persona y otro al dueño con los
- * datos del lead; al cancelar, un aviso al dueño. La app los arma y los deja en la cola de salida (`salidas`, destino
- * `correo`, tipo `aviso_cita`); n8n los entrega (Spec RF-44). Son de servicio: no miran el consentimiento de marketing
- * (RN-08). Si la cola no está o falla, el aviso queda completo en los logs y nada se interrumpe (RN-16).
+ * Avisos de servicio al dueño y a la persona. Todos se arman en la app y se dejan en la cola de salida (`salidas`,
+ * destino `correo`); n8n los entrega (Spec RF-44). No miran el consentimiento de marketing (RN-08) y, si la cola no
+ * está o falla, quedan completos en los logs sin interrumpir nada (RN-16).
+ * - Avisos de la demo de la oferta `escritura` (Spec RF-48, tipo `aviso_cita`): al reservar, un correo a la persona y
+ *   otro al dueño con los datos del lead; al cancelar, un aviso al dueño.
+ * - Aviso de la copia del estado de S1 (Spec RF-96, tipo `aviso_importacion_s1`): cuando la salida
+ *   `crm:importar_estado_s1` queda `fallida` tras sus 5 intentos, un solo correo al dueño con el motivo del último
+ *   intento y cómo reintentarla. La propia fila del aviso en `salidas` es la marca de que ya se avisó.
  * Sin dependencias de Next.js: la variable `EMAIL_AVISOS_DUENO` la lee el Route Handler.
  */
+import { z } from "zod";
+import { armarAvisoImportacionS1, avisoImportacionS1 } from "@/content/email-campana";
 import {
   avisoCancelacionDueno,
   avisoReservaDueno,
@@ -15,7 +21,13 @@ import {
 import { preguntas } from "@/content/escritura";
 import type { Cita } from "@/lib/proveedores/agenda";
 import { diaChile, horaChile } from "@/lib/recordatorios";
-import { encolarSalida, type OpcionesSalidas } from "@/lib/salidas";
+import {
+  encolarSalida,
+  MAX_SALIDAS_POR_PASADA,
+  pedirSupabase,
+  TIPO_IMPORTAR_S1,
+  type OpcionesSalidas,
+} from "@/lib/salidas";
 import type { SupabaseConfig } from "@/lib/supabase";
 
 type Logger = Pick<Console, "log" | "error">;
@@ -63,8 +75,13 @@ export interface AvisosDeps extends OpcionesSalidas {
 
 type Destino = "prospecto" | "dueno" | "cancelada";
 
+/** Tipo de las salidas de los avisos de la demo (Spec RF-48). */
+const TIPO_AVISO_CITA = "aviso_cita";
+
 /** Llave idempotente por cita: la misma cita nunca crea dos avisos del mismo tipo. */
-const claveAviso = (destino: Destino, idExterno: string) => `aviso_cita:${destino}:${idExterno}`;
+const claveAviso = (destino: Destino, idExterno: string) => `${TIPO_AVISO_CITA}:${destino}:${idExterno}`;
+
+const SIN_SUPABASE = "Falta SUPABASE_URL o SUPABASE_SECRET_KEY";
 
 const texto = (v: string | null | undefined) => v?.trim() ?? "";
 
@@ -91,7 +108,10 @@ function datosDueno(lead: LeadAviso): DatosDueno {
 
 interface Aviso {
   clave: string;
-  leadId: string;
+  /** Tipo de la salida; por defecto, el de los avisos de la demo. */
+  tipo?: string;
+  /** Lead del aviso; el de la importación de S1 (RF-96) no tiene lead y va sin `lead_id`. */
+  leadId?: string;
   destinatario: string;
   correo: CorreoAviso;
 }
@@ -113,13 +133,13 @@ function aLosLogs(logger: Logger, evento: string, aviso: Aviso, detalle: Record<
 /** Encola un aviso en `salidas`; si no hay Supabase o falla, queda en los logs. Nunca lanza. */
 async function encolar(aviso: Aviso, deps: AvisosDeps, logger: Logger): Promise<void> {
   if (!deps.supabase) {
-    aLosLogs(logger, "aviso_no_encolado", aviso, { motivo: "Falta SUPABASE_URL o SUPABASE_SECRET_KEY" });
+    aLosLogs(logger, "aviso_no_encolado", aviso, { motivo: SIN_SUPABASE });
     return;
   }
   const r = await encolarSalida(
     {
       destino: "correo",
-      tipo: "aviso_cita",
+      tipo: aviso.tipo ?? TIPO_AVISO_CITA,
       clave: aviso.clave,
       leadId: aviso.leadId,
       carga: {
@@ -209,5 +229,95 @@ export async function encolarAvisoCancelacion(entrada: EntradaAvisoCancelacion, 
     await encolarAlDueno(claveAviso("cancelada", cita.idExterno), lead.id, correo, deps, logger);
   } catch {
     fallaInesperada(logger, entrada?.cita?.idExterno);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Aviso de la copia del estado de S1 que se rindió (Spec RF-96), dentro de POST /api/salidas/pendientes
+// ---------------------------------------------------------------------------------------------
+
+/** Tipo de la salida del aviso; su clave lleva el id de la salida fallida, así el aviso sale una sola vez por salida. */
+export const TIPO_AVISO_IMPORTACION_S1 = "aviso_importacion_s1";
+export const claveAvisoImportacionS1 = (salidaId: string) => `${TIPO_AVISO_IMPORTACION_S1}:${salidaId}`;
+
+const EVENTO_IMPORTACION_FALLIDO = "aviso_importacion_s1_supabase_fallido";
+
+const filaFallidaSchema = z.object({ id: z.string().min(1), error: z.string().nullable().optional() });
+
+/** Las salidas de la copia del estado de S1 que ya se rindieron (`fallida`): solo filtros `eq.` (S4 de la spec). */
+const urlFallidas = (config: SupabaseConfig) =>
+  `${config.url}/rest/v1/salidas?select=id,error&tipo=eq.${TIPO_IMPORTAR_S1}&estado=eq.fallida` +
+  `&order=creado_en.asc&limit=${MAX_SALIDAS_POR_PASADA}`;
+
+/** Si ya existe el aviso de esa salida: la propia fila en `salidas` es la marca de «ya se avisó». */
+const urlAvisoExistente = (config: SupabaseConfig, clave: string) =>
+  `${config.url}/rest/v1/salidas?select=id&clave=eq.${encodeURIComponent(clave)}&limit=1`;
+
+/** Registra que Supabase no respondió, sin datos personales ni valores de la carga. */
+const supabaseFallido = (logger: Logger, r: { status?: number; attempts: number }) =>
+  logger.error(JSON.stringify({ evento: EVENTO_IMPORTACION_FALLIDO, status: r.status ?? null, intentos: r.attempts }));
+
+/**
+ * Avisa al dueño de cada copia del estado de S1 que quedó `fallida` (Spec RF-96), una sola vez por salida: la clave
+ * `aviso_importacion_s1:<id>` se recalcula igual en cada pasada, así que ni dos pasadas a la vez mandan dos correos.
+ * Sin `EMAIL_AVISOS_DUENO` el aviso queda en los logs; si Supabase o la cola fallan, la pasada siguiente lo reintenta
+ * con la misma clave. Los logs nunca llevan el destinatario ni la clave de Supabase. Nunca lanza.
+ */
+export async function pasadaAvisoImportacionS1(deps: AvisosDeps): Promise<void> {
+  const logger = deps.logger ?? console;
+  const config = deps.supabase;
+  if (!config) {
+    logger.error(JSON.stringify({ evento: "aviso_no_encolado", tipo: TIPO_AVISO_IMPORTACION_S1, motivo: SIN_SUPABASE }));
+    return;
+  }
+  const op: OpcionesSalidas = { fetchImpl: deps.fetchImpl, sleep: deps.sleep };
+
+  try {
+    const lectura = await pedirSupabase(urlFallidas(config), "GET", config, op);
+    if (!lectura.ok) return supabaseFallido(logger, lectura);
+
+    const destinatario = deps.emailDueno?.trim();
+    for (const cruda of Array.isArray(lectura.datos) ? lectura.datos : []) {
+      const fila = filaFallidaSchema.safeParse(cruda);
+      if (!fila.success) continue;
+      const { id } = fila.data;
+      // El motivo es la columna `error` de la salida; sin ella, «sin detalle», igual que `cuerpoIntentoFallido`.
+      const correo = armarAvisoImportacionS1(fila.data.error ?? "");
+
+      if (!destinatario) {
+        logger.log(
+          JSON.stringify({
+            evento: "aviso_importacion_s1_sin_destinatario",
+            salida: id,
+            asunto: correo.asunto,
+            texto: correo.texto,
+          }),
+        );
+        continue;
+      }
+
+      const clave = claveAvisoImportacionS1(id);
+      const yaAvisada = await pedirSupabase(urlAvisoExistente(config, clave), "GET", config, op);
+      if (!yaAvisada.ok) {
+        supabaseFallido(logger, yaAvisada);
+        continue;
+      }
+      if (Array.isArray(yaAvisada.datos) && yaAvisada.datos.length > 0) {
+        // El aviso ya salió y no llega otro: el cierre del correo promete que el motivo queda en los logs, así que
+        // esta es la línea que lo cumple. Se repite en cada pasada mientras la salida siga `fallida`.
+        logger.log(
+          JSON.stringify({
+            evento: "aviso_importacion_s1_ya_avisado",
+            salida: id,
+            motivo: fila.data.error?.trim() || avisoImportacionS1.sinMotivo,
+          }),
+        );
+        continue;
+      }
+
+      await encolar({ clave, tipo: TIPO_AVISO_IMPORTACION_S1, destinatario, correo }, deps, logger);
+    }
+  } catch {
+    logger.error(JSON.stringify({ evento: EVENTO_IMPORTACION_FALLIDO, motivo: "inesperado" }));
   }
 }

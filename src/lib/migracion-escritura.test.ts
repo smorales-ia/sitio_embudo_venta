@@ -7,7 +7,7 @@ const RAIZ = new URL("../../", import.meta.url);
 const normalizar = (t: string) => t.replace(/\r\n/g, "\n").toLowerCase().replace(/\s+/g, " ");
 function leerMigracion(): string {
   try {
-    return readFileSync(new URL("supabase/migrations/20261214120000_embudo_escritura.sql", RAIZ), "utf8");
+    return readFileSync(new URL("supabase/migrations/20261214120000_embudo_escritura.sql", RAIZ), "utf8").replace(/\r\n/g, "\n");
   } catch {
     return ""; // aún no existe: cada criterio falla por su aserción, no por un error de lectura
   }

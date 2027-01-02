@@ -1,0 +1,63 @@
+{
+  "version": 3,
+  "issue": 152,
+  "agente": "probador-rojo",
+  "modelo": "claude-sonnet-5-6",
+  "fecha": "2026-12-31T11:57:00Z",
+  "paso": "pruebas",
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "util": "si" },
+      { "ruta": "docs/brain/reglas/tests.md", "seccion": "RO-03", "util": "si" },
+      { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "seccion": "§6", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "probador-rojo-01",
+      "tipo": "leccion",
+      "resumen": "Un criterio «todos los correos contienen la empresa escapada» no cuadra si un texto literal no nombra la empresa.",
+      "solucion": "El test exige la empresa solo donde el diseño la escribe y el nombre escapado en todos.",
+      "firma": "spec/criterio-todos-contra-texto-literal",
+      "alcance": "factory",
+      "evidencia": [
+        { "ruta": "docs/campana-marketing/01-diseno-construccion.md", "linea": 225, "extracto": "6.3 S2 · no asistió · s2-e3: el cuerpo no lleva {empresa}" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "probador-rojo-02",
+      "tipo": "leccion",
+      "resumen": "El candado rechaza un comando que copia la carpeta src al directorio temporal; el probador no puede ensayar el verde en una copia así.",
+      "firma": "factory/candado-copia-temporal",
+      "alcance": "factory",
+      "reglas_relacionadas": [],
+      "evidencia": [
+        { "comando": "cp -r src docs … <temporal>/copia/", "extracto": "Bloqueado por el candado de probador-rojo: «src» es una carpeta con archivos que probador-rojo no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "probador-rojo-03",
+      "tipo": "leccion",
+      "resumen": "Con el módulo nuevo sin crear, el test de textos de S2 queda en rojo al importar y typecheck arrastra errores derivados.",
+      "firma": "tests/rojo-por-modulo-nuevo",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "comando": "pnpm exec vitest run src/content/email-campana.test.ts", "extracto": "Error: Cannot find package '@/content/email-campana' imported from src/content/email-campana.test.ts · Test Files 1 failed (1) · Tests no tests" },
+        { "comando": "pnpm typecheck", "extracto": "TS2307 Cannot find module '@/content/email-campana'; TS2459 ERRORES_CORREO_3 is not exported; TS18046/TS7006/TS2488 derivados" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

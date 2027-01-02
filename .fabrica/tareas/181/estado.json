@@ -1,0 +1,69 @@
+{
+  "id": "181",
+  "titulo": "Tanda: campaña de correo D · el aviso cuando la copia de S1 se rinde",
+  "rama": "fabrica/181-campana-correo-d-aviso",
+  "etapa": "pruebas",
+  "vueltas": 0,
+  "riesgo": null,
+  "bloqueo": null,
+  "espera": null,
+  "historial": [
+    {
+      "etapa": "recepcion",
+      "resultado": "iniciada (tanda)",
+      "fecha": "2026-12-31T23:39:05.171Z",
+      "sesion": "cse_019NUuk7GqGAuEbdhJchSMnB"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2026-12-31T23:41:00.114Z",
+      "sesion": "cse_019NUuk7GqGAuEbdhJchSMnB"
+    },
+    {
+      "etapa": "spec",
+      "resultado": "ok",
+      "fecha": "2027-01-01T00:00:04.159Z",
+      "sesion": "cse_019NUuk7GqGAuEbdhJchSMnB"
+    }
+  ],
+  "tanda": {
+    "fase": "specs",
+    "rfs": [
+      "RF-96",
+      "INT-1"
+    ],
+    "bloque_actual": 1,
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "aviso si la copia de S1 se rinde",
+        "rfs": [
+          "RF-96"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 2,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      }
+    ]
+  },
+  "issue_huella": "4e30758e70c4eba1"
+}

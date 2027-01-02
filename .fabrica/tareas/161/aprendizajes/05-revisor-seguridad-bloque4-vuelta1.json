@@ -1,0 +1,125 @@
+{
+  "version": 3,
+  "issue": 161,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2027-01-01T20:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Candado por agente · §El diff de la tarea", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3 SÍ/NO · C6, C8, C10, C11, C12, C15 · §6 riesgo de seguridad y de ambiente · S4, S5", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "seccion": "Desvíos (409, trim, AbortSignal.timeout) · Notas fuera de alcance", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "seccion": "sha b79e2c5", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/161/bloques/3/05-rev-seguridad.json", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "seccion": "la nube solo ve desarrollo; ningún secreto de producción baja", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "util": "no" },
+      { "ruta": "docs/brain/INDICE.md", "seccion": "fila «Capa de servidor … no tiene RO propia»", "util": "si" },
+      { "ruta": "src/lib/calendly-suscripcion.ts", "util": "si" },
+      { "ruta": "src/lib/calendly-suscripcion.test.ts", "seccion": "C6, C8, C10", "util": "si" },
+      { "ruta": "src/instrumentation.ts", "util": "si" },
+      { "ruta": "src/instrumentation.test.ts", "util": "si" },
+      { "ruta": "scripts/calendly-suscribir.mjs", "seccion": "ocultar · fallar · cuerpo del POST", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "src/lib/calendly-webhook.ts", "seccion": "RUTA_CALENDLY", "util": "si" },
+      { "ruta": "README.md", "seccion": "fila CALENDLY_TOKEN · paso 5 del despliegue", "util": "si" },
+      { "ruta": "node_modules/next/dist/docs/01-app/02-guides/instrumentation.md", "seccion": "Importing runtime-specific code", "util": "si" }
+    ],
+    "no_encontrado": [
+      {
+        "pregunta": "¿`src/instrumentation.ts` cuenta como capa de servidor para la revisión (sesión, validación, secretos)? La skill `stack-app` §Pantalla y servidor solo nombra `src/app/api/**/route.ts` y `src/lib/` sin \"use client\".",
+        "donde_busco": [".claude/skills/stack-app/SKILL.md", "docs/brain/INDICE.md"],
+        "respuesta_hallada_en": "node_modules/next/dist/docs/01-app/02-guides/instrumentation.md: `register` corre una vez por instancia del servidor, antes de atender pedidos; es servidor."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "Un cliente de una API externa que registra errores guarda solo `paso` y `status`, nunca el cuerpo ni `err.message`: el cuerpo de un 401 o 500 puede repetir el token; C8 lo prueba con cuerpos que lo contienen.",
+      "causa_raiz": "Calendly (y cualquier API) puede devolver en el cuerpo del error el valor que recibió; el script de hoy lo recorta con `ocultar`, pero un `catch` que copie `err.message` o `await res.text()` al log lo filtraría igual.",
+      "prevencion": "En todo módulo nuevo que hable con una API externa desde el servidor: la clase de error lleva solo paso y código, el `catch` final no copia el mensaje, y la prueba negativa manda cuerpos de error que repiten el token y el secreto y afirma que no aparecen en ningún argumento del logger.",
+      "firma": "secretos/cuerpo-error-api-en-log",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-95"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-suscripcion.ts", "linea": 36, "extracto": "class FalloCalendly extends Error { constructor(readonly paso: Paso, readonly status?: number) { super(`calendly ${paso}`); } }" },
+        { "ruta": "src/lib/calendly-suscripcion.ts", "linea": 171, "extracto": "registrar(\"error\", { evento: \"calendly_webhook_error\", paso: fallo?.paso ?? \"inesperado\", ...(fallo?.status !== undefined ? { status: fallo.status } : {}) });" },
+        { "ruta": "src/lib/calendly-suscripcion.test.ts", "linea": 304, "extracto": "json({ message: `token ${TOKEN} invalido` }, 401) … expect(registrado).not.toContain(TOKEN); expect(registrado).not.toContain(SECRETO);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'err\\.message|res\\.text\\(\\)' src/lib/calendly-suscripcion.ts → sin salida",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "Al seguir un enlace de paginación que devuelve la propia API (`next_page`), el módulo lo acepta solo si empieza por la ruta de la API: así el `Authorization: Bearer` nunca viaja a un host que no sea el de Calendly.",
+      "causa_raiz": "Un cliente que hace `fetch(next_page, { headers: { Authorization } })` manda el token a la dirección que le den; si la respuesta viniera alterada o mal formada, el secreto saldría a otro host.",
+      "prevencion": "Toda URL que venga en una respuesta externa y se vaya a pedir con el token se compara con el prefijo fijo de la API antes de usarla; una prueba (aquí C10) afirma que el `origin` de todos los pedidos es uno solo.",
+      "firma": "secretos/paginacion-host-fijo",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-95"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-suscripcion.ts", "linea": 134, "extracto": "url = typeof siguiente === \"string\" && siguiente.startsWith(`${RUTA_SUSCRIPCIONES}?`) ? siguiente : undefined;" },
+        { "ruta": "src/lib/calendly-suscripcion.test.ts", "linea": 372, "extracto": "expect([...new Set(pedidos.map((p) => p.url.origin))]).toEqual([\"https://api.calendly.com\"]);" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'startsWith(`${RUTA_SUSCRIPCIONES}?`)' src/lib/calendly-suscripcion.ts",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Desde RF-95 el arranque escribe en la cuenta real de Calendly sin guardia por ambiente (decisión de Sergio, Respuesta RF-95 · P3): la única barrera para que `dev` no lo haga es no darle el token; la salud de RF-94 lo delata.",
+      "sintoma": "`asegurarSuscripcionCalendly` crea una suscripción con cualquier `env` que traiga token, secreto y una dirección `https://`; C9 fija que `RAILWAY_ENVIRONMENT*` y `NODE_ENV` no cambian nada.",
+      "prevencion": "Que el revisor-riesgo suba a `alto` por juicio (escritura externa en producción que el gate no ve, reversible solo a mano). Que la skill `plataforma-automatizacion` diga que `CALENDLY_TOKEN` lo usa la app en cada arranque y va solo en `production` (hoy dice «se usa una sola vez»; vive en `.claude/`, lo cambia el responsable).",
+      "firma": "secretos/escritura-externa-al-arrancar-sin-guardia",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-95", "RF-94"],
+      "evidencia": [
+        { "ruta": "src/lib/calendly-suscripcion.ts", "linea": 149, "extracto": "const res = await pedir(RUTA_SUSCRIPCIONES, paso, { method: \"POST\", body: JSON.stringify({ url: destino, events: EVENTOS, organization: cuenta.organizacion, user: cuenta.usuario, scope: \"user\", signing_key: secreto }) });" },
+        { "ruta": "src/lib/calendly-suscripcion.test.ts", "linea": 335, "extracto": "it(\"C9 · no hay guardia por ambiente\", … RAILWAY_ENVIRONMENT_NAME: \"dev\", RAILWAY_ENVIRONMENT: \"dev\", NODE_ENV: \"development\" … resolves.toBe(\"creado\")" },
+        { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "extracto": "«`CALENDLY_TOKEN` se usa una sola vez, para suscribir el webhook»" }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/plataforma-automatizacion/SKILL.md",
+      "verificable_con_codigo": false,
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "leccion",
+      "resumen": "`src/instrumentation.ts` es un punto de entrada del servidor nuevo (corre en cada arranque con `process.env` entero) y la skill `stack-app` §Pantalla y servidor no lo nombra: el revisor lo tuvo que clasificar por la guía de Next.",
+      "causa_raiz": "La definición de «servidor» de la skill se escribió cuando solo había Route Handlers y `src/lib/`; `register()` corre antes de atender pedidos y puede llamar a servicios externos con secretos.",
+      "prevencion": "Sumar `src/instrumentation.ts` a la lista de la capa de servidor de la skill `stack-app` (qué mira seguridad: importar solo dentro de `register()`, solo con `NEXT_RUNTIME === \"nodejs\"` y fuera del build, nunca esperar a un servicio externo, nunca registrar un valor).",
+      "firma": "api/instrumentation-es-servidor",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-95"],
+      "evidencia": [
+        { "ruta": "src/instrumentation.ts", "linea": 7, "extracto": "if (process.env.NEXT_RUNTIME === \"nodejs\" && process.env.NEXT_PHASE !== \"phase-production-build\") { const { asegurarSuscripcionCalendly } = await import(\"@/lib/calendly-suscripcion\"); void asegurarSuscripcionCalendly(); }" },
+        { "ruta": "node_modules/next/dist/docs/01-app/02-guides/instrumentation.md", "extracto": "This function will be called once when a new Next.js server instance is initiated, and must complete before the server is ready to handle requests." }
+      ],
+      "destino_sugerido": "ampliar_regla",
+      "destino_ruta": ".claude/skills/stack-app/SKILL.md",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n 'instrumentation' .claude/skills/stack-app/SKILL.md → hoy sin salida",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

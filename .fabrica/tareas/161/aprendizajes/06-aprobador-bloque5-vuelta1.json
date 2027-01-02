@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "agente": "aprobador",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T20:25:00Z",
+  "paso": "aprobacion-vuelta-1",
+  "issue": 161,
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Escala de severidad, §Carril", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/estado.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec.md", "seccion": "§3, §4, §5 C1..C12", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/02-pruebas.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/03-construccion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/04-gate.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-codigo.json", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "util": "si" },
+      { "ruta": "src/lib/integracion-replica-a.test.ts", "seccion": "líneas 200 a 475", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "aprobador-01",
+      "tipo": "decision_tomada",
+      "resumen": "El bloque 5 (INT-1, integración de la réplica A) quedó listo en la vuelta 1. Las pruebas nacieron en verde porque la integración no agrega comportamiento. El gate salió verde sobre el commit del código y los dos revisores dejaron solo hallazgos bajos, que quedan como deuda.",
+      "sintoma": "No hubo desacuerdo entre los informes. Quedaron cuatro bajas. La primera es el literal \"/api/calendly\" en salud.ts, que la spec §3 NO impide tocar aquí. Las otras tres son endurecimientos opcionales de la prueba: un fetch global que lance en C4 a C8, tramos de 6 caracteres en C2 y la caché del proceso en C4.",
+      "causa_raiz": "INT-1 solo puede crear la prueba. Un arreglo en salud.ts toca un bloque ya cerrado, y la spec lo manda a su propio bloque.",
+      "solucion": "Contrasté con el disco. C9: el grep da solo hubspot.ts y proveedores/hubspot-crm.ts. C11: el diff no imprime nada. C12: los cinco grep dan 1, 1, 1, 2 y 0. Los ocho títulos de C1 a C8 coinciden con la spec y sus aserciones están en el archivo. Entre el sha del gate (9c379d7) y HEAD solo cambió .fabrica/.",
+      "prevencion": "Anotar en «Pendientes» del PR que la próxima tarea que toque salud.ts use `${sitio}${RUTA_CALENDLY}`. También que una prueba de integración con fetchImpl inyectado ponga un fetch global que lance, para que ninguna llamada salga a la red real.",
+      "firma": "metodo/integracion-sin-comportamiento-nace-verde",
+      "alcance": "proyecto",
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/04-gate.json", "extracto": "\"ok\": true, \"sha\": \"9c379d7abb01653fbc53cfe9bb3afb242612263e\"" },
+        { "ruta": ".fabrica/tareas/161/05-rev-seguridad.json", "extracto": "Los casos C4 a C8 (líneas 336 a 474) no simulan el `fetch` global" }
+      ],
+      "costo": { "vueltas_aprobador": 0 },
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -n '\"/api/calendly\"' src/lib/salud.ts no imprime nada",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

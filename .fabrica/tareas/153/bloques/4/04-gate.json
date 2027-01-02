@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "sha": "8c36024837d96186ce464745d3b5186176d93f2c",
+  "pasos": [
+    { "nombre": "typecheck", "ok": true, "resumen": "next typegen y tsc --noEmit sin errores (exit 0)." },
+    { "nombre": "lint", "ok": true, "resumen": "0 errores, 28 avisos (deuda conocida: no-unused-vars); exit 0." },
+    { "nombre": "test", "ok": true, "resumen": "831/831 pruebas en 64 archivos, con TZ=UTC; exit 0." },
+    { "nombre": "test:hooks", "ok": true, "resumen": "1055 pruebas: 1027 ok, 0 fallos, 28 omitidas; exit 0." },
+    { "nombre": "brain:check", "ok": true, "resumen": "ERRORES (0); solo avisos de tamaño de agentes y hooks (no cuentan); exit 0." },
+    { "nombre": "spec:check", "ok": true, "resumen": "117 archivos revisados, 0 errores, 0 avisos; spec-mapa.md al día; exit 0." },
+    { "nombre": "build", "ok": true, "resumen": "Compiled successfully; 32 páginas estáticas generadas; exit 0." }
+  ],
+  "fecha": "2026-12-31T19:25:07Z"
+}

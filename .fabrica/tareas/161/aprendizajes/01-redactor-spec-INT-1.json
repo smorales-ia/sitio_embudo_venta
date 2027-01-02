@@ -1,0 +1,87 @@
+{
+  "version": 3,
+  "agente": "redactor-spec",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-01T19:30:00Z",
+  "paso": "spec",
+  "issue": 161,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda, §Contrato de riesgo", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/issue.md", "seccion": "§Respuestas", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/00-recepcion.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/contexto.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-93.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-92.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-94.md", "util": "si" },
+      { "ruta": ".fabrica/tareas/161/01-spec-RF-95.md", "util": "si" },
+      { "ruta": "src/app/api/salud/route.ts", "util": "si" },
+      { "ruta": "src/config/publico.ts", "seccion": "urlSitio", "util": "si" },
+      { "ruta": "README.md", "seccion": "fila CALENDLY_TOKEN (línea 64)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "redactor-spec-01",
+      "tipo": "decision_tomada",
+      "resumen": "Sergio respondió INT-1 · P1: el arranque (RF-95) no toca la caché de la salud (RF-94); basta el verificador diario. Queda fijado como C4 de la spec de integración.",
+      "sintoma": "La versión anterior dejaba la ventana caché-vs-arranque como pregunta abierta sin criterio que la fijara.",
+      "causa_raiz": "RF-94 cachea un día un estado que RF-95 cambia al arrancar y ninguna de las dos RF dice quién invalida la caché.",
+      "solucion": "C4 de 01-spec-INT-1.md: con una caché compartida, la lectura posterior al arranque sigue en no_suscrito sin pedir a Calendly y a las 24 h da suscrito.",
+      "prevencion": "Cuando una RF cachea un estado que otra RF cambia, la spec de integración fija con un criterio quién invalida la caché (o que nadie lo hace).",
+      "firma": "spec/cache-salud-vs-suscripcion-al-arrancar",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-94", "RF-95", "RF-90"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/issue.md", "extracto": "INT-1 · P1: Basta el verificador diario: el arranque no toca la caché de la salud" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "src/lib/integracion-replica-a.test.ts › «C4 · el arranque no toca la caché de la salud y se ve a las 24 horas»",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-02",
+      "tipo": "leccion",
+      "resumen": "Al rehacer las specs de una tanda con respuestas, los números de criterio de las hermanas cambian (RF-95: el sin_token pasó de C5 a C6, el build de C10 a C12, el script de C12 a C14) y la spec de integración los cita: hay que releerlas después de rehechas.",
+      "sintoma": "La versión anterior de 01-spec-INT-1.md citaba RF-95 · C5 (b), C10 y C12, que en la versión rehecha son otros criterios.",
+      "causa_raiz": "La respuesta RF-95 · P2 sumó un criterio (C5, suscripción disabled) y corrió la numeración de los siguientes.",
+      "solucion": "01-spec-INT-1.md reescrita contra las specs hermanas rehechas; cada «une» apunta al número vigente.",
+      "prevencion": "El redactor de INT-1 con · respuestas corre después de las hermanas rehechas y contrasta cada «une RF-xx · Cn» con su número actual.",
+      "firma": "spec/int1-cita-numeros-viejos-de-hermanas",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "fuga": false,
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/161/01-spec-RF-95.md", "extracto": "C6 · sin token no llama a Calendly" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "redactor-spec-03",
+      "tipo": "decision_de_producto_pendiente",
+      "resumen": "Spec §7.8 dice que cada uno de RF-92 a RF-95 «entra con su propio issue», y el issue #161 los pide juntos en una tanda.",
+      "sintoma": "El encabezado de §7.8 y el plan de tandas (tanda A) no coinciden en cómo entran los cuatro cambios.",
+      "causa_raiz": "El plan de tandas se escribió después del texto de §7.8 y no se ajustó la frase.",
+      "solucion": "Se sigue el issue (reglas-proyecto permite la tanda cuando el issue la pide); S4 de 01-spec-INT-1.md. Sergio puede quitar la frase de la Spec.",
+      "prevencion": "Al pedir una tanda, revisar si la sección de la Spec fija otro modo de entrada.",
+      "firma": "spec/seccion-7-8-un-issue-por-cambio",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-92", "RF-93", "RF-94", "RF-95"],
+      "fuga": false,
+      "evidencia": [
+        { "ruta": "docs/_md/Embudo_iapro_Especificacion_v0_4_0.md", "linea": 494, "extracto": "Cada uno entra con su propio issue." }
+      ],
+      "destino_sugerido": "issue_producto",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}

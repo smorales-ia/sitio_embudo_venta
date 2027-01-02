@@ -1,0 +1,141 @@
+{
+  "version": 3,
+  "origen": "tarea",
+  "issue": 153,
+  "agente": "revisor-seguridad",
+  "modelo": "claude-fable-5-1",
+  "fecha": "2026-12-31T19:40:00Z",
+  "paso": "revision",
+  "vuelta": 1,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Tanda · §Escala de severidad · §Candado por agente · FA-135 · FA-141", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "Innegociables 1, 2 y 3", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/01-spec.md", "seccion": "§3 SÍ/NO · §5 C1-C25 · §6 riesgos (datos, legal) · §8", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/03-construccion.md", "seccion": "Desvíos · Notas para el director (carrera búsqueda/alta)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/04-gate.json", "seccion": "sha", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/contexto.md", "util": "parcial" },
+      { "ruta": ".fabrica/tareas/153/bloques/1/05-rev-seguridad.json", "seccion": "qué se revisó ya (escape de email-s1, logs, consentimiento)", "util": "si" },
+      { "ruta": ".fabrica/tareas/153/bloques/2/05-rev-seguridad.json", "seccion": "ídem bloque 2", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-005-doppler-secretos.md", "util": "si" },
+      { "ruta": ".fabrica/brain/decisiones/DF-004-ambientes-dev-qa-prd.md", "util": "parcial" },
+      { "ruta": ".fabrica/brain/decisiones/DF-001-airtable-cerebro-make-transporte.md", "seccion": "el servidor revalida", "util": "si" },
+      { "ruta": ".fabrica/aprendizajes.schema.json", "seccion": "versión 3 · alcance", "util": "si" },
+      { "ruta": "docs/brain/reglas/hubspot.md", "seccion": "RO-05", "util": "parcial" },
+      { "ruta": "docs/brain/reglas/salidas.md", "seccion": "RO-04 · RO-06 (clave antes de la marca)", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-datos/SKILL.md", "seccion": "Qué mira cada agente aquí · revisor-seguridad · email nunca en la URL", "util": "si" },
+      { "ruta": ".claude/skills/plataforma-automatizacion/SKILL.md", "seccion": "revisor-seguridad · RN-13 · logs sin valores de la carga", "util": "si" },
+      { "ruta": ".claude/skills/stack-app/SKILL.md", "seccion": "§Pantalla y servidor", "util": "si" },
+      { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "seccion": "permisos de la función (revoke/grant)", "util": "si" },
+      { "ruta": "src/lib/hubspot.ts", "seccion": "toHubSpotProperties (12-42) y processLead (270-305)", "util": "si" },
+      { "ruta": "src/app/api/lead/route.ts", "seccion": "trampa antes de validar; 400 sin detalle técnico", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-seguridad-01",
+      "tipo": "regla_aplicada",
+      "resumen": "El alta del boletín busca el lead con `POST /rest/v1/rpc/lead_por_email` y el email en el cuerpo: ninguna URL lleva el email, y la función solo la ejecuta service_role.",
+      "causa_raiz": "Un alta que necesita saber «¿ya existe este email?» tienta a filtrar por `email=eq.<correo>` en la URL de PostgREST, que queda en logs de red y proxies. El proyecto ya tenía la función RPC para el webhook de Calendly y el constructor la reutilizó (FA-125).",
+      "solucion": "Leída la migración: `stable`, `set search_path = ''`, solo lectura, `revoke execute … from public, anon, authenticated` y `grant … to service_role`. C4 afirma que ninguna URL pedida contiene `@` ni `%40`.",
+      "prevencion": "En cualquier plataforma con API REST sobre la base, una búsqueda por un dato personal va en el cuerpo (RPC o POST) y la prueba afirma sobre todas las URLs pedidas, no solo sobre una.",
+      "firma": "secretos/busqueda-por-email-en-el-cuerpo",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-66"],
+      "evidencia": [
+        { "ruta": "src/lib/supabase.ts", "linea": 122, "extracto": "{ url: `${config.url}/rest/v1/rpc/lead_por_email`, method: \"POST\", body: { p_email: email }, leerJson: true }" },
+        { "ruta": "supabase/migrations/20261216120000_lead_por_email.sql", "linea": 38, "extracto": "revoke execute on function public.lead_por_email(text) from public, anon, authenticated; grant execute … to service_role;" },
+        { "ruta": "src/lib/registroLead.test.ts", "linea": 376, "extracto": "expect(url).not.toContain(\"@\"); expect(url).not.toContain(\"%40\");" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya existe: RF-66 · C4 (registroLead.test.ts:376-377).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-02",
+      "tipo": "regla_aplicada",
+      "resumen": "El lead que ya existe recibe solo `{ consentimiento_marketing, fecha_consentimiento }` por PATCH y HubSpot solo la casilla: la calificación, el paso y el segmento de nadie se pisan desde el pie del sitio.",
+      "causa_raiz": "`registrarLead` hace upsert por email con `merge-duplicates`: con el alta del pie tal cual, pisaría `calificacion` y `correo_secuencia` de un lead del embudo. El constructor separó el camino (`altaBoletinSinPisar`) y armó para HubSpot un `Lead` sin `paso`, porque `toHubSpotProperties` solo manda lo que viene.",
+      "solucion": "Verificado en hubspot.ts:24-27: `lifecyclestage` solo con `paso === \"contacto\"`, `iapro_paso_embudo` e `iapro_calificacion` solo si vienen. C5 afirma que ningún cuerpo enviado a Supabase ni a HubSpot contiene `no_es_para_ti`, `s4`, `calificacion`, `correo_secuencia`, `paso_embudo`, `iapro_paso_embudo` ni `lifecyclestage`. Cuando Supabase no responde (C6) tampoco se manda nada que pise: HubSpot recibe solo la casilla y la fila completa queda en el log de respaldo.",
+      "prevencion": "Al revisar un alta nueva que comparte la llave (email) con un flujo existente, leer las tres ramas juntas: existe, no existe y «no se sabe» (la base no respondió). La rama «no se sabe» es la que suele pisar; aquí se trata como «existe».",
+      "firma": "secretos/alta-secundaria-no-pisa-al-lead-existente",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-66", "RN-04"],
+      "evidencia": [
+        { "ruta": "src/lib/registroLead.ts", "linea": 96, "extracto": "const cambios: LeadRow = { consentimiento_marketing: true }; if (lead.fechaConsentimiento !== undefined) cambios.fecha_consentimiento = lead.fechaConsentimiento;" },
+        { "ruta": "src/lib/registroLead.ts", "linea": 50, "extracto": "const soloConsentimiento = (lead: Lead): Lead => ({ email, consentimientoMarketing, fechaConsentimiento }) as unknown as Lead;" },
+        { "ruta": "src/lib/hubspot.ts", "linea": 24, "extracto": "if (lead.paso === \"contacto\") props.lifecyclestage = \"lead\";" },
+        { "ruta": "src/lib/registroLead.test.ts", "linea": 397, "extracto": "\"no_es_para_ti\", … \"correo_secuencia\", \"paso_embudo\", \"iapro_paso_embudo\", \"lifecyclestage\" → not.toContain en todos los cuerpos" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Ya existe: RF-66 · C5 y C6 (registroLead.test.ts).",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Hallazgo baja: entre `lead_por_email` vacío y el upsert con `merge-duplicates` hay una carrera de milisegundos en que un alta simultánea por /empezar quedaría pisada con `no_es_para_ti` y `s4`.",
+      "sintoma": "Lo declaró el constructor en 03-construccion.md §Notas; no hay prueba que lo cubra porque exige dos peticiones concurrentes.",
+      "causa_raiz": "«Insertar solo si no existe» se implementó como «buscar y después upsert»; PostgREST tiene `Prefer: resolution=ignore-duplicates` que hace la inserción condicional en una sola petición atómica.",
+      "solucion": "Sugerido, no aplicado: el alta nueva del boletín con `resolution=ignore-duplicates,return=minimal`; si no insertó, seguir por «ya es lead». Es integridad del dato (no expone nada) y la ventana es mínima: baja.",
+      "prevencion": "Cuando un flujo necesita «crear solo si no existe» sobre PostgREST, usar `ignore-duplicates` en vez de buscar-y-upsert; la búsqueda previa sirve para elegir el camino, no para garantizar la condición.",
+      "firma": "secretos/insertar-solo-si-no-existe-con-ignore-duplicates",
+      "alcance": "plataforma:supabase",
+      "reglas_relacionadas": ["RF-66"],
+      "evidencia": [
+        { "ruta": "src/lib/registroLead.ts", "linea": 93, "extracto": "if (busqueda.id === null) return null; // → sigue al upsert de la línea 129" },
+        { "ruta": "src/lib/supabase.ts", "linea": 102, "extracto": "prefer: \"resolution=merge-duplicates,return=minimal\"" },
+        { "ruta": ".fabrica/tareas/153/03-construccion.md", "linea": 46, "extracto": "Carrera entre la búsqueda y el alta: … Para cerrarla, el alta nueva del pie tendría que usar `resolution=ignore-duplicates`" }
+      ],
+      "destino_sugerido": "bitacora",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Test: con `fetch` simulado, el POST a `/rest/v1/leads?on_conflict=email` del alta del boletín lleva `Prefer` con `ignore-duplicates` y, si responde 201 sin insertar (ningún cuerpo), se hace el PATCH de solo la casilla.",
+      "severidad": "baja",
+      "confianza": "inferida"
+    },
+    {
+      "id": "revisor-seguridad-04",
+      "tipo": "regla_aplicada",
+      "resumen": "El componente de cliente nuevo (`BoletinPie`) se revisó por su cadena de imports completa: llega a `lead.ts` y `enviarLead.ts`, nunca a supabase.ts, hubspot.ts ni registroLead.ts.",
+      "causa_raiz": "Un formulario que «guarda por POST /api/lead» puede importar por comodidad el módulo del servidor que define `Lead`. Aquí `boletin.ts` importa solo `emailSchema`, `erroresPorCampo`, `SECUENCIA_BOLETIN` y el tipo `LeadInput` de `lead.ts`, que es compartido (zod + textos).",
+      "solucion": "`grep -nE '^import' src/lib/boletin.ts src/components/BoletinPie.tsx src/lib/enviarLead.ts` y lectura de los tres archivos; `\"use client\"` solo en BoletinPie.tsx y SiteFooter.tsx.",
+      "prevencion": "Para cada `\"use client\"` nuevo, listar los imports de su cadena hasta las hojas y comprobar que ninguna hoja lee `process.env` ni una clave; no basta con mirar el componente.",
+      "firma": "secretos/cadena-de-imports-del-cliente",
+      "alcance": "proyecto",
+      "evidencia": [
+        { "ruta": "src/lib/boletin.ts", "linea": 7, "extracto": "import { z } … import { pasoContacto } from \"@/content/landing\"; import { enviarLead } from \"@/lib/enviarLead\"; import { emailSchema, erroresPorCampo, SECUENCIA_BOLETIN, type LeadInput } from \"@/lib/lead\";" },
+        { "comando": "grep -ln '\"use client\"' <los 9 archivos tocados>", "extracto": "src/components/BoletinPie.tsx\nsrc/components/SiteFooter.tsx" }
+      ],
+      "destino_sugerido": "ninguno",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -lE 'from \"@/lib/(supabase|hubspot|registroLead)\"' sobre los archivos con \"use client\" debe salir vacío.",
+      "severidad": "baja",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-seguridad-05",
+      "tipo": "leccion",
+      "resumen": "El candado del revisor bloquea un comando de solo lectura que nombra la carpeta `src` como ruta (`git diff … -- src | xargs grep`): hay que nombrar los archivos exactos o usar `':(exclude).fabrica'`.",
+      "sintoma": "PreToolUse: «Bloqueado por el candado de revisor-seguridad: “src” es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos». Costó una llamada repetida.",
+      "causa_raiz": "El candado lee cualquier ruta del comando como posible destino de escritura, también en comandos de lectura; una carpeta ancha siempre contiene archivos que el agente no puede escribir.",
+      "solucion": "Repetir el barrido con `git diff origin/dev...HEAD ':(exclude).fabrica'` (sin nombrar carpetas) y `grep` sobre los archivos exactos del diff.",
+      "prevencion": "Un revisor arma sus greps con la lista literal de archivos del diff (`git diff --name-only`) y nunca con una carpeta; para «todo menos la carpeta de la tarea», `':(exclude).fabrica'`.",
+      "firma": "factory/candado-bloquea-carpeta-en-comando-de-lectura",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "evidencia": [
+        { "comando": "git diff origin/dev...HEAD --name-only -- src | xargs grep -ln '\"use client\"'", "extracto": "PreToolUse:Bash hook error: Bloqueado por el candado de revisor-seguridad (.claude/hooks/candado.mjs): «src» es una carpeta con archivos que revisor-seguridad no puede escribir: nombra los archivos exactos." }
+      ],
+      "destino_sugerido": "claude_carpeta",
+      "destino_ruta": ".claude/agents/revisor-seguridad.md",
+      "verificable_con_codigo": false,
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
