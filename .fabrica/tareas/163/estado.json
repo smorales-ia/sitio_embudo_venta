@@ -2,7 +2,7 @@
   "id": "163",
   "titulo": "Tanda: réplica C · entrada, contacto y preguntas, con relectura y reanudación",
   "rama": "fabrica/163-replica-c-entrada-contacto",
-  "etapa": "recepcion",
+  "etapa": "spec",
   "vueltas": 0,
   "riesgo": null,
   "bloqueo": null,
@@ -13,12 +13,127 @@
       "resultado": "iniciada (tanda)",
       "fecha": "2027-01-02T16:20:04.424Z",
       "sesion": "cse_019NUuk79Bt3yKZHq33z4Xx8"
+    },
+    {
+      "etapa": "recepcion",
+      "resultado": "ok",
+      "fecha": "2027-01-02T16:22:33.843Z",
+      "sesion": "cse_019NUuk79Bt3yKZHq33z4Xx8"
     }
   ],
   "tanda": {
     "fase": "specs",
-    "rfs": [],
+    "rfs": [
+      "RF-70",
+      "RF-75",
+      "RF-76",
+      "RF-77",
+      "RF-81",
+      "RF-71",
+      "RF-72",
+      "INT-1"
+    ],
     "bloque_actual": 1,
-    "bloques": []
+    "bloques": [
+      {
+        "k": 1,
+        "nombre": "relectura contra el Supabase de pruebas y el espejo",
+        "rfs": [
+          "RF-70"
+        ],
+        "base": true,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 2,
+        "nombre": "etapa entrada",
+        "rfs": [
+          "RF-75"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 3,
+        "nombre": "etapa contacto",
+        "rfs": [
+          "RF-76"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 4,
+        "nombre": "etapa preguntas",
+        "rfs": [
+          "RF-77"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 5,
+        "nombre": "recorrido por oferta",
+        "rfs": [
+          "RF-81"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 6,
+        "nombre": "reanudación y resumen",
+        "rfs": [
+          "RF-71",
+          "RF-72"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      },
+      {
+        "k": 7,
+        "nombre": "integración",
+        "rfs": [
+          "INT-1"
+        ],
+        "base": false,
+        "etapa": "spec",
+        "resultado": null,
+        "vueltas": 0,
+        "causa": null,
+        "commit": null,
+        "archivos": []
+      }
+    ]
   }
 }
