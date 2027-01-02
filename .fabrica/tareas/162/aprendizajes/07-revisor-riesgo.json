@@ -1,0 +1,105 @@
+{
+  "version": 3,
+  "issue": 162,
+  "agente": "revisor-riesgo",
+  "modelo": "claude-opus-5-5",
+  "fecha": "2027-01-02T03:40:00Z",
+  "paso": "riesgo",
+  "vuelta": 2,
+  "lecturas": {
+    "archivos": [
+      { "ruta": ".claude/skills/fabrica/referencia.md", "seccion": "§Contrato de riesgo · §Tanda · §Escala de severidad", "util": "si" },
+      { "ruta": "CLAUDE.md", "seccion": "§Innegociables 2 (secretos) y 3 (pruebas sin servicios reales)", "util": "si" },
+      { "ruta": "factory.config.json", "seccion": "gate.completo · riesgo.reglas_proyecto · repo.rama_integracion", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/01-spec.md", "seccion": "§6 Riesgos y supuestos (nivel esperado: tanda alta)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/estado.json", "seccion": "tanda.bloques (bloque 5 PARCIAL por C15)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/4/06-aprobacion.json", "seccion": "descartes[0] (secretos al mundo principal, media)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/6/06-aprobacion.json", "seccion": "descartes[0] · deuda (gate sin replica:check)", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/5/03-construccion.md", "seccion": "BLOQUEADO C15 · Verificación", "util": "si" },
+      { "ruta": ".fabrica/tareas/162/bloques/6/04-gate.json", "seccion": "pasos (sin replica:check)", "util": "si" },
+      { "ruta": "vitest.config.mts", "seccion": "include src/**/*.test.ts", "util": "si" },
+      { "ruta": "replica/barreras.mjs", "seccion": "B-03 (líneas 165-204)", "util": "si" }
+    ],
+    "no_encontrado": []
+  },
+  "items": [
+    {
+      "id": "revisor-riesgo-01",
+      "tipo": "hallazgo_revisor",
+      "resumen": "Una carpeta de código nueva fuera de src/ (replica/) entra sin que el gate de CI corra sus pruebas: vitest solo mira src/**/*.test.ts y replica:check no está en gate.completo.",
+      "sintoma": "El gate del bloque 6 sale verde con 7 pasos y ninguno corre replica/*.test.mjs; las 119 pruebas solo se corrieron a mano.",
+      "causa_raiz": "C15 de RF-82 pedía sumar replica:check a gate.completo en factory.config.json, ruta fija del candado sin llave de tanda; el bloque quedó PARCIAL y el script de riesgo no tiene cómo saber que un archivo de código no lo cubre ningún paso del gate.",
+      "prevencion": "Que riesgo.mjs marque medio (o alto) cuando el diff agrega archivos de código cuyas pruebas co-ubicadas no calzan con ningún include del gate.",
+      "firma": "factory/codigo-fuera-del-gate",
+      "alcance": "factory",
+      "candidata_fabrica": true,
+      "reglas_relacionadas": ["RF-82"],
+      "evidencia": [
+        { "ruta": "vitest.config.mts", "extracto": "include: [\"src/**/*.test.ts\"]" },
+        { "ruta": "factory.config.json", "comando": "node -e 'console.log(require(\"./factory.config.json\").gate.completo)'", "extracto": "typecheck, lint, test, test:hooks, brain:check, spec:check, build" },
+        { "ruta": ".fabrica/tareas/162/bloques/5/03-construccion.md", "extracto": "Mientras no entre, el script replica:check existe pero el gate no lo corre." }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "En riesgo.mjs: por cada archivo *.test.* o *.test.mjs agregado, comprobar que lo cubre algún include de vitest.config.* o algún glob de un script de package.json listado en gate.completo; si no, motivo medio «pruebas que el gate no corre».",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-02",
+      "tipo": "hallazgo_revisor",
+      "resumen": "El ocultado de la foto manda los valores de los secretos de dev al mundo principal de la página (Runtime.evaluate), y el aprobador lo descartó como fuera de alcance: queda para que decida Sergio.",
+      "sintoma": "replica/runner.mjs:379 conecta capturaLimpia con ocultarPorCdp y el limpiador del env; replica/limpiador.mjs:221 arma la expression con la lista de valores como literales JSON.",
+      "causa_raiz": "La spec (RF-73 C12 y C14) fijó el mecanismo: la lista vigente completa en una sola llamada a enviar, sin mundo aislado.",
+      "prevencion": "Una spec que esconde secretos en una pantalla no los manda a la página: pide el mundo aislado o limita la lista a lo que se muestra.",
+      "firma": "secretos/valores-al-mundo-de-la-pagina",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-73"],
+      "evidencia": [
+        { "ruta": ".fabrica/tareas/162/bloques/6/06-aprobacion.json", "extracto": "descartes[0]: tomarFoto conecta ocultarPorCdp con el limpiador completo del env … Fuera del alcance SÍ" },
+        { "ruta": "replica/limpiador.mjs", "linea": 221 }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "scripts/fabrica/riesgo.mjs",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "Regla de riesgo alto en riesgo.mjs o en riesgo.reglas_proyecto: un diff cuyas líneas agregadas llaman Runtime.evaluate (o page.evaluate) con algo que sale de un limpiador o de process.env (grep -n 'Runtime.evaluate' junto a 'valores()' o 'env.' en el mismo archivo).",
+      "severidad": "alta",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-03",
+      "tipo": "hallazgo_revisor",
+      "resumen": "replica/** no tiene regla en riesgo.reglas_proyecto: un PR futuro que toque solo el runner (escribe en dev y maneja un navegador) saldría bajo en el script.",
+      "causa_raiz": "La regla era parte de C15 de RF-82, bloqueado por el candado (factory.config.json es ruta fija).",
+      "prevencion": "Paso de Sergio en «Pendientes» del PR: sumar la regla medio `replica/**` con excepto_tests true.",
+      "firma": "factory/regla-riesgo-carpeta-nueva",
+      "alcance": "proyecto",
+      "reglas_relacionadas": ["RF-82"],
+      "evidencia": [
+        { "ruta": "factory.config.json", "comando": "node -e 'console.log(require(\"./factory.config.json\").riesgo.reglas_proyecto.map(r=>r.patron))'", "extracto": "content/legal/**, src/config/empresa.ts, … src/lib/salidas.ts (sin replica/**)" }
+      ],
+      "destino_sugerido": "check_ci",
+      "destino_ruta": "factory.config.json",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "riesgo.reglas_proyecto: { \"nivel\": \"medio\", \"patron\": \"replica/**\", \"motivo\": \"réplica autónoma: escribe en dev y maneja un navegador\", \"excepto_tests\": true }.",
+      "severidad": "media",
+      "confianza": "medida"
+    },
+    {
+      "id": "revisor-riesgo-04",
+      "tipo": "hallazgo_revisor",
+      "resumen": "replica/Dockerfile instala chromium con apt sin versión fija: la imagen del servicio de Railway no es reproducible desde el repo.",
+      "firma": "entorno/dockerfile-apt-sin-version",
+      "alcance": "plataforma:railway",
+      "evidencia": [
+        { "ruta": "replica/Dockerfile", "linea": 8, "extracto": "apt-get install -y --no-install-recommends chromium fonts-liberation" }
+      ],
+      "destino_sugerido": "check_ci",
+      "verificable_con_codigo": true,
+      "propuesta_verificacion": "grep -nE 'apt-get install[^=]*$' en **/Dockerfile de las líneas agregadas → aviso en el motivo de despliegue (ya alto por **/Dockerfile).",
+      "severidad": "baja",
+      "confianza": "medida"
+    }
+  ]
+}
