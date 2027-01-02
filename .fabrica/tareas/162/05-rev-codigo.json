@@ -1,0 +1,55 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "replica/navegador.mjs",
+      "linea": 233,
+      "detalle": "Si la preparación de la pestaña falla porque Chromium no responde (vence el tope de `enviar` en Fetch.enable, por ejemplo), la limpieza manda `Target.closeTarget` con `cdp.send` directo, sin tope, y la espera: `crearPestana` no rechaza nunca. `conectarCdp` no pone tope por orden. Rompe spec S5 («cada espera corta», RF-67) y lo que dice 03-construccion.md; el runner abre el navegador sin tope propio (runner.mjs:170), así que la corrida queda colgada hasta el corte de 20 min. C9 no lo ve porque su CDP responde con error, no se queda mudo. Lo mismo, en menor medida, en la línea 171: `await alEscribir(...)` no tiene tope.",
+      "sugerencia": "Línea 233: `await sinFallar(enviar(\"Target.closeTarget\", { targetId }));` (igual que `cerrar()`). Línea 171: `await conTope(Promise.resolve(alEscribir({ ...descripcion })), topeMs, \"el aviso de escritura no terminó\")` dentro del mismo try, que ya corta la petición. No hace falta tocar la prueba."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 228,
+      "detalle": "El auto-adjuntar de la sesión de la página cubre iframes y workers, no las pestañas que abre la propia página. La landing tiene enlaces `target=\"_blank\"` (src/components/funnel/ContactStep.tsx:143): cuando la tanda C agregue `clic`, esa pestaña nueva correría sin filtro y con la cookie de consentimiento, y podría cargar el Pixel (RN-29). Hoy no hay cómo abrirla y la spec de este bloque solo pide iframes y workers.",
+      "sugerencia": "No cambiar en este bloque: anotarlo en «Notas para otros bloques» de 03-construccion.md para la tanda C (filtrar o cerrar todo destino de tipo `page` que abra la pestaña, antes de sumar `clic`)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 32,
+      "detalle": "`esMeta` compara el host tal cual: `www.facebook.com.` o `connect.facebook.net.` (con punto final, el mismo servidor) no calzan y una lectura pasa. La landing no usa esa forma.",
+      "sugerencia": "En la línea 68: `const host = url.hostname.toLowerCase().replace(/\\.+$/, \"\");`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 346,
+      "detalle": "La rama `socket[`on${tipo}`] = fn` (WebSocket sin addEventListener) está mal: `close` se registra dos veces (líneas 386 y 418) y la segunda pisa a la primera, así que `alCerrar` no corre y las órdenes pendientes no se rechazan. El WebSocket de Node 22 y el simulado usan `addEventListener`: es código sin uso.",
+      "sugerencia": "Quitar la rama y llamar `socket.addEventListener` directo."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 260,
+      "detalle": "`navegar` reconoce sus propios errores con `error.message.includes(nombre)`. Con la ruta `/`, cualquier mensaje con una barra pasa tal cual, incluido el de Chromium, que el comentario de la línea 238 promete que nunca trae la query.",
+      "sugerencia": "Comparar contra los dos mensajes propios (guardarlos en constantes locales) y reemplazar cualquier otro por `no se pudo abrir ${nombre}`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 15,
+      "detalle": "`LECTURAS` repite la constante de replica/barreras.mjs:33 (FA-55) y `conTope` (línea 106) repite replica/topes.mjs. La causa es C17, que solo admite imports `node:`: el constructor no puede importarlas sin romper el criterio.",
+      "sugerencia": "Dejarlo así en este bloque; agregar al comentario de `LECTURAS` que la misma lista vive en `barreras.mjs`, y anotarlo para INT-1."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 183,
+      "detalle": "El comentario dice que el destino sin filtro «se suelta sin correr». En un Chromium real, `Target.detachFromTarget` sobre un destino que espera al depurador puede dejarlo correr (el constructor ya lo anota). La spec y C10 piden ese comando; el gate no lo puede comprobar.",
+      "sugerencia": "Cambiar el comentario a «no se le manda correr y se suelta; falta confirmar en Chromium real que soltarlo no lo reanude»."
+    }
+  ]
+}

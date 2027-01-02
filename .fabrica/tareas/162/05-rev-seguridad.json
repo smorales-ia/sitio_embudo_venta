@@ -1,0 +1,34 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": "3/6",
+  "vuelta": 1,
+  "sha_revisado": "a88adf25f42e13af150add5e7fdb8d808177cbc6",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 68,
+      "detalle": "El host se compara tal cual sale de `url.hostname`, y un nombre con punto final (FQDN absoluto) no calza con `esMeta` ni con `calendly.com`: medido con Node, `decidirPeticion({ metodo: \"GET\", url: \"https://www.facebook.com./tr/?id=1&ev=PageView\" }, origen)` da `{ permitir: true, motivo: null }` y lo mismo `GET https://connect.facebook.net./en_US/fbevents.js`. Es defensa en profundidad, no un hueco hoy: la app carga el Pixel desde `https://connect.facebook.net/en_US/fbevents.js` sin punto (src/lib/pixel.ts:56), y toda escritura fuera del origen sigue cortada (`POST https://calendly.com./api/...` → `fuera_del_origen`).",
+      "sugerencia": "Normalizar el host antes de compararlo: `const host = url.hostname.toLowerCase().replace(/\\.$/, \"\")` en la línea 68, y sumar a C2 el caso `GET https://www.facebook.com./tr/` → `pixel`. Lo puede tomar la tanda C o D cuando toque `navegador.mjs`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/navegador.mjs",
+      "linea": 193,
+      "detalle": "Un destino adjunto (iframe o worker) cuyo `Fetch.enable` o `Target.setAutoAttach` falla se suelta con `Target.detachFromTarget`, como pide C10. El gate no puede verificar qué hace un Chromium real con un destino detenido por `waitForDebuggerOnStart` al quedarse sin sesión: si lo reanuda, corre sin filtro. El constructor lo anotó en 03-construccion.md («Notas para otros bloques», líneas 63-67). No es un hallazgo del código frente a la spec, es el riesgo que la spec §6 deja a la primera corrida real.",
+      "sugerencia": "Que el aprobador lo deje como pendiente de la primera corrida sobre `dev` (última tanda): si el destino se reanuda al soltarlo, cambiar C10 a `Target.closeTarget` con el `targetId` de `targetInfo` (falla cerrada, RNF-09). Eso cambia la spec, no lo decide el constructor."
+    }
+  ],
+  "revisado": {
+    "archivos_del_bloque": ["replica/navegador.mjs", "replica/navegador.test.mjs"],
+    "secretos": "git diff 456bea7^..a88adf2, líneas agregadas, grep de Bearer, x-api-key, sb_secret_, JWT, tokens de GitHub/Slack/AWS, *_SECRET|*_TOKEN|*_KEY, password, NEXT_PUBLIC_, process.env → vacío",
+    "hosts_reales": "ref de producción, portal 52065410, supabase.co, hubapi.com, railway.app, api.brevo, graph.facebook, graph.instagram, iapro.cl en líneas agregadas → vacío",
+    "datos_personales": "RUT, +56 9, correos de dominios reales → vacío; único correo del diff: replica-prueba@replica.invalid (valor de prueba, respuesta RF-82 · P1)",
+    "permisos_fabrica": "ningún archivo de .github/, hooks, .env, factory.config.json, *.check.mjs ni settings.json en el bloque",
+    "gate": "git diff a88adf2 HEAD --name-only fuera de .fabrica/ → vacío: el sha del gate es el código revisado",
+    "c17": "imports no-node → vacío; require(|import( en navegador.mjs → 0; child_process|net|http|fetch(|new WebSocket( en la prueba → 0; node --test replica/navegador.test.mjs → 17/17",
+    "filtro": "escrituras solo al origen exacto (esquema, host y puerto; userinfo y mayúsculas del host normalizados por URL); blob:, data: y URL ilegibles → no_reconocida; PUT/PATCH/DELETE a calendly.com → fuera_del_origen; anotaciones, pixel() y alEscribir llevan solo metodo, origen y ruta (C6, C7, C16: sin utm_source ni el correo); el error de navegar nombra solo la ruta (C12); Runtime.evaluate usa una expresión fija sin interpolar; spawn con lista de argumentos y sin shell; --remote-debugging-port=0 queda en 127.0.0.1 (valor por omisión de Chromium) y sin --no-sandbox; el perfil temporal se borra al cerrar o fallar",
+    "adjuntos": "el pedido no trae adjuntos (no existe .fabrica/tareas/162/adjuntos/)"
+  }
+}
