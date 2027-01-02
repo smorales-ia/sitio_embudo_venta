@@ -1,0 +1,52 @@
+{
+  "revisor": "seguridad",
+  "veredicto": "aprobado",
+  "bloque": 1,
+  "vuelta": 1,
+  "sha_revisado": "bd6f268670c8a07f4c6efaba6c53bd92a3802839",
+  "resumen": "Sin secretos en el diff (código, tests, Dockerfile, informes): los únicos valores con forma de clave están en las specs de bloques posteriores y son palabras inventadas unidas por guiones. Sin .env*, sin cambios en .claude/, .github/, hooks ni scripts de la fábrica. Ningún componente de cliente ni ruta de servidor tocados. Nombres de etapa, caso, corrida y rótulo validados con ^[a-z0-9]+(-[a-z0-9]+)*$ antes de usarse en un import dinámico o en la URL del bucket (sin salto de carpeta). La clave del Supabase de pruebas viaja solo en el encabezado apikey y ni la clave ni el cuerpo de una respuesta llegan a notas, causas ni al resumen (C14, C15 de RF-68 en verde). El valor de --email no se copia al resumen ni a la corrida. En este bloque ninguna escritura es posible: sin abridor por omisión correr termina en NO CORRIÓ antes de la red, supabase va en null y guardarFoto falla cerrada. Tres hallazgos bajos, todos ya previstos por la spec para bloques posteriores.",
+  "hallazgos": [
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 12,
+      "detalle": "`production` es un ambiente aceptado por `leerArgumentos` y nada en este bloque lo rechaza (RN-28). Hoy es inofensivo: sin `abrirNavegador` la corrida termina en `NO CORRIÓ` antes de tocar la red (líneas 142-144) y `armarCadena` deja `supabase: null` (línea 98). La spec lo difiere a INT-1 C4 (a) (Respuesta INT-1 · P1), que no es bloque base: si INT-1 quedara PARCIAL, la tanda dejaría un runner que acepta `production`.",
+      "sugerencia": "Que el aprobador de INT-1 trate el rechazo de `--ambiente production` antes de abrir el navegador como criterio innegociable, y que el bloque 5 sume la regla de riesgo `replica/**` para que cualquier cambio posterior al runner suba a `medio`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/evidencia.mjs",
+      "linea": 21,
+      "detalle": "`destino` se arma con `supabase.url` sin comprobar a qué proyecto apunta: la clave del encabezado `apikey` (línea 25) viaja al host que traiga esa URL. No hay aquí una barrera contra el proyecto de producción `embudo-iapro` (RN-28; skill `plataforma-datos`: la fábrica nunca habla con `<ref>.supabase.co`). En este bloque `supabase` es siempre `null` (C9 de RF-67), así que no hay envío posible; la spec deja la barrera a la guardia de INT-1 y RF-74 (B-04).",
+      "sugerencia": "En la guardia (RF-74 / INT-1), antes de la primera subida, rechazar una `supabase.url` que no sea la del proyecto de pruebas `embudo-iapro-pruebas` (o que contenga la ref de producción) y que esa prueba viva junto a las barreras, no en `evidencia.mjs`."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/etapas.mjs",
+      "linea": 173,
+      "detalle": "El mensaje crudo de un error de la etapa (`mensaje(lanzado)`) va a `causa` y a `porEtapa[].causa`; lo mismo pasa en la línea 101 (`notas`, error de `foto`), la 114 (error del cargador) y en `replica/runner.mjs` líneas 160 y 205 (resumen). En una corrida real un error de `fetch` o del navegador puede arrastrar una URL con parámetros o un valor de la pantalla al resumen que se imprime en los logs de Railway. La spec lo reconoce (RF-68 §6 «Riesgo de seguridad») y lo deja al limpiador de RF-73 al unir en INT-1. Hoy sin impacto: no hay etapas reales ni navegador.",
+      "sugerencia": "Que RF-73 pase `limpiarValor` también sobre `porEtapa[].causa` y sobre cada línea de `notas`, no solo sobre el resumen final, y que su prueba lo afirme con un error cuyo mensaje traiga una URL con `?email=` inventado."
+    }
+  ],
+  "revisado": {
+    "archivos_codigo": [
+      "replica/Dockerfile",
+      "replica/package.json",
+      "replica/runner.mjs",
+      "replica/etapas.mjs",
+      "replica/evidencia.mjs",
+      "replica/resultado.mjs",
+      "replica/topes.mjs",
+      "replica/runner.test.mjs",
+      "replica/etapas.test.mjs"
+    ],
+    "busquedas": [
+      "git diff origin/dev...HEAD -U0 | grep '^+' | grep -iE 'sb_secret|sb_publishable|eyJ…|Bearer …|x-api-key|hooks.slack|api_key=|password=|pat-…|NEXT_PUBLIC_(SUPABASE|HUBSPOT)' → solo specs de bloques 3, 4 y 6 con valores inventados (palabras-con-guiones, sin dígitos)",
+      "git diff origin/dev...HEAD -U0 | grep '^+' | grep -iE 'ymoppdobhtffxoojkskt|52065410|\\.supabase\\.co|railway\\.app|api\\.hubapi|iapro\\.cl' → ninguna en replica/; solo en specs de RF-82 e INT-1 como dirección pública de dev/production",
+      "git diff origin/dev...HEAD --name-only | grep -E '^\\.env|^\\.claude/|^\\.github/|^scripts/fabrica|\\.check\\.mjs$|factory\\.config' → vacío",
+      "grep -nE 'console\\.|process\\.stdout|process\\.env|globalThis\\.fetch|\\bfetch\\(' replica/*.mjs (sin tests) → solo runner.mjs:170 (escritura del resumen en stdout, inyectable)",
+      "correos, RUT, teléfonos y URLs en líneas agregadas de replica/ e informes → solo *.invalid, *.test y ejemplo.invalid"
+    ],
+    "adjuntos": "el pedido no trae adjuntos (no existe .fabrica/tareas/162/adjuntos/); issue.md ya llegó con 2 datos personales filtrados por la recepción y ninguno se copió al diff"
+  }
+}

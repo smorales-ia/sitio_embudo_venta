@@ -1,0 +1,41 @@
+{
+  "revisor": "codigo",
+  "veredicto": "cambios",
+  "hallazgos": [
+    {
+      "severidad": "media",
+      "archivo": "replica/runner.mjs",
+      "linea": 70,
+      "detalle": "Al pasar la cota, conTope rechaza, pero el correr original de la etapa sigue vivo con el mismo contexto. Cuando su espera termine puede seguir con contexto.paso y contexto.antesDeEscribir, que responde { ok: true } (etapas.mjs:88-94), y escribir un lead en el ambiente después de que el resumen ya dijo NO CORRIÓ («no escribió nada», Spec RF-67).",
+      "sugerencia": "En cargadorConCota, pasa a la etapa un contexto envuelto que se cierra al cortar: `correr: (contexto) => { let cortada = false; const vivo = () => { if (cortada) throw new Error(`la etapa ${nombre} ya se cortó`); }; const ctx = { ...contexto, antesDeEscribir: async (e) => { vivo(); return contexto.antesDeEscribir(e); }, paso: async (p, fn) => { vivo(); return contexto.paso(p, fn); } }; return conTope(new Promise((r) => r(correrOriginal(ctx))), ms, texto).catch((error) => { cortada = true; throw error; }); }`. Las claves del contexto y la pestaña no cambian, así que las pruebas del candado siguen igual."
+    },
+    {
+      "severidad": "media",
+      "archivo": "replica/etapas.mjs",
+      "linea": 172,
+      "detalle": "El paso que se nombra sale de pasoFallido, que guarda el primer paso que lanzó aunque la etapa haya atrapado ese error y seguido. Si el paso «a» falla y se atrapa, y después el «b» lanza, la causa dice «se detuvo en el paso a» con el mensaje de «b». RF-68 pide nombrar etapa y paso. El campo pasoFallido.error se guarda (línea 145) y nunca se usa.",
+      "sugerencia": "Guarda el último fallo (`pasoFallido = { paso, error };` en vez de `??=`) y úsalo solo si es el mismo error que salió de la etapa: `const paso = (pasoFallido?.error === lanzado ? pasoFallido.paso : undefined) ?? enCurso ?? \"correr\";`. El corte por cota sigue nombrando el paso por enCurso."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 181,
+      "detalle": "terminar() limpia el tope de 20 minutos y no llama a salir. Si la corrida «termina» porque una etapa pasó su cota y quedan sockets o temporizadores abiertos, el proceso queda vivo sin ningún tope (RNF-10, duración acotada). Hoy no hay abridor, así que aún no se da.",
+      "sugerencia": "Dentro de terminar(), deja un respaldo que no retenga el proceso: `setTimeout(() => salir(salida.codigo), 5000)?.unref?.();` (en el camino del tope, salir se sigue llamando directo y el proceso ya no está)."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/runner.mjs",
+      "linea": 213,
+      "detalle": "comoPrograma compara process.argv[1] sin resolver enlaces simbólicos con import.meta.url, que sí viene resuelto. Lanzado por un enlace, principal() no corre y el proceso sale con 0 y sin salida, que se lee como ETAPA LISTA (RNF-09, falla cerrada).",
+      "sugerencia": "Compara con la ruta real: `realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)` dentro de un try que dé false si la ruta no existe."
+    },
+    {
+      "severidad": "baja",
+      "archivo": "replica/evidencia.mjs",
+      "linea": 4,
+      "detalle": "El patrón ^[a-z0-9]+(-[a-z0-9]+)*$ está escrito tres veces (runner.mjs:13, etapas.mjs:10, evidencia.mjs:4) y la función mensaje(error) dos (runner.mjs:16, etapas.mjs:51) (FA-05). La corrida nace del --caso, así que si un patrón cambia y el otro no, las imágenes dejan de subirse en silencio.",
+      "sugerencia": "Crea las dos piezas en un solo módulo de replica/ (por ejemplo exportarlas desde resultado.mjs, que ya está en el alcance y lo importan etapas y runner) e impórtalas en los tres."
+    }
+  ]
+}
