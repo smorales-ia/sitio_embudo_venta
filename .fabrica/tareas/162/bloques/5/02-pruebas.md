@@ -1,48 +1,52 @@
-# Pruebas en rojo · tarea 162 · bloque 5/6 · RF-82 (vuelta 0)
+# Pruebas · tarea 162 · bloque 5/6 · RF-82 (vuelta 0, bloque reabierto)
+
+## Premisa medida (FA-48)
+El bloque se reabrió con todo construido: C1 a C14 desde el cierre PARCIAL (`3750701`) y C15 desde el commit `36c5eb9`.
+**Hoy no hay rojo posible ni queda código por construir.** No se escribió ni se cambió ninguna prueba.
+
+El rojo de C15 fue el de la auditoría sobre `7903558` (`08-auditoria.md`): `factory.config.json` sin diferencias
+contra `origin/dev`, `gate.completo` sin `replica:check` y 15 reglas (`15 false`). El rojo de C1 a C13 está en
+`bloques/5/02-pruebas.md` (13 de 13 fallaban).
 
 ## Cn → test
-Todos los casos están en `replica/kit.test.mjs` (`node:test`, no vitest: `vitest.config.mts` no incluye `replica/`).
+Los casos de C1 a C13 están en `replica/kit.test.mjs` (`node:test`), sin cambios desde `cea0b4a`.
 
-| Cn | Caso | Falla con |
+| Cn | Caso | Hoy |
 |---|---|---|
-| C1 | C1 · el primer kit se carga completo | `Cannot find module …/replica/kit.mjs` |
-| C2 | C2 · sin ficha nombra el archivo | `Cannot find module …/replica/kit.mjs` |
-| C3 | C3 · sin ficha termina en NO CORRIÓ nombrando el archivo | el resumen no nombra `caso-que-no-existe/kit/ficha.json`: dice `Causa: la etapa entrada no tiene un módulo válido` |
-| C4 | C4 · sin la decisión de cookies nombra el campo | `Cannot find module …/replica/kit.mjs` |
-| C5 | C5 · una sección de la ficha o del README que falta se nombra | `Cannot find module …/replica/kit.mjs` |
-| C6 | C6 · un texto de la ficha sin su clave de src/content se nombra | `Cannot find module …/replica/kit.mjs` |
-| C7 | C7 · null no es lo mismo que vacío | `Cannot find module …/replica/kit.mjs` |
-| C8 | C8 · un kit nuevo completo se carga sin ningún cambio de código | `Cannot find module …/replica/kit.mjs` |
-| C9 | C9 · un nombre de caso inválido no lee ningún archivo | `Cannot find module …/replica/kit.mjs` |
-| C10 | C10 · un caso vigente sin kit no lanza la corrida y lo dice en el motivo | `Cannot find module …/replica/kit.mjs` |
-| C11 | C11 · la ficha del primer kit trae los valores que fija la Spec | `Cannot find module …/replica/kit.mjs` |
-| C12 | C12 · cada dato del primer kit cita su fuente | `Cannot find module …/replica/kit.mjs` |
-| C13 | C13 · ambientes.json trae los dos perfiles y ningún secreto | `ENOENT … replica/ambientes.json` |
+| C1 | C1 · el primer kit se carga completo | pasa |
+| C2 | C2 · sin ficha nombra el archivo | pasa |
+| C3 | C3 · sin ficha termina en NO CORRIÓ nombrando el archivo | pasa |
+| C4 | C4 · sin la decisión de cookies nombra el campo | pasa |
+| C5 | C5 · una sección de la ficha o del README que falta se nombra | pasa |
+| C6 | C6 · un texto de la ficha sin su clave de src/content se nombra | pasa |
+| C7 | C7 · null no es lo mismo que vacío | pasa |
+| C8 | C8 · un kit nuevo completo se carga sin ningún cambio de código | pasa |
+| C9 | C9 · un nombre de caso inválido no lee ningún archivo | pasa |
+| C10 | C10 · un caso vigente sin kit no lanza la corrida y lo dice en el motivo | pasa |
+| C11 | C11 · la ficha del primer kit trae los valores que fija la Spec | pasa |
+| C12 | C12 · cada dato del primer kit cita su fuente | pasa |
+| C13 | C13 · ambientes.json trae los dos perfiles y ningún secreto | pasa |
 
 ## Comandos corridos
-- `node --test replica/kit.test.mjs` → 13 pruebas, 0 pasan, 13 fallan.
-- `node --test "replica/**/*.test.mjs"` → 105 pruebas, 92 pasan (las de los bloques 1 a 4), 13 fallan (las de este bloque).
-- `pnpm typecheck` → sin errores. `pnpm exec eslint replica/kit.test.mjs` → sin errores.
+- `node --test replica/kit.test.mjs` → 13 pruebas, 13 pasan, 0 fallan.
+- `pnpm replica:check` → código 0; 119 pruebas, 119 pasan, 0 fallan.
+- `pnpm typecheck` → sin errores.
 
 ## Cn sin test (se verifican con comando)
-- **C14** (`pnpm replica:check`): un test que lo corra se llamaría a sí mismo. Verifica: `pnpm replica:check` (código 0) y
-  `node -e "const s=require('./package.json').scripts['replica:check']; process.exit(/^node --test /.test(s) && !/vitest|install/.test(s) ? 0 : 1)"`.
-  Hoy el script no existe.
-- **C15** (configuración de la fábrica): `node scripts/fabrica/config.mjs validar`,
-  `node scripts/fabrica/config.mjs ver --clave gate.completo`, `… ver --clave riesgo.reglas_proyecto` y
-  `git diff origin/dev...HEAD -- factory.config.json ':(exclude).fabrica'`. Hoy `validar` pasa y `gate.completo` no trae
-  `replica:check`.
-- La parte de **C8** que pide `grep` (salida vacía) está además dentro del test C8.
+- **C14** (una prueba que corra `pnpm replica:check` se llamaría a sí misma): `pnpm replica:check` → código 0, incluye
+  los casos C1 y C13; `package.json` línea 12: `node --test "replica/**/*.test.mjs"` (sin vitest ni install). El
+  `node -e` de la spec no se corrió: el candado rechaza el `?` de su expresión; se comprobó leyendo la línea.
+- **C15** (configuración de la fábrica; la spec fija comandos): **cumple**.
+  - `node scripts/fabrica/config.mjs validar` → `OK`, código 0.
+  - `… ver --clave gate.completo` → `["typecheck","lint","test","replica:check","test:hooks","brain:check","spec:check","build"]`.
+  - `… ver --clave gate.liviano` → `["test:hooks","brain:check","spec:check"]`.
+  - `… ver --clave riesgo.reglas_proyecto` → 16 reglas; la última, `medio` · `replica/**` · `excepto_tests: true`, con motivo.
+  - `git diff --numstat origin/dev...HEAD -- factory.config.json ':(exclude).fabrica'` → `7 0` (ninguna línea borrada).
+- La parte de **C8** con `grep`: el nombre del caso solo aparece en archivos `.test.mjs` de `replica/`.
 
-## Lo que las pruebas suponen (para el constructor)
-- `faltantes` puede traer textos u objetos: la prueba busca dentro de una misma entrada la ruta y el campo.
-- C6 exige que la primera pantalla de la ficha traiga al menos 2 textos y 1 botón.
-- C7 exige `supabase.contacto` y `hubspot.contacto` en la ficha.
-- Las claves de `src/content` tienen la forma `src/content/<archivo>.ts#<export>.<ruta>`.
-
-## Sin verificar
-No se pudo probar los tests contra una implementación desechable: el candado bloqueó copiar la réplica al scratchpad.
-Están comprobados el rojo, los tipos y el lint; no, que las 13 pasen con el código terminado.
+## Para el director
+- El constructor no tiene nada que escribir; `bloques/5/03-construccion.md` (con su `BLOQUEADO` de C15) quedó atrás.
+- C15 lo aplicó una sesión en la rama (`36c5eb9`); el mensaje del commit dice que con autorización de Sergio en el chat.
 
 ## Candado
-- `replica/kit.test.mjs` (creado)
+- `replica/kit.test.mjs` (de este bloque; no se tocó en esta pasada)

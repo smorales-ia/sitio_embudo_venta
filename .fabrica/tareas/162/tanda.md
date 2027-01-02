@@ -2,8 +2,8 @@
 
 <!-- Lo escribe scripts/fabrica/estado.mjs en cada paso de la tanda (DF-041): no se edita a mano. -->
 
-- **Fase:** construccion · **Etapa:** aprobacion · **Bloque en curso:** 5/6 «kit, ambientes y replica:check en el gate»
-- **Bloques:** 6 · listos 5 · parciales 0 · bloqueados 0 · por hacer 1
+- **Fase:** integracion · **Etapa:** riesgo
+- **Bloques:** 6 · listos 6 · parciales 0 · bloqueados 0 · por hacer 0
 
 ## Bloques
 | k | Bloque | RF | Base | Etapa | Resultado | Vueltas | Causa |
@@ -12,7 +12,7 @@
 | 2 | barreras | RF-74 | no | cerrada | listo | 1 | — |
 | 3 | navegador a 375 px y filtro de red | RF-69 | no | cerrada | listo | 2 | — |
 | 4 | limpiador de secretos | RF-73 | no | cerrada | listo | 1 | — |
-| 5 | kit, ambientes y replica:check en el gate | RF-82 | no | aprobacion | — | 1 | — |
+| 5 | kit, ambientes y replica:check en el gate | RF-82 | no | cerrada | listo | 1 | — |
 | 6 | integración | INT-1 | no | cerrada | listo | 2 | — |
 
 ## Specs de la fase «solo specs»
